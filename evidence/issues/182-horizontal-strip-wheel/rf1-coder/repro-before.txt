@@ -1,0 +1,48 @@
+$ uv run --project abx python evidence/issues/182-horizontal-strip-wheel/r1-verifier/hunt2.py abx branch   # HEAD dca15f4a, Mon Dec  7 11:48:01 PST 2026
+label=branch abx=/Users/dphang/dev/agent-browser-wt/issue-182/abx sideways wheel in page.py: True
+
+== S. strip-hunt.html full-width snap carousel, each click from a fresh page: Slide 2 x3, Slide 3 x2
+$ abx click e3
+  exit=0 (2.9 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s2; hovered h3; wheel dx=210 dy=0
+$ abx click e240
+  exit=1 (0.8 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114811-click.png'
+  page: picked none; hovered none; wheel dx=210 dy=0
+$ abx click e477
+  exit=0 (2.6 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s2; hovered none; wheel dx=210 dy=0
+$ abx click e715
+  exit=1 (1.3 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114818-click.png'
+  page: picked none; hovered none; wheel dx=420 dy=0
+$ abx click e952
+  exit=0 (3.2 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=s title=strip hunt'
+  page: picked s3; hovered none; wheel dx=420 dy=0
+
+== N2. strip-frame-narrow.html, Dec 12 x6 and Dec 20 x2, each from a fresh page (pointer may land past the frame's right edge)
+  Dec 12: $ abx click f1e1219
+  exit=1 (1.3 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114826-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 12: $ abx click f1e1299
+  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114830-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 12: $ abx click f1e1379
+  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114835-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 12: $ abx click f1e1459
+  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114839-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 12: $ abx click f1e1539
+  exit=1 (0.9 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114843-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 12: $ abx click f1e1619
+  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114847-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 20: $ abx click f1e1714
+  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114851-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+  Dec 20: $ abx click f1e1794
+  exit=1 (0.8 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip/home/runs/2026-12-07/114855-click.png'
+  probe[vn]: wheels=0 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-pz_27xip
+exit=0

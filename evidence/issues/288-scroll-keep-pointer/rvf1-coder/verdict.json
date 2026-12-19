@@ -1,0 +1,32 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder (fix wave after review r1; folder rvf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves laziness protocol, subtract before you add, fix root causes, test behavior not implementation; no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 288",
+    "evidence/issues/288-scroll-keep-pointer/r1-review/verdict.json, rf2-coder/verdict.json, r3-verifier/verdict.json, r3-verifier/integration.txt (header), rf1-coder/repro-after.txt cases H and X, REPORT.md",
+    "skills/browser/SKILL.md:41, 74-76, 171-179, 244-248 and the branch diff of it; abx/abx/page.py Tab.off_pane; abx/abx/cli.py scroll help text and cmd_scroll diff; abx/tests/test_move.py:228-245; DECISIONS.md #288 rf1"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with the SKILL.md fix (HEAD cc0c26be + this wave's edit): 756 passed, exit 0, test_allowlist.py included",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched: this wave changes no file under abx/tests, stealth-check/t_abx.py or stealth-check/www; since the tests commit cd129630 the branch's own commits remove or change 0 test lines (121 added) and there are no merge commits, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (t_abx.py), the issue's proof (Done-when) and the main-vs-branch regression run, not rerun by this wave",
+      "result": "not-exercised",
+      "evidence": "this wave changes only prose in skills/browser/SKILL.md: git diff d60740b6 outside evidence/ is that file alone (code-unchanged.txt). The r3 verifier ran all three on d60740b6, the same code, tests and pages (../r3-verifier/integration.txt 210 PASS 0 FAIL 5 not exercised, ../r3-verifier/regression-main-vs-branch.txt). origin/main is still 9ca14741 and in HEAD"
+    }
+  ],
+  "findings": [],
+  "summary": "R288-1 fixed in skills/browser/SKILL.md, 4 lines added, 2 removed, no code. The lazy-list recipe now says hover-then-scroll does not work for a list inside an iframe (refs like `f2e5`, the ref form SKILL.md:171-173 documents), that scroll still wheels mid-page there, and that if the count stops changing the agent says the list may be incomplete, so it does not report a partial list as complete. The `abx scroll` entry's exception now reads 'If a number field inside that pane has focus, or the item is inside an iframe, it wheels mid-page as usual.' I wrote 'item' instead of the reviewer's 'pane' because Tab.off_pane judges the hit at the hovered item's point: any hit in another frame returns 'frame' (page.py:843). The doc claim is grounded in that code, in the unit case test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame] (frame-case.txt, passed, a mid-page move), and in rf1-coder/repro-after.txt cases H and X: after hover in a same-origin and a cross-site frame, scroll moved the pointer mid-page (kept=False). Unit 756 passed. No test, CDP method or input event changed. Not changed: the `scroll` help line '(after hover: the pane under the hovered element)' is a one-line summary outside the finding; DECISIONS.md, since nothing here needed the user. R288-2 (nit, test fake) was not in this wave's brief and needs a verifier ruling, so it is left to the follow-up. Comment Sicko and /deslop were not run: this session has no Agent tool and no cursor-team-kit. The diff adds no code comments."
+}

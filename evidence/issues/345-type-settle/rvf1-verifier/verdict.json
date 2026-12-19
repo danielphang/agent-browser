@@ -1,0 +1,44 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier (re-check after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves: prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json, scripts/gate.py",
+    "gh issue 345 (body; no comments)",
+    "evidence/issues/345-type-settle/r1-review/navs-probe.txt",
+    "evidence/issues/345-type-settle/rvf1-coder/verdict.json, mutate.sh, test_zz_repeat345.py, mutation-rates.txt",
+    "git show 24ff1bdf (abx/tests/test_type.py, 10 added lines)",
+    "abx/tests/test_type.py (ClockedCDP, SuggestCDP, run_type_settling, the #345 tests); abx/abx/page.py Tab.settle; abx/abx/cli.py Run.settle, cmd_type"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD ba479142: 773 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "R345-1 fixed: the committed 1250/1500 ms test passes on the shipped settle(nav_s=1.5) in 600 of 600 runs and fails (AssertionError, no other error) with cli.py:668 mutated to settle() in 271/300 (1250) and 293/300 (1500) runs, to settle(nav_s=0.6) in 285/300 and 294/300; the old 900 ms test fails 0/300 under every mutation, as the review found. The miss rate is explained: with nav_s 0 settle returns on its 3rd poll at pause+900 ms, so a 1250 ms list is missed only when the random pause after the last key is under 350 ms (predicted 275/300 from the sampled pauses, observed 271/300)",
+      "result": "pass",
+      "evidence": "mutation-rates.txt"
+    },
+    {
+      "name": "tests-untouched: after tests commit 39bb134d, abx/tests and t_abx.py change only in 24ff1bdf, 10 added and 0 removed or changed lines; no merge commits, so no ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Not rerun: browser behaviour did not change in this wave. code-unchanged.txt shows git diff fb8d2ed6..HEAD outside evidence/ is test_type.py only, so r1-verifier/integration.txt ran the same cli.py, page.py, fixture and t_abx.py"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "Not rerun for the same reason (code-unchanged.txt): production code is byte-identical to fb8d2ed6, whose main-vs-branch run is r1-verifier/repro.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "R345-1 is fixed. Commit 24ff1bdf adds (added lines only) a test parametrized at 1250 and 1500 ms that asserts type --settle's last poll comes at or after the list appears. On the shipped code it passes by construction: Tab.settle starts after the last key and cannot return before start+nav_s on an unchanged URL, so the last poll is at least 1500 ms after the last key (min 1572 ms over 300 sampled runs). Dropping nav_s to 0 or 0.6 now fails the new test in 90-98% of single runs per case; both cases together miss such a mutation in roughly 0.2% of suite runs (inferred: 29/300 x 7/300). The limiter is the unseeded random pause after the last key (53-897 ms sampled), which shifts where settle's 300 ms polls land; the observed rate matches the rate predicted from that pause. The coder disclosed this and chose not to seed the rng; I agree it is not worth coupling the test to Tab's rng. Full unit suite 773 passed. No production code changed since the r1 verifier, so integration and main-vs-branch were not rerun. Review nits R345-2 and R345-3 were outside this re-check."
+}

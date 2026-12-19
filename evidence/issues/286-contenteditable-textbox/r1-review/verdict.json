@@ -1,0 +1,78 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "gh issue view 286 (title, body, comments)",
+    "gh pr view 319 / gh pr diff 319 (code, docs and tests; evidence skimmed by folder)",
+    "abx/abx/page.py (format_snapshot, _extra, _repeats, _editing_host, _props)",
+    "abx/abx/cli.py",
+    "abx/tests/test_snapshot.py (the 6 #286 cases)",
+    "stealth-check/t_abx.py (check_editors, ALL_CHECKS 197/198)",
+    "stealth-check/www/fields.html",
+    "DECISIONS.md (#286 entry)",
+    "DESIGN-abx.md:105-125",
+    "skills/browser/SKILL.md:150-176",
+    "evidence/issues/286-contenteditable-textbox/INTENT.md",
+    "evidence/issues/286-contenteditable-textbox/REPORT.md",
+    "evidence/issues/286-contenteditable-textbox/r3-verifier/verdict.json",
+    "evidence/issues/286-contenteditable-textbox/r3-verifier/integration.txt",
+    "evidence/issues/286-contenteditable-textbox/r3-verifier/integration-2.txt",
+    "evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 63084b82 (PR head; branch merge-base == origin/main f1447eba): 739 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after tests commit b0b017f0: first-parent non-merge commits remove or change 0 lines in abx/tests and stealth-check/t_abx.py (only additions); no merge commits; the tests commit itself removes 0 lines, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when 1+2) re-read from the raw file, not re-run: t_abx checks 197/198 PASS in both r3 integration runs at c8fd593e (code = 2ed498a8, same as PR head's code), 3 textbox lines (has text / '' / f1 iframe body) and type 'hello' lands with the same refs, 3 of 3 runs; run 2 SUMMARY 198 PASS, 0 FAIL",
+      "result": "pass",
+      "evidence": "../r3-verifier/integration-2.txt"
+    },
+    {
+      "name": "focus and frontmost checks in t_abx.py",
+      "result": "not-exercised",
+      "evidence": "reviewer ran no integration run (lane A belongs to the verifier); the verifier's runs had the screen locked (r3-verifier/screen-state*.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-N1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:119-121",
+      "claim": "DESIGN-abx.md says an editing host including 'a designMode document's body' is listed as textbox 'with its text as the value'. In the real Chrome 158 capture the designMode body (f1e21) has no AX value, so its line is `- textbox \"\" [f1e21]` with the text as a StaticText line under it. The doc overstates; behaviour itself is fine (the text is still listed and --find reaches it).",
+      "evidence": "render-shapes.txt (branch format_snapshot over r1-coder/ax_shapes.json): `  - textbox \"\" [f1e21]` then `    - StaticText \"design mode text\" [f1e13]`",
+      "reproduced": true,
+      "fix": "Say 'with its text as the value when Chrome gives one (a designMode body has none; its text stays as lines under it)'."
+    },
+    {
+      "id": "R1-N2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:277",
+      "claim": "`_repeats` decides 'is this an editor #286 renamed' by testing the raw AX node's role `in INTERACTIVE`, while the line the reader sees for that same node says `textbox` (an INTERACTIVE role), because the rename at page.py:387 lives only in walk's local `role`. A reader has to know `inside` is the unrenamed node to follow it. Correct as written; the docstring sentence carries the meaning.",
+      "evidence": "page.py:277 `drawn = value and (len(value) <= VALUE_CUT or control.get(\"role\", {}).get(\"value\") in INTERACTIVE)` vs page.py:387-388 `role = \"textbox\"` (local only)",
+      "reproduced": true,
+      "fix": "Name the test, e.g. `renamed = control.get(\"role\", {}).get(\"value\") not in INTERACTIVE  # an editor walk lists as textbox (#286)`, then `drawn = value and (len(value) <= VALUE_CUT or not renamed)`."
+    },
+    {
+      "id": "R1-N3",
+      "severity": "nit",
+      "lens": "readability (subtract before add)",
+      "location": "abx/abx/page.py:254",
+      "claim": "The new `_props` helper parses AX properties into a dict, but `_url` (page.py:230-231) and `_modal` (page.py:294-296), next to it, still parse the same list inline. Two ways to read a property in one module.",
+      "evidence": "page.py:231 and :296 `... for p in node.get(\"properties\", [])` alongside page.py:254-255 `_props`",
+      "reproduced": true,
+      "fix": "Optional: `_modal` -> `bool(_props(node).get(\"modal\"))`, `_url` -> `_props(node).get(\"url\")`; or leave for a cleanup."
+    }
+  ],
+  "summary": "Reviewed PR #319 code/docs/tests diff (page.py 43 lines, cli.py, test_snapshot.py +137, t_abx.py +38, fields.html +7, DESIGN-abx.md, SKILL.md, DECISIONS.md) against #286. Correct: the rename to textbox needs editable+focusable, a non-control raw role, not RootWebArea, and an enclosing control that is not editable; INTERACTIVE controls keep main's _repeats rule exactly, so ax_fields/ax_roles/ax_dates render as on main; --find only adds hits. No CDP call added, so no allowlist/TELLS change is needed. Tests assert observable snapshot lines from real-capture shapes and fail on main. Docs (SKILL.md role sentence and --find, --help, DESIGN-abx.md, DECISIONS.md) match the behaviour, except a small overstatement for designMode (R1-N1). Evidence proves the Done-when: t_abx 197/198 PASS 3 of 3 in both r3 runs, run 2 is 198 PASS 0 FAIL. Unit suite 739 passed at head; tests only gained lines after b0b017f0; branch is on current origin/main. No blocking or should-fix findings; three nits."
+}

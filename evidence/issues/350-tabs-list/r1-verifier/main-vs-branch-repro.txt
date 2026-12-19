@@ -1,0 +1,49 @@
+# main-vs-branch, the same reproduction (repro.py) on origin/main dd3b3f3b and branch c5f32e66, throwaway Chrome 9340, web 8780
+# compared per abx call: argv, exit code, and the ok/error/new tab/closed tab/url=/listing lines
+
+same    #00 branch: ['v abx open http://127.0.0.1:8780/tabs.html -> exit 0', 'ok', 'url=http://127.0.0.1:8780/tabs.html title=Tabs']
+same    #01 branch: ['v abx snapshot -> exit 0', 'ok']
+same    #02 branch: ['v abx click e13 -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/tabs2.html', 'url=http://127.0.0.1:8780/tabs2.html title=Tab two']
+same    #03 branch: ['v abx snapshot -> exit 0', 'ok']
+same    #04 branch: ['v abx click e7 -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/tabs3.html', 'url=http://127.0.0.1:8780/tabs3.html title=Tab three']
+DIFFERS #05 branch: ['v abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/tabs.html · Tabs', '  - http://127.0.0.1:8780/tabs2.html · Tab two', '    - http://127.0.0.1:8780/tabs3.html · Tab three (current)']
+           main:   ['v abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+same    #06 branch: ['v abx back -> exit 0', 'ok', 'closed tab: http://127.0.0.1:8780/tabs3.html', 'url=http://127.0.0.1:8780/tabs2.html title=Tab two']
+DIFFERS #07 branch: ['v abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/tabs.html · Tabs', '  - http://127.0.0.1:8780/tabs2.html · Tab two (current)']
+           main:   ['v abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+same    #08 branch: ['w abx open http://127.0.0.1:8780/v-list.html -> exit 0', 'ok', 'url=http://127.0.0.1:8780/v-list.html title=V list']
+DIFFERS #09 branch: ['w abx tabs -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/v-h.html?n=1', '- http://127.0.0.1:8780/v-list.html · V list', '  - http://127.0.0.1:8780/v-h.html?n=1 · V hotel 1 (current)', '  - http://127.0.0.1:8780/v-h.html?n=3 · V hotel 3', '  - http://127.0.0.1:8780/v-h.html?n=2 · V hotel 2']
+           main:   ['w abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+DIFFERS #10 branch: ['w abx back -> exit 0', 'ok', 'closed tab: http://127.0.0.1:8780/v-h.html?n=1', 'url=http://127.0.0.1:8780/v-list.html title=V list']
+           main:   ['w abx back -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/v-h.html?n=1', 'closed tab: http://127.0.0.1:8780/v-h.html?n=1', 'url=http://127.0.0.1:8780/v-list.html title=V list']
+DIFFERS #11 branch: ['w abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/v-list.html · V list (current)', '  - http://127.0.0.1:8780/v-h.html?n=3 · V hotel 3', '  - http://127.0.0.1:8780/v-h.html?n=2 · V hotel 2']
+           main:   ['w abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+same    #12 branch: ['o abx open http://127.0.0.1:8780/tabs.html -> exit 0', 'ok', 'url=http://127.0.0.1:8780/tabs.html title=Tabs']
+same    #13 branch: ['o abx snapshot -> exit 0', 'ok']
+same    #14 branch: ['o abx click e13 -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/tabs2.html', 'url=http://127.0.0.1:8780/tabs2.html title=Tab two']
+DIFFERS #15 branch: ['v abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/tabs.html · Tabs', '  - http://127.0.0.1:8780/tabs2.html · Tab two (current)']
+           main:   ['v abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+DIFFERS #16 branch: ['o abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/tabs.html · Tabs', '  - http://127.0.0.1:8780/tabs2.html · Tab two (current)']
+           main:   ['o abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+same    #17 branch: ['m abx open http://127.0.0.1:8780/tabs.html?tag=m -> exit 0', 'ok', 'url=http://127.0.0.1:8780/tabs.html?tag=m title=Tabs']
+same    #18 branch: ['m abx snapshot -> exit 0', 'ok']
+same    #19 branch: ['m abx click e13 -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/tabs2.html', 'url=http://127.0.0.1:8780/tabs2.html title=Tab two']
+same    #20 branch: ['m abx snapshot -> exit 0', 'ok']
+same    #21 branch: ['m abx click e7 -> exit 0', 'ok', 'new tab: http://127.0.0.1:8780/tabs3.html', 'url=http://127.0.0.1:8780/tabs3.html title=Tab three']
+DIFFERS #22 branch: ['m abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/tabs.html?tag=m · Tabs', '  - http://127.0.0.1:8780/tabs3.html · Tab three (current)']
+           main:   ['m abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+same    #23 branch: ['m abx back -> exit 0', 'ok', 'closed tab: http://127.0.0.1:8780/tabs3.html', 'url=http://127.0.0.1:8780/tabs.html?tag=m title=Tabs']
+DIFFERS #24 branch: ['m abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/tabs.html?tag=m · Tabs (current)']
+           main:   ['m abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+DIFFERS #25 branch: ['fresh abx tabs -> exit 0', 'ok', '- about:blank · about:blank (current)']
+           main:   ['fresh abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+same    #26 branch: ['t abx open http://127.0.0.1:8780/v-title.html -> exit 0', 'ok', 'url=http://127.0.0.1:8780/v-title.html title=line one line two (current)']
+DIFFERS #27 branch: ['t abx tabs -> exit 0', 'ok', '- http://127.0.0.1:8780/v-title.html · line one line two (current) (current)']
+           main:   ['t abx tabs -> exit 2', "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)"]
+
+calls: branch 28, main 28; calls other than `abx tabs` that differ: 1
+
+# The one call other than `abx tabs` that differs, #10 (agent w's `back`): on main the late tab v-h.html?n=1 is adopted
+# by `back` (its `new tab:` line), on the branch by the `abx tabs` call before it (#09's `new tab:` line), as every
+# command adopts a tab its tab opened since the last one (Run.attach, #34). Same end state on both: n=1 closed, back
+# in v-list.html. Every other non-tabs call is identical. On main every `abx tabs` is exit 2 (invalid choice).

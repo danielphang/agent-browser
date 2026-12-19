@@ -1,0 +1,85 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+  "gh issue view 233 --comments; gh pr view 337",
+  "git diff ec78c30a..253159b0 of abx/, DESIGN-abx.md, DECISIONS.md, TELLS.md, stealth-check/ (t_abx.py, www/prerender*.html)",
+  "git show c77505d6 (test lines changed after the tests commit b87c3c7d)",
+  "abx/abx/page.py (Tab, _world, hit_at, off_pane, hit_cover, _wheel_point), abx/abx/cli.py (on_ref, read_frames), abx/abx/cdp.py (send, post)",
+  "stealth-check/t_abx.py (header, check, doc_request, hget, check_prerender), stealth-check/server.py",
+  "r1-coder: INTENT.md, verdict.json, tests-untouched.txt, main-vs-branch.txt, repro/e2e.py, repro/e2e-main.txt, repro/frameid.py, integration.txt and integration-1.txt (FAIL/NOT-EXERCISED/SUMMARY lines), mutation.txt"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on the branch at 253159b0 (cd abx && uv run pytest -q): 769 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof, unit: test_prerender.py 5 passed on the branch; the same file with main's code (git archive ec78c30a) fails 4 for the bug (empty text, ' \u00b7 ' header, stale ref, settle: timeout/url=?), control passes",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, real Chrome, and main-vs-branch regression run: headless Chrome 158, local pages, a page Chrome prerendered (server logged Sec-Purpose: prefetch;prerender, page says 'prerendered: true, activated') and showed by abx click. Branch: the click prints the detail url in 2.2 s; text, snapshot (url header), type, hover+scroll of a pane, a click inside an iframe, a far click that wheels, wait, and a later open all work, the page records each act as trusted, the action log carries the url. Main: settle: timeout/url=?, empty text, ' \u00b7 ' header, stale ref on every act, open times out. Main does better on no step (raw runs repro/e2e-branch.txt, repro/e2e-main.txt; script repro/e2e_v.py, repro/trace_abx.py; pages repro/www/)",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "control: the same acts on the same page opened directly (never prerendered) on the branch: every act lands, Page.getFrameTree sent 0 times in 13 commands, far click 8.05 s (8.06 s on the activated page)",
+   "result": "pass",
+   "evidence": "repro/e2e-branch-control.txt"
+  },
+  {
+   "name": "no new automation tell: probe flags on the activated page and its iframe are webdriver=false cdpEver=false untrustedInput=false on branch, main and control; Page.getFrameTree is allowlisted (test_allowlist.py passes) and sent once per command only after Chrome refused the frame id (see the 'probe flags' and 'CDP calls per command' sections)",
+   "result": "pass",
+   "evidence": "repro/e2e-branch.txt"
+  },
+  {
+   "name": "integration t_abx.py, lane A, screen locked, at 253159b0: 214 PASS, 1 FAIL, 6 not exercised. The FAIL is #164 V1 (open flake #209, also failed in both coder runs and on main before); every other gating check passes, including all probe-wide checks (line 36 FAIL #164 V1; line 901 SUMMARY; screen state in screen-state-integration.txt)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof, integration t_abx.py check 216",
+   "result": "not-exercised",
+   "evidence": "screen locked (screen-state-integration.txt: com.apple.loginwindow). A hidden window starts no prerender: detail GET Sec-Purpose='' and the link click stayed on the list page, so 216 reads NOT-EXERCISED (integration.txt line 183). Needs one unlocked t_abx.py run"
+  },
+  {
+   "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt, screen-state-integration.txt (com.apple.loginwindow); integration.txt lines 4, 228, 233-235. The diff touches no launch or focus code"
+  },
+  {
+   "name": "tests-untouched: abx/tests has 0 removed or changed lines after the tests commit b87c3c7d; t_abx.py has 5 changed lines in c77505d6 (check() locked_out, check_prerender), ruled accepted by this verifier in DECISIONS.md ('Ruling: #233 test lines changed after the tests commit'); no merge commits",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V233-1",
+   "severity": "nit",
+   "lens": "docs",
+   "location": "stealth-check/t_abx.py:13-15 (module docstring)",
+   "claim": "The header still says NOT-EXERCISED covers only focus/front-app checks on a locked screen; since c77505d6 a check can also pass locked_out (check 216). A reader of the header would not expect 216 to read NOT-EXERCISED.",
+   "evidence": "stealth-check/t_abx.py lines 13-15 vs line 79-83 (check) and check_prerender's locked_out argument",
+   "reproduced": true,
+   "fix": "Say 'focus/front-app checks, and checks whose precondition the lock prevents (locked_out)'."
+  },
+  {
+   "id": "V233-2",
+   "severity": "nit",
+   "lens": "proof",
+   "location": "stealth-check/t_abx.py ALL_CHECKS[216]",
+   "claim": "The issue's integration proof (check 216) is not exercised on a locked screen, in the coder's two runs and in this one. The headless main-vs-branch run proves the behaviour in real Chrome; the end-of-run needs-user issue should list this PR for one unlocked t_abx.py run.",
+   "evidence": "integration.txt line 183",
+   "reproduced": true
+  }
+ ],
+ "summary": "Proof holds. On a page Chrome prerendered and then showed in the agent tab (headless Chrome 158, local pages, prerender confirmed by the server's Sec-Purpose log and the page's prerenderingchange), the branch reads it at once and every act lands as trusted input: the activating click (2.2 s, its url), text, snapshot, type, hover + scroll of a pane, a click inside an iframe, a far click that wheels, wait, and a later open. Main fails each (settle: timeout, empty text, ' \u00b7 ' header, stale ref, open times out at 35.6 s). Main does better on no step. Control on a never-prerendered page: no Page.getFrameTree sent, timings unchanged. No new tell: probe flags unchanged and the new method is allowlisted, sent once per command only after Chrome refuses the id. Unit 769 passed; test_prerender red on main's code (4 fail), green on the branch. Integration locked: 214 PASS, 1 FAIL (#164 V1, open flake #209), 216 and 5 focus checks not exercised (hidden window, no prerender). Ruled the c77505d6 t_abx.py test change accepted in DECISIONS.md. Two nits: stale t_abx.py header, and 216 still owes an unlocked run. Pre-existing, also on main: in a hidden window a click on a speculation-rule link does not navigate (coder's C233-6)."
+}

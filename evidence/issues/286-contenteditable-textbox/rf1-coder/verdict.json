@@ -1,0 +1,107 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder (fix wave rf1 after verifier r1)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 286",
+  "gh pr view 319",
+  "evidence/issues/286-contenteditable-textbox/r1-verifier/verdict.json and its raw files (rte-long-render.txt, edges-render.txt, host-parents.txt, edges/*.json, pages/*.html, e2e/*)",
+  "evidence/issues/286-contenteditable-textbox/r1-coder/verdict.json, REPORT.md",
+  "abx/abx/page.py (format_snapshot, _extra, _repeats, _editing_host)",
+  "abx/abx/cli.py (snapshot parser)",
+  "abx/tests/test_snapshot.py",
+  "DECISIONS.md (#286 entry)",
+  "DESIGN-abx.md (snapshot)",
+  "skills/browser/SKILL.md (snapshot)",
+  "gh issue view 209, 149"
+ ],
+ "checks": [
+  {
+   "name": "tests red before the V1/V2 fix: the 2 added cases fail at 983357b6's page.py (long editor: only the cut textbox line, its text lines dropped; tabindex child: nested `textbox \"\" [e48]`)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "test red before the --find fix: test_find_reads_a_value fails at d55b1dc9 (`(nothing matches \"HAS TEXT\")`)",
+   "result": "pass",
+   "evidence": "red-find.txt"
+  },
+  {
+   "name": "full unit suite at 4e5fb688: 738 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (unit): the 2 r1 #286 cases, the 3 rf1 cases and every --find case pass at 4e5fb688 (16 passed)",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof (integration, t_abx checks 197 and 198 at 4e5fb688): fields.html's 3 editors each get a textbox line and `type` lands in each, 3 of 3 runs, in each of 3 full runs (lines 151-152)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "full integration at 4e5fb688, 3 runs (screen locked): each run 197 PASS, 1 FAIL, 5 not exercised; 195 checks passed in every run and every other check in 2 of 3; each run's one FAIL is a different known open flake in code this PR does not touch, also seen on main: #164 V1 and #164 RV1 key window (#209), #34 popup timing (#149)",
+   "result": "pass",
+   "evidence": "runs-union.txt"
+  },
+  {
+   "name": "tests untouched: git diff b0b017f0 HEAD -- abx/tests stealth-check/t_abx.py is 71 added lines, 0 removed or changed, so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "main-vs-branch regression run with the real abx CLI (throwaway Chrome 9392, local pages): every --find that main answers with an editor's text line the branch answers too (has text, zebra x2, closed on public), plus walrus/heron/san jose that main misses; rte-long keeps main's heading and both text lines under the textbox; nested.html has no nested textbox lines and `type` into the tab-child editor lands (`tab child Q`)",
+   "result": "pass",
+   "evidence": "e2e/branch-summary.json"
+  },
+  {
+   "name": "main-vs-branch regression over 8 real Chrome 158 captures: every StaticText line main lists and the branch lacks is inside a textbox value the branch shows whole, and --find on its text lists that textbox; the other missing lines are the r1 role renames",
+   "result": "pass",
+   "evidence": "lost-lines-main-vs-fix.txt"
+  },
+  {
+   "name": "existing fixtures render identically on main and 4e5fb688 (ax_dates, ax_fields, ax_roles), and ax_editors identically on r1 and 4e5fb688, default and --all",
+   "result": "pass",
+   "evidence": "fixtures-main-vs-fix.txt"
+  },
+  {
+   "name": "no new automation tell: the diff adds or removes no CDP call; test_allowlist.py passes",
+   "result": "pass",
+   "evidence": "tells-allowlist.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow in screen-state.txt, screen-state-2.txt, screen-state-3.txt); 5 checks reported NOT-EXERCISED in each run"
+  }
+ ],
+ "findings": [
+  {
+   "id": "RF1-N1",
+   "severity": "nit",
+   "lens": "limitation (no regression)",
+   "location": "abx/abx/page.py _editing_host",
+   "claim": "An editor nested in a contenteditable=false island of another editor (a widget caption) is not listed on its own: the control it is under, the outer editor, is editable, and Chrome ignores the island <div>, so no AX property shows the island is not editable. Its text stays in the outer editor's value. Main gave it no line either. The verifier's AX-parent rule would list it but lists a tabindex child under an ignored wrapper again (V2's defect).",
+   "evidence": "render-main-vs-fix.txt (nested.html: `textbox \"\" = \"island nested editable\"`, `textbox \"\" = \"caption text\"`); repro-main-vs-head.txt (nested.html e50 parent ignored)",
+   "reproduced": true,
+   "fix": "None now; revisit only if a real editor needs it."
+  },
+  {
+   "id": "RF1-N2",
+   "severity": "nit",
+   "lens": "pre-existing flake",
+   "location": "stealth-check/t_abx.py #164 V1/RV1 and #34 checks",
+   "claim": "No integration run at 4e5fb688 was clean: each of 3 runs failed one check, a different one each time, all open flakes in code this PR does not touch: #164 V1 and #164 RV1 caught the previous command's last keyup in their key window (#209), #34's popup did not open within its wait (#149). Main shows the same FAIL lines.",
+   "evidence": "runs-union.txt; integration.txt line 36; integration-2.txt line 37; integration-3.txt line 155; main: evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt line 38, evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt line 146",
+   "reproduced": true,
+   "fix": "#209 and #149 (open)."
+  }
+ ],
+ "summary": "V1 and V2 reproduced at 983357b6 and fixed, plus the --find gap V1's fix left. V1: a control's value stands in for the text under it only when its line shows the whole value (VALUE_CUT, 100 chars), so an editor holding more keeps its text lines and --find reaches them. V2: an editable, focusable node is an editor only when the control the snapshot lists it under is not editable; the verifier's AX-parent rule was not used because Chrome ignores some wrappers inside an editor (nested.html e50), recorded in DECISIONS.md. --find now also reads a line's value: a short editor's text is the value, and main found it as a text line. Tests first (added lines only), red then green; 738 unit pass; t_abx 197/198 pass in 3 of 3 runs; real-CLI main-vs-branch run and 8-capture render show nothing main lists is lost. Docs corrected (DECISIONS, DESIGN-abx, SKILL.md, --help, REPORT.md). Comment Sicko (no-comments) not spawned: no Agent tool in this session; the diff adds no comments beyond docstrings. Focus checks not exercised (screen locked); each integration run hit one known open flake (#209, #149)."
+}

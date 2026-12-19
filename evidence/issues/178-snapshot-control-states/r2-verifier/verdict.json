@@ -1,0 +1,96 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue 178 (json: title, body, comments)",
+  "evidence/issues/178-snapshot-control-states/INTENT.md",
+  "evidence/issues/178-snapshot-control-states/r1-verifier/verdict.json",
+  "evidence/issues/178-snapshot-control-states/rf1-coder/verdict.json",
+  "evidence/issues/178-snapshot-control-states/rf1-coder/hunt/www/values.html, hunt/render-diff.txt",
+  "evidence/issues/178-snapshot-control-states/r1-verifier/repro.py, hunt/render.py, compare_runs.py, integration-main.txt",
+  "evidence/issues/178-snapshot-control-states/r1-coder/capture.py, render_diff.py",
+  "git diff b239916..126e065 (fix wave: abx/abx/page.py, abx/tests/CONTRACT.md, abx/tests/test_snapshot.py, stealth-check/www/dates.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+  "abx/tests/test_snapshot.py:665-680, stealth-check/t_abx.py:748-760",
+  "dev-skills/devel-workflow/scripts/gate.py"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on the branch at 126e065: 654 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched: git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py; no merge on the branch; 0 removed/changed lines in test_snapshot.py and t_abx.py (13 lines added to test_snapshot.py, ax_dates.json new); the one changed line, the CONTRACT.md format_snapshot prose row (rf1 C1), ruled accepted by this verifier in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "V1 fixed, live through the real CLI: abx snapshot of stealth-check/www/dates.html (filled and empty date, time, month) on a throwaway Chrome is identical with main's and the branch's abx; the branch prints each part once as `spinbutton \"Month Month\" = \"1\"` with no \"01\"/\"02\"/\"mm\"/\"dd\"/\"yyyy\"/\"07\"/\"05\"/\"January\" text line (0 such lines in the transcript)",
+   "result": "pass",
+   "evidence": "live/diff.txt"
+  },
+  {
+   "name": "V1 fixed, render level on the verifier's own Chrome 158 captures: r1 page.py (b239916) vs HEAD differs only on dates.html, only by the drawn date/time text lines removed (30 local pages, default and --all)",
+   "result": "pass",
+   "evidence": "render-diff-r1-b239916-vs-head-pages.txt"
+  },
+  {
+   "name": "fix-wave rule on hunt pages (r1-verifier hunt.json, rf1-coder values.json, and this round's r2.html: aria-labelled link, <button name value>, ARIA combobox with listbox, combobox wrapping a textbox, contenteditable, file/color inputs, custom slider with text, gridcells, treeitem, menuitemradio, summary with aria-label): vs main no text line is added under any control that has an AX value, and every removed line is a StaticText that reappears as a control line or under one; <button value> has no AX value, so its visible text stays listed",
+   "result": "pass",
+   "evidence": "render-diff-main-ae01769-vs-head-hunt.txt"
+  },
+  {
+   "name": "issue proof, live: roles.html through the real CLI lists gridcell 8 (disabled) / 9 (selected), menuitemcheckbox Show carts (checked), menuitemradio Sort by time (checked), treeitem Lessons (expanded), DisclosureTriangle Price (expanded), collapsed ones on their own lines, both View details links' visible text under them; --find 2:30 finds the link (main: nothing matches); after abx click on More filters it shows (expanded, focused); main prints bare StaticText for all of these",
+   "result": "pass",
+   "evidence": "live/diff.txt"
+  },
+  {
+   "name": "main-vs-branch regression, same reproduction through the real CLI on one throwaway Chrome tab (port 9338): every local page except roles.html (and jsdialog.html, whose alert blocks commands) snapshots identically with main ae01769 and the branch, dates.html included",
+   "result": "pass",
+   "evidence": "live/diff.txt"
+  },
+  {
+   "name": "main-vs-branch render on the verifier's own capture of the 30 local pages (default and --all): only roles.html differs",
+   "result": "pass",
+   "evidence": "render-diff-main-ae01769-vs-head-pages.txt"
+  },
+  {
+   "name": "integration t_abx.py at 126e065: 134 PASS, 2 FAIL, 5 not exercised; #178 checks (date grid/menu/tree/summary states, link visible text, expanded after click) PASS; the 2 FAILs are #164 RV1 (open flake #209: its key list starts with the previous command's keyup ('u','e','latefield2')) and #34 (open flake #149), the same two checks that fail on main ae01769; the fix wave touches only _repeats in page.py",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch integration by check name: main ae01769 (r1 verifier's run; origin/main still ae01769) 131 PASS 2 FAIL vs branch 134 PASS 2 FAIL; no check passes on main and not on the branch; the FAIL sets are identical; the 3 extra branch checks are #178's",
+   "result": "pass",
+   "evidence": "main-vs-branch-integration.txt"
+  },
+  {
+   "name": "no new automation tell: the fix wave's abx/abx diff is 4+/3- lines in page.py _repeats with no CDP call; TELLS.md, probe.js, test_allowlist.py untouched; test_allowlist passes",
+   "result": "pass",
+   "evidence": "no-new-tell.txt"
+  },
+  {
+   "name": "focus/frontmost checks in t_abx.py (5)",
+   "result": "not-exercised",
+   "evidence": "Screen locked: screen-state.txt and screen-state-live.txt show com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED. The diff touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "R2-N1",
+   "severity": "nit",
+   "lens": "fix-wave diff",
+   "location": "abx/abx/page.py:231 (_repeats, value rule)",
+   "claim": "The value rule also hides visible text under a custom valued control whose text is not its value: `<div role=slider aria-valuenow=14 aria-valuetext=\"2 PM\">Afternoon slot</div>` lost the `StaticText \"Afternoon slot\"` line r1 printed (rf1's own values.html shows the same for `9 holes` under a spinbutton and `$50 max` under a slider). Main hides it too, so it is no regression; no issue proposed.",
+   "evidence": "render-diff-r1-b239916-vs-head-hunt.txt (r2.json default: '-  - StaticText \"Afternoon slot\" [e33]'); render-head-r2.txt",
+   "reproduced": true,
+   "fix": "None needed now."
+  }
+ ],
+ "summary": "Narrowed round 2 on the rf1 fix wave. V1 (should-fix) is fixed: with the value rule a date/time field's parts print once; dates.html snapshots identically with main and the branch through the real CLI, and on the verifier's own Chrome 158 captures r1-vs-HEAD differs only by those drawn-text lines removed. V2 (should-fix) is resolved by the finding's second option: DECISIONS.md records why #105's absence-means-collapsed rule is kept for treeitem, its claim that changing it would edit the tests commit's assertions checks out (test_snapshot.py:673,675, t_abx.py:755), SKILL.md says a closed tree item shows no state; the general aria-expanded=false gap is proposed below as a new issue. C1 (the CONTRACT.md prose row changed in tests commit eb567ee) is ruled accepted in DECISIONS.md by this verifier; no test assertion was removed or changed. Regression: all local pages except roles.html snapshot identically with main and the branch through the CLI and in the render diff; integration 134 PASS / 2 FAIL with the FAIL set identical to main ae01769's (open flakes #209, #149); 5 focus checks not exercised (screen locked). No CDP or tell change. One nit (R2-N1): text under a custom valued control is hidden, as on main. Pre-existing on main, one line: #209 and #149 integration flakes."
+}

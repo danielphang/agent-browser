@@ -1,0 +1,13 @@
+# same harness (branch stealth-check/t_abx.py), same ports 9343/8781, screen locked both runs
+# branch = worktree HEAD 42a7f022 (integration.txt); main = origin/main 84774172 abx/ + branch t_abx.py (integration-main.txt)
+branch: Counter({'PASS': 227, 'NOT-EXERCISED': 9})
+main:   Counter({'PASS': 223, 'NOT-EXERCISED': 9, 'FAIL': 4})
+check names only in one run: []
+
+## checks whose results differ (main -> branch)
+main=['FAIL'] branch=['PASS'] :: slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still loading`, not 3; then `wait --text` f
+main=['FAIL'] branch=['PASS'] :: slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with a url= or url=? line, not the exit-3 
+main=['FAIL'] branch=['PASS'] :: slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back exits 0 with `url=<slow page>` or 
+main=['FAIL'] branch=['PASS'] :: slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still loading`), `abx open` of another pag
+
+checks main passes that the branch fails: 0

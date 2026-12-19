@@ -1,0 +1,136 @@
+# main-vs-branch, same reproduction. Raw runs: repro-main.txt, repro-branch.txt. diff below (< main 826c34a, > branch bfde7d7); scratch tmp dir names differ per run.
+$ diff repro-main.txt repro-branch.txt
+1c1
+< $ uv run --project <main tree>/abx python repro.py <main tree>   # main=826c34a branch=bfde7d7
+---
+> $ uv run --project <branch tree>/abx python repro.py <branch tree>   # main=826c34a branch=bfde7d7
+3,5c3,5
+< Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/.venv
+<    Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx
+<       Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx
+---
+> Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch/abx/.venv
+>    Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch/abx
+>       Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch/abx
+7c7
+< tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main
+---
+> tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch
+9c9
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> CRASH ValueError: invalid literal for int() with base 10: '92x2'
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=92x2 is not a port number
+11c11
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> CRASH ValueError: invalid literal for int() with base 10: ''
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT= is not a port number
+13c13
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> CRASH ValueError: invalid literal for int() with base 10: '9²22'
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9²22 is not a port number
+15,16c15
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT= 9222 is not a port number
+18,19c17,18
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9222
+>  is not a port number
+21,22c20
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=+9222 is not a port number
+24,25c22
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9_222 is not a port number
+27,28c24,25
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p; everyday data dir: False
+30,31c27,28
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=0 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=0 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p; everyday data dir: False
+33,34c30,31
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=99999 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/p; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=99999 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p; everyday data dir: False
+36c33
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> Fail(code 2): ABX_PORT=92x2 contradicts profile 'work' (port 9336); unset it
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=92x2 is not a port number
+38c35
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> CRASH ValueError: invalid literal for int() with base 10: '9²22'
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9²22 is not a port number
+40,41c37,38
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9336 agent=work; argv --user-data-dir=rel
+<     dir Chrome opens (from cwd /): /rel; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9336 agent=work; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel; everyday data dir: False
+43c40
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> Fail(code 2): ABX_PORT= 9336 contradicts profile 'work' (port 9336); unset it
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT= 9336 is not a port number
+45,46c42,43
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9399 agent=main; argv --user-data-dir=rel
+<     dir Chrome opens (from cwd /): /rel; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel; everyday data dir: False
+48,49c45,46
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9336 agent=work; argv --user-data-dir=rel
+<     dir Chrome opens (from cwd /): /rel; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9336 agent=work; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel; everyday data dir: False
+51,52c48,49
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9399 agent=main; argv --user-data-dir=Users/dphang/Library/Application Support/Google/Chrome
+<     dir Chrome opens (from cwd /): /Users/dphang/Library/Application Support/Google/Chrome; everyday data dir: True
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/Users/dphang/Library/Application Support/Google/Chrome
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/Users/dphang/Library/Application Support/Google/Chrome; everyday data dir: False
+54c51
+<     cwd=/ -> Fail(code 2): Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+---
+>     cwd=/ -> Fail(code 2): /Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+56,57c53,54
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9399 agent=main; argv --user-data-dir=../x
+<     dir Chrome opens (from cwd /): /x; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/../x
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/x; everyday data dir: False
+59,60c56,57
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9399 agent=main; argv --user-data-dir=.
+<     dir Chrome opens (from cwd /): /; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap; everyday data dir: False
+62c59
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9399 agent=main; argv --user-data-dir=/Users/dphang/.agent-chrome-x
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/Users/dphang/.agent-chrome-x
+65,66c62,63
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/a/../b
+<     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk/b; everyday data dir: False
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/a/../b
+>     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/b; everyday data dir: False
+68c65
+<     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8xzm55xk -> guard passed; port=9222 agent=main; argv --user-data-dir=/Users/dphang/.agent-chrome
+---
+>     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9222 agent=main; argv --user-data-dir=/Users/dphang/.agent-chrome
+diff-exit=1

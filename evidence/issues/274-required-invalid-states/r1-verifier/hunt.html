@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>hunt274</title>
+<!-- r1 verifier hunt page for #274: field kinds the tests do not cover. Served from a scratch copy, never a real site. -->
+<body>
+<h1>Hunt page</h1>
+<form action=page2.html>
+  <p><label>First name <input name=first required value=Ann></label></p>
+  <p><label>Work email <input name=wemail type=email required value="a@b.co"></label></p>
+  <p><label>Message <textarea name=msg required></textarea></label></p>
+  <p><label>Country <select name=country required><option value="">Choose</option><option>France</option></select></label></p>
+  <p>Size <label><input type=radio name=size value=s required> Small</label><label><input type=radio name=size value=m> Medium</label></p>
+  <p><label>Guests <input name=guests type=number min=1 max=5 value=9></label></p>
+  <p><label>Coupon <input name=coupon value=XYZ aria-invalid=true></label></p>
+  <p><label>Notes <input name=notes value=teh aria-invalid=spelling></label></p>
+  <p><label>Locked <input name=locked required disabled></label></p>
+  <p><span id=bio-l>Bio</span> <span role=textbox contenteditable aria-labelledby=bio-l aria-required=true></span></p>
+  <p><label><input name=terms type=checkbox required checked> Terms</label></p>
+  <p><button>Send</button></p>
+</form>
+<p id=out></p>
+<script>
+const out = document.getElementById('out');
+document.forms[0].addEventListener('invalid', e => { out.textContent = (out.textContent || 'Refused:') + ' ' + e.target.name; }, true);
+</script>
+</body>

@@ -1,0 +1,33 @@
+$ cd abx && uv run pytest -q   # tree: branch-m2
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v201/full/branch-m2/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v201/full/branch-m2/abx
+Installed 7 packages in 11ms
+.........................F.............................................. [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+___________________ test_pick_none_when_ambiguous_or_foreign ___________________
+
+    def test_pick_none_when_ambiguous_or_foreign():
+        before = [T("A")]
+        assert chrome.pick_new_tab(before, before, "A") is None
+>       assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+E       AssertionError: assert 'N1' is None
+E        +  where 'N1' = <function pick_new_tab at 0x10ba62520>([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}], ([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}] + [{'targetId': 'N1', 'type': 'page', 'url': 'about:blank', 'title': '', ...}]), 'A')
+E        +    where <function pick_new_tab at 0x10ba62520> = chrome.pick_new_tab
+
+tests/test_cdp.py:226: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cdp.py::test_pick_none_when_ambiguous_or_foreign - Assertio...
+1 failed, 768 passed in 74.43s (0:01:14)
+exit: 1

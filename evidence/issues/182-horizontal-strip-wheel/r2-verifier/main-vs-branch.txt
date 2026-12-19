@@ -1,0 +1,16 @@
+cmd | main | branch-r2 | r1-branch
+D.1 click | exit=1 error: not clickable (off-screen) [picked none;] | exit=0 ok [picked 25;] | exit=0 ok [picked 25;]   <- differs
+D.2 click | exit=1 error: not clickable (off-screen) [picked none;] | exit=1 error: not clickable (off-screen) [picked 25;] | exit=1 error: not clickable (off-screen) [picked 25;]
+D.3 click | exit=1 error: not clickable (off-screen) [picked none;] | exit=0 ok [picked 30;] | exit=0 ok [picked 30;]   <- differs
+D.4 click | exit=0 ok [picked 1; mousedowns=['d1']] | exit=0 ok [picked 1; mousedowns=['d25', 'd30', 'd1']] | exit=0 ok [picked 1; mousedowns=['d25', 'd30', 'd1']]
+H.1 click | exit=1 error: not clickable (off-screen) [picked none;, hovered none;] | exit=0 ok [picked l40;, hovered none;] | exit=0 ok [picked l40;, hovered none;]   <- differs
+H.2 click | exit=1 error: not clickable (off-screen) [picked none;, hovered none;] | exit=0 ok [picked l80;, hovered none;] | exit=0 ok [picked l80;, hovered none;]   <- differs
+H.3 click | exit=1 error: not clickable (covered by body) [picked none;, hovered none;] | exit=0 ok [picked s3;, hovered none;] | exit=1 error: not clickable (off-screen) [picked l80;, hovered none;]   <- differs
+H.4 click | exit=1 error: not clickable (off-screen) [picked none;, hovered none;] | exit=0 ok [picked corner;, hovered none;] | exit=0 ok [picked corner;, hovered none;]   <- differs
+H.5 click | exit=1 error: not clickable (covered by body) [picked none;, hovered none;] | exit=1 error: not clickable (off-screen) [picked corner;, hovered none;] | exit=1 error: not clickable (off-screen) [picked corner;, hovered none;]
+H.6 hover | exit=1 error: not clickable (covered by body) [picked none;, hovered none; mousedowns=[]] | exit=0 ok [picked corner;, hovered h9; mousedowns=['l40', 'l80', 's3', 'corner']] | exit=0 ok [picked corner;, hovered h9; mousedowns=['l40', 'l80', 'corner']]   <- differs
+F.1 click | exit=1 error: not clickable (off-screen) [mousedowns=[]] | exit=0 ok [mousedowns=['d25']] | exit=0 ok [mousedowns=['d25']]   <- differs
+N.1 click | exit=1 error: not clickable (off-screen) [mousedowns=[]] | exit=0 ok [mousedowns=['d5']] | exit=1 error: not clickable (off-screen) [mousedowns=[]]   <- differs
+N.2 click | exit=1 error: not clickable (off-screen) [mousedowns=[]] | exit=0 ok [mousedowns=['d12']] | exit=0 ok [mousedowns=['d12']]   <- differs
+N.3 click | exit=1 error: not clickable (off-screen) [mousedowns=[]] | exit=0 ok [mousedowns=['d5']] | exit=1 error: not clickable (off-screen) [mousedowns=[]]   <- differs
+N.4 click | exit=1 error: not clickable (off-screen) [mousedowns=[]] | exit=0 ok [mousedowns=['d12']] | exit=0 ok [mousedowns=['d12']]   <- differs

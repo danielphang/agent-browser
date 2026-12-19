@@ -1,0 +1,23 @@
+$ uv run --project abx python r1-verifier/killed_cli.py abx   (branch f3ecfe1, default limit)
+src=/Users/dphang/dev/agent-browser-wt/issue-189/abx ABX_MAX_WAIT=(unset) t0=1796499566; seeded hist=[-10] (s from t0)
+
+--- attempt 1 at t0+0.0s: exit=1 after 0.1s
+stdout: error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting
+stderr: abx from: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/cli.py | cdp: Target.getTargets | cdp: Target.attachToTarget
+pacing.json unchanged: True; hist (s from t0)=[-10]; next (s from t0)=-5
+
+--- attempt 2 at t0+0.1s: exit=1 after 0.1s
+stdout: error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting
+stderr: abx from: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/cli.py | cdp: Target.getTargets | cdp: Target.attachToTarget
+pacing.json unchanged: True; hist (s from t0)=[-10]; next (s from t0)=-5
+
+--- attempt 3 at t0+0.1s: exit=1 after 0.1s
+stdout: error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting
+stderr: abx from: /Users/dphang/dev/agent-browser-wt/issue-189/abx/abx/cli.py | cdp: Target.getTargets | cdp: Target.attachToTarget
+pacing.json unchanged: True; hist (s from t0)=[-10]; next (s from t0)=-5
+
+actions.jsonl rows:
+{"ts": 1796499565.8163478, "agent": "main", "command": "open", "args": {"dialog": "dismiss", "url": "https://paced.test/"}, "domain": "paced.test", "waited_s": 0.0, "cap": "1/1h", "duration_s": 0.006, "result": "error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting", "url": "", "status": null}
+{"ts": 1796499565.875563, "agent": "main", "command": "open", "args": {"dialog": "dismiss", "url": "https://paced.test/"}, "domain": "paced.test", "waited_s": 0.0, "cap": "1/1h", "duration_s": 0.005, "result": "error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting", "url": "", "status": null}
+{"ts": 1796499565.9353569, "agent": "main", "command": "open", "args": {"dialog": "dismiss", "url": "https://paced.test/"}, "domain": "paced.test", "waited_s": 0.0, "cap": "1/1h", "duration_s": 0.006, "result": "error: paced: next act on paced.test allowed in 3590s (cap 1 per 1h); not waiting", "url": "", "status": null}
+exit=0

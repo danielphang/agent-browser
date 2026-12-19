@@ -1,0 +1,43 @@
+$ git rev-parse --short HEAD: b29c6ce5 (page.py unfixed; the new tests added, uncommitted)
+$ cd abx && uv run pytest -q tests/test_range_click.py tests/test_type.py -k "own_id_is_thumb or own_role_is_spinbutton"
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ae47850>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2343/test_date_field_whose_own_role0')
+
+    def test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part(monkeypatch, tmp_path):
+        """#346 r1-review R346-1, the same walk as a range's thumb: the input's own role must not stand in for a part."""
+        cdp = SpinbuttonDateFieldCDP("date", DATE_PARTS)
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+        x, y, w, h = DATE_PARTS[0][2]
+>       assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+E       AssertionError: [{'type': 'mousePressed', 'x': 141.04070268821914, 'y': 207.68279939061628, 'button': 'left', ...}]
+E       assert [(False, True)] == [(True, True)]
+E         
+E         At index 0 diff: (False, True) != (True, True)
+E         Use -v to get more diff
+
+tests/test_type.py:390: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[0]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[1]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[2]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[3]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[4]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[5]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[6]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[7]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[8]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[9]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[10]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[11]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[12]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[13]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[14]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[15]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[16]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[17]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[18]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_own_id_is_thumb_presses_inside_its_thumb[19]
+FAILED tests/test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part
+21 failed, 82 deselected in 0.18s
+exit=1

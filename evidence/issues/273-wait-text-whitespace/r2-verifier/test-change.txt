@@ -1,0 +1,32 @@
+=== head-oldfake: head code 4a2c9dbf + the OLD test_frames.py regex (anchored, as on main and before 2a11bfc2)
+$ cd head-oldfake/abx && uv run pytest -q tests/test_frames.py
+FAILED tests/test_frames.py::test_wait_finds_a_frame_the_page_adds_late - ass...
+FAILED tests/test_frames.py::test_wait_lists_frames_about_once_a_second_then_times_out
+FAILED tests/test_frames.py::test_wait_reads_no_ax_tree_on_a_page_with_no_frame
+FAILED tests/test_frames.py::test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings
+FAILED tests/test_frames.py::test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one
+FAILED tests/test_frames.py::test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists
+6 failed, 31 passed in 4.53s
+[pytest exit 1]
+=== main-newfake: main code ce6ca774 + the NEW test_frames.py regex (unanchored, 2a11bfc2)
+$ cd main-newfake/abx && uv run pytest -q tests/test_frames.py
+37 passed in 20.85s
+[pytest exit 0]
+=== head: head code 4a2c9dbf + head tests (as committed)
+$ cd head/abx && uv run pytest -q tests/test_frames.py
+37 passed in 20.76s
+[pytest exit 0]
+=== t4914: tests commit 4914be1e (code = round-1 Python collapse); the 2 new cases should be red
+$ cd t4914/abx && uv run pytest -q tests/test_wait_text.py
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Gift\ufeffcard]
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Unit\x1fsep]
+2 failed, 12 passed in 6.56s
+[pytest exit 1]

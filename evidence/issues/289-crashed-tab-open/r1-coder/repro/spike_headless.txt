@@ -1,0 +1,37 @@
+mode=headless chrome=Chrome/158.0.8127.108
+=== CRASH: renderer of a tab on page2.html crashed (Page.crash, test-only)
+  first session=AC02C80CD2E233F680D62ACC9736A960; navigate /page2.html?tag=crash: [0.01, {"frameId": "B8AD32647E63459F4DC23062F510EBA2", "loaderId": "BB01C08D1244C00F59648DC175972E49", "isDownload": false}]
+  [event] Inspector.targetCrashed session=AC02C80CD2E233F680D62ACC9736A960
+  Page.crash: [2.002, "TIMEOUT"]
+--- crashed tab: fresh session
+  fresh session=EC090C38761DB431E94F6F7C24C93A16
+  Target.getTargets (this target): {"targetId": "B8AD32647E63459F4DC23062F510EBA2", "type": "page", "title": "Page two", "url": "http://127.0.0.1:8899/page2.html?tag=crash", "attached": true, "ca…
+  Page.getNavigationHistory: 0.010s {"currentIndex": 1, "entries": [{"id": 8, "url": "about:blank", "userTypedURL": "about:blank", "title": "", "transitionType": "auto_toplevel"}, {"id": 10, "url"…
+  Page.getLayoutMetrics: 4.006s "TIMEOUT"
+  Page.captureScreenshot: 0.012s {"code": -32603, "message": "Internal error"}
+  Page.createIsolatedWorld: 4.009s "TIMEOUT"
+  Emulation.setFocusEmulationEnabled: 4.003s "TIMEOUT"
+  Page.enable: 4.015s "TIMEOUT"
+  [event] Inspector.targetReloadedAfterCrash session=AC02C80CD2E233F680D62ACC9736A960
+  Page.navigate after crash: 0.012s {"frameId": "B8AD32647E63459F4DC23062F510EBA2", "loaderId": "C796A67052CA6C1A101DD35AEB6AD9D2", "isDownload": false}
+  createIsolatedWorld after navigate: [0.011, {"executionContextId": 6}]
+  location.href after navigate: [0.011, {"result": {"type": "string", "value": "http://127.0.0.1:8899/index.html?tag=after"}}]
+=== DIALOG: alert the page opened while no session had Page enabled
+  first session=9410623D3D75BF6D13FA4370668D09A7; navigate /jsdialog.html?tag=dlg: [0.011, {"frameId": "843749F6622A1B85D8CAFD5C3492BF58", "loaderId": "EE23CBF4D74884C151CB4FA0739C0042", "isDownload": false}]
+  page alert in 200 ms (main-world eval, test-only): [0.012, {"result": {"type": "number", "value": 1, "description": "1"}}]
+--- dialog-blocked tab: fresh session
+  fresh session=CC610FE57CAE2287F907F309127B505E
+  Target.getTargets (this target): {"targetId": "843749F6622A1B85D8CAFD5C3492BF58", "type": "page", "title": "Dialogs", "url": "http://127.0.0.1:8899/jsdialog.html?tag=dlg", "attached": true, "ca…
+  Page.getNavigationHistory: 0.011s {"currentIndex": 1, "entries": [{"id": 15, "url": "about:blank", "userTypedURL": "about:blank", "title": "", "transitionType": "auto_toplevel"}, {"id": 17, "url…
+  Page.getLayoutMetrics: 4.013s "TIMEOUT"
+  Page.captureScreenshot: 4.005s "TIMEOUT"
+  Page.createIsolatedWorld: 4.012s "TIMEOUT"
+  Emulation.setFocusEmulationEnabled: 4.012s "TIMEOUT"
+  Page.enable: 4.002s "TIMEOUT"
+  [event] Page.javascriptDialogClosed session=CC610FE57CAE2287F907F309127B505E
+  Page.navigate with the alert open: 0.012s {"frameId": "843749F6622A1B85D8CAFD5C3492BF58", "loaderId": "1D6A6514A92DDDA1EB91142B00240FC4", "isDownload": false}
+  Target.getTargets after navigate: {"targetId": "843749F6622A1B85D8CAFD5C3492BF58", "type": "page", "title": "probe", "url": "http://127.0.0.1:8899/index.html?tag=afterdlg", "attached": true, "ca…
+  createIsolatedWorld after navigate: [0.011, {"executionContextId": 11}]
+  location.href after navigate: [0.014, {"result": {"type": "string", "value": "http://127.0.0.1:8899/index.html?tag=afterdlg"}}]
+  events seen: ['Inspector.targetCrashed', 'Inspector.targetReloadedAfterCrash', 'Page.domContentEventFired', 'Page.frameAttached', 'Page.frameDetached', 'Page.frameNavigated', 'Page.frameRequestedNavigation', 'Page.frameStartedLoading', 'Page.frameStartedNavigating', 'Page.frameStoppedLoading', 'Page.frameSubtreeWillBeDetached', 'Page.javascriptDialogClosed', 'Page.loadEventFired', 'Target.attachedToTarget', 'Target.detachedFromTarget']
+exit 0

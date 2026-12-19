@@ -1,0 +1,18 @@
+# t_abx.py at c176bde, 2 runs, screen locked (screen-state.txt). Each run's FAIL, and that check's line in the other run.
+## run 1 (integration.txt) FAIL -> run 2 (integration-rerun.txt)
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latef
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latef
+## run 2 (integration-rerun.txt) FAIL -> run 1 (integration.txt)
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (4
+## summaries
+integration-rerun.txt:SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+integration.txt:SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+## launch checks
+integration-rerun.txt:PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail='' 
+integration-rerun.txt:PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote
+integration.txt:PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chro
+integration.txt:PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote-debug
+## open flake issues (gh issue view, state + title)
+#209 OPEN t_abx.py: #164 V1 check 'a focusable icon that focuses its field 100 ms after the click' is flaky: its key window catches the previous command's last keyup
+#149 OPEN t_abx.py: #34 check 'tab the page opened during wait --text is adopted by the next command' is flaky

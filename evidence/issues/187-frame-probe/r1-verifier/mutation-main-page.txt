@@ -1,0 +1,32 @@
+# mutation: main's abx/abx/page.py with the branch tests; restored after
+$ git checkout origin/main -- abx/abx/page.py && git diff --stat HEAD
+ abx/abx/page.py | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+$ cd abx && uv run pytest -q tests/test_world.py tests/test_frames.py
+F.....................................                                   [100%]
+=================================== FAILURES ===================================
+________ test_open_on_another_site_reads_the_new_page_in_the_abx_world _________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1523/test_open_on_another_site_read0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1068883e0>
+
+    def test_open_on_another_site_reads_the_new_page_in_the_abx_world(tmp_path, monkeypatch):
+        monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+        monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+        monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+        run = cli.Run(cli.parser().parse_args(["open", B]), {"ABX_HOME": str(tmp_path)})
+        fake = FakeChrome()
+        run.cdp, run.tab = fake, Tab(fake, "T", "S")
+        run.pacer.sleep = lambda s: None
+        asyncio.run(run.cmd_open())
+>       assert f"url={B} title=B" in run.lines, run.lines
+E       AssertionError: ['url=https://b.test/frame.html title=Frame']
+E       assert 'url=https://b.test/ title=B' in ['url=https://b.test/frame.html title=Frame']
+E        +  where ['url=https://b.test/frame.html title=Frame'] = <abx.cli.Run object at 0x1068a8c20>.lines
+
+tests/test_world.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_world.py::test_open_on_another_site_reads_the_new_page_in_the_abx_world
+1 failed, 37 passed in 20.99s
+[exit 1]
+$ git checkout HEAD -- abx/abx/page.py && git status --short abx

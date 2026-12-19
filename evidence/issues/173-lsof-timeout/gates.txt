@@ -1,0 +1,18 @@
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-173-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch front restore, no focus steal, restored after new-tab click), which run chrome_pid through restore_front"], "blocking": 0, "should_fix": 0, "nit": 5, "rejected_deviations": 0}
+exit=0
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-173-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (frontmost restored after launch, no focus steal, restored after new-tab click) \u2014 the only integration checks that run restore_front -> chrome_pid with a frontmost app to give back"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-review/verdict.json
+{"gate": "pass", "stage": "issue-173-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+
+Spot checks (gatekeeper):
+- r1-verifier/lsof-timing.txt:113-115: 'lsof: avoiding stat(/Volumes/.timemachine/home._smb._tcp.local./.../Shared): -b was specified.' — matches verifier V1 and summary.
+- r1-verifier/proof-branch.txt:42-45: stalled-lsof 'abx snapshot' prints ok, real 2.10 — matches verifier check 4.
+- r1-review/subprocess-run-timeout.txt: CPython 3.13.13 run() calls process.kill() then process.wait() with no timeout on POSIX — matches reviewer R1.
+- r1-review/chrome-pid-tests.txt: 2 passed, stalled test 2.00s — matches reviewer check 3.
+- Tests diff re-run at 4ff7306: 17f31ba numstat '24 0 abx/tests/test_focus.py'; git log -p --first-parent --no-merges 17f31ba..HEAD -- abx/tests stealth-check/t_abx.py is 0 lines; no merges. No removed or changed test line, nothing to rule.

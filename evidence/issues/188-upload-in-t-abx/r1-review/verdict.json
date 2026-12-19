@@ -1,0 +1,57 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 188 (body; no comments), gh issue view 161",
+    "gh pr view 268 (title, body 34 lines, not draft, head 0eab909f)",
+    "gh pr diff 268; git diff origin/main...HEAD outside evidence/ (DECISIONS.md, README.md, TELLS.md, abx/tests/test_it_coverage.py, abx/tests/test_upload.py, stealth-check/t_abx.py, stealth-check/www/upframe.html, stealth-check/www/upframes.html, deleted stealth-check/t_upload.py)",
+    "origin/main:stealth-check/t_upload.py (run_checks, the snapshot/decoy/later-click checks)",
+    "stealth-check/t_abx.py (check, abx, wait_for, page_line, REF/ref, check_focus, run_checks step 13b-15, main, ALL_CHECKS indices 144-175 via ast)",
+    "stealth-check/www/probe.js (X.clicks, X.focusLog, up field), stealth-check/www/upload.html",
+    "evidence/issues/188-upload-in-t-abx/REPORT.md, r1-coder/verdict.json, r1-verifier/verdict.json",
+    "r1-verifier/integration-branch.txt (30 PASS upload lines, SUMMARY 175/0/5), r1-verifier/mutation-cover-fileok.txt and .diff, r1-verifier/main-vs-branch.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch at 0eab909f (689 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: after tests commit 57aecf45, abx/tests and t_abx.py lose no line (0 removed; no merge commits; origin/main 340a2ec9 is an ancestor of HEAD)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration run t_abx.py on the branch (verifier's run at e2abe17b, re-read here; later commits touch only evidence/ and DECISIONS.md): 175 PASS, 0 FAIL, 5 not exercised, exit 0", "result": "pass", "evidence": "../r1-verifier/integration-branch.txt"},
+    {"name": "issue proof: COVER_JS fileOk broken (over = false) fails the two 'Upload photo' upload checks, exit 1 (verifier's run, re-read here; the other two FAILs are the known #149 and exact-flags flakes)", "result": "pass", "evidence": "../r1-verifier/mutation-cover-fileok.txt"},
+    {"name": "main-vs-branch regression run: no check does better on main (verifier's compare, re-read here)", "result": "pass", "evidence": "../r1-verifier/main-vs-branch.txt"},
+    {"name": "focus checks, including focus-steal over the upload commands", "result": "not-exercised", "evidence": "screen locked in every run: ../r1-verifier/screen-state.txt (com.apple.loginwindow); reviewer ran no integration"}
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "stealth-check/t_abx.py:1187, 1190, 1246",
+      "claim": "ALL_CHECKS[162 + 2 * i], ALL_CHECKS[163 + 2 * i] and ALL_CHECKS[174 + i] make the reader count list positions to know which check a line reports. The indices are correct today (ast dump: 162/164 are the two overlay exit checks, 174/175 the cross and nested refusals), and positional ALL_CHECKS[n] is the file's existing convention, so this only adds to an existing cost.",
+      "reproduced": true,
+      "fix": "None in this PR. If t_abx.py ever moves to named checks, do it file-wide."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py:1227-1231 (frame_refs)",
+      "claim": "frame_refs re-implements the snapshot line shape because REF only matches `[e\\d+]` refs, but it drops REF's optional state group `(?: \\([a-z, ]+\\))?` (#105). A frame file input listed with a state such as `(focused)` would make frame_refs return None, and the three #161 checks would FAIL with refs={}. It fails loudly, never falsely passes. Not reproduced: no run has listed a state on these inputs.",
+      "reproduced": false,
+      "fix": "Add the same optional state group to the frame_refs regex."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/188-upload-in-t-abx/REPORT.md (Unproven / not exercised; Checks)",
+      "claim": "REPORT.md predates the r1-verifier round: it says the main-vs-branch regression run is left to the verifier and its table has only r1-coder rows. The run exists (r1-verifier/main-vs-branch.txt). For the orchestrator at report time, not a coder fix wave.",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py and drop the stale 'left to the verifier' line."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. The diff does what #188 and #161 ask with a net deletion outside evidence/ (273 added, 265 removed): check_upload() moves t_upload.py's cases onto t_abx's own helpers, adds the three iframe cases, and t_upload.py and its README line are gone. abx/abx is unchanged, so no new tell and no CDP method. Every new check reads events the page logged, and the negative checks guard against crashes (pl is not None, bool(got)). ALL_CHECKS indices 146-175 map to the right names. Docs: README, TELLS C18 and the test_upload.py docstring were updated, and nothing else names t_upload.py. Test changes are ruled in DECISIONS.md (r1-verifier). The evidence proves the Done-when: 30 upload PASS lines in integration-branch.txt, and the COVER_JS fileOk mutation fails exactly the two overlay checks. Behaviour lens on test_it_coverage.py: it reads the CLI's public usage and the harness source, so it survives internal renames. Its gap, that a defined but uncalled check function still passes, is the verifier's V1 and predates this PR. Three nits: positional index arithmetic, a frame_refs regex narrower than REF (not reproduced), and REPORT.md needing a regeneration after r1-verifier. Focus checks are not exercised because the screen was locked."
+}

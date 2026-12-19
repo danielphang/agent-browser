@@ -1,0 +1,7 @@
+integration.txt ran on afd9036e plus the uncommitted fix (its git status: M abx/abx/cli.py, DESIGN-abx.md, SKILL.md).
+That fix was then committed as 116d2c25 unchanged. Runtime files at HEAD vs the run:
+$ git diff 116d2c25 -- abx stealth-check   (working tree now vs HEAD: empty = nothing changed since)
+[exit 0]
+$ git diff --stat afd9036e 116d2c25 -- abx stealth-check   (what the run had on top of afd9036e)
+ abx/abx/cli.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)

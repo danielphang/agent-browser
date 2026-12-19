@@ -1,0 +1,12 @@
+$ git log --merges --oneline 54030360..HEAD
+$ git log -p --first-parent --no-merges 54030360..HEAD -- abx/tests stealth-check/t_abx.py
+(end; empty above = untouched)
+$ git show --numstat --format=%H 54030360 -- abx/tests stealth-check/t_abx.py   (added removed path)
+540303604595af3622993dfe498760d3f8247ac2
+
+3	0	abx/tests/test_allowlist.py
+149	0	abx/tests/test_download.py
+50	0	stealth-check/t_abx.py
+$ git rev-parse origin/main; git merge-base HEAD origin/main
+8c9f07af84af46acf43f75fc660bd450669d7437
+8c9f07af84af46acf43f75fc660bd450669d7437

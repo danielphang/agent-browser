@@ -1,0 +1,18 @@
+$ git show --stat --format="%h %s" 17f31ba
+17f31ba tests for #173: chrome_pid gives up on a stalled lsof and passes -b
+
+ abx/tests/test_focus.py | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+$ git show --numstat --format= 17f31ba -- abx/tests stealth-check/t_abx.py
+24	0	abx/tests/test_focus.py
+
+$ git log -p --first-parent --no-merges 17f31ba..HEAD -- abx/tests stealth-check/t_abx.py
+(end; empty means untouched)
+
+$ git log --merges --oneline 17f31ba..HEAD
+(end; no merges)
+
+$ git merge-base HEAD origin/main; git rev-parse origin/main
+363e48b34f639f04188297e49e77ff7d24f69dfd
+363e48b34f639f04188297e49e77ff7d24f69dfd

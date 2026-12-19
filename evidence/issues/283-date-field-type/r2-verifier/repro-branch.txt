@@ -1,0 +1,360 @@
+# branch: /Users/dphang/dev/agent-browser-wt/issue-283
+git: 8044f652 evidence for #283: rf1 coder (V1 repro, red/unit, t_abx.py, main vs branch on the edge pages)
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e8]
+- Date "Tee date" = "2027-01-02" [e2]
+  - spinbutton "Month Month" = "1" [e43]
+  - StaticText "/" [e12]
+  - spinbutton "Day Day" = "2" [e45]
+  - StaticText "/" [e14]
+  - spinbutton "Year Year" = "2027" [e47]
+  - button "Show date picker Show date picker" [e32]
+- Date "Return date" [e3]
+  - spinbutton "Month Month" = "0" [e50]
+  - StaticText "/" [e17]
+  - spinbutton "Day Day" = "0" [e52]
+  - StaticText "/" [e19]
+  - spinbutton "Year Year" = "0" [e54]
+  - button "Show date picker Show date picker" [e34]
+- InputTime "Tee time" = "07:05" [e22]
+  - spinbutton "Hours Hours" = "7" [e57]
+  - StaticText ":" [e24]
+  - spinbutton "Minutes Minutes" = "5" [e59]
+  - spinbutton "AM/PM AM/PM" = "1" [e61]
+  - button "Show time picker Show time picker" [e36]
+- DateTime "Season" = "2027-01" [e4]
+  - spinbutton "Month Month" = "1" [e64]
+  - spinbutton "Year Year" = "2027" [e66]
+  - button "Show month picker Show month picker" [e38]
+
+$ abx type e2 01/15/2028 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e8]
+- Date "Tee date" = "2028-01-15" [e2]
+  - spinbutton "Month Month" = "1" [e43]
+  - StaticText "/" [e12]
+  - spinbutton "Day Day" = "15" [e45]
+  - StaticText "/" [e14]
+  - spinbutton "Year Year" = "2028" (focused) [e47]
+  - button "Show date picker Show date picker" [e32]
+- Date "Return date" [e3]
+  - spinbutton "Month Month" = "0" [e50]
+  - StaticText "/" [e17]
+  - spinbutton "Day Day" = "0" [e52]
+  - StaticText "/" [e19]
+  - spinbutton "Year Year" = "0" [e54]
+  - button "Show date picker Show date picker" [e34]
+- InputTime "Tee time" = "07:05" [e22]
+  - spinbutton "Hours Hours" = "7" [e57]
+  - StaticText ":" [e24]
+  - spinbutton "Minutes Minutes" = "5" [e59]
+  - spinbutton "AM/PM AM/PM" = "1" [e61]
+  - button "Show time picker Show time picker" [e36]
+- DateTime "Season" = "2027-01" [e4]
+  - spinbutton "Month Month" = "1" [e64]
+  - spinbutton "Year Year" = "2027" [e66]
+  - button "Show month picker Show month picker" [e38]
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e72]
+- Date "Tee date" = "2027-01-02" [e68]
+  - spinbutton "Month Month" = "1" [e107]
+  - StaticText "/" [e76]
+  - spinbutton "Day Day" = "2" [e109]
+  - StaticText "/" [e78]
+  - spinbutton "Year Year" = "2027" [e111]
+  - button "Show date picker Show date picker" [e96]
+- Date "Return date" [e69]
+  - spinbutton "Month Month" = "0" [e114]
+  - StaticText "/" [e81]
+  - spinbutton "Day Day" = "0" [e116]
+  - StaticText "/" [e83]
+  - spinbutton "Year Year" = "0" [e118]
+  - button "Show date picker Show date picker" [e98]
+- InputTime "Tee time" = "07:05" [e86]
+  - spinbutton "Hours Hours" = "7" [e121]
+  - StaticText ":" [e88]
+  - spinbutton "Minutes Minutes" = "5" [e123]
+  - spinbutton "AM/PM AM/PM" = "1" [e125]
+  - button "Show time picker Show time picker" [e100]
+- DateTime "Season" = "2027-01" [e70]
+  - spinbutton "Month Month" = "1" [e128]
+  - spinbutton "Year Year" = "2027" [e130]
+  - button "Show month picker Show month picker" [e102]
+
+$ abx type e68 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e72]
+- Date "Tee date" = "2029-02-16" [e68]
+  - spinbutton "Month Month" = "2" [e107]
+  - StaticText "/" [e76]
+  - spinbutton "Day Day" = "16" [e109]
+  - StaticText "/" [e78]
+  - spinbutton "Year Year" = "2029" (focused) [e111]
+  - button "Show date picker Show date picker" [e96]
+- Date "Return date" [e69]
+  - spinbutton "Month Month" = "0" [e114]
+  - StaticText "/" [e81]
+  - spinbutton "Day Day" = "0" [e116]
+  - StaticText "/" [e83]
+  - spinbutton "Year Year" = "0" [e118]
+  - button "Show date picker Show date picker" [e98]
+- InputTime "Tee time" = "07:05" [e86]
+  - spinbutton "Hours Hours" = "7" [e121]
+  - StaticText ":" [e88]
+  - spinbutton "Minutes Minutes" = "5" [e123]
+  - spinbutton "AM/PM AM/PM" = "1" [e125]
+  - button "Show time picker Show time picker" [e100]
+- DateTime "Season" = "2027-01" [e70]
+  - spinbutton "Month Month" = "1" [e128]
+  - spinbutton "Year Year" = "2027" [e130]
+  - button "Show month picker Show month picker" [e102]
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e136]
+- Date "Tee date" = "2027-01-02" [e132]
+  - spinbutton "Month Month" = "1" [e171]
+  - StaticText "/" [e140]
+  - spinbutton "Day Day" = "2" [e173]
+  - StaticText "/" [e142]
+  - spinbutton "Year Year" = "2027" [e175]
+  - button "Show date picker Show date picker" [e160]
+- Date "Return date" [e133]
+  - spinbutton "Month Month" = "0" [e178]
+  - StaticText "/" [e145]
+  - spinbutton "Day Day" = "0" [e180]
+  - StaticText "/" [e147]
+  - spinbutton "Year Year" = "0" [e182]
+  - button "Show date picker Show date picker" [e162]
+- InputTime "Tee time" = "07:05" [e150]
+  - spinbutton "Hours Hours" = "7" [e185]
+  - StaticText ":" [e152]
+  - spinbutton "Minutes Minutes" = "5" [e187]
+  - spinbutton "AM/PM AM/PM" = "1" [e189]
+  - button "Show time picker Show time picker" [e164]
+- DateTime "Season" = "2027-01" [e134]
+  - spinbutton "Month Month" = "1" [e192]
+  - spinbutton "Year Year" = "2027" [e194]
+  - button "Show month picker Show month picker" [e166]
+
+$ abx type e132 03/17/2030 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e136]
+- Date "Tee date" = "2030-03-17" [e132]
+  - spinbutton "Month Month" = "3" [e171]
+  - StaticText "/" [e140]
+  - spinbutton "Day Day" = "17" [e173]
+  - StaticText "/" [e142]
+  - spinbutton "Year Year" = "2030" (focused) [e175]
+  - button "Show date picker Show date picker" [e160]
+- Date "Return date" [e133]
+  - spinbutton "Month Month" = "0" [e178]
+  - StaticText "/" [e145]
+  - spinbutton "Day Day" = "0" [e180]
+  - StaticText "/" [e147]
+  - spinbutton "Year Year" = "0" [e182]
+  - button "Show date picker Show date picker" [e162]
+- InputTime "Tee time" = "07:05" [e150]
+  - spinbutton "Hours Hours" = "7" [e185]
+  - StaticText ":" [e152]
+  - spinbutton "Minutes Minutes" = "5" [e187]
+  - spinbutton "AM/PM AM/PM" = "1" [e189]
+  - button "Show time picker Show time picker" [e164]
+- DateTime "Season" = "2027-01" [e134]
+  - spinbutton "Month Month" = "1" [e192]
+  - spinbutton "Year Year" = "2027" [e194]
+  - button "Show month picker Show month picker" [e166]
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e200]
+- Date "Tee date" = "2027-01-02" [e196]
+  - spinbutton "Month Month" = "1" [e235]
+  - StaticText "/" [e204]
+  - spinbutton "Day Day" = "2" [e237]
+  - StaticText "/" [e206]
+  - spinbutton "Year Year" = "2027" [e239]
+  - button "Show date picker Show date picker" [e224]
+- Date "Return date" [e197]
+  - spinbutton "Month Month" = "0" [e242]
+  - StaticText "/" [e209]
+  - spinbutton "Day Day" = "0" [e244]
+  - StaticText "/" [e211]
+  - spinbutton "Year Year" = "0" [e246]
+  - button "Show date picker Show date picker" [e226]
+- InputTime "Tee time" = "07:05" [e214]
+  - spinbutton "Hours Hours" = "7" [e249]
+  - StaticText ":" [e216]
+  - spinbutton "Minutes Minutes" = "5" [e251]
+  - spinbutton "AM/PM AM/PM" = "1" [e253]
+  - button "Show time picker Show time picker" [e228]
+- DateTime "Season" = "2027-01" [e198]
+  - spinbutton "Month Month" = "1" [e256]
+  - spinbutton "Year Year" = "2027" [e258]
+  - button "Show month picker Show month picker" [e230]
+
+$ abx type e196 04/18/2031 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e200]
+- Date "Tee date" = "2031-04-18" [e196]
+  - spinbutton "Month Month" = "4" [e235]
+  - StaticText "/" [e204]
+  - spinbutton "Day Day" = "18" [e237]
+  - StaticText "/" [e206]
+  - spinbutton "Year Year" = "2031" (focused) [e239]
+  - button "Show date picker Show date picker" [e224]
+- Date "Return date" [e197]
+  - spinbutton "Month Month" = "0" [e242]
+  - StaticText "/" [e209]
+  - spinbutton "Day Day" = "0" [e244]
+  - StaticText "/" [e211]
+  - spinbutton "Year Year" = "0" [e246]
+  - button "Show date picker Show date picker" [e226]
+- InputTime "Tee time" = "07:05" [e214]
+  - spinbutton "Hours Hours" = "7" [e249]
+  - StaticText ":" [e216]
+  - spinbutton "Minutes Minutes" = "5" [e251]
+  - spinbutton "AM/PM AM/PM" = "1" [e253]
+  - button "Show time picker Show time picker" [e228]
+- DateTime "Season" = "2027-01" [e198]
+  - spinbutton "Month Month" = "1" [e256]
+  - spinbutton "Year Year" = "2027" [e258]
+  - button "Show month picker Show month picker" [e230]
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e264]
+- Date "Tee date" = "2027-01-02" [e260]
+  - spinbutton "Month Month" = "1" [e299]
+  - StaticText "/" [e268]
+  - spinbutton "Day Day" = "2" [e301]
+  - StaticText "/" [e270]
+  - spinbutton "Year Year" = "2027" [e303]
+  - button "Show date picker Show date picker" [e288]
+- Date "Return date" [e261]
+  - spinbutton "Month Month" = "0" [e306]
+  - StaticText "/" [e273]
+  - spinbutton "Day Day" = "0" [e308]
+  - StaticText "/" [e275]
+  - spinbutton "Year Year" = "0" [e310]
+  - button "Show date picker Show date picker" [e290]
+- InputTime "Tee time" = "07:05" [e278]
+  - spinbutton "Hours Hours" = "7" [e313]
+  - StaticText ":" [e280]
+  - spinbutton "Minutes Minutes" = "5" [e315]
+  - spinbutton "AM/PM AM/PM" = "1" [e317]
+  - button "Show time picker Show time picker" [e292]
+- DateTime "Season" = "2027-01" [e262]
+  - spinbutton "Month Month" = "1" [e320]
+  - spinbutton "Year Year" = "2027" [e322]
+  - button "Show month picker Show month picker" [e294]
+
+$ abx type e260 05/19/2032 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8791/dates.html title=dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8791/dates.html · dates
+- heading "Dates page" [e264]
+- Date "Tee date" = "2032-05-19" [e260]
+  - spinbutton "Month Month" = "5" [e299]
+  - StaticText "/" [e268]
+  - spinbutton "Day Day" = "19" [e301]
+  - StaticText "/" [e270]
+  - spinbutton "Year Year" = "2032" (focused) [e303]
+  - button "Show date picker Show date picker" [e288]
+- Date "Return date" [e261]
+  - spinbutton "Month Month" = "0" [e306]
+  - StaticText "/" [e273]
+  - spinbutton "Day Day" = "0" [e308]
+  - StaticText "/" [e275]
+  - spinbutton "Year Year" = "0" [e310]
+  - button "Show date picker Show date picker" [e290]
+- InputTime "Tee time" = "07:05" [e278]
+  - spinbutton "Hours Hours" = "7" [e313]
+  - StaticText ":" [e280]
+  - spinbutton "Minutes Minutes" = "5" [e315]
+  - spinbutton "AM/PM AM/PM" = "1" [e317]
+  - button "Show time picker Show time picker" [e292]
+- DateTime "Season" = "2027-01" [e262]
+  - spinbutton "Month Month" = "1" [e320]
+  - spinbutton "Year Year" = "2027" [e322]
+  - button "Show month picker Show month picker" [e294]
+
+RESULTS
+('01/15/2028', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2028-01-15" [e2]', ['- spinbutton "Month Month" = "1" [e43]', '- spinbutton "Day Day" = "15" [e45]', '- spinbutton "Year Year" = "2028" (focused) [e47]'])
+('02/16/2029', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2029-02-16" [e68]', ['- spinbutton "Month Month" = "2" [e107]', '- spinbutton "Day Day" = "16" [e109]', '- spinbutton "Year Year" = "2029" (focused) [e111]'])
+('03/17/2030', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2030-03-17" [e132]', ['- spinbutton "Month Month" = "3" [e171]', '- spinbutton "Day Day" = "17" [e173]', '- spinbutton "Year Year" = "2030" (focused) [e175]'])
+('04/18/2031', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2031-04-18" [e196]', ['- spinbutton "Month Month" = "4" [e235]', '- spinbutton "Day Day" = "18" [e237]', '- spinbutton "Year Year" = "2031" (focused) [e239]'])
+('05/19/2032', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2032-05-19" [e260]', ['- spinbutton "Month Month" = "5" [e299]', '- spinbutton "Day Day" = "19" [e301]', '- spinbutton "Year Year" = "2032" (focused) [e303]'])
+exit=0

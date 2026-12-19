@@ -1,0 +1,19 @@
+# Verifier rvf1 #287: reviewer r1's own reproduction re-run unchanged (r1-review/tellrepro.py, r1-review/www-extra/busytell.html).
+# main = origin/main debea4a4 abx (git archive into scratch); fix = branch HEAD ef3c9f79 abx (code 9625e1e4). Real abx CLI, throwaway headless Chrome, port 9394, 1200x800.
+# wheels/inbusy/justafter/gaps as in r1-review/busytell.txt.
+$ python3 -I r1-review/tellrepro.py <main abx> main 2 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1869 clicked=go wheels=21 inbusy=15 justafter=3 gaps=86,440,408,475,830,86,430,416,61,806,77,450,447,440,468,821,61,452,459,457
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=14.85 state: page=1874 clicked=go wheels=21 inbusy=12 justafter=3 gaps=76,392,88,414,816,33,61,400,44,445,817,55,453,465,420,79,778,34,84,417
+exit=0
+$ python3 -I r1-review/tellrepro.py <fix abx> fix 2 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=18.45 state: page=1874 clicked=go wheels=19 inbusy=16 justafter=0 gaps=379,492,441,445,889,430,468,484,397,924,473,415,479,455,843,446,451,502
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1865 clicked=go wheels=21 inbusy=20 justafter=0 gaps=507,427,468,412,882,484,424,472,461,421,930,434,435,466,449,475,889,471,439,447
+exit=0
+$ python3 -I r1-review/tellrepro.py <main abx> main 2 www scratch stealth-check/server.py
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=16.65 state: page=1874 clicked=go wheels=21 inbusy=13 justafter=3 gaps=61,435,469,425,845,85,427,432,50,389,415,77,461,393,91,385,845,75,409,83
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=14.85 state: page=1870 clicked=go wheels=20 inbusy=13 justafter=3 gaps=91,394,447,442,409,50,490,398,50,812,72,438,452,468,454,818,43,81,406
+exit=0
+$ python3 -I r1-review/tellrepro.py <fix abx> fix 2 www scratch stealth-check/server.py
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=19.8 state: page=1862 clicked=go wheels=22 inbusy=21 justafter=0 gaps=420,499,426,442,477,899,461,416,454,427,487,904,459,432,468,407,454,875,480,458,477
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=18.45 state: page=1874 clicked=go wheels=19 inbusy=18 justafter=0 gaps=415,429,458,438,884,486,456,417,485,888,466,406,496,409,890,492,453,465
+exit=0

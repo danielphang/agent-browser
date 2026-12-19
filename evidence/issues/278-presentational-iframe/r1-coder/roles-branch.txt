@@ -1,0 +1,46 @@
+# branch fix; the scratch page of ax-roles.txt (iframes with role none/presentation/region/application/document/group/button/img, aria-hidden, <object>, <embed>)
+$ abx open http://127.0.0.1:8783/_r278-roles.html
+ok
+url=http://127.0.0.1:8783/_r278-roles.html title=Roles
+exit=0
+$ abx snapshot --find frame button
+ok
+http://127.0.0.1:8783/_r278-roles.html · Roles
+- iframe "" -> http://127.0.0.1:8783/frame.html?name=plain
+  - button "plain frame button" [f1e100]
+- iframe "" -> http://127.0.0.1:8783/frame.html?name=pres
+  - button "pres frame button" [f2e108]
+- iframe "" -> http://127.0.0.1:8783/frame.html?name=none
+  - button "none frame button" [f3e116]
+- iframe "Titled pres" -> http://127.0.0.1:8783/frame.html?name=titled
+  - button "titled frame button" [f4e124]
+exit=0
+$ abx text
+ok
+Roles
+            
+- iframe "" -> http://127.0.0.1:8783/frame.html?name=plain
+plain frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8783/frame.html?name=pres
+pres frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8783/frame.html?name=none
+none frame button 
+
+not clicked
+
+nothing typed
+- iframe "Titled pres" -> http://127.0.0.1:8783/frame.html?name=titled
+titled frame button 
+
+not clicked
+
+nothing typed
+exit=0

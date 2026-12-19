@@ -1,0 +1,41 @@
+{
+  "stage": "05-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 280",
+    "gh pr view 304",
+    "abx/abx/page.py (diff vs a36d9e70, challenge/location readers)",
+    "abx/tests/test_snapshot.py (challenge section)",
+    "abx/tests/CONTRACT.md:51",
+    "stealth-check/t_abx.py (check 186, check_ordinary_title)",
+    "DESIGN-abx.md (challenge section diff)",
+    "DECISIONS.md (#280 entry)",
+    "evidence/issues/280-block-title-match/INTENT.md",
+    "evidence/issues/280-block-title-match/r1-coder/proof_e2e.py, e2e-*.txt, integration.txt, tests-untouched.txt, screen-state.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch (702 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run t_abx.py (rerun: 186 PASS, 0 FAIL, 5 not exercised; first run's only FAIL was the #34 wait-popup check, known flake #149, which passed on the rerun)", "result": "pass", "evidence": "integration-rerun.txt"},
+    {"name": "tests-untouched diff: no test line changed after tests commit f5a8ad4c, no merges; the tests commit's one changed line (CONTRACT.md:51) ruled in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue's Done-when: the three ordinary titles return None, Access Denied and Access to this page has been denied. return a block page (unit rows and titles-branch.txt); t_abx check 186 opens the [::1] Stack Overflow-titled page with exit 0, mult 1; existing challenge and 429 checks all pass", "result": "pass", "evidence": "integration-rerun.txt"},
+    {"name": "issue's Done-when end to end on the real CLI: so/gh/jury pages exit 0 mult 1.0, akamai/px/cf pages exit 3 mult 2.0 on the branch", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "main-vs-branch regression run of the issue's reproduction (same script on both trees; main hands off so/gh/jury and misses akamai/px; branch does the reverse; cf hands off on both)", "result": "pass", "evidence": "e2e-main.txt"},
+    {"name": "focus/frontmost checks (5 in t_abx.py)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost is com.apple.loginwindow (screen locked) before every run"}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:18 (`Access denied(?: \\|.*)?` under re.I)",
+      "claim": "Severity (a): main does better than the branch on the same reproduction. An ordinary page titled `Access Denied | Example Docs` (a help or docs page about the error, site name after a pipe, the user-impact class the issue names) opens ok on main (exit 0, mult 1.0) but is handed off on the branch (open and snapshot exit 3, mult 2.0). The new re.I flag plus the open ` | .*` suffix turns main's case-sensitive miss into a false hand-off. The same suffix also keeps handing off `Access denied | Troubleshooting sign-in | Example Help Center` (both trees).",
+      "evidence": "e2e-main.txt (docs: open exit=0, mult=1.0) vs e2e-branch.txt (docs: open exit=3 'error: challenge', mult=2.0); titles-main.txt / titles-branch.txt rows hunt:site-suffix",
+      "reproduced": true,
+      "fix": "Anchor the suffix to Cloudflare's 1020 wording: `Access denied(?: \\| .* used Cloudflare to restrict access)?`. Prototyped in v1-fix-proto.txt: every vendor title and the existing Cloudflare-suffix test row still match, both site-suffix titles and the issue's three ordinary titles do not. Add a test row (`Access Denied | Example Docs` is None) and narrow DESIGN-abx.md and CONTRACT.md:51 to match."
+    }
+  ],
+  "summary": "The issue's Done-when holds: unit 702 passed, t_abx 186 PASS / 0 FAIL on the rerun (check 186 and all 9 challenge/429 checks pass), and the real CLI on local [::1] pages flips exactly the issue's titles between main and branch. Whitespace-padded and script-set titles are read via document.title and match as intended. No new CDP method or page-side expression (the diff is the regex and fullmatch), so no new tell. One blocking regression (V1): `Access Denied | Example Docs` hands off on the branch but not on main, from re.I plus the open ` | .*` suffix; a one-group regex change fixes it (prototyped). Pre-existing, already filed: the #34 wait-popup flake (#149) failed once on the first integration run. Focus checks not exercised: screen locked. Test change ruled: CONTRACT.md:51 accepted in DECISIONS.md."
+}

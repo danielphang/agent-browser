@@ -1,0 +1,12 @@
+tests commit: 37b7043c6b085f6b6d20ed6565fa55d8b538bb80 tests for #346
+$ git show --stat 37b7043c6b085f6b6d20ed6565fa55d8b538bb80
+ abx/tests/test_range_click.py     | 117 ++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py            |  79 +++++++++++++++++++++++++
+ stealth-check/www/probe.js        |   2 +-
+ stealth-check/www/rangethumb.html |  16 ++++++
+ 4 files changed, 213 insertions(+), 1 deletion(-)
+$ git show 37b7043c6b085f6b6d20ed6565fa55d8b538bb80 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed lines in the tests commit)
+0
+$ git show 37b7043c6b085f6b6d20ed6565fa55d8b538bb80 -- stealth-check/www/probe.js | grep '^[-+][^-+]'   (the one changed fixture line)
+-    button: ev.button, x: ev.clientX, y: ev.clientY,
++    button: ev.button, tr: ev.isTrusted, x: ev.clientX, y: ev.clientY,

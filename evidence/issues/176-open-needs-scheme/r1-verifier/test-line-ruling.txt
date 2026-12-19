@@ -1,0 +1,20 @@
+# branch HEAD 3673733 code (abx/ and skills/ exported to a scratch dir), with abx/tests/test_site_notes.py:38 restored to its tests-commit (0857d83) text: parse_args(["open", href])
+$ uv run pytest -q tests/test_site_notes.py
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got ''
+=========================== short test summary info ============================
+FAILED tests/test_site_notes.py::test_no_line_when_the_url_is_unreadable - Sy...
+1 failed, 6 passed in 0.11s
+[exit 1]
+
+# the argv URL is read only by cmd_open, which act_on never calls (act_on calls run.act('open', go, 'example.com')):
+$ rg -n 'args\.url' abx/
+abx/cli.py:525:            r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)
+abx/cli.py:531:        await self.act("open", go, pace.domain_of(self.args.url))

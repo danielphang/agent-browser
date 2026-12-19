@@ -1,0 +1,14 @@
+$ git log --merges --oneline 1cdfdd9a..HEAD
+$ git diff --numstat 1cdfdd9a HEAD -- abx/tests stealth-check/t_abx.py
+43	0	abx/tests/test_type.py
+$ git log -p --first-parent --no-merges 1cdfdd9a..HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"
+-    cdp = HiddenPartsCDP("date", DATE_PARTS, {35})
+-    x, y, w, h = DATE_PARTS[2][2]
+removed-line-count=2
+$ git log --oneline 1cdfdd9a..HEAD -- abx/tests stealth-check/t_abx.py
+b18d4c88 tests for #283 V1: put Day where a hidden Month leaves it
+880e3fe8 tests for #283 V1: a date field with its first part hidden, and one with no part
+$ git diff --stat 50f8fb70 HEAD -- . ":!evidence"
+ skills/browser/SKILL.md | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py

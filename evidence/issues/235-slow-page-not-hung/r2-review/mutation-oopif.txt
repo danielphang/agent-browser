@@ -1,0 +1,10 @@
+# scratch copy of HEAD 3cd7f6f9 (git archive, whole tree) with one mutation in abx/abx/page.py Tab.send:
+#   - why = Loading if self.sid == self.top.sid else TimeoutError
+#   + why = Loading
+$ grep -n "why = Loading" abx/page.py
+540:                why = Loading
+$ uv run pytest -q -p no:cacheprovider
+........................................................................ [ 93%]
+......................................................                   [100%]
+774 passed in 85.13s (0:01:25)
+exit 0

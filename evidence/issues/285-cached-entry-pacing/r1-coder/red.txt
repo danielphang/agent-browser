@@ -1,0 +1,90 @@
+$ git -C .. rev-parse HEAD; git -C .. status --short  (abx/abx untouched: main's cli.py)
+10e374c1002fb994669cbe1ea99eca1f46ec0c46
+ M abx/tests/test_status.py
+ M stealth-check/t_abx.py
+?? evidence/issues/285-cached-entry-pacing/
+$ cd abx && uv run pytest -q
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+...F.FF................................................................. [ 98%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+______ test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1817/test_back_to_a_429_page_chrome0')
+
+    def test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold(tmp_path):
+        """#285: `back` to a 429 page with no cache header is shown from Chrome's cache (entry type back_forward,
+        transferSize 0, no request: repro/entries.txt A). The site was not asked, so its hold and streak stay as they were,
+        and no `backoff:` line says it answered again."""
+        before = held_once(tmp_path)
+        run = run_in(tmp_path, ["back"], EntryCDP("http://busy.test/x", doc=(2.0, 429), transfer=0))
+        run.url, run.domain = "http://busy.test/x", "busy.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...usy.test': 2}) == ({'busy.test'...usy.test': 1})
+E         
+E         At index 1 diff: {'busy.test': 2} != {'busy.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:210: AssertionError
+___ test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv0] ___
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1817/test_a_page_restored_from_the_0')
+argv = ['back']
+
+    @pytest.mark.parametrize("argv", [["back"], ["click", "e1"]])
+    def test_a_page_restored_from_the_back_forward_cache_keeps_the_streak(tmp_path, argv):
+        """#285: going back from a 429 page to the 200 page before it, by `back` or by the page's own Back button
+        (history.back()), restores that page from Chrome's back/forward cache: the same document as before, older than the
+        one the act left, with its first load's `navigate` entry (status 200, transferSize 324) and no request
+        (repro/entries.txt C, D). The site sent no 200, so the streak stays and the next 429 waits twice as long."""
+        before = held_once(tmp_path)
+        run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))
+        run.url, run.domain = "http://busy.test/list", "busy.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+E         
+E         At index 1 diff: {} != {'busy.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:237: AssertionError
+___ test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv1] ___
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1817/test_a_page_restored_from_the_1')
+argv = ['click', 'e1']
+
+    @pytest.mark.parametrize("argv", [["back"], ["click", "e1"]])
+    def test_a_page_restored_from_the_back_forward_cache_keeps_the_streak(tmp_path, argv):
+        """#285: going back from a 429 page to the 200 page before it, by `back` or by the page's own Back button
+        (history.back()), restores that page from Chrome's back/forward cache: the same document as before, older than the
+        one the act left, with its first load's `navigate` entry (status 200, transferSize 324) and no request
+        (repro/entries.txt C, D). The site sent no 200, so the streak stays and the next 429 waits twice as long."""
+        before = held_once(tmp_path)
+        run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))
+        run.url, run.domain = "http://busy.test/list", "busy.test"
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+E         
+E         At index 1 diff: {} != {'busy.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:237: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv0]
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv1]
+3 failed, 729 passed in 68.20s (0:01:08)
+exit 1

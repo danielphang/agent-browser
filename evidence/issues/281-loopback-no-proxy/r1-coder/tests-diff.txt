@@ -1,0 +1,17 @@
+$ git diff 0aad8021 -- abx/tests stealth-check/t_abx.py
+exit=0 (empty diff above = no test line added, removed or changed after the tests commit)
+
+$ git diff --stat origin/main -- abx/tests stealth-check/t_abx.py   # the tests commit itself vs main
+ abx/tests/test_launch.py | 58 +++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 57 insertions(+), 1 deletion(-)
+$ git diff origin/main -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed/changed lines vs main
+1
+
+$ git diff origin/main -- abx/tests stealth-check/t_abx.py | grep "^[-+][^-+]" | grep -n "import"
++import asyncio
++import urllib.request
++from http import HTTPStatus
++from websockets.sync.server import serve as serve_websocket
+-from abx import chrome, cli
++from abx import cdp, chrome, cli
+# the one removed line vs main is the import widened inside the tests commit 0aad8021 itself (the baseline), not a change after it

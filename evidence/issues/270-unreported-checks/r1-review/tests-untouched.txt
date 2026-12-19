@@ -1,0 +1,44 @@
+$ git log -p --first-parent --no-merges 69d1b061..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]"
++
++
++def test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with(t):
++    t.PRE_FRONT["bundle"] = "com.apple.Terminal"
++    report_all_but(t, {"back"})
++    assert any(n.startswith("back: ") for _, n, *_ in t.RESULTS)
++    reported = len(t.RESULTS)
++    t.fail_unreported()
++    assert [(st, n) for st, n, *_ in t.RESULTS[reported:]] == [("FAIL", "back")]
+-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1. Each ALL_CHECKS name that no
+-  line reported (the run never reached its check) gets a FAIL line at the end, also on a locked screen.
++  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
++  locked screen.
+-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
++  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1. Each ALL_CHECKS name that no
++  line reported (the run never reached its check) gets a FAIL line at the end, also on a locked screen.
++    record(status, name, detail, design)
++    return ok
++
++
++def record(status, name, detail, design):
+-    return ok
++
++
++def fail_unreported():
++    reported = {name for _, name, *_ in RESULTS}
++    for name in ALL_CHECKS:
++        if name not in reported:
++            record("FAIL", name, "not reported: nothing in the run checked it", "#270")
+-        check(ALL_CHECKS[70] + f" --max {cap}",
++        check(ALL_CHECKS[70],
+-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
++              f"--max {cap} open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
++    fail_unreported()
+[removed/changed lines:]
+-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1. Each ALL_CHECKS name that no
+-  line reported (the run never reached its check) gets a FAIL line at the end, also on a locked screen.
+-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
+-    return ok
+-        check(ALL_CHECKS[70] + f" --max {cap}",
+-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+$ git log --merges --oneline 69d1b061..HEAD
+[end]

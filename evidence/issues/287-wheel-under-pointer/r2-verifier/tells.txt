@@ -1,0 +1,5 @@
+$ git diff 8aca9a50..4cc60df5 -- abx/abx | grep -E "^[-+]" | grep -oE "\"[A-Z][A-Za-z]+\.[a-zA-Z]+\"|type=\"[a-zA-Z]+\"" | sort | uniq -c
+(empty: no CDP method name or input event type on a changed line)
+$ git diff 8aca9a50..4cc60df5 -- abx/abx | grep -E "^\+" | grep -nE "send\(|mouse_event|dispatch|Runtime\.evaluate|addScriptToEvaluate"
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+5 passed in 0.05s

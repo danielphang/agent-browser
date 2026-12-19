@@ -1,0 +1,37 @@
+$ zsh real_cli_named.sh <branch tree> <scratch>   # rvf1-coder's script, rerun by the verifier
+$ git -C <tree> rev-parse HEAD
+c98dada6c72a43fea170aff1eb74b47a406e54a6
+$ cat <home>/profiles.json
+{"work": {"dir": "work-chrome", "port": 9335}}
+9335 listener before: 
+$ (cd <repoA>; ABX_HOME=<home> ABX_PACE=0 abx --profile work open http://127.0.0.1:8799/fields.html)
+ok
+url=http://127.0.0.1:8799/fields.html title=fields
+exit=0
+$ ps -o command= -p <chrome pid> | tr ' ' '
+' | grep user-data-dir
+--user-data-dir=<scratch>/home/work-chrome
+expected:         --user-data-dir=<home>/work-chrome
+$ (cd <repoB>; ABX_HOME=<home> ABX_PACE=0 abx --profile work snapshot) | head -4
+ok
+http://127.0.0.1:8799/fields.html · fields
+- heading "Fields page" [e21]
+- StaticText "Date" [e24]
+exit=0
+$ grep -c '^warning:' <repoB snapshot output>
+0
+9335 listener pid unchanged after repoB: yes
+$ ls <home>/work-chrome | head -5
+ActorSafetyLists
+AmountExtractionHeuristicRegexes
+BrowserMetrics
+CaptchaProviders
+CertificateRevocation
+$ ls -A <repoA> <repoB>  # nothing written into either cwd
+<scratch>/repoA:
+
+<scratch>/repoB:
+$ ls -d /work-chrome
+ls: /work-chrome: No such file or directory
+9335 listener after kill: 
+script exit=0

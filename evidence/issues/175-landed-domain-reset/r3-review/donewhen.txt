@@ -1,0 +1,40 @@
+# branch 37a89a24748072fe3f78222e977efaa4b4a24a12
+...........                                                              [100%]
+11 passed, 95 deselected in 0.05s
+exit=0
+
+=== main
+# main 5d0b1f89f8b96d95a4da540df6983309138bdc48 abx/abx with the branch's test_pace.py and test_status.py
+$ uv run pytest -q -k "175 or normal_status or no_host or each_domain_that_answered" tests/test_pace.py tests/test_status.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main175/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main175/abx
+Installed 7 packages in 6ms
+imported /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main175/abx/abx/__init__.py
+        (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1}}))
+        cdp = HostlessCDP("http://twitter.test/", (1.0, 429), transfer)
+        run = run_in(tmp_path, ["snapshot"], cdp)
+        run.state = {}
+    
+        async def go():
+            cdp.href, cdp.doc = landing, doc
+        asyncio.run(run.act("act", go))
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"twitter.test": 1}
+E       AssertionError: assert {} == {'twitter.test': 1}
+E         
+E         Right contains 1 more item:
+E         {'twitter.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak
+FAILED tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak
+FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page]
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+6 failed, 5 passed, 95 deselected in 0.18s
+exit=1

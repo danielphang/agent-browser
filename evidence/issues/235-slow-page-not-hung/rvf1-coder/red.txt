@@ -1,0 +1,41 @@
+$ cd abx && uv run pytest -q tests/test_hung_page.py tests/test_slow_page.py
+......FF........                                                         [100%]
+=================================== FAILURES ===================================
+_________ test_open_judges_a_tab_a_js_dialog_holds_with_one_screenshot _________
+
+dialog_tab = <test_hung_page.PageSession object at 0x109787ce0>
+capsys = <_pytest.capture.CaptureFixture object at 0x1097d4d10>
+
+    def test_open_judges_a_tab_a_js_dialog_holds_with_one_screenshot(dialog_tab, capsys):
+        """#235 R235-1: each judgment waits 1 s for a screenshot the held page never sends; `open` sent three
+        (evidence/issues/235-slow-page-not-hung/r1-review/probe-count.txt)."""
+        code, _ = run_abx(["open", URL], capsys)
+        assert code == 3
+>       assert dialog_tab.sent.count("Page.captureScreenshot") == 1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = <built-in method count of list object at 0x1097fbd00>('Page.captureScreenshot')
+E        +    where <built-in method count of list object at 0x1097fbd00> = ['Page.createIsolatedWorld', 'Page.captureScreenshot', 'Page.captureScreenshot', 'Page.captureScreenshot'].count
+E        +      where ['Page.createIsolatedWorld', 'Page.captureScreenshot', 'Page.captureScreenshot', 'Page.captureScreenshot'] = <test_hung_page.PageSession object at 0x109787ce0>.sent
+
+tests/test_hung_page.py:145: AssertionError
+___________ test_a_command_judges_a_crashed_tab_with_one_screenshot ____________
+
+crashed_tab = <test_hung_page.PageSession object at 0x1097a9eb0>
+capsys = <_pytest.capture.CaptureFixture object at 0x1097d4050>
+
+    def test_a_command_judges_a_crashed_tab_with_one_screenshot(crashed_tab, capsys):
+        code, out = run_abx(["snapshot"], capsys)
+        assert code == 1
+        assert out[0].startswith('error: the tab crashed ("Aw, Snap!")')
+>       assert crashed_tab.sent.count("Page.captureScreenshot") == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = <built-in method count of list object at 0x1097c9780>('Page.captureScreenshot')
+E        +    where <built-in method count of list object at 0x1097c9780> = ['Page.createIsolatedWorld', 'Page.captureScreenshot', 'Page.captureScreenshot'].count
+E        +      where ['Page.createIsolatedWorld', 'Page.captureScreenshot', 'Page.captureScreenshot'] = <test_hung_page.PageSession object at 0x1097a9eb0>.sent
+
+tests/test_hung_page.py:152: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_open_judges_a_tab_a_js_dialog_holds_with_one_screenshot
+FAILED tests/test_hung_page.py::test_a_command_judges_a_crashed_tab_with_one_screenshot
+2 failed, 14 passed in 24.11s
+exit 1

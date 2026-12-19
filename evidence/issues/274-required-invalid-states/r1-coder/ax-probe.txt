@@ -1,0 +1,16 @@
+# raw AX required/invalid/focused on stealth-check/www/required.html, headless Chrome, throwaway profile, scratch port 9419
+$ uv run --project abx python ax-probe.py 9419 http://127.0.0.1:8792/required.html
+--- before submit: http://127.0.0.1:8792/required.html
+    checkbox 'I agree' value=None required=None invalid=true focused=None
+    button 'Book' value=None required=None invalid=false focused=None
+    textbox 'Name' value=None required=True invalid=false focused=None
+    textbox 'Email' value='abc' required=True invalid=true focused=None
+    textbox 'Phone' value=None required=False invalid=false focused=None
+--- after clicking Book: http://127.0.0.1:8792/required.html
+    checkbox 'I agree' value=None required=None invalid=true focused=None
+    button 'Book' value=None required=None invalid=false focused=None
+    textbox 'Name' value=None required=True invalid=false focused=True
+    textbox 'Email' value='abc' required=True invalid=true focused=None
+    textbox 'Phone' value=None required=False invalid=false focused=None
+exit 0
+Google Chrome 158.0.8127.108 

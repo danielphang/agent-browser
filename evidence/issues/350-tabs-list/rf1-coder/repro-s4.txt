@@ -1,0 +1,59 @@
+# head=42a53c2e cdp=9341 web=8781
+$ abx open http://127.0.0.1:8781/tabs.html   [exit 0]
+ok
+url=http://127.0.0.1:8781/tabs.html title=Tabs
+
+# Chrome/159.0.8154.112
+$ abx snapshot   [exit 0]
+ok
+http://127.0.0.1:8781/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8781/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8781/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ abx click e13   [exit 0]
+ok
+new tab: http://127.0.0.1:8781/tabs2.html
+url=http://127.0.0.1:8781/tabs2.html title=Tab two
+
+$ abx snapshot   [exit 0]
+ok
+http://127.0.0.1:8781/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8781/tabs3.html
+
+$ abx click e7   [exit 0]
+ok
+new tab: http://127.0.0.1:8781/tabs3.html
+url=http://127.0.0.1:8781/tabs3.html title=Tab three
+
+# Target.getTargets page targets before the close (url, targetId, openerId):
+#   tabs3.html       BC62A4B50CD7FB1F2B8793DB71DBBFC7  opener=074244C9806E9E519D3EA7F1F07B8F16 (tabs2.html)
+#                    32C234F02B51D1F1A7652F9C17002D30  opener=None (not an open page)
+#   tabs2.html       074244C9806E9E519D3EA7F1F07B8F16  opener=36196C34884314766CB2BC9F0F43942F (tabs.html)
+#   tabs.html        36196C34884314766CB2BC9F0F43942F  opener=None (not an open page)
+# close the middle tab 074244C9806E9E519D3EA7F1F07B8F16 through /json/close: Target is closing
+# Target.getTargets page targets after the close (url, targetId, openerId):
+#   tabs3.html       BC62A4B50CD7FB1F2B8793DB71DBBFC7  opener=36196C34884314766CB2BC9F0F43942F (tabs.html)
+#                    32C234F02B51D1F1A7652F9C17002D30  opener=None (not an open page)
+#   tabs.html        36196C34884314766CB2BC9F0F43942F  opener=None (not an open page)
+$ abx tabs   [exit 0]
+ok
+- http://127.0.0.1:8781/tabs.html · Tabs
+  - http://127.0.0.1:8781/tabs3.html · Tab three (current)
+
+$ abx back   [exit 0]
+ok
+closed tab: http://127.0.0.1:8781/tabs3.html
+url=http://127.0.0.1:8781/tabs.html title=Tabs
+
+$ abx tabs   [exit 0]
+ok
+- http://127.0.0.1:8781/tabs.html · Tabs (current)
+
+# done
+exit 0

@@ -1,0 +1,23 @@
+{
+  "stage": "issue-189-coder",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 189", "evidence/issues/189-paced-wait-limit/r1-verifier/ (verdict.json, bad_max_wait.py, abx_child.py, bad-max-wait-branch.txt, pacer-edges.txt)",
+    "evidence/issues/189-paced-wait-limit/REPORT.md", "evidence/issues/189-paced-wait-limit/r1-coder/verdict.json",
+    "abx/abx/cli.py (profile_settings, Run.__init__, Run.main, main)", "abx/abx/pace.py", "abx/tests/test_paced_refusal.py",
+    "skills/browser/SKILL.md (Configuration)", "DECISIONS.md (#189 entries)"],
+  "checks": [
+    {"name": "V1 reproduced before the fix with the verifier's script at 9d90c82: ABX_MAX_WAIT=10m/abc on snapshot and scroll down, 4/4 runs `ValueError: could not convert string to float`, traceback, 0 CDP methods sent", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "red run: the new cli.main test (ABX_MAX_WAIT 10m, abc, nan, -1 on `snapshot` must give exit 2, an `error: ABX_MAX_WAIT` line and no CDP) fails 4/4 at 5d0adff: 10m/abc raise ValueError out of cli.main, nan/-1 are accepted and the command runs (exit 1 from the fake Chrome's empty replies)", "result": "pass", "evidence": "red.txt"},
+    {"name": "green: test_paced_refusal.py 6 passed after the fix", "result": "pass", "evidence": "green.txt"},
+    {"name": "V1 reproduction after the fix, same script: 4/4 runs print `error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '10m'` (or 'abc') on line 1, exit 2, no traceback, 0 CDP methods sent", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "full unit suite at 152e657: 511 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py shows only the added bad-value test (0 removed or changed lines, no merge commits), so no ruling is needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. The change only parses an environment variable before Chrome is touched; repro-after.txt drives the real CLI in its own process against a fake Chrome."}
+  ],
+  "findings": [],
+  "summary": "V1 fixed. cli.max_wait(env) parses ABX_MAX_WAIT next to profile_settings: a float >= 0 is returned (inf included, so a user may still turn the limit off); anything else, including 10m, abc, nan and -1, raises Fail(code 2), which cli.main already prints as `error: ...` and exits with before Chrome is touched, like a bad profile setting. This also closes V3 (nan turned the limit off, -1 refused every act). The verifier's own reproduction now prints the error line with exit 2 and no traceback where it crashed (repro-before.txt vs repro-after.txt). One parametrized cli.main test added (added lines only), red then green; 511 passed. DECISIONS.md's #189 entry and REPORT.md updated. Left as nits for the reviewer or the follow-up, not in this wave's findings: V2 (short tool timeouts can still kill a wait under the 540 s default) and V4 (the refusal rounds seconds down). Seen on main and unchanged: a non-numeric ABX_PORT still tracebacks (open #172)."
+}

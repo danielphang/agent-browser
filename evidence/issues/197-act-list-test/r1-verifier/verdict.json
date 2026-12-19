@@ -1,0 +1,38 @@
+{
+  "stage": "issue-197-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 197", "gh pr view 367",
+    "evidence/issues/197-act-list-test/INTENT.md", "abx/tests/test_skill_act_list.py",
+    "abx/abx/cli.py (parser, act parent, lines 120-155)", "skills/browser/SKILL.md (line 129)",
+    "evidence/issues/197-act-list-test/r1-coder/ (verdict.json, mutate.sh, mutants.txt, red.txt, main-vs-branch.txt, tests-diff.txt, unit.txt)"],
+  "checks": [
+    {"name": "unit suite on the branch at 2aae58b3, rerun by the verifier: 770 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: the tests commit b8ea805d adds 17 lines and removes 0; `git log -p --first-parent --no-merges b8ea805d..HEAD -- abx/tests stealth-check/t_abx.py` is empty and the branch has no merge commits; no change under abx/abx, skills, stealth-check, test_allowlist.py, DECISIONS.md or TELLS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when), independent verify.py with the test taken from b8ea805d via git: passes on origin/main a70bcc17's tree and on the branch tree; fails when `back` is dropped from the SKILL.md list (drop-last-name) and when a `reload` subparser with parents=[act] is added after `wait` with no doc update (new-act-after-wait); passes again once `reload` is documented (new-act-documented); fails on b4c1679's tree, naming select and upload; also fails when the list names a non-act command (doc-names-non-act). Every copy imported abx.cli from its own tree.", "result": "pass", "evidence": "cases.txt"},
+    {"name": "main vs branch regression run, same `uv run pytest -q`: main a70bcc17 769 passed, branch 770 passed; the only collected id that differs is the new act-list test", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "the new test passes from the repo root and from / (path resolves from __file__, not cwd)", "result": "pass", "evidence": "cwd-independence.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Test-only change: tests-diff.txt shows no change under abx/abx, skills or stealth-check, so no browser behaviour can differ from main; this lane may not run t_abx.py (lane A owns its ports). No integration run, so no screen-state.txt/loadavg.txt."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "coverage", "location": "abx/tests/test_skill_act_list.py:14",
+     "claim": "re.search checks only the first \"Every act command (`…`)\" sentence. A second copy of the list added later in SKILL.md can go stale and the test still passes. SKILL.md has one such sentence today, so nothing ships wrong.",
+     "evidence": "cases.txt case second-list-sentence: exit=0 with `Every act command (`open click`) is stale here.` appended", "reproduced": true,
+     "fix": "Use re.findall and assert there is exactly one match, or that every match equals the parser list."},
+    {"id": "V2", "severity": "nit", "lens": "coverage", "location": "abx/tests/test_skill_act_list.py:16",
+     "claim": "subs.choices includes subparser aliases, so an act command given an alias (aliases=[\"prev\"]) makes the test demand the alias in the list. It fails loudly, never silently, and abx has no aliases today.",
+     "evidence": "cases.txt case alias-on-act: `Right contains one more item: 'prev'`, exit=1", "reproduced": true,
+     "fix": "None needed now; if aliases arrive, skip names whose parser object was already seen."},
+    {"id": "V3", "severity": "nit", "lens": "coverage", "location": "abx/tests/test_skill_act_list.py:16",
+     "claim": "The test identifies act commands by a `--dialog` option, not by the act parent, so a non-act command that adds its own --dialog would be demanded in the list. This is what the issue proposed and it fails loudly.",
+     "evidence": "cases.txt case non-act-gains-dialog: `At index 0 diff: 'open' != 'text'`, exit=1", "reproduced": true,
+     "fix": "None needed."},
+    {"id": "V4", "severity": "nit", "lens": "fit", "location": "PR #367 body, Verification",
+     "claim": "The PR body links evidence/issues/197-act-list-test/REPORT.md, which does not exist at 2aae58b3 (only INTENT.md and r1-coder/). The merge rule needs it written before merge.",
+     "evidence": "tests-diff.txt (`git diff --stat origin/main...HEAD` lists no REPORT.md)", "reproduced": true,
+     "fix": "Gatekeeper writes REPORT.md with report.py before merge."}
+  ],
+  "summary": "Verified #197 independently. The branch adds one test file and no production, skill or allowlist change, so no automation tell is possible and no test line needs a ruling (adds only). Unit suite rerun: branch 770 passed, main 769 passed; the only new id is the act-list test. A fresh mutation harness (verify.py, test from the tests commit via git, each copy importing its own abx.cli) proves the Done-when: the test passes on main's tree and the branch, fails when a name is dropped from the SKILL.md list and when a parents=[act] subparser is added undocumented, passes once it is documented, and fails on b4c1679 naming select and upload. The coder's mutants.txt and red.txt say what its verdict claims. Four nits, none blocking: a second list sentence would go unchecked, aliases and a stray --dialog make the test fail loudly, and the PR links a REPORT.md that is not written yet. Integration not exercised (test-only change, lane rule)."
+}

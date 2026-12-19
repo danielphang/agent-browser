@@ -1,0 +1,37 @@
+# branch test_profiles.py (HEAD b3561c1) run against main 826c34a's code: the #172 cases must fail for the issue's reasons
+$ cd <main tree + branch test_profiles.py>/abx && uv run pytest -q tests/test_profiles.py
+>       assert "ABX_PORT" in usage_error(tmp_path, env)
+E           ValueError: invalid literal for int() with base 10: '92x2'
+abx/cli.py:154: ValueError
+>       assert "ABX_PORT" in usage_error(tmp_path, env)
+E           ValueError: invalid literal for int() with base 10: ''
+abx/cli.py:154: ValueError
+>       assert "ABX_PORT" in usage_error(tmp_path, env)
+E           ValueError: invalid literal for int() with base 10: '9²22'
+abx/cli.py:154: ValueError
+>       assert "ABX_PORT" in usage_error(tmp_path, env)
+                    raise ValueError("not a JSON object of names")
+            except (OSError, ValueError) as e:
+E           ValueError: invalid literal for int() with base 10: '9²22'
+abx/cli.py:169: ValueError
+E           ValueError: invalid literal for int() with base 10: '92x2'
+abx/cli.py:154: ValueError
+>       assert run_with(tmp_path, env).profile == tmp_path / "rel"
+E       AssertionError: assert PosixPath('rel') == (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-<user>/pytest-1191/test_relative_dir_is_taken_fro0') / 'rel')
+>       assert run_with(tmp_path, env).profile == tmp_path / "rel"
+E       AssertionError: assert PosixPath('rel') == (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-<user>/pytest-1191/test_relative_dir_is_taken_fro1') / 'rel')
+>       assert "profile dir is empty" in usage_error(tmp_path, env)
+E       Failed: DID NOT RAISE Fail
+>       assert "profile dir is empty" in usage_error(tmp_path, env)
+E       Failed: DID NOT RAISE Fail
+FAILED tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[None-92x2]
+FAILED tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[None-]
+FAILED tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[None-9\xb222]
+FAILED tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[work-9\xb222]
+FAILED tests/test_profiles.py::test_non_numeric_port_prints_a_usage_error_not_a_traceback
+FAILED tests/test_profiles.py::test_relative_dir_is_taken_from_the_working_directory[env0]
+FAILED tests/test_profiles.py::test_relative_dir_is_taken_from_the_working_directory[env1]
+FAILED tests/test_profiles.py::test_empty_profile_dir_is_a_usage_error[env0]
+FAILED tests/test_profiles.py::test_empty_profile_dir_is_a_usage_error[env1]
+9 failed, 34 passed in 0.28s
+exit=0

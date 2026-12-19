@@ -1,0 +1,15 @@
+# browser-facing code since the last integration run (r2-verifier/integration-run3.txt at b79b86ae) and since origin/main
+$ git diff --stat b79b86ae..HEAD -- abx/abx stealth-check   (HEAD acfbd773)
+(end; empty = unchanged)
+
+$ git rev-parse --short origin/main; git merge-base --short origin/main HEAD; git rev-list --count HEAD..origin/main
+ce6ca774
+ce6ca774
+0
+
+$ grep -c '^PASS' / '^FAIL' r2-verifier/integration-run3.txt
+176
+0
+SUMMARY: 176 PASS, 0 FAIL, 5 not exercised, 331 INFO; exit 0
+exit 0
+Mon Dec  7 23:41:15 PST 2026

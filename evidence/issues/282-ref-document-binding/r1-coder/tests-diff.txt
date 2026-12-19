@@ -1,0 +1,61 @@
+$ git diff 1b72c51b -- abx/tests stealth-check/t_abx.py   # after the tests commit, at 6ec5c9af
+diff --git a/abx/tests/test_stale_ref.py b/abx/tests/test_stale_ref.py
+index d6e7feb1..302c7069 100644
+--- a/abx/tests/test_stale_ref.py
++++ b/abx/tests/test_stale_ref.py
+@@ -77,6 +77,7 @@ class FakeChrome:
+     def __init__(self):
+         self.page = self.frame = None
+         self.pressed, self.inputs, self.swap = [], 0, {}
++        self.unreadable = False  # the page's identity cannot be read (its isolated-world eval fails)
+ 
+     def doc(self, session_id):
+         return self.frame if session_id == "S-F" else self.page
+@@ -106,6 +107,8 @@ class FakeChrome:
+         if method == "Runtime.evaluate":
+             expr = params["expression"]
+             if expr == cli.DOC_JS:
++                if self.unreadable and session_id == "S":
++                    raise CDPError("Runtime.evaluate: Cannot find context with specified id")
+                 return {"result": {"value": [doc.time_origin, 200]}}
+             if expr == "[location.href, document.title]":
+                 return {"result": {"value": [doc.url, "Page"]}}
+@@ -275,3 +278,14 @@ def test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document(monkeypat
+     err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Top button")])
+     assert err is None, err
+     assert fake.pressed == ["Top button"]
++
++
++def test_refs_are_refused_while_the_page_identity_cannot_be_read(monkeypatch, tmp_path):
++    """A snapshot that could not read its document's identity binds its refs to nothing: they are refused, even when
++    the act cannot read the identity either (two unknowns are not the same document)."""
++    fake = FakeChrome()
++    fake.page, fake.unreadable = Document(LIST, rows(ROWS), Process()), True
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    fake.page = Document(LIST, rows(["7:00 AM"] + ROWS), Process())
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+[exit 0]
+
+$ git diff --numstat 1b72c51b -- abx/tests stealth-check   # (added, removed) after the tests commit: additions only
+14	0	abx/tests/test_stale_ref.py
+
+$ git diff --numstat origin/main 1b72c51b -- abx/tests stealth-check   # the tests commit itself vs main (added, removed)
+3	3	abx/tests/test_frames.py
+5	1	abx/tests/test_select.py
+9	1	abx/tests/test_snapshot.py
+277	0	abx/tests/test_stale_ref.py
+3	2	abx/tests/test_type.py
+44	0	stealth-check/t_abx.py
+12	0	stealth-check/www/booking.html
+29	0	stealth-check/www/rows.html
+31	0	stealth-check/www/step.html
+
+$ git diff -U0 origin/main 1b72c51b -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   # the 7 existing lines it changes (ruling asked in DECISIONS.md #282)
+-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
+-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
+-    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
+-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}

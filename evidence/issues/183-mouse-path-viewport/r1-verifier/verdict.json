@@ -1,0 +1,74 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-prove-it-works/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-explain-the-number/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 183 (body; no comments)",
+  "evidence/issues/183-mouse-path-viewport/INTENT.md, r1-coder/verdict.json, r1-coder/repro.py, r1-coder/repro-main.txt, r1-coder/mutants.py",
+  "git diff origin/main..HEAD: abx/abx/human.py, abx/abx/page.py, abx/tests/test_human.py, abx/tests/test_move.py, abx/tests/CONTRACT.md, stealth-check/t_abx.py, stealth-check/www/probe.js, stealth-check/www/topbar.html, DECISIONS.md, TELLS.md, DESIGN-abx.md",
+  "abx/abx/page.py (viewport, move_to and its callers at 703, 791-808), abx/abx/cli.py (cmd_click viewport check, cmd_scroll)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at 804b491d: 685 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at 804b491d (screen locked): 142 PASS, 0 FAIL, 5 not exercised, exit 0; gating `topbar:` check passes (line 111: 10/10 clicks land, leaves=0); probe C2 `every mousedown preceded by >=10 moves` min 21. Across all 28 probe page loads of the run: 0 document leave events (leaves-all.txt)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "tests-untouched diff: after tests commit b9314fc4, abx/tests + t_abx.py have 0 removed/changed lines (added only), no merge commits; fixture topbar.html changed 2 lines in 720a26ee, ruled accepted in DECISIONS.md (#183 r1 verifier ruling)",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue Done-when proof, real abx CLI on stealth-check/www/topbar.html, throwaway Chrome 9335, 1200x1459 viewport: A ten alternating top-bar link clicks all land, 0 document mouseleave / mouseout-to-nothing; B `click 350,255` x3: moves before mousedown [69, 0, 0]; unit tests for 2000 edge-hugging paths and the zero-length move pass (unit.txt)",
+   "result": "pass",
+   "evidence": "verify-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same verify.py (abx from origin/main bd5117fe via git archive vs the branch; same page, probe, Chrome flags): main 57 document leave events over A + edges + hovers (A 18, top 12, bottom 6, left 9, right 6, anti-diagonal 0, hover 6) and [81, 25, 24] moves for B; branch 0 leaves in every block and [69, 0, 0]; all exits 0 on both. Extra edge hunt 1 px in from the bottom and right edges on the branch: 0 leaves over 20 clicks (edge1-branch.txt)",
+   "result": "pass",
+   "evidence": "verify-main.txt"
+  },
+  {
+   "name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the repro runs and the integration run; t_abx.py printed NOT-EXERCISED for these 5 checks. The diff does not touch launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "blocking",
+   "lens": "stealth",
+   "location": "abx/abx/human.py:83-84 (start == end returns one point), with abx/abx/page.py:583-591 (move_to); TELLS.md C2 row",
+   "claim": "Severity (d) new automation tell, and (a) main does better on the same reproduction by the project's own C2 criterion. A click where the pointer rests on a document that loaded under the resting pointer (`click x,y`, then any navigation, then `click x,y` at the same point; e.g. paging with a fixed-position Next button) now reaches the page as a trusted mousedown with NO mousemove ever in that document: probe firstMove=None, mmEv=0, moves before mousedown 0, three rounds out of three. That is TELLS C2 (`beh.pointer.teleport`, click without preceding mouse movement) and fails the t_abx C2 criterion `every mousedown preceded by >=10 moves`. Main sends 20-23 moves at that point, so the page sees the pointer arrive. Chrome dispatched no synthetic mousemove to the new document (measured). TELLS C2's new text, 'a mouse at rest sends no move; that is no teleport', holds within one document only. Not measured: whether Chrome sends a mousemove to a document loaded under a physical resting mouse (locked screen, no physical mouse). t_abx passes only because none of its commands clicks at rest.",
+   "evidence": "rest-nav-branch.txt ([nav1..3] moves before mousedown=[0] firstMove=None mousemove events in document=0) vs rest-nav-main.txt ([nav1..3] moves 20/23/22, firstMove=[350, 255]); script rest_nav.py",
+   "reproduced": true,
+   "fix": "Send no moves only when the pointer's last move happened in the current document. Keep a document marker with Tab.mouse in the agent state; don't add a CDP method (Page.getFrameTree is NOT on the allowlist). Candidates: the current entry id from Page.getNavigationHistory, which is allowlisted, though a reload keeps the id; the navigation abx's settle already detects (`url=`, `open`, `back`); or a per-document value from Runtime.evaluate. On a new document, a click at the resting point gets a short approach instead: a few px away to the point, >=10 moves at distinct positions, so the issue's 'no mousemove at the previous position' still holds. Add a unit test (FakeCDP: a new document, then click_at at the resting point sends mouseMoved before mousePressed, all at distinct positions) and an open, click x,y, open, click x,y check. Reword TELLS C2 and the DECISIONS #183 bullet to match."
+  },
+  {
+   "id": "V2",
+   "severity": "nit",
+   "lens": "claims",
+   "location": "DECISIONS.md #183 entry, choice (1); INTENT.md Out of scope ('statistics for any move that already fits ... unchanged')",
+   "claim": "Overstated. The text says a path that fits is the one main draws for that seed. In fact the convex-hull bound also flips paths whose curve stayed inside while a control point fell outside. Measured for the same seeds, branch vs main: uniform 1280x800 moves, 285 of 19785 fitting paths differ (1.4%); top-bar moves, 1531 of 14352 (10.7%); 3-px edge moves, 748 of 16069. All are flips at the same bow size. Zero paths were flattened in a 1280x800 viewport, so no straight-line tell. A cold reader would underestimate the bow-side bias near edges. Choice (4) covers part of it.",
+   "evidence": "sim.txt (script sim.py)",
+   "reproduced": true,
+   "fix": "Reword to 'a path whose control points fit is the one main draws for that seed'."
+  }
+ ],
+ "summary": "Verifier r1, #183, branch 804b491d. The issue's Done-when holds, measured with the real CLI on local pages. Ten alternating top-bar clicks give 0 document leaves (main 18). A repeated `click 350,255` gives 0 and 0 moves (main 25 and 24). On the four edges, the corner-to-corner diagonal and hovers: branch 0 leaves, main 57 in total. 1 px in from the bottom and right edges: 0 leaves. Integration: 142 PASS, 0 FAIL, 0 leave events across all 28 page loads. Unit: 685 passed. The coder's 7 mutants re-run in a scratch copy: 7 of 7 caught. Tests untouched apart from added lines. The topbar.html fixture change is ruled accepted in DECISIONS.md. Blocking V1: on a document that loaded under the resting pointer, a click at that point now gives a mousedown with no mousemove ever (C2 teleport tell; main sends 20-23 moves there). Nit V2: an overstated 'unchanged path' claim. Focus checks not exercised (screen locked)."
+}

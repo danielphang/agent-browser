@@ -1,0 +1,13 @@
+# reviewer probe at fb8d2ed6 (scratch clone, PYTHONDONTWRITEBYTECODE=1, __pycache__ cleared before each run)
+# probe test: tests/test_zz_probe345.py = SuggestCDP with the list shown 900 ms (the shipped test's value) or 1250 ms after the last key
+## shipped code, cli.py:668 = await self.settle(nav_s=1.5)
+36 passed in 0.11s
+## mutation cli.py:668 = await self.settle()
+E       AssertionError: ([432, 732, 1032], 1250)
+FAILED tests/test_zz_probe345.py::test_list_shown_after_the_last_key_is_waited_for[1250]
+1 failed, 35 passed in 0.12s
+## mutation cli.py:668 = await self.settle(nav_s=0.6)
+E       AssertionError: ([555, 855, 1155], 1250)
+FAILED tests/test_zz_probe345.py::test_list_shown_after_the_last_key_is_waited_for[1250]
+1 failed, 35 passed in 0.12s
+## restored: await self.settle(nav_s=1.5)

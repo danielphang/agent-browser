@@ -1,0 +1,21 @@
+$ git diff --stat 29549565..HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md
+exit=0 (empty = code under test unchanged since the r1 verifier's head 29549565)
+
+$ git diff --stat f2240a23..HEAD   (this fix wave)
+ evidence/issues/289-crashed-tab-open/REPORT.md     | 52 ++++++++++--
+ .../289-crashed-tab-open/rvf1-coder/diff-scope.txt | 47 +++++++++++
+ .../289-crashed-tab-open/rvf1-coder/gate.txt       |  2 +
+ .../289-crashed-tab-open/rvf1-coder/head.txt       |  1 +
+ .../rvf1-coder/tests-untouched.txt                 | 93 ++++++++++++++++++++++
+ .../289-crashed-tab-open/rvf1-coder/unit.txt       | 14 ++++
+ .../289-crashed-tab-open/rvf1-coder/verdict.json   | 39 +++++++++
+ 7 files changed, 242 insertions(+), 6 deletions(-)
+
+$ git diff --name-only 29549565..HEAD | grep -v ^evidence/
+DECISIONS.md
+
+$ git log --first-parent --no-merges --format='%h %s' aa39b890..HEAD -- abx/tests stealth-check/t_abx.py
+d0450977 fix(open): load the URL in a crashed tab; other commands say it crashed (#289)
+
+$ git log --merges aa39b890..HEAD (merge commits since tests commit)
+(none listed = no merges)

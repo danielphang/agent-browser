@@ -1,0 +1,26 @@
+{
+  "stage": "09-gate",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 275 (body; no comments)",
+    "gh pr view 294",
+    "every verdict.json under evidence/issues/275-back-paces-destination/",
+    "r2-verifier/main-vs-branch.txt, integration-branch.txt, integration-main.txt, screen-state.txt",
+    "r1-review/unit.txt, head.txt",
+    "git diff origin/main...HEAD (code, docs, tests)",
+    "gh issue list --state all --limit 200 (dedup)"
+  ],
+  "checks": [
+    {"name": "gate.py on every verdict: r1-coder pass, r1-verifier pass-with-fixes (V1 fixed in rf1), rf1-coder pass, r2-verifier pass, r1-review pass; no blocking finding and no failed check in the last verifier (r2) or last reviewer (r1)", "result": "pass", "evidence": "gates.txt"},
+    {"name": "spot check: r2-verifier's main-vs-branch.txt and integration files and r1-review's unit.txt say what the verdicts claim; reviewed head 0dae40db differs from HEAD only in evidence/", "result": "pass", "evidence": "spot-check.txt"},
+    {"name": "unit suite after git merge origin/main (already up to date, merge base ca5653ea = origin/main) at HEAD 8fa5fb9c, macOS: 693 passed, exit 0", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests-untouched, whole branch: added lines only vs origin/main (68+0 test_paced_refusal.py, 15+0 t_abx.py); no removed or changed test line after the tests commit 9b1e7a94; no merge commits; nothing to rule", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) on the final code", "result": "not-exercised", "evidence": "screen locked in every integration run (r2-verifier/screen-state.txt: com.apple.loginwindow). The diff touches no launch or focus code (cli.py cmd_back only)."}
+  ],
+  "findings": [],
+  "summary": "Merge rule holds: no blocking finding or failed check in r2-verifier or r1-review; the reviewer read the final code diff (HEAD differs only in evidence); unit suite green after merging origin/main (no-op); REPORT.md proves the Done-when (unit a/b, check 177 on branch vs main). Open nits only, not at the loop cap: V2/RV1 and RV2 filed as #296, RV3 noted on #285. The cross-site link click follow-up (two proposals, deduped into one) is #295."
+}

@@ -1,0 +1,7 @@
+$ git diff 6791b76 -- abx/tests stealth-check/t_abx.py   # tests commit -> HEAD 26d322e
+exit=0 (empty diff above = tests untouched after the tests commit)
+
+$ git show --numstat --format='%h %s' 6791b76   # the tests commit: additions only
+6791b76 test(abx): tests for #172: non-numeric ABX_PORT is exit 2, relative profile dir is absolute
+
+33	0	abx/tests/test_profiles.py

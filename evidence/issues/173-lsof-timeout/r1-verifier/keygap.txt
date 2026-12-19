@@ -1,0 +1,38 @@
+# #209 key gap (ms) = next type command t0 - last key the page logged before it; in_window() pads 300 ms, so <= 300 ms fails the check.
+# e74 (#164 V1, first) always follows commands that type nothing, so only e75 (V1) and e47 (RV1) can flake.
+# this verifier's runs: run-20261206-152318 = branch 605531e (integration.txt), run-20261206-153141 = main 363e48b (integration-main-1.txt)
+$ python3 keygap.py run-20261206-152318 run-20261206-153141
+run-20261206-152318: type e74 late: 25948 ms; type e75 late: 260 ms; type e47 b: 430 ms
+run-20261206-153141: type e74 late: 26606 ms; type e75 late: 744 ms; type e47 b: 299 ms
+
+# every other t_abx.py run kept on this machine today (all lanes and branches, code per run not recorded), newest first:
+run-20261206-150608: type e74 late: 26138 ms; type e75 late: 275 ms; type e47 b: 397 ms
+run-20261206-145916: type e74 late: 26072 ms; type e75 late: 382 ms; type e47 b: 299 ms
+run-20261206-144946: type e74 late: 25964 ms; type e75 late: 511 ms; type e47 b: 368 ms
+run-20261206-142428: type e74 late: 26398 ms; type e75 late: 320 ms; type e47 b: 1058 ms
+run-20261206-141739: type e74 late: 25930 ms; type e75 late: 383 ms; type e47 b: 300 ms
+run-20261206-140458: type e74 late: 26351 ms; type e75 late: 354 ms; type e47 b: 408 ms
+run-20261206-134703: type e74 late: 26481 ms; type e75 late: 404 ms; type e47 b: 382 ms
+run-20261206-133511: type e74 late: 26511 ms; type e75 late: 421 ms; type e47 b: 346 ms
+run-20261206-132810: type e74 late: 26631 ms; type e75 late: 402 ms; type e47 b: 325 ms
+run-20261206-132048: type e74 late: 26442 ms; type e75 late: 335 ms; type e47 b: 321 ms
+run-20261206-131344: type e74 late: 26400 ms; type e75 late: 410 ms; type e47 b: 298 ms
+run-20261206-130102: type e74 late: 26896 ms; type e75 late: 579 ms; type e47 b: 394 ms
+run-20261206-124730: type e74 late: 26332 ms; type e75 late: 351 ms; type e47 b: 403 ms
+run-20261206-120802: type e74 late: 26455 ms; type e75 late: 550 ms; type e47 b: 331 ms
+run-20261206-114732: type e74 late: 26398 ms; type e75 late: 439 ms; type e47 b: 390 ms
+run-20261206-112334: type e74 late: 25900 ms; type e75 late: 361 ms; type e47 b: 330 ms
+run-20261206-111627: type e74 late: 26285 ms; type e75 late: 288 ms; type e47 b: 353 ms
+run-20261206-102951: type e74 late: 26467 ms; type e75 late: 307 ms; type e47 b: 331 ms
+run-20261206-101633: type e74 late: 26523 ms; type e75 late: 333 ms; type e47 b: 295 ms
+run-20261206-100105: type e74 late: 26456 ms; type e75 late: 404 ms; type e47 b: 605 ms
+run-20261206-091040: type e74 late: 26546 ms; type e75 late: 392 ms; type e47 b: 389 ms
+run-20261206-090216: type e74 late: 26578 ms; type e75 late: 492 ms; type e47 b: 445 ms
+run-20261206-084327: type e74 late: 26543 ms; type e75 late: 451 ms; type e47 b: 339 ms
+run-20261206-083604: type e74 late: 26697 ms; type e75 late: 564 ms; type e47 b: 289 ms
+run-20261206-082443: type e74 late: 25886 ms; type e75 late: 372 ms; type e47 b: 396 ms
+run-20261206-080059: type e74 late: 26534 ms; type e75 late: 362 ms; type e47 b: 344 ms
+run-20261206-073837: type e74 late: 26483 ms; type e75 late: 435 ms; type e47 b: 460 ms
+run-20261206-073724: 
+run-20261206-073650: 
+run-20261206-072833: type e74 late: 26357 ms; type e75 late: 309 ms; type e47 b: 308 ms

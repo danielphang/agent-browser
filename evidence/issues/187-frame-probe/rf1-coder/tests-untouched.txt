@@ -1,0 +1,23 @@
+# test-change rule: diff of the tests since the tests commits. d2c9bb08 = first tests commit (r1 baseline); eec52ded added check 145; 75abc6ba = this round's tests commit
+$ git diff 1a8ffa70 HEAD -- abx/tests stealth-check/t_abx.py   (this round)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 301cb2af..c67b6012 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -891,6 +891,10 @@ def section(sections, prefix):
+ 
+ def check_frames():
+     """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
++    # about:blank after a cacheable page gets a fresh renderer and page2 reuses it, so page2's abx world id is the id
++    # frames.html's same-origin frame gets in its own fresh renderer: the id an abx that kept it would run in (#187)
++    abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
++    abx("open", "about:blank")
+     abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
+     o = abx("open", BASE + "/frames.html?tag=frames")
+     check(ALL_CHECKS[145], o.code == 0 and f"url={BASE}/frames.html?tag=frames title=Frames" in o.out,
+$ git diff 1a8ffa70 HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed lines this round)
+0
+$ git log -p --first-parent --no-merges d2c9bb08..HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   (every removed or changed test line since the tests commit)
+-    worlds = sorted(p["frameId"] for _, m, p in fake.sent if m == "Page.createIsolatedWorld")
+-    assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == ["FA", "FB", "T"]
+(the two test_frames.py lines above were changed in 612e3bf4 and ruled accepted by the r1 verifier in DECISIONS.md)

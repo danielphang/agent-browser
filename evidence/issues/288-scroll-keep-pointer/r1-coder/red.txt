@@ -1,0 +1,42 @@
+$ cd abx && uv run pytest -q   (export of cd129630 = tests commit on main's code, run from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i288/red-src2)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i288/red-src2/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i288/red-src2/abx
+Installed 7 packages in 9ms
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+........................................................................ [ 38%]
+................................................................F....... [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+_________ test_scroll_after_hover_wheels_where_hover_left_the_pointer __________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1895/test_scroll_after_hover_wheels0')
+hoverable = <test_move.Hoverable object at 0x109b20980>
+
+    def test_scroll_after_hover_wheels_where_hover_left_the_pointer(tmp_path, hoverable):
+        """`hover` a row of a list in its own pane, then `scroll`: the wheel goes over that row with no move, so the pane
+        scrolls and a map beside it is not wheeled (evidence/issues/288-scroll-keep-pointer). So does the next scroll."""
+        moves, _ = pointer_input(tmp_path, hoverable, "hover", "e7")
+        rest = moves[-1]
+        assert 20 <= rest[0] <= 180 and 600 <= rest[1] <= 640
+        for px in ("600", "300"):
+            moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", px)
+>           assert moves == []
+E           assert [(103.0510537...8502295), ...] == []
+E             
+E             Left contains 72 more items, first extra item: (103.05105370876397, 623.031823178494)
+E             Use -v to get more diff
+
+tests/test_move.py:198: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_where_hover_left_the_pointer
+1 failed, 752 passed in 67.99s (0:01:07)
+exit 1

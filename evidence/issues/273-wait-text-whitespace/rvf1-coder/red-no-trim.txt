@@ -1,0 +1,48 @@
+# red: the new test against a scratch copy of the worktree's abx/ with .trim() removed from cmd_wait's wanted string
+$ diff /Users/dphang/dev/agent-browser-wt/issue-273/abx/abx/cli.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r273-rvf1-mut/abx/abx/cli.py
+525c525
+<         has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"
+---
+>         has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))"
+[diff exit 1]
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r273-rvf1-mut/abx && uv run pytest -q tests/test_wait_text.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r273-rvf1-mut/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r273-rvf1-mut/abx
+Installed 7 packages in 6ms
+.........FF.....                                                         [100%]
+=================================== FAILURES ===================================
+_ test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1597/test_wait_finds_text_copied_wi0')
+text = '\nTee times Monday'
+
+    @pytest.mark.parametrize("text", ["\nTee times Monday", "7:05 AM $45\n"])
+    def test_wait_finds_text_copied_with_a_line_break_at_the_page_edge(tmp_path, text):
+>       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_wait_text.py:57: AssertionError
+_ test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[7:05 AM $45\n] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1597/test_wait_finds_text_copied_wi1')
+text = '7:05 AM $45\n'
+
+    @pytest.mark.parametrize("text", ["\nTee times Monday", "7:05 AM $45\n"])
+    def test_wait_finds_text_copied_with_a_line_break_at_the_page_edge(tmp_path, text):
+>       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_wait_text.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[7:05 AM $45\n]
+2 failed, 14 passed in 6.87s
+[exit 1]

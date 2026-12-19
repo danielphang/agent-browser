@@ -1,0 +1,8 @@
+$ python3 compare_runs.py it-main/results.json it/results.json
+main: Counter({'PASS': 131, 'NOT-EXERCISED': 5, 'FAIL': 2})  branch: Counter({'PASS': 135, 'NOT-EXERCISED': 5, 'FAIL': 1})
+only on branch: ['snapshot: a date grid, a menu, a tree and <details> list their own lines with their states (disabled, selected, checked, expanded) (#178)', 'snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)', 'snapshot: links named by aria-label keep their visible text on a line under them (#178)']
+only on main: []
+differs: 'type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)': main=['FAIL'] branch=['PASS']
+differs: 'type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)': main=['PASS'] branch=['FAIL']
+differs: 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)': main=['FAIL'] branch=['PASS']
+exit=0

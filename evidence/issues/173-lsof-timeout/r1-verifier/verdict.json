@@ -1,0 +1,81 @@
+{
+  "stage": "issue-173-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 173 (no comments)",
+    "gh issue view 209 (open t_abx.py flake: previous command's keyup inside the 300 ms lead pad)",
+    "git diff origin/main...HEAD -- abx DESIGN-abx.md (abx/abx/chrome.py, abx/tests/test_focus.py, DESIGN-abx.md)",
+    "abx/abx/chrome.py (frontmost, chrome_pid, user_data_dir, restore_front, ensure)",
+    "stealth-check/t_abx.py (abx(), in_window, keys_in, #164 V1/RV1 checks, chrome_main_pid, RUN dir layout)",
+    "evidence/issues/173-lsof-timeout/INTENT.md, REPORT.md",
+    "evidence/issues/173-lsof-timeout/r1-coder/verdict.json, proof.sh, proof-after.txt, flakes.txt, pytest.txt, red.txt, lsof-man-b.txt",
+    "man lsof (BLOCKS AND TIMEOUTS, AVOIDING KERNEL BLOCKS)",
+    "origin/main evidence/issues/*/integration*.txt SUMMARY lines (#164 V1/RV1 FAIL frequency)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at branch head 605531e: 611 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: tests commit 17f31ba adds 24 lines to abx/tests/test_focus.py and removes none; git log -p --first-parent --no-merges 17f31ba..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; branch base = origin/main 363e48b. No removed or changed test line, so nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, unit: on the branch the stalled-lsof test returns None in 2.01 s and the argv test sees -b; at the tests commit 17f31ba (pre-fix chrome.py, git archive) the same two tests fail for the issue's reasons (20.04 s wait; argv ['-nP','-t','-iTCP:9351','-sTCP:LISTEN'] has no -b)",
+      "result": "pass",
+      "evidence": "unit-chrome-pid.txt"
+    },
+    {
+      "name": "issue proof, real CLI: throwaway Chrome on 9353 (scratch profile, local probe page on 8795), fake lsof that sleeps 20 s first on PATH: abx snapshot prints ok in 2.10 s with the full 29-line tree; scroll down 100 ok in 5.44 s; a fake lsof whose child keeps the stdout pipe open (sleep 20 &; exec sleep 20) and one whose shell is killed mid-sleep both still return ok in 2.12 s; real lsof -b finds the Chrome and check_profile still warns on a profile mismatch",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same proof.sh: main 363e48b (git archive copy) vs branch 605531e. Every command prints ok/exit 0 on both. Timings main -> branch: stalled snapshot 20.13 -> 2.10 s, stalled scroll 41.27 -> 5.44 s, pipe-holding child 20.19 -> 2.12 s, killed-shell 20.17 -> 2.12 s, relaunch with stalled lsof 82.36 -> 10.12 s; unstalled snapshot 0.15 -> 0.12 s, empty-lsof snapshot 0.11 -> 0.10 s; profile-mismatch warning printed on both. Only output difference: in the killed-shell case main waited 20 s for the fake to print '1' and warned about pid 1's (launchd's) profile, an artifact of the fake; the branch timed out and printed no warning. Branch is no worse anywhere",
+      "result": "pass",
+      "evidence": "proof-main.txt"
+    },
+    {
+      "name": "integration t_abx.py at 605531e (lane A, screen locked): 129 PASS, 1 FAIL, 5 not exercised. The one FAIL is #164 V1 (latefield2) with open issue #209's signature: key list starts with the previous command's keyup ('u','e','latefield'), key gap 260 ms <= the 300 ms pad (keygap.txt). Main 363e48b run right after (integration-main-1.txt): 129 PASS, 1 FAIL — the #164 RV1 twin of the same flake, key gap 299 ms. Same count on both, so no regression; the FAIL is main's",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks (frontmost restored after launch, no focus steal, restored after new-tab click) — the only integration checks that run restore_front -> chrome_pid with a frontmost app to give back",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) at start and before every Chrome run; integration.txt and integration-main-1.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "claims vs raw files",
+      "location": "evidence/issues/173-lsof-timeout/REPORT.md 'Unproven or not exercised' bullet 1; r1-coder/verdict.json C3",
+      "claim": "'the 2 s timeout bounds the wait either way' is proven only for an lsof that dies on SIGKILL (fake lsof: exec sleep, a pipe-holding child, a killed shell — proof-branch.txt #2, #3). On timeout CPython's subprocess.run kills lsof and then calls process.wait() on it; an lsof parent stuck in an uninterruptible kernel call would not exit until that call returns, so the wait would not be bounded. man lsof says lsof breaks stat blocks with timers and child processes but 'the techniques are not wholly reliable'. Moot in practice for this fix: lsof -b on this Mac logs 'avoiding stat(/Volumes/.timemachine/home._smb._tcp.local./.../Shared): -b was specified', the exact mount the issue's warning names (lsof-timing.txt), so the stalling call is not made.",
+      "evidence": "proof-branch.txt (#2, #3); lsof-timing.txt (avoiding stat lines for the three smbfs mounts); r1-coder/lsof-man-b.txt (BLOCKS AND TIMEOUTS)",
+      "reproduced": false,
+      "fix": "Reword to: the 2 s timeout bounds the wait for any lsof that dies on SIGKILL; -b keeps lsof out of the stat call on the SMB mount (lsof-timing.txt)."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "claims vs raw files",
+      "location": "evidence/issues/173-lsof-timeout/REPORT.md Proof table row 4; r1-coder/verdict.json check 'issue proof, unit'",
+      "claim": "'chrome_pid returns None in 2.0 s' is not in r1-coder/pytest.txt: pytest -q prints no durations, the file only shows 611 passed (the test asserts < 3 s). The number is true: r1-verifier/unit-chrome-pid.txt measures 2.01 s with --durations=0.",
+      "evidence": "r1-coder/pytest.txt; unit-chrome-pid.txt",
+      "reproduced": true,
+      "fix": "Point that row at r1-verifier/unit-chrome-pid.txt."
+    }
+  ],
+  "summary": "Done-when holds, checked end to end on local pages. With a fake lsof that sleeps 20 s first on PATH, abx snapshot against a throwaway Chrome prints ok in 2.10 s (main: 20.13 s). The unit tests show chrome_pid returns None in 2.01 s and passes -b; both tests are red at the tests commit. Paths the tests miss, all handled: an lsof whose child keeps the pipe open and an lsof whose shell is killed mid-sleep both return in 2.12 s; an lsof that prints no pid behaves the same as main; relaunching Chrome with a stalled lsof takes 10.12 s (main: 82.36 s). The main-vs-branch run of the same proof.sh shows the same ok/exit 0 lines (main only adds a spurious warning from the fake's late '1') and the branch no slower anywhere. Real lsof -b is faster than without -b here, median 36 ms vs 56 ms over 30 runs each with 3 SMB mounts present, so the 2 s timeout has about 55x headroom. It found the right pid in all 60 runs. lsof -b logs that it skips stat on the exact Time Machine SMB mount from the issue. That upgrades the coder's inferred C3 to observed: the stalling call is skipped. The stall itself is still not reproduced. No CDP change, so no new tell or allowlist entry. Tests are additions only, so nothing to rule. Integration on branch and on main each have one #209 flake FAIL (key gaps 260 ms and 299 ms against the 300 ms pad); main already has this problem. Focus checks are not exercised because the screen was locked. Two nits on claims the coder's raw files do not back."
+}

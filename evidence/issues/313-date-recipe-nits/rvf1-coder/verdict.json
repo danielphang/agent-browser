@@ -1,0 +1,45 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave 1 after the r1 review; folder rvf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 313 (body, no comments)",
+    "gh pr view 368 (title, body)",
+    "evidence/issues/313-date-recipe-nits/r1-review/{findings.txt,verdict.json}",
+    "evidence/issues/313-date-recipe-nits/rf1-coder/verdict.json",
+    "evidence/issues/313-date-recipe-nits/REPORT.md",
+    "evidence/issues/283-date-field-type/rvf1-coder/picker2.txt lines 170-216",
+    "skills/browser/SKILL.md lines 25-75",
+    "DECISIONS.md lines 3090-3125 (#313 entries)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q): 771 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit (git diff 8f8d785d -- abx/tests stealth-check/t_abx.py is empty, no merge commits); this wave changes only skills/browser/SKILL.md and DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Kickoff: unit tests only; lane A owns the integration ports. This wave changes no code: SKILL.md and DECISIONS.md text only (skill-diff.txt)."
+    },
+    {
+      "name": "issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html",
+      "result": "not-exercised",
+      "evidence": "Kickoff: no Chrome in this lane. The no-text-field route now states its condition (no click on the page yet) and its tested scope (a page just opened), which is the one #283 run (283-date-field-type/rvf1-coder/picker2.txt lines 177-215, opened with abx open). A bare Tab on a page reached by a link stays unrun."
+    }
+  ],
+  "findings": [],
+  "summary": "R1 fixed in skills/browser/SKILL.md (Date fields), 2 lines changed: 'press `Tab` the same way right after `abx open`, before you click anything' became 'press `Tab` the same way before you click anything on the page (tested only on a page just opened)'. The Date fields bullet no longer names `abx open` (r1-closure.txt: count 0), so it no longer conflicts with loop rule 1 (`abx open` only for the start URL), and it names the scope of the one measured run (#283 picker2.txt, opened with abx open). No route was added for a page reached by a link or one already clicked on: unmeasured, recorded as unproven in REPORT.md and DECISIONS.md. DECISIONS.md '#313: the covered-date recipe ...' entry and REPORT.md prose updated to match; PR body line updated. R2 (nit, test comment) not touched: it was not assigned to this wave, and a changed test line after the tests commit would need a verifier ruling. crisp-writing check.py hit list on SKILL.md is identical before and after (r1-closure.txt). Unit suite 771 passed; tests untouched. No code changed, so no-comments had nothing in scope."
+}

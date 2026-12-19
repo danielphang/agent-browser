@@ -1,0 +1,28 @@
+# Run 1 (integration.txt), check 113 (ALL_CHECKS[113], #164 V1): why it failed
+# Source: it/transcript.txt lines 170-183 and it/probe-abx.jsonl.gz, gunzipped (index.html?tag=it, latest row).
+$ abx type e74 late  (Late icon -> latefield):      t0=1797612933.080 t1=1797612934.910
+$ abx type e75 late  (Late tab icon -> latefield2): t0=1797612934.982 t1=1797612937.252
+  page key d l  on latefield  wall=1797612933.835
+  page key u l  on latefield  wall=1797612933.958
+  page key d a  on latefield  wall=1797612934.092
+  page key u a  on latefield  wall=1797612934.152
+  page key d t  on latefield  wall=1797612934.273
+  page key u t  on latefield  wall=1797612934.377
+  page key d e  on latefield  wall=1797612934.592
+  page key u e  on latefield  wall=1797612934.690
+  page key d l  on latefield2 wall=1797612935.787
+  page key u l  on latefield2 wall=1797612935.888
+  page key d a  on latefield2 wall=1797612936.124
+  page key u a  on latefield2 wall=1797612936.210
+  page key d t  on latefield2 wall=1797612936.512
+  page key u t  on latefield2 wall=1797612936.630
+  page key d e  on latefield2 wall=1797612936.875
+  page key u e  on latefield2 wall=1797612936.968
+first type's end - its last keyup: 0.220 s
+second type's t0 - that keyup:     0.292 s; keys_in() pads the window by 0.300 s before t0, so it holds that keyup
+
+Reading: check 113 asserts every key in the second command's window is on latefield2. keys_in(r) takes keys from
+r.t0 - 300 ms, and the harness started the second command 292 ms after the first command's last keyup, so that
+keyup (on latefield) is counted. Plain type is the same code on main and on this branch (the diff only adds the
+--settle flag). On main the time from a type's last key to its end was 0.149 s at least in measure/settle-flag
+(tails.txt), so the same overlap can happen on main.

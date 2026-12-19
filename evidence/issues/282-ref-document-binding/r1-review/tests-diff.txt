@@ -1,0 +1,50 @@
+$ git log -p --first-parent --no-merges 1b72c51b..HEAD -- abx/tests stealth-check/t_abx.py
+commit 5d1719ffa309c30d82196d6e4649bd592285b54a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 08:40:04 2026 -0800
+
+    test for #282: refs are refused while the page's identity cannot be read
+    
+    Two unknown identities are not the same document. Added lines only, after the
+    tests commit 1b72c51b; pins the `doc is not None` guard in `shows`.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_stale_ref.py b/abx/tests/test_stale_ref.py
+index d6e7feb1..302c7069 100644
+--- a/abx/tests/test_stale_ref.py
++++ b/abx/tests/test_stale_ref.py
+@@ -77,6 +77,7 @@ class FakeChrome:
+     def __init__(self):
+         self.page = self.frame = None
+         self.pressed, self.inputs, self.swap = [], 0, {}
++        self.unreadable = False  # the page's identity cannot be read (its isolated-world eval fails)
+ 
+     def doc(self, session_id):
+         return self.frame if session_id == "S-F" else self.page
+@@ -106,6 +107,8 @@ class FakeChrome:
+         if method == "Runtime.evaluate":
+             expr = params["expression"]
+             if expr == cli.DOC_JS:
++                if self.unreadable and session_id == "S":
++                    raise CDPError("Runtime.evaluate: Cannot find context with specified id")
+                 return {"result": {"value": [doc.time_origin, 200]}}
+             if expr == "[location.href, document.title]":
+                 return {"result": {"value": [doc.url, "Page"]}}
+@@ -275,3 +278,14 @@ def test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document(monkeypat
+     err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Top button")])
+     assert err is None, err
+     assert fake.pressed == ["Top button"]
++
++
++def test_refs_are_refused_while_the_page_identity_cannot_be_read(monkeypatch, tmp_path):
++    """A snapshot that could not read its document's identity binds its refs to nothing: they are refused, even when
++    the act cannot read the identity either (two unknowns are not the same document)."""
++    fake = FakeChrome()
++    fake.page, fake.unreadable = Document(LIST, rows(ROWS), Process()), True
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    fake.page = Document(LIST, rows(["7:00 AM"] + ROWS), Process())
++    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+[merges on branch: 0]

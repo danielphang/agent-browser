@@ -1,0 +1,11 @@
+$ HEAD eb459472; merges on branch since origin/main:
+$ git log -p --first-parent --no-merges 37b7043c..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" (removed/changed test lines after the tests commit)
+0
+$ git diff --stat 37b7043c HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_range_click.py | 78 +++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_type.py        | 18 ++++++++++
+ 2 files changed, 96 insertions(+)
+$ git show 37b7043c -- abx/tests stealth-check/t_abx.py | grep -cE "^-[^-]" (lines the tests commit removes)
+0
+$ git diff origin/main...HEAD --stat -- abx/tests/test_allowlist.py
+(empty = unchanged)

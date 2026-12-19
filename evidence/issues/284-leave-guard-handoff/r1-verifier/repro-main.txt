@@ -1,0 +1,191 @@
+$ uv run --project <main-tree>/abx python verify284.py <main-tree> <www-main>   # main-tree = git archive origin/main
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree/abx
+Installed 7 packages in 6ms
+tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree head=09d71e7f4bc10132ebc2d5457e5448cbde74bd7d
+
+======== case donewhen
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 0] [4.1s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+$ abx open http://127.0.0.1:8791/leaveguard.html
+[exit 0] [1.1s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/leaveguard.html · Leave guard
+- heading "Leave guard" [e17]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
+- textbox "Draft" [e15]
+- button "Arm" [e23]
+
+$ abx click e23
+[exit 0] [2.5s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back
+[exit 0] [2.3s]
+ok
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+harness[after back]: /json/list url=http://127.0.0.1:8791/leaveguard.html  page [href, first input value, #log]=["http://127.0.0.1:8791/leaveguard.html","",null]
+
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 1] [1.3s]
+error: navigation failed: net::ERR_ABORTED
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v284-odehlggr/home/runs/2026-12-08/121916-open.png
+
+harness[after open page2]: /json/list url=http://127.0.0.1:8791/leaveguard.html  page [href, first input value, #log]=["http://127.0.0.1:8791/leaveguard.html","",null]
+
+$ abx back --dialog accept
+[exit 0] [2.8s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+harness[after back --dialog accept]: /json/list url=http://127.0.0.1:8791/page2.html  page [href, first input value, #log]=["http://127.0.0.1:8791/page2.html",null,null]
+
+
+======== case typed
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 0] [1.3s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+$ abx open http://127.0.0.1:8791/leaveguard.html
+[exit 0] [1.2s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/leaveguard.html · Leave guard
+- heading "Leave guard" [e17]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
+- textbox "Draft" [e15]
+- button "Arm" [e23]
+
+$ abx type e15 booking notes 42
+[exit 0] [6.0s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back
+[exit 0] [2.4s]
+ok
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+harness[after back]: /json/list url=http://127.0.0.1:8791/leaveguard.html  page [href, first input value, #log]=["http://127.0.0.1:8791/leaveguard.html","booking notes 42",null]
+
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 1] [1.3s]
+error: navigation failed: net::ERR_ABORTED
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v284-odehlggr/home/runs/2026-12-08/121932-open.png
+
+harness[after open page2]: /json/list url=http://127.0.0.1:8791/leaveguard.html  page [href, first input value, #log]=["http://127.0.0.1:8791/leaveguard.html","booking notes 42",null]
+
+
+======== case linkkey
+$ abx open http://127.0.0.1:8791/guardform.html
+[exit 0] [1.3s]
+ok
+url=http://127.0.0.1:8791/guardform.html title=Guard form
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/guardform.html · Guard form
+- heading "Guard form" [e5]
+- textbox "Notes" [e3]
+- link "Go to page two" [e9] -> http://127.0.0.1:8791/page2.html
+
+$ abx type e3 draft
+[exit 0] [2.5s]
+ok
+url=http://127.0.0.1:8791/guardform.html title=Guard form
+
+$ abx press Enter
+[exit 0] [2.6s]
+ok
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/guardform.html title=Guard form
+
+harness[after press Enter (focus in the field: submits)]: /json/list url=http://127.0.0.1:8791/guardform.html  page [href, first input value, #log]=["http://127.0.0.1:8791/guardform.html","draft","mousedown mouseup click keydown:Enter BEFOREUNLOAD "]
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/guardform.html · Guard form
+- heading "Guard form" [e5]
+- textbox "Notes" = "draft" (focused) [e3]
+- link "Go to page two" [e9] -> http://127.0.0.1:8791/page2.html
+- StaticText "mousedown mouseup click keydown:Enter BEFOREUNLOAD" [e15]
+
+$ abx click e9
+[exit 0] [3.0s]
+ok
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/guardform.html title=Guard form
+
+harness[after click link]: /json/list url=http://127.0.0.1:8791/guardform.html  page [href, first input value, #log]=["http://127.0.0.1:8791/guardform.html","draft","mousedown mouseup click keydown:Enter BEFOREUNLOAD mousedown mouseup click BEFOREUNLOAD "]
+
+
+======== case noguard
+$ abx open http://127.0.0.1:8791/page2.html
+[exit 0] [1.3s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+$ abx open http://127.0.0.1:8791/index.html?tag=v284
+[exit 0] [1.2s]
+ok
+url=http://127.0.0.1:8791/index.html?tag=v284 title=probe
+
+$ abx back
+[exit 0] [1.2s]
+ok
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+harness[after back]: /json/list url=http://127.0.0.1:8791/page2.html  page [href, first input value, #log]=["http://127.0.0.1:8791/page2.html",null,null]
+
+
+======== case confirm
+$ abx open http://127.0.0.1:8791/jsdialog.html
+[exit 0] [1.3s]
+ok
+url=http://127.0.0.1:8791/jsdialog.html title=Dialogs
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/jsdialog.html · Dialogs
+- heading "Dialogs" [e6]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e8]
+- button "Alert" [e9]
+- button "Confirm" [e11]
+- button "Prompt" [e13]
+- StaticText "Result" [e16]
+- textbox "Result" (readonly) [e2]
+- StaticText "Open ms" [e18]
+- textbox "Open ms" (readonly) [e3]
+
+$ abx click e11
+[exit 0] [4.1s]
+ok
+dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/jsdialog.html title=Dialogs
+
+exit=0

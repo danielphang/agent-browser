@@ -1,0 +1,6 @@
+$ git log -p --first-parent --no-merges 24f540f7..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]' | wc -l
+       0
+$ git log --merges origin/main..HEAD | wc -l
+       0
+$ git diff --stat 6473831d..HEAD -- . ':!evidence'  (code unchanged since the r2-verified head)
+(empty)

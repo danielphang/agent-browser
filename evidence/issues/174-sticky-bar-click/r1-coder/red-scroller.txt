@@ -1,0 +1,10 @@
+# abx/abx/page.py = main's (git show ad0030e:abx/abx/page.py, identical to a8e123e); tests = working tree (tests commit + the added scroll-container test)
+# page.py unchanged between a8e123e and ad0030e
+$ PYTHONPATH=<copy> uv run pytest -q tests/test_sticky_click.py
+E                   abx.page.NotClickable: covered by header
+E                   abx.page.NotClickable: covered by header
+E                   abx.page.NotClickable: covered by header
+FAILED tests/test_sticky_click.py::test_element_under_a_fixed_header_is_wheeled_clear_then_clicked
+FAILED tests/test_sticky_click.py::test_element_under_a_fixed_footer_is_wheeled_clear_then_clicked
+FAILED tests/test_sticky_click.py::test_element_under_a_scroll_containers_sticky_header_is_wheeled_over_that_container
+3 failed, 4 passed in 0.08s

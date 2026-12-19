@@ -1,0 +1,11 @@
+$ git diff --stat origin/main...HEAD -- abx/abx skills stealth-check abx/tests DECISIONS.md TELLS.md
+ abx/tests/test_skill_act_list.py | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+$ git show b8ea805d -- abx/tests | grep -c "^-[^-]"   (removed test lines in the tests commit)
+0
+$ git log -p --first-parent --no-merges b8ea805d..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = untouched)
+$ git log --merges --oneline b8ea805d..HEAD
+$ git rev-parse --short origin/main HEAD
+a70bcc17
+9049b6ca

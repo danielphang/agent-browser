@@ -1,0 +1,24 @@
+Integration FAILs in integration.txt (run 1) and why they are the known flakes, not this diff.
+
+1. #164 RV1 (line 37): keys=[('u', 'e', 'latefield2'), ...] starts with the previous command's last keyup, caught by
+   the key window's 300 ms pad: issue #209 mechanism, same signature as evidence/issues/167-frame-shadow-text/r1-verifier/flakes.txt.
+   The rf1 diff touches no type or key code (abx/abx/cli.py profile_settings only).
+
+2. #34 (line 124): the popup page was never requested from the server:
+$ grep -o '"[^"]*waitpopup[^"]*"' <run dir>/headers.jsonl | sort | uniq -c
+   1 "/waitpopup.html"
+   No /waitpopup.html?popup=1: window.open 4 s after the click never ran or was refused, issue #149, same signature.
+
+Run 2, same tree (integration-2.txt): 129 PASS, 1 FAIL = #34 again; its headers.jsonl also has `/waitpopup.html`
+only, no `?popup=1` (same #149 signature).
+
+#34 against `abx wait` duration (grep '(#34) — click ... wait exit=0 (Ns)' in each file):
+  rf1-coder/integration.txt         wait 5.5 s  FAIL   branch, same abx/ content as aeeeaf4 (committed after the run)
+  rf1-coder/integration-2.txt       wait 5.6 s  FAIL   branch, same abx/ content as aeeeaf4 (committed after the run)
+  rf1-coder/integration-prefix.txt  wait 4.8 s  PASS   pre-fix tree (git archive facfe00), same session
+  rf1-coder/integration-3.txt       wait 5.1 s  PASS   branch, committed aeeeaf4
+  r1-verifier/integration.txt       wait 5.1 s  PASS
+  r1-coder/integration.txt          wait 5.0 s  PASS
+The split is wait time, not tree: >= 5.5 s fails, <= 5.1 s passes, as #149 records (5.6 s fail, 5.0 s pass). The
+rf1 diff adds `if not profile: raise Fail(...)` on a string t_abx.py always sets non-empty (ENV ABX_PROFILE=<run
+dir>/profile); it cannot change wait timing or window.open. Run 3 at the committed head: 130 PASS, 0 FAIL, exit 0.

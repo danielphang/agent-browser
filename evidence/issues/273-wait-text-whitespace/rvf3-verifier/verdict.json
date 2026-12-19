@@ -1,0 +1,52 @@
+{
+  "stage": "06-code",
+  "round": 5,
+  "role": "verifier (re-check after review fix wave rvf3, burn-down loop 5; folder rvf3-verifier because rvf1-verifier holds loop 4's round-3 verifier evidence)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue 273 with comments",
+    "gh pr 291 (live body, draft state, head)",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md",
+    "evidence/issues/273-wait-text-whitespace/r3-review/stale-status.txt",
+    "evidence/issues/273-wait-text-whitespace/rvf3-coder/verdict.json, pr-body-after.md",
+    "DECISIONS.md lines 2262-2282 (the r4 test-line rulings)"
+  ],
+  "checks": [
+    {
+      "name": "RV3-1 fixed in REPORT.md: the status line reads 'the edge-space fix is verified and every changed test line is ruled'; the prose above ## Checks calls d8783c10 and the eca30258 ALL_CHECKS[230] move ruled accepted by the verifier (r4), matching DECISIONS.md:2266 and :2276; no pending phrase is left in the prose. The only remaining matches are the c2-coder table row and the RV3-1 finding, both printed by report.py from earlier verdicts. The tables hold r4-verifier, r3-review and rvf3-coder sections",
+      "result": "pass",
+      "evidence": "stale-check.txt"
+    },
+    {
+      "name": "REPORT.md tables equal a fresh report.py run over the same 12 verdicts (diff ignoring blank lines is empty)",
+      "result": "pass",
+      "evidence": "report-regen.txt"
+    },
+    {
+      "name": "RV3-1 fixed in PR 291: body line 11 says d8783c10 and the ALL_CHECKS[230] renumbering are ruled accepted; no 'wait for' or 'pending' ruling text; 35 lines, the six headings in order, links REPORT.md; the live body equals rvf3-coder/pr-body-after.md apart from a trailing newline; PR is open and ready (not draft) at head e4c80db4",
+      "result": "pass",
+      "evidence": "pr-body-check.txt"
+    },
+    {
+      "name": "tests-untouched and code-unchanged for the fix wave: nothing outside evidence/ changed since 9d7be764; abx, stealth-check and skills are byte-identical to fbb7c19e, the head the r4 verifier tested",
+      "result": "pass",
+      "evidence": "code-unchanged.txt"
+    },
+    {
+      "name": "regression: full unit suite at e4c80db4, 893 passed, exit 0 (same count as c2-coder and r4-verifier)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "the fix wave changed no browser behaviour: abx, stealth-check and skills are byte-identical to fbb7c19e (code-unchanged.txt), where the r4 verifier ran t_abx.py four times with the #273 check PASS (r4-verifier/integration-flake.txt)"
+    }
+  ],
+  "findings": [],
+  "summary": "RV3-1 is fixed. REPORT.md's status line and its three formerly pending phrases now say the two loop-5 test changes (d8783c10 in test_slow_page.py, the ALL_CHECKS[230] move in merge eca30258) are ruled accepted by the r4 verifier, matching DECISIONS.md:2266 and :2276. Its tables equal a fresh report.py run and include r4-verifier, r3-review and rvf3-coder. PR 291 body line 11 says ruled accepted. The wave changed only evidence files, so the regression run is the unit suite (893 passed); integration is not repeated. Folder is rvf3-verifier, not rvf1-verifier as the kickoff named, so that loop 4's rvf1-verifier evidence is kept. Main has moved one commit (b99fa780) past the branch's merge eca30258; the merge-rule step merges it before the squash."
+}

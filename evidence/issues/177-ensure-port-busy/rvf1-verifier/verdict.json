@@ -1,0 +1,61 @@
+{
+  "stage": "issue-177-verify",
+  "round": 4,
+  "role": "verifier (re-check after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 177",
+    "evidence/issues/177-ensure-port-busy/r1-review/verdict.json, mutation-launch-once.txt, mutation-oserror-reraise.txt",
+    "evidence/issues/177-ensure-port-busy/rvf1-coder/verdict.json, flakes.txt, integration.txt",
+    "git show a6db451 c176bde; git diff eae0bd8..HEAD -- DECISIONS.md README.md DESIGN-abx.md skills",
+    "abx/abx/chrome.py (ws_url, launch, ensure)",
+    "abx/tests/test_launch.py (fixtures, the 2 new tests)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD e1ce9e3 (cd abx && uv run pytest -q): 648 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines and 72 added, no merge commits; this wave's a6db451 is +37 -0 and nothing touches tests after it. Nothing to rule",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "R1 fixed: control copy of HEAD abx passes test_launch.py 13/13; the reviewer's mutation (`if before is None:` -> `if True:`) fails test_a_chrome_still_starting_is_launched_once with `assert 3 == 1` launches",
+      "result": "pass",
+      "evidence": "mutation-r1-launch-every-refusal.txt"
+    },
+    {
+      "name": "R2 fixed: deleting the renamed `except http.client.RemoteDisconnected: raise` at HEAD fails test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched with the port-in-use Unavailable; the reviewer's original mutation on the pre-fix code (a6db451, delete `except OSError: raise`) fails the same test the same way",
+      "result": "pass",
+      "evidence": "mutation-r2-drop-remotedisconnected-reraise.txt"
+    },
+    {
+      "name": "the kills are not timing luck: the 2 new tests pass 25/25 runs unmutated and fail 25/25 under each of the R1 and R2 mutations",
+      "result": "pass",
+      "evidence": "repeat.txt"
+    },
+    {
+      "name": "the R2 test's listener really produces the case R2 names: 50/50 urlopen calls against a read-and-close listener raise http.client.RemoteDisconnected (OSError and HTTPException); the only other loaded classes that are both an OSError and in ws_url's caught tuple are io.UnsupportedOperation and ssl.SSLCertVerificationError (class list measured; that a plain-HTTP probe cannot raise them is inferred)",
+      "result": "pass",
+      "evidence": "hangup-kind.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at HEAD e1ce9e3, screen locked: run 1 132 PASS, 1 FAIL (open main flake #209, the #164 V1 'focusable icon' key window caught the previous command's keyup 'e'), 5 not exercised; rerun 133 PASS, 0 FAIL, 5 not exercised, exit 0. `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS in both runs",
+      "result": "pass",
+      "evidence": "integration-rerun.txt"
+    },
+    {
+      "name": "focus checks (frontmost app restored after launch, no focus steal); launch code is on this branch",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt and integration-rerun.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [],
+  "summary": "R1 and R2 are fixed at HEAD e1ce9e3. R1: test_a_chrome_still_starting_is_launched_once starts the fake Chrome 0.5 s after `open`, so ensure sees refusals after its launch; the reviewer's launch-on-every-refusal mutation now fails it with 3 launches, 25/25 runs. R2: `except OSError: raise` is now `except http.client.RemoteDisconnected: raise`, and test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched fails 25/25 when that clause is deleted (and also kills the reviewer's original pre-fix mutation). Its listener raises RemoteDisconnected 50/50 times, so the test exercises the case it names. Unmutated, both new tests pass 25/25. Regression: unit 648 passed; tests diff adds lines only (nothing to rule); integration at HEAD has one FAIL in run 1 from open main flake #209 (unrelated key-routing check) and is clean on the rerun (133 PASS, exit 0); launch checks PASS in both. Focus checks not exercised: screen locked. No CDP method, flag or allowlist change, so no new tell. Branch contains origin/main e794d31. No new findings. Lenses: Prove It Works drove re-running the reviewer's mutations on a clean copy of HEAD rather than trusting the coder's mutation files, and probing the listener's exception type; Explain the Number drove the 25-run repeats so a kill or pass is not timing luck, and the integration rerun to attribute run 1's FAIL to #209 instead of the change."
+}

@@ -1,0 +1,70 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave rvf1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 274 (body, Done when)",
+    "gh pr view 292 (body, draft state, head)",
+    "evidence/issues/274-required-invalid-states/r1-review/findings-quotes.txt",
+    "evidence/issues/274-required-invalid-states/rvf1-coder/verdict.json, mutation.txt",
+    "evidence/issues/274-required-invalid-states/r2-verifier/repro.py, compare.py, main-vs-branch.txt, repro-branch.txt, integration-run3.txt (tail)",
+    "evidence/issues/274-required-invalid-states/rf1-coder/v1-ax-raw.txt",
+    "evidence/issues/274-required-invalid-states/REPORT.md",
+    "git diff 3c9508cb..619fbfaa (skills/browser/SKILL.md, abx/tests/test_snapshot.py)",
+    "abx/abx/page.py:233-246 (STATES, _extra)",
+    "DECISIONS.md:2220-2245"
+  ],
+  "checks": [
+    {
+      "name": "RV1 fixed: SKILL.md:136-137 says an unticked box shows none, or only `invalid` if it is required; :141-142 says `(invalid)` shows before any submit too, so it is no sign a click did anything. The live pre-click snapshot at HEAD acfbd773 shows `- checkbox \"I agree\" (invalid)` and `- textbox \"Email\" = \"abc\" (required, invalid)` before the click (repro-branch.txt lines 9-20)",
+      "result": "pass",
+      "evidence": "findings-check.txt"
+    },
+    {
+      "name": "RV2 fixed: test_snapshot.py:587-599 no longer has the Notes node or the spelling sentence; the kept case still fails on two mutants of the state filter (required/invalid dropped from STATES; invalid \"false\" counted as set). Mutant 3 (any token but \"false\" counts) passes; only the removed node caught it, and Chrome 158 sends every non-false aria-invalid as \"true\". Ruled accepted in DECISIONS.md",
+      "result": "pass",
+      "evidence": "mutation.txt"
+    },
+    {
+      "name": "RV3 fixed: REPORT.md prose says r2 ruled CONTRACT.md:50 accepted and has an r2-verifier table; PR #292 body line 9 says the same. The only remaining `awaits` text was the rf1-coder table row (that round's own recorded verdict) and the rvf1 test lines awaiting this round, which this round rules and updates",
+      "result": "pass",
+      "evidence": "findings-check.txt"
+    },
+    {
+      "name": "unit suite at HEAD acfbd773: 691 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 4f572f5c at HEAD acfbd773: no merge commits; t_abx.py unchanged; changed lines only in 4283f3c7 (CONTRACT.md:50, ruled by r2-verifier) and 619fbfaa (RV2, ruled accepted by this verifier in DECISIONS.md, '### #274 rvf1 verifier ruling on the RV2 test change')",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run (main ce6ca774 vs HEAD acfbd773, throwaway Chromes on 9451/9452, local pages required.html, hunt.html, spelling.html): 141 lines each, 33 differ only by the words required/invalid, main prints no state the branch lacks",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, live: after the click on Book prints ok with the same url, the branch snapshot shows Name (required, focused), Email = \"abc\" (required, invalid), Phone unmarked, I agree (invalid); unit proof test_required_and_invalid_fields_are_marked passes in the unit suite",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "the fix wave changes no browser behaviour: abx/abx and stealth-check are byte-identical to b79b86ae, where r2-verifier/integration-run3.txt has 176 PASS, 0 FAIL, exit 0, and origin/main has not moved (code-unchanged.txt). Not re-run to keep port 9335 free for other lanes."
+    },
+    {
+      "name": "focus checks",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); no integration run this round. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "RV1, RV2 and RV3 are fixed at HEAD acfbd773. RV1: SKILL.md now says an unticked required box shows `invalid` and that `(invalid)` shows before any submit, which a live pre-click snapshot at HEAD confirms. RV2: the spelling node and sentence are gone; the kept case still kills the two mutants that matter, and the one mutant only the removed node caught is equivalent on every value Chrome 158 sends, so this verifier ruled the change accepted in DECISIONS.md. RV3: REPORT.md and the PR body say the CONTRACT.md line is ruled, and REPORT.md has the r2-verifier table; this round regenerates REPORT.md again and updates the one sentence and PR line that said the rvf1 test lines await a ruling. Regression: unit 691 passed; main vs branch on the same local pages differs only by the new words; integration not re-run because no browser code changed since the passing r2 run. No new findings."
+}

@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges 35f8ac9a..HEAD -- abx/tests stealth-check/t_abx.py   # at fb2b1a4802f62588093c75dce67c1c6d440d43b5
+exit=0 (empty output above = no test line changed after the tests commit)
+$ git show 35f8ac9a -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'
+0
+$ git log --merges --oneline 35f8ac9a..HEAD
+(none = no merge commit, no conflict resolution to rule)
+$ git diff --stat 35d18cd1 HEAD -- abx stealth-check
+(empty = abx/ and stealth-check/ unchanged since the fix commit the integration runs used)

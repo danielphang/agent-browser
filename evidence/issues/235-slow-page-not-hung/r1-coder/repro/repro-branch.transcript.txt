@@ -1,0 +1,132 @@
+[branch] issue flow: open the start page (agent r235)
+$ abx open http://127.0.0.1:8896/start
+[exit 0] [3.84s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/start title=/start
+--- stderr
+
+[branch] issue flow: snapshot (agent r235)
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8896/start · /start
+- StaticText "took 0 s" [e4]
+- link "Slow page" [e5] -> http://127.0.0.1:8896/slow17
+--- stderr
+
+[branch] issue flow: click the link to a page that answers after 17 s (agent r235)
+$ abx click e5
+[exit 0] [18.23s]
+--- stdout
+ok
+settle: timeout
+url=http://127.0.0.1:8896/slow17 title=/slow17
+--- stderr
+
+[branch] issue flow: snapshot (agent r235)
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8896/slow17 · /slow17
+- StaticText "took 17 s" [e13]
+- link "Next page" [e14] -> http://127.0.0.1:8896/next
+--- stderr
+
+[branch] issue flow: click the next page (sets a cookie) (agent r235)
+$ abx click e14
+[exit 0] [2.26s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/next title=/next
+--- stderr
+
+[branch] issue flow: back to the 17 s page (fetched again) (agent r235)
+$ abx back
+[exit 0] [17.24s]
+--- stdout
+ok
+settle: timeout
+url=http://127.0.0.1:8896/slow17 title=/slow17
+--- stderr
+
+[branch] comment 1: open a start page (agent r235)
+$ abx open http://127.0.0.1:8896/start35
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/start35 title=/start35
+--- stderr
+
+[branch] comment 1: snapshot (agent r235)
+$ abx snapshot
+[exit 0] [0.11s]
+--- stdout
+ok
+http://127.0.0.1:8896/start35 · /start35
+- StaticText "took 0 s" [e24]
+- link "Slower page" [e25] -> http://127.0.0.1:8896/slow35
+--- stderr
+
+[branch] comment 1: click the link to a page that answers after 35 s (agent r235)
+$ abx click e25
+[exit 0] [35.62s]
+--- stdout
+ok
+settle: timeout
+url=? (page still loading; run snapshot)
+--- stderr
+
+[branch] comment 4: open a page that answers after 33 s (past open's 30 s) (agent r235)
+$ abx open http://127.0.0.1:8896/slow33
+[exit 1] [30.30s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] comment 2: wait for its text (agent r235)
+$ abx wait --text took 33 s --timeout 60
+[exit 0] [2.89s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/slow33 title=/slow33
+--- stderr
+
+[branch] never: open a page whose site does not answer within the run (agent never)
+$ abx open http://127.0.0.1:8896/never
+[exit 1] [30.43s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] never: wait 5 s for text while it is still loading (how long past its timeout?) (agent never)
+$ abx wait --text x --timeout 5
+[exit 1] [75.51s]
+--- stdout
+error: timeout: text 'x' not on the page after 5 s
+--- stderr
+
+[branch] never: open another page while it is still loading (can the agent leave?) (agent never)
+$ abx open http://127.0.0.1:8896/start
+[exit 1] [30.39s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] control: open a page that alerts 4 s after it loads (agent control)
+$ abx open http://127.0.0.1:8896/alert
+[exit 0] [1.27s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/alert title=/alert
+--- stderr
+
+[branch] control: wait while the alert is up (no act: abx does not answer it) (agent control)
+$ abx wait --text never there --timeout 8
+[exit 3] [20.85s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "control" window, then continue
+--- stderr
+

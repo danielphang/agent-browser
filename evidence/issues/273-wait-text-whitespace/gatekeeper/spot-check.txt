@@ -1,0 +1,8 @@
+# gatekeeper spot-check (burn-down loop 4, 2026-12-07)
+- r2-review/verdict.json RV2-1 cites r2-review/trim-repro.txt: main ce6ca774 ' 4 spots' exit 1, 'Total: $45 ' exit 1; head c3da07c4 both exit 0. Opened: says exactly that. Confirmed.
+- r2-review/edge-test.txt: at head '$4 ' and ' 45' match a page with '$45' (2 failed), prototype with padded page text 3 passed. Confirmed.
+- rvf1-verifier/verdict.json cites rvf1-verifier/mutation-no-trim.txt: with .trim() removed, 2 page_edge cases fail (exit 1 vs 0), 14 pass; head 16 passed. Confirmed.
+- head 002ba05a differs from the reviewed head c3da07c4 by evidence files only:
+(empty stat = no code change)
+- cli.py at head still trims the wanted string:
+525:        has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"

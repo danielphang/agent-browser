@@ -1,0 +1,14 @@
+$ cd abx && uv run python ../evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew.py 20   # STEP=20 s, 4 rounds
+browser: Chrome/158.0.8127.108
+open a: crossOriginIsolated=True python drift at open 5 us
+open b: crossOriginIsolated=True python drift at open 11 us
+t=    3s python wall-minus-monotonic drift since t0       12 us; skew(a,b)=      -4 us (drift at its open     11); a: Date.now() - (performance.timeOrigin + performance.now()) =   -475 us
+open c1: crossOriginIsolated=True python drift at open 90 us
+t=   25s python wall-minus-monotonic drift since t0       90 us; skew(a,b)=       0 us (drift at its open     11); skew(a,c1)=      95 us (drift at its open     90); a: Date.now() - (performance.timeOrigin + performance.now()) =   -400 us
+open c2: crossOriginIsolated=True python drift at open 169 us
+t=   46s python wall-minus-monotonic drift since t0      169 us; skew(a,b)=       1 us (drift at its open     11); skew(a,c1)=      81 us (drift at its open     90); skew(a,c2)=     163 us (drift at its open    169); a: Date.now() - (performance.timeOrigin + performance.now()) =   -460 us
+open c3: crossOriginIsolated=True python drift at open 248 us
+t=   68s python wall-minus-monotonic drift since t0      247 us; skew(a,b)=      -0 us (drift at its open     11); skew(a,c1)=      78 us (drift at its open     90); skew(a,c2)=     155 us (drift at its open    169); skew(a,c3)=     242 us (drift at its open    248); a: Date.now() - (performance.timeOrigin + performance.now()) =   -273 us
+open c4: crossOriginIsolated=True python drift at open 326 us
+t=   89s python wall-minus-monotonic drift since t0      325 us; skew(a,b)=      -2 us (drift at its open     11); skew(a,c1)=      80 us (drift at its open     90); skew(a,c2)=     158 us (drift at its open    169); skew(a,c3)=     235 us (drift at its open    248); skew(a,c4)=     320 us (drift at its open    326); a: Date.now() - (performance.timeOrigin + performance.now()) =    -98 us
+(run complete: all 4 rounds printed and Chrome closed; exit code not captured by the zsh pipeline)

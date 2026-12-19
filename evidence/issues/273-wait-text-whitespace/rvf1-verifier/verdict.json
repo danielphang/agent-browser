@@ -1,0 +1,40 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, no comments)",
+    "evidence/issues/273-wait-text-whitespace/r1-review/verdict.json",
+    "evidence/issues/273-wait-text-whitespace/rvf1-coder/verdict.json",
+    "git show 4543af71 (the fix wave's test commit); git diff ac025ae3..HEAD",
+    "abx/tests/test_wait_text.py; abx/abx/cli.py:519-535 (cmd_wait)",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md (fix wave diff)"
+  ],
+  "checks": [
+    {
+      "name": "RV1 fixed: with .trim() removed from cli.py:525 (in a git-archive export of head 6dfa6ff0, the worktree untouched; diff shows that one line only), the 2 new cases test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\\nTee times Monday] and [7:05 AM $45\\n] fail on exit 1 (timeout) vs expected 0, the other 14 pass; at the head all 16 pass",
+      "result": "pass",
+      "evidence": "mutation-no-trim.txt"
+    },
+    {
+      "name": "unit suite at head 6dfa6ff0, run by the verifier: 705 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: the fix wave (ac025ae3..6dfa6ff0) adds 5 lines to test_wait_text.py and removes 0; since the tests commit 67ce3d98 (no merge commits on the branch) the only removed test line is test_frames.py:93 in 2a11bfc2, ruled accepted in DECISIONS.md:2250",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "browser behaviour did not change: abx/abx, skills and stealth-check are byte-identical to 319efa6a (code-unchanged.txt: empty diff stat), the head whose integration run 2 passed 176 PASS / 0 FAIL (r2-verifier/integration-run2.txt); the task asks for integration only if browser behaviour changed"
+    }
+  ],
+  "findings": [],
+  "summary": "RV1 is fixed. The new test function test_wait_finds_text_copied_with_a_line_break_at_the_page_edge waits on \"\\nTee times Monday\" and \"7:05 AM $45\\n\" and expects exit 0. I reran the reviewer's mutation independently in an exported copy of the head: with .trim() removed, both new cases fail with exit 1 (a 1 s timeout) and the other 14 still pass, so the test catches exactly the removal it was added for. The head passes all 16 and the full suite (705 passed, 703 + the 2 new cases). The wave adds 5 test lines and removes none, so it needs no ruling; the branch's one changed test line stays ruled. No production, skill or probe file changed since 319efa6a, so the integration run was not repeated. No new CDP method or tell. The branch is level with origin/main (0 behind, 12 ahead). Nothing new found."
+}

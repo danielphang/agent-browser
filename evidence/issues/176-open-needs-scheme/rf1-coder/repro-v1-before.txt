@@ -1,0 +1,14 @@
+# V1 reproduction, branch e6a4c2e before the fix wave: hostless URLs with a scheme are refused at parse time (scratch ABX_HOME, ABX_PORT=9343, no Chrome launched)
+$ abx open about:blank
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'about:blank'
+[exit 2]
+$ abx open file:///Users/dphang/dev/agent-browser-wt/issue-176/stealth-check/www/index.html
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'file:///Users/dphang/dev/agent-browser-wt/issue-176/stealth-check/www/index.html'
+[exit 2]
+$ abx open data:text/html,<p>hi</p>
+usage: abx open [-h] [--dialog {accept,dismiss}] url
+abx open: error: argument url: expected a full URL like https://example.com/, got 'data:text/html,<p>hi</p>'
+[exit 2]
+# ABX_HOME created: no

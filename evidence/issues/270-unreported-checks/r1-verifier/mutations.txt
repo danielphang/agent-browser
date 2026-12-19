@@ -1,0 +1,50 @@
+=== mutation: none
+mutation none applied
+$ cd <scratch tree>/abx && uv run pytest -q tests/test_it_status.py tests/test_it_coverage.py tests/test_it_scripts.py
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+1 failed, 16 passed in 0.28s
+[exit 1]
+=== mutation: prefix
+mutation prefix applied
+107c107
+<         if name not in reported:
+---
+>         if not any(r.startswith(name) for r in reported):
+$ cd <scratch tree>/abx && uv run pytest -q tests/test_it_status.py tests/test_it_coverage.py tests/test_it_scripts.py
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+1 failed, 16 passed in 0.23s
+[exit 1]
+=== mutation: lenient
+mutation lenient applied
+108c108
+<             record("FAIL", name, "not reported: nothing in the run checked it", "#270")
+---
+>             check(name, False, "not reported: nothing in the run checked it", "#270")
+$ cd <scratch tree>/abx && uv run pytest -q tests/test_it_status.py tests/test_it_coverage.py tests/test_it_scripts.py
+=========================== short test summary info ============================
+FAILED tests/test_it_status.py::test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+2 failed, 15 passed in 0.23s
+[exit 1]
+=== mutation: nocall
+mutation nocall applied
+2872d2871
+<     fail_unreported()
+$ cd <scratch tree>/abx && uv run pytest -q tests/test_it_status.py tests/test_it_coverage.py tests/test_it_scripts.py
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+1 failed, 16 passed in 0.17s
+[exit 1]
+
+# Reading: test_it_scripts.py::test_docs_list_both_integration_scripts fails in every row, including `none` (no
+# mutation), because the scratch tree holds only abx/ and stealth-check/ (git archive of HEAD), not README.md. It is
+# not a signal. test_it_status.py (the #270 tests):
+#   none    -> all pass
+#   prefix  -> all pass   (SURVIVES: the issue's prefix match, which the coder rejected, is not pinned by any test)
+#   lenient -> test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen FAILS (killed)
+#   nocall  -> all pass   (SURVIVES: dropping fail_unreported() from run_checks is caught by no unit test)

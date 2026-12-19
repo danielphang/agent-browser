@@ -1,0 +1,384 @@
+$ cd abx && uv run pytest -q   # tree: branch-m1
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v201/full/branch-m1/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v201/full/branch-m1/abx
+Installed 7 packages in 11ms
+.........................F.............................................. [  9%]
+..........................................................FFF........... [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+...................F..F................................................. [ 46%]
+F.F.FFF.............F................................................... [ 56%]
+...........................FF........................................... [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+___________________ test_pick_none_when_ambiguous_or_foreign ___________________
+
+    def test_pick_none_when_ambiguous_or_foreign():
+        before = [T("A")]
+        assert chrome.pick_new_tab(before, before, "A") is None
+>       assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+E       AssertionError: assert 'N1' is None
+E        +  where 'N1' = <function pick_new_tab at 0x108d16520>([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}], ([{'targetId': 'A', 'type': 'page', 'url': 'about:blank', 'title': '', ...}] + [{'targetId': 'N1', 'type': 'page', 'url': 'about:blank', 'title': '', ...}]), 'A')
+E        +    where <function pick_new_tab at 0x108d16520> = chrome.pick_new_tab
+
+tests/test_cdp.py:226: AssertionError
+_________ test_an_act_that_downloads_a_file_says_so_and_exits_0[click] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1091c2890>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_an_act_that_downloads_a_f0')
+capsys = <_pytest.capture.CaptureFixture object at 0x109a37230>
+argv = ['click', '300,200']
+
+    @pytest.mark.parametrize("argv", [["click", "300,200"], ["open", FILE]], ids=["click", "open"])
+    def test_an_act_that_downloads_a_file_says_so_and_exits_0(monkeypatch, tmp_path, capsys, argv):
+        browser_for(monkeypatch, tmp_path, download=True)
+    
+        code, out = run_abx(argv, capsys)
+    
+        assert code == 0, out
+>       assert out == ["ok", "download: statement.csv (completed)", f"url={PAGE} title=Downloads"]
+E       AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
+E         
+E         At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'download: statement.csv (completed)'
+E         Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+E         Use -v to get more diff
+
+tests/test_download.py:131: AssertionError
+_________ test_an_act_that_downloads_a_file_says_so_and_exits_0[open] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10914c7c0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_an_act_that_downloads_a_f1')
+capsys = <_pytest.capture.CaptureFixture object at 0x109a36fd0>
+argv = ['open', 'http://127.0.0.1:8771/statement.csv']
+
+    @pytest.mark.parametrize("argv", [["click", "300,200"], ["open", FILE]], ids=["click", "open"])
+    def test_an_act_that_downloads_a_file_says_so_and_exits_0(monkeypatch, tmp_path, capsys, argv):
+        browser_for(monkeypatch, tmp_path, download=True)
+    
+        code, out = run_abx(argv, capsys)
+    
+        assert code == 0, out
+>       assert out == ["ok", "download: statement.csv (completed)", f"url={PAGE} title=Downloads"]
+E       AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
+E         
+E         At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'download: statement.csv (completed)'
+E         Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+E         Use -v to get more diff
+
+tests/test_download.py:131: AssertionError
+_________ test_a_click_that_downloads_nothing_prints_no_download_line __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108d84fa0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_a_click_that_downloads_no0')
+capsys = <_pytest.capture.CaptureFixture object at 0x1091bf1d0>
+
+    def test_a_click_that_downloads_nothing_prints_no_download_line(monkeypatch, tmp_path, capsys):
+        browser_for(monkeypatch, tmp_path, download=False)
+    
+        code, out = run_abx(["click", "300,200"], capsys)
+    
+>       assert code == 0 and out == ["ok", f"url={PAGE} title=Downloads"], out
+E       AssertionError: ['ok', 'new tab: http://127.0.0.1:8771/dl.html', 'url=http://127.0.0.1:8771/dl.html title=Downloads']
+E       assert (0 == 0 and ['ok', 'new t...le=Downloads'] == ['ok', 'url=h...le=Downloads']
+E         
+E         At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+E         Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+E         Use -v to get more diff)
+
+tests/test_download.py:139: AssertionError
+___________________ test_open_loads_the_url_in_a_crashed_tab ___________________
+
+crashed_tab = <test_hung_page.PageSession object at 0x1095daa50>
+capsys = <_pytest.capture.CaptureFixture object at 0x10999e300>
+
+    def test_open_loads_the_url_in_a_crashed_tab(crashed_tab, capsys):
+        code, out = run_abx(["open", URL], capsys)
+>       assert (code, out[0]) == (0, "ok")
+E       AssertionError: assert (1, 'error: t...e page again') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_hung_page.py:113: AssertionError
+__ test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating __
+
+crashed_tab = <test_hung_page.PageSession object at 0x10994c9d0>
+capsys = <_pytest.capture.CaptureFixture object at 0x109a66b30>
+
+    def test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating(crashed_tab, capsys):
+        """Without it the new document starts hidden and reads a 0x0 window, a headless trait (TELLS A12;
+        evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_outer.txt)."""
+        run_abx(["open", URL], capsys)
+>       navigated = crashed_tab.sent.index("Page.navigate")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: 'Page.navigate' is not in list
+
+tests/test_hung_page.py:136: ValueError
+_________ test_scroll_after_hover_wheels_where_hover_left_the_pointer __________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels0')
+hoverable = <test_move.Hoverable object at 0x1095db620>
+
+    def test_scroll_after_hover_wheels_where_hover_left_the_pointer(tmp_path, hoverable):
+        """`hover` a row of a list in its own pane, then `scroll`: the wheel goes over that row with no move, so the pane
+        scrolls and a map beside it is not wheeled (evidence/issues/288-scroll-keep-pointer). So does the next scroll."""
+>       moves, _ = pointer_input(tmp_path, hoverable, "hover", "e7")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_move.py:193: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels0')
+fake = <test_move.Hoverable object at 0x1095db620>, argv = ('hover', 'e7')
+
+    def pointer_input(home, fake, *argv):
+        """`abx <argv>` (must exit 0): where each mouseMoved it sent went, and where it pressed."""
+        n = len(fake.sent)
+        run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PORT": "9399"})
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+    
+        async def go():
+            try:
+                return await run.main()
+            finally:
+                await run.close()
+        lines, code = asyncio.run(go())
+>       assert code == 0, lines
+E       AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E       assert 1 == 0
+
+tests/test_move.py:121: AssertionError
+________ test_scroll_after_hover_on_a_page_loaded_since_wheels_mid_page ________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_on_a_p0')
+hoverable = <test_move.Hoverable object at 0x1096774d0>
+
+    def test_scroll_after_hover_on_a_page_loaded_since_wheels_mid_page(tmp_path, hoverable):
+        """The page that was hovered is gone: what lies under the pointer now was never pointed at."""
+>       pointer_input(tmp_path, hoverable, "hover", "e7")
+
+tests/test_move.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_on_a_p0')
+fake = <test_move.Hoverable object at 0x1096774d0>, argv = ('hover', 'e7')
+
+    def pointer_input(home, fake, *argv):
+        """`abx <argv>` (must exit 0): where each mouseMoved it sent went, and where it pressed."""
+        n = len(fake.sent)
+        run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PORT": "9399"})
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+    
+        async def go():
+            try:
+                return await run.main()
+            finally:
+                await run.close()
+        lines, code = asyncio.run(go())
+>       assert code == 0, lines
+E       AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E       assert 1 == 0
+
+tests/test_move.py:121: AssertionError
+_ test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels1')
+hoverable = <test_move.Hoverable object at 0x109677390>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10961f150>
+why = 'page'
+
+    @pytest.mark.parametrize("why", ["page", "focused", "frame"])
+    def test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus(tmp_path, hoverable, monkeypatch, why):
+        """`type` 12 into a number field leaves it focused, and Chrome steps a focused number field on a wheel over it.
+        After `hover` on that field (r1-verifier/vrepro-branch.txt case E), or on a point above it that the wheel scrolls it
+        under (rf1-coder/repro-firstfix.txt cases G and P1), a wheel from where the hover left the pointer stepped 12 to 5,
+        6 or 7. So `scroll` keeps that point only over a pane that does not hold the focused element. Where a wheel there
+        scrolls the page itself (`page`), or a pane holding the focused field (`focused`), or the point is in an iframe
+        (`frame`, not judged), the pointer moves into the middle of the page first, as with no hover."""
+>       pointer_input(tmp_path, hoverable, "hover", "e7")
+
+tests/test_move.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels1')
+fake = <test_move.Hoverable object at 0x109677390>, argv = ('hover', 'e7')
+
+    def pointer_input(home, fake, *argv):
+        """`abx <argv>` (must exit 0): where each mouseMoved it sent went, and where it pressed."""
+        n = len(fake.sent)
+        run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PORT": "9399"})
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+    
+        async def go():
+            try:
+                return await run.main()
+            finally:
+                await run.close()
+        lines, code = asyncio.run(go())
+>       assert code == 0, lines
+E       AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E       assert 1 == 0
+
+tests/test_move.py:121: AssertionError
+_ test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[focused] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels2')
+hoverable = <test_move.Hoverable object at 0x109a376f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10961cfa0>
+why = 'focused'
+
+    @pytest.mark.parametrize("why", ["page", "focused", "frame"])
+    def test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus(tmp_path, hoverable, monkeypatch, why):
+        """`type` 12 into a number field leaves it focused, and Chrome steps a focused number field on a wheel over it.
+        After `hover` on that field (r1-verifier/vrepro-branch.txt case E), or on a point above it that the wheel scrolls it
+        under (rf1-coder/repro-firstfix.txt cases G and P1), a wheel from where the hover left the pointer stepped 12 to 5,
+        6 or 7. So `scroll` keeps that point only over a pane that does not hold the focused element. Where a wheel there
+        scrolls the page itself (`page`), or a pane holding the focused field (`focused`), or the point is in an iframe
+        (`frame`, not judged), the pointer moves into the middle of the page first, as with no hover."""
+>       pointer_input(tmp_path, hoverable, "hover", "e7")
+
+tests/test_move.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels2')
+fake = <test_move.Hoverable object at 0x109a376f0>, argv = ('hover', 'e7')
+
+    def pointer_input(home, fake, *argv):
+        """`abx <argv>` (must exit 0): where each mouseMoved it sent went, and where it pressed."""
+        n = len(fake.sent)
+        run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PORT": "9399"})
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+    
+        async def go():
+            try:
+                return await run.main()
+            finally:
+                await run.close()
+        lines, code = asyncio.run(go())
+>       assert code == 0, lines
+E       AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E       assert 1 == 0
+
+tests/test_move.py:121: AssertionError
+_ test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels3')
+hoverable = <test_move.Hoverable object at 0x109a36780>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10961fa10>
+why = 'frame'
+
+    @pytest.mark.parametrize("why", ["page", "focused", "frame"])
+    def test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus(tmp_path, hoverable, monkeypatch, why):
+        """`type` 12 into a number field leaves it focused, and Chrome steps a focused number field on a wheel over it.
+        After `hover` on that field (r1-verifier/vrepro-branch.txt case E), or on a point above it that the wheel scrolls it
+        under (rf1-coder/repro-firstfix.txt cases G and P1), a wheel from where the hover left the pointer stepped 12 to 5,
+        6 or 7. So `scroll` keeps that point only over a pane that does not hold the focused element. Where a wheel there
+        scrolls the page itself (`page`), or a pane holding the focused field (`focused`), or the point is in an iframe
+        (`frame`, not judged), the pointer moves into the middle of the page first, as with no hover."""
+>       pointer_input(tmp_path, hoverable, "hover", "e7")
+
+tests/test_move.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_scroll_after_hover_wheels3')
+fake = <test_move.Hoverable object at 0x109a36780>, argv = ('hover', 'e7')
+
+    def pointer_input(home, fake, *argv):
+        """`abx <argv>` (must exit 0): where each mouseMoved it sent went, and where it pressed."""
+        n = len(fake.sent)
+        run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PORT": "9399"})
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+    
+        async def go():
+            try:
+                return await run.main()
+            finally:
+                await run.close()
+        lines, code = asyncio.run(go())
+>       assert code == 0, lines
+E       AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
+E       assert 1 == 0
+
+tests/test_move.py:121: AssertionError
+_________ test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row _________
+
+fake_chrome = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_text_ending_in_half_an_em0')
+capsys = <_pytest.capture.CaptureFixture object at 0x10962e850>
+
+    def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, capsys):
+        with pytest.raises(SystemExit) as e:
+            cli.main(["text"])
+        out = capsys.readouterr().out.splitlines()
+        assert e.value.code == 0
+        assert out[0] == "ok"
+>       assert out[1].startswith("Loved the noodles ")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x10962a290>('Loved the noodles ')
+E        +    where <built-in method startswith of str object at 0x10962a290> = 'new tab: http://127.0.0.1/review.html'.startswith
+
+tests/test_output.py:54: AssertionError
+___________ test_open_on_a_site_held_for_an_hour_is_refused_at_once ____________
+
+held_site = (<function held_site.<locals>.set_hold at 0x109211300>, ['Target.getTargets', 'Target.attachToTarget', 'Target.attachToTarget', 'Page.createIsolatedWorld', 'Page.createIsolatedWorld'])
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_open_on_a_site_held_for_a0')
+capsys = <_pytest.capture.CaptureFixture object at 0x109372650>
+
+    def test_open_on_a_site_held_for_an_hour_is_refused_at_once(held_site, tmp_path, capsys):
+        set_hold, sent = held_site
+        set_hold(3600)
+        state = (tmp_path / "pacing.json").read_bytes()
+        code, out = run_abx(["open", "https://example.com/"], capsys)
+        assert code == 1
+>       assert re.fullmatch(r"error: paced: next act on example\.com allowed in 3(599|600)s "
+                            r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
+E       AssertionError: ["error: KeyError: 'executionContextId'"]
+E       assert None
+E        +  where None = <function fullmatch at 0x102404360>('error: paced: next act on example\\.com allowed in 3(599|600)s \\(backoff after HTTP 429/503\\); not waiting', "error: KeyError: 'executionContextId'")
+E        +    where <function fullmatch at 0x102404360> = re.fullmatch
+
+tests/test_paced_refusal.py:72: AssertionError
+_______________________ test_abx_max_wait_sets_the_limit _______________________
+
+held_site = (<function held_site.<locals>.set_hold at 0x109632de0>, ['Target.getTargets', 'Target.attachToTarget', 'Target.attachToTarget', 'Page.createIsolatedWorld', 'Page.createIsolatedWorld'])
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2255/test_abx_max_wait_sets_the_lim0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108f23cb0>
+capsys = <_pytest.capture.CaptureFixture object at 0x109373e50>
+
+    def test_abx_max_wait_sets_the_limit(held_site, tmp_path, monkeypatch, capsys):
+        """A 2-minute hold is under the default limit; an agent whose tool times out sooner sets ABX_MAX_WAIT."""
+        set_hold, sent = held_site
+        set_hold(120)
+        monkeypatch.setenv("ABX_MAX_WAIT", "60")
+        state = (tmp_path / "pacing.json").read_bytes()
+        code, out = run_abx(["open", "https://example.com/"], capsys)
+        assert code == 1
+>       assert re.fullmatch(r"error: paced: next act on example\.com allowed in 1(19|20)s "
+                            r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
+E       AssertionError: ["error: KeyError: 'executionContextId'"]
+E       assert None
+E        +  where None = <function fullmatch at 0x102404360>('error: paced: next act on example\\.com allowed in 1(19|20)s \\(backoff after HTTP 429/503\\); not waiting', "error: KeyError: 'executionContextId'")
+E        +    where <function fullmatch at 0x102404360> = re.fullmatch
+
+tests/test_paced_refusal.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cdp.py::test_pick_none_when_ambiguous_or_foreign - Assertio...
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
+FAILED tests/test_download.py::test_a_click_that_downloads_nothing_prints_no_download_line
+FAILED tests/test_hung_page.py::test_open_loads_the_url_in_a_crashed_tab - As...
+FAILED tests/test_hung_page.py::test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_where_hover_left_the_pointer
+FAILED tests/test_move.py::test_scroll_after_hover_on_a_page_loaded_since_wheels_mid_page
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[focused]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame]
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_paced_refusal.py::test_open_on_a_site_held_for_an_hour_is_refused_at_once
+FAILED tests/test_paced_refusal.py::test_abx_max_wait_sets_the_limit - Assert...
+14 failed, 755 passed in 72.35s (0:01:12)
+exit: 1

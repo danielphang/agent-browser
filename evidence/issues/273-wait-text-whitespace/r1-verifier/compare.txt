@@ -1,0 +1,36 @@
+# same script, same pages (spaces.html, edges.html + edges-frame.html), same strings; main ce6ca774 vs branch b01f96ad
+page         src               text                         main      branch    verdict
+spaces.html  snapshot          'Tee times Monday'           1  3.31s  0  0.13s  branch better
+spaces.html  snapshot          'Price: $45 \xb7 4 spots'    1  3.26s  0  0.14s  branch better
+spaces.html  snapshot          'Book now'                   1  3.32s  0  0.13s  branch better
+spaces.html  snapshot          '7:05 AM'                    0  0.14s  0  0.13s  same
+spaces.html  snapshot          '$45'                        0  0.12s  0  0.13s  same
+spaces.html  text              'Tee times'                  0  0.12s  0  0.13s  same
+spaces.html  text              'Monday'                     0  0.12s  0  0.14s  same
+spaces.html  text              'Price:\xa0$45 \xb7 4\xa0spots' 0  0.12s  0  0.12s  same
+spaces.html  text              'Book'                       0  0.12s  0  0.12s  same
+spaces.html  text              'now'                        0  0.12s  0  0.12s  same
+spaces.html  text              '7:05 AM\t$45'               0  0.13s  0  0.13s  same
+spaces.html  hand              '7:05 AM $45'                1  3.30s  0  0.14s  branch better
+spaces.html  hand              'Price: $45'                 1  3.31s  0  0.13s  branch better
+spaces.html  hand-negative     'Price: $46'                 1  3.33s  1  3.32s  same
+edges.html   snapshot          'Gift\ufeffcard'             0  0.12s  1  3.30s  MAIN BETTER (regression)
+edges.html   snapshot          'Next line'                  1  3.36s  1  3.33s  same
+edges.html   snapshot          'Unit sep'                   1  3.30s  1  3.33s  same
+edges.html   snapshot          'Two spaces'                 1  3.34s  0  0.15s  branch better
+edges.html   snapshot          'Total 4 spots'              1  3.35s  0  0.13s  branch better
+edges.html   snapshot          'Book now'                   0  0.15s  0  0.12s  same
+edges.html   snapshot          'Seat 12A'                   1  3.35s  0  0.13s  branch better
+edges.html   text              'Gift\ufeffcard'             0  0.15s  1  3.31s  MAIN BETTER (regression)
+edges.html   text              'Next'                       0  0.13s  0  0.13s  same
+edges.html   text              'line'                       0  0.13s  0  0.12s  same
+edges.html   text              'Unit\x1fsep'                0  0.14s  1  3.33s  MAIN BETTER (regression)
+edges.html   text              'Two  spaces'                0  0.13s  0  0.14s  same
+edges.html   text              'Total 4\xa0spots'           0  0.14s  0  0.12s  same
+edges.html   text              'Book now'                   0  0.14s  0  0.13s  same
+edges.html   text              'Seat\xa012A'                0  0.14s  0  0.13s  same
+edges.html   hand-cross-block  'spots Book'                 1  3.30s  0  0.12s  branch better
+edges.html   hand-frame        'Seat 12A'                   1  3.29s  0  0.13s  branch better
+edges.html   hand-negative     'Seat 12B'                   1  3.33s  1  3.32s  same
+edges.html   hand-blank        '   '                        1  3.29s  0  0.14s  branch better
+counts: {'branch better': 11, 'same': 19, 'MAIN BETTER (regression)': 3}

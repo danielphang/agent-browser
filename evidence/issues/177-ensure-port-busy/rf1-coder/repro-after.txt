@@ -1,0 +1,11 @@
+# after fix: working tree on 3ef1d53 + chrome.py fix; verifier's probe, unchanged
+$ uv run --project abx python evidence/issues/177-ensure-port-busy/rf1-coder/../r1-verifier/edge_probe.py json-null-url json-array json-string accept-close
+case=json-null-url port=65495 elapsed=0.05s open_calls=0
+  raised abx.chrome.Unavailable: port 65495 is in use by another program (pid 73676: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py json-null-url json-array json-string accept-close); free it or use another port
+case=json-array port=65497 elapsed=0.04s open_calls=0
+  raised abx.chrome.Unavailable: port 65497 is in use by another program (pid 73676: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py json-null-url json-array json-string accept-close); free it or use another port
+case=json-string port=65499 elapsed=0.04s open_calls=0
+  raised abx.chrome.Unavailable: port 65499 is in use by another program (pid 73676: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py json-null-url json-array json-string accept-close); free it or use another port
+case=accept-close port=65501 elapsed=15.10s open_calls=0
+  raised abx.chrome.Unavailable: nothing answered on port 65501 within 15 s (pid 73676: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 evidence/issues/177-ensure-port-busy/r1-verifier/edge_probe.py json-null-url json-array json-string accept-close)
+exit=0

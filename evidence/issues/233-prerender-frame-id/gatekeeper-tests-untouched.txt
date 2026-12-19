@@ -1,0 +1,20 @@
+$ git log -p --first-parent --no-merges b87c3c7d..HEAD -- abx/tests stealth-check/t_abx.py  (removed/changed lines only shown with +/-)
+commit c77505d615128676252384c91e1eb8b701efec87
+-def check(name, ok, detail="", design="", gating=True):
++def check(name, ok, detail="", design="", gating=True, locked_out=False):
+-    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
++    # `locked_out`: the lock kept the check's precondition from holding (#233: a hidden window prerenders nothing).
++    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (
++            locked_out or name.startswith("focus:") or "frontmost" in name):
+-    page goes to the results 4 s after the click, between commands. Own agent and ABX_HOME, after the action-log check;
+-    its window is closed afterwards."""
++    page goes to the results 4 s after the click, between commands. Nor does it for a hidden window: with the screen
++    locked it starts no prerender, and the check is not exercised (`evidence/issues/233-prerender-frame-id/r1-coder/
++    repro/spike_headful_*.txt`). Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
++    purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
+-          f"{hget(doc_request('/prerender-detail.html'), 'Sec-Purpose')!r}", "#233")
++          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
+
+$ git log --merges --oneline origin/main..HEAD
+(no merge commits; git merge origin/main was Already up to date)
+Ruling: DECISIONS.md "Ruling: #233 test lines changed after the tests commit" (r1 verifier, accepted).

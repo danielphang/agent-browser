@@ -1,0 +1,14 @@
+$ python3 repro_cache.py /Users/dphang/dev/agent-browser-wt/issue-275 no-store   (branch; branch tree = worktree at 5ffa5052, before this fix wave; main = git archive of origin/main ca5653ea)
+tree: /Users/dphang/dev/agent-browser-wt/issue-275  429 shape: no-store
+$  abx open http://[::1]:8795/first   [exit 0]
+   out: ok
+   out: url=http://[::1]:8795/first title=Too Many Requests
+   out: backoff: HTTP 429 from ::1; the next act there waits 139s
+$  abx open http://127.0.0.1:8795/index.html?tag=back429   [exit 0]
+   out: ok
+   out: url=http://127.0.0.1:8795/index.html?tag=back429 title=probe
+$ ABX_MAX_WAIT=5 abx back   [exit 1]
+   out: error: paced: next act on ::1 allowed in 138s (backoff after HTTP 429/503); not waiting
+server hits: ['/first']
+check 177 clauses: back exit 1 = True | hits == ['/first'] = True
+exit=0

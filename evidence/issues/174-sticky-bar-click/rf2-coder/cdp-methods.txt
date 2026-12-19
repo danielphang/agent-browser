@@ -1,0 +1,9 @@
+# CDP methods named as string literals in abx/abx/*.py, origin/main vs HEAD
+## origin/main (a8e123e): 26 methods
+## HEAD (a76572f): 26 methods
+$ diff <main list> <HEAD list>
+(identical)
+$ git diff origin/main HEAD -- abx/abx | grep "^[+-]" | grep -oE "\"Domain.method\"" | sort -u   (methods on changed lines)
+$ git diff origin/main HEAD -- abx/tests/test_allowlist.py | wc -l
+0
+test_allowlist.py ran in unit.txt (623 passed).

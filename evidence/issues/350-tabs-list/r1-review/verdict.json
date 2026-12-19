@@ -1,0 +1,65 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 350 (body; no comments)",
+    "gh pr view 375 (title, body: 36 lines) and gh pr diff 375 (code and docs; evidence spot-checked)",
+    "abx/abx/cli.py (Run.__init__, main, close, attach, cmd_tabs 590-607, close_to_opener, log_row, main)",
+    "abx/abx/page.py (Tab.send routes through cdp.send)",
+    "abx/tests/test_tabs.py",
+    "stealth-check/t_abx.py check_tabs and ALL_CHECKS[222..225]",
+    "stealth-check/www/tabs.html, tabs2.html, tabs3.html",
+    "skills/browser/SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md (diff hunks)",
+    "evidence/issues/350-tabs-list/REPORT.md",
+    "evidence/issues/350-tabs-list/r1-coder/verdict.json, mutation.txt",
+    "evidence/issues/350-tabs-list/r1-verifier/verdict.json",
+    "evidence/issues/350-tabs-list/r2-verifier/verdict.json, head.txt, tests-untouched.txt, it-branch/integration.txt (lines 188-191, SUMMARY), it-branch/screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 4949bca8 (the PR head): 846 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched at HEAD 4949bca8: tests commit 6bf2a45f adds lines only (89/0 test_tabs.py, 66/0 t_abx.py); no merge commits on the branch; git log -p --first-parent --no-merges 6bf2a45f..HEAD -- abx/tests stealth-check/t_abx.py is empty",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV350-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:596-597",
+      "claim": "cmd_tabs indexes pages[self.tab.target_id] without checking that the current tab is still in the second Target.getTargets answer. If the tab closes between attach's target list and cmd_tabs's (a login popup that closes itself), the agent gets `error: KeyError: 'C'`, exit 1, which tells it nothing. The window is a few milliseconds wide, so this is rare; it reports no false success.",
+      "evidence": "repro-closed-current.txt (fake browser whose second target list lacks the current tab C: prints `error: KeyError: 'C'`, exit 1)",
+      "reproduced": true,
+      "fix": "Raise a Fail with a plain message (for example `this tab was closed; run the command again`) when chain[0] is not in pages, or fold it into the follow-up issue."
+    },
+    {
+      "id": "RV350-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md:136",
+      "claim": "README describes `tabs` as \"this task's tabs\", while SKILL.md:199, DESIGN-abx.md and DECISIONS.md say the agent's tabs. abx has agents (ABX_AGENT, one window each), not tasks, so the README reader has to guess what a task is.",
+      "evidence": "README.md:136 `tabs` (this task's tabs, the current one marked); skills/browser/SKILL.md:199 `abx tabs` — this agent's tabs",
+      "reproduced": true,
+      "fix": "README.md:136: \"`tabs` (this agent's tabs, the current one marked)\"."
+    },
+    {
+      "id": "RV350-3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/350-tabs-list/REPORT.md:3",
+      "claim": "REPORT.md still says \"State after the r1 coder ... verifier and reviewer rounds still to run\" and its checks table has only the r1-coder rows. The r1 verifier, the rf1 docs fix (V350-1) and the r2 verifier run (223 PASS, 0 FAIL at 32344542) are cited only in the PR body. Its r1-coder rows already prove the Done-when, so merge rule (4) holds; the report is just behind.",
+      "evidence": "evidence/issues/350-tabs-list/REPORT.md:3 and its single `### r1-coder` table",
+      "reproduced": true,
+      "fix": "Before merge, regenerate the tables with dev-skills/devel-workflow/scripts/report.py and update the prose: the rf1 fix and the follow-up issue for the open nits."
+    }
+  ],
+  "summary": "Correct and small: cmd_tabs (cli.py:590-607, 20 lines) makes one Target.getTargets call (already in ALLOW, test_allowlist.py unchanged), walks openerId to the topmost open tab, and lists the chain plus the chain tabs' direct children, the current tab marked. No new CDP method, no pacing, no page call; the unit test catches a page call because Tab.send goes through cdp.send (page.py:531-532). Under the test-behaviour lens the five unit tests drive cli.Run end to end and assert the printed lines, exit code, pacing.json and what Chrome receives, and seven mutations each fail them (r1-coder/mutation.txt). Under the reader-load lens cmd_tabs needs no collapsing: one dict, one list, one local generator. Docs (SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md) describe the behaviour, and the rf1 wording about a closed middle tab now matches Chrome. Done-when 1, 2 and 3 (except focus) pass in the raw run r2-verifier/it-branch/integration.txt:188-190 at 32344542 (223 PASS, 0 FAIL); focus check 225 is not-exercised because the screen was locked (screen-state.txt: loginwindow). I re-ran the unit suite (846 passed) and the tests-untouched diff (empty) at the PR head 4949bca8. No blocking or should-fix finding. Three new nits: a KeyError when the current tab closes mid-command (reproduced with a fake browser), README's \"this task's tabs\" wording, and a stale REPORT.md. The earlier nits V350-2 (sibling order), V350-3 (a page title ending in '(current)') and RV2-1 (one 198-character line in DESIGN-abx.md) are still open and go to the same follow-up issue."
+}

@@ -1,0 +1,9 @@
+$ git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '
+added=72 removed_or_changed=0
+$ git log --merges --oneline da92cb3..HEAD
+merges listed above (none if empty)
+$ git diff --stat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_launch.py | 240 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 240 insertions(+)
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py | wc -l
+       0
