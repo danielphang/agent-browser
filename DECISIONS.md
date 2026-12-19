@@ -3322,4 +3322,11 @@ Undo: revert 313acb1.
 - **Merge of main in loop 5 (483e43fe).** Main's #233, #345, #346 and #350 had taken `ALL_CHECKS[216..225]`, so the
   four #235 checks moved to `[226..229]`. Their texts and conditions did not change. This changes four test lines in a
   conflict resolution, so the c2 verifier rules on it.
+- **Ruling on the merge's test changes (r4 verifier, loop 5): accepted.** The resolution changes five lines of
+  `stealth-check/t_abx.py` that #235 had added, and no line from main. Four are the `ALL_CHECKS` index in #235's
+  `check()` calls (216..219 → 226..229). The fifth is the run-order comment above `check_slow_page()` (`12i` → `12k`).
+  Main's checks took 216..225 and `12i`/`12j`, so the move keeps every index unique. Each new index points at the same
+  check text as before, and no condition changed. The checks are as strong as they were
+  (`evidence/issues/235-slow-page-not-hung/r4-verifier/merge-resolution.txt`, `tests-diff.txt`). Fix wave 2's test
+  commit ebd4eadb adds lines only, so it needs no ruling. Undo: revert the #235 squash commit.
 - **Undo.** Revert the #235 squash commit.
