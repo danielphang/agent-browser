@@ -2,17 +2,23 @@
 
 Closes #273 (once merged). Rounds: coder r1, verifier r1 (fail: V1), coder fix wave rf1, verifier r2 (pass), review r1
 (pass-with-fixes: RV1), coder review fix wave rvf1, verifier rvf1 (pass), review r2 (fail: RV2-1), gatekeeper (loop 4,
-left open), coder c2 (loop 5: merge of origin/main, RV2-1 fix).
+left open), coder c2 (loop 5: merge of origin/main, RV2-1 fix), verifier r4 (pass), review r3 (pass-with-fixes:
+RV3-1), coder review fix wave rvf3 (RV3-1).
 
-## Status: RV2-1 fixed by coder c2; waiting for the re-verify and a reviewer round
+## Status: the edge-space fix is verified and every changed test line is ruled
 
 - **RV2-1 (blocking at review r2) is fixed in `cda09b30`.** The `.trim()` on the wanted string dropped a space the
   agent typed at its edge, so `wait --text ' 4 spots'` exited 0 on a page with only `14 spots`. `cmd_wait` now adds a
   space at each end of the page text and keeps the wanted string's edges. In real Chrome the 6 edge-space rows exit 1
-  on main, 0 before the fix (`b04b7bb4`) and 1 at the head (`c2-coder/compare.txt`).
-- **Two test changes need the next verifier's ruling** (the coder may not rule them; `c2-coder/tests-untouched.txt`):
-  `d8783c10` changes 3 lines of main's #235 fake Chrome in `abx/tests/test_slow_page.py`, and the merge `eca30258`
-  moves the #273 check name to the end of `ALL_CHECKS` and reads it as `ALL_CHECKS[230]` instead of `[176]`.
+  on main, 0 before the fix (`b04b7bb4`) and 1 at the head (`c2-coder/compare.txt`). The verifier (r4) repeated the
+  run at `fbb7c19e` with 73 waits: 0 do worse than main, and all 12 negative cases time out (`r4-verifier/compare.txt`).
+- **The verifier (r4) ruled both loop-5 test changes accepted in DECISIONS.md** (`r4-verifier/tests-untouched.txt`,
+  `r4-verifier/ruling-mutations.txt`, `r4-verifier/t_abx-index-ruling.txt`): `d8783c10` changes 3 lines of main's
+  #235 fake Chrome in `abx/tests/test_slow_page.py`, and the merge `eca30258` moves the #273 check name to the end of
+  `ALL_CHECKS` and reads it as `ALL_CHECKS[230]` instead of `[176]`.
+- **Review r3 passed with one should-fix, now fixed.** This report and the PR body still called those two rulings
+  pending (RV3-1). This fix wave (rvf3) updates both texts and regenerates the tables below. It changes no code or
+  test.
 
 ## What changed
 
@@ -27,7 +33,7 @@ left open), coder c2 (loop 5: merge of origin/main, RV2-1 fix).
   trim with the space added at each end of the page text, as the reviewer's prototype did (`r2-review/proto-pad.txt`).
 - Merge of origin/main `4b17a7a6` (`eca30258`). Conflicts in `cli.py` (main's #235 docstring sentence kept),
   `SKILL.md` (both sentences kept), `DECISIONS.md` (both entry runs kept) and `t_abx.py`. Main's checks use
-  `ALL_CHECKS[176]` to `[229]`, so the #273 name moved to the end of the list as `[230]`.
+  `ALL_CHECKS[176]` to `[229]`, so the #273 name moved to the end of the list as `[230]` (ruled accepted).
 - `skills/browser/SKILL.md` (the `wait` line), `DESIGN-abx.md`, `README.md` ("Development": the unit suite needs
   `node`), `DECISIONS.md` (#273 entry, with an RV2-1 bullet).
 - Tests. `67ce3d98` adds lines only: `abx/tests/test_wait_text.py` drives `cmd_wait` through a fake Chrome that runs
@@ -36,7 +42,7 @@ left open), coder c2 (loop 5: merge of origin/main, RV2-1 fix).
   innerText. `2a11bfc2` changes one line of `test_frames.py`'s fake Chrome (ruled accepted). `4543af71` adds two
   cases, a line break before or after the wanted string (RV1). `b04b7bb4` adds four cases: `$4 ` and ` 45` time out
   on a page with `$45`, and `Book now ` and ` Price: $45 ` match (RV2-1). `d8783c10` changes 3 lines of
-  `test_slow_page.py`'s fake so it finds wait's string after the merge (ruling pending).
+  `test_slow_page.py`'s fake so it finds wait's string after the merge (ruled accepted).
 - No new CDP method, no new tell: the expression still runs through `Runtime.evaluate` in the abx isolated world.
 
 ## Proof
@@ -63,18 +69,22 @@ left open), coder c2 (loop 5: merge of origin/main, RV2-1 fix).
 - Accepted edges, recorded in DECISIONS.md: text now matches across a line or cell boundary; a string copied from
   `snapshot` across U+0085 or U+001C to U+001F still misses, as on main (nit C1).
 - A space at an edge of the wanted string matches whitespace on the page or the page's start or end (RV2-1 fix).
-- `test_frames.py`'s fake Chrome regex lost its end anchor (`2a11bfc2`), ruled accepted. `test_slow_page.py`'s fake
-  (`d8783c10`) and the `ALL_CHECKS[230]` renumbering (`eca30258`) wait for a ruling.
+- `test_frames.py`'s fake Chrome regex lost its end anchor (`2a11bfc2`), ruled accepted by the verifier (r2).
+  `test_slow_page.py`'s fake (`d8783c10`) and the `ALL_CHECKS[230]` renumbering (`eca30258`) are ruled accepted by
+  the verifier (r4).
 
 ## Unproven / not-exercised
 
-- Focus checks of the integration run: the screen was locked (`c2-coder/screen-state.txt`), so 9 checks are
-  NOT-EXERCISED. The diff touches no launch or focus code.
+- Focus checks of the integration runs: the screen was locked (`c2-coder/screen-state.txt`,
+  `r4-verifier/screen-state-integration.txt`), so 9 checks are NOT-EXERCISED in each run. The diff touches no launch
+  or focus code.
 
 ## Deferred
 
 None. Nit RV2 (the test swaps a module global the fake reads) from review r1 and nit C2-1 (two fakes parse wait's
-expression) stay open. The ALL_CHECKS index collision on merges is #374.
+expression) stay open. Two later nits stay open too: a wanted string of only whitespace matches any page, as it did
+with the trim (R4-1), and `test_wait_text.py` holds a raw U+00A0 that reads as a space (RV3-2). The ALL_CHECKS index
+collision on merges is #374.
 
 ## Checks
 
@@ -197,3 +207,39 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 4, "role": "coder (fresh, b
 | RV2-1 red then green: test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match['$4 ', ' 45'] fail with the trimming code (exit 0 where 1 is expected), the other 18 pass; at cda09b30 all 20 pass (unit.txt) | pass | `c2-coder/red.txt` |
 | issue proof and main-vs-branch regression run in real Chrome (throwaway Chrome on 9340, local pages on 8780; spaces.html, edges.html, literal.html, spots.html; 67 waits): head cda09b30 vs main 4b17a7a6: 0 worse, 19 better, 48 the same. The 6 RV2-1 rows (' 4 spots', 'Total: $45 ', '$4 ', ' 45' on spots.html; '$4 ', ' 45' on spaces.html) exit 1 on main, 0 before this fix (b04b7bb4, false success) and 1 at the head. The snapshot names on spaces.html exit 0 in 0.12 s at the head and 1 after 3.2 s on main | pass | `c2-coder/compare.txt` |
 | tests-untouched since the tests commit 67ce3d98: b04b7bb4 adds 10 lines only; two changes need a verifier ruling: d8783c10 changes 3 lines of main's #235 fake in test_slow_page.py, and the merge eca30258 moves the #273 name to the end of ALL_CHECKS and changes check_wait_spaces' ALL_CHECKS[176] to [230] | not-exercised | the coder may not rule a test change (SKILL.md: that round's verifier rules it in DECISIONS.md). Diffs: tests-untouched.txt. For test_slow_page.py, the old fake fails the wait test at the merge head and the new fake passes all 9 tests on main's code and at the merge head: test-change-slow-page.txt. For t_abx.py, main's checks 176-229 use those indices, so the #273 name had to move: integration.txt reports every check under its own name, 0 FAIL |
+
+### r4-verifier — verifier (narrowed: RV2-1 fix wave c2, its diff incl. the merge of origin/main, regression run) round 4
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 4, "role": "verifier (narrowed: RV2-1 fix wave c2, its diff incl. the merge of origin/main, regression run)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration runs (launch restore, prerender #233, tabs #350, no focus steal, 5 new-tab restores)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD fbb7c19e (origin/main 4b17a7a6 is the merge base, branch up to date), run by the verifier: 893 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| integration t_abx.py at HEAD, lane A (CDP 9335, web 8771): first run 227 PASS, 1 FAIL (#164 V1 type check: a stray keyup of the previous check's last key on 'latefield'); the diff changes only wait's JS expression and does not explain it; the same command 3 more times: that check PASS 3 of 3 (0 of 3 failing = flake, commented on #340). Repeats 1 and 2: 228 PASS, 0 FAIL. Repeat 3 (load 9.36): 2 other FAILs, #164 RV1 (same stray-keyup shape) and #287 grid90 V287-3 (1 of 3 loads off-screen), both already on #340 with earlier 0-of-3 repeats, not repeated again here. The #273 check PASS in all 4 runs | pass | `r4-verifier/integration-flake.txt` |
+| focus and frontmost checks of the integration runs (launch restore, prerender #233, tabs #350, no focus steal, 5 new-tab restores) | not-exercised | screen locked: screen-state-integration.txt and screen-state-repeat1..3.txt show com.apple.loginwindow; 9 NOT-EXERCISED lines per run (integration.txt lines 4, 189, 193, 242, 249-253). The diff touches no launch or focus code. |
+| tests-untouched since tests commit 67ce3d98 (branch commits plus the remerge diff of merge eca30258): b04b7bb4 adds lines only; d8783c10 (3 changed lines of main's #235 fake in test_slow_page.py) and the eca30258 conflict resolution in t_abx.py (#273 name moved to the end, ALL_CHECKS[176] -> [230]) are ruled accepted in DECISIONS.md by this verifier; 2a11bfc2 was ruled in r2. Ruling evidence: old fake fails the wait test at the head, new fake passes 9/9 on main's code, new fake fails when the wanted string is absent (ruling-mutations.txt A/B/C); index 230 is the #273 name, 176 main's #274 name (t_abx-index-ruling.txt) | pass | `r4-verifier/tests-untouched.txt` |
+| issue proof in real Chrome (throwaway Chrome on 9341, local pages on 8781): the names snapshot prints on spaces.html ('Tee times Monday', 'Price: $45 · 4 spots', 'Book now') exit 0 in 0.12 s at the head and 1 after about 3.2 s on main; the #273 t_abx check PASS | pass | `r4-verifier/compare.txt` |
+| main-vs-branch regression run, same repro.py on both sides (73 waits on spaces.html, edges.html incl. its iframe, literal.html, spots.html): 0 worse than main, 21 better, 52 the same; all 12 negative cases (incl. RV2-1's ' 4 spots', 'Total: $45 ', '$4 ', ' 45' and the new frame cases 'Seat 12 ', ' eat 12A') time out at the head as on main. RV2-1 re-check: with .trim() put back the two new RV2-1 tests fail, without the pad the two RV1 edge tests fail (ruling-mutations.txt D, F) | pass | `r4-verifier/compare.txt` |
+
+### r3-review — correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4) round 3
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 3, "role": "correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at head 9d7be764 (code equal to fbb7c19e, which r4-verifier tested), run by the reviewer: 893 passed, exit 0 | pass | `r3-review/unit.txt` |
+| tests-untouched since the tests commit 67ce3d98: branch commits (git log -p --first-parent --no-merges) plus the remerge diff of eca30258. Added lines only in b04b7bb4, 4543af71, 4914be1e; the changed lines in 2a11bfc2 (test_frames.py), d8783c10 (test_slow_page.py) and the eca30258 resolution (ALL_CHECKS[176] -> [230]) are each ruled accepted in DECISIONS.md (lines 2257, 2266, 2276) | pass | `r3-review/tests-untouched.txt` |
+
+Findings:
+- **RV3-1** (should-fix) REPORT.md and the PR body still say the two test changes from loop 5 (d8783c10 in test_slow_page.py, the ALL_CHECKS[230] move in merge eca30258) wait for a verifier ruling, and REPORT.md's status line says it is waiting for the re-verify. The r4 verifier ruled both accepted in DECISIONS.md:2266 and :2276, and REPORT.md has no r4-verifier section in its checks table. A gatekeeper or user reading REPORT.md or the PR would count those test changes as unruled, which the Severity rule makes blocking (e). — stale-status.txt
+
+### rvf3-coder — coder (review fix wave after review r3, burn-down loop 5; folder rvf3-coder because rvf1-coder holds loop 4's round-3 coder evidence) round 5
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 5, "role": "coder (review fix wave after review r3, burn-down loop 5; folder rvf3-coder because rvf1-coder holds loop 4's round-3 coder evidence)", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 1bfca192 plus this wave's evidence edits (code byte-identical to fbb7c19e): 893 passed, exit 0 | pass | `rvf3-coder/unit.txt` |
+| tests-untouched for this wave: git diff HEAD -- abx/tests stealth-check/t_abx.py is empty, and nothing outside evidence/ changed; abx, stealth-check and skills are byte-identical to fbb7c19e | pass | `rvf3-coder/code-unchanged.txt` |
+| RV3-1 fix: REPORT.md above its Checks tables and the PR body no longer call the d8783c10 and eca30258 test changes unruled; both now say ruled accepted, the status line names the r4 rulings, and the regenerated tables hold r4-verifier, r3-review and rvf3-coder sections. The stale phrases left in the file are inside the c2-coder table row and the r3-review finding, both quoted from their verdicts | pass | `rvf3-coder/stale-check.txt` |
+| integration t_abx.py | not-exercised | this wave changes only REPORT.md and the PR body; abx, stealth-check and skills are byte-identical to fbb7c19e (code-unchanged.txt), the head where the r4 verifier ran t_abx.py four times with the #273 check PASS in each (r4-verifier/integration-flake.txt) |
