@@ -854,11 +854,12 @@ class Run:
         """Chrome answers Page.navigateToHistoryEntry when it takes the back, but the page being left stays live, calm
         and complete until the back commits: Chrome first runs every frame's beforeunload (a cross-site iframe's can
         take seconds while this page answers), then waits for the server (#171). So when settle stops on the page being
-        left while a back to another URL is still pending, wait (max 10 s) until the page no longer answers as the
-        document and URL it was (a read that fails: the document is gone) or Chrome has dropped the back (the previous
-        page answered 204: its history points at the page being left again), then settle again. A back to an entry
-        with the same URL (one the page pushed, or an iframe's) prints the same url= either way and may change nothing
-        the page shows, so it never waits."""
+        left while a back to another URL is still pending, wait until the page no longer answers as the document and URL
+        it was (a read that fails: the document is gone) or Chrome has dropped the back (the previous page answered
+        204: its history points at the page being left again), then delete the first settle's note, which was about the
+        page left, and settle again. If the back is still pending 10 s after it started, back reports the page being
+        left with that note. A back to an entry with the same URL (one the page pushed, or an iframe's) prints the same
+        url= either way and may change nothing the page shows, so it never waits."""
         h = await self.tab.send("Page.getNavigationHistory")
         if h["currentIndex"] == 0:
             return await self.close_to_opener()
@@ -871,15 +872,18 @@ class Run:
             new_url = h["entries"][back]["url"] != h["entries"][back + 1]["url"]
 
             async def pending():
-                return (new_url and await self.tab.read(ENTRY_JS, None, 0) == left
+                return (await self.tab.read(ENTRY_JS, None, 0) == left
                         and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back)
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
             end = time.monotonic() + 10
+            n = len(self.lines)
             await self.settle()
-            if await pending():
-                while time.monotonic() < end and await pending():
+            if new_url and await pending():
+                while time.monotonic() < end:
                     await asyncio.sleep(0.2)
-                await self.settle()
+                    if not await pending():
+                        del self.lines[n:]
+                        return await self.settle()
         await self.act("act", go, pace.domain_of(prev["url"]))
 
     async def close_to_opener(self):

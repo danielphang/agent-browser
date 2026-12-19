@@ -1,0 +1,75 @@
+$ python3 mutants.py /Users/dphang/dev/agent-browser-wt/issue-171 <scratch>   (fix applied, uncommitted at 201a908)
+## mutant: RV3-1: the first settle's note kept
+- del self.lines[n:]
++ 
+exit=1
+E       AssertionError: ['settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"', 'url=http://x/s title=Page S']
+E       assert not True
+E        +  where True = any(<generator object test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left.<locals>.<genexpr> at 0x10aec5150>)
+FAILED tests/test_back_commit.py::test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left
+1 failed, 12 passed in 0.21s
+
+## mutant: RV3-2: settle again when the wait runs out (the loop as at 51d0b06, notes still dropped)
+- while time.monotonic() < end:
+                    await asyncio.sleep(0.2)
+                    if not await pending():
+                        del self.lines[n:]
+                        return await self.settle()
++ while time.monotonic() < end and await pending():
+                    await asyncio.sleep(0.2)
+                del self.lines[n:]
+                await self.settle()
+exit=1
+E       assert 20.55800000000005 < 11
+FAILED tests/test_back_commit.py::test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back
+1 failed, 12 passed in 0.12s
+
+## mutant: same-URL gate removed
+- if new_url and await pending():
++ if await pending():
+exit=1
+E       assert 10.06299999999999 < 1.5
+E       assert 10.06299999999999 < 1.5
+FAILED tests/test_back_commit.py::test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed
+FAILED tests/test_back_commit.py::test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed
+2 failed, 11 passed in 0.13s
+
+## mutant: 10 s bound removed
+- while time.monotonic() < end:
++ while True:
+exit=1
+E       AssertionError: abx back still waiting after 60 s
+E       assert 60.19399999999959 < 60
+E       AssertionError: abx back still waiting after 60 s
+E       assert 60.01499999999959 < 60
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+FAILED tests/test_back_commit.py::test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back
+2 failed, 11 passed in 0.16s
+
+## mutant: wait removed
+- if new_url and await pending():
++ if False:
+exit=1
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       assert 10 <= 0.9249999999999999
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/l title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"', 'url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"', 'url=http://x/l title=Page L']
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[1.5s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s-opaque-origin]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+FAILED tests/test_back_commit.py::test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits
+FAILED tests/test_back_commit.py::test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left
+7 failed, 6 passed in 0.13s
+
+exit=0
