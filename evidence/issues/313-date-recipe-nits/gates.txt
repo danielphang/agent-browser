@@ -1,0 +1,32 @@
+# gate.py on every verdict.json, gatekeeper, HEAD 4e0ba710, 2026-12-18T18:16:49Z
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1: the new SKILL.md recipe measured on edge.html (date first on the page) and trip.html (Return right after Depart) in a throwaway Chrome"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1: the new SKILL.md recipe measured on edge.html (date first on the page, Shift+Tab from the field after it) and trip.html (Return reached by Tab through Depart) in a throwaway Chrome", "R3 in a real Chrome: a page that rebuilds a date field's parts during the pacer's wait no longer gives `stale ref`"], "blocking": 0, "should_fix": 2, "nit": 0, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-review/verdict.json
+{"gate": "pass", "stage": "07-review", "round": 2, "role": "code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (narrowed re-check after fix wave rf1)", "failed_checks": [], "not_exercised": ["issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html (Return)", "integration run (stealth-check/t_abx.py)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave 1 after the r1 verifier; folder rf1-coder)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave 1 after the r1 review; folder rvf1-coder)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "issue's proof for RV1: a new browser run of the recipe on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (narrowed re-check after review fix wave 1; folder rvf1-verifier)", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "integration run (stealth-check/t_abx.py)", "issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+[exit 0]
+
+# spot_check (gatekeeper)
+- rvf1-verifier/unit.txt: '771 passed in 73.86s', exit=0 (matches check 1).
+- rvf1-verifier/tests-untouched.txt: no merge commits, first-parent no-merges log on abx/tests + t_abx.py is 0 lines, DECISIONS.md:3118 ruling present (matches check 2).
+- r2-review/main-vs-branch.txt: main code + branch tests 1 failed 'stale ref, run snapshot', 37 passed; branch 38 passed (matches check 2).
+- r2-review/tests-untouched.txt: 3 removed lines vs main are comments, ruled at DECISIONS.md:3118 (matches check 3).
+- git diff --stat 1d9db76d HEAD: only r2-review evidence files, so the r2 reviewer read the final non-evidence diff.

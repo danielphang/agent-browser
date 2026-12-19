@@ -1,0 +1,23 @@
+# Integration runs for #345, lane A (CDP 9335, web 8771), screen locked in all four (screen-state*.txt: loginwindow)
+
+run                 file                summary                                         load at start
+1 (coder)           integration.txt     216 PASS, 1 FAIL, 6 not exercised, exit 1       { 2.19 2.60 3.43 }
+2 (repeat 1 of 3)   integration-2.txt   217 PASS, 0 FAIL, 6 not exercised, exit 0       { 2.17 4.00 4.22 }
+3 (repeat 2 of 3)   integration-3.txt   216 PASS, 1 FAIL, 6 not exercised, exit 1       { 2.81 4.68 4.68 }
+4 (repeat 3 of 3)   integration-4.txt   216 PASS, 1 FAIL, 6 not exercised, exit 1       { 5.79 3.70 3.78 }
+
+Checks 217 and 218 (#345, type --settle): PASS in all 4 runs, 12 of 12 fresh loads list the three suggestions, each
+with keydowns `San F` and one mousedown.
+
+Each FAIL is a different check, already tracked as a flake that also fails on main's code. The diff touches none of
+their code paths: plain `type`, `click`, `wait` and tab adoption are the same code as main (code-and-docs-diff.txt).
+- run 1, check 113 (#164 V1, late-focus icon): its key window, padded 300 ms before the command's start, holds the
+  previous `type`'s last keyup (292 ms earlier; flake-113.txt). Repeated 3 times with the same command: 0 of 3 fail,
+  so a flake by the workflow's rule. Tracked in #209 (V1 failed 22 of 110 saved runs, main runs included).
+- run 3, check 63 (#34, a tab the page opens during `wait`): click 2.2 s, wait 5.3 s, no `new tab:` line. The page
+  opens the tab 4 s after the click, inside Chrome's ~5 s user-activation window. Tracked in #149 (seen when `wait`
+  runs past 5 s). Passed in runs 1, 2 and 4.
+- run 4, check 114 (#164 RV1, the sibling of 113): same signature, the window holds the previous `type`'s last keyup
+  on latefield2, 0.269 s before the command's start (it-4/transcript.txt, it-4/probe-abx.jsonl.gz). Tracked in #209.
+  Passed in runs 1, 2 and 3.
+Checks 63 and 114 were not repeated 3 more times each: both trackers already record failures on main.

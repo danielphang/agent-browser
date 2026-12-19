@@ -1,0 +1,9 @@
+$ gh pr view 369 --json body -q .body | grep -n '771\|two tests\|Verification'
+9:- Tests, committed first (39bb134d, added lines only): two tests in `abx/tests/test_type.py`, and `t_abx.py` checks 217 and 218.
+22:## Verification
+24:- Unit: 771 passed. The `--settle` test fails on main, and three mutations each fail a new test.
+$ grep -c '^def test_\|^@pytest.mark.parametrize' on the #345 block of abx/tests/test_type.py (HEAD)
+29:def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions(monkeypatch, tmp_path):
+39:@pytest.mark.parametrize("after_ms", [1250, 1500])
+40:def test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key(monkeypatch, tmp_path, after_ms):
+49:def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, tmp_path):

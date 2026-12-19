@@ -1,0 +1,15 @@
+$ git rev-parse HEAD
+31ff9fca04734c62666d07cc4495f8faaf61088d
+$ MUTANT=other-tab PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan -p no:cacheprovider tests/test_cdp.py -k pick
+>       assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+tests/test_cdp.py:226: AssertionError
+1 failed, 1 passed, 11 deselected in 0.02s
+exit=1
+$ MUTANT=old-contract PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan -p no:cacheprovider tests/test_cdp.py -k pick
+>       assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+tests/test_cdp.py:226: AssertionError
+1 failed, 1 passed, 11 deselected in 0.02s
+exit=1
+$ uv run pytest -q -p no:cacheprovider tests/test_cdp.py -k pick   # real code
+2 passed, 11 deselected in 0.02s
+exit=0

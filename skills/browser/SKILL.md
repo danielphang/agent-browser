@@ -54,14 +54,21 @@ Common page patterns:
   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
   `covered by …` error is usually a popup or banner to close, not something to scroll away.
+- **Suggestion boxes** (a "Where to?" or search box that lists matches as you type): `abx type <ref> "San F"
+  --settle`, then `abx snapshot`. With `--settle`, `type` waits after the last key until the page stops changing
+  (1.5 s or more), so the snapshot lists the suggestions (`option` lines under a `listbox`). Plain `type` returns at
+  its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
+  than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
-  starts at its first part, so type every part in the order the field shows them. On such a field, `not clickable
-  (covered by button "Show … picker …")` means the page laid the field's own calendar button over it, not a popup to
-  close, and `click` refuses that button as `(hidden)`: click the text field before it, `abx press Tab` into the first
-  part, set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with
-  `snapshot --all`.
+  starts at its first part, so type every part in the order the field shows them, then check the value with
+  `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+  field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+  parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+  `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+  before you click anything on the page (tested only on a page just opened). Set each part with
+  `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
   pick the date in the calendar.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
@@ -189,6 +196,18 @@ Observe (never paced):
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
+- `abx tabs` — this agent's tabs, one line each (`- <url> · <title>`), each indented under the tab that opened it.
+  The tab you are in ends in `(current)`; the tab one level up opened it, and so on back to the window's own tab:
+  ```
+  ok
+  - https://example.com/results · Results
+    - https://example.com/item/7 · Item 7
+      - https://example.com/item/7/photos · Photos (current)
+  ```
+  In a tab with no previous page, `back` closes it and you continue in the tab it is indented under (here two such
+  `back`s lead from Photos to Results; a tab's own earlier pages each take a `back` first). abx has no other way to
+  switch tabs. A tab that one of those tabs opened by itself, without abx switching to it, is listed under it too;
+  `back` never lands there. Tabs the user opened and other agents' windows are not listed.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
   It looks inside web components and every iframe the snapshot would list, including one that loads late, and keeps
   waiting while a slow site's page is still on its way. `error: timeout …` (exit 1) if it never appears.
@@ -203,6 +222,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
   scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
   slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
+  A `click` on a native range input, one kind of `slider` line, presses its thumb: the slider takes focus and keeps
+  its value.
   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
@@ -215,7 +236,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   hovered) and leave it there, no click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see
   its items, then `click` one.
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
-- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
+- `abx type <eN> "<text>" [--clear] [--settle]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
   `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
   `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
@@ -229,6 +250,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
   from right-to-left pages) and soft hyphens (U+00AD). Remove them from the text first.
   Typing does not submit: follow with `abx press Enter` or click the submit button.
+  `--settle` waits for the page to settle after the last key, as `press` does (1.5 s or more, at most 10 s), so the
+  next `snapshot` shows what the page lists or says a moment after typing: suggestions, a validation message.
 - `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
   lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
   Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close
@@ -260,7 +283,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
-  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+  the list URL again — the one page you may `open` that the user did not give you. `abx tabs` shows the tabs `back`
+  goes up through. A page you typed into may ask
   "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the

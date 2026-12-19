@@ -223,6 +223,8 @@ NO_TEXT_JS = """function () {
 DATE_FIELD_JS = """function () {
   return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
 }"""
+# Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
+RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
 # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
 # NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
@@ -260,13 +262,21 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
-def _spinbuttons(node):
-    """Backend ids of the role=spinbutton elements in a DOM.describeNode tree, shadow roots included, in order."""
-    attrs = node.get("attributes", [])
-    if dict(zip(attrs[::2], attrs[1::2])).get("role") == "spinbutton":
-        yield node["backendNodeId"]
+def _parts(node, name, value):
+    """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
+    roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
     for child in node.get("shadowRoots", []) + node.get("children", []):
-        yield from _spinbuttons(child)
+        attrs = child.get("attributes", [])
+        if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
+            yield child["backendNodeId"]
+        yield from _parts(child, name, value)
+
+
+def _overlap(box, within):
+    """The part of `box` inside `within` (each x, y, w, h), else `box` when they share no area."""
+    x, y = max(box[0], within[0]), max(box[1], within[1])
+    right, bottom = min(box[0] + box[2], within[0] + within[2]), min(box[1] + box[3], within[1] + within[3])
+    return (x, y, right - x, bottom - y) if x < right and y < bottom else box
 
 
 def iframe_line(node, sub):
@@ -517,10 +527,12 @@ class Tab:
     """The agent's page, or (with `parent`) one of its iframes: `target_id` is then the frame id, `owner` the backend
     id of its <iframe> element in `parent`, and `session_id` the frame's own session if it is out of process (`oopif`),
     else its parent's. Input always goes to the page (`top`); Chrome routes it into the frame. `new_doc`: the page has
-    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby."""
+    not seen the pointer rest at `mouse` (it loaded under it, #183), so a move to that point arrives from nearby.
+    `frame_id`: the id Chrome gives this frame. The page's main frame has the target's id until Chrome shows a page it
+    prerendered in the tab, whose main frame keeps its own id (#233); `_world` then reads the new one."""
 
     def __init__(self, cdp, target_id, session_id, mouse=None, *, parent=None, owner=None, oopif=False, key=0):
-        self.cdp, self.target_id, self.sid = cdp, target_id, session_id
+        self.cdp, self.target_id, self.frame_id, self.sid = cdp, target_id, target_id, session_id
         self.mouse, self.rng, self.new_doc = mouse, random.Random(), False
         self.parent, self.owner, self.oopif, self.key = parent, owner, oopif, key
         self.top = parent.top if parent else self
@@ -549,15 +561,23 @@ class Tab:
 
     async def ax_tree(self):
         """This frame's AX nodes: an in-process iframe shares its parent's session, so it is named by frame id."""
-        params = {"frameId": self.target_id} if self.parent and not self.oopif else {}
+        params = {"frameId": self.frame_id} if self.parent and not self.oopif else {}
         return (await self.send("Accessibility.getFullAXTree", params))["nodes"]
 
     # ---- isolated world ---------------------------------------------------------------------------------------
     async def _world(self, method, params, ctx_key):
         """Send a call that runs in the abx isolated world. Its id is asked for before every call (Chrome answers with
         the world it already made for the document): ids are numbered per renderer process, so one kept across a
-        navigation to another site can name a page's own context there (#187)."""
-        r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
+        navigation to another site can name a page's own context there (#187). When Chrome knows no frame by the
+        page's `frame_id`, the main frame changed id (Chrome showed a page it prerendered, or went back from one, #233):
+        its id is read and the world asked again."""
+        try:
+            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
+        except CDPError as e:
+            if self.parent or "No frame for given id" not in str(e):
+                raise
+            self.frame_id = (await self.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
+            r = await self.send("Page.createIsolatedWorld", {"frameId": self.frame_id, "worldName": "abx"})
         return await self.send(method, {**params, ctx_key: r["executionContextId"]})
 
     async def eval(self, expr):
@@ -774,10 +794,19 @@ class Tab:
         if not await self.call(backend_id, DATE_FIELD_JS):
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        for part in _spinbuttons(node):
+        for part in _parts(node, "role", "spinbutton"):
             if not await self.hidden(part):
                 return part
         return backend_id
+
+    async def thumb(self, backend_id):
+        """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
+        user-agent shadow tree, else the node. A press elsewhere on a range moves the thumb there and sets a new value;
+        a press on the thumb only focuses the range (#346)."""
+        if not await self.call(backend_id, RANGE_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        return next(_parts(node, "id", "thumb"), backend_id)
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -793,10 +822,13 @@ class Tab:
         is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
         approves, else `off-screen` (#287). `file_ok`
         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
-        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277)."""
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
+        box around the range can crop that part. Every check still judges the element (#346)."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
+        part = await self.thumb(backend_id)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
         anchor, f = backend_id, self
@@ -818,7 +850,8 @@ class Tab:
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
-            px, py = x + fx * w, y + fy * h
+            ax, ay, aw, ah = (x, y, w, h) if part == backend_id else _overlap(await self.box(part), (x, y, w, h))
+            px, py = ax + fx * aw, ay + fy * ah
             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             cut = strip and not strip[0] <= px < strip[2]
@@ -830,7 +863,7 @@ class Tab:
                         raise NotClickable(reason)
                     held = cover
                     continue
-                await top.move_to(px, py, w)
+                await top.move_to(px, py, aw)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
@@ -860,13 +893,13 @@ class Tab:
         r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
                                                        "includeUserAgentShadowDOM": True,
                                                        "ignorePointerEventsNone": False})
-        return r["backendNodeId"], r.get("frameId", self.target_id)
+        return r["backendNodeId"], r.get("frameId", self.frame_id)
 
     async def off_pane(self, x, y):
         """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
         field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
         node, frame = await self.hit_at(x, y)
-        return "frame" if frame != self.target_id else await self.call(node, OFF_PANE_JS)
+        return "frame" if frame != self.frame_id else await self.call(node, OFF_PANE_JS)
 
     async def hit_cover(self, backend_id, x, y, file_ok=False, around=False):
         """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
@@ -874,9 +907,9 @@ class Tab:
         there, whether that frame is around the element's: `around`), else None: the cover spans its frame's viewport,
         is in a frame neither this one nor around it, or could not be read)."""
         node, frame = hit = await self.hit_at(x, y)
-        if frame != self.target_id:
+        if frame != self.frame_id:
             f = self
-            while f.parent and f.parent.target_id != frame:
+            while f.parent and f.parent.frame_id != frame:
                 f = f.parent
             reason, cover = await f.parent.hit_cover(f.owner, x, y, around=True) if f.parent else ("", None)
             return reason or ("covered by iframe" if self.parent is None
@@ -967,7 +1000,7 @@ class Tab:
         for path in paths:
             for x, y in path:
                 node, frame = await self.hit_at(x, y)
-                if frame != self.target_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
+                if frame != self.frame_id or node in avoid or await self.call(node, WHEEL_JS, t) != sc:
                     break
             else:
                 return path[0]

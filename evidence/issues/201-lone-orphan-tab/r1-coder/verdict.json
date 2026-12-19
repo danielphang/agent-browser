@@ -1,0 +1,25 @@
+{
+  "stage": "issue-201-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md", "gh issue view 201", "abx/abx/chrome.py (pick_new_tab)",
+    "abx/abx/cli.py (attach, adopt_new_tab)", "abx/tests/test_cdp.py (pick_new_tab tests)",
+    "abx/tests/CONTRACT.md (pick_new_tab row)", "DECISIONS.md (#186 CONTRACT.md ruling)", "abx/pyproject.toml"],
+  "checks": [
+    {"name": "unit suite at the tests commit 06fbda81 (no production change): 769 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff: the tests commit adds one line and removes none; nothing under abx/tests or stealth-check/t_abx.py changed after it", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof 1: the new assertion passes on the branch (real pick_new_tab returns None for a lone orphan)", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof 2: the new assertion fails once pick_new_tab adopts a lone orphan: both mutants return 'N1' at test_cdp.py:226; under the other-tab mutant the branch suite fails that one test only (1 failed, 768 passed), while main's suite passes it all (769 passed)", "result": "pass", "evidence": "branch-other-tab.txt"},
+    {"name": "main vs branch regression run, same command `uv run pytest -q`: main 769 passed, branch 769 passed", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "test-only change (one added line in abx/tests/test_cdp.py); no browser behaviour can differ from main, and this lane may not run t_abx.py (lane A owns its ports)"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "fit", "location": "issue #201 body (Evidence paragraph)",
+     "claim": "The issue says that restoring the old contract wording would pass every unit test. That holds for a lone-orphan mutant that skips our own tab (main: 769 passed, gap-main-other-tab.txt). Read literally, the old wording also adopts our own tab on a first command, when the `seen` list is empty, and 13 cli-level tests on main already catch that through a stray 'new tab: <own url>' line (gap-main-old-contract.txt). The new assertion catches both mutants (red.txt). No change needed.",
+     "evidence": "gap-main-other-tab.txt; gap-main-old-contract.txt; red.txt", "reproduced": true}
+  ],
+  "summary": "Test-only fix for #201. test_cdp.py::test_pick_none_when_ambiguous_or_foreign gains one assertion: a lone new page with no openerId is not adopted (pick_new_tab returns None). No production code changed. Proof by mutation (mutant_lone_orphan.py, a pytest plugin that replaces chrome.pick_new_tab; no file under abx/ edited): the other-tab mutant passes main's whole suite (769 passed) and fails the branch's on the new assertion only (1 failed, 768 passed); the old-contract mutant fails the new assertion too. Unit suite 769 passed at the tests commit; main 769 passed. The issue's line cite chrome.py:105-109 is stale on main (pick_new_tab is at chrome.py:168-172). Skipped: the no-comments Comment Sicko spawn and /deslop (no agent-spawn tool or cursor-team-kit in this session; the diff adds one assertion and no comment). No DECISIONS.md entry: no decision was made and the tests diff adds lines only, so no ruling is needed."
+}

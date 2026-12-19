@@ -1,0 +1,27 @@
+{
+  "stage": "issue-197-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 197", "gh pr view 367", "gh pr diff 367",
+    "abx/tests/test_skill_act_list.py", "abx/abx/cli.py (parser, act parent)", "skills/browser/SKILL.md:129",
+    "abx/tests/test_it_coverage.py", "abx/tests/CONTRACT.md (header)",
+    "evidence/issues/197-act-list-test/INTENT.md",
+    "evidence/issues/197-act-list-test/r1-coder/ (verdict.json, mutate.sh, red.txt, mutants.txt)",
+    "evidence/issues/197-act-list-test/r1-verifier/ (verdict.json, verify.py, cases.txt, main-vs-branch.txt, tests-diff.txt)"],
+  "checks": [
+    {"name": "unit suite on the branch head 9049b6ca, rerun by the reviewer: 770 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: the tests commit b8ea805d removes 0 test lines; nothing under abx/tests or stealth-check/t_abx.py changes after it; no merge commits; the only non-evidence change on the branch is the new test file (no abx/abx, skills, stealth-check, DECISIONS.md or TELLS.md change); branch is on origin/main a70bcc17", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when): opened the raw files. red.txt shows the test failing on b4c1679 with select and upload missing; mutants.txt and the verifier's cases.txt show pass on main and the branch, fail on a dropped name and on an undocumented parents=[act] subparser", "result": "pass", "evidence": "../r1-verifier/cases.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Test-only change (tests-diff.txt): no browser behaviour can differ from main, and this lane may not run t_abx.py. No integration run, so no screen-state.txt or loadavg.txt."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "correctness, readability", "location": "abx/tests/test_skill_act_list.py:14,17",
+     "claim": "re.search(...).group(1) checks only the first \"Every act command (`…`)\" sentence (verifier V1), and a reworded sentence fails with `AttributeError: 'NoneType' object has no attribute 'group'`, which does not tell the editor which sentence the test looks for (r1-coder/mutants.txt line 306). One change fixes both at the same line count: collect every match and compare against the parser list once. Nothing ships wrong today: SKILL.md has exactly one such sentence.",
+     "evidence": "findall-probe.txt: second-stale-sentence passes the current search form and fails the findall form; reworded fails the search form with AttributeError and the findall form with `assert [] == [acts]`.",
+     "reproduced": true,
+     "fix": "Line 14: `documented = [m.split() for m in re.findall(r\"Every act command \\(`([^`]*)`\\)\", SKILL.read_text())]`; line 17: `assert documented == [acts]`. Supersedes V1; do it only if a fix wave runs for another reason."}
+  ],
+  "summary": "Reviewed the whole PR #367 diff against #197. The change is one 17-line test file plus evidence; no production code, skill text, CDP method or test removal, so no tell and no ruling is needed and no doc update is owed. The test is correct and readable: it builds cli.parser(), keeps the subcommands with a --dialog option, and asserts SKILL.md's list equals them in order. Under the test-behaviour lens it fails when the documented list or the act command set changes, and survives internal edits to cli.py such as renaming or dropping the act parent, as long as --dialog stays on the same commands. Reading argparse privates (`_actions`, `_SubParsersAction`) is the one implementation pin; it fails loudly if argparse changes, and the PR states it as a tradeoff. The raw evidence says what the coder and verifier verdicts claim (red.txt, mutants.txt, cases.txt opened). Unit suite rerun at 9049b6ca: 770 passed. One nit (R1): a findall form would catch a second stale list sentence and give a readable failure on a reworded one, at the same line count. Already tracked elsewhere: REPORT.md is linked from the PR body but not written yet (verifier V4; the gatekeeper writes it before merge)."
+}

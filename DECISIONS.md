@@ -3006,6 +3006,265 @@ Undo: revert 313acb1.
   Evidence: `evidence/issues/290-download-report/gates.txt`, `REPORT.md` ("Deferred").
 - **Undo.** Work #332; nothing to revert.
 
+## #233: abx uses the main frame id Chrome reports after it shows a prerendered page (2026-12-09, burn-down loop 4, r1 coder)
+- **What.** `Tab.frame_id` holds the id Chrome gives a Tab's frame. For the page it starts as the target id. When
+  Chrome answers `Page.createIsolatedWorld` for the page with `No frame for given id found`, `Tab._world` reads the
+  main frame's id with `Page.getFrameTree`, keeps it in `frame_id` and asks for the world again. `hit_at`, `off_pane`,
+  `hit_cover` and `_wheel_point` compare a hit test's frame id with `frame_id`, no longer with the target id.
+- **Why.** A page can prerender its next page with `<script type="speculationrules">`. When a click shows that page,
+  Chrome keeps the tab's target id, and its main frame keeps the prerendered page's id. It keeps that id across later
+  `open`s. abx assumed the main frame's id is the target id (DESIGN-abx.md, now corrected), so every isolated-world
+  call failed. On main, the click printed `settle: timeout` and `url=?` after 26 s. Every later command read an empty
+  url, title and text, a click on a fresh ref said `stale ref`, and the action log rows carried url ''
+  (`evidence/issues/233-prerender-frame-id/r1-coder/repro/e2e-main.txt`, `main-vs-branch.txt`). Inferred from the code, not run: an act there paces on
+  domain '', and a captcha on such a page is not handed off. The issue's hypothesis (a target swap read
+  as a closed tab, #146) does not hold: the target id stays the same.
+- **New CDP method: `Page.getFrameTree`** (allowlisted, TELLS B16). It is read-only: Chrome answers it from its own
+  frame data, runs no page script and enables no domain. abx sends it only on the page, only after Chrome refused the
+  main frame's id, at most once per refusal. The issue's other candidate, the root node of `Accessibility.getFullAXTree`
+  (already allowlisted), was rejected: an AX read stalls a big page's main thread (TELLS B14).
+- **Decided without the user: read the id again on Chrome's refusal, not once per command.** The issue proposed reading
+  the main frame id once per command. But the click that shows the prerendered page changes the id during that
+  command, so a once-per-command read would leave that click with `settle: timeout` and `url=?`
+  (`test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page`). A `back` to a page loaded in
+  the tab brings the target id back, and the re-read handles that too (`repro/e2e-branch.txt`, rows 10-11 of
+  `main-vs-branch.txt`). Reading the id before every world call was also rejected: it adds a round trip to every call,
+  and a page that was never prerendered gains nothing from it.
+- **Decided without the user: match Chrome's error text.** Only `No frame for given id found` leads to the re-read.
+  Any other error, a closed session for example, reaches the caller unchanged, as on main, so `stale ref` and
+  `page not responding` keep their meaning. An iframe's refusal is never re-read: there it means the frame is gone
+  (`test_frames.py::test_ref_into_missing_frame_is_stale`; mutation M3 in `r1-coder/mutation.txt`).
+- **Decided without the user: tier high, no separate design-review agent.** A new CDP method makes this tier high,
+  which calls for a reviewed design note before code. The note is in `INTENT.md`, and the r1 reviewer reviews it with
+  the diff. The coder session had no subagent tool to start a separate reviewer.
+- **Out of scope.** Chrome does not prerender for a tab with a DevTools session (`PrerenderingDisabledByDevTools`), so
+  a page that loads during an abx command is never prerendered, while a person's Chrome would prerender it. This may be
+  a tell (TELLS B16 residual), proposed as its own issue.
+- **Check 216 changed after the tests commit; the r1 verifier rules on it.** Integration run 1 ran with the screen
+  locked (`r1-coder/integration-1.txt`) and failed 216. The headful window was hidden, Chrome started no prerender (no
+  prerender target, no GET of the detail page), and the click on that link did not navigate. main's code does the same
+  there (`r1-coder/repro/spike_headful_main_first.txt`). A plain link click in that window navigates
+  (`spike_headful_branch_second.txt`). Check 216 now passes `locked_out` when the detail page's GET carried no
+  `Sec-Purpose: prefetch;prerender`. `t_abx.check()` then reports it NOT-EXERCISED, but only with the screen locked, as
+  it already does for focus checks (`repro/check_locked_out.txt`). Every pass condition stays. With the screen unlocked,
+  a missing prerender still fails the check. The real-Chrome proof with the screen locked is the headless run in
+  `main-vs-branch.txt`.
+- **Out of scope (proposed issue): a click in a hidden window on a link that a speculation rule names does not
+  navigate.** abx prints `ok` and the old url, on main's code and on this branch (`spike_headful_main_first.txt`,
+  `spike_headful_branch_first.txt`). A person's window is visible when they click, but an agent's window can be
+  hidden (screen locked, or covered, TELLS A10).
+- **Tests.** In b87c3c7d, added lines only: `abx/tests/test_prerender.py` (a fake Chrome whose main frame id is not
+  the target id: `text`, `snapshot`, a `click` on a ref, and the click that shows the page; a control for a page never
+  prerendered), `test_allowlist.py` (`Page.getFrameTree`), t_abx.py `ALL_CHECKS[216]` and `check_prerender`, and the
+  pages `stealth-check/www/prerender.html`, `prerender-list.html`, `prerender-detail.html` (they do not load the
+  probe).
+- **Undo.** Revert the #233 squash commit.
+
+## Ruling: #233 test lines changed after the tests commit (2026-12-09, burn-down loop 4, r1 verifier)
+- **Lines.** `stealth-check/t_abx.py` in `c77505d6`, after the tests commit `b87c3c7d`: 5 lines removed or changed, 9
+  added. `check()` gains `locked_out=False`, and its lock condition becomes `locked_out or name.startswith("focus:") or
+  "frontmost" in name` (2 lines that predate #233). `check_prerender` reads the detail page's first GET's
+  `Sec-Purpose` once, puts it in the detail text as before, and passes `locked_out="prerender" not in purpose`; its
+  docstring says why. `abx/tests` is unchanged since the tests commit (it added lines only), and there are no merge
+  commits (`evidence/issues/233-prerender-frame-id/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. Every pass condition of check 216 is unchanged, and no other check's call changed. The new
+  path turns a check into NOT-EXERCISED only when two things hold: the screen was locked at run start
+  (`PRE_FRONT` is loginwindow), and the detail page's first GET was not a prerender. With the screen unlocked, a
+  missing prerender still fails 216. With it locked and a prerender made, 216 is still judged. NOT-EXERCISED counts as
+  not passed under the workflow's lock rule, so this can only hide a failure on a locked run, as for focus checks.
+  It is needed because a hidden window starts no prerender, on main's code too
+  (`r1-coder/repro/spike_headful_main_first.txt`, `r1-coder/integration-1.txt`), so the old form failed every locked
+  run for a reason that is not abx's. The real-Chrome proof on a locked screen is the headless main-vs-branch run
+  (`r1-verifier/main-vs-branch.txt`); one unlocked t_abx.py run is still owed for 216. The verifier's locked run at
+  253159b0 shows the same: no prerender GET (`Sec-Purpose=''`), the link click stayed on the list page, and 216 reads
+  NOT-EXERCISED (`r1-verifier/integration.txt` line 183).
+- **Residual (nit).** t_abx.py's header still says NOT-EXERCISED covers focus/front-app checks only.
+- **Undo.** Revert the t_abx.py hunk of c77505d6. Check 216 then fails on every locked run.
+
+## #233 gatekeeper: merged with two nits deferred (2026-12-09, burn-down loop 4)
+- **What.** PR #337 squash-merged under the merge rule with nits V233-1 (t_abx.py header omits `locked_out`) and
+  R233-1 (control test does not pin "no `Page.getFrameTree`") open, before any loop cap. Both are in follow-up #341.
+  Check 216 and the focus checks were not exercised (screen locked); one unlocked t_abx.py run is owed.
+- **Why.** No blocking finding and no failed check in the last verifier and reviewer verdicts; nits do not take a fix
+  wave. Evidence: `evidence/issues/233-prerender-frame-id/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
+- **Undo.** Fix the nits under #341, or revert the #233 squash commit.
+
+## #313: the covered-date recipe names only routes #283 ran in a browser (2026-12-18, burn-down loop 5, lane B, r1, rf1, rvf1)
+- **What.** SKILL.md "Date fields" says how to reach the parts of a date field under its own stretched calendar
+  button: click the nearest text field (a `textbox` line) before it and press `Tab` until `snapshot --all` shows one
+  of the date's parts `(focused)`. With no text field before it, press `Tab` the same way before any click on the
+  page; the text says this route was tested only on a page just opened. The sentence on typing every part now ends
+  "then check the value with `snapshot --all`"; #311 owns month and datetime-local. The r1 coder's text said "the
+  nearest field before it that `click` does not refuse" and, with none, `Shift+Tab` from the field after it; the rf1
+  fix wave dropped both (r1 verifier findings V1, V2). The rf1 text said to press `Tab` "right after `abx open`",
+  which the loop's rule 1 allows only for the start URL. The rvf1 fix wave states only the condition (no click on
+  the page yet), so the text no longer tells an agent to open the page again (r1 review finding R1).
+- **Why.** The issue asks for a run on `edge.html` (date first on the page) and `trip.html` (date right after another
+  date). Lane B starts no Chrome, so no new run happened here. Each route the text names ran in #283, under
+  `evidence/issues/283-date-field-type/`: a text field before the date, then `Tab`, lands in Month and `Tab` walks
+  Month, Day, Year (`rvf1-verifier/recheck.txt` 6 of 6, `rvf1-coder/recipe.txt` 3 of 3); on `edge.html`, whose first
+  field is the covered date and which has no text field at all, a bare `Tab` right after `abx open` lands in Month
+  (`rvf1-coder/picker2.txt` lines 177-215). `Shift+Tab` from the text field after the date did run, and failed: its
+  first press reached no part, so a 02/16/2029 recipe set 2041-01-03, 3 of 3 (`rvf1-coder/recipe.txt` line 830).
+  Each measured run that started from a field started from a text field. A click toggles a checkbox or radio, may
+  submit from a button, and on a select opens a native menu on macOS that CDP keys cannot drive (`cmd_select`, V2).
+  Not run, inferred: from the text field before `trip.html`'s Depart, `Tab` reaches Return after Depart's parts, and
+  the `(focused)` check shows any stop on no part along the way. Not run: a bare `Tab` on a page reached by a link
+  instead of `abx open`. Evidence: `evidence/issues/313-date-recipe-nits/rf1-coder/repro.txt`,
+  `evidence/issues/313-date-recipe-nits/rvf1-coder/skill-diff.txt`.
+- **Undo.** Revert the SKILL.md hunk of the #313 squash commit, or widen the recipe once a lane A or A2 run measures
+  the `trip.html` Return route and a bare `Tab` on a page reached by a link.
+
+## #313: r1 verifier rules the tests commit's three changed test lines (2026-12-18, burn-down loop 5, lane B)
+- **What.** Tests commit `8f8d785d` changes three lines that were on main, all comments: the `DOM.describeNode`
+  allowlist comment in `abx/tests/test_allowlist.py` moves above its line and names #283's use next to #9's (#283
+  R2/V2), and two lines of the #283 block comment in `abx/tests/test_type.py` state the contract instead of what main
+  did (#283 R4). Accepted.
+- **Why.** With comments stripped, every top-level node of both files on main is unchanged on the branch; the branch
+  only adds `RebuiltPartsCDP` and one test. No assertion, fixture or allowlist entry changed. Nothing in `abx/tests` or
+  `stealth-check/t_abx.py` changed after the tests commit. Evidence:
+  `evidence/issues/313-date-recipe-nits/r1-verifier/tests-untouched.txt` (script `test-lines.py` beside it).
+- **Undo.** Revert the comment hunks of `8f8d785d`.
+
+## #313: gatekeeper merges with three nits and the browser proof deferred to #370 and #371 (2026-12-18, burn-down loop 5, lane B)
+- **What.** PR #368 merges with no blocking or should-fix finding open. Open items move to two follow-ups: #370, the
+  browser run of the covered-date recipe (`trip.html` Return, after a refused `type`, after a click or a link; verifier
+  nit N1 and the not-exercised RV1 proof), and #371, test-comment nit RR1 and test-setup nit RR2. Proposed follow-ups
+  that named the `Shift+Tab` route or "any field `click` does not refuse" were not filed: rf1 removed both from the text.
+- **Why.** The merge rule holds: the last verifier (`rvf1-verifier`) and reviewer (`r2-review`) gates pass with no
+  failed check, the r2 reviewer read the final non-evidence diff, and the unit suite passes after `git merge
+  origin/main` (`evidence/issues/313-date-recipe-nits/rebased-tests.txt`, 771 passed). Lane B cannot run Chrome, so
+  the RV1 browser proof cannot be produced here; INTENT.md's Done-when names it not-exercised. Evidence:
+  `evidence/issues/313-date-recipe-nits/gates.txt`.
+- **Undo.** Revert the #313 squash commit; #370 and #371 stay valid either way.
+
+## #345: `type --settle` waits for the page after the last key; plain `type` stays as on main (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `abx type <ref> "<text>" --settle` settles after the last key as `press` does (`settle(nav_s=1.5)`), so a
+  snapshot taken at once lists what the page shows after a debounce and a fetch. Plain `type` returns at its last
+  key, as on main.
+- **Why a flag.** The issue's rule: the settle is the default unless its median added time per `type` on the fixture
+  is over 1 s, and over 1 s it goes behind a flag. The fixture is `stealth-check/www/typesettle.html`: a combobox that
+  lists three suggestions 900 ms after the last key, and a plain field with no listener. Each run below is 10 `type`s
+  per field with main's abx and 10 with the branch's, on one throwaway Chrome
+  (`evidence/issues/345-type-settle/r1-coder/measure/measure.py`).
+  - A prototype that always settled (`r1-coder/measure/prototype-default.diff`) added +1.72 s to the median `type` on
+    the combobox and +1.65 s on the plain field (`r1-coder/measure/prototype-default.txt`).
+  - The shipped `type --settle` added +1.31 s and +1.32 s (`r1-coder/measure/settle-flag.txt`).
+  - A whole `type` also holds the pointer's path and the human key timing, both random, so main's median `type` moved
+    from 2.09 s to 2.43 s on the combobox between the two runs. The time from the last key the page logged to the end
+    of the command leaves both out. The settle added +1.57 s and +1.55 s to it in the prototype run, +1.52 s and
+    +1.52 s in the shipped run (`tails.txt` in each run folder, from `r1-coder/measure/tails.py`).
+  Every figure is over 1 s, so the flag form ships. The floor is in settle itself: with `nav_s=1.5` it returns no
+  sooner than 1.5 s while the URL stays the same, and typing does not change the URL.
+- **Main for comparison.** In both runs main's `snapshot` right after `type` listed none of the three suggestions
+  (0 of 10). The branch's listed all three after the prototype's `type` and after `type --settle` (10 of 10). Every
+  run on both sides logged the keydowns of `San F` and one mousedown: the settle sends no input.
+- **Stealth.** No new CDP method. Settle reads the page in abx's isolated world (`SETTLE_JS`), as after `press`.
+- **Tests.** In 39bb134d, added lines only: two tests in `abx/tests/test_type.py` (a fake Chrome on a fake clock),
+  `stealth-check/t_abx.py` `ALL_CHECKS[217..218]` with `check_type_settle`, and the page
+  `stealth-check/www/typesettle.html` (it loads the probe).
+- **Undo.** Revert the #345 squash commit. To make the settle the default instead, drop the flag; the older
+  `test_type.py` tests then need a settle stub, since their fake Chrome does not answer the settle poll (17 fail,
+  `r1-coder/mutation.txt` mutation 3).
+
+## #345: gatekeeper merges with two verifier nits deferred to #372 (2026-12-18, burn-down loop 5, lane A)
+- **What.** PR #369 merges with no blocking finding and no failed check open. The r2 review's one should-fix
+  (R2-345-1: REPORT.md and the PR body described round 1 only) is closed by the gatekeeper's REPORT.md and PR body.
+  Review nit R345-2 (REPORT.md wording) is closed by the same rewrite, and R345-3 by pointing INTENT.md at
+  `r1-coder/measure/prototype-default.txt`. Verifier nits V345-1 (settle cannot see a list in an iframe or shadow
+  root) and V345-2 (check 218 counts only keys and clicks) move to #372. Coder nits C345-1 (tracked flakes, #209 and
+  #149) and C345-3 (a list later than 1.5 s is missed; SKILL.md says to snapshot again) need no issue.
+- **Why.** The merge rule holds: the last verifier (`rvf1-verifier`) passes, the last reviewer (`r2-review`) passes
+  with fixes and its only should-fix was evidence prose, the r2 reviewer read the final code diff, no test line was
+  removed or changed (`tests-untouched.txt`, including the merge's `--remerge-diff`), and the unit suite passes after
+  `git merge origin/main` (`rebased-tests.txt`, 775 passed). The DECISIONS.md conflict was two appends; both kept.
+  Evidence: `evidence/issues/345-type-settle/gates.txt`, `REPORT.md`.
+- **Undo.** Revert the #345 squash commit; #372 stays valid either way.
+
+## #346: `click` on a native range input presses its thumb; every guard still judges the input (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `click_node` takes its press point from the box `Tab.thumb` returns. For a range `<input>` (`RANGE_JS`)
+  that is its thumb, the DIV with id `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce);
+  for any other element it is the element. Main pressed a random point in the inner 60 % of the input's box, which
+  lies on the track, and Chrome moved the thumb there. On `stealth-check/www/rangethumb.html` main changed the value
+  in 23 of 25 clicks and printed `ok` for each (`evidence/issues/346-range-thumb-click/r1-coder/main-range-summary.txt`).
+  The branch kept the value in 25 of 25, the range took focus each time, and each click was one trusted mousedown
+  inside the thumb's box (`r1-coder/branch-range-check.txt`).
+- **The input stays the target.** The hidden, inert and disabled guards, the hit test before and after the move,
+  and a cover's name all still judge the input. Only the point comes from the thumb. A hit on the thumb is inside the
+  input (`COVER_JS` crosses shadow roots), so a press on a custom thumb larger than its input is accepted: in the
+  r1 branch run, 3 of 5 presses on the 44 px thumb landed outside the 12 px input's own box and kept the value (fix
+  wave 1 below keeps the point inside that box). Judging the thumb instead would lose the cover's name, because the
+  thumb has no AX node: a range under a cookie dialog would print `covered by div` where main prints
+  `covered by dialog "…" (close: eN)`.
+  `abx/tests/test_range_click.py::test_covered_range_is_refused_naming_its_cover_before_any_press` pins this.
+- **Hover too.** `click_node` looks the thumb up whether or not it presses, so `hover` on a range also ends on its
+  thumb. One path serves both, and a pointer over the thumb changes no value.
+- **Edges, main vs branch** (`r1-coder/edge/main.txt`, `branch.txt`, 3 fresh loads each). A zero-width thumb and an
+  RTL range: main changed the value 3 of 3, the branch 0 of 3. Two stacked ranges whose inputs take no pointer events
+  and whose thumbs do (a price-range slider): main refused 5 of 6 clicks as `covered by div`, the branch clicked 6 of
+  6 and kept both values. A thumb hidden with `display:none`: both refuse `not clickable (hidden)`.
+- **Stealth.** No new CDP method: `DOM.describeNode` is on the allowlist (#283), and `RANGE_JS` runs in the isolated
+  world. The events, their count and their timing are as on main, except that the path's duration follows the width
+  of the box the point comes from. Only the point inside the element moves. TELLS C3 (offset from the centre) stays
+  logged, not gated. A press on a thumb at either end of a range lies up to half the input's width from the input's
+  centre.
+- **Tests.** In 37b7043c, added lines only under `abx/tests` and in `stealth-check/t_abx.py`:
+  `abx/tests/test_range_click.py` (5 tests, 4 red on main), `t_abx.py` `ALL_CHECKS[219..221]` with
+  `check_range_thumb` and the harness-side `thumb_boxes`, and the page `stealth-check/www/rangethumb.html`.
+  `stealth-check/www/probe.js` changes one line to log each mousedown's `isTrusted`.
+- **Fix wave 1: the point stays inside the input's box** (r1-verifier finding V346-1). A 44 px thumb on a 12 px range
+  inside a 14 px `overflow:hidden` box showed only its middle strip. The r1 code drew the point from the whole thumb
+  box, and Chrome hit-tested the cropped part to `<body>`: `click` failed `not clickable (covered by body)` in 4 of
+  10 fresh loads and `hover` in 6 of 10, where main's hover succeeds 5 of 5
+  (`evidence/issues/346-range-thumb-click/rf1-coder/repro/before-fix.txt`, `r1-verifier/edge/main.txt`). `click_node`
+  now draws the point from the part of the thumb's box inside the input's box (`_overlap`), and from the whole thumb
+  box when the two share no area (a zero-size thumb). Main's point always lay inside the input's box, so the point
+  is again somewhere main already relied on being shown. The wheel loop's "did the box move" bookkeeping reads the
+  input's box again, as on main. Tests, added lines only (c0d1d2fc): `test_range_click.py`, 20 seeded clicks and 20
+  seeded hovers on that cropped layout.
+- **Review fix wave 1: the input's own attributes never name a part** (r1-review finding R346-1). `_parts` tested
+  the input itself before its shadow tree, so `<input type=range id=thumb>` stood in for its own thumb: in real
+  Chrome `click` printed `ok` and moved the value in 9 of 10 fresh loads, as on main. `first_part` shares the walk,
+  so `type 01/15/2028` into `<input type=date role=spinbutton>` printed `ok` and left no date in 6 of 10 (main: 7 of
+  10). `_parts` now yields only the nodes below the one it is given, which fixes both callers in one place; after it,
+  10 of 10 kept the value and 10 of 10 set 2028-01-15
+  (`evidence/issues/346-range-thumb-click/rvf1-coder/repro/before-fix.txt`, `main.txt`, `after-fix.txt`). Tests,
+  added lines only (d568f582): `test_range_click.py`, 20 seeded clicks on a range whose own id is `thumb`, and
+  `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
+- **Undo.** Revert the #346 squash commit.
+
+## #350: `abx tabs` lists the agent's own tab chain, read-only (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `abx tabs` is a new observe command. It makes one `Target.getTargets` call and follows `openerId` from
+  the current tab while it names an open page. It prints one `- <url> · <title>` line per tab, the chain's top first,
+  each tab indented under its opener, the current tab ending in `(current)`. It also lists each tab that a chain tab
+  opened and abx did not switch to (a sibling), but not a sibling's own tabs. A tab with no opener (the user's,
+  another agent's window) is never listed.
+- **Decision made without the owner (from the issue).** A read-only `abx tabs` ships only if it needs no new CDP
+  method. `Target.getTargets` is on the allowlist (`abx/tests/test_allowlist.py`, `ALLOW`), and `back` already calls
+  it to find the opener, so the listing ships. Switching to an earlier tab stays out: raising it without closing the
+  later tabs needs `Target.activateTarget` or `Page.bringToFront`, both on the never list. DESIGN-abx.md's non-goal
+  line now names "switching tabs" where it named `tabs`.
+- **Coder's choices.** (a) Each tab is indented under its opener, as `snapshot` indents by nesting, so a sibling
+  sits under the tab that opened it and the tab `back` closes into is the one a level up. (b) A sibling's own
+  children are left out, per the issue's rule ("tabs opened from a tab in the chain"). (c) Siblings keep Chrome's
+  `Target.getTargets` order; CDP reports no tab-strip position. (d) URL and title come from the target list, so the
+  command reads nothing in any page. (e) The chain stops at the topmost tab still open. Closing a tab in between
+  does not cut it: Chrome then reports the closed tab's opener as the `openerId` of the tabs it opened, so
+  `abx tabs` lists the tabs above and `back` reaches them (Chrome 159; r1 verifier finding V350-1,
+  `evidence/issues/350-tabs-list/rf1-coder/repro-s4.txt`).
+- **Stealth.** Nothing new. The browser answers `Target.getTargets`; no page session gets a call beyond the attach
+  every command makes. TELLS.md is unchanged.
+- **Tests.** In 6bf2a45f, added lines only under `abx/tests` and in `stealth-check/t_abx.py`: five tests in
+  `abx/tests/test_tabs.py` (all red on main: `invalid choice: 'tabs'`), `t_abx.py` `ALL_CHECKS[222..225]` with
+  `check_tabs`, and the pages `stealth-check/www/tabs2.html` and `tabs3.html` (it loads the probe). `tabs.html`
+  gains a link to `tabs2.html`.
+- **Deferred (gatekeeper, without the owner).** Five nits stay open in follow-up #377 instead of another fix wave,
+  since none changes what `abx tabs` reports for a real chain: V350-2 (sibling order unstated in SKILL.md), V350-3
+  (a title ending in `(current)`), RV2-1 (one long DESIGN line), RV350-1 (`KeyError` if the current tab closes
+  mid-command), RV350-2 (README's "this task's tabs"). Evidence: `evidence/issues/350-tabs-list/REPORT.md`,
+  Deferred. Undo: fix them under #377.
+- **Undo.** Revert the #350 squash commit.
+
 ## A page Chrome holds for a pending navigation is loading, not hung (2026-12-09, #235, burn-down loop 4, r1 coder)
 - **What.** A call that times out is judged once, in `Tab.send` where it timed out, by one `Page.captureScreenshot`
   (1 s) of the page; `Tab.crashed` is gone. Chrome sends a screenshot → `Loading`; refuses at once → `Crashed`; sends

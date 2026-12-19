@@ -130,6 +130,7 @@ def parser():
                    help="only elements whose role, name or value has TEXT, plus their ancestors")
     sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
+    sub.add_parser("tabs", help="the agent's tabs: this one, the tabs that opened it, and the tabs those opened")
     sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url", type=url_arg)
     sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
         "target", type=target_arg)
@@ -139,6 +140,8 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
     s.add_argument("--clear", action="store_true", help="select all and delete first")
+    s.add_argument("--settle", action="store_true", help="then wait for the page to settle (1.5 s or more), so the "
+                                                         "next snapshot shows the suggestions it lists")
     s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
     s.add_argument("ref", type=ref_arg)
     s.add_argument("option")
@@ -588,6 +591,25 @@ class Run:
         path = Path(self.args.path or self.home / "shots" / f"{time.strftime('%Y%m%d-%H%M%S')}.png").expanduser()
         self.lines.append(str(await self.tab.screenshot(path)))
 
+    async def cmd_tabs(self):
+        """One `- <url> · <title>` line per tab, indented under its opener, root first: the current tab, its openers up
+        to the topmost one still open (where `back` goes once a tab has no previous page), and every tab one of those
+        opened (#350). Read from the browser's target list only, so no page sees it."""
+        pages = {t["targetId"]: t for t in (await self.cdp.send("Target.getTargets"))["targetInfos"]
+                 if t["type"] == "page"}
+        chain = [self.tab.target_id]
+        while (opener := pages[chain[-1]].get("openerId")) in pages:
+            chain.append(opener)
+
+        def tree(tid, depth):
+            t = pages[tid]
+            yield f"{'  ' * depth}- {t['url']} · {t['title']}" + (" (current)" if tid == chain[0] else "")
+            if tid in chain:
+                for child in [c for c, info in pages.items() if info.get("openerId") == tid]:
+                    yield from tree(child, depth + 1)
+        self.lines += tree(chain[-1], 0)
+        self.url = pages[chain[0]]["url"]
+
     async def cmd_wait(self):
         """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
         listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
@@ -655,10 +677,10 @@ class Run:
         el = await self.ref_tab(ref)
         if why := await self.on_ref(el.call(ref.node, NO_TEXT_JS)):
             raise Fail(f"cannot type into {ref} ({why})")
-        node = await self.on_ref(el.first_part(ref.node))
 
         async def go():
-            await self.on_ref(el.click_node(node, text=False))  # keys need a focusable element, not its text
+            part = await self.on_ref(el.first_part(ref.node))
+            await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
             for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
                 if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
                     break
@@ -670,6 +692,8 @@ class Run:
             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
                 await self.tab.keys(human.press_key_events(chord))
             await self.tab.type_text(self.args.text)
+            if self.args.settle:
+                await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_select(self):

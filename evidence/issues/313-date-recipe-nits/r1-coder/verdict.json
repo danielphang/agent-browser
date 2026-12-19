@@ -1,0 +1,60 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 313 (body, no comments)",
+    "gh issue view 311",
+    "gh issue view 312",
+    "abx/abx/cli.py (cmd_type, act, on_ref)",
+    "abx/abx/page.py (first_part, hidden, _object, call)",
+    "abx/abx/pace.py (Pacer.before)",
+    "abx/tests/test_type.py",
+    "abx/tests/test_allowlist.py",
+    "skills/browser/SKILL.md (Date fields, snapshot states)",
+    "TELLS.md (B13)",
+    "DESIGN-abx.md (type flow)",
+    "DECISIONS.md (#283 entries)",
+    "evidence/issues/283-date-field-type/rvf1-verifier/verdict.json",
+    "evidence/issues/283-date-field-type/rvf1-verifier/recheck.py",
+    "evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt",
+    "evidence/issues/283-date-field-type/rvf1-coder/recipe-click.py",
+    "evidence/issues/283-date-field-type/rvf1-coder/recipe-click.txt",
+    "evidence/issues/283-date-field-type/rvf1-verifier/www/trip.html",
+    "evidence/issues/283-date-field-type/r1-verifier/edge/www/edge.html",
+    "evidence/issues/283-date-field-type/r1-verifier/edge/branch/edge.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q): 771 passed after the fix",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "main-vs-branch: the rebuilt-parts test fails at the tests commit 8f8d785d (main e1c12349 + tests) with `stale ref, run snapshot`, 1 failed / 770 passed; passes after the fix (unit.txt)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit (git diff 8f8d785d -- abx/tests stealth-check/t_abx.py is empty)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Lane B runs no integration test and starts no Chrome (kickoff). The cli.py change moves a read-only part lookup (DOM.describeNode, DOM.resolveNode, Runtime.callFunctionOn) from before the act into it; the input events and CDP methods are unchanged."
+    },
+    {
+      "name": "issue's proof for RV1: the new SKILL.md recipe measured on edge.html (date first on the page) and trip.html (Return right after Depart) in a throwaway Chrome",
+      "result": "not-exercised",
+      "evidence": "Lane B starts no Chrome. The text rests on 6/6 measured runs of click-the-field-before + Tab (evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt, rvf1-coder/recipe-click.txt) and on `snapshot --all` marking the focused part `(focused)` (recheck.txt line 99); Shift+Tab from a field after the date is unmeasured. Recorded in DECISIONS.md."
+    }
+  ],
+  "findings": [],
+  "summary": "All five #313 nits addressed. R3: cmd_type looks the date's first part up inside go(), after the pacer's wait, named `part` (abx/abx/cli.py); new unit test test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part is red at the tests commit (stale ref) and green after. RV1 and R2-1: skills/browser/SKILL.md Date fields bullet (reach the parts by Tab from the nearest field before that click does not refuse, or Shift+Tab from one after; press until `snapshot --all` shows a part `(focused)`; the type-every-part sentence ends with the value check). R2/V2 and R4: comment-only rewrites in abx/tests/test_allowlist.py and abx/tests/test_type.py, made IN the tests commit 8f8d785d: 3 test lines changed (tests-commit.txt), which the r1 verifier must rule on in DECISIONS.md under the test-change rule. DECISIONS.md records that the RV1 recipe ships unmeasured in a browser (lane B)."
+}

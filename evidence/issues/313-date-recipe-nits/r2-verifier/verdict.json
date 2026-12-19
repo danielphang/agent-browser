@@ -1,0 +1,62 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier (narrowed re-check after fix wave rf1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 313 (body; no comments)",
+    "evidence/issues/313-date-recipe-nits/{INTENT.md,REPORT.md}",
+    "evidence/issues/313-date-recipe-nits/r1-verifier/verdict.json",
+    "evidence/issues/313-date-recipe-nits/rf1-coder/{verdict.json,repro.txt}",
+    "git show 40798545 (fix wave rf1: skills/browser/SKILL.md, DECISIONS.md, evidence)",
+    "skills/browser/SKILL.md lines 55-69 (Date fields) at HEAD",
+    "DECISIONS.md #313 entries (lines 3092-3124)",
+    "abx/abx/cli.py cmd_type (lines 645-665)",
+    "evidence/issues/283-date-field-type/r1-verifier/edge/www/edge.html",
+    "evidence/issues/283-date-field-type/rvf1-verifier/www/trip.html",
+    "evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt (ROW lines, SET-AS-WANTED, lines 95-101)",
+    "evidence/issues/283-date-field-type/rvf1-coder/{recipe.py,recipe.txt line 830,picker2.py,picker2.txt lines 160-220,screen-state-picker2.txt,screen-state-recipe.txt}"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch HEAD 40798545 (cd abx && uv run pytest -q): 771 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "main-vs-branch regression: origin/main e1c12349 (fetched this round, still the branch base) full suite 770 passed vs branch 771; the issue's R3 reproduction (branch test_type.py + test_allowlist.py on main's code) fails on main with `stale ref, run snapshot` (1 failed, 37 passed) and passes on the branch (38 passed). Main does no better than the branch anywhere in the suite.",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit 8f8d785d: no merge commits, git diff and first-parent log on abx/tests + stealth-check/t_abx.py both empty; the tests commit's 3 changed comment lines keep their r1 ruling in DECISIONS.md line 3114 (the fix wave's DECISIONS edit left it intact). The fix wave changed no test line, so nothing new to rule.",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "fix wave's own diff: docs and evidence only (no abx/, stealth-check/, TELLS.md or allowlist change); the branch's only code change vs main stays abx/abx/cli.py 2+/2-; no new CDP method, no new tell",
+      "result": "pass",
+      "evidence": "fix-wave-diff.txt"
+    },
+    {
+      "name": "issue's proof, unit-level parts (Done-when in INTENT.md): rebuilt-parts test red on main / green on branch, full suite green, tests untouched, SKILL.md carries RV1 (covered-date recipe with no text field before it) and R2-1 (`then check the value with snapshot --all`)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html (Return)",
+      "result": "not-exercised",
+      "evidence": "Kickoff: lane B, unit tests only, no Chrome. The two routes the text now names rest on #283 raw runs, re-read in v1-v2-recheck.txt: text field before the date then Tab (recheck.txt 6/6 SET-AS-WANTED, recipe.txt 3/3) and bare Tab after `abx open` on edge.html (picker2.txt lines 177-215, n=1, screen locked at the time; a keyboard value check, not a focus check). trip.html Return was never a run target (the only `\"Return\"` hit is snapshot text in recheck.txt). Proposed as follow-up in new_issues."
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Kickoff: lane A owns its ports; unit tests only. The fix wave changed no code (fix-wave-diff.txt); the r1 verifier's CDP trace showed type's calls and input events identical main vs branch (r1-verifier/cdp-trace-diff.txt)."
+    }
+  ],
+  "findings": [],
+  "summary": "Narrowed round 2. Both r1 findings are closed by the rf1 fix wave, read against #283's raw files rather than the coder's excerpt (v1-v2-recheck.txt). V2: the recipe now starts only from 'the nearest text field (a `textbox` line) before it'; the 'any field click does not refuse' wording is gone. V1: the unmeasured Shift+Tab route is dropped; #283 did run it and it set 2041-01-03 for 02/16/2029 in 3 of 3 (recipe.txt line 830), so dropping it is right. The date-first case now uses a bare Tab after `abx open`, which ran once on edge.html (2027-01-02 -> 2027-02-03, first Tab on Month; the page has no other focusable before the date). The trip.html Return route stays unrun and is proposed as a follow-up. Regression: main e1c12349 770 passed, branch 771 passed; the R3 reproduction fails on main with `stale ref, run snapshot` and passes on the branch. Tests untouched since 8f8d785d; the fix wave touched docs and evidence only. No open findings."
+}

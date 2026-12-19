@@ -1,0 +1,50 @@
+$ main = <scratch>/main346/abx, identical to git archive 3ca93db0 abx (origin/main): diff -r -x .venv -x __pycache__ is empty
+$ uv run --project <main>/abx python evidence/issues/346-range-thumb-click/rf1-coder/edge/edge_run.py <main>/abx stealth-check evidence/issues/346-range-thumb-click/r1-verifier/edge/www edge2.html 9346 8789 <scratch>/main-repro 10 click,hover Clipped
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main346/abx
+click Clipped    load 0: before='= "600"' exit=0 line1='ok' after='= "379" (focused)'
+click Clipped    load 1: before='= "600"' exit=0 line1='ok' after='= "286" (focused)'
+click Clipped    load 2: before='= "600"' exit=0 line1='ok' after='= "818" (focused)'
+click Clipped    load 3: before='= "600"' exit=0 line1='ok' after='= "742" (focused)'
+click Clipped    load 4: before='= "600"' exit=0 line1='ok' after='= "461" (focused)'
+click Clipped    load 5: before='= "600"' exit=0 line1='ok' after='= "185" (focused)'
+click Clipped    load 6: before='= "600"' exit=0 line1='ok' after='= "281" (focused)'
+click Clipped    load 7: before='= "600"' exit=0 line1='ok' after='= "461" (focused)'
+click Clipped    load 8: before='= "600"' exit=0 line1='ok' after='= "183" (focused)'
+click Clipped    load 9: before='= "600"' exit=0 line1='ok' after='= "268" (focused)'
+hover Clipped    load 0: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 1: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 2: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 3: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 4: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 5: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 6: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 7: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 8: before='= "600"' exit=0 line1='ok' after='= "600"'
+hover Clipped    load 9: before='= "600"' exit=0 line1='ok' after='= "600"'
+SUMMARY click Clipped: exit 0 in 10 of 10, value kept in 0 of 10
+SUMMARY hover Clipped: exit 0 in 10 of 10, value kept in 10 of 10
+exit 0
+
+$ uv run --project <main>/abx python evidence/issues/346-range-thumb-click/rf1-coder/edge/edge_run.py <main>/abx stealth-check evidence/issues/346-range-thumb-click/r1-coder/edge/www edge.html 9346 8789 <scratch>/main-edge1 3 hover 'No thumb' 'Zero thumb' RTL 'From price' 'To price'
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main346/abx
+hover No thumb   load 0: before='= "300"' exit=1 line1='error: not clickable (hidden)' after='= "300"'
+hover No thumb   load 1: before='= "300"' exit=1 line1='error: not clickable (hidden)' after='= "300"'
+hover No thumb   load 2: before='= "300"' exit=1 line1='error: not clickable (hidden)' after='= "300"'
+hover Zero thumb load 0: before='= "300"' exit=0 line1='ok' after='= "300"'
+hover Zero thumb load 1: before='= "300"' exit=0 line1='ok' after='= "300"'
+hover Zero thumb load 2: before='= "300"' exit=0 line1='ok' after='= "300"'
+hover RTL        load 0: before='= "200"' exit=0 line1='ok' after='= "200"'
+hover RTL        load 1: before='= "200"' exit=0 line1='ok' after='= "200"'
+hover RTL        load 2: before='= "200"' exit=0 line1='ok' after='= "200"'
+hover From price load 0: before='= "200"' exit=1 line1='error: not clickable (covered by div)' after='= "200"'
+hover From price load 1: before='= "200"' exit=0 line1='ok' after='= "200"'
+hover From price load 2: before='= "200"' exit=1 line1='error: not clickable (covered by div)' after='= "200"'
+hover To price   load 0: before='= "800"' exit=1 line1='error: not clickable (covered by div)' after='= "800"'
+hover To price   load 1: before='= "800"' exit=1 line1='error: not clickable (covered by div)' after='= "800"'
+hover To price   load 2: before='= "800"' exit=0 line1='ok' after='= "800"'
+SUMMARY hover No thumb: exit 0 in 0 of 3, value kept in 3 of 3
+SUMMARY hover Zero thumb: exit 0 in 3 of 3, value kept in 3 of 3
+SUMMARY hover RTL: exit 0 in 3 of 3, value kept in 3 of 3
+SUMMARY hover From price: exit 0 in 1 of 3, value kept in 3 of 3
+SUMMARY hover To price: exit 0 in 1 of 3, value kept in 3 of 3
+exit 0

@@ -1,0 +1,107 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 346 (body, no comments)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/page.py (JS constants STYLE_JS..DATE_FIELD_JS, _spinbuttons, describe_cover, Tab.__init__/_world/call, box, clips, strip, first_part, hover_node, click_node, cover, hit_at, hit_cover, name_cover, _wheel_toward, _wheel_point)",
+    "abx/abx/human.py click_point; abx/abx/cli.py on_ref, click_ref, cmd_click, cmd_hover, cmd_type",
+    "abx/tests/test_type.py (fake Chrome, #283 date-part tests), test_click_guard.py, test_cover.py (head), test_it_coverage.py",
+    "stealth-check/t_abx.py (header, check, abx, probe-log helpers, ref, ALL_CHECKS tail, cdp_main_world_eval, check_disabled, check_date_field, check_type_settle, run_checks tail), server.py, www/probe.js, www/dates.html, www/disabled.html",
+    "DESIGN-abx.md (allowlist note, click point, type entry), skills/browser/SKILL.md (click entry, page patterns), TELLS.md C3, DECISIONS.md (#345 entries)",
+    "evidence/issues/345-type-settle (INTENT.md, r1-coder/verdict.json, REPORT.md head)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the fix, unit: tests commit 37b7043c on main's abx code (3ca93db0): the 4 thumb-point tests in test_range_click.py fail with the press outside the thumb's box; the covered-range test passes, as on main; 776 others pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests red before the fix, integration: t_abx.py's check_range_thumb run alone (run_range_check.py loads t_abx.py and calls it, with its own server and helpers) on main's abx code: check 219 FAIL (value changed in 23 of 25 clicks, each `ok`), 220 PASS (main also focuses), 221 FAIL (mousedowns on the track)",
+      "result": "pass",
+      "evidence": "main-range-check.txt"
+    },
+    {
+      "name": "full unit suite at 51929195: 780 passed, test_allowlist.py among them and unchanged",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit: a fake Chrome pins the thumb-point choice (thumb at the low end, high end, far end of a vertical range, and a 44 px custom thumb overflowing its 12 px input); a range under a named dialog is still refused naming it, before any press",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, integration: checks 219-221 pass in the full run: 5 ranges x 5 fresh loads, every click exit 0 with the value unchanged and no input or change event, the range (focused) in the next snapshot, and one trusted mousedown inside the thumb box read from the shadow tree before the click",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A (CDP 9341, web 8781), screen locked, at 51929195: 220 PASS, 0 FAIL, 6 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on rangethumb.html (main 23 of 25 values changed, branch 0 of 25) and on edge/www/edge.html, 3 fresh loads per slider: zero-width thumb and RTL range (main changed 3 of 3, branch 0 of 3), a dual-thumb price slider whose inputs take no pointer events (main refused 5 of 6 as `covered by div`, branch clicked 6 of 6 keeping the value), a display:none thumb (both refuse `hidden`); main does better on none",
+      "result": "pass",
+      "evidence": "edge/main.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, branch side of the same runs",
+      "result": "pass",
+      "evidence": "edge/branch.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 37b7043c -- abx/tests stealth-check/t_abx.py` is empty; the tests commit removes or changes 0 test lines; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "allowlist and stealth: no CDP method added (DOM.describeNode is allowlisted, RANGE_JS runs in the isolated world); probe-wide checks A1, B1, C1, B2, B5, C2, C7/C11, C10, A4, A11, B3 pass in the full run",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C346-1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments was applied by hand. The code adds one comment, the `# Run on ...` line above RANGE_JS that page.py keeps above every JS constant; the docstrings follow the file's style."
+    },
+    {
+      "id": "C346-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/346-range-thumb-click/r1-coder/run_range_check.py",
+      "claim": "The red integration run is check_range_thumb alone on main's code, through run_range_check.py, not a full t_abx.py run on the tests commit. The driver imports t_abx.py and calls that function with t_abx's own server, Chrome and helpers, so the check code is the one the full run executes (220 PASS there on the branch).",
+      "evidence": "main-range-check.txt, integration.txt"
+    }
+  ],
+  "deviations": [
+    {
+      "design_ref": "issue #346 Change: when the ref is an input[type=range], take the press point from the thumb's box",
+      "what": "hover on a range also ends on its thumb: click_node looks the thumb up whether or not it presses",
+      "assessment": "accepted",
+      "reason": "One path serves click and hover, and a pointer over the thumb changes no value. Recorded in DECISIONS.md."
+    },
+    {
+      "design_ref": "issue #346 Change: press point from the thumb's box",
+      "what": "only the point comes from the thumb; every guard, both hit tests and the cover's name still judge the input",
+      "assessment": "accepted",
+      "reason": "Judging the thumb would lose the cover's name (the thumb has no AX node): a range under a cookie dialog would print `covered by div` where main names the dialog. test_covered_range_is_refused_naming_its_cover_before_any_press pins it."
+    }
+  ],
+  "summary": "On main, `abx click` on a native range input pressed a random point on its track and Chrome moved the thumb there: the value changed in 23 of 25 clicks on the new fixture, each printing `ok`. Fix (abx/abx/page.py, +21/-7): Tab.thumb finds the range's thumb (DIV id=thumb in its user-agent shadow tree, via the allowlisted DOM.describeNode, as first_part finds date parts), and click_node takes only its press point from that box; every guard and hit test still judges the input. _spinbuttons became _parts, shared by both lookups. Tests first (37b7043c, added test lines only): test_range_click.py (4 red on main), t_abx.py checks 219-221, rangethumb.html, and one probe.js line logging isTrusted. Proof: 780 unit tests pass; the full integration run gives 220 PASS, 0 FAIL, 6 not exercised (screen locked), exit 0, with 25 of 25 range clicks keeping the value, focusing the range and pressing inside the thumb box. Edge runs: the branch also keeps the value on zero-width-thumb and RTL ranges and clicks a dual-thumb price slider main refused; main does better on none. Docs: SKILL.md, DESIGN-abx.md, TELLS.md C3, DECISIONS.md."
+}

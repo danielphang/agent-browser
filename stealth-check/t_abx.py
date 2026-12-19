@@ -5,10 +5,14 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 
     uv run --project abx python stealth-check/t_abx.py [--out DIR]
 
-- Starts stealth-check/server.py on 127.0.0.1:8771 (the page POSTs its own measurements to the probe log; the server
-  logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
-- Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=9335, ABX_PROFILE/ABX_HOME in a scratch dir,
-  ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
+- Three environment variables let two runs share one machine (defaults in brackets):
+  ABX_IT_CDP_PORT [9335] is the throwaway Chrome's CDP port; ABX_IT_WEB_PORT [8771] is the first of the local server
+  ports (the run uses it and up to six above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
+  The run refuses 9222/9333/9334, a CDP port inside its own web-port range, and a scratch folder inside a real profile.
+- Starts stealth-check/server.py on 127.0.0.1:ABX_IT_WEB_PORT (the page POSTs its own measurements to the probe log; the
+  server logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
+- Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=ABX_IT_CDP_PORT, ABX_PROFILE/ABX_HOME in the
+  scratch folder, ABX_PACE=0, ABX_AGENT=it). Never touches 9222/9333/9334 or any real profile.
 - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
 - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
@@ -41,7 +45,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
 ABX = ROOT / "abx"
 SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-it"))
-CDP_PORT = 9335
+CDP_PORT = int(os.environ.get("ABX_IT_CDP_PORT", "9335"))
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"
 AGENT = "it"
@@ -50,6 +54,9 @@ FORBIDDEN_PORTS = {9222, 9333, 9334}
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", help="copy transcript, probe log, results here (e.g. evidence/03-verify-r1/)")
 args = ap.parse_args()
+# Refuse before writing anything: a forbidden CDP port, or a scratch folder inside a real Chrome profile
+assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+assert not any(p in (Path("~/.agent-chrome").expanduser(), chrome.DEFAULT_DATA_DIR) for p in (SCRATCH.resolve(), *SCRATCH.resolve().parents)), "ABX_IT_BASE is inside a real profile"
 
 RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
 PROFILE = RUN / "profile"
@@ -67,7 +74,6 @@ for d in (PROFILE / "Default", DOWNLOADS):
     {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
 LOG.touch()
 HDRLOG.touch()
-assert CDP_PORT not in FORBIDDEN_PORTS
 
 ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOME=str(HOME), ABX_PACE="0",
            ABX_AGENT=AGENT)
@@ -76,9 +82,11 @@ ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOM
 RESULTS = []  # (status, name, detail, design)
 
 
-def check(name, ok, detail="", design="", gating=True):
+def check(name, ok, detail="", design="", gating=True, locked_out=False):
     # Focus checks pass vacuously while the screen is locked (Chrome can't come forward): not exercised, never a pass.
-    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
+    # `locked_out`: the lock kept the check's precondition from holding (#233: a hidden window prerenders nothing).
+    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (
+            locked_out or name.startswith("focus:") or "frontmost" in name):
         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
     else:
         status = ("PASS" if ok else "FAIL") if gating else "INFO"
@@ -575,6 +583,27 @@ ALL_CHECKS = [
     "download: `abx open` of statement.csv prints ok, `download: statement.csv (completed)` and the url of dl.html, exit "
     "0 (main: `navigation failed: net::ERR_ABORTED`, exit 1); the server gets one request and exactly one 26-byte file "
     "is saved, in the run's download folder, none in ~/Downloads (#290)",
+    "prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation "
+    "rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it "
+    "was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on "
+    "its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)",
+    "type --settle: `type <combobox ref> \"San F\" --settle` on typesettle.html, then `snapshot` at once, lists the three "
+    "suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
+    "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
+    "during the settle (#345)",
+    "range: `click <slider ref>` on each of rangethumb.html's five ranges (0-1000: at 0, 500 and 1000, a vertical one at "
+    "250, a 44 px custom thumb at 750) exits 0, and the next snapshot shows the value it had, with no input or change "
+    "event, 5 of 5 fresh loads (#346)",
+    "range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
+    "range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, read from "
+    "its user-agent shadow tree before the click (#346)",
+    "tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints three "
+    "lines, tabs.html first and each tab under the tab that opened it, tabs3.html marked (current); after one `back` "
+    "(it closes tabs3.html) it prints two, tabs2.html marked (current) (#350)",
+    "tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in neither "
+    "(#350)",
+    "tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx tabs` (#350)",
+    "tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)",
     "slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with "
     "a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)",
     "slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back "
@@ -669,6 +698,35 @@ def cdp_main_world_eval(url_part, expr):
     with connect(ws, max_size=None) as c:
         c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
         return json.loads(c.recv())
+
+
+def thumb_boxes(url_part):
+    """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
+    CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
+    from websockets.sync.client import connect
+    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
+
+    def thumbs(node, host=None):
+        attrs = dict(zip(node.get("attributes", [])[::2], node.get("attributes", [])[1::2]))
+        host = attrs.get("id") if node.get("nodeName") == "INPUT" else host
+        if host and attrs.get("id") == "thumb":
+            yield host, node["backendNodeId"]
+        for child in node.get("shadowRoots", []) + node.get("children", []):
+            yield from thumbs(child, host)
+
+    with connect(ws, max_size=None) as c:
+        def send(i, method, params):
+            c.send(json.dumps({"id": i, "method": method, "params": params}))
+            while (m := json.loads(c.recv())).get("id") != i:
+                pass
+            return m["result"]
+
+        out = {}
+        for i, (host, thumb) in enumerate(thumbs(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
+            q = send(i, "DOM.getContentQuads", {"backendNodeId": thumb})["quads"][0]
+            out[host] = [q[0], q[1], q[2] - q[0], q[5] - q[1]]
+        return out
 
 
 WAIT_POPUP = {}  # the `wait` command during which the page opened a tab (#34); Chrome activates itself for it
@@ -1112,6 +1170,40 @@ def check_download():
         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
+def check_prerender():
+    """#233: Chrome shows a page it prerendered (speculation rules) in the agent tab. The tab keeps its target id, and its
+    main frame keeps the prerendered page's id. Chrome prerenders only for a tab with no DevTools session, so the start
+    page goes to the results 4 s after the click, between commands. Nor does it for a hidden window: with the screen
+    locked it starts no prerender, and the check is not exercised (`evidence/issues/233-prerender-frame-id/r1-coder/
+    repro/spike_headful_*.txt`). Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    home = RUN / "home-pre"
+    env = dict(ENV, ABX_AGENT="pre", ABX_HOME=str(home))
+    detail = BASE + "/prerender-detail.html"
+    abx("open", BASE + "/prerender.html", env=env)
+    abx("click", ref(abx("snapshot", env=env).out, "button", "Search") or "e0", env=env)
+    time.sleep(8)  # the page goes to the results 4 s after the click, while no abx command runs
+    s = abx("snapshot", env=env)
+    c = abx("click", ref(s.out, "link", "First result") or "e0", env=env)
+    t = abx("text", env=env)
+    s2 = abx("snapshot", env=env)
+    k = abx("click", ref(s2.out, "button", "Save") or "e0", env=env)
+    t2 = abx("text", env=env)
+    tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
+    head = s2.out.splitlines()[1:2]
+    purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
+    check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
+          and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
+          and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
+          and s2.code == 0 and head == [f"{detail} · Prerender detail"] and k.code == 0 and k.line1 == "ok"
+          and "Saved (trusted)" in t2.out,
+          f"results snapshot exit={s.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:200]!r}; "
+          f"text exit={t.code} out={t.out.strip()[:160]!r}; snapshot exit={s2.code} head={head}; Save click "
+          f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
+          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
+    with suppress(OSError):  # test cleanup only
+        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
 # issue #235: a site that answers slowly. Once a navigation to it has started, Chrome holds abx's calls to the page until
 # the page arrives; that is a slow page, not a hung one.
 SLOW_PORT = WEB_PORT + 7
@@ -1160,19 +1252,19 @@ def check_slow_page():
         tid = json.loads((home / "agents" / "slow.json").read_text())["targetId"]
         s = abx("snapshot", env=env)
         c = abx("click", ref(s.out, "link", "Slow page") or "e0", env=env)
-        check(ALL_CHECKS[216], o.code == 0 and c.code == 0 and c.line1 == "ok"
+        check(ALL_CHECKS[226], o.code == 0 and c.code == 0 and c.line1 == "ok"
               and (f"url={site}/slow17 " in c.out or "url=? " in c.out),
               f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#235")
         n = abx("snapshot", env=env)
         t = abx("click", ref(n.out, "link", "Next page") or "e0", env=env)
         b = abx("back", env=env)
-        check(ALL_CHECKS[217], t.code == 0 and b.code == 0 and b.line1 == "ok" and b.secs > 15
+        check(ALL_CHECKS[227], t.code == 0 and b.code == 0 and b.line1 == "ok" and b.secs > 15
               and (f"url={site}/slow17 " in b.out or "settle: timeout" in b.out) and hits("/slow17") == 2,
               f"next click exit={t.code} out={t.out.strip()[:160]!r}; back exit={b.code} ({b.secs:.1f}s) "
               f"out={b.out.strip()[:240]!r}; server GETs of /slow17={hits('/slow17')}", "#235")
         r = abx("open", site + "/slow33", env=env)
         w = abx("wait", "--text", "took 33 s", "--timeout", "60", env=env)
-        check(ALL_CHECKS[218], r.code == 1 and r.line1.startswith("error: the page is still loading")
+        check(ALL_CHECKS[228], r.code == 1 and r.line1.startswith("error: the page is still loading")
               and w.code == 0 and f"url={site}/slow33 " in w.out and hits("/slow33") == 1,
               f"open exit={r.code} ({r.secs:.1f}s) line1={r.line1!r}; wait exit={w.code} ({w.secs:.1f}s) "
               f"out={w.out.strip()[:200]!r}; server GETs of /slow33={hits('/slow33')}", "#235")
@@ -1212,7 +1304,7 @@ def check_leave_loading():
     try:
         n = abx("open", site + "/never", env=env)
         o = abx("open", site + "/after", env=env)
-        check(ALL_CHECKS[219], n.code == 1 and n.line1.startswith("error: the page is still loading")
+        check(ALL_CHECKS[229], n.code == 1 and n.line1.startswith("error: the page is still loading")
               and o.code == 0 and o.line1 == "ok" and f"url={site}/after " in o.out,
               f"open /never exit={n.code} ({n.secs:.1f}s) line1={n.line1!r}; open /after exit={o.code} ({o.secs:.1f}s) "
               f"out={o.out.strip()[:200]!r}", "#235")
@@ -1484,6 +1576,132 @@ def check_date_field():
         part.append((text, flags, [o.code, s.code, t.code, a.code], value(a.out)))
     check(ALL_CHECKS[191], all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
           f"runs={part}", "abx type: a date field's Month part; #283")
+
+
+def check_type_settle():
+    """#345: typesettle.html's combobox lists three suggestions 900 ms after the last key (a 300 ms debounce, then a
+    600 ms fake fetch). `type --settle` returns once the page has settled, so a `snapshot` at once lists them; settle
+    only reads the page, so the page sees no input but the field's click and the typed keys. Main's `type` followed by
+    `snapshot` lists none (evidence/issues/345-type-settle/r1-coder/)."""
+    places = ["San Francisco, CA", "San Fernando, CA", "San Felipe, Baja California"]
+
+    def typed(r):
+        return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/typesettle.html?tag=settle{i}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "combobox", "Where to?") or "e0", "San F", "--settle")
+        a = abx("snapshot")
+        wait_for(lambda: typed(t) == "San F")
+        runs.append({"exits": [o.code, s.code, t.code, a.code], "type_s": round(t.secs, 2),
+                     "options": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "keys": typed(t),
+                     "presses": len(clicks_in(t))})
+    check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
+          "abx type --settle; #345")
+    check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
+          "abx type --settle: settle sends no input; #345")
+
+
+def check_range_thumb():
+    """#346: rangethumb.html's ranges (0-1000) hold 0, 500 and 1000, 250 on a vertical one and 750 under a 44 px custom
+    thumb, on each load. Chrome moves the thumb to a press anywhere else on the range, which sets a new value, so
+    `click` must press inside the thumb: the value stays, the range takes focus, and the page sees one trusted
+    mousedown inside the thumb's box."""
+    ranges = [("low", "Min price", "0"), ("mid", "Mid price", "500"), ("high", "Max price", "1000"),
+              ("vol", "Volume", "250"), ("big", "Budget", "750")]
+
+    def slider(out, name):
+        m = re.search(rf'^\s*- slider "{name}" = "(.*?)"(?: \(([a-z, ]+)\))? \[', out, re.M)
+        return m and [m[1], m[2] or ""]
+
+    runs = []
+    for i in range(5):
+        o = abx("open", f"{BASE}/rangethumb.html?tag=range{i}")
+        s = abx("snapshot")
+        thumbs = thumb_boxes("rangethumb.html")
+        for rid, name, start in ranges:
+            c = abx("click", ref(s.out, "slider", name) or "e0")
+            a = abx("snapshot")
+            runs.append({"load": i, "range": name, "start": start, "exits": [o.code, s.code, c.code, a.code],
+                         "after": slider(a.out, name), "thumb": [round(v, 1) for v in thumbs.get(rid, [])], "cmd": c})
+    time.sleep(1.5)  # the last load's probe post
+    for r in runs:
+        c = r.pop("cmd")
+        r["downs"] = [[d["x"], d["y"], d.get("tr")] for d in clicks_in(c) if d["page"].endswith("/rangethumb.html")]
+        r["events"] = [[e["ty"], e["value"]] for l in latest_per_page() if l["page"].endswith("/rangethumb.html")
+                       for e in in_window(l["x"]["changes"], c)]
+
+    def inside(r):
+        (x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["thumb"] or [0, 0, 0, 0]
+        return len(r["downs"]) == 1 and tr is True and bx <= x < bx + bw and by <= y < by + bh
+
+    check(ALL_CHECKS[219], all(r["exits"] == [0, 0, 0, 0] and r["after"] and r["after"][0] == r["start"]
+                               and not r["events"] for r in runs),
+          f"runs={[(r['load'], r['range'], r['exits'], r['after'], r['events']) for r in runs]}",
+          "abx click: a range's thumb; #346")
+    check(ALL_CHECKS[220], all(r["after"] and "focused" in r["after"][1].split(", ") for r in runs),
+          f"runs={[(r['load'], r['range'], r['after']) for r in runs]}", "abx click: a range's thumb; #346")
+    check(ALL_CHECKS[221], all(inside(r) for r in runs),
+          f"runs={[(r['load'], r['range'], r['thumb'], r['downs']) for r in runs]}", "abx click: a range's thumb; #346")
+
+
+def check_tabs():
+    """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
+    in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
+    action-log check; its tabs and the foreign one are closed afterwards."""
+    env = dict(ENV, ABX_AGENT="tb", ABX_HOME=str(RUN / "home-tb"))
+    foreign = f"{BASE}/tabs.html?tag=foreign"
+
+    def pages():
+        return [t["url"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                     timeout=5).read()) if t.get("type") == "page"]
+
+    def counts():
+        l = page_line("/tabs3.html") or {"inputs": None, "x": {}}
+        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+
+    def front_kept(c):
+        pre = [fp_ for (t, fp_, _) in SAMPLES if t < c.t0][-1:]
+        during = [fp_ for (t, fp_, _) in SAMPLES if c.t0 <= t <= c.t1 + 0.3]
+        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+        return bool(pre and during and cpid) and pre[0] != cpid and set(during) == set(pre), (pre, during[:8], cpid)
+
+    o = abx("open", BASE + "/tabs.html", env=env)
+    s = abx("snapshot", env=env)
+    c2 = abx("click", ref(s.out, "link", "Open tab two") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    c3 = abx("click", ref(s.out, "link", "Open tab three") or "e0", env=env)
+    urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{CDP_PORT}/json/new?{foreign}", method="PUT"),
+                           timeout=5).read()
+    wait_for(lambda: page_line("/tabs3.html"))
+    time.sleep(1.5)
+    before, open3 = counts(), pages()
+    t3 = abx("tabs", env=env)
+    time.sleep(1.5)  # the probe posts within 150 ms of an input
+    after = counts()
+    b = abx("back", env=env)
+    t2 = abx("tabs", env=env)
+    open2 = pages()
+    want3 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two",
+             f"    - {BASE}/tabs3.html · Tab three (current)"]
+    want2 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two (current)"]
+    check(ALL_CHECKS[222], [o.code, c2.code, c3.code, t3.code, b.code, t2.code] == [0] * 6
+          and t3.out.splitlines() == want3 and t2.out.splitlines() == want2,
+          f"exits={[o.code, c2.code, c3.code, t3.code, b.code, t2.code]} tabs={t3.out.splitlines()} "
+          f"back={b.out.strip()[-160:]!r} tabs after back={t2.out.splitlines()}", "abx tabs; #350")
+    check(ALL_CHECKS[223], foreign in open3 and foreign in open2 and foreign not in t3.out + t2.out,
+          f"foreign open: {foreign in open3}, {foreign in open2}; listed: {foreign in t3.out + t2.out}",
+          "abx tabs: only the chain; #350")
+    check(ALL_CHECKS[224], before[0] is not None and before == after, f"[inputs, mousemoves, wheels, keys] before={before} "
+          f"after={after}", "abx tabs sends no input; #350")
+    kept = [front_kept(c) for c in (t3, t2)]
+    check(ALL_CHECKS[225], all(ok for ok, _ in kept), f"[(ok, (front before, during, chrome))]={kept}",
+          "abx tabs: no focus change; #350")
+    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+        if t.get("type") == "page" and re.search(r"/tabs[23]?\.html", t.get("url", "")):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 def check_roles():
@@ -2724,6 +2942,8 @@ def run_checks():
     check_type_appends()
     check_editors()
     check_date_field()
+    check_type_settle()
+    check_range_thumb()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
@@ -2760,7 +2980,11 @@ def run_checks():
     check_alert_blocks_open()
     # 12h a click or open that downloads a file says so (#290): own agent and ABX_HOME, after the action-log check
     check_download()
-    # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+    # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
+    check_prerender()
+    # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
+    check_tabs()
+    # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
     check_slow_page()
     check_leave_loading()
 

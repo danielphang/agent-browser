@@ -1,0 +1,29 @@
+# R1: the no-text-field route needs a fresh `abx open`, which loop rule 1 allows only for the start URL
+$ sed -n 36,37p skills/browser/SKILL.md
+1. `abx open <url>` — only for the start URL the user gave you (or a list `back` could not return to, or the page
+   of a tab that crashed). Never guess URLs.
+$ sed -n 61,66p skills/browser/SKILL.md
+  `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+  field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+  parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+  `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+  right after `abx open`, before you click anything. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the
+  next), then check the value with `snapshot --all`.
+# The only measured run of the route (#283) opened edge.html with abx open as its first step:
+$ sed -n 177,181p evidence/issues/283-date-field-type/rvf1-coder/picker2.txt
+### keyboard: Tab into the field from the page, ArrowUp on Month, Tab, ArrowUp on Day
+$ abx open http://127.0.0.1:8792/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8792/edge.html title=edge dates
+$ grep -n 'abx."open"\|abx("open"' evidence/issues/283-date-field-type/rvf1-coder/picker2.py
+22:    abx("open", "http://127.0.0.1:8792/edge.html")
+
+# R2: the R4 test comment keeps a geometric claim beside the contract
+$ sed -n 225,226p abx/tests/test_type.py
+# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Then the press lands in its first shown
+# part, left of the 20-80% band of the input's box that a press on the whole box lands in.
+$ sed -n 69,71p abx/abx/human.py
+def click_point(box, rng):
+    x, y, w, h = box
+    return x + w * rng.uniform(0.2, 0.8), y + h * rng.uniform(0.2, 0.8)

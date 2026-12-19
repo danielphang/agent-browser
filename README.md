@@ -133,8 +133,8 @@ says so instead of working around it. Open work is tracked in
 
 | | |
 |---|---|
-| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text "<s>" [--timeout S]` |
+| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
 | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`), or, past `ABX_MAX_WAIT`, fail at once with `error: paced: next act on <site> allowed in …s (…); not waiting` and nothing used. Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
@@ -156,9 +156,9 @@ The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercise
 These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
-CI (`.github/workflows/test.yml`) runs only the unit tests, on Ubuntu, for every PR and push to main that changes
-more than Markdown or `evidence/`. It skips the one test that needs a Mac's everyday Chrome data dir
-(`test_profiles.py`), so run the unit tests locally too. The integration test needs a real Chrome and a display, so
+Tests run locally: the unit suite on macOS is the gate for every merge. `.github/workflows/test.yml` runs the unit
+tests on Ubuntu only when started by hand (`gh workflow run test`); it skips the one test that needs a Mac's everyday
+Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
 run it locally before merging browser changes.
 
 Changes go through the project's build workflow — `/devel-workflow` in Claude Code

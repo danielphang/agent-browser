@@ -6,6 +6,7 @@ per test: `refuse`, why the element itself cannot take text (asked before any in
 would go after the click. Main asks neither (getattr gives None), so there the click and every key go out. Which
 elements Chrome refuses, and what it focuses, is proven in real Chrome by stealth-check/t_abx.py (#164 checks)."""
 import asyncio
+import types
 
 import pytest
 
@@ -222,8 +223,8 @@ def test_keys_before_the_text_are_held_50_to_120_ms_like_press(monkeypatch, tmp_
 # its own box, separators between them, the picker button (role=button) after them, as DOM.describeNode(depth -1,
 # pierce) shows (evidence/issues/283-date-field-type/r1-coder/probe-describe.txt). A click on a part focuses it and the
 # keys fill the parts from there, so "01/15/2028" typed from the Day part sets 152028-12-01 (r1-coder/main-repro.txt).
-# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Main asks none and presses 20-80% across
-# the input's box, which here holds the Day and Year parts (or a separator), never the first part.
+# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Then the press lands in its first shown
+# part, left of the 20-80% band of the input's box that a press on the whole box lands in.
 DATE_FIELD = getattr(page, "DATE_FIELD_JS", None)
 SEPARATOR = ["pseudo", "-webkit-datetime-edit-text"]
 DATE_PARTS = [(35, ["role", "spinbutton", "aria-label", "Month"], (104.0, 204.0, 24.0, 22.0)),
@@ -325,9 +326,121 @@ def test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_par
     assert "".join(k.get("text", "") for k in keys(cdp)) == "16/2029"
 
 
+class RebuiltPartsCDP(DateFieldCDP):
+    """DateFieldCDP whose page rebuilds the input's parts when `rebuild` runs: the same boxes under new backend ids,
+    and the old ids gone from the document. The input itself stays, so its ref is still good."""
+    def __init__(self, kind, parts):
+        super().__init__(kind, parts)
+        self.gone = set()
+
+    def rebuild(self):
+        self.gone |= {n for n, _, _ in self.parts}
+        self.parts = [(n + 100, attrs, box) for n, attrs, box in self.parts]
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "DOM.resolveNode" and params["backendNodeId"] in self.gone:
+            raise cli.CDPError("DOM.resolveNode: No node with given id found")
+        return await super().send(method, params, session_id, **kw)
+
+
+def test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part(monkeypatch, tmp_path):
+    """#313 (#283 review R3): the pacer can hold an act for seconds before its first input. A page that rebuilds the
+    field's parts in that wait leaves the agent's ref good, so `type` still presses the first part and types."""
+    cdp = RebuiltPartsCDP("date", DATE_PARTS)
+
+    async def act(self, kind, fn, domain=None):  # the pacer's wait, then the act
+        cdp.rebuild()
+        await fn()
+
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", "01/15/2028", "--clear"]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    asyncio.run(run.cmd_type())
+    x, y, w, h = DATE_PARTS[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
 def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, tmp_path):
     cdp = DateFieldCDP("date", [])
     run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
     x, y, w, h = BOX
     assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+class SpinbuttonDateFieldCDP(DateFieldCDP):
+    """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+    describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+    def described(self):
+        node = super().described()
+        node["attributes"] += ["role", "spinbutton"]
+        return node
+
+
+def test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part(monkeypatch, tmp_path):
+    """#346 r1-review R346-1, the same walk as a range's thumb: the input's own role must not stand in for a part."""
+    cdp = SpinbuttonDateFieldCDP("date", DATE_PARTS)
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    x, y, w, h = DATE_PARTS[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+# ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
+# The page shows its suggestions 900 ms after the last key Chrome got (a debounce, then a fetch), on a clock only abx's
+# sleeps move. Main has no --settle (usage error); without it, type ends at its last key, as on main.
+class SuggestCDP(ClockedCDP):
+    """ClockedCDP whose page answers settle's poll with more text once 900 ms have passed since the last key; `polls`
+    holds the clock time of each poll."""
+    def __init__(self):
+        super().__init__()
+        self.polls = []
+
+    def shown_at(self):
+        return self.keyed[-1][0] + 900
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (params or {}).get("expression") == page.SETTLE_JS:
+            self.sent.append((method, params))
+            self.polls.append(self.ms)
+            shown = self.ms >= self.shown_at()
+            return {"result": {"value": [URL, 60 if shown else 20, "complete", 2 if shown else 1]}}
+        return await super().send(method, params, session_id, **kw)
+
+
+def run_type_settling(monkeypatch, tmp_path, cdp, *argv):
+    """run_type_clocked, with Tab.settle's clock on cdp's clock too."""
+    monkeypatch.setattr(page, "time", types.SimpleNamespace(monotonic=lambda: cdp.ms / 1000))
+    run_type_clocked(monkeypatch, tmp_path, cdp, *argv)
+
+
+def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions(monkeypatch, tmp_path):
+    cdp = SuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+    assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F" and len(presses(cdp)) == 1
+    last_input = max(i for i, (m, _) in enumerate(cdp.sent) if m.startswith("Input."))
+    first_poll = next(i for i, (_, p) in enumerate(cdp.sent) if p.get("expression") == page.SETTLE_JS)
+    assert first_poll > last_input
+    assert cdp.polls[-1] >= cdp.shown_at(), (cdp.polls, cdp.shown_at())
+
+
+@pytest.mark.parametrize("after_ms", [1250, 1500])
+def test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key(monkeypatch, tmp_path, after_ms):
+    class LateSuggestCDP(SuggestCDP):
+        def shown_at(self):
+            return self.keyed[-1][0] + after_ms
+    cdp = LateSuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+    assert cdp.polls[-1] >= cdp.shown_at(), ([round(p - cdp.keyed[-1][0]) for p in cdp.polls], after_ms)
+
+
+def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, tmp_path):
+    cdp = SuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F")
+    assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F"
+    assert cdp.sent[-1] == ("Input.dispatchKeyEvent", cdp.keyed[-1][1]) and cdp.polls == []

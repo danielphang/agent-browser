@@ -26,14 +26,22 @@ Consequences:
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283), `Page.enable` +
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283; a range input's thumb, #346), `Page.enable` +
   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
-  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`.
+  Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`. `Page.getFrameTree`: the
+  page's main frame id, read only after Chrome refused the one abx had (#233, below).
   Never: `Runtime.enable`, `Console/Log/Network/Fetch.*`, `DOM.scrollIntoViewIfNeeded`, `Input.insertText`,
   `Input.synthesize*`, `Page.addScriptToEvaluateOnNewDocument`, `Runtime.addBinding`, `Target.activateTarget`, `Page.bringToFront`,
   `Target.closeTarget` (closes without the page's `beforeunload`, unlike a person's close: #106 V106-1).
-- The main frame's `frameId` == its `targetId` [TESTED in spike]. Isolated world name is fixed (`abx`).
+- The main frame's `frameId` is its `targetId` [TESTED in spike] until Chrome shows a page it prerendered in the tab
+  (`<script type="speculationrules">`, then a click on the link). The tab keeps its target id, and its main frame
+  keeps the prerendered page's id, also across later `open`s; a `back` to a page loaded in the tab brings the target
+  id back [TESTED, #233]. Chrome then makes no isolated world for the old id (`No frame for given id found`), so
+  `Tab._world` reads the main frame's id with `Page.getFrameTree` and asks again; `Tab.frame_id` holds it for the
+  command, and hit tests compare with it. Chrome prerenders only for a tab with no DevTools session
+  (`PrerenderingDisabledByDevTools`), so only a page that loads between abx commands is prerendered.
+  Isolated world name is fixed (`abx`).
 
 ## Layout
 ```
@@ -135,6 +143,13 @@ Observe (never paced):
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
   listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
+- `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
+  target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the
+  closed tab's opener as the `openerId` of the tabs it opened. Print one line per tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
+  spaces under its opener, siblings in `Target.getTargets` order, the current tab ending in ` (current)`. Besides the
+  chain, only page targets whose `openerId` is a chain tab are listed, not their own children; a tab with no opener
+  (the user's, another agent's window) never is. Not paced, and no input: besides `Target.getTargets` it sends only
+  the session attach every command makes. Switching to a listed tab is a non-goal (below).
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109; before the url line, `download: <suggested name> (<state>)`
@@ -246,7 +261,13 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
   it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
   may cover the element, and that is the hover working.
-  Point: random inside inner 60 % of box. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
+  Point: random inside inner 60 % of box. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
+  `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce; Chrome 158): Chrome moves the thumb to
+  a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). The point
+  stays inside the input's own box: a custom thumb can overflow its range, and an `overflow:hidden` box around the
+  range can crop that part, where Chrome hit-tests what lies behind. With no overlap, the thumb's whole box. Every
+  guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a cover's
+  error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
   random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
   duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the viewport (the bow
   flips side, or flattens when neither side has room), so the path never leaves the document; no `mouseMoved` at all
@@ -259,7 +280,7 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   no press; the pointer position is saved as for a click, and as `"hovered"` for `scroll` (#288). Then settle (a
   hover menu that renders late is in the page before the command returns). Refusals reuse the click wording
   (`not clickable (…)`).
-- `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
+- `abx type <eN> "<text>" [--clear] [--settle]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
   field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first shown
@@ -281,7 +302,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
   TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
   `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
-  error (exit 2).
+  error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
+  shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
+  about 1.5 s per `type` (DECISIONS.md, #345).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
   chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
@@ -434,6 +457,7 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `tabs`, `js`, console/network
+1Password `--secret`, `batch`, switching tabs (`abx tabs` lists them; raising an earlier tab without closing the
+later ones needs `Target.activateTarget` or `Page.bringToFront`, both on the never list, #350), `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).
