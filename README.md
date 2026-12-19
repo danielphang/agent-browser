@@ -152,7 +152,8 @@ uv run --project abx python stealth-check/t_profiles.py     # integration: two n
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
 (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
 `NOT-EXERCISED`, which never counts as a pass and does not by itself fail the run (exit 0 when nothing else fails).
-The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
+A check that no code in the run reached fails it: each name in the script's `ALL_CHECKS` list that no line reported
+gets a `FAIL` line at the end, also on a locked screen. The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
 These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
