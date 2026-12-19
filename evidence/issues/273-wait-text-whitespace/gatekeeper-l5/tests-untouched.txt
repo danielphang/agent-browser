@@ -1,0 +1,66 @@
+# head 53596f7bea2a00599eb47958f56add1e93201ef3; tests commit 67ce3d98
+$ git log --first-parent --no-merges --format=%h 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py  (per commit: removed/changed lines)
+== b04b7bb4 test(wait): a space typed at the edge of the wanted string is kept (#273 RV2-1)
+removed-lines=0
+== d8783c10 test(slow_page): the fake finds wait's string wherever the expression puts it (#273)
+-HAS = f"({TEXT_JS}).includes("
+-            if expr.startswith(HAS):
+-                value = json.loads(expr[len(HAS):-1]) in text
+removed-lines=3
+== 4543af71 test(wait): a line break before or after the wanted string still matches (#273)
+removed-lines=0
+== 2a11bfc2 test(frames): the fake reads wait's string from `.includes("…"` wherever the call ends (#273)
+-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+removed-lines=1
+== 4914be1e tests for #273: wait --text finds raw page text across U+FEFF and U+001F
+removed-lines=0
+
+== merge eca30258: git show --remerge-diff eca30258 -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 67b1010a..fc2d5d37 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -514,10 +514,6 @@ ALL_CHECKS = [
+     "upload: a file input in a same-origin iframe gets the file after a trusted click (#161)",
+     "upload: a file input in a cross-site iframe is refused before any click, no file (#161)",
+     "upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#161)",
+-<<<<<<< a2cdd330 (evidence for #273: gatekeeper (left open: blocking RV2-1, PR back to draft))
+-    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
+-    "table cells' text joined by a space (#273)",
+-=======
+     "snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, the "
+     "invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274)",
+     "429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming "
+@@ -630,7 +626,8 @@ ALL_CHECKS = [
+     "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
+     "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
+     "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+->>>>>>> 4b17a7a6 (fix(pace): an act that leaves a 429'd site's error page keeps its backoff streak (#175) (#193))
++    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
++    "table cells' text joined by a space (#273)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1896,7 +1893,7 @@ def check_wait_spaces():
+     o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+     names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+     w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+-    check(ALL_CHECKS[176], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
++    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+           and all(x.code == 0 and x.secs < 1 for x in w),
+           f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+           f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
+
+$ grep -n rulings in DECISIONS.md
+2258:  changed line in 2a11bfc2: the FakeChrome reader finds wait's string with `\.includes\(("…")` and no longer requires
+2265:  2a11bfc2 together with 319efa6a.
+2267:  changed lines in d8783c10. Main's #235 fake Chrome answered wait's expression only when it starts with
+2274:  no `.includes(` of its own, so the first one is wait's. No assertion changed. Undo: revert d8783c10 together with
+2277:  resolution in merge eca30258. The #273 check name moves from `ALL_CHECKS[176]` to the end of the list, and
+== merge 135bfa6e (origin/main b99fa780): git show --remerge-diff 135bfa6e -- abx/tests stealth-check/t_abx.py
+[end; empty = no conflict resolution in test files]
+
+== ALL_CHECKS[230] at 135bfa6e:
+"wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two table cells' text joined by a space (#273)"
+len 231
