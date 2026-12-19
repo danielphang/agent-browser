@@ -3943,3 +3943,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   passes both (cap3 waits 27.7 s under cap `2/30s`, server span 30.0 s) (`r1-verifier/repro-main.txt`,
   `repro-branch.txt`). Nothing is loosened.
 - **Undo.** Revert the #140 squash commit.
+
+## #364: the PDF spike stops at the attach to the viewer's PDF content frame and asks the owner to rule (2026-12-19, #364, burn-down loop 5, r1 coder)
+- **What.** The spike measured a PDF in Chrome 159's viewer on local pages (`stealth-check/www/pdflink.html` and
+  `doc.pdf`, written by `stealth-check/make_pdf.py`). Its raw reads attached only to targets abx attaches to today: the
+  agent's tab, and the viewer's `chrome-extension://` frame, which `abx snapshot` attaches to. Neither holds the PDF's
+  text. The text sits in a third frame, the PDF content frame owned by the viewer's `<embed>`. The spike reported that
+  frame and did not attach to it, as the issue rules. The follow-up asks the owner to rule on the attach and carries
+  the `needs-user` label (#393).
+- **Why.** The issue's decision: anything that needs a new target attach stops, and its follow-up is labelled
+  `needs-user`.
+- **TELLS.md unchanged.** `abx snapshot` of a PDF already attaches to the viewer's `chrome-extension://` frame, a kind
+  of frame TELLS.md B13 does not name. The spike changes no abx behaviour, so the follow-up asks the owner whether B13
+  should record it.
+- **No integration check for the fixture.** `stealth-check/t_abx.py` gets no PDF check until the owner rules; the
+  follow-up's Done-when names the checks.
+- **Evidence.** `evidence/issues/364-pdf-viewer-spike/REPORT.md`, `r1-coder/run/`.
+- **Undo.** Revert the #364 squash commit, and close #393.
