@@ -1,0 +1,107 @@
+$ python3 repro.py <worktree>/abx   (merge of origin/main ee5afb3 into 14eaf2b, conflicts resolved, before the c2 fix; 2026-12-19 03:01:42)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-8_pxm1sp
+$ abx open http://127.0.0.1:8791/c2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/c2.html title=c2
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · c2
+- checkbox "Email alerts" [e4]
+- StaticText "Email alerts" [e5]
+- checkbox "Locked alerts" (disabled) [e7]
+- StaticText "Locked alerts" [e8]
+- checkbox "Push alerts" [e10]
+- StaticText "Push alerts" [e11]
+
+# target 'Email alerts': snapshot line '- checkbox "Email alerts" [e4]'
+$ abx click e4
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-8_pxm1sp/home/runs/2026-12-19/030146-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · c2
+- checkbox "Email alerts" [e4]
+- StaticText "Email alerts" [e5]
+- checkbox "Locked alerts" (disabled) [e7]
+- StaticText "Locked alerts" [e8]
+- checkbox "Push alerts" [e10]
+- StaticText "Push alerts" [e11]
+
+RESULT 'Email alerts': click exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-8_pxm1sp/home/runs/2026-12-19/030146-click.png'] page=['http://127.0.0.1:8791/c2.html · c2'] box=['- checkbox "Email alerts" [e4]']
+$ abx open http://127.0.0.1:8791/c2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/c2.html title=c2
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · c2
+- checkbox "Email alerts" [e23]
+- StaticText "Email alerts" [e24]
+- checkbox "Locked alerts" (disabled) [e26]
+- StaticText "Locked alerts" [e27]
+- checkbox "Push alerts" [e29]
+- StaticText "Push alerts" [e30]
+
+# target 'Locked alerts': snapshot line '- checkbox "Locked alerts" (disabled) [e26]'
+$ abx click e26
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8791/c2.html title=down:lockedlbl
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · down:lockedlbl
+- checkbox "Email alerts" [e23]
+- StaticText "Email alerts" [e24]
+- checkbox "Locked alerts" (disabled) [e26]
+- StaticText "Locked alerts" [e27]
+- checkbox "Push alerts" [e29]
+- StaticText "Push alerts" [e30]
+
+RESULT 'Locked alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/c2.html · down:lockedlbl'] box=['- checkbox "Locked alerts" (disabled) [e26]']
+$ abx open http://127.0.0.1:8791/c2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/c2.html title=c2
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · c2
+- checkbox "Email alerts" [e42]
+- StaticText "Email alerts" [e43]
+- checkbox "Locked alerts" (disabled) [e45]
+- StaticText "Locked alerts" [e46]
+- checkbox "Push alerts" [e48]
+- StaticText "Push alerts" [e49]
+
+# target 'Push alerts': snapshot line '- checkbox "Push alerts" [e48]'
+$ abx click e48
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8791/c2.html title=down:pushlbl change:push:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · down:pushlbl change:push:true
+- checkbox "Email alerts" [e42]
+- StaticText "Email alerts" [e43]
+- checkbox "Locked alerts" (disabled) [e45]
+- StaticText "Locked alerts" [e46]
+- checkbox "Push alerts" (checked, focused) [e48]
+- StaticText "Push alerts" [e49]
+
+RESULT 'Push alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/c2.html · down:pushlbl change:push:true'] box=['- checkbox "Push alerts" (checked, focused) [e48]']
+[repro exit 0]

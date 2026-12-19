@@ -1,10 +1,10 @@
 # #180 report: the hidden guard presses what a person sees
 
-**Status at f4019c3 (gatekeeper r3).** Not merged yet. The last verifier (`rvf1-verifier`) passes and the last
-reviewer (`r2-review`) passes with one open should-fix, C1. The loop cap is not reached, so under the merge rule C1
-goes to a fix wave before merge. No blocking finding and no failed check, so the PR stays ready for review. The branch
-also conflicts with `origin/main` in `DECISIONS.md` only, where both sides append at the end
-(`r1-review/merge-tree.txt`). The next coder round merges `origin/main`. Gates: `r3-gatekeeper/gates.txt`.
+**Status at c2-coder (558fe76 and its evidence commit).** Not merged yet. This round merged `origin/main` (`ee5afb3`)
+and fixed the reviewer's open should-fix C1. The merge also exposed a disabled toggle pressed through its label, which
+this round fixed too. A verifier round still has to rule the test lines the merge changed (`DECISIONS.md`, "The
+hidden guard after the merge with main"), and a reviewer has to read the final diff. Gates: `r3-gatekeeper/gates.txt`
+and `c2-coder/verdict.json`.
 
 **What changed.** Before the guard, `TARGET_JS` (`abx/abx/page.py`) names the node a person presses for the ref, and
 that node goes through the unchanged guard (hidden, inert/modal, cover at the click point, off-screen):
@@ -13,7 +13,11 @@ that node goes through the unchanged guard (hidden, inert/modal, cover at the cl
   `pointer-events:none` (Tailwind `sr-only`, Bootstrap `btn-check`) is pressed on its first shown `<label>` holding
   no other control, and `click` prints `clicked its label`;
 - an element whose own box has no area (a link around a floated image or an absolute span, a `display:contents`
-  link, a block link around a float) is pressed on its first descendant box of at least 4x4.
+  link, a block link around a float) is pressed on its first descendant box of at least 4x4;
+- a disabled control names no other node, so the guard judges the control itself and refuses it before any input, as
+  main does (#277).
+
+A label may hold a hidden `<input>`, as Rails' `check_box` helper writes it; that input counts as no control.
 
 `STYLE_JS` no longer counts a checkbox's or radio's own opacity when a shown element in its parent overlaps it by at
 least 4x4 (MUI, Ant Design). Over nothing it is still hidden, so it goes to its label if it has a shown one. `Tab.box`
@@ -26,26 +30,35 @@ toggle's label began with its 1x1 hidden input left of the page margin (`r1-code
 trusted `change` and read checked, the two label-drawn ones print `clicked its label`, and the four links are
 followed. Still refused with no mousedown: the labelless opacity:0 checkbox over nothing, the same beside shown text it
 does not overlap (`#hpbeside`), the `sr-only` checkbox whose only label holds a link, a `sr-only` checkbox whose label
-is under an overlay, and a `display:contents` link whose only box is opacity:0. The latest full run at d28edfa
-(abx/ code unchanged since) has `t_abx.py` checks 137-141 PASS, `honeypot: opacity-0 link refused` and
-`off-screen input refused` PASS, and SUMMARY 141 PASS, 0 FAIL (`rvf1-verifier/integration.txt`). Main vs branch:
-`r2-verifier/main-vs-branch.txt` and `r1-verifier/repro-main.txt` show no target main handles better.
+is under an overlay, a `display:contents` link whose only box is opacity:0, and a disabled `sr-only` toggle. The
+`sr-only` toggle whose label also holds Rails' hidden input is clicked through its label. The full run at 558fe76
+(after the merge with main) has `t_abx.py` checks 233-239 PASS, `honeypot: opacity-0 link refused` and `off-screen
+input refused` PASS, and main's disabled-control checks PASS (`c2-coder/integration.txt`). That run's two FAILs, the #164 V1 key window (#209) and the #287 grid far click (#340), passed 3 of 3 repeats of the same command, so both are flakes (`c2-coder/flakes.txt`). Main vs
+branch: `r2-verifier/main-vs-branch.txt` and `r1-verifier/repro-main.txt` show no target main handles better. For the
+two toggles this round added, main refuses both (`c2-coder/repro-main.txt`).
 
 **Fix waves.** rf1 (r1-verifier V1, V2): the recorded D9 cost names the label route for an opacity:0 checkbox, and
-check 141 proves the node pressed instead takes the whole guard. A mutant that skips the guard fails it
-(`rf1-coder/mutant-integration.txt`). rvf1 (r1-review R1): `#hpbeside` pins the overlap rule. A mutant that drops the
-overlap test presses it and fails check 140 (`rvf1-verifier/mutant-integration.txt`).
+check 141 (237 since the merge) proves the node pressed instead takes the whole guard. A mutant that skips the guard
+fails it (`rf1-coder/mutant-integration.txt`). rvf1 (r1-review R1): `#hpbeside` pins the overlap rule. A mutant that
+drops the overlap test presses it and fails check 140 (236 since the merge; `rvf1-verifier/mutant-integration.txt`).
 
-**Open for the next fix wave.** C1 (should-fix, `r2-review`): the label filter's `input` also matches
-`<input type=hidden>`, so a Rails-written Tailwind toggle (hidden input inside the label) is still refused
-(`r2-review/repro-branch.txt`). Not a regression: main refuses it too. Fix: `input:not([type=hidden])` plus a fixture.
-C2 (nit): the `clicked its label` flag relies on `press()` returning None.
+c2 (merge with main, r2-review C1): `origin/main` merged with four conflicts, each resolved keeping both sides. The
+branch's five `t_abx.py` checks moved from positions 137-141 to 233-237, behind main's new checks. On the merged tree a
+disabled `sr-only` toggle printed `ok` and `clicked its label`, the page logged a mousedown on the label, and nothing
+was ticked (`c2-coder/repro-merged-before.txt`). Main refuses it as `hidden` (`c2-coder/repro-main.txt`). `TARGET_JS`
+now gives null for a `:disabled` node, and its label filter skips `<input type=hidden>`. On the same page the branch
+then clicks the Rails toggle through its label and refuses the disabled one with no mousedown
+(`c2-coder/repro-branch.txt`). `t_abx.py` checks 238 and 239 cover both (added lines only). The reviewer's nit C2 (the
+`clicked its label` flag relies on `press()` returning None) is not changed.
 
-**Decisions made without you** (DECISIONS.md, "The hidden guard presses what a person sees for a ref"):
+**Decisions made without you** (DECISIONS.md, "The hidden guard presses what a person sees for a ref" and "The hidden
+guard after the merge with main"):
 
 - A label holding a link, button or field is never pressed, because a press on its text could follow the link.
 - The label route also covers clipped and `pointer-events:none` inputs. The Bootstrap radio passes the size rule.
 - "Drawn under it" means a shown element in the input's parent that overlaps it by 4x4. It is not a paint check.
+- A disabled `sr-only` toggle is refused as `hidden`, the message main gives. Running the disabled check before the
+  redirect would say `disabled`, but it reorders main's guard for every element, so it was not taken.
 
 **Cost (D9).** A trap laid over a shown box, or with a shown label holding no other control, is no longer refused.
 That includes an opacity:0 checkbox over nothing with a shown `<label>`: it is pressed through the label, as a
@@ -54,7 +67,7 @@ person who clicks that label ticks it (`rf1-coder/repro-v1v2-branch.txt` "oplabe
 **Unproven / not exercised.** The focus/frontmost checks never ran: the screen was locked for every integration run
 (`*/screen-state.txt`: `com.apple.loginwindow`). The diff does not touch launch or focus code. The shapes are
 modelled on the libraries' published CSS, not checked against their current source. Pre-existing on main: #209 (the
-#164 key window catches the previous keyup, `rf1-coder/flake-209.txt`) and #149 (wait-popup timing).
+#164 key window catches the previous keyup, `rf1-coder/flake-209.txt`), #149 (wait-popup timing) and #340 (a far click on a grid page ends `off-screen` under load, `c2-coder/flakes.txt`).
 
 **Deferred / filed.** #257: a checkbox moved off-screen (`left:-9999px`) and drawn by its label is still refused
 `off-screen` (found in `r1-review`, out of scope per `INTENT.md`).
@@ -186,3 +199,17 @@ gate: `{"gate": "pass-with-fixes", "stage": "09-gate", "round": 3, "role": "gate
 
 Findings:
 - **C1** (should-fix) The label filter's `input` matches <input type=hidden>, so a Rails-written Tailwind sr-only toggle (hidden input inside the label) gets no label and stays `not clickable (hidden)`. Not a regression. The loop cap is not reached, so under the merge rule it goes to a fix wave before merge. — ../r2-review/repro-branch.txt lines 18-20 (e4 refused) vs 42-46 (e7 clicked its label)
+
+### c2-coder — coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on r2-review C1) round 4
+
+gate: `{"gate": "pass", "stage": "issue-180-code", "round": 4, "role": "coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on r2-review C1)", "failed_checks": [], "not_exercised": ["test lines changed in the conflict resolution (git show --remerge-diff 171aef0): t_abx.py check_hidden_guard's ALL_CHECKS[137]-[141] -> [233]-[237] (4 lines), its call's comment label 10i -> 10s (1 line); the five #180 names moved to the end of ALL_CHECKS unchanged. Listed in DECISIONS.md 'The hidden guard after the merge with main'; the coder may not rule them", "focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)", "main-vs-branch full t_abx.py regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 558fe76 (merge 171aef0 + tests 6d1b902 + fix): 911 passed, exit 0 | pass | `c2-coder/unit.txt` |
+| issue Done-when and C1 at 558fe76: t_abx.py checks 233-239 PASS (integration.txt:132-138). 238: the sr-only toggle whose label also holds Rails' hidden input prints `ok` / `clicked its label`, mousedown on emaillbl, trusted change, checked. 239: the disabled sr-only toggle exits 1 `not clickable (hidden)`, no mousedown, no change. `honeypot: opacity-0 link refused` and `off-screen input refused` PASS (integration.txt:21-22); main's #277 disabled click and hover checks PASS (integration.txt:114-115) | pass | `c2-coder/integration.txt` |
+| integration t_abx.py at 558fe76 on 9335/8771: first run 235 PASS, 2 FAIL, 11 not exercised, exit 1; the same command 3 more times: 237 PASS, 0 FAIL, 11 not exercised, exit 0 each. The two FAILs passed 3 of 3 repeats, so both are flakes (commented on #340): #164 V1 caught the previous command's keyup ('u','e','latefield'), #209 on main; #287 V287-3 grid90.html ended one of three loads `off-screen` with the page at 2043, the #340 shape. The diff changes TARGET_JS, which returns null for the Export button and the type targets, since both have area (inferred from the code, not instrumented) | pass | `c2-coder/flakes.txt` |
+| tests-untouched diff, the branch's own commits since tests commit 54bf6e3 (first-parent, no merges): 38 added lines, 0 removed or changed (this round: 6d1b902 adds 11 t_abx.py lines, checks 238 and 239) | pass | `c2-coder/tests-diff.txt` |
+| test lines changed in the conflict resolution (git show --remerge-diff 171aef0): t_abx.py check_hidden_guard's ALL_CHECKS[137]-[141] -> [233]-[237] (4 lines), its call's comment label 10i -> 10s (1 line); the five #180 names moved to the end of ALL_CHECKS unchanged. Listed in DECISIONS.md 'The hidden guard after the merge with main'; the coder may not rule them | not-exercised | The coder may not rule test-line changes (SKILL.md Gates, test-change rule); the next verifier rules them. Raw diff: tests-diff.txt section 2. |
+| focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines) | not-exercised | Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every run; integration.txt prints 11 NOT-EXERCISED lines. |
+| main-vs-branch full t_abx.py regression run | not-exercised | One lane-A integration run at a time; this round spent its runs on the branch and the flake repeats. The changed shapes were run on main and the branch with the same script: repro-main.txt (main refuses all three toggles), repro-branch.txt. |

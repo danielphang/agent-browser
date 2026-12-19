@@ -1,0 +1,46 @@
+# Flake rule (SKILL.md Gates, Integration flakes) at 558fe76, lane A (CDP 9335, web 8771-8779), screen locked.
+# The first run FAILed two checks; the same command ran 3 more times. Raw lines below.
+
+## integration.txt
+$ ABX_IT_BASE=<scratchpad>/abx-it-180 uv run --project abx python stealth-check/t_abx.py --out evidence/issues/180-hidden-guard-visible-controls/c2-coder/integration   (at 558fe76e, 2026-12-19 03:09:12; CDP 9335, web 877
+36:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+125:FAIL wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3) — runs (exits open/snapshot/click/click, far line1, state)=[([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2799', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2807', 'clicked': 'export'}), ([0, 0, 0, 1], 'error: not clickable (off-screen)', {'grid': '0', 'page': '2043', 'clicked': 'r3'})]  [abx click: wheel point; #287]
+SUMMARY: 235 PASS, 2 FAIL, 11 not exercised, 819 INFO; exit 1
+
+## integration-repeat1.txt
+$ ABX_IT_BASE=<scratchpad>/abx-it-180 uv run --project abx python stealth-check/t_abx.py   (flake repeat 1 of the same command at 558fe76e, 2026-12-19 03:33:02; CDP 9335, web 8771-8779)
+36:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+125:PASS wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3) — runs (exits open/snapshot/click/click, far line1, state)=[([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2802', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2807', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2811', 'clicked': 'export'})]  [abx click: wheel point; #287]
+SUMMARY: 237 PASS, 0 FAIL, 11 not exercised, 819 INFO; exit 0
+
+## integration-repeat2.txt
+$ ABX_IT_BASE=<scratchpad>/abx-it-180 uv run --project abx python stealth-check/t_abx.py   (flake repeat 2 of the same command at 558fe76e, 2026-12-19 03:56:12; CDP 9335, web 8771-8779)
+36:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+125:PASS wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3) — runs (exits open/snapshot/click/click, far line1, state)=[([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2809', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2802', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2802', 'clicked': 'export'})]  [abx click: wheel point; #287]
+SUMMARY: 237 PASS, 0 FAIL, 11 not exercised, 819 INFO; exit 0
+
+## integration-repeat3.txt
+$ ABX_IT_BASE=<scratchpad>/abx-it-180 uv run --project abx python stealth-check/t_abx.py   (flake repeat 3 of the same command at 558fe76e, 2026-12-19 04:19:13; CDP 9335, web 8771-8779)
+36:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+125:PASS wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3) — runs (exits open/snapshot/click/click, far line1, state)=[([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2802', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2804', 'clicked': 'export'}), ([0, 0, 0, 0], 'ok', {'grid': '0', 'page': '2803', 'clicked': 'export'})]  [abx click: wheel point; #287]
+SUMMARY: 237 PASS, 0 FAIL, 11 not exercised, 819 INFO; exit 0
+
+## load average before each run (loadavg.txt)
+$ sysctl -n vm.loadavg   (2026-12-19 03:09:06)
+{ 2.02 4.14 4.60 }
+$ sysctl -n vm.loadavg   (2026-12-19 03:33:02, before repeat 1)
+{ 7.38 7.02 5.63 }
+$ sysctl -n vm.loadavg   (2026-12-19 03:56:12, before repeat 2)
+{ 7.71 5.31 4.80 }
+$ sysctl -n vm.loadavg   (2026-12-19 04:19:13, before repeat 3)
+{ 2.78 3.45 3.82 }
+
+## frontmost app before each run (screen-state.txt)
+$ lsappinfo info -only bundleid "$(lsappinfo front)"   (2026-12-19 03:09:06, before the integration run at 558fe76e)
+    bundleID="com.apple.loginwindow"
+$ lsappinfo info -only bundleid "$(lsappinfo front)"   (2026-12-19 03:33:02, before repeat 1)
+    bundleID="com.apple.loginwindow"
+$ lsappinfo info -only bundleid "$(lsappinfo front)"   (2026-12-19 03:56:12, before repeat 2)
+    bundleID="com.apple.loginwindow"
+$ lsappinfo info -only bundleid "$(lsappinfo front)"   (2026-12-19 04:19:13, before repeat 3)
+    bundleID="com.apple.loginwindow"
