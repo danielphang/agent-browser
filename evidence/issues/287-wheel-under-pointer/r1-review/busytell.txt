@@ -1,0 +1,15 @@
+# Reviewer r1 #287: wheel-step timing against the page's long tasks, main vs branch.
+# main = debea4a4 abx (git archive into scratch), fix = branch HEAD 6cdd508d abx (code = 4cc60df5).
+# Real abx CLI, throwaway headless Chrome 158 (fresh profile, port 9394, 1200x800), page www-extra/busytell.html on 127.0.0.1:8844.
+# Per run: open, snapshot, click Near, click Go (far, 300vh down), then 'abx text' for the status line.
+# wheels = wheel events the page saw; inbusy = wheels whose event.timeStamp falls inside a 400 ms busy window;
+# justafter = wheels timestamped 0-8 ms after a busy window ended; gaps = ms between consecutive wheel timeStamps.
+$ for L in main fix main fix; do python3 -I tellrepro.py <abx dir for L> $L 2 www scratch stealth-check/server.py; done  (exit 0)
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=17.55 state: page=1874 clicked=go wheels=20 inbusy=12 justafter=3 gaps=68,442,428,478,819,72,422,450,62,381,415,59,467,450,414,411,53,446,487
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=17.55 state: page=1866 clicked=go wheels=21 inbusy=13 justafter=3 gaps=79,389,83,392,842,71,420,477,461,448,824,37,488,466,421,468,820,75,446,414
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=19.8 state: page=1863 clicked=go wheels=21 inbusy=0 justafter=19 gaps=450,450,451,451,904,444,452,43,406,450,905,446,451,449,451,450,904,444,45,856
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=18.9 state: page=1864 clicked=go wheels=20 inbusy=1 justafter=15 gaps=450,450,34,417,903,37,443,416,450,49,1307,445,450,450,450,905,446,44,405
+main run 0: exits=[0, 0, 0, 0] far='ok' far_s=14.4 state: page=1874 clicked=go wheels=21 inbusy=13 justafter=3 gaps=61,453,421,443,407,73,429,453,478,428,841,34,87,382,447,437,411,83,417,445
+main run 1: exits=[0, 0, 0, 0] far='ok' far_s=14.85 state: page=1874 clicked=go wheels=21 inbusy=13 justafter=3 gaps=51,434,489,406,78,777,54,435,68,428,817,85,421,468,438,423,416,73,417,68
+fix run 0: exits=[0, 0, 0, 0] far='ok' far_s=18.45 state: page=1865 clicked=go wheels=21 inbusy=1 justafter=16 gaps=856,451,35,414,450,905,42,403,449,451,451,904,44,853,450,449,457,444,450,44
+fix run 1: exits=[0, 0, 0, 0] far='ok' far_s=18.0 state: page=1871 clicked=go wheels=21 inbusy=1 justafter=17 gaps=425,449,449,37,868,447,450,449,450,450,904,446,451,450,49,851,905,446,449,39

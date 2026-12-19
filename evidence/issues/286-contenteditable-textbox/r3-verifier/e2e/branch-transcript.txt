@@ -1,0 +1,420 @@
+$ abx open http://127.0.0.1:8847/fields.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/fields.html title=fields
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8847/page2.html
+- textbox "Focus box" = "typed" (focused) [e14]
+- textbox "" = "has text" [e110]
+- textbox "" [e138]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" [f1e141]
+--- stderr
+
+
+$ abx type e110  hello
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/fields.html title=fields
+--- stderr
+
+
+$ abx type e138  hello
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/fields.html title=fields
+--- stderr
+
+
+$ abx type f1e141  hello
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/fields.html title=fields
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8847/page2.html
+- textbox "Focus box" = "typed" [e14]
+- textbox "" = "has text hello" [e110]
+- textbox "" = "hello" [e138]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "hello" (focused) [f1e141]
+--- stderr
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/fields.html · fields
+- textbox "" = "has text hello" [e110]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8847/rte-long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/rte-long.html title=rte-long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/rte-long.html · rte-long
+- heading "Edit post" [e147]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e159]
+    - heading "Opening hours" [f1e149]
+    - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e152]
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e154]
+--- stderr
+
+
+$ abx snapshot --find closed on public
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/rte-long.html · rte-long
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e159]
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e154]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8847/long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/long.html title=long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e160]
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e161]
+- textbox "Long password" = "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••…" [e162]
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e170]
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e177]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e173]
+  - StaticText "The bare div ends with the word zebra." [e175]
+- textbox "" = "short text" [e178]
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/long.html · long
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e177]
+  - StaticText "The bare div ends with the word zebra." [e175]
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e160]
+--- stderr
+
+
+$ abx snapshot --find heron
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/long.html · long
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e170]
+--- stderr
+
+
+$ abx snapshot --find otter
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/long.html · long
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e161]
+--- stderr
+
+
+$ abx snapshot --find secretword
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/long.html · long
+(nothing matches "secretword")
+--- stderr
+
+
+$ abx open http://127.0.0.1:8847/edges.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/edges.html title=edges
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/edges.html · edges
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …" [e224]
+  - StaticText "Paragraph two ends with the word zebra." [e190]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8847/nested.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/nested.html title=nested
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/nested.html · nested
+- textbox "" = "tab child" [e287]
+- textbox "" = "deep tab" [e288]
+- textbox "" = "Hello @ann there" [e289]
+- textbox "" = "span tab" [e290]
+- textbox "" = "deeper" [e291]
+- textbox "" = "a link in link" [e292]
+  - link "a link in link" [e267] -> http://127.0.0.1:8847/page2.html
+- textbox "" = "caption text" [e293]
+- textbox "" = "island nested editable" [e296]
+- textbox "" = "inner ce true" [e297]
+- textbox "" = "host in wrappers" [e298]
+- textbox "" = "li tab" [e299]
+- textbox "" = "btn in editor" [e300]
+  - button "btn in editor" [e281]
+- heading "editable title" [e283]
+  - textbox "" = "editable title" [e301]
+- textbox "Role box" = "tab in role box" [e285]
+--- stderr
+
+
+$ abx type e287  Q
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/nested.html title=nested
+--- stderr
+
+
+$ abx text
+exit 0
+--- stdout
+ok
+tab child Q
+deep tab
+
+Hello @ann there
+
+span tab
+deeper
+a link in link
+caption text
+island
+nested editable
+inner ce true
+host in wrappers
+li tab
+btn in editor
+editable title
+tab in role box
+--- stderr
+
+
+$ abx open http://127.0.0.1:8847/bigtextarea.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/bigtextarea.html title=bigtextarea
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/bigtextarea.html · bigtextarea
+- heading "Editing Article" [e328]
+- textbox "Source" = "== Section 0 == Line 0 of the article source, with some words to make it look like wiki markup [[Lin…" [e325]
+- textbox "Summary" [e326]
+- button "Publish changes" [e811]
+- link "Cancel" [e813] -> http://127.0.0.1:8847/page2.html
+--- stderr
+
+
+$ abx snapshot --find publish
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/bigtextarea.html · bigtextarea
+- button "Publish changes" [e811]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8847/links.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8847/links.html title=links
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/links.html · links
+(nothing matches "walrus")
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/links.html · links
+(nothing matches "zebra")
+--- stderr
+
+
+$ abx snapshot --find san jose
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/links.html · links
+- textbox "City" = "San Jose" [e818]
+--- stderr
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/links.html · links
+- textbox "" = "has text" [e833]
+--- stderr
+
+
+$ abx snapshot --find example
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8847/links.html · links
+(nothing matches "example")
+--- stderr
+
+

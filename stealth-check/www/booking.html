@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>Book a tee time</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} iframe{width:480px;height:260px;border:1px solid #888}</style>
+<body>
+<h1>Book a tee time</h1>
+<iframe id=widget title="Booking"></iframe>
+<script>
+// #282: a booking widget on another site (an out-of-process iframe). Its "Continue to payment" link takes the frame to
+// step 2 on a third site: the frame keeps its id while its document, and the process numbering its nodes, change.
+// Hosts no other page uses, so each step starts a fresh renderer process.
+document.getElementById("widget").src = `${location.protocol}//c.localhost:${location.port}/step.html?n=1`;
+</script>
+</body>

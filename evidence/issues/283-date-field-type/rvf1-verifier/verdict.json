@@ -1,0 +1,27 @@
+{
+  "stage": "issue-283-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 283 --comments (printed nothing in this session)",
+    "git show 229735a8 (the fix wave: skills/browser/SKILL.md Date fields bullet)",
+    "evidence/issues/283-date-field-type/rvf1-coder/verdict.json, www/stretch.html, recipe-click.py, recipe-click.txt, picker.txt; r2-verifier/run-regression.sh; r1-verifier/edge/www/edge.html",
+    "skills/browser/SKILL.md lines 40-75; stealth-check/server.py usage"
+  ],
+  "checks": [
+    {"name": "R1 fixed: the new SKILL.md Date fields text, followed literally (type -> covered-by error, click the button -> (hidden), click the text field before, press Tab, ArrowUp/ArrowDown per part with Tab between, snapshot --all), sets the wanted date 6/6: 3/3 on an independent page (www/trip.html, 2028-03-10 -> 2029-05-12) and 3/3 on the coder's stretch.html (2027-01-02 -> 2030-12-07, Month wraps 1 -> 12); the error text and the (hidden) refusal match what the text tells the agent to expect in 6/6; the text field before is unchanged 6/6", "result": "pass", "evidence": "recheck.txt"},
+    {"name": "unit suite at 4c553f91 (cd abx && uv run pytest -q): 724 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "fix wave scope: 50f8fb70..HEAD changes skills/browser/SKILL.md (+7 -2) and rvf1-coder evidence only; abx/ and stealth-check/ are byte-identical to 8044f652, where r2-verifier ran t_abx.py", "result": "pass", "evidence": "fix-wave-diff.txt"},
+    {"name": "tests-untouched: 1cdfdd9a..HEAD is 43 added, 0 removed or changed lines (abx/tests/test_type.py); this wave touches no test file", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "docs-only wave, browser behaviour unchanged: abx/ and stealth-check/ have no diff since 8044f652 (fix-wave-diff.txt), where ../r2-verifier/integration.txt is the run"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "docs-only wave: no code changed since ../r2-verifier/main-vs-branch.txt and ../r2-verifier/edge/ (fix-wave-diff.txt)"},
+    {"name": "native calendar popup / focus checks", "result": "not-exercised", "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); the recipe uses keys only, so it does not depend on the popup"}
+  ],
+  "findings": [
+    {"id": "RV1", "severity": "nit", "lens": "docs", "location": "skills/browser/SKILL.md:61 (\"click the text field before it\")", "claim": "The recipe assumes a text field before the date. On a page where the stretched date is the first field (r1-verifier/edge/www/edge.html:12, `Date \"Stretch date\"` is the first line of rvf1-coder/picker.txt's snapshot), or right after another date (www/trip.html `Return`), the text names no element to click. An agent can likely click any focusable element before it and Tab further, but this run did not try that.", "evidence": "../r1-verifier/edge/www/edge.html:12; ../rvf1-coder/picker.txt (snapshot at top); www/trip.html", "reproduced": false, "fix": "Say `click the element before it (any text field or link) and press Tab until a part of the date has focus`, after measuring it on edge.html."}
+  ],
+  "summary": "R1 is fixed. The coder replaced the review's suggested fix (click the calendar button) with a keyboard recipe because that button is refused `not clickable (hidden)`; this run confirms that refusal 6/6 and confirms the new recipe sets the wanted date 6/6 on two pages, one written independently for this check (www/trip.html). Unit suite 724 passed. The wave changes only skills/browser/SKILL.md and evidence, so the integration and main-vs-branch runs from r2-verifier still stand. One new nit (RV1) for the follow-up list: the recipe needs an element before the date to click. Screen locked throughout."
+}

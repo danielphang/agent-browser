@@ -1,0 +1,33 @@
+# fix wave rvf1 = 4a1c4d65..4ecef701 (985b726f docs, 4ecef701 evidence)
+$ git diff --stat 4a1c4d65 HEAD
+ DECISIONS.md                                       | 20 +++++---
+ evidence/issues/313-date-recipe-nits/REPORT.md     | 58 ++++++++++++++++++++--
+ .../313-date-recipe-nits/rvf1-coder/gate.txt       |  2 +
+ .../313-date-recipe-nits/rvf1-coder/r1-closure.txt | 37 ++++++++++++++
+ .../313-date-recipe-nits/rvf1-coder/skill-diff.txt | 57 +++++++++++++++++++++
+ .../rvf1-coder/tests-untouched.txt                 | 10 ++++
+ .../313-date-recipe-nits/rvf1-coder/unit.txt       | 14 ++++++
+ .../313-date-recipe-nits/rvf1-coder/verdict.json   | 45 +++++++++++++++++
+ skills/browser/SKILL.md                            |  4 +-
+ 9 files changed, 233 insertions(+), 14 deletions(-)
+$ git diff --name-only 4a1c4d65 HEAD -- abx stealth-check TELLS.md abx/tests/test_allowlist.py
+[exit 0, empty = no code, test, tell or allowlist change]
+$ git diff 4a1c4d65 HEAD -- skills/browser/SKILL.md
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 4cfeeb31..81b9726a 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -62,8 +62,8 @@ Common page patterns:
+   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+-  right after `abx open`, before you click anything. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the
+-  next), then check the value with `snapshot --all`.
++  before you click anything on the page (tested only on a page just opened). Set each part with
++  `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
+   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
+   pick the date in the calendar.
+ - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
+$ git diff --stat origin/main HEAD -- abx/abx   (the branch's only code change vs main)
+ abx/abx/cli.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)

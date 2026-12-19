@@ -1,0 +1,40 @@
+$ uv run --project abx python evidence/issues/183-mouse-path-viewport/r2-verifier/rest_more.py /Users/dphang/dev/agent-browser-wt/issue-183/abx   (branch db277e02)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-183/abx
+
+== A: new document under the resting pointer, then the same point twice in it
+$ abx open http://127.0.0.1:8783/topbar.html?tag=a1  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+$ abx open http://127.0.0.1:8783/topbar.html?tag=a2  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+  [a2] expected [>=10, 0]: moves before each mousedown=[33, 0] firstMove=[314, 265] mousemoves in document=33 mousedowns=[('rest', 350, 255), ('rest', 350, 255)] document leaves=0 []
+
+== B: same-document navigation (#fragment) between two clicks at one point
+$ abx open http://127.0.0.1:8783/topbar.html?tag=b1  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+$ abx open http://127.0.0.1:8783/topbar.html?tag=b1#frag  exit=0 'ok'
+$ abx click 350,255  exit=0 'ok'
+  [b1] expected [N, 0] (one document): moves before each mousedown=[34, 0] firstMove=[374, 270] mousemoves in document=34 mousedowns=[('rest', 350, 255), ('rest', 350, 255)] document leaves=0 []
+
+== C: corner 2,2, a new document, 2,2 again
+$ abx open http://127.0.0.1:8783/topbar.html?tag=c1  exit=0 'ok'
+$ abx click 2,2  exit=0 'ok'
+$ abx open http://127.0.0.1:8783/topbar.html?tag=c2  exit=0 'ok'
+$ abx click 2,2  exit=0 'ok'
+  [c2] expected >=10 moves, 0 leaves: moves before each mousedown=[24] firstMove=[15, 17] mousemoves in document=24 mousedowns=[('nav', 2, 2)] document leaves=0 []
+
+== D: side channel on the moves a new document sees (and an ordinary path for comparison)
+$ abx open http://127.0.0.1:8783/topbar.html?tag=d1  exit=0 'ok'
+  listener d1: ok
+$ abx click 350,255  exit=0 'ok'
+  d1 ordinary path (from the previous point): 68 mousemoves, distinct positions=66, consecutive at an unchanged position=2, all trusted=True
+    first 3 (clientX, clientY, movementX, movementY)=[[2, 2, 0, 0], [2, 2, 0, 0], [3, 3, 1, 1]] last=[350, 255, 1, 1]
+    max |movement| in one event=9
+$ abx open http://127.0.0.1:8783/topbar.html?tag=d2  exit=0 'ok'
+  listener d2: ok
+$ abx click 350,255  exit=0 'ok'
+  d2 click at the resting point on a new document: 32 mousemoves, distinct positions=27, consecutive at an unchanged position=5, all trusted=True
+    first 3 (clientX, clientY, movementX, movementY)=[[350, 228, 0, 0], [350, 229, 0, 1], [350, 229, 0, 0]] last=[350, 255, 1, 1]
+    max |movement| in one event=2
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-183v-hy6j96mq
+exit=0

@@ -1,0 +1,507 @@
+$ ABX_AGENT=f1-0 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [4.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f1-0 abx snapshot
+[exit 0] [0.17s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f1-0 abx click e7
+[exit 0] [3.58s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f1-0 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+$ ABX_AGENT=f1-0 abx type e13 ab
+[exit 0] [1.76s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+# /json/list pages (3): [('3823054C60F8F60872E17287FADB9585', 'http://127.0.0.1:8773/fw-popup.html'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f1-0 abx press Enter
+[exit 1] [5.44s]
+--- stdout
+error: CDPError: Input.dispatchKeyEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f1-0 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (3): [('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F1.0: {"act": [1, 5.44, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [3, 3]}
+$ ABX_AGENT=f1-1 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f1-1 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f1-1 abx click e7
+[exit 0] [3.34s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f1-1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+$ ABX_AGENT=f1-1 abx type e13 ab
+[exit 0] [1.39s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+# /json/list pages (5): [('CE95A7CAC5F3648B2AF56118EEB9A77D', 'http://127.0.0.1:8773/fw-popup.html'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f1-1 abx press Enter
+[exit 1] [5.43s]
+--- stdout
+error: CDPError: Input.dispatchKeyEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f1-1 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (5): [('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F1.1: {"act": [1, 5.43, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [5, 5]}
+$ ABX_AGENT=f1-2 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f1-2 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f1-2 abx click e7
+[exit 0] [3.61s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f1-2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+$ ABX_AGENT=f1-2 abx type e13 ab
+[exit 0] [1.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+# /json/list pages (7): [('72E0E4BA0BB585AE5A2E7E20D5FA77B7', 'http://127.0.0.1:8773/fw-popup.html'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f1-2 abx press Enter
+[exit 1] [5.42s]
+--- stdout
+error: CDPError: Input.dispatchKeyEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f1-2 abx text
+[exit 0] [0.30s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (7): [('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F1.2: {"act": [1, 5.42, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [7, 7]}
+$ ABX_AGENT=f2-0 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f2-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f2-0 abx click e7
+[exit 0] [3.73s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f2-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+# /json/list pages (9): [('F916A4146FBA050D091C9BF5B2132009', 'http://127.0.0.1:8773/fw-popup.html'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f2-0 abx click e24
+[exit 1] [5.81s]
+--- stdout
+error: CDPError: Input.dispatchMouseEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f2-0 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (9): [('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F2.0: {"act": [1, 5.81, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [9, 9]}
+$ ABX_AGENT=f2-1 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f2-1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f2-1 abx click e7
+[exit 0] [3.48s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f2-1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+# /json/list pages (11): [('A821369A412CFB5F7F9997B90AC8DCC9', 'http://127.0.0.1:8773/fw-popup.html'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f2-1 abx click e24
+[exit 1] [5.86s]
+--- stdout
+error: CDPError: Input.dispatchMouseEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f2-1 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (11): [('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F2.1: {"act": [1, 5.86, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [11, 11]}
+$ ABX_AGENT=f2-2 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.60s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f2-2 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f2-2 abx click e7
+[exit 0] [3.47s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f2-2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+# /json/list pages (13): [('74DA9C70C7330447B4E7934DAED2BCA0', 'http://127.0.0.1:8773/fw-popup.html'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f2-2 abx click e24
+[exit 1] [5.74s]
+--- stdout
+error: CDPError: Input.dispatchMouseEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f2-2 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (13): [('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F2.2: {"act": [1, 5.74, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [13, 13]}
+$ ABX_AGENT=f3-0 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.59s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f3-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f3-0 abx click e7
+[exit 0] [3.41s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f3-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+# /json/list pages (15): [('CDB412444EEB7BDB5579AC6870C450DD', 'http://127.0.0.1:8773/fw-popup.html'), ('AF8917EFAB63D31131DEA30D017B025A', 'http://127.0.0.1:8773/fw-opener.html'), ('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f3-0 abx type e14 hello
+[exit 1] [6.76s]
+--- stdout
+error: CDPError: Input.dispatchKeyEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f3-0 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (15): [('7CF7B95F8481FC63E13FB792D32E4020', 'about:blank'), ('AF8917EFAB63D31131DEA30D017B025A', 'http://127.0.0.1:8773/fw-opener.html'), ('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F3.0: {"act": [1, 6.76, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [15, 15]}
+$ ABX_AGENT=f3-1 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.61s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f3-1 abx snapshot
+[exit 0] [0.17s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f3-1 abx click e7
+[exit 0] [3.49s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f3-1 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+# /json/list pages (17): [('7B571DB00ADEDCE266DE54F719D01E0E', 'http://127.0.0.1:8773/fw-popup.html'), ('A1AC5437C2AB89C99FD7551E4DFC26F0', 'http://127.0.0.1:8773/fw-opener.html'), ('7CF7B95F8481FC63E13FB792D32E4020', 'about:blank'), ('AF8917EFAB63D31131DEA30D017B025A', 'http://127.0.0.1:8773/fw-opener.html'), ('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f3-1 abx type e14 hello
+[exit 1] [6.95s]
+--- stdout
+error: CDPError: Input.dispatchKeyEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f3-1 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (17): [('49008B171FC64F040B872DFA3FA745AD', 'about:blank'), ('A1AC5437C2AB89C99FD7551E4DFC26F0', 'http://127.0.0.1:8773/fw-opener.html'), ('7CF7B95F8481FC63E13FB792D32E4020', 'about:blank'), ('AF8917EFAB63D31131DEA30D017B025A', 'http://127.0.0.1:8773/fw-opener.html'), ('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F3.1: {"act": [1, 6.95, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [17, 17]}
+$ ABX_AGENT=f3-2 abx open http://127.0.0.1:8773/fw-opener.html
+[exit 0] [1.64s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/fw-opener.html title=FW opener
+--- stderr
+
+$ ABX_AGENT=f3-2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-opener.html · FW opener
+- heading "FW opener" [e3]
+- StaticText "#146 r2 verifier page: opens fw-popup.html, which writes what reached it here and closes itself." [e6]
+- button "Open picker" [e7]
+- StaticText "got: none" [e10]
+--- stderr
+
+$ ABX_AGENT=f3-2 abx click e7
+[exit 0] [3.51s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/fw-popup.html
+url=http://127.0.0.1:8773/fw-popup.html title=FW popup
+--- stderr
+
+$ ABX_AGENT=f3-2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/fw-popup.html · FW popup
+- heading "FW popup" [e16]
+- StaticText "#146 r2 verifier page: each control closes this tab at a different moment of an action." [e19]
+- textbox "Enter code" [e13]
+- textbox "Five" [e14]
+- button "Close on mousedown" [e24]
+--- stderr
+
+# /json/list pages (19): [('83C8E46DC0B943F5589A2DC5A2E757FA', 'http://127.0.0.1:8773/fw-popup.html'), ('8FCB078D720D2A420568A655E867C129', 'http://127.0.0.1:8773/fw-opener.html'), ('49008B171FC64F040B872DFA3FA745AD', 'about:blank'), ('A1AC5437C2AB89C99FD7551E4DFC26F0', 'http://127.0.0.1:8773/fw-opener.html'), ('7CF7B95F8481FC63E13FB792D32E4020', 'about:blank'), ('AF8917EFAB63D31131DEA30D017B025A', 'http://127.0.0.1:8773/fw-opener.html'), ('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+$ ABX_AGENT=f3-2 abx type e14 hello
+[exit 1] [6.98s]
+--- stdout
+error: CDPError: Input.dispatchKeyEvent: Session with given id not found.
+--- stderr
+
+$ ABX_AGENT=f3-2 abx text
+[exit 0] [0.29s]
+--- stdout
+ok
+
+--- stderr
+
+# /json/list pages (19): [('FE9452EF5202C4A6DA155DDB91BC7A12', 'about:blank'), ('8FCB078D720D2A420568A655E867C129', 'http://127.0.0.1:8773/fw-opener.html'), ('49008B171FC64F040B872DFA3FA745AD', 'about:blank'), ('A1AC5437C2AB89C99FD7551E4DFC26F0', 'http://127.0.0.1:8773/fw-opener.html'), ('7CF7B95F8481FC63E13FB792D32E4020', 'about:blank'), ('AF8917EFAB63D31131DEA30D017B025A', 'http://127.0.0.1:8773/fw-opener.html'), ('339EBE2CB2B69F8378A4523B1640D8E1', 'about:blank'), ('27FD2E8FD26B3BAD32105D53417DB8D2', 'http://127.0.0.1:8773/fw-opener.html'), ('8F38C5348177EA3A61BDD0D4EFC73F88', 'about:blank'), ('61EBE72EBE9175FCAB1E20FFB0B43179', 'http://127.0.0.1:8773/fw-opener.html'), ('C5F127E6B327DE20016DBE302C0D4210', 'about:blank'), ('B2EF6CC6076F8D270C02913D4BDC1EA7', 'http://127.0.0.1:8773/fw-opener.html'), ('A08BEB300AC0E2328E712FCD01116E3C', 'about:blank'), ('2BDA856954D16F796C19DC7B5FF1E7EC', 'http://127.0.0.1:8773/fw-opener.html'), ('6512D6547B776597170DFC91AFDEDB9D', 'about:blank'), ('219CD0A33CFE75ED0CBF80EE36AAD510', 'http://127.0.0.1:8773/fw-opener.html'), ('B3470D22F1169691CA71CD3720BD0FB8', 'about:blank'), ('F5D3490D447303E9D89E0A904899A4EB', 'http://127.0.0.1:8773/fw-opener.html'), ('E04423BDD891D4C76B0C4E8B76D6CC37', 'chrome://newtab/')]
+# RESULT F3.2: {"act": [1, 6.98, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [19, 19]}

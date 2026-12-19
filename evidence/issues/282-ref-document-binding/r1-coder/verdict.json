@@ -1,0 +1,101 @@
+{
+  "stage": "issue-282-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md",
+    "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 282 (body; no comments) and its scratch transcripts scan4/out/wrong-element.txt, frame-wrong-1..2.txt, raw-ids.txt",
+    "abx/abx/cli.py (whole file), abx/abx/page.py (whole file), abx/abx/cdp.py",
+    "abx/tests/test_frames.py, test_select.py, test_type.py, test_hover.py, test_snapshot.py (snapshot-state tests), test_upload.py (make_run), test_paced_refusal.py, test_it_coverage.py, test_it_scripts.py",
+    "stealth-check/t_abx.py (runner, stale-ref section, check_frames, check_disabled, ALL_CHECKS), stealth-check/server.py, www/frames.html, frame.html, page2.html",
+    "skills/browser/SKILL.md, DESIGN-abx.md (refs, snapshot, act, iframes), TELLS.md B13, DECISIONS.md (#105, #108, #281 test-change rulings; tail)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 1b72c51b adds test_stale_ref.py (fake Chrome numbering each renderer process's nodes from 1) and three t_abx.py checks; at main's code the 9 new behaviour tests fail for the issue's reasons (old page/frame ref accepted and pressed for click, hover, type; refs printed while a load replaced the document accepted; the replaceState ref refused) and the 2 changed state assertions fail (KeyError 'doc' / no doc saved); every updated fixture still passes on main: 11 failed, 706 passed",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite at 6ec5c9af (cd abx && uv run pytest -q): 718 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: after 1b72c51b only test_stale_ref.py gains 14 lines (5d1719ff, additions only); the 7 existing lines the tests commit itself changes are listed for the verifier's ruling (DECISIONS.md #282 entry)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, main f988e02e on local *.localhost pages (throwaway Chrome :9437): old `Cancel 9:20 AM` ref after a link to the other site and `open` of the same list URL prints ok and the page shows `clicked: Cancel 8:10 AM`; old step-1 `Help` frame ref after the frame went to step 2 on another site prints ok and step 2 shows `clicked: Pay $450 now`; a ref after a replaceState-only click is refused (stale ref); after `back` (bfcache) an old ref clicks its own row",
+      "result": "pass",
+      "evidence": "repro-main.txt"
+    },
+    {
+      "name": "issue proof, branch, same script: the page and frame cases exit 1 `error: stale ref, run snapshot` and the page shows `clicked: nothing`; the replaceState ref clicks `Cancel 9:20 AM`; after `back` the old ref clicks `Cancel 10:30 AM` (same document). Branch better than main on 3 cases, equal on 1, worse on none",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "mutants on a scratch copy (bytecode cache off): URL compare restored, frame identity check removed, page identity read after its AX tree, frame identity read after its AX tree, two unknown identities allowed to match: each killed by the intended test; the unmutated copy passes 11/11",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) on the branch code, screen locked: 189 PASS, 0 FAIL, 5 not exercised (focus), exit 0; new checks 187 (page case refused, nothing clicked), 188 (replaceState ref clicks), 189 (frame case refused, nothing clicked) PASS; the old `stale ref refused after navigation` check PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines. The diff does not touch launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "test-change",
+      "location": "abx/tests/test_frames.py:189,214,216; test_select.py:141; test_snapshot.py:256; test_type.py:64,201 (tests commit 1b72c51b)",
+      "claim": "The tests commit changes 7 existing lines (none after it): two assertions on the saved snapshot state read `doc` instead of `url` (the snapshot no longer saves the url), and five hand-built snapshot states gain `\"doc\": 1.0`, keeping their `url` so they still pass on main. Fake tabs that could not answer the identity read gain lines only. Needs the r1 verifier's ruling (DECISIONS.md #282 entry).",
+      "evidence": "tests-diff.txt, red.txt",
+      "reproduced": true,
+      "fix": "Verifier rules in DECISIONS.md."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "workflow",
+      "location": "evidence/issues/282-ref-document-binding/r1-coder",
+      "claim": "Comment Sicko (no-comments) and /deslop not run: this session has no subagent tool and cursor-team-kit is not installed. no-comments applied by hand: the fix adds one # comment (cmd_snapshot: why the identity is read before the AX tree); the rest of the why sits in the check_ref, frame_tab, read_frames, doc_of and shows docstrings. Tier high asks for a design note reviewed before code; the note is INTENT.md `Data shape` plus the DECISIONS.md entry, for the reviewer round to judge.",
+      "evidence": "git show 6ec5c9af -- abx/abx",
+      "reproduced": true,
+      "fix": "Reviewer reads the docstrings with the diff."
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py cmd_click/cmd_hover/cmd_type/cmd_select/cmd_upload: check_ref() runs before act(), whose pacer.before() may sleep",
+      "claim": "As on main, the page identity is checked before the act's pacing wait, so a load of the same URL in a new process during that wait is not caught for page refs (out-of-process frame refs of click and hover are checked after the wait, in go()). Pre-existing, inferred from the code, not reproduced. Proposed as a follow-up issue.",
+      "evidence": "abx/abx/cli.py check_ref and act (pacer.before before fn())",
+      "reproduced": false,
+      "fix": "Check the page identity again where the ref reaches its Tab (ref_tab), after the wait."
+    },
+    {
+      "id": "C4",
+      "severity": "nit",
+      "lens": "tradeoff",
+      "location": "abx/abx/cli.py read_frames",
+      "claim": "read_frames also serves `text` and `wait --text`, so each listing now reads every out-of-process frame's identity (one isolated-world eval each) that those commands do not use. Kept in read_frames because that is where each frame's AX tree is read, and the identity must be read before it.",
+      "evidence": "git show 6ec5c9af -- abx/abx/cli.py",
+      "reproduced": true,
+      "fix": "None unless a listing's cost matters."
+    }
+  ],
+  "summary": "#282 fixed: refs bind to the document a snapshot read (performance.timeOrigin, read before its AX tree) for the page and each out-of-process frame, not to the URL. Main presses another row's Cancel button and a payment step's Pay button and prints ok; the branch refuses both, and a ref after a replaceState-only click now clicks. 718 unit tests pass, integration 189/0 with focus checks not exercised (screen locked). Seven existing test lines changed in the tests commit await the verifier's ruling."
+}

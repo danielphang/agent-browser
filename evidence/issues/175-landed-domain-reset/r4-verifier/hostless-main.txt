@@ -1,0 +1,111 @@
+$ python3 scripts/e2e_hostless.py --abx <scratch>/v4-175/tree-main/abx --cdp 9343 --pb 8785 --label hostless-main --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+=============== scenario abx-back (hostless-main) ===============
+$ abx open http://[::1]:8785/abx-back   [t0=1797656994.319 t1=1797656998.824 took=4.5s exit=0]
+--- stdout
+ok
+url=http://[::1]:8785/abx-back title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 143s
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 142.9}
+
+$ abx back   [t0=1797656998.824 t1=1797656999.938 took=1.1s exit=0]
+--- stdout
+ok
+url=about:blank title=
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 141.8, '': 1.6}
+
+$ abx open http://[::1]:8785/abx-back   [t0=1797656999.938 t1=1797657142.757 took=142.8s exit=0]
+--- stdout
+ok
+url=http://[::1]:8785/abx-back title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 281s
+--- stderr
+paced: waiting 141.7s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 2} next-minus-t1={'::1': 281.1, '': -141.2}
+
+RESULT abx-back: first 429 wait=143s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=281s (from ::1); ::1 held 281.1s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+
+=============== scenario click-back (hostless-main) ===============
+$ abx open http://[::1]:8785/click-back   [t0=1797657144.827 t1=1797657148.581 took=3.8s exit=0]
+--- stdout
+ok
+url=http://[::1]:8785/click-back title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 139s
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 139.4}
+
+$ abx snapshot   [t0=1797657148.582 t1=1797657148.711 took=0.1s exit=0]
+--- stdout
+ok
+http://[::1]:8785/click-back · Too Many Requests
+- StaticText "slow down" [e4]
+- button "Go back" [e5]
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 139.3}
+
+$ abx click e5   [t0=1797657148.712 t1=1797657290.425 took=141.7s exit=0]
+--- stdout
+ok
+url=about:blank title=
+--- stderr
+paced: waiting 139.2s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 2.0}
+
+$ abx open http://[::1]:8785/click-back   [t0=1797657290.425 t1=1797657293.422 took=3.0s exit=0]
+--- stdout
+ok
+url=http://[::1]:8785/click-back title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 286s
+--- stderr
+paced: waiting 1.9s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 2} next-minus-t1={'::1': 285.7}
+
+RESULT click-back: first 429 wait=139s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=286s (from ::1); ::1 held 285.7s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+
+=============== scenario click-blank (hostless-main) ===============
+$ abx open http://[::1]:8785/click-blank   [t0=1797657295.489 t1=1797657299.213 took=3.7s exit=0]
+--- stdout
+ok
+url=http://[::1]:8785/click-blank title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 143s
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 142.8}
+
+$ abx snapshot   [t0=1797657299.213 t1=1797657299.337 took=0.1s exit=0]
+--- stdout
+ok
+http://[::1]:8785/click-blank · Too Many Requests
+- StaticText "slow down" [e4]
+- link "Leave" [e5] -> about:blank
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 142.6}
+
+$ abx click e5   [t0=1797657299.337 t1=1797657444.493 took=145.2s exit=0]
+--- stdout
+ok
+url=about:blank title=
+--- stderr
+paced: waiting 142.5s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 2.3}
+
+$ abx open http://[::1]:8785/click-blank   [t0=1797657444.493 t1=1797657447.821 took=3.3s exit=0]
+--- stdout
+ok
+url=http://[::1]:8785/click-blank title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 260s
+--- stderr
+paced: waiting 2.2s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 2} next-minus-t1={'::1': 260.2}
+
+RESULT click-blank: first 429 wait=143s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=260s (from ::1); ::1 held 260.2s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+
+b-server document hits: [(1797656997.836, '/abx-back'), (1797657141.773, '/abx-back'), (1797657147.574, '/click-back'), (1797657292.439, '/click-back'), (1797657298.225, '/click-blank'), (1797657446.79, '/click-blank')]
+SUMMARY hostless-main: abx-back=PASS click-back=PASS click-blank=PASS
+exit=0

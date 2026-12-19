@@ -1,0 +1,50 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body; no comments); gh pr 291 (body, ready, head 35d66c43)",
+    "git diff origin/main...HEAD, non-evidence files (diff.txt): DECISIONS.md, DESIGN-abx.md, README.md, abx/abx/cli.py, abx/tests/test_frames.py, abx/tests/test_wait_text.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/spaces.html",
+    "abx/abx/cli.py cmd_wait, listed_frames; abx/abx/page.py TEXT_JS, FRAMES_SEEN_JS, Tab.read",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md, r2-verifier/verdict.json, compare.txt, repro-main.txt, repro-head.txt, integration-run2.txt, unit.txt, head.txt",
+    ".github/workflows/test.yml"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at head 35d66c43 (code equal to 319efa6a plus DECISIONS.md), run by the reviewer: 703 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since the tests commit 67ce3d98 (no merge commits): the only removed test line is test_frames.py:93's regex (2a11bfc2), ruled accepted by the r2 verifier in DECISIONS.md:2250; every other test change adds lines only",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "test behavior, not implementation",
+      "location": "abx/abx/cli.py:525 (`.trim()`); abx/tests/test_wait_text.py:50",
+      "claim": "Dropping the wanted string's leading and trailing whitespace is a decided, user-visible behaviour (DECISIONS.md #273 entry; the verifier's hand-padded rows), but no committed test catches its removal. With `.trim()` deleted from cmd_wait, all 14 test_wait_text.py cases still pass. A string copied with a leading or trailing line break at a page edge then times out again: on spaces.html's text, `\"\\nTee times Monday\"` and `\"7:05 AM $45\\n\"` match with the trim and miss without it.",
+      "evidence": "mutation-no-trim.txt (cli.py:525 without .trim(): 14 passed); trim-cases.txt (node: head(trim)=true no-trim=false for both strings)",
+      "reproduced": true,
+      "fix": "Add a new test function (added lines only, so no ruling): `@pytest.mark.parametrize(\"text\", [\"\\nTee times Monday\", \"7:05 AM $45\\n\"])` asserting `wait(tmp_path, text) == (0, f\"url={URL} title=Spaces\")`. It must be red with the trim removed."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "minimize reader load",
+      "location": "abx/tests/test_wait_text.py:28 and :67",
+      "claim": "NodeChrome reads the module global PAGE at call time, and the U+FEFF/U+001F test swaps the page with `monkeypatch.setitem(globals(), \"PAGE\", EDGES)`. A reader has to know the fake reads a global late to see which page a test runs on.",
+      "evidence": "test_wait_text.py:28 `json.dumps(PAGE)` inside send(); :67 `monkeypatch.setitem(globals(), \"PAGE\", EDGES)`",
+      "reproduced": true,
+      "fix": "Optional: give NodeChrome the page (`NodeChrome(page)`, `wait(tmp_path, text, page=PAGE)`). It changes existing test lines, so it needs a verifier ruling; leave it unless a fix wave already touches the file."
+    }
+  ],
+  "summary": "The fix is correct and small: one JS rule collapses whitespace on both the page text and the wanted string in the isolated world (cli.py:525), the page and listed frames share the expression, and a raw substring stays a substring, so nothing main finds is lost. No new CDP method or tell; only the evaluated string changed. SKILL.md, DESIGN-abx.md, README (node) and DECISIONS.md are updated. The Done-when holds in the raw files: r2-verifier/repro-main.txt times out on `Tee times Monday` and `Book now` (exit 1, 3.3 s), repro-head.txt exits 0 in 0.12 s, and integration-run2.txt line 130 passes the #273 check with four 0.12 s waits (176 PASS, 0 FAIL). Unit 703 passed at the head. The one changed test line is ruled. One should-fix (RV1): the trim of the wanted string has no test that catches its removal. One nit (RV2): the test swaps a module global the fake reads. Already on the verifier's list, not repeated: V3 (a blank --text exits 0 at once) and R2-1 (the PR body still says the test_frames.py line waits for a ruling)."
+}

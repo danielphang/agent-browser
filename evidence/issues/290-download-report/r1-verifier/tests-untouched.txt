@@ -1,0 +1,29 @@
+# tests-untouched: branch commits after tests commit 54030360 (no merge commits on the branch)
+$ git log --merges --oneline 54030360..HEAD
+$ git log -p --first-parent --no-merges 54030360..HEAD -- abx/tests stealth-check/t_abx.py
+(end; empty = untouched)
+
+# the tests commit itself: removed lines in abx/tests and t_abx.py (lines starting with '-' excluding ---)
+$ git show 54030360 -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]' | wc -l
+       0
+
+# fixture files changed after the tests commit (outside the rule's paths)
+$ git diff --stat 54030360 HEAD -- stealth-check ':!stealth-check/t_abx.py'
+ stealth-check/server.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+diff --git a/stealth-check/server.py b/stealth-check/server.py
+index fba453d8..4f4f3c3f 100644
+--- a/stealth-check/server.py
++++ b/stealth-check/server.py
+@@ -7,8 +7,9 @@ class H(http.server.SimpleHTTPRequestHandler):
+         if HDRLOG:  # request headers in the order sent (TELLS B8: open vs link click vs typed URL)
+             open(HDRLOG,'a').write(json.dumps({'wall':int(time.time()*1000),'path':s.path,'headers':list(s.headers.items())})+'\n')
+         super().do_GET()
+-    def end_headers(s):  # #290: a .csv is a file to save (an attachment), as a bank statement is
+-        if s.path.split('?')[0].endswith('.csv'): s.send_header('Content-Disposition','attachment')
++    def end_headers(s):  # #290: a .csv is a file to save, never from Chrome's cache, as a bank statement is
++        if s.path.split('?')[0].endswith('.csv'):
++            s.send_header('Content-Disposition','attachment'); s.send_header('Cache-Control','no-store')
+         super().end_headers()
+     def do_POST(s):
+         n=int(s.headers.get('content-length',0)); b=s.rfile.read(n)

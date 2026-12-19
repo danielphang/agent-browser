@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>v277</title>
+<style>body{margin:16px;font-family:sans-serif} button,input,select{font-size:18px;margin:3px}</style>
+<body>
+<p><button id=cont disabled title="Fill in every field first" onclick="document.title+='+cont'">Continue <span>now</span></button>
+<button id=aria aria-disabled=true onclick="document.title+='+aria'">Aria Go</button></p>
+<p><label><input type=checkbox id=agree disabled> Agree terms</label></p>
+<fieldset disabled><legend><button id=leg onclick="document.title+='+leg'">In legend</button></legend><button id=fs>In body</button></fieldset>
+<p><select id=sel disabled><option>One</option><option>Two</option></select>
+<select id=lb multiple size=3 aria-label="Pick"><option>Alpha</option><option disabled>Beta</option><optgroup label=G disabled><option>Gamma</option></optgroup></select></p>
+<p><input type=file id=f disabled aria-label="Doc file"> <input type=text id=t disabled aria-label="Name"></p>
+<iframe src="v277f.html" width=400 height=80></iframe>
+<p id=log>none</p>
+<div style="height:1600px"></div>
+<p><button id=far disabled>Far away</button></p>
+<script>
+const c={}; const tg=[];
+for (const t of ['pointermove','mousemove','pointerdown','mousedown','pointerup','mouseup','click','wheel','change','input'])
+  addEventListener(t, e => { c[t]=(c[t]||0)+1; if(!/move|wheel/.test(t)) tg.push(t+':'+(e.target.id||e.target.localName));
+    document.getElementById('log').textContent='EV '+JSON.stringify(c)+' T '+tg.slice(-8).join(' '); }, true);
+</script>
+<script src=probe.js></script>
+</body>

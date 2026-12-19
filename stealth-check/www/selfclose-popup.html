@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>Pick a seat</title>
+<body><h1>Pick a seat</h1>
+<p>#146: a seat button writes the seat into the page that opened this tab, then closes this tab: at once, or 6 s
+later (after the click's command has returned).</p>
+<button onclick="pick('12A', 0)">Seat 12A</button>
+<button onclick="pick('14C', 6000)">Seat 14C</button>
+<script>
+function pick(seat, ms) {
+  opener.document.getElementById('picked').textContent = 'picked: ' + seat;
+  setTimeout(() => window.close(), ms);
+}
+</script></body>

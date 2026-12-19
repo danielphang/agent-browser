@@ -1,0 +1,409 @@
+$ abx open http://127.0.0.1:8838/fields.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8838/fields.html title=fields
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8838/page2.html
+- textbox "Focus box" = "typed" (focused) [e14]
+- StaticText "has text" [e99]
+--- stderr
+
+
+$ abx type e99  hello
+exit 1
+--- stdout
+error: not clickable (not an element)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-ver286-main-txnyxkqd/home/runs/2026-12-08/155349-type.png
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8838/page2.html
+- textbox "Focus box" = "typed" (focused) [e14]
+- StaticText "has text" [e99]
+--- stderr
+
+
+$ abx text
+exit 0
+--- stdout
+ok
+Fields page
+
+Date 
+
+Empty box 
+
+Search box 
+
+Reply 
+
+Hello there
+
+Count 
+
+City 
+
+Hebrew name 
+
+Hebrew city 
+
+Password 
+
+Notes 
+
+ Twilight  Early bird 
+
+ 2 players  4 players
+
+Course 
+North
+South
+
+7:00 AM
+7:10 AM
+7:20 AM
+
+Menu More
+
+Book now Search
+
+Mute
+
+Page two
+
+has text
+
+
+
+- iframe "Rich Text Area" -> about:srcdoc
+
+
+--- stderr
+
+
+$ abx open http://127.0.0.1:8838/edges.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8838/edges.html title=edges
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/edges.html · edges
+- heading "Edges" [e144]
+- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut." [e147]
+- StaticText "Paragraph two ends with the word zebra." [e149]
+- StaticText "Before link" [e151]
+- link "inside link" [e152] -> http://127.0.0.1:8838/page2.html
+- StaticText "after." [e154]
+- heading "Inner heading" [e155]
+- button "Widget button" [e157]
+- StaticText "tab child" [e159]
+- StaticText "plain only" [e160]
+- StaticText "Inline:" [e162]
+- StaticText "inline span" [e163]
+- StaticText "island" [e164]
+- StaticText "nested editable" [e165]
+- dialog "Compose" [e166]
+- StaticText "readonly ce" [e167]
+- StaticText "role none ce" [e168]
+- StaticText "doc role" [e169]
+- StaticText "app role" [e170]
+- StaticText "group role" [e171]
+- StaticText "item one" [e172]
+- StaticText "cell one" [e176]
+- StaticText "ce false" [e177]
+- StaticText "Comment" [e178]
+- StaticText "tabindex minus one" [e179]
+- StaticText "bold" [e180]
+- StaticText "and" [e181]
+- StaticText "italic" [e182]
+--- stderr
+
+
+$ abx snapshot --all
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/edges.html · edges
+- heading "Edges" [e144]
+- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut." [e147]
+- StaticText "Paragraph two ends with the word zebra." [e149]
+- StaticText "Before link" [e151]
+- link "inside link" [e152] -> http://127.0.0.1:8838/page2.html
+- StaticText "after." [e154]
+- heading "Inner heading" [e155]
+- button "Widget button" [e157]
+- StaticText "tab child" [e159]
+- StaticText "plain only" [e160]
+- StaticText "Inline:" [e162]
+- StaticText "inline span" [e163]
+- StaticText "island" [e164]
+- StaticText "nested editable" [e165]
+- dialog "Compose" [e166]
+  - generic "Message body" [e209]
+- StaticText "readonly ce" [e167]
+- StaticText "role none ce" [e168]
+- document "Doc role" = "doc role" [e192]
+  - StaticText "doc role" [e169]
+- application "App role" = "app role" [e193]
+  - StaticText "app role" [e170]
+- group "Group role" = "group role" [e194]
+  - StaticText "group role" [e171]
+- StaticText "item one" [e172]
+- cell "cell one" [e175]
+  - StaticText "cell one" [e176]
+- StaticText "ce false" [e177]
+- generic "Comment" [e198]
+- StaticText "Comment" [e178]
+- generic "Write a comment" [e200]
+- StaticText "tabindex minus one" [e179]
+- StaticText "bold" [e180]
+- StaticText "and" [e181]
+- StaticText "italic" [e182]
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/edges.html · edges
+- StaticText "Paragraph two ends with the word zebra." [e149]
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/edges.html · edges
+- heading "Edges" [e144]
+- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut." [e147]
+- StaticText "Paragraph two ends with the word zebra." [e149]
+- StaticText "Before link" [e151]
+- link "inside link" [e152] -> http://127.0.0.1:8838/page2.html
+- StaticText "after." [e154]
+- heading "Inner heading" [e155]
+- button "Widget button" [e157]
+- StaticText "tab child" [e159]
+- StaticText "plain only" [e160]
+- StaticText "Inline:" [e162]
+- StaticText "inline span" [e163]
+- StaticText "island" [e164]
+- StaticText "nested editable" [e165]
+- dialog "Compose" [e166]
+- StaticText "readonly ce" [e167]
+- StaticText "role none ce" [e168]
+- StaticText "doc role" [e169]
+- StaticText "app role" [e170]
+- StaticText "group role" [e171]
+- StaticText "item one" [e172]
+- StaticText "cell one" [e176]
+- StaticText "ce false" [e177]
+- StaticText "Comment" [e178]
+- StaticText "tabindex minus one" [e179]
+- StaticText "bold" [e180]
+- StaticText "and" [e181]
+- StaticText "italic" [e182]
+--- stderr
+
+
+$ abx text
+exit 0
+--- stdout
+ok
+Edges
+
+Paragraph one is long enough that, together with the next one, it passes the hundred character cut.
+
+Paragraph two ends with the word zebra.
+
+Before link inside link after.
+
+Inner heading
+Widget button
+tab child
+plain only
+
+Inline: inline span
+
+island
+nested editable
+readonly ce
+role none ce
+doc role
+app role
+group role
+item one
+cell one
+ce false
+Comment
+tabindex minus one
+bold and italic
+--- stderr
+
+
+$ abx open http://127.0.0.1:8838/bodyce.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8838/bodyce.html title=bodyce
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/bodyce.html · bodyce
+- heading "Article title" [e218]
+- StaticText "First paragraph of an article that the agent wants to read in full, well past the hundred character cut of a value." [e221]
+- StaticText "Second paragraph mentions the word walrus." [e223]
+- link "A link" [e225] -> http://127.0.0.1:8838/page2.html
+- StaticText "and" [e227]
+- button "A button" [e228]
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/bodyce.html · bodyce
+- StaticText "Second paragraph mentions the word walrus." [e223]
+--- stderr
+
+
+$ abx text
+exit 0
+--- stdout
+ok
+Article title
+
+First paragraph of an article that the agent wants to read in full, well past the hundred character cut of a value.
+
+Second paragraph mentions the word walrus.
+
+A link and A button
+--- stderr
+
+
+$ abx open http://127.0.0.1:8838/designmode.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8838/designmode.html title=designmode
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8838/designmode.html · designmode
+- StaticText "Top text outside." [e235]
+- iframe "Design mode" -> about:srcdoc
+  - StaticText "design mode text" [f1e237]
+--- stderr
+
+

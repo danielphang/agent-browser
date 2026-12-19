@@ -1,0 +1,34 @@
+# each mutant must make the test fail; the unmutated code must pass
+$ cd abx && uv run python <scratchpad>/mutate274.py
+unmutated: test PASSED
+mutant 1, required/invalid dropped from STATES: test FAILED
+mutant 2, any non-empty token (incl. invalid "false") counts as set: test FAILED
+exit 0
+
+# script:
+"""Run the trimmed #274 test against two mutants of page.py's state filter; each must fail."""
+import sys
+sys.path.insert(0, "tests")
+from abx import page
+import test_snapshot as t
+
+orig_states, orig_extra = page.STATES, page._extra
+
+def run(label):
+    try:
+        t.test_required_and_invalid_fields_are_marked()
+        print(f"{label}: test PASSED")
+    except AssertionError:
+        print(f"{label}: test FAILED")
+
+run("unmutated")
+page.STATES = tuple(s for s in orig_states if s not in ("required", "invalid"))
+run("mutant 1, required/invalid dropped from STATES")
+page.STATES = orig_states
+
+def loose_extra(node):
+    props = {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
+    states = [s for s in page.STATES if props.get(s) not in (None, False)]
+    return f' ({", ".join(states)})' if states else ""
+page._extra = loose_extra
+run('mutant 2, any non-empty token (incl. invalid "false") counts as set')

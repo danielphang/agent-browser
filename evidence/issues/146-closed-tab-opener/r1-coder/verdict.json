@@ -1,0 +1,121 @@
+{
+ "stage": "issue-146-code",
+ "round": 1,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 146 --comments",
+  "abx/abx/cli.py",
+  "abx/abx/page.py",
+  "abx/abx/cdp.py",
+  "abx/abx/chrome.py",
+  "abx/tests/test_tabs.py",
+  "abx/tests/test_back_close.py",
+  "abx/tests/test_hung_page.py",
+  "abx/tests/test_status.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/server.py",
+  "stealth-check/www/tabs.html",
+  "stealth-check/www/leaveguard.html",
+  "skills/browser/SKILL.md",
+  "DESIGN-abx.md",
+  "TELLS.md",
+  "DECISIONS.md",
+  "README.md",
+  "evidence/issues/106-close-tab-opener/r1-verifier/repro.py"
+ ],
+ "checks": [
+  {
+   "name": "red run on tests commit 3d15ce5 with main's code: the 5 new behaviours fail for the issue's reasons (new window x2, act ends `settle: timeout`/`url=?`, hand-off wording lacks the slow close, back goes to entry 0 not 2); 'opener gone too -> new window' passes on main as a guard",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "unit suite on the branch (602 passed in 38.23s)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py on the branch (SUMMARY: 132 PASS, 0 FAIL, 7 not exercised, 256 INFO; exit 0; FAIL lines: 0)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof, t_abx.py check 131: closing click < 5 s with `closed tab:` and the opener's url=, next snapshot the opener with the picked seat and typed notes, no page added",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof, t_abx.py check 132: tab closing 6 s after the click -> next command `closed tab:` and the opener, no page added",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same repro.py: click 26.1 s -> 1.1 s; next snapshot about:blank (new window) -> opener with pick and notes; late close pages 4 -> 5 vs 3 -> 3",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "main side of the same reproduction (defect present on 826c34a)",
+   "result": "pass",
+   "evidence": "repro-main.txt"
+  },
+  {
+   "name": "t_abx.py checks 131/132 alone (self_close_only.py) at the fix: 2 PASS; and with abx/abx stashed to main's code: 2 FAIL (26.2 s settle timeout; next snapshot about:blank)",
+   "result": "pass",
+   "evidence": "self-close-only.txt"
+  },
+  {
+   "name": "tests-untouched diff vs tests commit 3d15ce5: abx/tests untouched; one t_abx.py line changed in commit 3fc62ab (check 132 header after `closed tab:`), recorded in DECISIONS.md for the r1 verifier's ruling",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "focus/frontmost checks of t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked during every run: screen-state-integration.txt, screen-state-integration-1.txt, screen-state-repro-branch.txt, screen-state-self-close-only.txt = com.apple.loginwindow"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C146-4",
+   "severity": "nit",
+   "lens": "test-change",
+   "location": "stealth-check/t_abx.py check_self_close, check 132 (commit 3fc62ab)",
+   "claim": "NEEDS THE r1 VERIFIER'S RULING (test-change rule): one t_abx.py line changed after the tests commit. The first full run (integration-1.txt) failed check 132 only because the check read output line 1 as the snapshot header, which is the `closed tab:` line attach prints first; every behaviour held in the raw transcript. Now it asserts both lines in order. The same run's other FAIL was the #34 wait-popup check, the open flake #149: the server never received /waitpopup.html?popup=1 (integration-1-run/headers.jsonl), so the popup never opened and no adoption code ran.",
+   "evidence": "integration-1.txt; integration-1-run/transcript.txt; integration-1-run/headers.jsonl; self-close-only.txt; self-close-only-main.txt; tests-diff.txt",
+   "reproduced": true,
+   "fix": "verifier rules in DECISIONS.md"
+  },
+  {
+   "id": "C146-1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py cmd_back go()",
+   "claim": "R106-1 residual: history is re-read after the pacer wait; if the page itself went back to its first entry during that wait, currentIndex-1 is -1 and back navigates to the last entry. Not observed; needs a page that navigates back on its own mid-wait.",
+   "reproduced": false,
+   "fix": "if the re-read currentIndex is 0, fail with `no previous page in this tab`"
+  },
+  {
+   "id": "C146-2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/cli.py Run.main (generic except)",
+   "claim": "A non-act command (snapshot/text/wait/screenshot) whose tab closes while it runs ends with `error: TabClosed: <method>: Session with given id not found.` (exit 1) instead of continuing in the opener; the next command continues there. Out of scope in INTENT.md.",
+   "reproduced": false,
+   "fix": "catch TabClosed in Run.main for non-act commands and call to_opener, or print a readable error"
+  },
+  {
+   "id": "C146-3",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/cli.py attach",
+   "claim": "Deviation from the issue's suggestion: attach prints only `closed tab: <url>` (like its `new tab:` line), not also the opener's url= line; recorded in DECISIONS.md.",
+   "fix": "append the opener's location line in attach's closed branch if reviewers want it"
+  }
+ ],
+ "summary": "Implemented #146 on issue/146-closed-tab-opener: TabClosed from Tab.send on -32001 for the page's session, act continues in the remembered opener, attach continues there when the tab is gone by the next command, opener/url kept in agent state, back's slow-close wording, R106-1 history re-read, R106-2 kept. Tests commit 3d15ce5 adds lines only. The final integration run and the unit run are at HEAD 3fc62ab. One t_abx.py test line changed after the tests commit (C146-4) and needs the r1 verifier's ruling. repro-branch.txt ran the fix before it was committed and before the to_opener no-opener error text was reworded; that path is not on the repro's route (repro-branch-sha.txt). Comment Sicko (no-comments) could not run: this role has no subagent tool."
+}

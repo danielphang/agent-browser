@@ -1,0 +1,557 @@
+$ abx open http://127.0.0.1:8843/fields.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/fields.html title=fields
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8843/page2.html
+- textbox "Focus box" = "typed" (focused) [e14]
+- textbox "" = "has text" [e110]
+- textbox "" [e138]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" [f1e141]
+--- stderr
+
+
+$ abx type e110  hello
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/fields.html title=fields
+--- stderr
+
+
+$ abx type e138  hello
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/fields.html title=fields
+--- stderr
+
+
+$ abx type f1e141  hello
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/fields.html title=fields
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8843/page2.html
+- textbox "Focus box" = "typed" [e14]
+- textbox "" = "has text hello" [e110]
+- textbox "" = "hello" [e138]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "hello" (focused) [f1e141]
+--- stderr
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/fields.html · fields
+- textbox "" = "has text hello" [e110]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/rte-long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/rte-long.html title=rte-long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/rte-long.html · rte-long
+- heading "Edit post" [e147]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e159]
+    - heading "Opening hours" [f1e149]
+    - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e152]
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e154]
+--- stderr
+
+
+$ abx snapshot --find closed on public
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/rte-long.html · rte-long
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e159]
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e154]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/long.html title=long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e160]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The textarea ends with the word walrus." [e165]
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e161]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The input ends with the word otter." [e168]
+- textbox "Long password" = "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••…" [e162]
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e170]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The role box ends with the word heron." [e171]
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e177]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e173]
+  - StaticText "The bare div ends with the word zebra." [e175]
+- textbox "" = "short text" [e178]
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e177]
+  - StaticText "The bare div ends with the word zebra." [e175]
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e160]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The textarea ends with the word walrus." [e165]
+--- stderr
+
+
+$ abx snapshot --find heron
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e170]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The role box ends with the word heron." [e171]
+--- stderr
+
+
+$ abx snapshot --find otter
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e161]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The input ends with the word otter." [e168]
+--- stderr
+
+
+$ abx snapshot --find secretword
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+(nothing matches "secretword")
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/edges.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/edges.html title=edges
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/edges.html · edges
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …" [e224]
+  - StaticText "Paragraph two ends with the word zebra." [e190]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/nested.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/nested.html title=nested
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/nested.html · nested
+- textbox "" = "tab child" [e287]
+- textbox "" = "deep tab" [e288]
+- textbox "" = "Hello @ann there" [e289]
+- textbox "" = "span tab" [e290]
+- textbox "" = "deeper" [e291]
+- textbox "" = "a link in link" [e292]
+  - link "a link in link" [e267] -> http://127.0.0.1:8843/page2.html
+- textbox "" = "caption text" [e293]
+- textbox "" = "island nested editable" [e296]
+- textbox "" = "inner ce true" [e297]
+- textbox "" = "host in wrappers" [e298]
+- textbox "" = "li tab" [e299]
+- textbox "" = "btn in editor" [e300]
+  - button "btn in editor" [e281]
+- heading "editable title" [e283]
+  - textbox "" = "editable title" [e301]
+- textbox "Role box" = "tab in role box" [e285]
+--- stderr
+
+
+$ abx type e287  Q
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/nested.html title=nested
+--- stderr
+
+
+$ abx text
+exit 0
+--- stdout
+ok
+tab child Q
+deep tab
+
+Hello @ann there
+
+span tab
+deeper
+a link in link
+caption text
+island
+nested editable
+inner ce true
+host in wrappers
+li tab
+btn in editor
+editable title
+tab in role box
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/bigtextarea.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/bigtextarea.html title=bigtextarea
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/bigtextarea.html · bigtextarea
+- heading "Editing Article" [e328]
+- textbox "Source" = "== Section 0 == Line 0 of the article source, with some words to make it look like wiki markup [[Lin…" [e325]
+  - StaticText "== Section 0 ==" [e330]
+  - StaticText "Line 0 of the article source, with some words to make it look like wiki markup [[Link 0]] and more text here." [e332]
+  - StaticText "== Section 1 ==" [e334]
+  - StaticText "Line 1 of the article source, with some words to make it look like wiki markup [[Link 1]] and more text here." [e336]
+  - StaticText "== Section 2 ==" [e338]
+  - StaticText "Line 2 of the article source, with some words to make it look like wiki markup [[Link 2]] and more text here." [e340]
+  - StaticText "== Section 3 ==" [e342]
+  - StaticText "Line 3 of the article source, with some words to make it look like wiki markup [[Link 3]] and more text here." [e344]
+  - StaticText "== Section 4 ==" [e346]
+  - StaticText "Line 4 of the article source, with some words to make it look like wiki markup [[Link 4]] and more text here." [e348]
+  - StaticText "== Section 5 ==" [e350]
+  - StaticText "Line 5 of the article source, with some words to make it look like wiki markup [[Link 5]] and more text here." [e352]
+  - StaticText "== Section 6 ==" [e354]
+  - StaticText "Line 6 of the article source, with some words to make it look like wiki markup [[Link 6]] and more text here." [e356]
+  - StaticText "== Section 7 ==" [e358]
+  - StaticText "Line 7 of the article source, with some words to make it look like wiki markup [[Link 7]] and more text here." [e360]
+  - StaticText "== Section 8 ==" [e362]
+  - StaticText "Line 8 of the article source, with some words to make it look like wiki markup [[Link 8]] and more text here." [e364]
+  - StaticText "== Section 9 ==" [e366]
+  - StaticText "Line 9 of the article source, with some words to make it look like wiki markup [[Link 9]] and more text here." [e368]
+  - StaticText "== Section 10 ==" [e370]
+  - StaticText "Line 10 of the article source, with some words to make it look like wiki markup [[Link 10]] and more text here." [e372]
+  - StaticText "== Section 11 ==" [e374]
+  - StaticText "Line 11 of the article source, with some words to make it look like wiki markup [[Link 11]] and more text here." [e376]
+  - StaticText "== Section 12 ==" [e378]
+  - StaticText "Line 12 of the article source, with some words to make it look like wiki markup [[Link 12]] and more text here." [e380]
+  - StaticText "== Section 13 ==" [e382]
+  - StaticText "Line 13 of the article source, with some words to make it look like wiki markup [[Link 13]] and more text here." [e384]
+  - StaticText "== Section 14 ==" [e386]
+  - StaticText "Line 14 of the article source, with some words to make it look like wiki markup [[Link 14]] and more text here." [e388]
+  - StaticText "== Section 15 ==" [e390]
+  - StaticText "Line 15 of the article source, with some words to make it look like wiki markup [[Link 15]] and more text here." [e392]
+  - StaticText "== Section 16 ==" [e394]
+  - StaticText "Line 16 of the article source, with some words to make it look like wiki markup [[Link 16]] and more text here." [e396]
+  - StaticText "== Section 17 ==" [e398]
+  - StaticText "Line 17 of the article source, with some words to make it look like wiki markup [[Link 17]] and more text here." [e400]
+  - StaticText "== Section 18 ==" [e402]
+  - StaticText "Line 18 of the article source, with some words to make it look like wiki markup [[Link 18]] and more text here." [e404]
+  - StaticText "== Section 19 ==" [e406]
+  - StaticText "Line 19 of the article source, with some words to make it look like wiki markup [[Link 19]] and more text here." [e408]
+  - StaticText "== Section 20 ==" [e410]
+  - StaticText "Line 20 of the article source, with some words to make it look like wiki markup [[Link 20]] and more text here." [e412]
+  - StaticText "== Section 21 ==" [e414]
+  - StaticText "Line 21 of the article source, with some words to make it look like wiki markup [[Link 21]] and more text here." [e416]
+  - StaticText "== Section 22 ==" [e418]
+  - StaticText "Line 22 of the article source, with some words to make it look like wiki markup [[Link 22]] and more text here." [e420]
+  - StaticText "== Section 23 ==" [e422]
+  - StaticText "Line 23 of the article source, with some words to make it look like wiki markup [[Link 23]] and more text here." [e424]
+  - StaticText "== Section 24 ==" [e426]
+  - StaticText "Line 24 of the article source, with some words to make it look like wiki markup [[Link 24]] and more text here." [e428]
+  - StaticText "== Section 25 ==" [e430]
+  - StaticText "Line 25 of the article source, with some words to make it look like wiki markup [[Link 25]] and more text here." [e432]
+  - StaticText "== Section 26 ==" [e434]
+  - StaticText "Line 26 of the article source, with some words to make it look like wiki markup [[Link 26]] and more text here." [e436]
+  - StaticText "== Section 27 ==" [e438]
+  - StaticText "Line 27 of the article source, with some words to make it look like wiki markup [[Link 27]] and more text here." [e440]
+  - StaticText "== Section 28 ==" [e442]
+  - StaticText "Line 28 of the article source, with some words to make it look like wiki markup [[Link 28]] and more text here." [e444]
+  - StaticText "== Section 29 ==" [e446]
+  - StaticText "Line 29 of the article source, with some words to make it look like wiki markup [[Link 29]] and more text here." [e448]
+  - StaticText "== Section 30 ==" [e450]
+  - StaticText "Line 30 of the article source, with some words to make it look like wiki markup [[Link 30]] and more text here." [e452]
+  - StaticText "== Section 31 ==" [e454]
+  - StaticText "Line 31 of the article source, with some words to make it look like wiki markup [[Link 31]] and more text here." [e456]
+  - StaticText "== Section 32 ==" [e458]
+  - StaticText "Line 32 of the article source, with some words to make it look like wiki markup [[Link 32]] and more text here." [e460]
+  - StaticText "== Section 33 ==" [e462]
+  - StaticText "Line 33 of the article source, with some words to make it look like wiki markup [[Link 33]] and more text here." [e464]
+  - StaticText "== Section 34 ==" [e466]
+  - StaticText "Line 34 of the article source, with some words to make it look like wiki markup [[Link 34]] and more text here." [e468]
+  - StaticText "== Section 35 ==" [e470]
+  - StaticText "Line 35 of the article source, with some words to make it look like wiki markup [[Link 35]] and more text here." [e472]
+  - StaticText "== Section 36 ==" [e474]
+  - StaticText "Line 36 of the article source, with some words to make it look like wiki markup [[Link 36]] and more text here." [e476]
+  - StaticText "== Section 37 ==" [e478]
+  - StaticText "Line 37 of the article source, with some words to make it look like wiki markup [[Link 37]] and more text here." [e480]
+  - StaticText "== Section 38 ==" [e482]
+  - StaticText "Line 38 of the article source, with some words to make it look like wiki markup [[Link 38]] and more text here." [e484]
+  - StaticText "== Section 39 ==" [e486]
+  - StaticText "Line 39 of the article source, with some words to make it look like wiki markup [[Link 39]] and more text here." [e488]
+  - StaticText "== Section 40 ==" [e490]
+  - StaticText "Line 40 of the article source, with some words to make it look like wiki markup [[Link 40]] and more text here." [e492]
+  - StaticText "== Section 41 ==" [e494]
+  - StaticText "Line 41 of the article source, with some words to make it look like wiki markup [[Link 41]] and more text here." [e496]
+  - StaticText "== Section 42 ==" [e498]
+  - StaticText "Line 42 of the article source, with some words to make it look like wiki markup [[Link 42]] and more text here." [e500]
+  - StaticText "== Section 43 ==" [e502]
+  - StaticText "Line 43 of the article source, with some words to make it look like wiki markup [[Link 43]] and more text here." [e504]
+  - StaticText "== Section 44 ==" [e506]
+  - StaticText "Line 44 of the article source, with some words to make it look like wiki markup [[Link 44]] and more text here." [e508]
+  - StaticText "== Section 45 ==" [e510]
+  - StaticText "Line 45 of the article source, with some words to make it look like wiki markup [[Link 45]] and more text here." [e512]
+  - StaticText "== Section 46 ==" [e514]
+  - StaticText "Line 46 of the article source, with some words to make it look like wiki markup [[Link 46]] and more text here." [e516]
+  - StaticText "== Section 47 ==" [e518]
+  - StaticText "Line 47 of the article source, with some words to make it look like wiki markup [[Link 47]] and more text here." [e520]
+  - StaticText "== Section 48 ==" [e522]
+  - StaticText "Line 48 of the article source, with some words to make it look like wiki markup [[Link 48]] and more text here." [e524]
+  - StaticText "== Section 49 ==" [e526]
+  - StaticText "Line 49 of the article source, with some words to make it look like wiki markup [[Link 49]] and more text here." [e528]
+  - StaticText "== Section 50 ==" [e530]
+  - StaticText "Line 50 of the article source, with some words to make it look like wiki markup [[Link 50]] and more text here." [e532]
+  - StaticText "== Section 51 ==" [e534]
+  - StaticText "Line 51 of the article source, with some words to make it look like wiki markup [[Link 51]] and more text here." [e536]
+  - StaticText "== Section 52 ==" [e538]
+  - StaticText "Line 52 of the article source, with some words to make it look like wiki markup [[Link 52]] and more text here." [e540]
+  - StaticText "== Section 53 ==" [e542]
+  - StaticText "Line 53 of the article source, with some words to make it look like wiki markup [[Link 53]] and more text here." [e544]
+  - StaticText "== Section 54 ==" [e546]
+  - StaticText "Line 54 of the article source, with some words to make it look like wiki markup [[Link 54]] and more text here." [e548]
+  - StaticText "== Section 55 ==" [e550]
+  - StaticText "Line 55 of the article source, with some words to make it look like wiki markup [[Link 55]] and more text here." [e552]
+  - StaticText "== Section 56 ==" [e554]
+  - StaticText "Line 56 of the article source, with some words to make it look like wiki markup [[Link 56]] and more text here." [e556]
+  - StaticText "== Section 57 ==" [e558]
+  - StaticText "Line 57 of the article source, with some words to make it look like wiki markup [[Link 57]] and more text here." [e560]
+  - StaticText "== Section 58 ==" [e562]
+  - StaticText "Line 58 of the article source, with some words to make it look like wiki markup [[Link 58]] and more text here." [e564]
+  - StaticText "== Section 59 ==" [e566]
+  - StaticText "Line 59 of the article source, with some words to make it look like wiki markup [[Link 59]] and more text here." [e568]
+  - StaticText "== Section 60 ==" [e570]
+  - StaticText "Line 60 of the article source, with some words to make it look like wiki markup [[Link 60]] and more text here." [e572]
+  - StaticText "== Section 61 ==" [e574]
+  - StaticText "Line 61 of the article source, with some words to make it look like wiki markup [[Link 61]] and more text here." [e576]
+  - StaticText "== Section 62 ==" [e578]
+  - StaticText "Line 62 of the article source, with some words to make it look like wiki markup [[Link 62]] and more text here." [e580]
+  - StaticText "== Section 63 ==" [e582]
+  - StaticText "Line 63 of the article source, with some words to make it look like wiki markup [[Link 63]] and more text here." [e584]
+  - StaticText "== Section 64 ==" [e586]
+  - StaticText "Line 64 of the article source, with some words to make it look like wiki markup [[Link 64]] and more text here." [e588]
+  - StaticText "== Section 65 ==" [e590]
+  - StaticText "Line 65 of the article source, with some words to make it look like wiki markup [[Link 65]] and more text here." [e592]
+  - StaticText "== Section 66 ==" [e594]
+… truncated (110 more lines; use --max)
+--- stderr
+
+
+$ abx snapshot --find publish
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/bigtextarea.html · bigtextarea
+- button "Publish changes" [e811]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/links.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/links.html title=links
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "walrus")
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "zebra")
+--- stderr
+
+
+$ abx snapshot --find san jose
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+- textbox "City" = "San Jose" [e818]
+--- stderr
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+- textbox "" = "has text" [e833]
+--- stderr
+
+
+$ abx snapshot --find example
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "example")
+--- stderr
+
+

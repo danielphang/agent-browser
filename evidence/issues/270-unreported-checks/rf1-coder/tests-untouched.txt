@@ -1,0 +1,33 @@
+# rf1 coder: test-change check. Tests commit 69d1b061 (r1-coder/tests-commit.txt). The r1 verifier ruled the 3 t_abx.py lines changed before 87276f58 (DECISIONS.md '#270: r1 verifier rules ...').
+$ git log --merges --oneline 69d1b061..HEAD   # merge commits on the branch (none means no remerge-diff to check)
+[exit 0]
+
+$ git diff --numstat 87276f58 HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave only (added, removed, path)
+9	0	abx/tests/test_it_status.py
+[exit 0]
+
+$ git diff 87276f58 HEAD -- abx/tests stealth-check/t_abx.py | grep -cE '^-([^-]|$)'   # removed or changed test lines in this wave
+0
+
+$ git diff 87276f58 HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_it_status.py b/abx/tests/test_it_status.py
+index 63ab91b5..6b7a1c9b 100644
+--- a/abx/tests/test_it_status.py
++++ b/abx/tests/test_it_status.py
+@@ -120,3 +120,12 @@ def test_a_run_that_reported_every_check_gains_no_row(t):
+     before = list(t.RESULTS)
+     t.fail_unreported()
+     assert t.RESULTS == before
++
++
++def test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with(t):
++    t.PRE_FRONT["bundle"] = "com.apple.Terminal"
++    report_all_but(t, {"back"})
++    assert any(n.startswith("back: ") for _, n, *_ in t.RESULTS)
++    reported = len(t.RESULTS)
++    t.fail_unreported()
++    assert [(st, n) for st, n, *_ in t.RESULTS[reported:]] == [("FAIL", "back")]
+
+$ git diff --numstat 69d1b061 HEAD -- abx/tests stealth-check/t_abx.py   # whole branch after the tests commit
+9	0	abx/tests/test_it_status.py
+17	3	stealth-check/t_abx.py

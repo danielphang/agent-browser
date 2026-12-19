@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>panefield</title>
+<style>
+ /* Issue #288 V288-1: panes.html's layout, with a Search field in the top bar and a number field (Guests) inside the
+    results pane, below Result 5. Chrome steps a focused number field on a wheel over it, so after `type` into Guests,
+    `hover` on a result above it, then `scroll down`, must not wheel the pane, which would carry the field under the
+    pointer. After `type` into Search, outside the pane, it must: the list scrolls and the map sees no wheel. #st shows
+    the list's scrollTop, Guests' value and the wheel events the map saw. */
+ html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,sans-serif}
+ #top{display:flex;gap:16px;align-items:center;margin:0;padding:0 16px;height:40px}
+ #list{position:fixed;left:0;top:40px;bottom:0;width:22vw;overflow-y:auto;border-right:1px solid #999}
+ #list button,#list input{display:block;box-sizing:border-box;width:100%;height:10vh;font-size:20px}
+ #map{position:fixed;left:22vw;right:0;top:40px;bottom:0;background:#cde}
+</style>
+<body>
+<div id=top><input id=search aria-label=Search><span id=st>list=0 guests= mapwheels=0</span></div>
+<div id=list></div>
+<div id=map></div>
+<script>
+ let wheels = 0;
+ for (let i = 1; i <= 20; i++) {
+   list.insertAdjacentHTML('beforeend', `<button>Result ${i}</button>`);
+   if (i === 5) list.insertAdjacentHTML('beforeend', '<input id=guests type=number aria-label=Guests min=1 max=20>');
+ }
+ const show = () => st.textContent = `list=${Math.round(list.scrollTop)} guests=${guests.value} mapwheels=${wheels}`;
+ list.addEventListener('scroll', show);
+ addEventListener('input', show);
+ map.addEventListener('wheel', e => { e.preventDefault(); wheels++; show(); }, {passive: false});
+</script>
+<script src=probe.js></script>
+</body>

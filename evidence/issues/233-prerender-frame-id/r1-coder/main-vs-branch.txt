@@ -1,0 +1,50 @@
+#233 main vs branch: the same abx sequence on a throwaway headless Chrome 158 (fresh profile, free ports), local
+pages stealth-check/www/prerender*.html. Script: repro/e2e.py; raw runs: repro/e2e-main.txt (main's abx code,
+git archive ec78c30a), repro/e2e-branch.txt (this branch). Commands are paired by position; refs differ per run.
+A row is the first two output lines after `ok` and the exit/time.
+
+ 1. abx open http://127.0.0.1:PORT/prerender.html
+    main  : url=http://127.0.0.1:56438/prerender.html title=Prerender start  [exit 0 after 1.2 s]
+    branch: url=http://127.0.0.1:56517/prerender.html title=Prerender start  [exit 0 after 1.2 s]
+ 2. abx snapshot
+    main  : http://127.0.0.1:56438/prerender.html · Prerender start | - heading "Find a flight" [e4]  [exit 0 after 0.1 s]
+    branch: http://127.0.0.1:56517/prerender.html · Prerender start | - heading "Find a flight" [e4]  [exit 0 after 0.1 s]
+ 3. abx click <ref>
+    main  : url=http://127.0.0.1:56438/prerender.html title=Prerender start  [exit 0 after 2.7 s]
+    branch: url=http://127.0.0.1:56517/prerender.html title=Prerender start  [exit 0 after 2.7 s]
+ 4. abx snapshot
+    main  : http://127.0.0.1:56438/prerender-list.html · Prerender results | - heading "Results" [e11]  [exit 0 after 0.1 s]
+    branch: http://127.0.0.1:56517/prerender-list.html · Prerender results | - heading "Results" [e11]  [exit 0 after 0.1 s]
+ 5. abx click <ref>
+    main  : settle: timeout | url=? (page still loading; run snapshot)  [exit 0 after 26.2 s]
+    branch: url=http://127.0.0.1:56517/prerender-detail.html title=Prerender detail  [exit 0 after 2.1 s]
+ 6. abx text
+    main  : (empty)  [exit 0 after 10.2 s]
+    branch: Flight AB 123 | prerendered: true, activated  [exit 0 after 0.1 s]
+ 7. abx snapshot
+    main  :  · | - heading "Flight AB 123" [e2]  [exit 0 after 10.2 s]
+    branch: http://127.0.0.1:56517/prerender-detail.html · Prerender detail | - heading "Flight AB 123" [e2  [exit 0 after 0.1 s]
+ 8. abx click <ref>
+    main  : error: stale ref, run snapshot  [exit 1 after 5.2 s]
+    branch: url=http://127.0.0.1:56517/prerender-detail.html title=Prerender detail  [exit 0 after 2.5 s]
+ 9. abx text
+    main  : (empty)  [exit 0 after 10.2 s]
+    branch: Flight AB 123 | prerendered: true, activated  [exit 0 after 0.1 s]
+10. abx back
+    main  : url=http://127.0.0.1:56438/prerender-list.html title=Prerender results  [exit 0 after 1.1 s]
+    branch: url=http://127.0.0.1:56517/prerender-list.html title=Prerender results  [exit 0 after 1.1 s]
+11. abx snapshot
+    main  : http://127.0.0.1:56438/prerender-list.html · Prerender results | - heading "Results" [e11]  [exit 0 after 0.1 s]
+    branch: http://127.0.0.1:56517/prerender-list.html · Prerender results | - heading "Results" [e11]  [exit 0 after 0.1 s]
+12. abx open http://127.0.0.1:PORT/page2.html?tag=after-prerender
+    main  : url=http://127.0.0.1:56438/page2.html?tag=after-prerender title=Page two  [exit 0 after 1.1 s]
+    branch: url=http://127.0.0.1:56517/page2.html?tag=after-prerender title=Page two  [exit 0 after 1.1 s]
+13. abx text
+    main  : Page two | {"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"key  [exit 0 after 0.1 s]
+    branch: Page two | {"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"key  [exit 0 after 0.1 s]
+
+Main does better on no step. Main reads nothing from the click that showed the prerendered page until `back`
+returns the tab to a page whose main frame id is the target id again (rows 6-10); the branch reads and acts on
+that page at once (the click 2.1 s with its url; text, snapshot and a trusted Save click). Both runs confirm the
+prerender: the detail page reports `prerendered: true, activated` and the server logged its GET with
+`Sec-Purpose: prefetch;prerender` before the click.

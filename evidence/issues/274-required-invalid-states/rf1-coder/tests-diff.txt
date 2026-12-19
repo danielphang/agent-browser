@@ -1,0 +1,45 @@
+# HEAD 4187786c; tests commit 4f572f5c
+$ git log --oneline --merges 4f572f5c..HEAD   (merge commits since the tests commit; empty = none)
+exit 0
+
+$ git diff --stat 4f572f5c HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/CONTRACT.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git diff 4f572f5c HEAD --word-diff=plain -- abx/tests stealth-check/t_abx.py | grep -o "\[-[^]]*-\]\|{+[^}]*+}"   (every word change)
+{+required, invalid,+}
+
+$ git log -p --first-parent --no-merges 4f572f5c..HEAD -- abx/tests stealth-check/t_abx.py
+commit 4283f3c7486f89e5d08a2520262e5878cafea3a9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 22:58:44 2026 -0800
+
+    docs(snapshot): spelling and grammar print invalid; contract lists required, invalid (#274)
+    
+    Fix wave rf1 for verifier r1 findings V1 and V2.
+    
+    V1: DESIGN-abx.md said Chrome's aria-invalid "spelling" and "grammar"
+    stay silent. Chrome 158 sends both as invalid "true", so those fields
+    print (invalid) too (evidence rf1-coder/v1-ax-raw.txt).
+    
+    V2: the format_snapshot row in abx/tests/CONTRACT.md listed the states
+    without required and invalid, which the code now prints. This is a
+    changed line under abx/tests; the next verifier rules it in DECISIONS.md.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 1caa8c58..eab8d815 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -47,7 +47,7 @@ two points inside it stays inside it (`0 <= x < w`, `0 <= y < h`), and a long mo
+ ## abx/page.py
+ | name | signature | returns |
+ |---|---|---|
+-| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, readonly, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node when the nearest such node has a non-empty AX value (the text draws that value, such as a date part's `01` or an empty one's `mm`) or a name that already contains the text, or when the text has no letter or digit, such as the `×` of a button labelled "Close"; other text inside, such as an aria-labelled link's visible text, is listed under it, #178). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
++| `format_snapshot` | `(nodes: list[dict], url: str, title: str, *, all_nodes: bool = False, max_chars: int = 12000, find: str \| None = None, on_screen: set[int] \| None = None, frames: dict \| None = None) -> str` | `nodes` = raw `Accessibility.getFullAXTree` `nodes`. Line 1 `"{url} · {title}"`; then one line per kept node `"{indent}- {role} \"{name}\" [e{backendDOMNodeId}]"`, links + `" -> {url}"` from the AX `url` property; between name and ref, ` = "{value}"` when the AX `value` is non-empty (whitespace collapsed, > 100 chars cut to 100 + `…`) and ` ({states})` listing, in the order checked, selected, pressed, expanded, disabled, readonly, required, invalid, focused, the AX properties that are true (`checked`/`pressed` `"mixed"` prints as `mixed`; false states print nothing) (#105); indent = 2 spaces per kept ancestor. Kept: interactive roles (DESIGN list), headings, named static text (except static text inside a kept interactive/heading node when the nearest such node has a non-empty AX value (the text draws that value, such as a date part's `01` or an empty one's `mm`) or a name that already contains the text, or when the text has no letter or digit, such as the `×` of a button labelled "Close"; other text inside, such as an aria-labelled link's visible text, is listed under it, #178). Ignored nodes are not printed but their children are walked; generic/none and other non-kept wrappers add no line and no indent. Names: whitespace runs collapsed to one space, stripped. `all_nodes=True` keeps every non-ignored node with a non-empty name. Output > `max_chars`: cut at a line boundary so the kept lines total ≤ `max_chars`, then one final line containing `truncated`. `find`: only lines whose role or name contains it (case-insensitive), plus their ancestors. Modal dialogs (AX `modal`) whose backend id is in `on_screen` (`None`: every one) are listed first, then a `--- (dialog open: …) ---` line, then the page (#3). `frames` = `{(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}`, the page being key 0: each frame's content is listed under its `iframe` line with refs `f<key>e<id>` (#9) |
+ | `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the title is a block page (`Just a moment...`, `Attention Required`, `Access denied`, `Pardon Our Interruption`) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+ 
+ ## abx/cdp.py
+exit 0

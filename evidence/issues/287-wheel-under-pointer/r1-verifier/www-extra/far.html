@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>far</title>
+<style>
+ /* verifier r1 #287: no inner scroller; `Go` 300vh down. The common far click, for a main-vs-branch timing and
+    regression run. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ #gap{height:300vh}
+</style>
+<body>
+<p id=st>page=0 clicked=none</p>
+<button id=near>Near</button>
+<div id=gap></div>
+<button id=go>Go</button>
+<div style="height:60vh"></div>
+<script>
+ let clicked = 'none';
+ const show = () => st.textContent = `page=${Math.round(scrollY)} clicked=${clicked}`;
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clicked = b.id; show(); } });
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

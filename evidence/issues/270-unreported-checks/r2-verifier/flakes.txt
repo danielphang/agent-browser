@@ -1,0 +1,22 @@
+FAIL rows other than 'not reported', per run of the same reproduction (34 check_* calls removed).
+merged-scratch = branch 45b25025 + origin/main 149e4ccf (merge-tree b6d068ae); main-scratch = origin/main 149e4ccf.
+Runs in time order: merged-scratch, main-scratch, [full merged run], merged r1..r3, then merged r4, main r1, merged r5, main r2, merged r6, main r3.
+
+merged-scratch             load at start { 2.68 3.52 3.58 }     not-reported FAILs= 90  other FAILs=['type: a focusable icon that focuses its field 100 ms after the click: ']
+merged-scratch-repeat1     load at start { 2.86 3.57 4.97 }     not-reported FAILs= 90  other FAILs=[]
+merged-scratch-repeat2     load at start { 9.14 5.88 5.44 }     not-reported FAILs= 90  other FAILs=['type: a <button role=combobox> (custom select) is clicked once and its', 'wait: tab the page opened during `wait --text` is adopted by the next ']
+merged-scratch-repeat3     load at start { 2.77 4.25 4.85 }     not-reported FAILs= 90  other FAILs=['type: a focusable icon that focuses its field 100 ms after the click: ']
+merged-scratch-repeat4     load at start { 4.26 5.43 5.51 }     not-reported FAILs= 90  other FAILs=[]
+merged-scratch-repeat5     load at start { 4.91 4.19 4.58 }     not-reported FAILs= 90  other FAILs=[]
+merged-scratch-repeat6     load at start { 8.95 7.60 6.08 }     not-reported FAILs= 90  other FAILs=['type: a focusable icon that focuses its field 100 ms after the click: ']
+main-scratch               load at start { 3.89 4.22 3.86 }     not-reported FAILs=  0  other FAILs=[]
+main-scratch-repeat1       load at start { 3.87 4.05 4.79 }     not-reported FAILs=  0  other FAILs=['wait: tab the page opened during `wait --text` is adopted by the next ']
+main-scratch-repeat2       load at start { 10.25 5.91 5.07 }    not-reported FAILs=  0  other FAILs=['type: a focusable icon that focuses its field 100 ms after the click: ']
+main-scratch-repeat3       load at start { 3.25 4.59 5.11 }     not-reported FAILs=  0  other FAILs=['type: a <button role=combobox> (custom select) is clicked once and its']
+
+Tally (failed runs / runs):
+  type: a focusable icon that focuses its field 100 ms after the click: : merged-scratch 3/7, main-scratch 1/4
+  type: a <button role=combobox> (custom select) is clicked once and its: merged-scratch 1/7, main-scratch 1/4
+  wait: tab the page opened during `wait --text` is adopted by the next : merged-scratch 1/7, main-scratch 1/4
+
+full merged run (unmodified tree): 0 FAIL (integration-merged.txt)

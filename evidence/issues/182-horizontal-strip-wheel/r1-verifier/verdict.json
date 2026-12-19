@@ -1,0 +1,65 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "gh issue view 182 (body; no comments); gh pr view 260; gh issue view 149 (open flake)",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, principle-prove-it-works/SKILL.md, principle-explain-the-number/SKILL.md",
+  "git diff origin/main -- abx/abx (STRIP_JS, Tab.strip, click_node, _wheel_across, wheel(sideways)); abx/abx/human.py (click_point, scroll_steps)",
+  "abx/tests/test_strip_click.py (test names), stealth-check/t_abx.py check_strip diff, stealth-check/www/strip.html and f73fc05",
+  "DECISIONS.md, TELLS.md (C7, C11), DESIGN-abx.md, skills/browser/SKILL.md diffs vs origin/main",
+  "r1-coder/verdict.json, REPORT.md, repro.py, repro-branch.txt, repro-main-fixture-bug.txt, mutants.txt, integration.txt, integration-run2.txt, pages/strip-extra.html"
+ ],
+ "checks": [
+  {"name": "full unit suite (cd abx && uv run pytest -q) at 711471f: 675 passed", "result": "pass", "evidence": "unit.txt"},
+  {"name": "integration t_abx.py at 711471f (lane A, screen locked): 141 PASS, 0 FAIL, 5 not exercised; all five `strip:` checks and `probe: no scroll without wheel (C7/C11)` PASS", "result": "pass", "evidence": "integration.txt"},
+  {"name": "issue proof (Done-when) end to end: strip.html opened behind index.html; `Dec 25` clicked, page shows `picked 25`, page wheel dx 0 -> 2350 with dy 0; `Away button` (off screen, no scroller) refused `off-screen`, no mousedown, no sideways wheel; then Dec 30 and Dec 1 (gestures past the strip's end and start) clicked, URL still strip.html (no history swipe); probe scrollNoWheel=0. Same in t_abx.py", "result": "pass", "evidence": "hunt-branch.txt"},
+  {"name": "main-vs-branch regression run, same hunt.py and same www (main = git archive origin/main f69465b): main refuses Dec 25, Dec 30, Long 40, Long 80, Slide 3, Corner, Blk 9, hover Hov 9, framed Dec 25 and narrow-framed Dec 5/Dec 12; the branch clicks Dec 25, Dec 30, Dec 1, Long 40, Long 80, Corner, hover Hov 9, framed Dec 25, narrow-framed Dec 12 and refuses the rest as main does; main does better on no case", "result": "pass", "evidence": "hunt-main.txt"},
+  {"name": "tests-untouched: git diff c5bfaa9 HEAD -- abx/tests stealth-check/t_abx.py is empty; 0 removed test lines since 24f540f; fixture strip.html change f73fc05 ruled accepted in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-untouched.txt"},
+  {"name": "CDP allowlist: the diff adds no CDP method call; test_allowlist.py unchanged and passing", "result": "pass", "evidence": "allowlist.txt"},
+  {"name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; t_abx.py printed NOT-EXERCISED for these 5 checks. The diff does not touch launch or focus code."}
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:704-711 (click_node no-progress test) and _wheel_across",
+   "claim": "Full-width scroll-snap carousel (x mandatory, 300 px slides in a 300 px strip; a common hero/card carousel): `Slide 3` is refused `error: not clickable (off-screen)` after one 210 px sideways gesture in 2 of 3 fresh attempts; `Slide 2` was clicked 3 of 3. The page's wheel counter shows only one gesture (dx 210) on each refusal, so after that gesture click_node re-measured the same box and stopped. The gesture is clamped to 0.7 of the strip's width (210 px), less than one snap step, so the snap can bring the strip back. SKILL.md tells agents to treat a repeated `off-screen` as a bot trap, so the agent gets misleading advice. Main also refuses (`covered by body`), so this is not a regression; the tests have no snap strip whose slides are as wide as the strip. Small sample (3 tries): the rate is not measured, and the cause (per-tick snap-back vs a re-measure before the snap settles) is inferred, not proven",
+   "evidence": "hunt-branch.txt (== H: click e138 Slide 3 exit=1 off-screen, wheel dx 8574 -> 8784); hunt2-branch.txt (== S: Slide 2 x3 ok dx=210; Slide 3 #1 exit=1 off-screen dx=210, #2 ok dx=420); hunt-main.txt (Slide 3 covered by body); pages/strip-hunt.html (#snap)",
+   "reproduced": true,
+   "fix": "Before giving up as `off-screen` on a gesture that left the box unmoved in a strip with scroll-snap-type, wheel at least one on-screen width (or wait for the snap to settle and re-measure once more); add a t_abx/unit case with a full-width snap carousel"
+  },
+  {
+   "id": "V2",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/page.py:688 (`cut`) and _wheel_across (left/right bounded by vw only)",
+   "claim": "A strip inside an iframe narrower than the strip (strip.html, 700 px strip, in a 400 px iframe): the strip's on-screen part is bounded by the viewport, not by the frame box that `clips` returns. `Dec 20` is wheeled across 16-17 scroll steps and then refused `off-screen` 2 of 2 times; `Dec 5` (inside the strip's x range but past the frame's edge) is refused with no sideways wheel 2 of 2. Inferred cause: `cut` goes false as soon as the point is inside the strip's x range left of the viewport edge, but past the frame's edge, so the vertical branch runs, nothing moves and the loop stops. `Dec 12` happened to be wheeled to the strip's middle, which is inside the frame (8 of 8 clicked). Main refuses all of these, so not a regression; the coder's iframe unit test uses a strip that fits its frame. DECISIONS.md (4) says a strip inside an iframe works, which holds only when the frame shows the whole strip",
+   "evidence": "hunt2-branch.txt (== N2: Dec 12 x6 ok; Dec 20 x2 exit=1 off-screen, scrolls=17/16); hunt-branch.txt (== N: Dec 5 x2 off-screen, wheels=2 scrolls=0); hunt-main.txt (== N: all refused); pages/strip-frame-narrow.html",
+   "reproduced": true,
+   "fix": "Intersect the strip's x range with every rect in `clips` (frame boxes included), not only [0, vw), both in `cut` and in `_wheel_across`'s left/right; add a unit case with a frame narrower than its strip"
+  },
+  {
+   "id": "V3",
+   "severity": "nit",
+   "lens": "public-interface",
+   "location": "abx/abx/page.py:704-711; skills/browser/SKILL.md:259-262",
+   "claim": "Where the strip cannot be moved (a page script cancels wheel input on it, `Blk 9`; or the V1 snap case) the refusal changes from main's `covered by body` to `off-screen`, which SKILL.md tells agents to treat as a bot trap. A person's wheel would not move it either, so the word is defensible, but the advice is wrong for a strip.",
+   "evidence": "hunt-branch.txt (Blk 9: exit=1 off-screen, wheel dx +210); hunt-main.txt (Blk 9: covered by body)",
+   "reproduced": true
+  },
+  {
+   "id": "V4",
+   "severity": "nit",
+   "lens": "public-interface",
+   "location": "abx/abx/page.py:682 (30-pass loop); skills/browser/SKILL.md:170-172",
+   "claim": "Measured cost of a long strip: `Long 40` in a 300 px strip (~4200 px away, ~21 gestures of at most 210 px) took 12.1 s, and `Long 80` another 12.4 s. The 30-pass cap leaves room for about 29 gestures (~6000 px in a 300 px strip). SKILL.md's advice for a far target (`abx scroll` there first) has no sideways form, so past that distance the agent gets `off-screen` with no way to recover. DECISIONS.md (5) records the cap.",
+   "evidence": "hunt-branch.txt (== H: click e229 12.1 s dx 0 -> 4165; click e309 12.4 s dx -> 8574)",
+   "reproduced": true
+  }
+ ],
+ "summary": "Verifier r1, #182 at 711471f. The Done-when holds end to end: the unit suite passes (675). t_abx.py has 141 PASS, 0 FAIL; all five strip checks and the probe-wide no-scroll-without-wheel check pass. Done-when on local pages: Dec 25 is clicked and the page shows picked 25 after a dx-only wheel, and the off-screen button with no scroller is refused. Wheels past the strip's ends do not navigate. Main vs branch on the same script: main does better on no case, and the branch also clicks 2D panes, framed strips, long strips and hover. There are no removed test lines. The f73fc05 fixture change is ruled accepted in DECISIONS.md. No new CDP method. The deltaX-only wheel is the recorded C7 residual, not a new tell: it matches a horizontal thumb-wheel mouse. Two should-fix paths the tests miss, neither a regression: V1, a full-width snap carousel refused `off-screen` in 2 of 3 tries, and V2, a strip wider than its iframe. Two nits on messaging and long-strip cost. Focus checks not exercised (screen locked)."
+}

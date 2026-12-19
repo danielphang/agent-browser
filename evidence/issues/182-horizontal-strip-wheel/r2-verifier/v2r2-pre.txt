@@ -1,0 +1,75 @@
+$ uv run --project abx python evidence/issues/182-horizontal-strip-wheel/r2-verifier/v2r2.py <scratch>/r2pre/abx pre   # abx = git archive dca15f4a (r1 code, before the rf1 V2 fix), same script and www, Mon Dec  7 13:06:02 PST 2026
+label=pre abx=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2pre/abx sideways wheel in page.py: True
+
+== O. v2-offset.html: Dec 25, Dec 3, Dec 12, x3 from a fresh page
+  t1 Dec 25: click f1e60 exit=1 (1.6 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=0; outer wheel dx=490 dy=0
+  t1 Dec 3: click f1e16 exit=0 (2.3 s) 'ok'
+    page: picked 3; wheel dx=0 dy=0; outer wheel dx=490 dy=0
+  t1 Dec 12: click f1e34 exit=1 (2.0 s) 'error: not clickable (off-screen)'
+    page: picked 3; wheel dx=929 dy=-118; outer wheel dx=490 dy=0
+  t1 probe[vo]: wheels=12 scrolls=10 scrollNoWheel=0
+  t2 Dec 25: click f1e143 exit=1 (3.9 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=2368 dy=-109; outer wheel dx=0 dy=0
+  t2 Dec 3: click f1e99 exit=0 (5.2 s) 'ok'
+    page: picked 3; wheel dx=-76 dy=-109; outer wheel dx=0 dy=0
+  t2 Dec 12: click f1e117 exit=1 (2.1 s) 'error: not clickable (off-screen)'
+    page: picked 3; wheel dx=825 dy=-220; outer wheel dx=0 dy=0
+  t2 probe[vo]: wheels=65 scrolls=62 scrollNoWheel=0
+  t3 Dec 25: click f1e227 exit=1 (4.0 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=2339 dy=-99; outer wheel dx=0 dy=0
+  t3 Dec 3: click f1e183 exit=0 (5.4 s) 'ok'
+    page: picked 3; wheel dx=-98 dy=-99; outer wheel dx=0 dy=0
+  t3 Dec 12: click f1e201 exit=1 (2.1 s) 'error: not clickable (off-screen)'
+    page: picked 3; wheel dx=806 dy=-215; outer wheel dx=0 dy=0
+  t3 probe[vo]: wheels=67 scrolls=62 scrollNoWheel=0
+
+== N. v2-nested.html: Dec 6, Dec 20, Dec 2, x3 from a fresh page
+  t1 Dec 6: click f2e274 exit=1 (0.7 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=0; outer wheel dx=0 dy=-119
+  t1 Dec 20: click f2e302 exit=1 (1.0 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=0; outer wheel dx=490 dy=-119
+  t1 Dec 2: click f2e266 exit=0 (2.4 s) 'ok'
+    page: picked 2; wheel dx=0 dy=0; outer wheel dx=490 dy=-119
+  t1 probe[vm]: wheels=0 scrolls=0 scrollNoWheel=0
+  t2 Dec 6: click f2e362 exit=1 (0.8 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=-116; outer wheel dx=0 dy=0
+  t2 Dec 20: click f2e390 exit=1 (2.9 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=1470 dy=-227; outer wheel dx=0 dy=0
+  t2 Dec 2: click f2e354 exit=0 (4.0 s) 'ok'
+    page: picked 2; wheel dx=0 dy=-227; outer wheel dx=0 dy=0
+  t2 probe[vm]: wheels=36 scrolls=32 scrollNoWheel=0
+  t3 Dec 6: click f2e449 exit=1 (0.8 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=-122; outer wheel dx=0 dy=0
+  t3 Dec 20: click f2e477 exit=1 (2.8 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=1470 dy=-237; outer wheel dx=0 dy=0
+  t3 Dec 2: click f2e441 exit=0 (4.1 s) 'ok'
+    page: picked 2; wheel dx=0 dy=-237; outer wheel dx=0 dy=0
+  t3 probe[vm]: wheels=37 scrolls=33 scrollNoWheel=0
+
+== P. v2-pane.html: Dec 5, Dec 18, Dec 1, x3 from a fresh page
+  t1 Dec 5: click f1e535 exit=1 (0.7 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=-125; outer wheel dx=0 dy=0
+  t1 Dec 18: click f1e561 exit=1 (2.7 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=1470 dy=-238; outer wheel dx=0 dy=0
+  t1 Dec 1: click f1e527 exit=0 (4.1 s) 'ok'
+    page: picked 1; wheel dx=0 dy=-238; outer wheel dx=0 dy=0
+  t1 probe[vp]: wheels=35 scrolls=31 scrollNoWheel=0
+  t2 Dec 5: click f1e622 exit=1 (0.8 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=-123; outer wheel dx=0 dy=0
+  t2 Dec 18: click f1e648 exit=1 (2.7 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=1470 dy=-255; outer wheel dx=0 dy=0
+  t2 Dec 1: click f1e614 exit=0 (4.3 s) 'ok'
+    page: picked 1; wheel dx=0 dy=-255; outer wheel dx=0 dy=0
+  t2 probe[vp]: wheels=37 scrolls=32 scrollNoWheel=0
+  t3 Dec 5: click f1e709 exit=1 (0.8 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=0 dy=-124; outer wheel dx=0 dy=0
+  t3 Dec 18: click f1e735 exit=1 (3.0 s) 'error: not clickable (off-screen)'
+    page: picked none; wheel dx=1470 dy=-245; outer wheel dx=0 dy=0
+  t3 Dec 1: click f1e701 exit=0 (4.0 s) 'ok'
+    page: picked 1; wheel dx=0 dy=-245; outer wheel dx=0 dy=0
+  t3 probe[vp]: wheels=38 scrolls=34 scrollNoWheel=0
+
+tally: O Dec 25 clicked 0/3; O Dec 3 clicked 3/3; O Dec 12 clicked 0/3; N Dec 6 clicked 0/3; N Dec 20 clicked 0/3; N Dec 2 clicked 3/3; P Dec 5 clicked 0/3; P Dec 18 clicked 0/3; P Dec 1 clicked 3/3
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v2r2-pre-jzmwc02v
+exit=0

@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><title>sidenav</title>
+<style>
+ /* Issue #287: a docs page with a fixed sidebar (240 px, 100vh, overflow-y:auto, 60 sections) beside an article, and
+    `Next page: Install` 220vh down the article. A click on a section in the sidebar leaves the pointer resting over
+    it. #st shows the sidebar's scrollTop, the page's scrollY and the last button clicked. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ nav{position:fixed;left:0;top:0;width:240px;height:100vh;overflow-y:auto;background:#f4f4f4;border-right:1px solid #999}
+ nav button{display:block;width:100%;height:40px}
+ main{margin-left:260px}
+ #st{height:24px}
+ #article{height:220vh}
+</style>
+<body>
+<nav id=nav></nav>
+<main>
+ <h1>Guide</h1>
+ <p id=st>nav=0 page=0 clicked=none</p>
+ <div id=article>Long article text.</div>
+ <button id=next>Next page: Install</button>
+ <div style="height:60vh"></div>
+</main>
+<script>
+ for (let i = 1; i <= 60; i++) nav.insertAdjacentHTML('beforeend', `<button id=s${i}>Section ${i}</button>`);
+ let clicked = 'none';
+ const show = () => st.textContent = `nav=${Math.round(nav.scrollTop)} page=${Math.round(scrollY)} clicked=${clicked}`;
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clicked = b.id; show(); } });
+ nav.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

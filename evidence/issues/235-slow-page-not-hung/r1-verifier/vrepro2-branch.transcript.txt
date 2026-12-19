@@ -1,0 +1,33 @@
+[branch] jsnav6: open a page that navigates itself to a 25 s page after 6 s (agent jsnav6)
+$ abx open http://127.0.0.1:8913/jsnav6
+[exit 0] [3.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/jsnav6 title=/jsnav6
+--- stderr
+
+[branch] jsnav6: snapshot while the page's own navigation is pending (agent jsnav6)
+$ abx snapshot
+[exit 0] [23.28s]
+--- stdout
+ok
+http://127.0.0.1:8913/slow25 · /slow25
+- StaticText "took 25 s" [e10]
+--- stderr
+
+[branch] jsnav6: text while it is still pending (agent jsnav6)
+$ abx text
+[exit 0] [0.13s]
+--- stdout
+ok
+took 25 s
+--- stderr
+
+[branch] jsnav6: wait for the slow page's text (agent jsnav6)
+$ abx wait --text took 25 s --timeout 60
+[exit 0] [0.11s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/slow25 title=/slow25
+--- stderr
+

@@ -1,0 +1,12 @@
+Regression run, same command (cd abx && uv run pytest -q) on each tree.
+main   = git archive origin/main 41c5f953 (suite-main.txt)
+branch = worktree HEAD e121dde6 (unit.txt)
+
+-- main:
+769 passed in 74.79s (0:01:14)
+exit: 0
+-- branch:
+769 passed in 73.79s (0:01:13)
+exit: 0
+
+Both 769: the branch adds an assertion to an existing test, not a new test, so the count does not change.

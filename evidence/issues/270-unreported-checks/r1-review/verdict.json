@@ -1,0 +1,66 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "gh issue view 270 (body, no comments); gh pr view 376 (title, body: 37 lines, head da482352)",
+    "git diff dd3b3f3b..HEAD -- DECISIONS.md README.md abx/tests/test_it_status.py stealth-check/t_abx.py (the whole non-evidence diff)",
+    "stealth-check/t_abx.py: check, record, fail_unreported, exit_code, summary, main, run_checks (launch-failure early return, end), the ALL_CHECKS[70] loop, check_focus's new-tab row",
+    "abx/tests/test_it_status.py (whole file)",
+    "evidence REPORT.md, INTENT.md; r1-verifier/verdict.json; r2-verifier/verdict.json",
+    "raw: r1-coder/scratch-removed-calls.diff, scratch-removed-calls.txt (FAIL lines, SUMMARY), scratch-unreported-check.txt, screen-state.txt; r2-verifier/analysis-merged-scratch.txt, compare-scratch.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at branch head da482352 (cd abx && uv run pytest -q): 845 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff since the tests commit 69d1b061 (git log -p --first-parent --no-merges): abx/tests adds lines only; stealth-check/t_abx.py's removed lines are the docstring lines the branch itself rewrote plus the 3 lines the r1 verifier ruled in DECISIONS.md (return ok moved, ALL_CHECKS[70] name and detail); no merge commits", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof re-read from raw files (not rerun by the reviewer): the coder's scratch run with check_upload() and check_focus(launch_end) removed ends 'SUMMARY: 190 PASS, 31 FAIL ... exit 1', all 31 FAIL lines are 'not reported', and the name comparison prints 'unreported == expected: True'; the r2 merged-tree scratch run FAILs every name of each of the 34 removed functions", "result": "pass", "evidence": "../r2-verifier/analysis-merged-scratch.txt"},
+    {"name": "main-vs-branch regression run re-read from raw files (not rerun): main's scratch tree with the same 34 calls removed has 0 FAIL rows and none of the 90 names", "result": "pass", "evidence": "../r2-verifier/compare-scratch.txt"},
+    {"name": "integration run on the branch", "result": "not-exercised", "evidence": "the reviewer reads the diff and does not run t_abx.py; the r1 and r2 verifiers' runs are cited in their verdicts"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:2562",
+      "claim": "The ALL_CHECKS[70] detail line grew to 127 columns: `--max {cap} ` was prepended to an existing f-string line instead of rewrapping the two-line f-string. Main already has 80 lines over 120, so this is style only.",
+      "evidence": "line-length.txt",
+      "reproduced": true,
+      "fix": "Move `note at={note} ` to the start of the next f-string line."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "minimize reader load",
+      "location": "abx/tests/test_it_status.py:1-2",
+      "claim": "The module docstring still describes the file as the #81 locked-screen tests only; the four #270 tests appended at the end are not mentioned, so a reader looking for the unreported-check tests has no pointer to them.",
+      "evidence": "test_it_status.py:1-2 \"Issue #81: the integration harness ... reports focus checks it could not exercise on a locked screen as NOT-EXERCISED\"",
+      "reproduced": true,
+      "fix": "Add one sentence: #270, each ALL_CHECKS name the run never reported fails it."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "test behaviour",
+      "location": "abx/tests/test_it_status.py:96",
+      "claim": "`test_checks_the_run_never_reported_fail_it_by_name` skips `ALL_CHECKS[219:222]` and `[3]`, indices that carry no meaning (the three #346 range checks and the snapshot header check). The test is sound: it fails if fail_unreported adds a wrong row, prints a wrong line or leaves exit 0. A name chosen for its role (for example `ALL_CHECKS[-3:]`, the last checks of the run) would read without a lookup.",
+      "evidence": "ALL_CHECKS[3] = 'snapshot: header + refs + link urls'; ALL_CHECKS[219:222] = the three '(#346)' range checks (printed by a module load in this review)",
+      "reproduced": true,
+      "fix": "Optional: skip ALL_CHECKS[-3:] (the run's last checks), or name in a comment why these four were picked."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/270-unreported-checks/REPORT.md (Checks section); PR #376 body, Verification",
+      "claim": "REPORT.md's checks tables stop at rf1-coder; the r2 verifier's merged-tree runs (Done-when 7 of 7 with 34 calls removed, unmodified merged tree 227 PASS / 0 FAIL, all 230 names) are committed (da482352) but not linked from REPORT.md or the PR body. The Done-when is already proven by the r1 rows, so this does not block the merge rule.",
+      "evidence": "REPORT.md sections: r1-coder, r1-verifier, rf1-coder; r2-verifier/verdict.json exists",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py and add one Verification bullet for the r2 merged-tree runs when the gatekeeper finalises."
+    }
+  ],
+  "summary": "PR #376 does what #270 asks with a small, readable change. fail_unreported() runs last in run_checks and FAILs, through record(), every ALL_CHECKS name no row carries, so a lock cannot turn a never-run focus check into NOT-EXERCISED. record() has two callers, so it is not a one-caller wrapper. The exact-name match is the right call over the issue's prefix match (back/screenshot/delayed render names start other names), it is recorded in DECISIONS.md, and a test pins it. The ALL_CHECKS[70] rename is the minimal change exact matching needs; no repo code outside evidence keys on the old suffixed name. The launch-failure early return reports every name itself, so skipping fail_unreported there loses nothing; ALL_CHECKS has no duplicate names. README and the t_abx.py docstring describe the new FAIL. No abx/ code, CDP method or allowlist entry changes, so no new tell. The 3 changed t_abx.py lines after the tests commit are ruled in DECISIONS.md; abx/tests only adds lines. The raw files show the Done-when: the coder's scratch run exits 1 with exactly 31 'not reported' FAILs naming the removed checks, and main's tree with 34 calls removed exits 0 with the 90 names silently gone. Unit suite: 845 passed at da482352. Four nits, none blocking or should-fix. V2 (no test drives the run_checks call itself) stays as the verifier recorded it. The branch is not yet merged with origin/main; the r2 verifier showed the merge conflicts only in DECISIONS.md."
+}

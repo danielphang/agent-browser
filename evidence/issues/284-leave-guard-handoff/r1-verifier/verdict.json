@@ -1,0 +1,60 @@
+{
+  "stage": "issue-284-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "gh issue view 284 (body, no comments); dedup: gh issue list --state all --limit 200 (#146, #149, #209)",
+    "git diff origin/main...HEAD: abx/abx/cli.py, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md, stealth-check/t_abx.py, abx/tests/test_leave_site.py",
+    "abx/abx/cli.py (Run.main, act, on_dialog, cmd_open, cmd_back, close_to_opener), abx/abx/cdp.py (_read_until, _on_event), abx/abx/page.py (move_to, press, keys), abx/abx/pace.py (Pacer.after)",
+    "stealth-check/www/leaveguard.html, jsdialog.html",
+    "r1-coder: verdict.json, REPORT.md, repro.py, repro_click_key.py, repro-click-key-branch.txt, integration.txt (SUMMARY line), red.txt, unit.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 5810c526 (cd abx && uv run pytest -q): 728 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: the tests commit 35f8ac9a only adds lines (148 insertions, 0 removed test lines); git log -p --first-parent --no-merges 35f8ac9a..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merges on the branch. No test line to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py at 5810c526, two runs (screen locked): #284 checks (back, open) and #106 close-path checks (V106-1 x2) PASS in both; each run exits 1 only on known open flakes, each failing check passing in the other run: run 1 the two #164 type checks (#209), run 2 the #34 wait-popup check (#149). No FAIL touches beforeunload or dialogs",
+      "result": "pass",
+      "evidence": "integration-summary.txt"
+    },
+    {
+      "name": "issue's Done-when: in the agent's own window, open page2.html, open leaveguard.html, click Arm; abx back and abx open page2.html each exit 3, print no ok, and the tab stays on leaveguard.html (t_abx.py and verify284.py case donewhen, read back by a harness-side Runtime.evaluate); existing close-path check still passes",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch, same verify284.py (origin/main 09d71e7f vs 5810c526): 28 steps, 6 differ and all 6 are the intended change (back/press/click exit 0 ok + accept hint, open exit 1 ERR_ABORTED + hint -> exit 3 hand-off, no hint); every harness read of the page (href, typed text 'booking notes 42'/'draft', the page's own key/mouse/beforeunload event log) is identical; controls identical (back --dialog accept lands page2 exit 0, unguarded back exit 0, dismissed confirm exit 0 with its hint)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch frontmost restored, no focus steal, frontmost restored after new-tab click x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow frontmost) for both integration runs and the repro: screen-state-integration.txt, screen-state-integration-run2.txt, screen-state-repro.txt; this change touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V284-1",
+      "severity": "nit",
+      "lens": "test coverage",
+      "location": "abx/tests/test_leave_site.py:101-122; stealth-check/t_abx.py check_leave_site_stays",
+      "claim": "SKILL.md now promises the hand-off for 'a click or a key' too, but both the unit test and t_abx.py drive only back and open. The code path is shared (Run.on_dialog), and the verifier's run shows click and press Enter hand off on the branch, so this is coverage only: a future change that special-cases navigation acts would not be caught.",
+      "evidence": "repro-branch.txt case linkkey (press Enter exit 3, click link exit 3, typed 'draft' kept); main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Optional: add a click-on-link step to check_leave_site_stays (leaveguard.html has no link; it would need one), or a third parametrize id in test_leave_site.py whose fake raises the dialog during Input.dispatchMouseEvent."
+    }
+  ],
+  "summary": "Proof holds end to end on local pages. With a Leave-site guard armed by a click or by typing, back, open, a link click and an Enter that submits each exit 3 with the ask-the-user line and no --dialog accept hint; the page, the typed text and the page's own event log are identical to main's (so no new page-visible difference: on main too the page sees keydown:Enter with no keyup, so the earlier exit sends nothing the page can see). --dialog accept, unguarded back and a dismissed confirm behave exactly as on main. Unit 728 pass; tests commit is add-only and untouched since, so no ruling is needed. Integration: #284 and #106 checks pass in two runs; the only FAILs are the known flakes #209 and #149 (each passes in the other run). Focus checks not exercised: screen locked. One nit (click/press paths not under an automated test). No new CDP method or call."
+}

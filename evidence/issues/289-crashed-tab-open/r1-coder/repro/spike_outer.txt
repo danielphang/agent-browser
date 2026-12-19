@@ -1,0 +1,24 @@
+chrome=Chrome/158.0.8127.108
+=== normal
+  before: [1200, 1546, 1200, 'visible', True]
+  new page, ~0.3 s after the navigate: [1200, 1546, 1200, 'visible', True]
+  new page, ~2.1 s after the navigate: [1200, 1546, 1200, 'visible', True]
+  after this session detached: [1200, 1546, 1200, 'hidden', False]
+=== crash-none
+  before: [1200, 1546, 1200, 'visible', True]
+  new page, ~0.3 s after the navigate: [0, 0, 1200, 'hidden', True]
+  new page, ~2.1 s after the navigate: [0, 0, 1200, 'hidden', True]
+  after this session detached: [0, 0, 1200, 'hidden', True]
+=== crash-after
+  before: [1200, 1546, 1200, 'visible', True]
+  ready right after the navigate: [{}, {}]
+  new page, ~0.3 s after the navigate: [1200, 1546, 1200, 'visible', True]
+  new page, ~2.1 s after the navigate: [1200, 1546, 1200, 'visible', True]
+  after this session detached: [1200, 1546, 1200, 'hidden', True]
+=== crash-settled
+  before: [1200, 1546, 1200, 'visible', True]
+  new page, ~0.3 s after the navigate: [0, 0, 1200, 'hidden', True]
+  ready 1.8 s after the navigate: [{}, {}]
+  new page, ~2.1 s after the navigate: [1200, 1546, 1200, 'visible', True]
+  after this session detached: [1200, 1546, 1200, 'hidden', True]
+exit 0

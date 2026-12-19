@@ -1,0 +1,15 @@
+# rf1 coder: reproduce V1 at branch head 87276f58, before the fix. Scratch tree = git archive HEAD abx stealth-check; mutate.py is the r1 verifier's.
+=== mutation: none
+mutation none applied
+$ cd <scratch tree>/abx && uv run pytest -q tests/test_it_status.py
+14 passed in 0.07s
+[exit 0]
+=== mutation: prefix
+mutation prefix applied
+107c107
+<         if name not in reported:
+---
+>         if not any(r.startswith(name) for r in reported):
+$ cd <scratch tree>/abx && uv run pytest -q tests/test_it_status.py
+14 passed in 0.07s
+[exit 0]

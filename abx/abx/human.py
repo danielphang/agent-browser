@@ -58,21 +58,47 @@ def initial_pointer(viewport_w, viewport_h, rng):
             viewport_h / 2 + rng.uniform(-0.25, 0.25) * viewport_h)
 
 
+def approach_start(point, viewport, rng):
+    """Where a pointer resting at `point` comes from on a page that has not seen it there (#183): 20-40 px away, inside
+    the viewport (mirrored across `point` where it would fall outside)."""
+    a, d = rng.uniform(0, 2 * math.pi), rng.uniform(20, 40)
+    return tuple(c + o if 0 <= c + o < size else c - o
+                 for c, o, size in zip(point, (d * math.cos(a), d * math.sin(a)), viewport))
+
+
 def click_point(box, rng):
     x, y, w, h = box
     return x + w * rng.uniform(0.2, 0.8), y + h * rng.uniform(0.2, 0.8)
 
 
-def mouse_path(start, end, target_width, rng):
-    """Cubic Bezier from start to end, bowed to one side, eased in/out, one point every 8-16 ms."""
+def _room(point, offset, viewport):
+    """Largest k in [0, 1] that keeps point + k * offset inside [0, w] x [0, h]."""
+    k = 1.0
+    for c, d, size in zip(point, offset, viewport):
+        if d:
+            k = min(k, ((size if d > 0 else 0) - c) / d)
+    return max(k, 0.0)
+
+
+def mouse_path(start, end, target_width, rng, viewport=None):
+    """Cubic Bezier from start to end, bowed to one side, eased in/out, one point every 8-16 ms. With `viewport`
+    (w, h) the bow keeps both control points inside it, on the other side or flatter if it must, so a path between two
+    points inside stays inside (a Bezier stays in the hull of its control points). start == end: that one point."""
     (x0, y0), (x3, y3) = start, end
     dx, dy = x3 - x0, y3 - y0
     dist = math.hypot(dx, dy)
+    if not dist:
+        return [(x3, y3, 0.0)]
     duration = (250 + 120 * math.log2(1 + dist / max(target_width, 1))) * rng.uniform(0.8, 1.2)
     side = rng.choice((-1, 1))
     nx, ny = -dy, dx  # normal (length == dist)
     a, b = rng.uniform(0.2, 0.4), rng.uniform(0.6, 0.8)
     o1, o2 = side * rng.uniform(0.05, 0.2), side * rng.uniform(0.02, 0.15)
+    if viewport:
+        chord = [(x0 + f * dx, y0 + f * dy) for f in (a, b)]
+        room = {s: min(_room(q, (s * o * nx, s * o * ny), viewport) for q, o in zip(chord, (o1, o2))) for s in (1, -1)}
+        s = max(room, key=room.get)
+        o1, o2 = s * room[s] * o1, s * room[s] * o2
     p1 = (x0 + a * dx + o1 * nx, y0 + a * dy + o1 * ny)
     p2 = (x0 + b * dx + o2 * nx, y0 + b * dy + o2 * ny)
     ts = [0.0]

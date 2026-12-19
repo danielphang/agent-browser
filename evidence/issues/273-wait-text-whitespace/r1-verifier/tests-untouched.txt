@@ -1,0 +1,13 @@
+$ git log --oneline ce6ca774..HEAD
+b01f96ad evidence for #273: coder round 1 (repro on main and branch, unit, integration, REPORT)
+d9be25a5 fix(wait): match --text with any run of whitespace as one space (#273)
+67ce3d98 tests for #273: wait --text across a no-break space, a line break and table cells
+$ git diff --numstat ce6ca774 67ce3d98   # the tests commit
+57	0	abx/tests/test_wait_text.py
+15	0	stealth-check/t_abx.py
+11	0	stealth-check/www/spaces.html
+$ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py   # empty = untouched after tests commit
+[lines: 0]
+$ git diff ce6ca774 HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed test lines vs main
+0
+$ git log --merges ce6ca774..HEAD

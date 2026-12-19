@@ -1,0 +1,7 @@
+$ git diff origin/main -- abx/abx | grep -n "send(\|\"[A-Z][a-zA-Z]*\.[a-zA-Z]*\""
+(no output above = the diff adds no CDP method call)
+$ git diff origin/main --stat -- abx/tests/test_allowlist.py
+(empty = allowlist unchanged)
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+.....                                                                    [100%]
+5 passed in 0.04s

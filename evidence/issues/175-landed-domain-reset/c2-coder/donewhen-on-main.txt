@@ -1,0 +1,14 @@
+$ uv run pytest tests/test_pace.py -v -k 'on_another_domain_keeps_the_streak or test_normal_response_resets_backoff'   (in a copy of origin/main 149e4cc's abx (git archive taken before main moved to 5d0b1f8; pace.py is the same at both) with the branch's test_pace.py)
+tests/test_pace.py::test_normal_response_resets_backoff PASSED           [ 33%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] FAILED [ 66%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] FAILED [100%]
+        assert p.response("b.com", 200, "a.com") == 0
+>       assert 240 <= p.response(paced_on, 429, "b.com") <= 288
+E       AssertionError: assert 240 <= 138.19090567056725
+        assert p.response("b.com", 200, "a.com") == 0
+>       assert 240 <= p.response(paced_on, 429, "b.com") <= 288
+E       AssertionError: assert 240 <= 130.0937179399403
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+================== 2 failed, 1 passed, 80 deselected in 0.07s ==================
+exit=1

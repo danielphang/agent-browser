@@ -1,0 +1,11 @@
+# head 002ba05a59b38abfd13b76d067297f1813ac601c; tests commit 67ce3d98; merge commits on branch since origin/main:
+(none)
+
+$ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines
+commit 4543af71cc95111341abf32d7ee135f2ebbd1baa
+commit 2a11bfc2db619981557f419e4ff136d4908c1b08
+-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+commit 4914be1e3fdcfb9000a6fc01e859f64ae2449764
+
+# one removed/changed test line: test_frames.py:93 in 2a11bfc2 -> ruled accepted by r2-verifier, DECISIONS.md:2250
+# result: no unruled test change

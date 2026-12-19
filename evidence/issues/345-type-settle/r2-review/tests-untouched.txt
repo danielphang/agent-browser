@@ -1,0 +1,23 @@
+$ git rev-parse HEAD origin/main
+2c0f8e72d34edcd21aeb5c4368d07f9a29a1c25f
+2c4ac4723572d2181ed45f7b90efe2ec902e7112
+$ git log -p --first-parent --no-merges 39bb134d..HEAD -- abx/tests stealth-check/t_abx.py | grep '^[-+]' | grep -v '^+++\|^---'
++@pytest.mark.parametrize("after_ms", [1250, 1500])
++def test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key(monkeypatch, tmp_path, after_ms):
++    class LateSuggestCDP(SuggestCDP):
++        def shown_at(self):
++            return self.keyed[-1][0] + after_ms
++    cdp = LateSuggestCDP()
++    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
++    assert cdp.polls[-1] >= cdp.shown_at(), ([round(p - cdp.keyed[-1][0]) for p in cdp.polls], after_ms)
++
++
+removed-or-changed lines: 0
+$ git show --stat 39bb134d | tail -5
+
+ abx/tests/test_type.py            | 46 +++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py            | 31 ++++++++++++++++++++++++++
+ stealth-check/www/typesettle.html | 33 ++++++++++++++++++++++++++++
+ 3 files changed, 110 insertions(+)
+lines removed by tests commit: 0
+$ git log --merges 39bb134d..HEAD

@@ -1,0 +1,50 @@
+$ uv run --project abx python edges_probe.py <origin/main f1447eba page.py> abx/abx/page.py edges/ rte-long.html
+127.0.0.1 - - [08/Dec/2026 15:56:33] "GET /rte-long.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:56:33] code 404, message File not found
+127.0.0.1 - - [08/Dec/2026 15:56:33] "GET /favicon.ico HTTP/1.1" 404 -
+browser: Chrome/158.0.8127.108
+
+######## rte-long.html: 7 nodes, frames [13]
+  editable+focusable: generic 'Rich Text Area' value= 'Opening hours\n\nWe are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon.\n\nClosed on public holidays; the last entry is thirty minutes before closing.' backend= 16 ignored= False
+
+=== rte-long.html all=False: main 6 lines, branch 5 lines
+--- main
+- heading "Edit post" [e4]
+- iframe "Rich Text Area" -> about:srcdoc
+  - heading "Opening hours" [f1e6]
+  - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e9]
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+--- branch
+- heading "Edit post" [e4]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
+    - heading "Opening hours" [f1e6]
+--- diff main -> branch
+@@ -4,3 +4,2 @@
+-  - heading "Opening hours" [f1e6]
+-  - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e9]
+-  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
++  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
++    - heading "Opening hours" [f1e6]
+
+=== rte-long.html all=True: main 7 lines, branch 5 lines
+--- main
+- heading "Edit post" [e4]
+- iframe "Rich Text Area" -> about:srcdoc
+  - generic "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
+    - heading "Opening hours" [f1e6]
+    - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e9]
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+--- branch
+- heading "Edit post" [e4]
+- iframe "Rich Text Area" -> about:srcdoc
+  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
+    - heading "Opening hours" [f1e6]
+--- diff main -> branch
+@@ -4 +4 @@
+-  - generic "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
++  - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
+@@ -6,2 +5,0 @@
+-    - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e9]
+-    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+exit 0

@@ -1,0 +1,52 @@
+$ git diff --stat 42a53c2e HEAD   (this fix wave, before its evidence commit)
+ DECISIONS.md                            | 6 ++++--
+ DESIGN-abx.md                           | 4 ++--
+ evidence/issues/350-tabs-list/INTENT.md | 2 +-
+ 3 files changed, 7 insertions(+), 5 deletions(-)
+
+$ git diff 42a53c2e HEAD
+diff --git a/DECISIONS.md b/DECISIONS.md
+index d59274d4..3516166b 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -3248,8 +3248,10 @@ Undo: revert 313acb1.
+   sits under the tab that opened it and the tab `back` closes into is the one a level up. (b) A sibling's own
+   children are left out, per the issue's rule ("tabs opened from a tab in the chain"). (c) Siblings keep Chrome's
+   `Target.getTargets` order; CDP reports no tab-strip position. (d) URL and title come from the target list, so the
+-  command reads nothing in any page. (e) The chain stops at the topmost tab still open: if a tab in between was
+-  closed, the tabs above it are not listed, and `back` cannot reach them either.
++  command reads nothing in any page. (e) The chain stops at the topmost tab still open. Closing a tab in between
++  does not cut it: Chrome then reports the closed tab's opener as the `openerId` of the tabs it opened, so
++  `abx tabs` lists the tabs above and `back` reaches them (Chrome 159; r1 verifier finding V350-1,
++  `evidence/issues/350-tabs-list/rf1-coder/repro-s4.txt`).
+ - **Stealth.** Nothing new. The browser answers `Target.getTargets`; no page session gets a call beyond the attach
+   every command makes. TELLS.md is unchanged.
+ - **Tests.** In 6bf2a45f, added lines only under `abx/tests` and in `stealth-check/t_abx.py`: five tests in
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 79adbacb..a336a21d 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -144,8 +144,8 @@ Observe (never paced):
+   listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
+ - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
+ - `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
+-  target: that chain ends at the agent's window, or below it when a tab in between was closed. Print one line per
+-  tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
++  target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the
++  closed tab's opener as the `openerId` of the tabs it opened. Print one line per tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
+   spaces under its opener, siblings in `Target.getTargets` order, the current tab ending in ` (current)`. Besides the
+   chain, only page targets whose `openerId` is a chain tab are listed, not their own children; a tab with no opener
+   (the user's, another agent's window) never is. Not paced, and no input: besides `Target.getTargets` it sends only
+diff --git a/evidence/issues/350-tabs-list/INTENT.md b/evidence/issues/350-tabs-list/INTENT.md
+index ae0e8fce..6580749e 100644
+--- a/evidence/issues/350-tabs-list/INTENT.md
++++ b/evidence/issues/350-tabs-list/INTENT.md
+@@ -2,7 +2,7 @@
+ 
+ **Goal.** An agent that clicked through links opening new tabs can ask abx which tabs it has and which one it is in.
+ `abx tabs` is a new observe command. It reads `Target.getTargets` once and walks `openerId` from the current tab up
+-to the topmost tab that is still open (the agent's window, unless a tab in between was closed). It prints one line
++to the topmost tab that is still open. It prints one line
+ per tab, `- <url> · <title>`, root first, each tab indented under the tab that opened it, and the current tab ends
+ in `(current)`. It also lists the tabs that a tab in that chain opened and abx did not adopt (several results opened
+ from one list). It never lists any other tab: one the user opened, another agent's window, or a tab that only a

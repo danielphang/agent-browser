@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>Literal</title>
+<!-- #273 verifier r2: the fix wave moved the wanted string into the page JS (`<json>.replace(/\s+/g, ' ').trim()`).
+     Text with JS-string and regex specials, a U+2028 line separator, and a leading U+FEFF. -->
+<body>
+<p>Say "hi" \ back</p>
+<p>Calc a+b*c (x) $1</p>
+<p>Line&#x2028;sep</p>
+<p>&#xFEFF;Lead bom</p>
+<script src=probe.js></script>
+</body>

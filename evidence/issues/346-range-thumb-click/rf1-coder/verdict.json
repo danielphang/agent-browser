@@ -1,0 +1,41 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave 1, after the round 1 verifier)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md (sections 1-3)",
+    "gh issue view 346 (body, no comments); gh issue view 209; gh pr view 373",
+    "r1-verifier/verdict.json, r1-verifier/gate.txt, r1-verifier/edge/ (edge2.py, clip_geometry.py, clip-geometry.txt, branch.txt, main.txt, www/edge2.html), r1-verifier/key_window.py, key-window.txt, key-window-repeats.txt",
+    "r1-coder/verdict.json, r1-coder/edge/ (edge.py, www/edge.html, main.txt, branch.txt), r1-coder/run_range_check.py, r1-coder/describe-range.txt, REPORT.md",
+    "git diff origin/main (abx/abx/page.py, abx/tests/test_range_click.py, stealth-check/t_abx.py, stealth-check/www/rangethumb.html, probe.js, DESIGN-abx.md, TELLS.md, DECISIONS.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py (box, clips, strip, first_part, thumb, hover_node, click_node, cover, hit_at, hit_cover, name_cover, describe_cover, on_screen, ax_tree, call, _value, COVER_JS, SPANS_JS); abx/abx/human.py (click_point, mouse_path)"
+  ],
+  "checks": [
+    {"name": "tests red before the fix, unit: the fix-wave tests (c0d1d2fc, added lines only) on the r1 page.py: 24 of the 40 new seeded click and hover tests on a cropped 44 px thumb fail with `NotClickable: covered by body`; the 5 r1 tests pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite at f8c89109: 820 passed (780 before + 40 new), test_allowlist.py among them and unchanged", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 56 lines to test_range_click.py and removes or changes 0; no merge commits; nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof, integration: t_abx.py checks 219-221 pass in the full run at f8c89109 (5 ranges x 5 fresh loads: value kept with no input or change event, range (focused), one trusted mousedown inside the thumb box); the 5 presses on the 44 px thumb all land 20.1-23.1 px below its top, inside the 12 px input's band (16-28 px)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run on the V346-1 reproduction (r1-verifier edge2.html, cropped 44 px thumb, 10 fresh loads, ports 9346/8789): branch after the fix click 10 of 10 ok with the value kept and the range focused, hover 10 of 10 ok; before the fix click 6 of 10, hover 4 of 10 (repro/before-fix.txt)", "result": "pass", "evidence": "repro/after-fix.txt"},
+    {"name": "main-vs-branch regression run, main side of the same 10 loads (origin/main 3ca93db0): click ok 10 of 10 but the value changed 10 of 10; hover ok 10 of 10. Main hover on the r1 coder's edge page: display:none thumb refused hidden 3 of 3, price-slider thumbs refused covered by div 2 of 3 each", "result": "pass", "evidence": "repro/main.txt"},
+    {"name": "main-vs-branch regression run, the verifier's other edges (edge2.html: cropped thumb, 1200 px range in a sideways strip, datalist ticks, range in an iframe; click and hover, 5 loads each): branch 40 of 40 ok with every value kept; main (r1-verifier/edge/main.txt) changed the value in 17 of 20 clicks", "result": "pass", "evidence": "edge/edge2-branch.txt"},
+    {"name": "main-vs-branch regression run, the r1 coder's edges (edge.html: display:none thumb, zero-width thumb, RTL, both thumbs of a dual price slider; click and hover, 3 loads each): branch as in r1 (zero-width, RTL, both price thumbs 3 of 3 ok with value kept; display:none refused hidden, as on main); main does better on none", "result": "pass", "evidence": "edge/edge1-branch.txt"},
+    {"name": "integration t_abx.py full run at f8c89109, lane ports 9347/8780: 219 PASS, 1 FAIL (#164 RV1: latefield2's last keyup fell 37 ms inside the next command's 300 ms key-window pad, the race open issue #209 holds and the r1 verifier's 3 repeats classified as a finding, V346-2), 6 not exercised, exit 1. Not repeated: the diff touches no typing code", "result": "fail", "evidence": "integration.txt"},
+    {"name": "stealth: no CDP method added (the fix reads one more DOM.getContentQuads box, allowlisted, only on a range); probe-wide checks A1, B1, C1, B2, B5, C2, C7/C11, C10, A4, A11, B3 pass in the full run", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code"}
+  ],
+  "findings": [
+    {
+      "id": "RF1-C1",
+      "severity": "nit",
+      "lens": "test-harness",
+      "location": "stealth-check/t_abx.py:207 (in_window pad_ms=300) via keys_in for the #164 RV1 check",
+      "claim": "Pre-existing on main, open issue #209 (the r1 verifier's V346-2): RV1 failed again in this run because latefield2's last keyup landed 37 ms inside the next command's 300 ms lead pad. Not this PR's to fix.",
+      "evidence": "key-window.txt, integration.txt",
+      "reproduced": true,
+      "fix": "Under #209."
+    }
+  ],
+  "summary": "V346-1 fixed. Root cause: the r1 code drew the press point from the whole thumb box, and a custom thumb larger than its range can overflow the input into an area an overflow:hidden ancestor crops, where Chrome hit-tests <body>. Main's point always lay inside the input's own box. click_node now draws the point from the part of the thumb's box inside the input's box (_overlap: 5 lines), falling back to the thumb box when they share no area; the wheel loop's box-moved bookkeeping reads the input's box again, as on main. Reproduced first: before the fix click failed `covered by body` 4 of 10 and hover 6 of 10; after it both 10 of 10, value kept, range focused; main's click changed the value 10 of 10. Tests first (c0d1d2fc, added lines only): 20 seeded clicks and 20 seeded hovers on a cropped layout in the fake Chrome, 24 of 40 red before, all green after. Unit 820 passed. Integration 219 PASS, 1 FAIL (#209's key-window race, pre-existing), 6 not exercised (screen locked); range checks 219-221 pass. No CDP method added. Docs: DESIGN-abx.md, TELLS.md C3, DECISIONS.md, REPORT.md. comment-sicko (no-comments) not spawned: this session has no agent-spawning tool; the fix adds no code comments."
+}

@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>Type settle</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} input{font-size:20px;width:320px} ul{margin:0;padding:0}
+[role=option]{list-style:none;padding:4px 8px;font-size:18px}</style>
+<body>
+<h1>Type settle</h1>
+<p><label>Where to? <input id=where role=combobox aria-autocomplete=list aria-expanded=false aria-controls=suggest
+  autocomplete=off></label></p>
+<ul id=suggest role=listbox aria-label=Suggestions hidden></ul>
+<p><label>Notes <input id=notes autocomplete=off></label></p>
+<script>
+const where = document.getElementById('where'), list = document.getElementById('suggest');
+const PLACES = ['San Francisco, CA', 'San Fernando, CA', 'San Felipe, Baja California'];
+let timer;
+where.addEventListener('input', () => {
+  clearTimeout(timer);
+  list.hidden = true;
+  where.setAttribute('aria-expanded', 'false');
+  timer = setTimeout(() => { timer = setTimeout(show, 600); }, 300);
+});
+function show() {
+  const q = where.value.toLowerCase();
+  list.replaceChildren(...PLACES.filter(p => p.toLowerCase().startsWith(q)).map(p => {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'option');
+    li.textContent = p;
+    return li;
+  }));
+  list.hidden = !list.children.length;
+  where.setAttribute('aria-expanded', String(!list.hidden));
+}
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,51 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 346 --json (the plain --comments view printed nothing); gh pr view 373; gh pr diff 373 --name-only",
+    "git diff origin/main...HEAD -- abx DECISIONS.md DESIGN-abx.md TELLS.md skills stealth-check (page.py, test_range_click.py, t_abx.py, probe.js, rangethumb.html)",
+    "abx/abx/page.py click_node, thumb, box, hit_at (branch HEAD 91f5b48d)",
+    "REPORT.md, r2-verifier/verdict.json, r2-verifier/gate.txt, r2-verifier/regress/range-summary.txt, r2-verifier/integration.txt (lines 171-173, summary), r2-verifier/screen-state.txt",
+    "r1-coder/describe-range.txt, r1-coder/edge/main.txt, r1-coder/edge/www/edge.html"
+  ],
+  "checks": [
+    {"name": "full unit suite at 91f5b48d: 820 passed, exit 0 (test_allowlist.py among them, unchanged)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 56 lines to test_range_click.py and removes or changes 0; the tests commit 37b7043c removes 0 test lines; no merge commits on the branch. Nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R346-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:794 (Tab.thumb), with _parts at page.py:265",
+      "claim": "Tab.thumb walks the range input's describeNode tree with _parts, which tests the input node's own attributes first. A page's `<input type=range id=\"thumb\">` therefore matches itself, thumb() returns the input, and click_node falls back to main's random point on the track, so the click moves the value and prints `ok`, the bug #346 fixes. Chrome lists the input's own id among its describeNode attributes (r1-coder/describe-range.txt: `INPUT id=7 attrs=['type', 'range', 'id', 'low', ...]`). In test_range_click.py's fake Chrome, adding only id=thumb to the input drops presses inside the thumb from 20 of 20 to 0 of 20, and thumb() returns 7 (the input) instead of 17. Not run against real Chrome.",
+      "evidence": "repro-id-thumb.txt (driver repro_id_thumb.py)",
+      "reproduced": true,
+      "fix": "Search only the input's user-agent shadow roots: `return next((p for root in node.get(\"shadowRoots\", []) for p in _parts(root, \"id\", \"thumb\")), backend_id)`, and add a test with an input whose own id is `thumb` (added lines only)."
+    },
+    {
+      "id": "R346-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/346-range-thumb-click/REPORT.md:3; PR #373 body, Verification",
+      "claim": "REPORT.md still says 'waiting for the round 2 verifier' and has no r2-verifier table. The PR body quotes the fix-wave integration run (219 PASS, 1 FAIL), while the r2 verifier's run at 9f1b76a5 gave 220 PASS, 0 FAIL (r2-verifier/integration.txt). Regenerate both at the final head.",
+      "evidence": "REPORT.md line 3; ../r2-verifier/integration.txt last lines",
+      "reproduced": true,
+      "fix": "Rerun report.py and refresh the PR's Verification lines after the last round."
+    },
+    {
+      "id": "R346-3",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_range_click.py:14, :51",
+      "claim": "The fake Chrome answers true only when the function sent is page.RANGE_JS, so the thumb tests are pinned to that constant: an implementation that tells a range apart some other way (say, from the describeNode attributes it already reads) keeps every observable result yet fails all four thumb tests. This matches how the suite fakes COVER_JS and SPANS_JS, so it is a note, not a change request.",
+      "evidence": "test_range_click.py:14 `RANGE = getattr(page, \"RANGE_JS\", None)`; :51 `params[\"functionDeclaration\"] == RANGE or None`",
+      "reproduced": false
+    }
+  ],
+  "summary": "The change is correct and small: one isolated-world check (RANGE_JS), one describeNode walk shared with first_part (_spinbuttons became _parts), and _overlap keeping the press inside the input's box. Every guard still judges the input. No CDP method is added: DOM.describeNode and DOM.getContentQuads are allowlisted, and test_allowlist.py is unchanged. The Done-when holds in the raw files. r2-verifier/regress/range-summary.txt shows main changed the value in 22 of 25 clicks and the branch in 0 of 25, with 25 of 25 trusted presses inside the thumb. integration.txt lines 171-173 PASS. Unit tests pin the thumb point. DESIGN-abx.md, TELLS.md C3, SKILL.md and DECISIONS.md match the code. One should-fix (R346-1): `<input type=range id=thumb>` matches itself and gets main's track press; fix it by walking only the shadow roots. Two nits: REPORT.md and the PR body are stale, and the fake is keyed to RANGE_JS. Problem main already has: first_part's _parts(node, 'role', 'spinbutton') also tests the date input's own role first."
+}

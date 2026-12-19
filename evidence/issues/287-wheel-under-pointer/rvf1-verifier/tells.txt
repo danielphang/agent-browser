@@ -1,0 +1,19 @@
+# fix wave code diff a01bd311..HEAD -- abx/abx (CDP methods / input types on changed lines)
+-        """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287)."""
++        """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287). Each step waits its
++        gap before it goes out, so it never follows at once a read or ack the page held until its long task ended."""
++            await asyncio.sleep(ms / 1000)
+-            await asyncio.sleep(ms / 1000)
+-            """Whether the box left `seen` (re-read every 40 ms for a burst's 0.3 s settle); if not, the node under the
+-            pointer took the step and goes in `ate`."""
++            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
++            under the pointer took the step and goes in `ate`."""
+-            for _ in range(8):
++            for _ in range(20):
+-                await asyncio.sleep(0.04)
++                await asyncio.sleep(0.016)
+$ grep for CDP method names on changed lines:
+(none)
+$ uv run pytest -q tests/test_allowlist.py
+.....                                                                    [100%]
+5 passed in 0.05s

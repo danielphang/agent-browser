@@ -1,0 +1,122 @@
+{
+  "stage": "issue-281-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 281 (body; no comments)",
+    "issue scratch: s4/proxy-repro.txt, s4/proxy_cli.py, s4/proxy_fix_check.py",
+    "abx/abx/chrome.py (whole file)",
+    "abx/abx/cdp.py (whole file)",
+    "abx/pyproject.toml, abx/uv.lock (websockets entries)",
+    "abx/tests/test_launch.py (whole file), abx/tests/test_cdp.py (head), abx/tests/test_output.py (head)",
+    "websockets 17.4 asyncio/client.py (open_tcp_connection, proxy kwargs), proxy.py (get_proxy)",
+    "DESIGN-abx.md (dependency line, Chrome lifecycle)",
+    "DECISIONS.md (#177 entry, tail)",
+    "README.md (profiles paragraph), skills/browser/SKILL.md (Chrome paragraph)",
+    "evidence/issues/177-ensure-port-busy (INTENT.md, REPORT.md head, r1-coder/verdict.json)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 0aad8021 adds the #281 tests to abx/tests/test_launch.py alone. At main's code all 4 are red for the issue's reasons, alone and inside the whole file: closed proxy -> `ensure` launches Chrome while one answers; refusing proxy -> `port N is in use by another program`; websocket with closed proxy -> ConnectionRefusedError at the proxy's port; refusing proxy -> InvalidProxyStatus",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "the same 4 tests green at fix commit 566143ef, alone and inside the whole file (17 passed)",
+      "result": "pass",
+      "evidence": "green.txt"
+    },
+    {
+      "name": "each call site pinned: chrome.py alone reverted to main -> the 2 ensure cases fail; cdp.py alone reverted -> the 2 websocket cases fail",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 566143ef: 707 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, main vs branch (issue's own repro: cli.main snapshot against a fake Chrome, `open` faked, one process per mode). Main a30e58b1: 403 env proxy -> `error: port N is in use by another program`, proxy saw GET /json/version; closed env proxy -> launch + `nothing answered within 15 s` after 15.1 s; simulated macOS system proxy -> port-in-use error; no_proxy=127.0.0.1 -> ok",
+      "result": "pass",
+      "evidence": "proof-main.txt"
+    },
+    {
+      "name": "issue proof, branch 566143ef: all five modes (none, 403, down, system, no_proxy) print ok, exit 0 in 0.1 s, proxy saw nothing, no Chrome launch. Branch better than main on 3 modes, equal on 2, worse on none",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "real throwaway Chrome (port 9347, profile in scratchpad, local probe page from stealth-check/www), http_proxy/https_proxy on a closed port: branch `abx open` launches Chrome and loads the page (ok, 4.0 s), `abx snapshot` ok; main's abx against that same healthy Chrome: `error: Chrome pid 98724 already runs profile ... but does not answer on port 9347; quit it and retry`; branch again ok; 0 processes left after cleanup",
+      "result": "pass",
+      "evidence": "real-chrome.txt"
+    },
+    {
+      "name": "websockets floor: asyncio connect() takes proxy= from 15.0 (13.1, 14.2: no); pyproject now websockets>=15, uv.lock keeps 17.4 (specifier line only)",
+      "result": "pass",
+      "evidence": "websockets-proxy-arg.txt"
+    },
+    {
+      "name": "tests-untouched diff: git diff 0aad8021 -- abx/tests stealth-check/t_abx.py at 566143ef is empty; nothing to rule",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at 566143ef, screen locked: 186 PASS, 0 FAIL, 5 not exercised (focus), exit 0; launch and exact-flags checks PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines 5, 199, 204-206. The diff does not touch launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "workflow",
+      "location": "evidence/issues/281-loopback-no-proxy/r1-coder",
+      "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. no-comments applied by hand: the diff adds no # comment; the why lives in one ws_url docstring sentence and in the test fixture's docstring.",
+      "evidence": "git show 566143ef -- abx/abx",
+      "reproduced": true,
+      "fix": "Reviewer reads the two docstring sentences with the diff."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py mode system",
+      "claim": "The macOS system web proxy path is simulated by patching urllib.request.getproxies_macosx_sysconf / proxy_bypass_macosx_sysconf (the functions both urllib and websockets reach through getproxies()/proxy_bypass()), not by changing the machine's network settings, which is out of bounds. The fix covers it by construction: ProxyHandler({}) and proxy=None never consult getproxies().",
+      "evidence": "proof-main.txt, proof-branch.txt (mode=system)",
+      "reproduced": true,
+      "fix": "None."
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/tests/test_launch.py proxied_chrome",
+      "claim": "The tests commit was amended before any push: the first version (189d3845) let urllib's process-wide cached opener leak between cases, so in a whole-file run the ensure cases passed on main for the wrong reason. The fixture now clears it with urllib.request.install_opener(None) before and after, as each abx command is a fresh process. 0aad8021 is the baseline; nothing changed after it.",
+      "evidence": "red-order-dependence.txt, tests-amend.diff, red.txt",
+      "reproduced": true,
+      "fix": "None."
+    },
+    {
+      "id": "C4",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "stealth-check/t_abx.py:586, 623, 646, 790, 824, 1754 (urlopen to /json/list and /json/close), :588 (websockets.sync connect)",
+      "claim": "The integration harness still reaches the test Chrome through any configured proxy, so on a machine with http_proxy set and no no_proxy it would fail for the same reason abx did. Not shipped and not run under a proxy here; left out of this PR (the harness is a test file under the test-change rule). Proposed as a new issue.",
+      "evidence": "rg -n urlopen stealth-check/t_abx.py",
+      "reproduced": false,
+      "fix": "Give t_abx.py one ProxyHandler({}) opener for its /json calls and proxy=None on its sync connect, in a PR of its own."
+    }
+  ],
+  "summary": "abx now reaches its own Chrome on 127.0.0.1 directly: chrome.ws_url probes /json/version through urllib.request.build_opener(ProxyHandler({})) and CDP.connect passes proxy=None, so http_proxy/https_proxy and macOS's web proxy are no longer used for the debugging port. abx/pyproject.toml requires websockets>=15 (the first release whose connect takes proxy=). Tests first (0aad8021, 4 cases in test_launch.py over a fake Chrome serving /json/version and a CDP websocket on one port, with a closed and a refusing proxy): red on main for the issue's reasons, green at 566143ef; each call site is pinned by its own pair. Issue repro main vs branch: main fails in 403, closed and simulated-system modes (one with a stray launch after 15.1 s); branch prints ok in all five, no launch. Real throwaway Chrome under a closed proxy: branch opens and snapshots; main tells the user to quit that healthy Chrome. 707 unit tests pass; integration 186 PASS, 0 FAIL, focus checks not exercised (screen locked). Docs: README.md, DESIGN-abx.md, DECISIONS.md. No CDP method, flag, allowlist or tell change."
+}

@@ -1,0 +1,671 @@
+# HEAD 4c553f91; python3 recheck.py <wt>/abx www 3
+
+### trip.html run 1: SKILL recipe on 'Depart', want 2029-05-12
+$ abx open http://127.0.0.1:8793/trip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/trip.html · trip dates
+- StaticText "From" [e8]
+- textbox "From city" = "Oakland" [e3]
+- StaticText "Depart" [e11]
+- Date "Depart" = "2028-03-10" [e4]
+  - spinbutton "Month Month" = "3" [e33]
+  - StaticText "/" [e13]
+  - spinbutton "Day Day" = "10" [e35]
+  - StaticText "/" [e15]
+  - spinbutton "Year Year" = "2028" [e37]
+  - button "Show date picker Show date picker" [e24]
+- StaticText "Return" [e17]
+- Date "Return" = "2028-03-20" [e5]
+  - spinbutton "Month Month" = "3" [e41]
+  - StaticText "/" [e19]
+  - spinbutton "Day Day" = "20" [e43]
+  - StaticText "/" [e21]
+  - spinbutton "Year Year" = "2028" [e45]
+  - button "Show date picker Show date picker" [e26]
+
+$ abx type e4 02/16/2029 --clear
+[exit 1]
+error: not clickable (covered by button "Show date picker Show date picker")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112312-type.png
+
+$ abx click e24
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112312-click.png
+
+$ abx click e3
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/trip.html · trip dates
+- StaticText "From" [e8]
+- textbox "From city" = "Oakland" [e3]
+- StaticText "Depart" [e11]
+- Date "Depart" = "2029-05-12" [e4]
+  - spinbutton "Month Month" = "5" [e33]
+  - StaticText "/" [e13]
+  - spinbutton "Day Day" = "12" [e35]
+  - StaticText "/" [e15]
+  - spinbutton "Year Year" = "2029" (focused) [e37]
+  - button "Show date picker Show date picker" [e24]
+- StaticText "Return" [e17]
+- Date "Return" = "2028-03-20" [e5]
+  - spinbutton "Month Month" = "3" [e41]
+  - StaticText "/" [e19]
+  - spinbutton "Day Day" = "20" [e43]
+  - StaticText "/" [e21]
+  - spinbutton "Year Year" = "2028" [e45]
+  - button "Show date picker Show date picker" [e26]
+
+ROW {"page": "trip.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+
+### trip.html run 2: SKILL recipe on 'Depart', want 2029-05-12
+$ abx open http://127.0.0.1:8793/trip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/trip.html · trip dates
+- StaticText "From" [e53]
+- textbox "From city" = "Oakland" [e48]
+- StaticText "Depart" [e56]
+- Date "Depart" = "2028-03-10" [e49]
+  - spinbutton "Month Month" = "3" [e78]
+  - StaticText "/" [e58]
+  - spinbutton "Day Day" = "10" [e80]
+  - StaticText "/" [e60]
+  - spinbutton "Year Year" = "2028" [e82]
+  - button "Show date picker Show date picker" [e69]
+- StaticText "Return" [e62]
+- Date "Return" = "2028-03-20" [e50]
+  - spinbutton "Month Month" = "3" [e86]
+  - StaticText "/" [e64]
+  - spinbutton "Day Day" = "20" [e88]
+  - StaticText "/" [e66]
+  - spinbutton "Year Year" = "2028" [e90]
+  - button "Show date picker Show date picker" [e71]
+
+$ abx type e49 02/16/2029 --clear
+[exit 1]
+error: not clickable (covered by button "Show date picker Show date picker")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112331-type.png
+
+$ abx click e69
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112332-click.png
+
+$ abx click e48
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/trip.html · trip dates
+- StaticText "From" [e53]
+- textbox "From city" = "Oakland" [e48]
+- StaticText "Depart" [e56]
+- Date "Depart" = "2029-05-12" [e49]
+  - spinbutton "Month Month" = "5" [e78]
+  - StaticText "/" [e58]
+  - spinbutton "Day Day" = "12" [e80]
+  - StaticText "/" [e60]
+  - spinbutton "Year Year" = "2029" (focused) [e82]
+  - button "Show date picker Show date picker" [e69]
+- StaticText "Return" [e62]
+- Date "Return" = "2028-03-20" [e50]
+  - spinbutton "Month Month" = "3" [e86]
+  - StaticText "/" [e64]
+  - spinbutton "Day Day" = "20" [e88]
+  - StaticText "/" [e66]
+  - spinbutton "Year Year" = "2028" [e90]
+  - button "Show date picker Show date picker" [e71]
+
+ROW {"page": "trip.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+
+### trip.html run 3: SKILL recipe on 'Depart', want 2029-05-12
+$ abx open http://127.0.0.1:8793/trip.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/trip.html · trip dates
+- StaticText "From" [e98]
+- textbox "From city" = "Oakland" [e93]
+- StaticText "Depart" [e101]
+- Date "Depart" = "2028-03-10" [e94]
+  - spinbutton "Month Month" = "3" [e123]
+  - StaticText "/" [e103]
+  - spinbutton "Day Day" = "10" [e125]
+  - StaticText "/" [e105]
+  - spinbutton "Year Year" = "2028" [e127]
+  - button "Show date picker Show date picker" [e114]
+- StaticText "Return" [e107]
+- Date "Return" = "2028-03-20" [e95]
+  - spinbutton "Month Month" = "3" [e131]
+  - StaticText "/" [e109]
+  - spinbutton "Day Day" = "20" [e133]
+  - StaticText "/" [e111]
+  - spinbutton "Year Year" = "2028" [e135]
+  - button "Show date picker Show date picker" [e116]
+
+$ abx type e94 02/16/2029 --clear
+[exit 1]
+error: not clickable (covered by button "Show date picker Show date picker")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112352-type.png
+
+$ abx click e114
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112352-click.png
+
+$ abx click e93
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/trip.html title=trip dates
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/trip.html · trip dates
+- StaticText "From" [e98]
+- textbox "From city" = "Oakland" [e93]
+- StaticText "Depart" [e101]
+- Date "Depart" = "2029-05-12" [e94]
+  - spinbutton "Month Month" = "5" [e123]
+  - StaticText "/" [e103]
+  - spinbutton "Day Day" = "12" [e125]
+  - StaticText "/" [e105]
+  - spinbutton "Year Year" = "2029" (focused) [e127]
+  - button "Show date picker Show date picker" [e114]
+- StaticText "Return" [e107]
+- Date "Return" = "2028-03-20" [e95]
+  - spinbutton "Month Month" = "3" [e131]
+  - StaticText "/" [e109]
+  - spinbutton "Day Day" = "20" [e133]
+  - StaticText "/" [e111]
+  - spinbutton "Year Year" = "2028" [e135]
+  - button "Show date picker Show date picker" [e116]
+
+ROW {"page": "trip.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+
+### stretch.html run 1: SKILL recipe on 'Stretch date', want 2030-12-07
+$ abx open http://127.0.0.1:8793/stretch.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/stretch.html · stretch date
+- textbox "Guest name" [e137]
+- Date "Stretch date" = "2027-01-02" [e138]
+  - spinbutton "Month Month" = "1" [e156]
+  - StaticText "/" [e145]
+  - spinbutton "Day Day" = "2" [e158]
+  - StaticText "/" [e147]
+  - spinbutton "Year Year" = "2027" [e160]
+  - button "Show date picker Show date picker" [e151]
+- textbox "Notes" [e139]
+
+$ abx type e138 02/16/2029 --clear
+[exit 1]
+error: not clickable (covered by button "Show date picker Show date picker")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112412-type.png
+
+$ abx click e151
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112412-click.png
+
+$ abx click e137
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowDown
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/stretch.html · stretch date
+- textbox "Guest name" [e137]
+- Date "Stretch date" = "2030-12-07" [e138]
+  - spinbutton "Month Month" = "12" [e156]
+  - StaticText "/" [e145]
+  - spinbutton "Day Day" = "7" [e158]
+  - StaticText "/" [e147]
+  - spinbutton "Year Year" = "2030" (focused) [e160]
+  - button "Show date picker Show date picker" [e151]
+- textbox "Notes" [e139]
+
+ROW {"page": "stretch.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+
+### stretch.html run 2: SKILL recipe on 'Stretch date', want 2030-12-07
+$ abx open http://127.0.0.1:8793/stretch.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/stretch.html · stretch date
+- textbox "Guest name" [e162]
+- Date "Stretch date" = "2027-01-02" [e163]
+  - spinbutton "Month Month" = "1" [e181]
+  - StaticText "/" [e170]
+  - spinbutton "Day Day" = "2" [e183]
+  - StaticText "/" [e172]
+  - spinbutton "Year Year" = "2027" [e185]
+  - button "Show date picker Show date picker" [e176]
+- textbox "Notes" [e164]
+
+$ abx type e163 02/16/2029 --clear
+[exit 1]
+error: not clickable (covered by button "Show date picker Show date picker")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112440-type.png
+
+$ abx click e176
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112440-click.png
+
+$ abx click e162
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowDown
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/stretch.html · stretch date
+- textbox "Guest name" [e162]
+- Date "Stretch date" = "2030-12-07" [e163]
+  - spinbutton "Month Month" = "12" [e181]
+  - StaticText "/" [e170]
+  - spinbutton "Day Day" = "7" [e183]
+  - StaticText "/" [e172]
+  - spinbutton "Year Year" = "2030" (focused) [e185]
+  - button "Show date picker Show date picker" [e176]
+- textbox "Notes" [e164]
+
+ROW {"page": "stretch.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+
+### stretch.html run 3: SKILL recipe on 'Stretch date', want 2030-12-07
+$ abx open http://127.0.0.1:8793/stretch.html
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/stretch.html · stretch date
+- textbox "Guest name" [e187]
+- Date "Stretch date" = "2027-01-02" [e188]
+  - spinbutton "Month Month" = "1" [e206]
+  - StaticText "/" [e195]
+  - spinbutton "Day Day" = "2" [e208]
+  - StaticText "/" [e197]
+  - spinbutton "Year Year" = "2027" [e210]
+  - button "Show date picker Show date picker" [e201]
+- textbox "Notes" [e189]
+
+$ abx type e188 02/16/2029 --clear
+[exit 1]
+error: not clickable (covered by button "Show date picker Show date picker")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112507-type.png
+
+$ abx click e201
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx283v-j2cctcgj/home/runs/2026-12-08/112508-click.png
+
+$ abx click e187
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowDown
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press Tab
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8793/stretch.html title=stretch date
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8793/stretch.html · stretch date
+- textbox "Guest name" [e187]
+- Date "Stretch date" = "2030-12-07" [e188]
+  - spinbutton "Month Month" = "12" [e206]
+  - StaticText "/" [e195]
+  - spinbutton "Day Day" = "7" [e208]
+  - StaticText "/" [e197]
+  - spinbutton "Year Year" = "2030" (focused) [e210]
+  - button "Show date picker Show date picker" [e201]
+- textbox "Notes" [e189]
+
+ROW {"page": "stretch.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+
+RESULTS
+{"page": "trip.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+{"page": "trip.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+{"page": "trip.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+{"page": "stretch.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+{"page": "stretch.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+{"page": "stretch.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+SET-AS-WANTED 6/6
+exit=0

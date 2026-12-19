@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>own attributes</title>
+<style>body{margin:16px;font-family:-apple-system,sans-serif} p{margin:16px 4px} input[type=range]{width:400px}</style>
+<body>
+<h1>Own attributes</h1>
+<p><input type=range id=thumb min=0 max=1000 value=500 aria-label="Thumb size"></p>
+<p><input type=date id=tee role=spinbutton aria-label="Tee date"></p>
+<p>Tee date value: <span id=shown>none</span></p>
+<script>tee.addEventListener('input', () => shown.textContent = tee.value || 'none')</script>
+</body>

@@ -1,0 +1,20 @@
+=== M1: fallback back to 'domain_of(url) or self.domain' (sent still requires a landed domain)
+462c462
+<         self.status, domain = status, pace.domain_of(url) if url else self.domain
+---
+>         self.status, domain = status, pace.domain_of(url) or self.domain
+$ uv run pytest -q tests/test_status.py -k no_host   (in <scratch>/tree-mut1/abx)
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+1 failed, 1 passed, 21 deselected in 0.10s
+
+=== M2: sent no longer requires a landed domain (fallback fix kept)
+465c465
+<         sent = domain and not restored and await self.tab.read(TRANSFER_JS, None) != 0
+---
+>         sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0
+$ uv run pytest -q tests/test_status.py -k no_host   (in <scratch>/tree-mut2/abx)
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+1 failed, 1 passed, 21 deselected in 0.10s
+

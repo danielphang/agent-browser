@@ -1,0 +1,47 @@
+# r2 verifier: own mutants of fail_unreported() at branch head 45b25025; scratch = git archive HEAD abx stealth-check
+=== mutant: none
+mutant none applied
+$ cd <scratch>/abx && uv run pytest -q tests/test_it_status.py
+15 passed in 0.17s
+[exit 0]
+=== mutant: prefix-any
+mutant prefix-any applied
+107c107
+<         if name not in reported:
+---
+>         if not any(r.startswith(name) for r in reported):
+$ cd <scratch>/abx && uv run pytest -q tests/test_it_status.py
+FAILED tests/test_it_status.py::test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with
+1 failed, 14 passed in 0.15s
+[exit 1]
+=== mutant: prefix-split
+mutant prefix-split applied
+107c107
+<         if name not in reported:
+---
+>         if name not in {r.split(':')[0] for r in reported} | reported:
+$ cd <scratch>/abx && uv run pytest -q tests/test_it_status.py
+FAILED tests/test_it_status.py::test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with
+1 failed, 14 passed in 0.10s
+[exit 1]
+=== mutant: substring
+mutant substring applied
+107c107
+<         if name not in reported:
+---
+>         if not any(name in r for r in reported):
+$ cd <scratch>/abx && uv run pytest -q tests/test_it_status.py
+FAILED tests/test_it_status.py::test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with
+1 failed, 14 passed in 0.09s
+[exit 1]
+=== mutant: head-word
+mutant head-word applied
+107c107
+<         if name not in reported:
+---
+>         if name.split(' ')[0] not in {r.split(' ')[0] for r in reported}:
+$ cd <scratch>/abx && uv run pytest -q tests/test_it_status.py
+FAILED tests/test_it_status.py::test_checks_the_run_never_reported_fail_it_by_name
+FAILED tests/test_it_status.py::test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen
+2 failed, 13 passed in 0.13s
+[exit 1]

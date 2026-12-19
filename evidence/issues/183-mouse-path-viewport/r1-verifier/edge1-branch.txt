@@ -1,0 +1,42 @@
+$ uv run --project abx python evidence/issues/183-mouse-path-viewport/r1-verifier/edge1.py /Users/dphang/dev/agent-browser-wt/issue-183/abx   (branch 804b491d)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-183/abx
+$ abx open http://127.0.0.1:8783/topbar.html?tag=size  exit=0 'ok'
+$ abx click 99999,99999  exit=1 'error: point 99999,99999 is outside the viewport (1200x1459)'
+viewport: 1200x1459
+
+== bottom edge, y = H-1, ten clicks
+$ abx open http://127.0.0.1:8783/topbar.html?tag=e1-bottom  exit=0 'ok'
+$ abx click 60,1458  exit=0 'ok'
+$ abx click 1140,1458  exit=0 'ok'
+$ abx click 60,1458  exit=0 'ok'
+$ abx click 1140,1458  exit=0 'ok'
+$ abx click 60,1458  exit=0 'ok'
+$ abx click 1140,1458  exit=0 'ok'
+$ abx click 60,1458  exit=0 'ok'
+$ abx click 1140,1458  exit=0 'ok'
+$ abx click 60,1458  exit=0 'ok'
+$ abx click 1140,1458  exit=0 'ok'
+  exits=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  mousedowns=[('html', 60, 1458), ('html', 1140, 1458), ('html', 60, 1458), ('html', 1140, 1458), ('html', 60, 1458), ('html', 1140, 1458), ('html', 60, 1458), ('html', 1140, 1458), ('html', 60, 1458), ('html', 1140, 1458)]
+  moves before each mousedown=[67, 60, 79, 72, 74, 80, 78, 61, 70, 70]
+  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
+
+== right edge, x = W-1, ten clicks
+$ abx open http://127.0.0.1:8783/topbar.html?tag=e1-right  exit=0 'ok'
+$ abx click 1199,120  exit=0 'ok'
+$ abx click 1199,1339  exit=0 'ok'
+$ abx click 1199,120  exit=0 'ok'
+$ abx click 1199,1339  exit=0 'ok'
+$ abx click 1199,120  exit=0 'ok'
+$ abx click 1199,1339  exit=0 'ok'
+$ abx click 1199,120  exit=0 'ok'
+$ abx click 1199,1339  exit=0 'ok'
+$ abx click 1199,120  exit=0 'ok'
+$ abx click 1199,1339  exit=0 'ok'
+  exits=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  mousedowns=[('main', 1199, 120), ('html', 1199, 1339), ('main', 1199, 120), ('html', 1199, 1339), ('main', 1199, 120), ('html', 1199, 1339), ('main', 1199, 120), ('html', 1199, 1339), ('main', 1199, 120), ('html', 1199, 1339)]
+  moves before each mousedown=[67, 59, 73, 64, 87, 67, 60, 74, 81, 73]
+  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
+
+TOTAL document leaves: 0; non-zero exits: 0
+exit=0

@@ -1,0 +1,59 @@
+$ uv run --project abx python evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.py
+chrome=Chrome/158.0.8127.108
+=== G calls on the page's session during a pending navigation to /slow/15 (3 s each, sent together)
+  Emulation.setFocusEmulationEnabled: 3.002s "TIMEOUT"
+  Page.enable: 3.002s "TIMEOUT"
+  Page.createIsolatedWorld: 3.002s "TIMEOUT"
+  Accessibility.getFullAXTree: 3.002s "TIMEOUT"
+  Page.getLayoutMetrics: 3.002s "TIMEOUT"
+  DOM.getNodeForLocation: 3.002s "TIMEOUT"
+  Page.getNavigationHistory: 3.002s "TIMEOUT"
+  Input.dispatchMouseEvent: 3.002s "TIMEOUT"
+  Page.captureScreenshot: 3.002s "TIMEOUT"
+  Target.getTargetInfo: 3.002s "TIMEOUT"
+=== H Page.captureScreenshot on an out-of-process iframe's own session
+  iframe target: http://localhost:8898/inner
+  iframe session screenshot: 0.001s {"code": -32000, "message": "Command can only be executed on top-level targets"}
+=== I a page that re-asks confirm() every time it is answered; answered 0.5 s after each opens
+  probe 0: screenshot 1.006s TIMEOUT; dialogs answered so far 3
+  probe 1: screenshot 1.009s TIMEOUT; dialogs answered so far 5
+  probe 2: screenshot 1.007s TIMEOUT; dialogs answered so far 8
+  probe 3: screenshot 1.010s TIMEOUT; dialogs answered so far 10
+  probe 4: screenshot 1.013s TIMEOUT; dialogs answered so far 13
+  probe 5: screenshot 1.004s TIMEOUT; dialogs answered so far 15
+  probe 6: screenshot 1.002s TIMEOUT; dialogs answered so far 17
+  probe 7: screenshot 1.013s TIMEOUT; dialogs answered so far 20
+  probe 8: screenshot 1.010s TIMEOUT; dialogs answered so far 22
+  probe 9: screenshot 1.004s TIMEOUT; dialogs answered so far 24
+  probe 10: screenshot 1.002s TIMEOUT; dialogs answered so far 27
+  probe 11: screenshot 1.012s TIMEOUT; dialogs answered so far 29
+Exception in thread Thread-42 (answer):
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-235/abx/.venv/lib/python3.13/site-packages/websockets/protocol.py", line 584, in parse
+    raise EOFError("unexpected end of stream")
+EOFError: unexpected end of stream
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    self.run()
+    ~~~~~~~~^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/threading.py", line 995, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-235/evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.py", line 150, in answer
+    c.post("Page.handleJavaScriptDialog", {"accept": False}, sid)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-235/evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.py", line 68, in post
+    self.ws.send(json.dumps(msg))
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-235/abx/.venv/lib/python3.13/site-packages/websockets/sync/connection.py", line 491, in send
+    with self.send_context():
+         ~~~~~~~~~~~~~~~~~^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/Users/dphang/dev/agent-browser-wt/issue-235/abx/.venv/lib/python3.13/site-packages/websockets/sync/connection.py", line 1084, in send_context
+    raise self.close_exc
+websockets.exceptions.ConnectionClosedError: no close frame received or sent
+exit 0

@@ -1,0 +1,45 @@
+$ cd abx && uv run pytest -q tests/test_tab_closes.py   (tests added, code at 53a9696)
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok _________
+
+browser = <test_tab_closes.CodeField object at 0x10b871a90>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b8c4550>
+
+    def test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok(browser, capsys):
+        """V146-1: the tab closed while abx was still typing; the page got "he" of "hello". `ok` would tell the agent the
+        text was typed. The act ends with an error instead, already in the opener, and the next command runs there."""
+        browser.__class__ = CodeField
+        run_abx(["text"], capsys)
+        code, out, _ = run_abx(["snapshot"], capsys)
+        assert code == 0 and '- textbox "Code" [e7]' in out
+    
+        code, out, _ = run_abx(["type", "e7", "hello"], capsys)
+        assert browser.typed == "he"
+>       assert code == 1 and out[0].startswith("error: the tab closed before type finished")
+E       assert (0 == 1)
+
+tests/test_tab_closes.py:170: AssertionError
+_ test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener _
+
+browser = <test_tab_closes.ClosesWhileWaiting object at 0x10b873c50>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b872490>
+
+    def test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener(browser, capsys):
+        """V146-2: `wait` (likewise `snapshot`, `text`) whose tab closes while it runs. The error says what happened in
+        words SKILL.md lists, not abx's internal exception, and the next command continues in the opener."""
+        browser.__class__ = ClosesWhileWaiting
+        run_abx(["text"], capsys)
+    
+        code, out, secs = run_abx(["wait", "--text", "never appears", "--timeout", "10"], capsys)
+>       assert code == 1 and out[0].startswith("error: this tab closed")
+E       AssertionError: assert (1 == 1 and False)
+E        +  where False = <built-in method startswith of str object at 0x10b899c30>('error: this tab closed')
+E        +    where <built-in method startswith of str object at 0x10b899c30> = 'error: TabClosed: Runtime.evaluate: Session with given id not found.'.startswith
+
+tests/test_tab_closes.py:201: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tab_closes.py::test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok
+FAILED tests/test_tab_closes.py::test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener
+2 failed, 1 passed in 1.50s
+exit 1

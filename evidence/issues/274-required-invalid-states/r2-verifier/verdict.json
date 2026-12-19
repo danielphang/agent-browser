@@ -1,0 +1,75 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 274 (body, Done when)",
+    "gh pr view 292 (body, state)",
+    "gh issue view 209 (open t_abx flake: #164 V1 and RV1 key-window lead pad)",
+    "evidence/issues/274-required-invalid-states/INTENT.md, REPORT.md",
+    "evidence/issues/274-required-invalid-states/r1-verifier/verdict.json, repro.py, fixtures.py, main-vs-branch.txt, repro-branch.txt",
+    "evidence/issues/274-required-invalid-states/rf1-coder/verdict.json, fixwave-diff.txt, spelling.html, v1-ax-raw.txt, v1-snapshot-branch.txt",
+    "git diff 05a6b225 4187786c (fix wave rf1: DESIGN-abx.md, abx/tests/CONTRACT.md)",
+    "abx/abx/page.py:233-244 (STATES, _extra)",
+    "abx/tests/test_snapshot.py:587-610",
+    "stealth-check/t_abx.py:1505-1530 (#164 V1/RV1 checks)",
+    "DECISIONS.md (#164 CONTRACT.md ruling as precedent)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch at HEAD b79b86ae: 691 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD b79b86ae: run 3 176 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0. Runs 1 and 2 each failed one check, #164 RV1 then #164 V1, both the open flake #209 signature (previous type command's last keyup inside the 300 ms lead pad; the commands themselves picked Banana / typed 'late'); the branch touches no type code. Summary of all three runs in flakes.txt",
+      "result": "pass",
+      "evidence": "integration-run3.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 4f572f5c: no merge commits; t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50, which adds only the words `required, invalid,` (V2). Ruled accepted in DECISIONS.md by this verifier: the listed order equals page.py STATES word for word (contract-ruling.txt)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (integration, check 176): after a click on Book that Chrome refuses, the snapshot marks Name (required, focused), Email = \"abc\" (required, invalid), I agree (invalid), Phone unmarked: PASS in all three runs (line 114), and in this verifier's own repro (compare.py PASS lines, url unchanged, page logs `Refused: name email agree`)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof (unit): test_required_and_invalid_fields_are_marked and test_required_and_invalid_come_before_focused pass in the green suite",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (fixtures): format_snapshot of ax_dates/ax_fields/ax_roles.json byte-identical on main ce6ca774 and branch b79b86ae (78 lines each)",
+      "result": "pass",
+      "evidence": "fixtures-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: same abx steps on required.html, hunt.html and spelling.html (main = git archive of origin/main ce6ca774, throwaway Chromes on 9441/9442, local pages on 127.0.0.1:8811). 141 lines each after dropping uv's one-time venv build on main's first stderr; 33 lines differ, every one only by the added words required/invalid; main prints no state the branch lacks (raw: repro-main.txt, repro-branch.txt; script compare.py)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "V1 fix re-check: DESIGN-abx.md, REPORT.md and the PR body now say aria-invalid spelling/grammar print (invalid); branch HEAD prints `- textbox \"Spelling\" = \"teh\" (invalid)` and `- textbox \"Grammar\" = \"he go\" (invalid)`, and plain/aria-invalid=false fields stay unmarked; the old `stay silent` claim survives only inside the quoted V1 finding",
+      "result": "pass",
+      "evidence": "v1-v2-recheck.txt"
+    },
+    {
+      "name": "V2 fix re-check: CONTRACT.md format_snapshot order equals page.py STATES",
+      "result": "pass",
+      "evidence": "contract-ruling.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt, screen-state-it.txt, screen-state-it2.txt, screen-state-it3.txt show com.apple.loginwindow; integration-run3.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "Narrowed round 2: V1 and V2 are fixed, the fix wave (docs only: DESIGN-abx.md, abx/tests/CONTRACT.md) is correct, and the main-vs-branch regression run shows no regression. V1: the docs, REPORT.md and PR now say spelling/grammar print (invalid), and today's branch run on rf1-coder/spelling.html prints exactly that. V2: the CONTRACT.md order equals STATES. Its one changed line is ruled accepted in DECISIONS.md. Main vs branch on three local pages: the outputs differ only by the two new words, and the issue's Done-when lines hold after a refused submit. Fixture outputs are byte-identical to main's. Unit 691 passed. t_abx run 3 had 176 PASS and 0 FAIL. Runs 1 and 2 each failed one check of open flake #209 (#164 RV1, then #164 V1), whose cause is the previous command's keyup counted in the key window. Focus checks were not exercised because the screen was locked. V3 (nit, r1) was not in this wave and stays for the gatekeeper's follow-up. First comparison attempt failed on my own measurement (uv venv build stderr on main's first command shifted lines); the comparator now drops only those lines and prints what it dropped."
+}

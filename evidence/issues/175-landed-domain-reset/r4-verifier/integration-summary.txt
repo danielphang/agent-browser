@@ -1,0 +1,47 @@
+t_abx.py at c1deefd9 (lane A: CDP 9335, web 8771), screen locked before every run (screen-state*.txt: com.apple.loginwindow).
+Run 1 overlapped the four e2e runs (four more throwaway Chromes on 9341-9344); repeats 1-3 ran alone, one after another.
+
+== integration.txt  (load at start: { 3.04 3.56 4.57 })
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1
+
+== integration-rep1.txt  (load at start: { 3.61 4.31 4.36 })
+SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0
+
+== integration-rep2.txt  (load at start: { 7.68 4.68 4.23 })
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+SUMMARY: 225 PASS, 2 FAIL, 9 not exercised, 768 INFO; exit 1
+
+== integration-rep3.txt  (load at start: { 3.16 3.28 3.66 })
+SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0
+
+NOT-EXERCISED lines in run 1 (9; each run reports 9):
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test
+NOT-EXERCISED prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation rules); `click` on that link prin
+NOT-EXERCISED tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350) — screen locked (frontmost=loginwindow); [(ok, (f
+NOT-EXERCISED focus: no focus steal during commands (lsappinfo) — screen locked (frontmost=loginwindow); samples=10089 with a front pid=10089 stolen during=[]  
+NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e23: frontmost pids 0.7-1.0 s after: [633, 633, 6
+NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e8: frontmost pids 0.7-1.0 s after: [633, 633] ch
+NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e8: frontmost pids 0.7-1.0 s after: [633, 633, 63
+NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e13: frontmost pids 0.7-1.0 s after: [633, 633] c
+NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e7: frontmost pids 0.7-1.0 s after: [633, 633] ch
+
+Pacing/status checks (429/503, backoff, HTTP status) in run 1:
+PASS 429: open reports backoff, logs status 429, holds the domain >= 120 s — exit=0 out='ok\nurl=http://[::1]:8772/first title=Too Many Requests\nbackoff: HTTP 429 from ::1; the next act there waits 1
+PASS 429: next act on that domain waits (announced), no early retry reaches the server — still waiting at 6 s=True stderr='paced: waiting 126.1s (backoff after HTTP 429/503 on ::1)' server hits=['/fir
+PASS 429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming ::1, and the server sees no second /first (#275) — open exit=0 back exit=1 line1='err
+PASS 429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff line; pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276) — exit=3
+PASS 429: `back` to a [::1] 429 page Chrome kept in its cache (no cache header) sends nothing, prints no `backoff:` line and leaves pacing.json's backoff {::1: 1} and no new hold (#285) — open out='ok
+PASS 429: `back` from a no-store [::1] 429 page to the 200 page before it, restored from Chrome's back/forward cache (its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285) 
+PASS 429: a fresh empty-body 429 on [::1] (Chrome's own error page, transferSize 0) still prints `backoff:`, adds one to the streak and holds ::1 >= 115 s (#285) — exit=0 out='ok\nurl=http://[::1]:877
+PASS probe: iframe and worker agree with the main frame (A11) — pages=[('/index.html', 'it', []), ('/page2.html', 'p2', []), ('/index.html', 'stale', []), ('/index.html', 'p2link', []), ('/slow.html',
+PASS probe: no foreign stack frames in hooked DOM APIs (B3) — pages=[('/index.html', 'it', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/page2.html', 'p2', {'hooked': 13, 'foreign': 0, 'samples': [
+
+Repeat rule (SKILL.md, Integration flakes): run 1 failed check 113 (#164 V1), which the diff does not reach (`type` loads
+no new document, so check_status returns at `doc == doc_before`; Run.act's start read is the call main makes in
+doc_of). Repeated 3 times with the same command: 1 of 3 failed (repeat 2: checks 113 and 114, #164 RV1), so it is not a
+flake. Every FAIL in the four runs has issue #209's signature: the key list starts with the previous `type`'s last keyup
+(('u','e','latefield') or ('u','e','latefield2')), caught by keys_in's 300 ms lead pad. #209 records the same failure on
+main's code: 7 of 10 on main dd3b3f3b (#350 r1 verifier) and 4 of 6 on main 84774172 (#235 fix wave 2). Finding V4-1, nit.
+Every other check passed in all four runs, the seven 429 checks included.

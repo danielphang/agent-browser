@@ -1,0 +1,25 @@
+{
+  "stage": "issue-175-coder",
+  "round": 4,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/devel-workflow/scripts/gate.py", "gh pr view 193 (body, head d3a19d4)",
+    "DECISIONS.md (#175 entries and rulings, 1246-1360)", "git show --stat of 093d37a, e3f55bf, 0b7ce24, 3d9856d, 09e6919, d0a573a",
+    "evidence/issues/175-landed-domain-reset/REPORT.md", "evidence/issues/175-landed-domain-reset/INTENT.md",
+    "evidence/issues/175-landed-domain-reset/r1-review/ (verdict.json, stale-report.txt, merge-dryrun.txt)",
+    "evidence/issues/175-landed-domain-reset/r3-verifier/ (verdict.json, head.txt, e2e-*.txt, newtab-*.txt, redirect-*.txt, flows.txt, mutants.txt, donewhen-tests.txt, tests-untouched.txt, screen-state.txt)",
+    "evidence/issues/175-landed-domain-reset/r2-verifier/newtab-branch.txt (SUMMARY line)",
+    "evidence/issues/175-landed-domain-reset/rf2-coder/ (verdict.json, flows.py)"],
+  "checks": [
+    {"name": "unit suite at d3a19d4 (506 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no line under abx/tests or t_abx.py changed since the r3-verified head 6df3e51, and nothing outside evidence/ but the r3 ruling in DECISIONS.md; no merge commits; the three commits that touched tests since tests commit 093d37a (0b7ce24, 3d9856d, 09e6919) are ruled in DECISIONS.md 1263, 1296, 1343", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof at d3a19d4: the #175 unit tests pass (10 passed: FakeTime Done-when cases, landed-domain, open and click resets, same-domain reset, the four Run.act cases); real abx proof is r3-verifier/e2e-branch.txt at 6df3e51, the same code (tests-untouched.txt)", "result": "pass", "evidence": "donewhen-tests.txt"},
+    {"name": "main-vs-branch regression run, fake clock (rf2-coder/flows.py) on origin/main b4c1679 and d3a19d4: #175 click/open main 130/138 s (FAIL) vs branch 252/276 s; V1 and V2 seven cycles identical to main (140, 130, 132, 139, 134, 142, 138 s)", "result": "pass", "evidence": "flows.txt"},
+    {"name": "RV1: REPORT.md and the PR #193 body carry none of the stale lines from r1-review/stale-report.txt; the proof rows cite r3-verifier and rvf1-coder files; REPORT.md's Gates section has the r3-verifier and r1-review tables (report.py)", "result": "pass", "evidence": "stale-check.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports) and limits this coder to unit tests. This wave changes only REPORT.md and the PR body; the code is unchanged since 6df3e51 (tests-untouched.txt), which adds no CDP call and touches no launch or focus code."}
+  ],
+  "findings": [],
+  "summary": "Fix wave for reviewer finding RV1 only (REPORT.md and the PR body described the state before verifier round 3). REPORT.md: status line now lists r3 verifier, reviewer round 1 and this wave; the Tests bullet says which commits changed test lines (093d37a, 3d9856d, 09e6919 change the CONTRACT.md Pacer.response row; 09e6919 also test_status.py) and that the r1-r3 verifiers ruled each; the proof table cites r3-verifier's real-abx runs at b4c1679 vs 6df3e51 (#175 click/open 139/143 s vs 272/269 s; V1 131 vs 128 s; V2 139 vs 137 s) and this wave's unit, Done-when and fake-clock reruns at d3a19d4; the stale 'not rerun' and 'needs a ruling' bullets are gone; the Gates section is regenerated with report.py and gains the r3-verifier, r1-review and rvf1-coder tables. PR body: the Tests bullet no longer says 093d37a adds lines only, Verification points at r3-verifier and rvf1-coder, and the stale 'Not exercised' and 'Needs a ruling' lines are gone. No code or test line changed. Nits RV2 (DESIGN-abx.md wording) and RV3 (DECISIONS.md heading; r3 ruling credits the CONTRACT.md row change to d0a573a, which 09e6919 made) were not in this wave's brief and stay open, listed in REPORT.md."
+}

@@ -1,0 +1,12 @@
+# mutant 1: first_part picks the LAST spinbutton
+234:def _spinbuttons(node):
+697:        return [*_spinbuttons(node), backend_id][-2]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-time-parts1]
+4 failed, 26 passed in 0.14s
+# mutant 2: spinbuttons searched only in children (shadow roots skipped)
+239:    for child in node.get("children", []):
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-time-parts1]
+4 failed, 26 passed in 0.09s
+# restored
+ abx/abx/page.py | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)

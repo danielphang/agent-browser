@@ -1,0 +1,58 @@
+$ cd abx && uv run pytest -q   (HEAD 8c9f07af = origin/main abx code + the #290 tests, uncommitted)
+........................................................................ [  9%]
+..........................................................FF............ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 94%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+_________ test_an_act_that_downloads_a_file_says_so_and_exits_0[click] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106d46200>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1939/test_an_act_that_downloads_a_f0')
+capsys = <_pytest.capture.CaptureFixture object at 0x10725a060>
+argv = ['click', '300,200']
+
+    @pytest.mark.parametrize("argv", [["click", "300,200"], ["open", FILE]], ids=["click", "open"])
+    def test_an_act_that_downloads_a_file_says_so_and_exits_0(monkeypatch, tmp_path, capsys, argv):
+        browser_for(monkeypatch, tmp_path, download=True)
+    
+        code, out = run_abx(argv, capsys)
+    
+        assert code == 0, out
+>       assert out == ["ok", "download: statement.csv (completed)", f"url={PAGE} title=Downloads"]
+E       AssertionError: assert ['ok', 'url=h...le=Downloads'] == ['ok', 'downl...le=Downloads']
+E         
+E         At index 1 diff: 'url=http://127.0.0.1:8771/dl.html title=Downloads' != 'download: statement.csv (completed)'
+E         Right contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
+E         Use -v to get more diff
+
+tests/test_download.py:131: AssertionError
+_________ test_an_act_that_downloads_a_file_says_so_and_exits_0[open] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107202c80>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1939/test_an_act_that_downloads_a_f1')
+capsys = <_pytest.capture.CaptureFixture object at 0x106c4b6f0>
+argv = ['open', 'http://127.0.0.1:8771/statement.csv']
+
+    @pytest.mark.parametrize("argv", [["click", "300,200"], ["open", FILE]], ids=["click", "open"])
+    def test_an_act_that_downloads_a_file_says_so_and_exits_0(monkeypatch, tmp_path, capsys, argv):
+        browser_for(monkeypatch, tmp_path, download=True)
+    
+        code, out = run_abx(argv, capsys)
+    
+>       assert code == 0, out
+E       AssertionError: ['error: navigation failed: net::ERR_ABORTED', 'screenshot: /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1939/test_an_act_that_downloads_a_f1/runs/2026-12-09/063243-open.png']
+E       assert 1 == 0
+
+tests/test_download.py:130: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
+2 failed, 762 passed in 73.26s (0:01:13)
+exit=1

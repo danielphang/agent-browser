@@ -1,0 +1,191 @@
+[main] Done-when: open S's start page (agent issue)
+$ abx open http://127.0.0.1:8913/start
+[exit 0] [4.01s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/start title=/start
+--- stderr
+
+[main] Done-when: snapshot (agent issue)
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8913/start · /start
+- StaticText "took 0 s" [e4]
+- link "Slow page" [e5] -> http://127.0.0.1:8913/slow17
+--- stderr
+
+[main] Done-when: click the link to S (answers after 17 s) (agent issue)
+$ abx click e5
+[exit 3] [16.40s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "issue" window, then continue
+--- stderr
+
+[main] Done-when: snapshot (agent issue)
+$ abx snapshot
+[exit 0] [1.59s]
+--- stdout
+ok
+http://127.0.0.1:8913/slow17 · /slow17
+- StaticText "took 17 s" [e13]
+- link "Next page" [e14] -> http://127.0.0.1:8913/next
+--- stderr
+
+[main] Done-when: click T (sets a cookie) (agent issue)
+$ abx click e14
+[exit 0] [2.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/next title=/next
+--- stderr
+
+[main] Done-when: back to S (fetched again) (agent issue)
+$ abx back
+[exit 3] [15.61s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "issue" window, then continue
+--- stderr
+
+[main] jsnav: open a page that navigates itself to a 25 s page after 1 s (agent jsnav)
+$ abx open http://127.0.0.1:8913/jsnav
+[exit 3] [16.37s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "jsnav" window, then continue
+url=http://127.0.0.1:8913/jsnav title=/jsnav
+--- stderr
+
+[main] jsnav: snapshot while the page's own navigation is pending (agent jsnav)
+$ abx snapshot
+[exit 0] [7.94s]
+--- stdout
+ok
+http://127.0.0.1:8913/slow25 · /slow25
+- StaticText "took 25 s" [e10]
+--- stderr
+
+[main] jsnav: wait for the slow page's text (agent jsnav)
+$ abx wait --text took 25 s --timeout 60
+[exit 0] [0.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/slow25 title=/slow25
+--- stderr
+
+[main] newtab: open a page with a target=_blank link to a 20 s page (agent newtab)
+$ abx open http://127.0.0.1:8913/blank
+[exit 0] [1.26s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/blank title=/blank
+--- stderr
+
+[main] newtab: snapshot (agent newtab)
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8913/blank · /blank
+- StaticText "took 0 s" [e4]
+- link "New tab page" [e5] -> http://127.0.0.1:8913/slow20
+--- stderr
+
+[main] newtab: click the link (new tab, still loading) (agent newtab)
+$ abx click e5
+[exit 0] [3.57s]
+--- stdout
+ok
+new tab: about:blank
+url=about:blank title=
+--- stderr
+
+[main] newtab: snapshot after (agent newtab)
+$ abx snapshot
+[exit 0] [0.13s]
+--- stdout
+ok
+about:blank · 
+--- stderr
+
+[main] open33: open a page that answers after 33 s (agent open33)
+$ abx open http://127.0.0.1:8913/slow33
+[exit 3] [30.41s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "open33" window, then continue
+--- stderr
+
+[main] open33: wait for its text (agent open33)
+$ abx wait --text took 33 s --timeout 60
+[exit 0] [2.88s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/slow33 title=/slow33
+--- stderr
+
+[main] alert: open a page that alerts 4 s after load (agent alert)
+$ abx open http://127.0.0.1:8913/alert
+[exit 0] [1.28s]
+--- stdout
+ok
+url=http://127.0.0.1:8913/alert title=/alert
+--- stderr
+
+[main] alert: wait while the alert is up (no act running) (agent alert)
+$ abx wait --text never there --timeout 8
+[exit 3] [20.16s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "alert" window, then continue
+--- stderr
+
+[main] alert: snapshot while the alert is up (agent alert)
+$ abx snapshot
+[exit 3] [16.17s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "alert" window, then continue
+--- stderr
+
+[main] busy: open a page that runs a 90 s busy loop 2 s after load (agent busy)
+$ abx open http://localhost:8913/busy
+[exit 0] [1.28s]
+--- stdout
+ok
+url=http://localhost:8913/busy title=/busy
+--- stderr
+
+[main] busy: wait while the busy loop runs (a hung page) (agent busy)
+$ abx wait --text never there --timeout 5
+[exit 3] [16.19s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "busy" window, then continue
+--- stderr
+
+[main] busy: snapshot while the busy loop runs (agent busy)
+$ abx snapshot
+[exit 3] [16.14s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "busy" window, then continue
+--- stderr
+
+[main] busyanim: open a page that runs a 90 s busy loop 2 s after load (agent busyanim)
+$ abx open http://localhost:8913/busyanim
+[exit 0] [1.20s]
+--- stdout
+ok
+url=http://localhost:8913/busyanim title=/busyanim
+--- stderr
+
+[main] busyanim: wait while the busy loop runs (a hung page) (agent busyanim)
+$ abx wait --text never there --timeout 5
+[exit 3] [16.19s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "busyanim" window, then continue
+--- stderr
+
+[main] busyanim: snapshot while the busy loop runs (agent busyanim)
+$ abx snapshot
+[exit 3] [16.15s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "busyanim" window, then continue
+--- stderr
+

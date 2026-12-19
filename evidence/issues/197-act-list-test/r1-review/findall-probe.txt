@@ -1,0 +1,5 @@
+$ uv run python ../evidence/issues/197-act-list-test/r1-review/findall-probe.py
+branch: search form -> pass; findall form -> pass
+second-stale-sentence: search form -> pass; findall form -> fail (assert [['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back'], ['open', 'click']] == [acts])
+reworded: search form -> fail (AttributeError: 'NoneType' object has no attribute 'group'); findall form -> fail (assert [] == [acts])
+exit=0

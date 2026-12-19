@@ -1,0 +1,66 @@
+# rvf1 verifier: each review finding re-checked at HEAD acfbd773
+
+## RV1 skills/browser/SKILL.md
+$ sed -n 132,143p skills/browser/SKILL.md
+  `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
+  A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
+  `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
+  `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `required`, `invalid`, `focused` — only those that are
+  set (an unticked box shows none, or only `invalid` if it is required; a closed tree item shows none: one with no
+  state may still open).
+  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
+  A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
+  fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
+  ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
+  so it is no sign that a click did anything.
+  Passwords show as `•••`; values over 100 chars are cut with `…`.
+
+$ grep -n "unticked box shows none)" skills/browser/SKILL.md   (old wording; expect nothing)
+
+(end)
+Live pre-click snapshot at HEAD: repro-branch.txt lines 9-20 (I agree (invalid) and Email (required, invalid) before any click).
+
+## RV2 abx/tests/test_snapshot.py
+$ sed -n 587,600p abx/tests/test_snapshot.py
+def test_required_and_invalid_fields_are_marked():
+    """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
+    Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
+    "false"; a required checkbox carries only `invalid`."""
+    name = n(2, "textbox", "Name", 3, parent=1)
+    name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
+    agree = n(3, "checkbox", "I agree", 4, parent=1)
+    agree["properties"] = [prop("invalid", "token", "true")]
+    phone = n(4, "textbox", "Phone", 5, parent=1)
+    phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
+    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4]), name, agree, phone], URL, TITLE)
+    assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
+                              '- textbox "Phone" [e5]']
+
+$ grep -n "spelling\|Notes" abx/tests/test_snapshot.py   (expect nothing)
+524:        ("textbox", "Notes"): '= "line one line two"',  # whitespace runs collapsed, like names
+725:    assert texts == ["Date", "Empty box", "Password", "Notes", "Course"], "only the labels; no field's value"
+(end; lines 524 and 725 are the unrelated fields-fixture "Notes" field, not the removed node)
+Ruling: DECISIONS.md "### #274 rvf1 verifier ruling on the RV2 test change".
+
+## RV3 REPORT.md and PR body
+$ grep -n "CONTRACT" evidence/issues/274-required-invalid-states/REPORT.md
+8:- `abx/tests/CONTRACT.md`: the `format_snapshot` row lists `required, invalid` before `focused` (fix wave rf1, V2).
+94:| tests-untouched diff since tests commit 4f572f5c at HEAD 4187786c: no merge commits; stealth-check/t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50 (4283f3c7, V2: the words `required, invalid,` added to the format_snapshot states list), which awaits the next verifier's ruling in DECISIONS.md | pass | `rf1-coder/tests-diff.txt` |
+106:| tests-untouched since tests commit 4f572f5c: no merge commits; t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50, which adds only the words `required, invalid,` (V2). Ruled accepted in DECISIONS.md by this verifier: the listed order equals page.py STATES word for word (contract-ruling.txt) | pass | `r2-verifier/tests-untouched.txt` |
+112:| V2 fix re-check: CONTRACT.md format_snapshot order equals page.py STATES | pass | `r2-verifier/contract-ruling.txt` |
+122:| tests-untouched since tests commit 4f572f5c: no merge commits; the tests commit only adds lines; one changed line after it (abx/tests/CONTRACT.md:50), ruled accepted in DECISIONS.md:2235 | pass | `r1-review/tests-untouched.txt` |
+128:- **RV3** (should-fix) REPORT.md and the PR body still say the CONTRACT.md:50 change awaits the next verifier's ruling, but r2-verifier ruled it (DECISIONS.md:2235). REPORT.md has no r2-verifier table (headings stop at rf1-coder), so the report the merge rule reads omits the round that ruled the test change and ran the latest main-vs-branch run. — findings-quotes.txt (REPORT.md grep lines 9, 37, 85; '### ' headings; PR body line 9)
+138:| tests-untouched diff since tests commit 4f572f5c at HEAD 619fbfaa: no merge commits; stealth-check/t_abx.py unchanged; changed lines in two commits. 4283f3c7 (CONTRACT.md:50) is ruled accepted in DECISIONS.md by r2-verifier. 619fbfaa (RV2) removes 2 lines and changes 3 in test_snapshot.py (5 removed, 3 added): the docstring sentence "A spelling mark is not a refusal.", the Notes node with invalid "spelling", and Notes from the root's children and the expected lines. No assertion on Name, I agree or Phone changes. The coder does not rule it; the verifier of this fix wave rules it in DECISIONS.md | pass | `rvf1-coder/tests-diff.txt` |
+
+$ grep -n "^### " evidence/issues/274-required-invalid-states/REPORT.md   (at acfbd773, before this round regenerates it)
+50:### r1-coder — coder round 1
+66:### r1-verifier — verifier round 1
+85:### rf1-coder — coder round 2
+98:### r2-verifier — verifier round 2
+115:### r1-review — code-reviewer round 1
+130:### rvf1-coder — coder (review fix wave rvf1 after review r1) round 3
+
+$ gh pr view 292 --json body -q .body | grep -n "CONTRACT\|verifier"
+9:- `abx/tests/CONTRACT.md`: the `format_snapshot` states list gains `required, invalid` (fix wave rf1, V2). The r2 verifier ruled this changed test line accepted in `DECISIONS.md`.
+10:- Tests first (4f572f5c, additions only): two `test_snapshot.py` cases, and t_abx check 176 on the new `stealth-check/www/required.html`. Review fix wave rvf1 (RV2, 619fbfaa) drops a node with `invalid: "spelling"`, a token Chrome never sends, from one case. Those changed test lines await the next verifier's ruling.
+24:- t_abx.py (r2 verifier, b79b86ae; abx code and stealth-check unchanged since): 176 PASS, 0 FAIL, 5 not exercised (screen locked), exit 0. Check 176 shows `- textbox "Name" (required, focused)`, `- textbox "Email" = "abc" (required, invalid)` and `- checkbox "I agree" (invalid)`, with Phone unmarked. The page logged `Refused: name email agree`.

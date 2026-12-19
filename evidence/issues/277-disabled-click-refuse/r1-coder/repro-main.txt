@@ -1,0 +1,58 @@
+$ uv run --project abx python scratchpad/repro277.py <worktree>   (HEAD b846c647 = origin/main, abx code as on main, page stealth-check/www/disabled.html added; CDP 9337, web 8781, throwaway profile)
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-277/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-277/abx
+Installed 7 packages in 7ms
+$ abx open http://127.0.0.1:8781/disabled.html?tag=dis
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/disabled.html?tag=dis · disabled
+- heading "Disabled page" [e5]
+- button "Continue" (disabled) [e8]
+- checkbox "Opt" (disabled) [e11]
+- StaticText "Extras" [e13]
+- button "Add cart" (disabled) [e14]
+- link "Next step" (disabled) [e3] -> http://127.0.0.1:8781/page2.html?tag=ariadis
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e19]
+
+$ abx click e8
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+probe disabled.html: {'mmEv': 45, 'clicks': [], 'ev': 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'} 
+
+$ abx click e11
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+probe disabled.html: {'mmEv': 95, 'clicks': [], 'ev': 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'} 
+
+$ abx click e14
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+probe disabled.html: {'mmEv': 124, 'clicks': [], 'ev': 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'} 
+
+$ abx hover e8
+[exit 0]
+ok
+url=http://127.0.0.1:8781/disabled.html?tag=dis title=disabled
+
+probe disabled.html: {'mmEv': 154, 'clicks': [], 'ev': 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm'} 
+
+$ abx click e3
+[exit 0]
+ok
+url=http://127.0.0.1:8781/page2.html?tag=ariadis title=Page two
+
+probe page2.html: {'mmEv': 0, 'clicks': [], 'ev': ''}
+exit 0

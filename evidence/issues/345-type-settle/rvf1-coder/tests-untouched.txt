@@ -1,0 +1,45 @@
+$ git log -p --first-parent --no-merges 39bb134d..HEAD -- abx/tests stealth-check/t_abx.py
+commit 24ff1bdf124382e5cc81ed2c847e32fd901af8d0
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 10:51:19 2026 -0800
+
+    test(type): pin type --settle's 1.5 s floor with lists shown 1.25 s and 1.5 s after the last key (#345)
+    
+    The 900 ms list in the first --settle test lands on settle's third poll, so the
+    test passed with nav_s dropped to 0 or 0.6 (review finding R345-1). A list shown
+    1250 or 1500 ms after the last key is read by the shipped settle in every run and
+    missed by nav_s 0, 0.6 or 1.0 in most runs
+    (evidence/issues/345-type-settle/rvf1-coder/mutation-rates.txt). Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index 4fae3ccc..3d9fe1ed 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -372,6 +372,16 @@ def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions
+     assert cdp.polls[-1] >= cdp.shown_at(), (cdp.polls, cdp.shown_at())
+ 
+ 
++@pytest.mark.parametrize("after_ms", [1250, 1500])
++def test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key(monkeypatch, tmp_path, after_ms):
++    class LateSuggestCDP(SuggestCDP):
++        def shown_at(self):
++            return self.keyed[-1][0] + after_ms
++    cdp = LateSuggestCDP()
++    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
++    assert cdp.polls[-1] >= cdp.shown_at(), ([round(p - cdp.keyed[-1][0]) for p in cdp.polls], after_ms)
++
++
+ def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, tmp_path):
+     cdp = SuggestCDP()
+     run_type_settling(monkeypatch, tmp_path, cdp, "San F")
+exit: 0
+
+$ git log --merges --oneline 39bb134d..HEAD   (no merges: nothing to remerge-diff)
+exit: 0
+
+$ git diff --numstat 39bb134d HEAD -- abx/tests stealth-check/t_abx.py   (added, removed)
+10	0	abx/tests/test_type.py
+exit: 0

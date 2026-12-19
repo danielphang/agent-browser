@@ -1,0 +1,11 @@
+$ printf <argv> | grep -E <pattern>  (pgrep -f applies the same extended regex to the full argv); argv shapes from r1-coder/real-chrome-pids.txt and r1-verifier/repro-main-vs-branch.txt, profile=/tmp/prof
+match  MacOS/Google Chrome .*--user-data-dir=/tmp/prof  browser, profile flag first
+match  MacOS/Google Chrome --.*user-data-dir=/tmp/prof  browser, profile flag first
+match  MacOS/Google Chrome .*--user-data-dir=/tmp/prof  browser, profile flag last
+match  MacOS/Google Chrome --.*user-data-dir=/tmp/prof  browser, profile flag last
+match  MacOS/Google Chrome .*--user-data-dir=/tmp/prof  renderer helper
+no     MacOS/Google Chrome --.*user-data-dir=/tmp/prof  renderer helper
+match  MacOS/Google Chrome .*--user-data-dir=/tmp/prof  gpu helper
+no     MacOS/Google Chrome --.*user-data-dir=/tmp/prof  gpu helper
+exit=0
+# note: rows with no match printed an empty first column (printf took "-" as text width); relabelled "no" with sed after the run, nothing else edited

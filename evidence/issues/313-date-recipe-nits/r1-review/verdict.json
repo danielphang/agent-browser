@@ -1,0 +1,74 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code reviewer (correctness, readability, docs; lenses: minimize reader load, test behavior not implementation)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 313 (body; no comments)",
+    "gh pr view 368 (body)",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/tests/test_allowlist.py, abx/tests/test_type.py, skills/browser/SKILL.md, DECISIONS.md)",
+    "abx/abx/cli.py Run.act (lines 316-347) and cmd_type (lines 644-665)",
+    "abx/abx/page.py first_part, click_node (lines 765-795)",
+    "abx/tests/test_type.py lines 219-365",
+    "skills/browser/SKILL.md lines 30-66",
+    "evidence/issues/313-date-recipe-nits/{INTENT.md,REPORT.md}",
+    "evidence/issues/313-date-recipe-nits/rf1-coder/repro.txt",
+    "evidence/issues/313-date-recipe-nits/r1-verifier/{cdp-trace.py,cdp-trace-diff.txt,cdp-trace-branch.txt (head)}",
+    "evidence/issues/313-date-recipe-nits/r2-verifier/verdict.json",
+    "evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt lines 85-110",
+    "evidence/issues/283-date-field-type/rvf1-coder/picker2.txt lines 177-215, picker2.py line 22"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch HEAD 23231f7c (cd abx && uv run pytest -q): 771 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "main-vs-branch: the new rebuilt-parts test on main's cli.py (origin/main e1c12349, scratch copy) fails with `stale ref, run snapshot`; on the branch it passes",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit 8f8d785d (diff empty, no merge commits); the tests commit's 3 removed lines vs main are comments, ruled in DECISIONS.md; branch code change is abx/abx/cli.py 2+/2- only",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Kickoff: lane B, unit tests only; lane A owns the integration ports."
+    },
+    {
+      "name": "issue's proof for RV1 in a browser: the shipped recipe run on edge.html and trip.html",
+      "result": "not-exercised",
+      "evidence": "Kickoff: no Chrome in this lane. The routes rest on #283 runs (picker2.txt lines 177-215, recheck.txt), which the r2 verifier re-read; trip.html Return was never run."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:64-65",
+      "claim": "The route for a covered date with no text field before it says to press Tab 'right after `abx open`, before you click anything'. Loop rule 1 (SKILL.md:36-37) allows `abx open` only for the start URL. An agent that reached the date's page by a click, or already clicked on it (filled a field after the date), has no sanctioned way to get back to that state: it either re-opens a URL the skill tells it not to open (and loses what it entered) or has no route. The only measured run opened the page with `abx open` as its first step (picker2.py line 22), so the text covers just the start-URL case while reading as an instruction to open.",
+      "evidence": "findings.txt (SKILL.md lines 36-37 and 61-66; #283 rvf1-coder/picker2.txt lines 177-181, picker2.py line 22)",
+      "reproduced": false,
+      "fix": "State the condition, not the command: 'With no text field before it, press `Tab` the same way before you click anything on the page' and say it was measured on a page just opened; do not imply opening the page again. Whether Tab starts at the top after a link-loaded page is unmeasured: leave it to the lane A/A2 follow-up the r2 verifier proposed."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_type.py:225-226",
+      "claim": "The R4 rewrite states the contract ('the press lands in its first shown part') and then adds 'left of the 20-80% band of the input's box that a press on the whole box lands in', a geometric claim about click_point (human.py:71) that the tests do not assert and that is not true for every box. The issue's suggestion stopped at the contract.",
+      "evidence": "findings.txt (test_type.py lines 225-226, human.py lines 69-71)",
+      "reproduced": true,
+      "fix": "End the sentence at 'Then the press lands in its first shown part.'"
+    }
+  ],
+  "summary": "The code change is right and small: cmd_type looks the first part up inside go(), after the pacer's wait (cli.py:652), so a page that rebuilds a date's parts in that wait no longer turns a good ref into `stale ref`. I reproduced it: the new test fails on main's cli.py with `stale ref, run snapshot` and passes on the branch; full suite 771 passed. The test drives cmd_type through its interface with a fake page and asserts the press point and the typed text, so it catches the regression and survives internal changes (test-behavior lens). Reader load drops: `part` lives only in go(), next to its one use. Tests are untouched since 8f8d785d; its three comment-line changes are ruled in DECISIONS.md. No CDP method added, no new tell. Docs: R1 (should-fix) - the no-text-field route reads as 'run abx open', which loop rule 1 limits to the start URL, so it covers only a date on a page the agent just opened. R2 (nit) - one test comment carries a geometric claim past the contract. Browser proof of the recipe stays not-exercised in this lane, as the PR says."
+}
