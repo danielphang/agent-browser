@@ -643,8 +643,8 @@ ALL_CHECKS = [
     "clipped: 6 clicks each on a link cut by an ellipsis in its list item and one in a fixed-width table cell all land "
     "on the link (#181)",
     "clipped: 6 clicks on a button a third shown at the right end of a horizontal scroller all land on it (#181)",
-    "clipped: a button wholly past the end of that scroller is refused (`scrolled out of its container`) with no wheel "
-    "and no mousedown (#181)",
+    "clipped: a button wholly past the end of a strip that clips and does not scroll (overflow:hidden) is refused "
+    "(`scrolled out of its container`) with no wheel and no mousedown (#181)",
     "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
     "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
     "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
@@ -656,6 +656,8 @@ ALL_CHECKS = [
     "from 3 fresh loads (#181)",
     "clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a "
     "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+    "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
+    "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1840,7 +1842,8 @@ def check_tabs():
 
 def check_clipped():
     """#181: clipped.html cuts a link with an ellipsis in a list item and in a fixed-width table cell, shows a third of
-    the strip's Edge button and none of Beyond, and holds, inside an overflow:hidden box, buttons it does not cut
+    the strip's Edge button, shows none of Past end in a strip that does not scroll, and holds, inside an
+    overflow:hidden box, buttons it does not cut
     (absolute with the containing block outside it, fixed), beside a link two thirds outside its own positioned
     overflow:hidden box. Each click point must come from what the containers show: every try lands on the element, and
     what shows nothing is refused before any wheel or press."""
@@ -1873,7 +1876,7 @@ def check_clipped():
           f"exits={[r.code for r in edge]} refusals={sorted({r.line1 for r in edge if r.code})} "
           f"landed={len(downs(pl, 'edge'))} press x={[c['x'] for c in downs(pl, 'edge')]}", "#181")
 
-    r = abx("click", ref(s.out, "button", "Beyond") or "e0")
+    r = abx("click", ref(s.out, "button", "Past end") or "e0")
     after = probe()
     check(ALL_CHECKS[239], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
           and after["x"]["wheels"] == pl["x"]["wheels"] and len(after["x"]["clicks"]) == len(pl["x"]["clicks"])
@@ -1936,6 +1939,18 @@ def check_clipped():
           f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
           f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
           f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
+
+    o = abx("open", BASE + "/clipped.html?tag=clipmirror")
+    s = abx("snapshot")
+    mirrored = {el: tries("button", name, 3) for el, name in
+                [("mb1", "Mirror one"), ("mb2", "Mirror two"), ("mb3", "Mirror three")]}
+    time.sleep(1.2)
+    pl = wait_for(lambda: page_line("clipped.html", "clipmirror")) or {"x": {"clicks": []}}
+    check(ALL_CHECKS[246], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
+          and all(len(downs(pl, el)) == 3 for el in mirrored),
+          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in mirrored.items()} } "
+          f"refusals={sorted({r.line1 for rs in mirrored.values() for r in rs if r.code})} "
+          f"landed={ {el: len(downs(pl, el)) for el in mirrored} }", "#181")
 
 
 def check_roles():

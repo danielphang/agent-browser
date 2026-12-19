@@ -161,3 +161,56 @@ def test_element_below_a_scroller_inside_a_box_that_clips_is_wheeled_in_and_pres
         click(fake, seed)
         [(px, py)] = fake.presses
         assert fake.inner > 0 and fake.hit(px, py) == 5, f"seed {seed}: pressed ({px:.1f}, {py:.1f})"
+
+
+class FakeStrip(FakePage):
+    """#182 meets #181: a strip at viewport x 0..280, y 300..330 that scrolls sideways (overflow-x:auto, 200 px to
+    scroll), scrolled to `inner`, holds element 5 (120x30) at content x `left`. The page script reports the strip as a
+    box that clips the element (CLIPS_JS) and as the strip around it (STRIP_JS). A wheel's deltaX scrolls the strip
+    only with the pointer over it."""
+
+    def __init__(self, left):
+        self.left, self.inner, self.wheels = left, 0, []
+        super().__init__(None, [[0, 300, 280, 30, False]])
+
+    @property
+    def box(self):
+        return (self.left - self.inner, 300, 120, 30)
+
+    @box.setter
+    def box(self, _):
+        pass
+
+    async def send(self, method, params=None, **kw):
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.STRIP_JS:
+            return {"result": {"value": [0, 300, 280, 30]}}
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel":
+            self.wheels.append(params["deltaX"])
+            if inside(*self.at, (0, 300, 280, 30)):
+                self.inner = max(0, min(200, self.inner + params["deltaX"]))
+        return await super().send(method, params, **kw)
+
+
+@pytest.fixture
+def no_sleep(monkeypatch):
+    async def instant(_):
+        pass
+    monkeypatch.setattr(page.asyncio, "sleep", instant)
+
+
+def test_button_wholly_past_the_end_of_a_strip_that_scrolls_sideways_is_wheeled_into_it_and_pressed(no_sleep):
+    """The strip shows none of the button (content x 360..480), but a sideways wheel brings it in (#182): it is wheeled,
+    not refused `scrolled out of its container`, and the press lands on it."""
+    fake = FakeStrip(360)
+    click(fake)
+    [(px, py)] = fake.presses
+    assert fake.inner > 0 and any(fake.wheels) and fake.hit(px, py) == 5
+
+
+def test_button_partly_shown_at_the_end_of_a_strip_that_scrolls_sideways_is_pressed_where_it_shows(no_sleep):
+    """40 of its 120 px show: every press lands on that part, with no wheel."""
+    for seed in range(20):
+        fake = FakeStrip(240)
+        click(fake, seed)
+        [(px, py)] = fake.presses
+        assert fake.wheels == [] and fake.hit(px, py) == 5, f"seed {seed}: pressed ({px:.1f}, {py:.1f})"

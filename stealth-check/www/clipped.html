@@ -44,6 +44,17 @@
  #rot::-webkit-scrollbar-thumb{background:#999}
  #rot p{height:100px;margin:0}
  #rot button{width:60px;height:30px}
+ /* At the bottom: #flat is the strip again with overflow:hidden, so it clips and does not scroll, and shows none of
+    Past end. #m1-#m3 are overflow:hidden cards with a 30 px left border, mirrored by transform:scaleX(-1), by the
+    individual property scale:-1 1 and by transform:rotateY(180deg). Each holds a 24 px button at the right end of
+    its 200 px padding box; mirrored, it shows whole at the card's left end. */
+ #flat{display:flex;width:280px;overflow:hidden;margin-top:16px}
+ #flat button{flex:none;width:120px;height:30px}
+ .mirror{width:200px;height:40px;overflow:hidden;background:#eee;border-left:30px solid #888;margin-top:16px}
+ .mirror button{margin-left:176px;width:24px;height:30px;padding:0;font-size:10px}
+ #m1{transform:scaleX(-1)}
+ #m2{scale:-1 1}
+ #m3{transform:rotateY(180deg)}
 </style>
 <body>
 <ul><li><a id=lilink href="#li">Quarterly report for the golf course bookings, with every tee time we sold this season.pdf</a></li></ul>
@@ -65,6 +76,10 @@
 <div id=zwrap><div id=zcard><button id=zcbtn>Zoom card</button></div></div>
 <div id=rwrap><div id=rot><p>col 1</p><p>col 2</p><p>col 3</p><p>col 4</p><p>col 5</p>
 <p><button id=rbtn>Turned end</button></p><p>col 7</p></div></div>
+<div id=flat><button>Flat first</button><button>Flat second</button><button>Flat third</button><button id=pastend>Past end</button></div>
+<div class=mirror id=m1><button id=mb1>Mirror one</button></div>
+<div class=mirror id=m2><button id=mb2>Mirror two</button></div>
+<div class=mirror id=m3><button id=mb3>Mirror three</button></div>
 <script>
  document.addEventListener('click', ev => { if (ev.target.closest('a')) ev.preventDefault(); });
 </script>
