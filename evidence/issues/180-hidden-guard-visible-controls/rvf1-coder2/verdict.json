@@ -1,0 +1,37 @@
+{
+  "stage": "06-code (review fix wave 1)",
+  "round": 1,
+  "role": "coder (burn-down loop 5, review fix wave rvf1 for r1-review2 RV1)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md; principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue 180 (comments); gh pr 255 (body)",
+    "../r1-review2/verdict.json, review.html, repro.py, repro-branch.txt, screen-state.txt, loadavg.txt",
+    "../INTENT.md; ../c2-coder/verdict.json",
+    "abx/abx/page.py:55-200 (STYLE_JS, TARGET_JS, SCROLL_BOX_JS, SCROLLER_JS, STRIP_JS), 770-990 (box, hidden, clips, strip, click_node, hit_cover)",
+    "stealth-check/www/checks.html; stealth-check/t_abx.py:200-305 (probe helpers, ref), 355-651 (ALL_CHECKS), 1818-1868 (check_hidden_guard), 3060-3075",
+    "DECISIONS.md:3806-3877; DESIGN-abx.md:248-262; TELLS.md D9 row"
+  ],
+  "checks": [
+    {"name": "unit suite with the RV1 fix (page.py as committed in 8fc32885): 911 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 8fc32885 on 9335/8771: 238 PASS, 0 FAIL, 11 not exercised (all lock-forced), exit 0. New check 240 PASS (integration.txt:139): the height:0;overflow:hidden link and the sr-only toggle whose label sits in a height:0;overflow:hidden box both exit 1 `not clickable (hidden)`, no mousedown, no change, page wheels 2 -> 2", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue Done-when at 8fc32885: checks 233-239 PASS (integration.txt:132-138); `honeypot: opacity-0 link refused` and `off-screen input refused` PASS (integration.txt:21-22)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run, same repro.py/repro.html/ports for main ee5afb3d, the branch before the fix (a7450d7b) and after (8fc32885): the reviewer's three clipped links (A, B, C), a sr-only toggle whose label sits in a height:0;overflow:hidden box (L) and a link in a scroller inside such a box (N5) went from 4-7 wheels then `covered by p` to `hidden` with no page event, as on main. The shapes #180 clicks (P1 floated image, P2 display:contents in an overflow-x:hidden box, P4 display:contents link down a scroller inside a 60px overflow:hidden box, T sr-only toggle) are still clicked. Main does better on none of the ten", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests-untouched: this fix wave adds 9 t_abx.py lines (ALL_CHECKS[240] and its check) and removes or changes none; the branch's own commits since tests commit 54bf6e3 add lines only; the merge 171aef0's changed lines were ruled by r4-verifier in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before the repros and before the integration run; integration.txt lines 4, 197, 201, 252, 261-267."}
+  ],
+  "findings": [
+    {
+      "id": "RVF1-C1",
+      "severity": "nit",
+      "lens": "correctness (known cost of the RV1 fix, recorded in DECISIONS.md)",
+      "location": "abx/abx/page.py TARGET_JS `shown` (reads every ancestor's computed overflow)",
+      "claim": "Overflow does not clip an inline box, and `shown` cuts by every ancestor's computed overflow, inline ones included. An inline link with `overflow:hidden` on itself around a floated child is now refused as `hidden`, as on main; before this wave it was clicked. The walk follows parent elements, so an absolute or fixed descendant that escapes a clipping ancestor is cut by it too (read from the code, not run). Both errors refuse, so main does no better.",
+      "evidence": "main-vs-branch.txt 'Pebble Beach P3'; repro-branch-after.txt; DECISIONS.md 'The hidden guard skips what an overflow:hidden box clips away', Cost",
+      "reproduced": true,
+      "fix": "If a site needs it: skip ancestors whose display is inline or contents in `shown`, and follow the containing-block chain as STRIP_JS does."
+    }
+  ],
+  "summary": "RV1 fixed. Root cause: TARGET_JS took a descendant (or a label) by its own box and never asked whether an ancestor clips it. The same fault reached the label route: a sr-only toggle whose label sits in a height:0;overflow:hidden box was wheeled 6 times and refused `covered by p` (repro-branch-before.txt 'Clipped alerts L'), so one helper fixes both. TARGET_JS's new `shown(n)` cuts n's box per axis by each ancestor with overflow hidden|clip, clip or clip-path; at a scroller (overflow auto|scroll) the scroller's box stands in for n from there up, since the wheel can bring n into it. The label filter and the descendant walk both require `shown`, so a clipped-away link or label gives null and STYLE_JS refuses the ref as `hidden`, as main does. Tests first: a7450d7b adds a .zero link and a clipped sr-only toggle to checks.html and check 240 (added lines only); before the fix both were refused `covered by section` (red-checks-before.txt), after it `hidden` (green-checks-after.txt, integration.txt:139). Fix 8fc32885 also records the rule in DECISIONS.md, DESIGN-abx.md and TELLS D9. Unit 911 passed; integration 238 PASS, 0 FAIL. Main-vs-branch: main does better on none of the ten shapes. Known cost (nit RVF1-C1): an inline link with overflow:hidden on itself around a float is refused as on main. No new CDP method. The no-comments step's Comment Sicko agent was not spawned: this session has no agent tool; the comment lens was applied by hand (one TARGET_JS doc comment extended, one fixture comment added). Evidence folder is rvf1-coder2/ because rvf1-coder/ holds loop 4's fix-wave evidence."
+}

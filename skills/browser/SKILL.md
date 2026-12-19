@@ -235,6 +235,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   disabled button or field takes no click until the page enables it, often once the form is complete: look for an
   empty `(required)` or an `(invalid)` field rather than retrying);
   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
+  A checkbox or radio that the page draws through its label (a toggle or a button-style choice) is clicked on
+  that label, and `clicked its label` follows `ok`; a link is clicked on its image or text when its own box is empty.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`, but a disabled one is

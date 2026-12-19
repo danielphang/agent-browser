@@ -1,0 +1,15 @@
+Gatekeeper spot-check at f4019c3 (raw files opened, compared with what the verdicts claim)
+
+r2-review C1 cites r2-review/repro-branch.txt:
+  line 18-20  "$ abx click e4" -> "error: not clickable (hidden)"   ('Email alerts', label holds <input type=hidden>)
+  line 42-46  "$ abx click e7" -> "clicked its label", "title=changed push trusted=true"
+  line 54     '- checkbox "Push alerts" (checked, focused) [e7]'
+  => matches the C1 claim.
+
+rvf1-verifier cites rvf1-verifier/integration.txt:
+  line 21     PASS honeypot: opacity-0 link refused
+  line 22     PASS honeypot: off-screen input refused
+  lines 106-110  PASS for the five #180 hidden-guard checks (137-141), #hpbeside refused, downs []
+  line 433    SUMMARY: 141 PASS, 0 FAIL, 5 not exercised, 283 INFO; exit 0
+  screen-state.txt: bundleID="com.apple.loginwindow" (locked) -> focus checks not-exercised
+  => matches the verdict.

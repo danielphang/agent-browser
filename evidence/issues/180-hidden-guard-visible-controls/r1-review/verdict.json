@@ -1,0 +1,53 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180", "gh pr 255 (body)",
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/abx/cli.py, abx/tests/test_click_target.py, stealth-check/t_abx.py, stealth-check/www/checks.html, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py (COVER_JS, STYLE_JS, TARGET_JS, Tab.call/node/box/hidden/blocked/click_node/hover_node)",
+    "abx/abx/cli.py (on_ref, click_ref, cmd_click, cmd_hover, cmd_type, cmd_upload)",
+    "abx/tests/test_allowlist.py", "evidence/.../design.md", "evidence/.../REPORT.md",
+    "evidence/.../r1-verifier/verdict.json", "evidence/.../r2-verifier/verdict.json, main-vs-branch.txt, repro-branch.txt, repro-main.txt, integration.txt, verify180.html",
+    "evidence/.../r1-coder/quads.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at 933e96c: 662 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py: 27 added, 0 removed or changed lines, no merge commits; vs origin/main 0 removed test lines. No ruling needed", "result": "pass", "evidence": "test-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "test-coverage (test behavior, not implementation)",
+      "location": "abx/abx/page.py:78-83 (STYLE_JS `under`), stealth-check/www/checks.html:60, stealth-check/t_abx.py check_hidden_guard (ALL_CHECKS[140])",
+      "claim": "The overlap condition is the only thing that tells an MUI/Ant checkbox (opacity:0 over a box it draws) from an opacity:0 trap checkbox that sits beside shown text, and no test asserts it. The only negative fixture, #hpcheck, has a parent (div.hp) with no other element, so `[...el.parentNode.querySelectorAll('*')].some(under)` is false whatever `under` checks. A change that drops or loosens the >=4x4 overlap (for example any shown element in the parent counts) would still pass all 662 unit tests and t_abx checks 137-141. That would quietly widen the D9 cost DECISIONS.md records, from an input 'laid over' a shown box to an input that merely has a shown sibling, which is a common honeypot shape.",
+      "evidence": "overlap-fixtures.txt (every opacity:0 fixture on the local pages; checks.html:60 is the only negative and its parent holds nothing else; r2-verifier/verify180.html optrap tests only the overlapping, pressed side)",
+      "reproduced": false,
+      "fix": "In checks.html, put a negative next to #hpcheck: an opacity:0 checkbox with no label, with a shown sibling (a text span) beside it that does not overlap it, e.g. `<div><input type=checkbox aria-label=\"Send me offers\" style=\"opacity:0\"><span>Send me offers</span></div>`. Add it to check 140's refused set (exit 1, `not clickable (hidden)`, no mousedown, unchanged). The check needs only added lines, so no ruling is required."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:698-699, 724; abx/abx/cli.py:543-544",
+      "claim": "click_node's result now means 'was the pressed node a <label>', but its normal path still returns `await top.press(px, py) if press else None`. That is None only because press() returns nothing. cmd_click then tests the truthiness of either `click_ref(t)` or `tab.click_at(*t)`, so the label line is correct only while both press() and click_at() return None. A reader has to trace three functions to see why `clicked its label` cannot print for a point click.",
+      "evidence": "page.py:699 `return await self.click_node(...) or target[\"localName\"] == \"label\"`; page.py:724 `return await top.press(px, py) if press else None`; cli.py:543 `if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):`",
+      "reproduced": true,
+      "fix": "Have the normal path `await top.press(...)` and then `return False`, and call click_at with no `if` in cmd_click (only the Ref branch reads the result). Then the label flag has a single source."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/180-hidden-guard-visible-controls/REPORT.md:46 and its Checks section",
+      "claim": "REPORT.md predates r2-verifier. It has no r2-verifier section, and 'Unproven' still says 'The full main-vs-branch t_abx.py run is left to the verifier', though r2-verifier ran it (main 136/0; branch run 2 141/0, r2-verifier/main-vs-branch.txt). The merge rule reads REPORT.md as the proof table.",
+      "evidence": "REPORT.md:46; r2-verifier/main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py and drop the stale 'left to the verifier' sentence."
+    }
+  ],
+  "summary": "Reviewed the whole PR diff at 933e96c against #180. Nothing blocking. The design is sound. TARGET_JS names the node a person presses, and that node goes through the unchanged guard, so every D9 refusal still applies to what is pressed. Recursion stops after at most two levels: a label TARGET_JS picks has area, and a descendant it picks has area. Correctness looks right on the paths I traced: click, hover (press=False), type (text=False), upload (file_ok, where a file input with area still gives null), StaticText refs (null for non-elements), and frames (hidden/blocked still walk the parent iframes). The Tab.box change (first quad >=4x4) is a general improvement, and r1-coder/quads.txt measures it. No new CDP method: DOM.describeNode is allowlisted (test_allowlist.py:20), and Runtime.callFunctionOn with returnByValue:false is the same method in the isolated world. Docs are updated: SKILL.md, DESIGN-abx.md, TELLS D9 and DECISIONS.md, each with the costs. The evidence proves the Done-when. r2-verifier/integration.txt has PASS lines for checks 137-141 plus 'honeypot: opacity-0 link refused' and 'honeypot: off-screen input refused'. repro-main.txt shows main refusing all eight shapes, and repro-branch.txt shows the branch clicking them with trusted changes or followed links. Test changes are added lines only, so no ruling is needed. Test lens: the new unit tests check what Chrome receives (press coordinates inside the named node's box) and what the CLI prints, so they test behaviour. The gap is R1: no fixture pins the overlap rule that separates MUI from a trap beside text. Should-fix: R1. Nits: R2 (implicit None return contract), R3 (stale REPORT.md). Already on main or pending merge: a merge of origin/main f69465b conflicts in DECISIONS.md only, two entries appended at the end (merge-tree.txt). Proposed new issue: an off-screen (left:-9999px) checkbox drawn by its label is still refused, as on main (unreproduced, page.py:100)."
+}

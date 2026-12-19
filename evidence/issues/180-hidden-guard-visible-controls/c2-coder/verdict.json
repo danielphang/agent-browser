@@ -1,0 +1,68 @@
+{
+  "stage": "issue-180-code",
+  "round": 4,
+  "role": "coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on r2-review C1)",
+  "model": "opus (Claude Opus 5.5)",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md",
+    "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, dev-skills/crisp-writing/SKILL.md",
+    "gh issue 180 (body, comments), gh pr 255 (body, state), gh issue 209, gh issue 340 (body, comments)",
+    "evidence/issues/180-hidden-guard-visible-controls/REPORT.md, r2-review/verdict.json, repro.py, rails-toggle.html, repro-branch.txt, r3-gatekeeper/verdict.json, rvf1-verifier/verdict.json, rf1-coder/verdict.json, flake-209.txt",
+    "evidence/issues/146-closed-tab-opener/c2-coder/verdict.json (how a merge's test-line changes were recorded)",
+    "abx/abx/page.py (STYLE_JS, TARGET_JS, DISABLED_JS, Tab.node, click_node), abx/abx/cli.py (on_ref, click_ref, cmd_click)",
+    "abx/tests/test_click_target.py, abx/tests/test_click_guard.py, abx/tests/test_it_coverage.py",
+    "stealth-check/t_abx.py (ALL_CHECKS, check, check_hidden_guard, check_disabled, run order), stealth-check/www/checks.html, stealth-check/www/probe.js (fields)",
+    "git merge conflicts in DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, stealth-check/t_abx.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 558fe76 (merge 171aef0 + tests 6d1b902 + fix): 911 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue Done-when and C1 at 558fe76: t_abx.py checks 233-239 PASS (integration.txt:132-138). 238: the sr-only toggle whose label also holds Rails' hidden input prints `ok` / `clicked its label`, mousedown on emaillbl, trusted change, checked. 239: the disabled sr-only toggle exits 1 `not clickable (hidden)`, no mousedown, no change. `honeypot: opacity-0 link refused` and `off-screen input refused` PASS (integration.txt:21-22); main's #277 disabled click and hover checks PASS (integration.txt:114-115)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at 558fe76 on 9335/8771: first run 235 PASS, 2 FAIL, 11 not exercised, exit 1; the same command 3 more times: 237 PASS, 0 FAIL, 11 not exercised, exit 0 each. The two FAILs passed 3 of 3 repeats, so both are flakes (commented on #340): #164 V1 caught the previous command's keyup ('u','e','latefield'), #209 on main; #287 V287-3 grid90.html ended one of three loads `off-screen` with the page at 2043, the #340 shape. The diff changes TARGET_JS, which returns null for the Export button and the type targets, since both have area (inferred from the code, not instrumented)",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "tests-untouched diff, the branch's own commits since tests commit 54bf6e3 (first-parent, no merges): 38 added lines, 0 removed or changed (this round: 6d1b902 adds 11 t_abx.py lines, checks 238 and 239)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "test lines changed in the conflict resolution (git show --remerge-diff 171aef0): t_abx.py check_hidden_guard's ALL_CHECKS[137]-[141] -> [233]-[237] (4 lines), its call's comment label 10i -> 10s (1 line); the five #180 names moved to the end of ALL_CHECKS unchanged. Listed in DECISIONS.md 'The hidden guard after the merge with main'; the coder may not rule them",
+      "result": "not-exercised",
+      "evidence": "The coder may not rule test-line changes (SKILL.md Gates, test-change rule); the next verifier rules them. Raw diff: tests-diff.txt section 2."
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)",
+      "result": "not-exercised",
+      "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every run; integration.txt prints 11 NOT-EXERCISED lines."
+    },
+    {
+      "name": "main-vs-branch full t_abx.py regression run",
+      "result": "not-exercised",
+      "evidence": "One lane-A integration run at a time; this round spent its runs on the branch and the flake repeats. The changed shapes were run on main and the branch with the same script: repro-main.txt (main refuses all three toggles), repro-branch.txt."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "readability (carried from r2-review, left open)",
+      "location": "abx/abx/page.py click_node `return await top.press(px, py) if press else None`; abx/abx/cli.py cmd_click",
+      "claim": "The `clicked its label` flag relies on press() and click_at() returning None. Not changed this round: a nit, and the change adds lines for no behaviour.",
+      "evidence": "../r2-review/verdict.json C2",
+      "reproduced": true,
+      "fix": "Return False on the normal path in click_node; read the result only on the Ref branch in cmd_click."
+    }
+  ],
+  "summary": "Merged origin/main (ee5afb3) into the branch (171aef0); four files conflicted and each resolution keeps both sides. The branch's five #180 t_abx.py checks moved to ALL_CHECKS[233]-[237] behind main's new checks; those changed test lines wait for the verifier's ruling (DECISIONS.md, 'The hidden guard after the merge with main'). C1 fixed: TARGET_JS's label filter reads input:not([type=hidden]), so the Rails-written sr-only toggle is clicked through its label. The merge exposed a second defect, fixed here: the redirect ran before main's #277 disabled check, so abx pressed a disabled sr-only toggle's label and printed `ok` / `clicked its label` with nothing ticked (repro-merged-before.txt), where main refuses it as hidden (repro-main.txt). TARGET_JS now returns null for a :disabled node, so the guard judges the control itself, as on main (repro-branch.txt). Tests first: 6d1b902 adds checks.html fixtures and t_abx checks 238 and 239 (added lines only); the fix 558fe76 follows. No unit test was added: both fixes are page-side JS, and the unit suite's fake CDP runs no JS, so a unit test could only pin the JS source text; the behaviour test is t_abx.py in real Chrome. At 558fe76: unit 911 passed; t_abx checks 233-239, the D9 honeypot checks and main's #277 checks pass; two FAILs in the first run passed 3 of 3 repeats (flakes, commented on #340). No new CDP method. Nit C2 left open. Comment Sicko (no-comments) was not spawned: this session has no agent-spawning tool; the two comment sentences added to TARGET_JS's preamble state why (Rails' hidden input, #277) in the file's existing style. Screen locked for every run: focus checks not exercised."
+}

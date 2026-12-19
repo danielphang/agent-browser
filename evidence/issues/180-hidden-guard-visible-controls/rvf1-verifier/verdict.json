@@ -1,0 +1,22 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave rvf1)",
+  "inputs_read": ["pstack poteto-mode worker.md, SKILL.md", "principle leaves: prove-it-works, explain-the-number",
+                  "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180", "gh issue 149 (state)",
+                  "r1-review/overlap-fixtures.txt", "rvf1-coder/verdict.json, mutant.diff, integration.txt:109, mutant-integration.txt:109",
+                  "git show 5956b9e", "abx/abx/page.py:70-90 (STYLE_JS)", "stealth-check/www/checks.html:1-61",
+                  "stealth-check/t_abx.py:788-830 (check_hidden_guard)"],
+  "checks": [
+    {"name": "unit suite at d28edfa: 662 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: first-parent non-merge diff 54bf6e3..HEAD over abx/tests and t_abx.py has 0 removed or changed lines and no merge commits; the fix wave (416980e..HEAD) adds 1 t_abx.py line and 1 checks.html line, nothing else outside evidence/. No ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "R1 fixed and the issue's proof at d28edfa: checks 137-141 PASS. Check 140 refuses #hpbeside (exit 1, 'error: not clickable (hidden)', downs [], changes [], unchecked) alongside #hpcheck and #terms. 'honeypot: opacity-0 link refused' and 'off-screen input refused' PASS (integration.txt:21-22)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration t_abx.py at d28edfa: 141 PASS, 0 FAIL, 5 not exercised (lock), exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "R1 fixture pins the overlap rule: with mutant.diff (the two >=4 overlap lines dropped from STYLE_JS under) applied to a git-archive scratch copy of HEAD, check 140 FAILs only because abx pressed #hpbeside (exit 0, downs ['hpbeside'], trusted change, checked) (mutant-integration.txt:115). The run's only other FAIL is #34 wait-popup (mutant-integration.txt:141), the timing flake open on main as #149. It passed at the real HEAD in integration.txt", "result": "pass", "evidence": "mutant-integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost; t_abx.py printed 5 NOT-EXERCISED lock lines (integration.txt:4,150,155-157)."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "No abx/ code changed in this fix wave (test-diff.txt: only one t_abx.py line and one checks.html fixture line). The r2-verifier ran main-vs-branch on the same abx/ code."}
+  ],
+  "findings": [],
+  "summary": "R1 is fixed. checks.html:61 adds #hpbeside: an opacity:0 checkbox with no label and a shown 'Send me offers' span beside it that it does not overlap. t_abx check 140 now asserts it is refused (added lines only). At d28edfa the unit suite passes 662/662, and t_abx passes 141 with 0 FAIL, with #hpbeside refused and nothing pressed. The fixture discriminates. Dropping both overlap lines from STYLE_JS makes check 140 fail on #hpbeside, which abx presses and ticks, and the mutant run's only other FAIL is the known #149 flake. Limits: the side-by-side fixture overlaps vertically, so a mutant that drops only the vertical (top/bottom) overlap line would still pass. Not run, inferred from the layout (same line box). This is outside R1's ask and non-blocking, so it is not raised as a finding. Focus checks are not-exercised (screen locked)."
+}

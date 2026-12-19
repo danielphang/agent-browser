@@ -1,0 +1,20 @@
+# main-vs-branch: t_abx.py results by check name. main = git-archive of origin/main ee5afb3, branch = 4956018; same command, CDP 9335, web 8771
+# result lines parsed by first word (PASS/FAIL); lock-forced FAIL ... NOT EXERCISED lines show as FAIL with that text in the name
+main: 229 PASS, 1 FAIL lines; branch: 237 PASS, 0 FAIL lines
+
+## passes on main, not on the branch (0):
+
+## fails on main, passes on the branch (1):
+  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) ['FAIL'] ['PASS']
+
+## only on the branch (7):
+  ['PASS'] hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by their own ref; the page logs the press on them, a trusted change and the box ticked (#180)
+  ['PASS'] hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label (`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)
+  ['PASS'] hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, a block around a float) are clicked by their own ref and followed (#180)
+  ['PASS'] hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still refused (`not clickable (hidden)`), nothing pressed or changed (#180)
+  ['PASS'] hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing pressed or changed (#180 V2)
+  ['PASS'] hidden guard: a sr-only toggle whose label also holds Rails' hidden input (the unchecked value) is clicked through its label (`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180 C1)
+  ['PASS'] hidden guard: a disabled sr-only toggle is refused (`not clickable (hidden)`) with nothing pressed, its label included, and nothing changed (#180, #277)
+
+## NOT-EXERCISED lines (screen locked: screen-state.txt), main vs branch
+identical: 11 on each side

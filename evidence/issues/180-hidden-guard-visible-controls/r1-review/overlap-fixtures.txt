@@ -1,0 +1,22 @@
+# Fixtures for STYLE_JS's 'drawn under it' overlap rule (page.py:78-83). Every opacity:0 checkbox/radio on a local page:
+$ grep -rn "opacity: *0[;\"']" stealth-check/www/*.html
+stealth-check/www/checks.html:15: .mui input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;z-index:1}
+stealth-check/www/checks.html:60: <div class=hp><input type=checkbox id=hpcheck aria-label="Keep me posted" style="opacity:0"></div>
+stealth-check/www/checks.html:70:   style="opacity:0;display:inline-block;width:80px;height:20px">Free round</span></a></p>
+stealth-check/www/upload.html:11: #overlay{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+stealth-check/www/upload.html:26:<section style="opacity:0"><label>Ghost <input id=ghost type=file aria-label="Ghost section"></label></section>
+stealth-check/www/upload.html:30:<section><span class=wrap><label>Cover letter <input id=own type=file aria-label="Own letter"></label><input id=decoy2 type=file aria-label="Decoy two" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0"></span></section>
+
+$ sed -n 60p stealth-check/www/checks.html   # the only negative: its parent div.hp holds nothing else
+ <div class=hp><input type=checkbox id=hpcheck aria-label="Keep me posted" style="opacity:0"></div>
+
+# verify180.html (r2-verifier, not in the repo's test pages) optrap: an opacity:0 checkbox OVER a sibling's text -> pressed (documented cost).
+# No page holds an opacity:0 checkbox with a shown sibling that does NOT overlap it (beside it), so nothing asserts the >=4x4 overlap condition.
+$ sed -n 78,84p abx/abx/page.py
+  const under = d => { const b = d.getBoundingClientRect();
+    return d !== el && Math.min(r.right, b.right) - Math.max(r.left, b.left) >= 4
+      && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) >= 4
+      && d.checkVisibility({opacityProperty: true, visibilityProperty: true}); };
+  const thru = fileOk && el.type === 'file'
+    || el.matches('input[type=checkbox], input[type=radio]') && [...el.parentNode.querySelectorAll('*')].some(under);
+  const own = thru ? el.parentElement || el.getRootNode().host : el;

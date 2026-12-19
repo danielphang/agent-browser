@@ -551,7 +551,7 @@ class Run:
             raise
 
     async def click_ref(self, ref, **kw):
-        await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+        return await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
 
     async def read_frames(self, nodes):
         """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
@@ -697,7 +697,8 @@ class Run:
             raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
 
         async def go():
-            await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t))
+            if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):
+                self.lines.append("clicked its label")
             await self.settle(nav_s=1.5)
         await self.act("act", go)
 

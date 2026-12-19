@@ -1,0 +1,122 @@
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/rf1-coder/repro.py abx stealth-check/www verifier   (branch ded1d44, 0 modified files under abx/ stealth-check/)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; www /Users/dphang/dev/agent-browser-wt/issue-180/stealth-check/www (+ verify180.html); set verifier; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524
+$ abx open http://127.0.0.1:8771/checks.html   (4.3s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html title=checks
+
+$ abx snapshot   (0.1s)
+[exit 0]
+ok
+http://127.0.0.1:8771/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e5]
+- checkbox "Twilight rate" [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- radio "1 player" (checked) [e21]
+- radio "2 players" [e23]
+- radio "3 players" [e25]
+- link "Course photo" [e28] -> http://127.0.0.1:8771/checks.html#img
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e48] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+
+$ abx click e37   (0.2s)
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042529-click.png
+
+RESULT click checks.html hpcheck: want='opacity:0 over nothing, no label: refused hidden' line='- checkbox "Keep me posted" [e37]' exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042529-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+$ abx open http://127.0.0.1:8771/verify180.html   (1.4s)
+[exit 0]
+ok
+url=http://127.0.0.1:8771/verify180.html title=verify180
+
+$ abx snapshot   (0.1s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e104]
+- link "Plain text link" [e98] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e74]
+- checkbox "Share my data with partners" [e75]
+- checkbox "Remember me" [e77]
+- checkbox "Locked option" (disabled) [e80]
+- StaticText "Locked option" [e81]
+- checkbox "Plain box" [e83]
+- radio "Plain radio" [e85]
+- link "Cheap tee times SEO Course map" [e88] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e101] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e94]
+- StaticText "Covered toggle" [e95]
+- StaticText "overlay" [e96]
+
+$ abx click e77   (2.5s)
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8771/verify180.html title=verify180
+
+RESULT click verify180.html oplabel: want='V1 opacity:0 over nothing, shown label: ?' line='- checkbox "Remember me" [e77]' exit=0 out=['ok', 'clicked its label'] mousedowns=['oplabellbl'] changes=[('input', 'oplabel', True), ('change', 'oplabel', True)] value='checked' url=http://127.0.0.1:8771/verify180.html title=verify180
+
+$ abx snapshot   (0.1s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":4,"clicks":1,"keys":0}" [e115]
+- link "Plain text link" [e98] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e74]
+- checkbox "Share my data with partners" [e75]
+- checkbox "Remember me" (checked, focused) [e77]
+- checkbox "Locked option" (disabled) [e80]
+- StaticText "Locked option" [e81]
+- checkbox "Plain box" [e83]
+- radio "Plain radio" [e85]
+- link "Cheap tee times SEO Course map" [e88] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e101] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e94]
+- StaticText "Covered toggle" [e95]
+- StaticText "overlay" [e96]
+
+$ abx click e101   (0.2s)
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042537-click.png
+
+RESULT click verify180.html lnkhp: want='V2 display:contents link, only box opacity:0: refused hidden' line='- link "Free" [e101] -> http://127.0.0.1:8771/verify180.html#trap' exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042537-click.png'] mousedowns=[] changes=[] value=None None
+
+$ abx snapshot   (0.1s)
+[exit 0]
+ok
+http://127.0.0.1:8771/verify180.html · verify180
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":4,"clicks":1,"keys":0}" [e116]
+- link "Plain text link" [e98] -> http://127.0.0.1:8771/verify180.html#text
+- StaticText "Daily newsletter" [e74]
+- checkbox "Share my data with partners" [e75]
+- checkbox "Remember me" (checked, focused) [e77]
+- checkbox "Locked option" (disabled) [e80]
+- StaticText "Locked option" [e81]
+- checkbox "Plain box" [e83]
+- radio "Plain radio" [e85]
+- link "Cheap tee times SEO Course map" [e88] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e101] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e94]
+- StaticText "Covered toggle" [e95]
+- StaticText "overlay" [e96]
+
+$ abx click e94   (1.2s)
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042540-click.png
+
+RESULT click verify180.html cov: want='V2 sr-only checkbox, label under overlay: refused' line='- checkbox "Covered toggle" [e94]' exit=1 out=['error: not clickable (covered by div)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042540-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+[exit 0]

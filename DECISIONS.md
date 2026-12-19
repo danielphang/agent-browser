@@ -1099,6 +1099,8 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
   `page.click_node`); size, `visibility:hidden`, off-screen and every other cover still refuse. `click` is unchanged.
   Cost: an `opacity:0` file input that covers nothing (a would-be honeypot) is no longer refused by `upload`; the
   off-screen honeypot still is (`evidence/issues/8-file-upload/r3-coder/integration-upload.txt`).
+  #180 extends the see-through rule to checkboxes and radios for every click, with a drawn box under them required
+  ("The hidden guard presses what a person sees for a ref", below).
 - Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
   552fead are (1) the module docstring, which now cites TELLS C16 and `stealth-check/t_upload.py` (the entry and the
   proof script that exist) instead of C14 and `t_abx.py`, and (2) `FakeCDP.__init__`/`send`, which gain a `folder`
@@ -3800,3 +3802,100 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   reasons are in "#146 c2 coder" above.
 - Evidence: `evidence/issues/146-closed-tab-opener/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
 - Undo: revert the squash commit on `main`.
+
+## The hidden guard presses what a person sees for a ref (2026-12-07, #180, burn-down loop 4, r1 coder)
+- **What.** Before the guard, the page names the node a person presses for the ref (`TARGET_JS` in `page.py`), and
+  that node takes the whole guard (hidden, inert/modal, cover at the click point, off-screen): (1) a checkbox or radio
+  that `STYLE_JS` calls hidden, or that has a `clip`/`clip-path` or `pointer-events:none` (Tailwind `sr-only`,
+  Bootstrap `btn-check`), is pressed on its first shown `<label>` holding no other control, and `click` prints
+  `clicked its label`; (2) an element whose own box has no area (an inline or `display:contents` link around a floated
+  or positioned child, a block link around a float) is pressed on its first descendant, element or non-blank text,
+  at least 4x4, as `Tab.on_screen` already judges zero-area modals. In `STYLE_JS` a checkbox's or radio's own opacity
+  no longer counts when something shown in its parent is drawn under it, overlapping it by at least 4x4 (MUI, Ant
+  Design): the upload rule for file inputs (#8, above), extended. `Tab.box` takes the first content quad at least 4x4
+  instead of the first quad: Chrome lists an inline element's pieces in order, out-of-flow children included, and a
+  label's first piece was its 1x1 hidden input, left of the page margin (`r1-coder/quads.txt`).
+- **Why.** On main every one of these shapes was refused (`not clickable (hidden)`, Bootstrap's `(covered by label)`),
+  and SKILL.md tells the agent a still-hidden element is a trap it must not reach another way, so filters, radios and
+  image or card links on sites built with these libraries had no allowed route
+  (`evidence/issues/180-hidden-guard-visible-controls/r1-coder/repro-main.txt`; branch: `repro-branch.txt`).
+- **Decisions made without you.** A label holding a link, a button or a field is never pressed for its checkbox: a
+  press on its text could follow the link, and abx would report a click that did something else. Such a checkbox is
+  refused as on main (`checks.html`'s "I agree to the terms"). The issue proposed the label route only for inputs
+  that fail the size rule; Bootstrap's clipped radio passes the size rule and fails the cover check on another
+  radio's label, so clipping and `pointer-events:none` route to the label too. "Drawn under it" is a shown element in
+  the input's parent that overlaps it, not a paint check: an empty styled span counts.
+- **Cost (D9).** An opacity:0 checkbox laid over any shown sibling box is pressed. A checkbox or radio that
+  `STYLE_JS` calls hidden (size, `visibility`, or opacity, so an opacity:0 one over nothing too), or that is clipped
+  or `pointer-events:none`, is pressed through a shown label holding no other control, as a person who clicks that
+  label ticks it (r1-verifier V1; `evidence/issues/180-hidden-guard-visible-controls/rf1-coder/repro-v1v2-branch.txt`
+  "oplabel": `clicked its label`, a trusted change). A trap built either way is no longer refused. Still refused: one
+  with no shown label, or only labels holding another control, and for opacity only when nothing shown is drawn
+  under it (`t_abx.py` "hidden guard: an opacity:0 checkbox over nothing ..."). The node pressed instead takes the
+  whole guard: a label under an overlay and an empty-box link whose only box is opacity:0 are refused (`t_abx.py`
+  "hidden guard: what abx presses for a ref takes the guard ...", r1-verifier V2). No new CDP method: the node comes
+  back as an object and `DOM.describeNode` (allowlisted, #9) gives its backend id and tag.
+- **Undo.** Revert the #180 squash commit.
+
+## The hidden guard after the merge with main: Rails toggles and disabled toggles (2026-12-19, #180, burn-down loop 5, c2 coder)
+- **Merge.** `origin/main` (`ee5afb3`, 40 commits) was merged into the branch (`171aef0`); four files conflicted. Each
+  resolution keeps both sides. `click_node` runs the branch's `TARGET_JS` redirect, then main's guard (#277's disabled
+  check among it). `DESIGN-abx.md` and this file keep both texts.
+- **Test lines changed in the conflict resolution (ruling pending: the next verifier rules them).** In
+  `stealth-check/t_abx.py`, `check_hidden_guard` uses `ALL_CHECKS[233]` to `[237]` where it used `[137]` to `[141]`.
+  Main's new checks took positions 137 onward, so the branch's five names moved to the end of the list unchanged. The
+  call moved after main's 10i-10r calls, and its comment label changed from 10i to 10s. Evidence:
+  `evidence/issues/180-hidden-guard-visible-controls/c2-coder/tests-diff.txt` (`git show --remerge-diff 171aef0`).
+- **A disabled toggle is refused as on main (found at the merge).** Main refuses a press on a natively disabled control
+  before any pointer input (#277). The branch's redirect ran before that check, so abx pressed a disabled sr-only
+  toggle's label: `ok`, `clicked its label`, a mousedown on the label and no change (`c2-coder/repro-merged-before.txt`).
+  Main refuses the same toggle as `hidden` (`c2-coder/repro-main.txt`). `TARGET_JS` now gives null for a `:disabled`
+  node, so the guard judges the control itself and refuses it as `hidden`, as main does. Moving the disabled check
+  ahead of the redirect was considered and not taken: it reorders main's guard for every element. Proof: `t_abx.py`
+  check 239. Undo: drop `|| this.matches(':disabled')` from `TARGET_JS`.
+- **The label filter skips hidden inputs (r2-review C1).** Rails' `check_box` helper writes a hidden input, the
+  unchecked value, before the checkbox inside the label. The filter's `input` matched it, so the Tailwind sr-only toggle
+  written that way had no label to press and stayed `not clickable (hidden)`. The filter now reads
+  `input:not([type=hidden])`. Proof: `t_abx.py` check 238 and `c2-coder/repro-branch.txt`. Undo: restore `input`.
+- **Left open.** The reviewer's nit that the `clicked its label` flag relies on `press()` returning None (C2) is not
+  changed.
+
+## #180 test-change ruling: test lines changed in the merge with main (2026-12-19, burn-down loop 5, r4 verifier)
+
+Ruled by the r4 verifier (not the coder). The branch's own commits since the tests commit `54bf6e3` add test lines only:
+38 added, 0 removed or changed (`git log -p --first-parent --no-merges 54bf6e3..HEAD`). The merge `171aef0` changed
+five test lines in its conflict resolution and moved the five #180 check names and the `check_hidden_guard()` call
+(`git show --remerge-diff 171aef0`). Both diffs are in
+`evidence/issues/180-hidden-guard-visible-controls/r4-verifier/tests-diff.txt`. **Accepted**, all of it:
+- `stealth-check/t_abx.py`, `check_hidden_guard`: it reports `ALL_CHECKS[233]` to `[237]` instead of `[137]` to `[141]`
+  (four lines). Main's new checks took positions 137 onward, so the branch's five check names moved to the end of the
+  list. A script comparing `ALL_CHECKS` at `14eaf2b` (before the merge), `ee5afb3` (main) and `4956018` found the five
+  names unchanged at 233-237 and main's 233 names at their indices on main. The conditions checked are unchanged.
+- The `check_hidden_guard()` call moved after main's 10i-10r calls, and its comment label changed from 10i to 10s (one
+  line). Only the order of the run changes.
+- All five checks, and the fix wave's 238 and 239, pass in this round's integration run at `4956018`
+  (`r4-verifier/integration-branch.txt`, lines 132-138).
+
+## The hidden guard skips what an overflow:hidden box clips away (2026-12-19, #180, burn-down loop 5, rvf1 coder)
+- **What.** `TARGET_JS` takes a label for a checkbox, or a descendant for an empty-box link, only when its ancestors
+  leave at least 4x4 of its box. An ancestor with overflow `hidden` or `clip` (per axis), or with a `clip` or
+  `clip-path`, cuts the box to that ancestor's box. A scroller (overflow `auto` or `scroll`) does not cut it: the wheel
+  can bring any of it into the scroller's box, so the scroller's box stands in for it from there up. With no such node
+  left, `TARGET_JS` gives null and the guard refuses the ref itself as `hidden`, as main does.
+- **Why.** The reviewer found that a link which clips its content away (`display:block;height:0;overflow:hidden`, a
+  0x0 inline-block with overflow hidden, a `display:contents` link in a `height:0;overflow:hidden` box) was pressed on
+  its clipped text: abx wheeled the page 7 or 8 times and then refused it as `covered by p`. Main refuses all three as
+  `hidden` with no input (r1-review2 RV1; `evidence/issues/180-hidden-guard-visible-controls/r1-review2/`). A sr-only
+  toggle whose label sits in such a box had the same fault through its label: 6 wheels, then `covered by p`, where main
+  refuses it as `hidden` (`rvf1-coder2/repro-branch-before.txt`, "Clipped alerts L"). After the fix all four, and a
+  link in a scroller inside such a box, are refused as `hidden` with no event on the page
+  (`rvf1-coder2/repro-branch-after.txt`, `rvf1-coder2/repro-main.txt`). Proof: `t_abx.py` check 240.
+- **Decisions made without you.** The reviewer named the link. The label route had the same fault, so the same test
+  covers it. Scrollers are left out of the cut as the reviewer asked; a link 200px down a scroller inside a 60px
+  overflow:hidden box (an app shell) is still clicked after the scroller is wheeled ("Scrolled list P4").
+- **Cost.** The cut reads the computed overflow of every ancestor, inline ones included, and overflow does not clip an
+  inline box. An inline link with `overflow:hidden` on itself around a floated child is refused as `hidden`, as on
+  main; before the fix it was clicked (`rvf1-coder2/repro-branch-after.txt`, "Pebble Beach P3"). The walk follows
+  parent elements, so an absolute or fixed descendant that escapes a clipping ancestor is cut by it all the same (read
+  from the code, not run).
+- **Undo.** Restore `TARGET_JS`'s `b.width >= 4 && b.height >= 4` test and drop `shown(l)` from its label filter.

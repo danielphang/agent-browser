@@ -1,0 +1,40 @@
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py
+54bf6e3 tests for #180
+--- merge commits since tests commit:
+--- numstat per commit:
+5956b9e test(abx): an opacity:0 checkbox beside shown text it does not overlap stays refused (#180 R1)
+
+1	0	stealth-check/t_abx.py
+73f2f4f test(abx): guard what a click presses for a ref, record the opacity label route (#180 rf1)
+
+8	0	stealth-check/t_abx.py
+1cd129b fix(abx): click presses what a person sees for see-through, label-drawn and empty-box controls (#180)
+
+19	0	abx/tests/test_click_target.py
+--- removed/changed test lines (lines starting with '-' excluding ---):
+count=0
+--- this fix wave (416980e..HEAD) full diff of non-evidence files:
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 160b8d7..4c4708d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -817,6 +817,7 @@ def check_hidden_guard():
+                                for el, r in got.items()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+     got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
++           "hpbeside": click("checkbox", "Send me offers", "hpbeside"),
+            "terms": click("checkbox", "I agree to the terms", "terms")}
+     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+diff --git a/stealth-check/www/checks.html b/stealth-check/www/checks.html
+index d4a4f48..d53d02b 100644
+--- a/stealth-check/www/checks.html
++++ b/stealth-check/www/checks.html
+@@ -58,6 +58,7 @@
+ </section>
+ <section>
+  <div class=hp><input type=checkbox id=hpcheck aria-label="Keep me posted" style="opacity:0"></div>
++ <div class=hp><input type=checkbox id=hpbeside aria-label="Send me offers" style="opacity:0"><span>Send me offers</span></div>
+  <label id=termslbl><input type=checkbox id=terms class=sr-only><span class=track></span> I agree to the
+    <a id=termslink href="#terms">terms</a></label>
+ </section>

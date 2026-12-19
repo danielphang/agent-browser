@@ -250,7 +250,15 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   that act; after such a step the pointer wheels only from a point that passes, else `off-screen` (#287). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point outside the on-screen
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). Before the guard, the page names
+  the node a person presses for the ref (#180, `TARGET_JS`), and that node takes the whole guard: a checkbox or radio
+  that is hidden, clipped or `pointer-events:none` → its first shown `<label>` holding no other control (`clicked its
+  label`; a hidden `<input>` in the label is no control); an element whose own box has no area → its first descendant
+  box ≥ 4x4. A label or descendant counts only when ≥ 4x4 of it is left inside every ancestor with overflow
+  hidden|clip, `clip` or `clip-path`; a scroller (overflow auto|scroll) can wheel it into its own box, so it does not
+  cut (#180 RV1). A disabled control names no other node, so the guard judges it (#277). A checkbox or radio over a shown
+  box its parent draws ignores its own opacity, and an inline element is pressed on its first quad ≥ 4x4. A point
+  outside the on-screen
   part of a strip that scrolls sideways (the element's nearest ancestor with overflow-x auto|scroll and more to
   scroll, on its containing-block chain, #182) is wheeled across that strip once nothing cuts it off vertically:
   deltaX steps (same shape as the vertical ones), the pointer over the strip on the point's row, toward the middle of
