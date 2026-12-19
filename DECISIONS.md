@@ -3538,3 +3538,13 @@ Undo: revert 313acb1.
   loosened. The row's parenthesis still lists `back` among the acts after which the two domains differ, which #275
   made rare (c2-coder finding C2-2, nit, left for the next ruled change of that row).
 - **Undo.** Replace the row with main's text from 8d4086f, which describes main's reset, not this branch's.
+
+## #175's open nits go to follow-up #382; PR #193 merges below the loop cap (2026-12-19, burn-down loop 5, gatekeeper)
+- **What.** PR #193 merges with nits C2-1, C2-2, RV5-2 and RV5-3 open, filed together as #382. RV5-1 (stale
+  REPORT.md status and PR body line) is fixed in this gatekeeper's REPORT.md and PR body. V4-1 and C2-3 are #209.
+- **Why.** The merge rule holds: the last verifier (r4) and reviewer (r3-review) verdicts pass with no blocking
+  finding and no failed check, every changed test line is ruled above, the unit suite is green after merging
+  origin/main (`evidence/issues/175-landed-domain-reset/gatekeeper-l5/rebased-tests.txt`), and a fix wave runs only
+  for should-fix findings. C2-2 and RV5-2 change test-file prose, which needs a verifier's ruling; RV5-3 adds one
+  test row. Each fits the next change that touches those files.
+- **Undo.** Take #382 into a fix wave, or revert the squash commit.

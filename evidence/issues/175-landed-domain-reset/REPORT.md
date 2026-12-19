@@ -1,25 +1,15 @@
 # #175 A normal status ends a 429'd site's backoff streak only when that site may have answered
 
-Status at 7683f3f (coder wave c2, burn-down loop 5): origin/main is merged into the branch (149e4cc, then 5d0b1f8,
-which only changes t_abx.py's reporting), and review round 2's should-fix RW1 is fixed at 487adb4. Unit after the
-last merge: 873 passed (`c2-coder/rebased-tests.txt`). Loop 4 ran coder round 1, verifier rounds 1-3 (V1 and V2
-blocking, then fixed; r3 pass), fix waves rf1 and rf2, review round 1 (RV1, fixed in rvf1 and re-checked) and review
-round 2 (pass-with-fixes, RW1 open). Next: the narrowed re-verify of RW1 and the merges, a main-vs-branch regression
-run, and one reviewer round.
+Status at 3cbebb1 (gatekeeper, burn-down loop 5): the merge rule holds. The last verifier (r4-verifier) and reviewer
+(r3-review) verdicts pass with no blocking finding and no failed check (`gates.txt`). Every removed or changed test
+line is ruled in DECISIONS.md (`gatekeeper-l5/tests-untouched.txt`, `gatekeeper-l5/spot-check.txt`). origin/main
+5d0b1f8 is already merged, and the full unit suite passes after `git merge origin/main`: 873 passed
+(`gatekeeper-l5/rebased-tests.txt`). The open nits go to #382 (Deferred, below).
 
-For the next verifier:
-- **Rule one merge resolution.** The loop-4 gatekeeper's merge 8df2d85, unpushed until this wave, resolved a conflict
-  in `abx/tests/CONTRACT.md` by keeping the branch's `Pacer.response` row over main's #186 rewording of the old row.
-  This wave's merge 6bbc869 and tests commit 14e4c7d remove or change no test line (`c2-coder/tests-untouched.txt`).
-- **#275 changed main.** Main now paces `abx back` on the page it loads, so main already keeps b's streak on the
-  issue's own `back` path (`c2-coder/after-merge-main.txt`, issue-back: 253 s). The branch still differs from main
-  when an act other than `open` or `back` leaves b's 429 page, such as a click on its "Home" link: main ends b's
-  streak and waits 126 s, the branch keeps it and waits 245 s (`after-merge-main.txt`, `after-merge-branch.txt`,
-  click-home). The issue's Done-when unit test still fails on main's `Pacer.response` (`c2-coder/donewhen-on-main.txt`).
-- **Integration.** `t_abx.py` at 487adb4, 4 runs: every check passes in every run except check 113
-  (`type: a focusable icon ... (#164 V1)`), which fails in 2 of 4 with a stray keyup from check 112. That is the
-  open harness issue #209, which main also fails (#209, #340). `type` never reaches the lines this diff changes
-  (`c2-coder/integration-summary.txt`, finding C2-3).
+Loop 4 ran coder round 1, verifier rounds 1-3 (V1 and V2 blocking, then fixed; r3 pass), fix waves rf1 and rf2,
+review round 1 (RV1, fixed in rvf1 and re-checked) and review round 2 (pass-with-fixes, RW1 open). Loop 5 ran coder
+wave c2 (RW1 fixed, origin/main merged), verifier round 4 (pass; it ruled merge 8df2d85's CONTRACT.md resolution
+accepted) and review round 3 (pass, three nits).
 
 ## What changed
 
@@ -46,7 +36,25 @@ For the next verifier:
   two cases for an act from the paced domain's own 429 page, and flips its `click-lands-elsewhere` case to expect the
   streak to end (the old expectation pinned V2). The r1, r2 and r3 verifiers ruled each changed line accepted
   (DECISIONS.md, the three "Ruling" entries for #175). c2's 14e4c7d adds `test_a_page_with_no_host_ends_no_streak`
-  (added lines only).
+  (added lines only). Merge 8df2d85 kept the branch's `Pacer.response` row over main's #186 row; the r4 verifier
+  ruled it accepted ("Ruling: merge 8df2d85's Pacer.response row").
+
+## Proof at the final code (r4 verifier, code at c1deefd, main at 5d0b1f8)
+
+Real abx drives throwaway Chromes against local sites (a.localhost, `[::1]` as the 429 site) with pacing on. The
+code at the head is the same as at c1deefd: later commits change only DECISIONS.md and evidence
+(`r3-review/code-since-c1deefd9.txt`).
+
+| claim | main (5d0b1f8) | branch (c1deefd) | evidence |
+|---|---|---|---|
+| Done-when, unit: the FakeTime Done-when cases and the other #175 tests, RW1's included | Done-when waits 138 s / 130 s (240-288 s expected); RW1 file:// leaves `{}` | 12 passed | `r4-verifier/donewhen-tests.txt` |
+| #175 after #275, real abx: the issue's path (429 on b, `abx back` to a, b again); b's next 429 waits 240-288 s | 270 s | 282 s | `r4-verifier/merge-main.txt`, `merge-branch.txt` |
+| #175, real abx: click b's 429 page's link to a (200), open b again; b's streak kept, 240-288 s | 139 s, streak `{}` | 270 s, `{'::1': 1}` | `r4-verifier/merge-main.txt`, `merge-branch.txt` |
+| RW1, real abx: `abx back`, the 429 page's Back button, its link to about:blank; b's streak kept, 240-288 s | 281, 286, 260 s | 287, 250, 258 s | `r4-verifier/hostless-main.txt`, `hostless-branch.txt` |
+| RW1, mutants of the two changed lines | | 3 of 3 killed | `r4-verifier/mutants.txt` |
+| no CDP method added or removed; `test_allowlist.py` untouched | | 0 lines | `r3-review/cdp-methods.txt` |
+| integration `t_abx.py`, 4 runs (screen locked: focus checks not exercised) | | 225-227 PASS each; only #209's checks 113/114 fail, 1 of 3 repeats | `r4-verifier/integration-summary.txt` |
+| full unit suite after `git merge origin/main`, macOS | | 873 passed | `gatekeeper-l5/rebased-tests.txt` |
 
 ## Proof after the merge (c2 coder, code at 487adb4, main at 149e4cc)
 
@@ -93,20 +101,35 @@ the same. #275 has since changed main's `back`.
 
 ## Unproven / not-exercised
 
-- Focus checks: the screen was locked for every run of this wave (`c2-coder/screen-state*.txt`), so `t_abx.py`'s
-  focus and frontmost checks are not exercised. The diff touches no launch or focus code.
+- Focus checks: the screen was locked for every integration run in loop 5 (`c2-coder/screen-state*.txt`,
+  `r4-verifier/screen-state*.txt`), so `t_abx.py`'s 9 focus and frontmost checks are not exercised. The diff touches
+  no launch or focus code.
 - RW1's file:// case is proven through `Run.act` with Chrome's measured reads (`c2-coder/green.txt`,
-  `probe-status0.txt`) and two mutants (`c2-coder/mutants.txt`), not through a real act. An act on an http page
+  `probe-status0.txt`) and mutants (`r4-verifier/mutants.txt`), not through a real act. An act on an http page
   that lands on a file:// page was not tried; Chrome is expected to block such a link (assumption, not measured).
 - Since #275, a `back` from a 429/503 page to a history entry that redirects to a third site keeps the paced
   domain's streak, although that domain answered with the redirect. That errs toward waiting longer; it is not
-  tested (DECISIONS.md, "A page at a URL with no host ends no backoff streak", "After the merge with #275").
-- The CONTRACT.md resolution in merge 8df2d85 has no ruling yet (the coder does not rule).
+  tested (C2-1, deferred to #382).
+- No test pins the 503 half of the start-status rule (RV5-3, `r3-review/mutant-start-503.txt`; deferred to #382).
+
+## Deferred
+
+#382 holds the open nits, each with its evidence path and suggested fix:
+
+- C2-1: a `back` through a redirecting history entry keeps the destination's streak (`c2-coder/verdict.json`).
+- C2-2 and RV5-2: the `Pacer.response` row of `abx/tests/CONTRACT.md` and a `test_pace.py` docstring describe
+  `back` as it was before #275 (`c2-coder/verdict.json`, `r3-review/verdict.json`). Changing them needs a verifier's
+  ruling.
+- RV5-3: no test for a click from a 503 start page (`r3-review/verdict.json`).
+
+RV5-1 (stale status line here and in the PR body) is fixed by this report. V4-1 and C2-3 (check 113/114 key-window
+failures) are #209, which main also fails.
 
 ## Filed from this issue
 
 - #195: the `backoff:` line names the landed domain but prints the longest wait of both held domains (found by the r2
   verifier; main has the same shape).
+- #382: the follow-up above.
 
 ## Decisions made without you
 
@@ -122,7 +145,9 @@ the same. #275 has since changed main's `back`.
 - RW2 (one boolean in place of `kind` and `start_status`) is not taken: it changes the `Pacer.response` signature that
   `test_pace.py` calls, so test lines would change and need a ruling, for a readability nit. The docstring and DESIGN
   wording it asked for are done.
-- The #275 interaction above is left as is (rare, errs toward waiting longer).
+- The #275 interaction above is left as is (rare, errs toward waiting longer) and goes to #382.
+- PR #193 merges with four nits open, deferred to #382, below the loop cap: a fix wave runs only for should-fix
+  findings (DECISIONS.md, "#175's open nits go to follow-up #382").
 
 ## Gates
 
@@ -287,3 +312,30 @@ gate: `{"gate": "pass", "stage": "issue-175-coder", "round": 5, "role": "coder",
 | Chrome's own reads on hostless pages (probe through a second CDP connection): about:blank status 0 / transferSize 0 after a link or history.back(); a file:// page status 200 / transferSize 334 | pass | `c2-coder/probe-status0.txt` |
 | integration stealth-check/t_abx.py at 487adb4 (CDP 9335, web 8771), 4 runs: 226-227 PASS and 9 not exercised (screen locked) each; every check passes in every run except check 113 (#164 V1, 'a focusable icon ...'), which fails in 2 of 4 (the first run and repeat 3) with issue #209's stray-keyup signature, a harness problem main already has (finding C2-3) | pass | `c2-coder/integration-summary.txt` |
 | focus and frontmost checks in t_abx.py | not-exercised | Screen locked for every run (screen-state.txt, screen-state-rep*.txt: com.apple.loginwindow); t_abx.py reports them NOT EXERCISED. The diff touches no launch or focus code. |
+
+### r4-verifier — verifier round 4
+
+gate: `{"gate": "pass", "stage": "issue-175-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks in t_abx.py (9 per run)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at c1deefd9 (branch head, origin/main 5d0b1f8 merged), macOS: 873 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| tests-untouched for the fix wave since 36abbb9: tests commit 14e4c7d adds lines only; fix commit 487adb4 touches no test file; merge 6bbc869 keeps both sides of test_status.py; merge 7683f3f's remerge diff over abx/tests and t_abx.py is empty; merge 8df2d85 keeps the branch's Pacer.response row of abx/tests/CONTRACT.md over main's #186 row, ruled accepted by this verifier in DECISIONS.md ('Ruling: merge 8df2d85's Pacer.response row') | pass | `r4-verifier/tests-untouched.txt` |
+| issue proof: the Done-when FakeTime tests and the other #175 tests (12) pass on the branch; with main 5d0b1f8's abx/abx (fresh venv, import path printed) the Done-when tests fail with 138 s and 130 s where 240-288 s is expected, and the RW1 file:// case fails with {} where {'twitter.test': 1} is expected | pass | `r4-verifier/donewhen-tests.txt` |
+| RW1 fix, mutants: each mutant is a fresh copy without the copied venv, its imported cli.py printed; unmutated 106 passed; reverting the fallback line, the `domain and` in `sent`, or both, each fails test_a_page_with_no_host_ends_no_streak[file] (3 of 3 killed) | pass | `r4-verifier/mutants.txt` |
+| RW1 in real Chrome, branch: open b (429), then `abx back`, a click on the page's history.back() button, or a click on its about:blank link; each lands on about:blank, b's streak stays {'::1': 1}, and b's next 429 waits 287, 250, 258 s (240-288 expected); b's server saw exactly two document hits per path | pass | `r4-verifier/hostless-branch.txt` |
+| main-vs-branch regression run, real abx, local pages, pacing on, run concurrently: the issue's back path keeps b's streak on both (main 270 s, branch 282 s; #275 on main); a click from b's 429 page to a then open b: main 139 s with the streak ended, branch 270 s with {'::1': 1} kept; the three hostless paths keep the streak on main (281/286/260 s) and on the branch (287/250/258 s). The branch never does worse than main. | pass | `r4-verifier/flows.txt` |
+| integration stealth-check/t_abx.py at c1deefd9 (CDP 9335, web 8771), 4 runs of the same command: every check other than #209's two key-window checks (113 #164 V1, 114 #164 RV1) passes in all 4 runs, the seven 429 checks included; 113 failed in runs 1 and repeat 2, 114 in repeat 2, all with #209's signature (finding V4-1) | pass | `r4-verifier/integration-summary.txt` |
+| focus and frontmost checks in t_abx.py (9 per run) | not-exercised | Screen locked before every run (screen-state.txt, screen-state-rep1..3.txt: com.apple.loginwindow); t_abx.py prints them NOT-EXERCISED. The diff touches no launch or focus code. |
+
+### r3-review — code-reviewer round 3
+
+gate: `{"gate": "pass", "stage": "issue-175-review", "round": 3, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py at this head", "main-vs-branch regression run, real abx"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 37a89a24 (origin/main 5d0b1f89 already merged), macOS: 873 passed, exit 0 | pass | `r3-review/unit.txt` |
+| tests-untouched: first-parent non-merge commits since tests commit 093d37ae remove or change test lines only in 09e69192 (test_status.py Run.act test, CONTRACT.md row) and 3d9856d2 (CONTRACT.md row); merge 6bbc869 keeps both sides of test_status.py, 7683f3f's remerge diff is empty, 8df2d85 keeps the branch's CONTRACT.md row. Each is ruled in DECISIONS.md (r1, r2, r3 verifier rulings; r4 ruling of merge 8df2d85) | pass | `r3-review/tests-untouched.txt` |
+| issue proof: the 11 #175 tests pass on the branch; with main 5d0b1f89's abx/abx the Done-when test (test_a_normal_status_on_another_domain_keeps_the_streak, both params) and the RW1 file:// case fail | pass | `r3-review/donewhen.txt` |
+| integration stealth-check/t_abx.py at this head | not-exercised | Reviewer role. The only non-evidence change after c1deefd9 is DECISIONS.md (code-since-c1deefd9.txt); the r4 verifier ran t_abx.py 4 times at c1deefd9 (../r4-verifier/integration-summary.txt). |
+| main-vs-branch regression run, real abx | not-exercised | Reviewer role; not rerun. Spot-checked ../r4-verifier/flows.txt and merge-main.txt: click-home main 139 s with b's streak ended, branch 270 s with it kept; issue-back and the three hostless paths pass on both. Same code as this head (code-since-c1deefd9.txt). |
