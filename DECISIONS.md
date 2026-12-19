@@ -3863,3 +3863,48 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Why.** The finding names only the report, which the gatekeeper writes before every merge. The same reviewer found
   the code correct and every test change ruled (`r2-review/verdict.json`).
 - **Undo.** Revert the #307 squash commit, or reopen the finding as a new issue.
+
+## #209: a command's event window in the integration harness opens at the command's start (2026-12-19, #209, burn-down loop 5, r1 coder)
+- **What.** `in_window` in `stealth-check/t_abx.py` counted the probe page's events from 300 ms before a command's
+  `t0` to 300 ms after its `t1`. It now counts them from `t0`. The trailing 300 ms stays. The change covers every
+  caller: `keys_in`, `clicks_in`, the range check's change events and the non-ASCII check's input events.
+- **Why.** The page stamps each event with `Date.now()` and the harness takes `t0` with `time.time()` just before it
+  starts `uv run abx`. Both read the system clock, so an event stamped before `t0` came from an earlier command. Each
+  time the previous `abx type`'s last keyup came less than 300 ms before the next command's `t0`, that keyup failed
+  the focusable-icon check (#164 V1) or the custom-select check (#164 RV1). The same lead pad can put the previous
+  command's last mousedown into a `not clicks_in(r)` check, so the fix goes in `in_window` and covers every caller.
+- **Evidence.** `evidence/issues/209-key-window-prev-keyup/r1-coder/`: `red.txt` and `unit.txt` (the new
+  `abx/tests/test_it_key_window.py`, failing on main and passing on the branch), and `replay.txt`. The replay fed 393
+  recorded runs to main's and the branch's harness. Main's harness reproduces all 83 recorded focusable-icon FAILs
+  and 51 of the 52 recorded custom-select FAILs, and the branch's harness passes those 134. The other custom-select
+  FAIL comes from a red run that sent no keys, and it fails on the branch too. Across every command of every run, the
+  branch drops 1925 events that main counted, each inside the previous command's window. The earliest event a command
+  caused came 116 ms after its `t0`.
+- **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
+  verifier's ruling.
+- **Undo.** Revert the #209 squash commit.
+
+## Ruling: the #209 fix's changed line in stealth-check/t_abx.py (2026-12-19, #209, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 31cadfe5, fix commit 9dff0a91 changes 1 line of `stealth-check/t_abx.py`: `in_window`
+  drops ` - pad_ms` from the start of the window. `abx/tests` is untouched after the tests commit, the tests commit
+  only adds lines, and the branch has no merge commits
+  (`evidence/issues/209-key-window-prev-keyup/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The line is the fix the issue asks for. No check's condition, expectation or name changes. The
+  window now starts at the command's `t0`, and the harness takes `t0` before it starts `uv run abx`, so the line drops
+  only events stamped before the command started. In a live run of checks 112-114, repeated 12 times on a throwaway
+  Chrome and judged by both harnesses on the same probe log, main's harness failed the focusable-icon check 4 times
+  and the custom-select check 4 times. Each of those 8 FAILs had the previous `type`'s last key under 300 ms before
+  `t0` (223 to 296 ms) and at the head of the key list. The branch's harness passed all 36 checks. The earliest key a
+  command sent came 686 ms after its `t0` (`r1-verifier/repro-live.txt`). Nothing is loosened.
+- **Undo.** Revert the #209 squash commit.
+
+## #209 gatekeeper: merged below the loop cap with two review nits deferred to #391 (2026-12-19, burn-down loop 5, lane A2)
+- **What.** PR #390 merges after one coder, verifier and reviewer round. Two code-review nits stay open in follow-up
+  #391: the parameter name `pad_ms` in `in_window` now pads only the window's end (RV1-N1), and the probe records in
+  `abx/tests/test_it_key_window.py` carry fields `keys_in` and `clicks_in` never read (RV1-N2). The third nit
+  (RV1-N3, stale "needs a ruling" text) is fixed in `REPORT.md` and the PR body.
+- **Why.** The merge rule holds: every verdict gates `pass`, no check failed, a reviewer read the final code diff, and
+  the unit suite passes after merging `origin/main`. A nit gets no fix wave.
+- **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
+  `r1-review/verdict.json`.
+- **Undo.** Close #391 and make the two edits on a branch of their own.
