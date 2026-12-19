@@ -3329,4 +3329,9 @@ Undo: revert 313acb1.
   check text as before, and no condition changed. The checks are as strong as they were
   (`evidence/issues/235-slow-page-not-hung/r4-verifier/merge-resolution.txt`, `tests-diff.txt`). Fix wave 2's test
   commit ebd4eadb adds lines only, so it needs no ruling. Undo: revert the #235 squash commit.
+- **Deferred at merge (gatekeeper, loop 5).** Three `nit` findings stay open and go to #378: V235-1 (stale refs after
+  a snapshot rides out a held read), C2-235-2 (`t_abx.py`'s port guard misses `WEB_PORT+7`/`+8`) and RV2-235-2 (the
+  1 s judgment screenshot, not reproduced). None is blocking, the last verifier and reviewer passed, and nits get no
+  fix wave. Earlier follow-ups: #334, #335, #336; check 113's race is #209
+  (`evidence/issues/235-slow-page-not-hung/g5-gatekeeper/spot-check.txt`). Undo: close #378 and fix the nits here.
 - **Undo.** Revert the #235 squash commit.

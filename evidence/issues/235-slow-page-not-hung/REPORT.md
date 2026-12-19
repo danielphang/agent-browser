@@ -1,86 +1,74 @@
 # #235: a page still loading from a slow site is not handed off as hung
 
-**Status (coder, fix wave 2, loop 5).** Fix wave 2 adds a test for each of the two `should-fix` findings from the
-last review round (`r2-review`): R2-235-1 and R2-235-2. Neither test changes product code. Each test fails under the
-reviewer's mutation and passes at the head. The branch now has `origin/main` 84774172 merged in (483e43fe). The c2
-verifier still has to rule on four test lines the merge changed (see "Tests"). The PR stays ready.
+**Status (gatekeeper, burn-down loop 5).** The merge rule holds. The last verifier (`r4-verifier`) and the last
+reviewer (`r1-review2`) both pass with no `blocking` or `should-fix` finding and no failed check. The reviewer read
+the final diff at 7a8bdf61; since then only `DECISIONS.md` and evidence changed. `origin/main` 84774172 is merged in
+(483e43fe), and `git merge origin/main` at the gate was already up to date (`g5-gatekeeper/merge.txt`). Unit suite at
+the gate: 858 passed (`g5-gatekeeper/rebased-tests.txt`). Gates for every verdict: `gates.txt`. Spot check of the
+last verdicts' raw files: `g5-gatekeeper/spot-check.txt`.
 
 **Goal.** A page whose site answers after more than abx's 15 s call timeout no longer gets the exit-3 hand-off
 (`page not responding (JS dialog open, or page hung)`). Exit 3 stays for a page a JS dialog or a busy script holds.
 
 **Root cause.** Once a cross-document navigation has started, Chrome holds every call that reaches the page (reads,
 `Page.enable`, the AX tree, layout, hit tests) until the new page commits. It answers browser-side calls (history,
-input, a screenshot) at once (`r1-coder/repro/spike_held.txt`, `spike_calls.txt`, `spike_order.txt`,
-`spike_sequence.txt`). So a held read raised `TimeoutError` after 15 s, and `Run.main` took every `TimeoutError` for
-a dialog or a hung page. A dialog also stops the screenshot, which is what tells the two apart.
+input, a screenshot) at once (`r1-coder/repro/spike_calls.txt`). So a held read raised `TimeoutError` after 15 s, and
+`Run.main` took every `TimeoutError` for a dialog or a hung page. A dialog also stops the screenshot, which is what
+tells the two apart.
 
-**What changed** (commits `603b1331`, `3a1281e3`, `a9b7c62f`, fix wave `b9757c43`; tests `b6c6578e`, `23c6eab0`,
-`8a0ecce0`, `6f03fdfb`, `ebd4eadb`).
+**What changed.**
 - `Tab.send` judges a call that timed out once, where it timed out, by one `Page.captureScreenshot` (1 s) of the
   page, and raises the verdict as the exception's type: `Loading` (Chrome sends one), `Crashed` (refused at once) or
   a plain `TimeoutError` (none: held). `Tab.crashed` is gone. Only a call on the page's own session can be `Loading`.
 - `Tab.read` rides `Loading` out, so `back`, `click` and `wait` no longer exit 3 on a slow page.
 - `Run.main` maps the type: `Loading` is exit 1 `error: the page is still loading (the site has not answered yet) —
-  run abx snapshot in a moment`, `Crashed` keeps #289's exit 1, any other `TimeoutError` exit 3.
-- Fix wave 1 (R235-1): one judgment per timed-out call. A dialog-held `open` sends 1 screenshot where main sends 2
-  and r1 sent 3, with the same exit codes and lines (`rvf1-verifier/probe-count.txt`).
-- `wait` reads no frames, and takes no error screenshot, while the page itself can't be read (75.5 s → 15.2 s for
-  `--timeout 5` on a site that never answers).
-- `open` goes on in a tab that is still loading, as in a crashed one (#289), so an agent can leave a site that never
-  answers. A tab a JS dialog holds still sends nothing and hands off.
-- Fix wave 2 (tests only, `ebd4eadb`). A new test in `abx/tests/test_frames.py` pins R2-235-1. An out-of-process frame
-  stops answering while the page still draws, and `text` must hand off with exit 3, never say the page is still
-  loading. A new test in `abx/tests/test_slow_page.py` pins R2-235-2. `open` away from a page Chrome still holds must
-  turn focus emulation on right after `Page.navigate` (TELLS A12), as the crashed-tab test already requires.
-- SKILL.md, DESIGN-abx.md, DECISIONS.md. No new CDP method (`Page.captureScreenshot` was already allowlisted,
-  `c2-coder/cdp-methods.txt`); TELLS.md unchanged.
+  run abx snapshot in a moment`, `Crashed` keeps #289's exit 1, any other `TimeoutError` keeps exit 3.
+- `wait` reads no frames, and takes no error screenshot, while the page itself can't be read.
+- `open` goes on in a tab that is still loading, as in a crashed one (#289), and readies it right after
+  `Page.navigate`, so an agent can leave a site that never answers. A tab a JS dialog holds still hands off.
+- Fix wave 1 (R235-1): one judgment per timed-out call; a dialog-held `open` sends 1 screenshot where main sends 2.
+- Fix wave 2 (tests only, ebd4eadb): R2-235-1 and R2-235-2 are each pinned by a test that is red under the reviewer's
+  mutation (`r4-verifier/mutation-oopif.txt`, `r4-verifier/mutation-unready.txt`).
+- SKILL.md, DESIGN-abx.md, DECISIONS.md. No new CDP method (`Page.captureScreenshot` was already allowlisted);
+  `test_allowlist.py` and TELLS.md equal main's (`r4-verifier/cdp-methods.txt`).
 
-**Proof.** Main `ec78c30a` vs branch, real CLI, local pages (`r1-coder/main-vs-branch.txt`):
+**Proof.** Integration at the code of the head (42a7f022; later commits are evidence and DECISIONS.md only):
+227 PASS, 0 FAIL, 9 not exercised (`r4-verifier/integration.txt`). Done-when: `click` to a page answering after
+17 s exits 0 in 18.2 s; `back` to it after the cookie page exits 0 in 17.2 s with `settle: timeout` and
+`url=/slow17`, and the server saw `/slow17` twice. `open` of a 33 s page exits 1 `still loading`, then `wait` exits 0.
+`open` leaves a never-answering site. An alert during `wait` still exits 3. Main vs branch on the same harness and
+ports: main 223 PASS 4 FAIL, branch 227 PASS 0 FAIL; the four are #235's checks, and main passes nothing the branch
+fails (`r4-verifier/main-vs-branch.txt`). Earlier real-CLI comparison, main ec78c30a (`r1-coder/main-vs-branch.txt`):
 
 | step | main | branch |
 |---|---|---|
 | `click` a link to a page answering after 17 s | exit 3, 16.4 s | exit 0, 18.2 s, url=/slow17 |
 | `back` to it after a cookie made Chrome fetch it again (Done-when) | exit 3, 15.6 s | exit 0, 17.2 s, `settle: timeout`, url=/slow17 |
-| `click` a link to a page answering after 35 s | exit 3, 16.0 s | exit 0, 35.6 s, `url=?` |
-| `open` a page answering after 33 s (fresh window) | exit 3, 33.1 s | exit 1 `still loading`, 33.0 s |
-| `wait --text` for that page's text | exit 0 | exit 0 |
-| `wait --timeout 5` while a site never answers | exit 3, 15.2 s | exit 1 timeout, 15.2 s |
+| `open` a page answering after 33 s | exit 3, 33.1 s | exit 1 `still loading`, 33.0 s |
 | `open` another page while a site never answers | exit 3, 15.3 s | exit 0, 31.4 s, url=/start |
 | control: `wait` while a page's own alert is up | exit 3, 20.2 s | exit 3, 20.9 s |
 
-Integration at the head `ebd4eadb`, with main merged in (`c2-coder/integration.txt`): 226 PASS, 1 FAIL, 9 not
-exercised. Done-when (lines 193-194): `click` to a 17 s page exits 0; `back` to it exits 0 with `url=/slow17`, and
-the server saw it twice. The widening checks (195-196) and the alert hand-off (185) pass. The one FAIL is check 113
-(#164 V1), the key-window race tracked in #209. Main's code fails it too. In repeats with the check's own commands,
-main failed 4 of 6 and the branch 2 of 6 (`c2-coder/flake113/main-vs-branch.txt`). Per check, main passes nothing
-the branch fails (`c2-coder/integration-vs-main.txt`). Unit suite: 858 passed (`c2-coder/rebased-tests.txt`).
-
-**Tests.** The branch's own commits add 398 test lines and remove or change none (`c2-coder/tests-diff.txt`). Main
-had taken `ALL_CHECKS[216..225]` (#233, #345, #346, #350), so the merge's conflict resolution moved #235's four
-integration checks from `ALL_CHECKS[216..219]` to `[226..229]`. Their texts and conditions are unchanged. Four
-`check()` lines changed, and the c2 verifier rules on them in DECISIONS.md.
+**Tests.** The branch's own commits after the tests commit b6c6578e add 149 test lines and remove or change none.
+The merge 483e43fe moved #235's four integration checks from `ALL_CHECKS[216..219]` to `[226..229]` and changed one
+run-order comment (main had taken 216..225). The r4 verifier ruled that accepted in DECISIONS.md. No unruled test
+change is left (recomputed in `g5-gatekeeper/spot-check.txt`).
 
 **Unproven / not exercised.**
-- The 9 focus and frontmost checks of the integration run: the screen was locked (`c2-coder/screen-state.txt`). The
-  diff changes `Run.act`'s readying of a loading tab (focus emulation, TELLS A12), so this PR needs one unlocked
-  `t_abx.py` run. The new R2-235-2 unit test pins the call order, not the window state.
-- #331's exit 3 on a slow attachment is likely gone (inferred, not run); its missing `download:` line is untouched.
+- The 9 focus and frontmost checks of the integration run: the screen was locked (`r4-verifier/screen-state.txt`,
+  `com.apple.loginwindow`). The diff changes `Run.act`'s handling of a loading tab before `open` navigates, which
+  sits in the same function as the `frontmost`/`restore_front` bracket, and readies the tab (focus emulation, TELLS
+  A12). This PR needs one unlocked `t_abx.py` run on main. The R2-235-2 unit test pins the call order, not the window.
+- #331's exit 3 on a slow attachment is likely gone (inferred, not run).
 
-**Open.**
-- The c2 verifier must rule on the four renumbered `check()` lines.
-- V235-1 (nit): a `snapshot` that rides out a held read stores `doc=None`, so the next act on its refs says
-  `stale ref` (`r1-verifier/vrepro3-branch.jsonl`).
-- C2-235-2 (nit): main's port guard (`t_abx.py:58`) refuses a CDP port in `WEB_PORT..WEB_PORT+6`, and this branch also
-  serves on `+7` and `+8`. No configured lane collides.
-
-**Deferred, filed as follow-ups.** #334 (C235-2: `back` or any act but `open` started while a page is still loading
-waits about 30 s and exits 1). #335 (C235-1 and R235-2: a held call costs its full 15 s before abx knows). #336 (on
-main too: a `target=_blank` click to a slow site reports `url=about:blank`).
+**Deferred.** #378 (V235-1 stale refs after a snapshot rides out a held read; C2-235-2 `t_abx.py` port guard misses
+`WEB_PORT+7`/`+8`; RV2-235-2 1 s judgment screenshot, not reproduced). Earlier: #334 (`back` started while a page is
+still loading), #335 (a held call costs its full 15 s), #336 (on main too: `_blank` click to a slow site reports
+`about:blank`). Check 113's key-window race is #209.
 
 **Decisions made without you** (DECISIONS.md, #235 entry): only a call on the page's session can be `Loading`; a
 call still held at its timeout is exit 1, not `url=?` and exit 0; `open` leaves a loading tab; `wait` skips frames and
-the error screenshot while the page can't be read; one judgment per timed-out call (fix wave 1); the merge of main
-in loop 5 keeps both sides' integration checks and renumbers #235's.
+the error screenshot while the page can't be read; one judgment per timed-out call; the loop-5 merge renumbers #235's
+integration checks (ruled accepted); three nits deferred to #378 rather than a fix wave.
 
 ## Verdicts
 
@@ -196,3 +184,27 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 2, "role": "coder", "
 | tests untouched, branch's own commits: git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py adds 398 lines and removes or changes none (this round adds 54, in ebd4eadb) | pass | `c2-coder/tests-diff.txt` |
 | tests untouched, merge conflict resolution: git show --remerge-diff 483e43fe changes 4 lines of stealth-check/t_abx.py, the ALL_CHECKS index of #235's four check() calls (216..219 -> 226..229), because main's #233/#345/#346/#350 checks took 216..225; check texts and conditions unchanged. A changed test line needs a ruling from this round's verifier in DECISIONS.md, which the coder may not give | not-exercised | ruling due from the c2 verifier (tests-diff.txt, second half; DECISIONS.md #235 entry, 'Merge of main in loop 5') |
 | no CDP method off the allowlist: this round's own commit touches tests only; the only CDP method on + lines of git diff origin/main HEAD -- abx/abx is Page.captureScreenshot, on the allowlist; test_allowlist.py and TELLS.md equal main's | pass | `c2-coder/cdp-methods.txt` |
+
+### r4-verifier — verifier round 4
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (9: launch restore, focus steal, five new-tab restores, the #233 prerender check, the #350 frontmost check), in both the branch and the main run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 42a7f022 (origin/main 84774172 already merged as 483e43fe): 858 passed | pass | `r4-verifier/pytest.txt` |
+| integration t_abx.py at HEAD 42a7f022, lane ports 9343/8781, screen locked, load { 2.46 3.41 3.92 } at start: 227 PASS, 0 FAIL, 9 not exercised, exit 0 | pass | `r4-verifier/integration.txt` |
+| issue proof (Done-when) at HEAD: click to a page answering after 17 s exits 0 (18.2 s, url=/slow17); after the cookie page, back exits 0 in 17.2 s with `settle: timeout` and url=/slow17, server saw /slow17 twice (integration.txt line 194); open past 30 s exits 1 `still loading` then wait exits 0 (line 195); open leaves a never-answering site (line 196); a JS alert opened during `wait` still hands off with exit 3 (line 185); #185's test_hung_page_hands_off_with_exit_3 passes (hung-page-185.txt, 2 selected 2 passed) | pass | `r4-verifier/integration.txt` |
+| main-vs-branch regression run: the branch's t_abx.py run against origin/main 84774172's abx/ (git archive into scratch), same ports, screen locked: main 223 PASS 4 FAIL, branch 227 PASS 0 FAIL; the only differing checks are #235's four, which main fails with the issue's bug (click exit 3 at 16.4 s, back exit 3 at 15.6 s, open exit 3 at 31.7 s, open /after exit 3); main passes no check the branch fails | pass | `r4-verifier/main-vs-branch.txt` |
+| tests untouched: branch's own commits b6c6578e~1..HEAD add 398 test lines and remove or change none; the merge 483e43fe changes 5 #235-added lines of t_abx.py (ALL_CHECKS[216..219] -> [226..229] in four check() calls, run-order comment 12i -> 12k), keeps every line main added, and adds no other non-blank line; ALL_CHECKS[226..229] are the #235 texts; ruled accepted by this verifier in DECISIONS.md (#235 entry, 'Ruling on the merge's test changes') | pass | `r4-verifier/tests-diff.txt` |
+| focus and frontmost checks of the integration run (9: launch restore, focus steal, five new-tab restores, the #233 prerender check, the #350 frontmost check), in both the branch and the main run | not-exercised | screen locked: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-main.txt); t_abx.py records them NOT-EXERCISED |
+
+### r1-review2 — correctness-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "correctness-reviewer", "failed_checks": [], "not_exercised": ["integration run and issue proof at this head, run by this reviewer"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 7a8bdf61 (origin/main 84774172 already merged as 483e43fe): 858 passed | pass | `r1-review2/pytest.txt` |
+| tests untouched: the branch's own commits b6c6578e..HEAD add 149 test lines after the tests commit and remove or change none; the merge 483e43fe's resolution changes only #235's own ALL_CHECKS indexes 216..219 -> 226..229 and the 12i -> 12k comment, ruled accepted in DECISIONS.md (#235 entry, r4 verifier); git diff origin/main...HEAD removes 0 test lines | pass | `r1-review2/tests-diff.txt` |
+| no CDP method off the allowlist: the only CDP method on + lines of the abx/abx diff is Page.captureScreenshot, already on test_allowlist.py; test_allowlist.py and TELLS.md equal main's; HEAD differs from the r4-verified 42a7f022 only in DECISIONS.md and evidence | pass | `r1-review2/cdp-methods.txt` |
+| integration run and issue proof at this head, run by this reviewer | not-exercised | reviewer round, not run here: abx/ and stealth-check/ at HEAD equal 42a7f022 (cdp-methods.txt, last block), where ../r4-verifier/integration.txt shows 227 PASS 0 FAIL with the Done-when lines 194-197 and the dialog hand-off line 185 passing; opened and confirmed |
