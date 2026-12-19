@@ -1,0 +1,294 @@
+$ python3 repro.py /Users/dphang/dev/agent-browser-wt/issue-180/abx   (branch at 49560187, 2026-12-19 04:47:40)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/r4.html title=r4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e3]
+- StaticText "Rails alerts" [e11]
+- checkbox "Upper alerts" [e4]
+- StaticText "Upper alerts" [e13]
+- checkbox "Mixed alerts Mixed note" [e5]
+- StaticText "Mixed alerts" [e15]
+- textbox "Mixed note" [e2]
+- checkbox "Locked alerts" (disabled) [e6]
+- StaticText "Locked alerts" [e18]
+- checkbox "Fieldset alerts" (disabled) [e7]
+- StaticText "Fieldset alerts" [e21]
+- checkbox "Plain alerts" [e8]
+- StaticText "Plain alerts" [e23]
+
+# target 'Rails alerts': snapshot line '- checkbox "Rails alerts" [e3]'
+$ abx click e3
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8791/r4.html title=down:railsAlbl change:railsA:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · down:railsAlbl change:railsA:true
+- checkbox "Rails alerts" (checked, focused) [e3]
+- StaticText "Rails alerts" [e11]
+- checkbox "Upper alerts" [e4]
+- StaticText "Upper alerts" [e13]
+- checkbox "Mixed alerts Mixed note" [e5]
+- StaticText "Mixed alerts" [e15]
+- textbox "Mixed note" [e2]
+- checkbox "Locked alerts" (disabled) [e6]
+- StaticText "Locked alerts" [e18]
+- checkbox "Fieldset alerts" (disabled) [e7]
+- StaticText "Fieldset alerts" [e21]
+- checkbox "Plain alerts" [e8]
+- StaticText "Plain alerts" [e23]
+
+RESULT 'Rails alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/r4.html · down:railsAlbl change:railsA:true'] box=['- checkbox "Rails alerts" (checked, focused) [e3]']
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/r4.html title=r4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e42]
+- StaticText "Rails alerts" [e50]
+- checkbox "Upper alerts" [e43]
+- StaticText "Upper alerts" [e52]
+- checkbox "Mixed alerts Mixed note" [e44]
+- StaticText "Mixed alerts" [e54]
+- textbox "Mixed note" [e41]
+- checkbox "Locked alerts" (disabled) [e45]
+- StaticText "Locked alerts" [e57]
+- checkbox "Fieldset alerts" (disabled) [e46]
+- StaticText "Fieldset alerts" [e60]
+- checkbox "Plain alerts" [e47]
+- StaticText "Plain alerts" [e62]
+
+# target 'Upper alerts': snapshot line '- checkbox "Upper alerts" [e43]'
+$ abx click e43
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8791/r4.html title=down:railsUlbl change:railsU:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · down:railsUlbl change:railsU:true
+- checkbox "Rails alerts" [e42]
+- StaticText "Rails alerts" [e50]
+- checkbox "Upper alerts" (checked, focused) [e43]
+- StaticText "Upper alerts" [e52]
+- checkbox "Mixed alerts Mixed note" [e44]
+- StaticText "Mixed alerts" [e54]
+- textbox "Mixed note" [e41]
+- checkbox "Locked alerts" (disabled) [e45]
+- StaticText "Locked alerts" [e57]
+- checkbox "Fieldset alerts" (disabled) [e46]
+- StaticText "Fieldset alerts" [e60]
+- checkbox "Plain alerts" [e47]
+- StaticText "Plain alerts" [e62]
+
+RESULT 'Upper alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/r4.html · down:railsUlbl change:railsU:true'] box=['- checkbox "Upper alerts" (checked, focused) [e43]']
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/r4.html title=r4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e81]
+- StaticText "Rails alerts" [e89]
+- checkbox "Upper alerts" [e82]
+- StaticText "Upper alerts" [e91]
+- checkbox "Mixed alerts Mixed note" [e83]
+- StaticText "Mixed alerts" [e93]
+- textbox "Mixed note" [e80]
+- checkbox "Locked alerts" (disabled) [e84]
+- StaticText "Locked alerts" [e96]
+- checkbox "Fieldset alerts" (disabled) [e85]
+- StaticText "Fieldset alerts" [e99]
+- checkbox "Plain alerts" [e86]
+- StaticText "Plain alerts" [e101]
+
+# target 'Mixed alerts': snapshot line '- checkbox "Mixed alerts Mixed note" [e83]'
+$ abx click e83
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs/home/runs/2026-12-19/044754-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e81]
+- StaticText "Rails alerts" [e89]
+- checkbox "Upper alerts" [e82]
+- StaticText "Upper alerts" [e91]
+- checkbox "Mixed alerts Mixed note" [e83]
+- StaticText "Mixed alerts" [e93]
+- textbox "Mixed note" [e80]
+- checkbox "Locked alerts" (disabled) [e84]
+- StaticText "Locked alerts" [e96]
+- checkbox "Fieldset alerts" (disabled) [e85]
+- StaticText "Fieldset alerts" [e99]
+- checkbox "Plain alerts" [e86]
+- StaticText "Plain alerts" [e101]
+
+RESULT 'Mixed alerts': click exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs/home/runs/2026-12-19/044754-click.png'] page=['http://127.0.0.1:8791/r4.html · r4'] box=['- checkbox "Mixed alerts Mixed note" [e83]']
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/r4.html title=r4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e120]
+- StaticText "Rails alerts" [e128]
+- checkbox "Upper alerts" [e121]
+- StaticText "Upper alerts" [e130]
+- checkbox "Mixed alerts Mixed note" [e122]
+- StaticText "Mixed alerts" [e132]
+- textbox "Mixed note" [e119]
+- checkbox "Locked alerts" (disabled) [e123]
+- StaticText "Locked alerts" [e135]
+- checkbox "Fieldset alerts" (disabled) [e124]
+- StaticText "Fieldset alerts" [e138]
+- checkbox "Plain alerts" [e125]
+- StaticText "Plain alerts" [e140]
+
+# target 'Locked alerts': snapshot line '- checkbox "Locked alerts" (disabled) [e123]'
+$ abx click e123
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs/home/runs/2026-12-19/044757-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e120]
+- StaticText "Rails alerts" [e128]
+- checkbox "Upper alerts" [e121]
+- StaticText "Upper alerts" [e130]
+- checkbox "Mixed alerts Mixed note" [e122]
+- StaticText "Mixed alerts" [e132]
+- textbox "Mixed note" [e119]
+- checkbox "Locked alerts" (disabled) [e123]
+- StaticText "Locked alerts" [e135]
+- checkbox "Fieldset alerts" (disabled) [e124]
+- StaticText "Fieldset alerts" [e138]
+- checkbox "Plain alerts" [e125]
+- StaticText "Plain alerts" [e140]
+
+RESULT 'Locked alerts': click exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs/home/runs/2026-12-19/044757-click.png'] page=['http://127.0.0.1:8791/r4.html · r4'] box=['- checkbox "Locked alerts" (disabled) [e123]']
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/r4.html title=r4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e159]
+- StaticText "Rails alerts" [e167]
+- checkbox "Upper alerts" [e160]
+- StaticText "Upper alerts" [e169]
+- checkbox "Mixed alerts Mixed note" [e161]
+- StaticText "Mixed alerts" [e171]
+- textbox "Mixed note" [e158]
+- checkbox "Locked alerts" (disabled) [e162]
+- StaticText "Locked alerts" [e174]
+- checkbox "Fieldset alerts" (disabled) [e163]
+- StaticText "Fieldset alerts" [e177]
+- checkbox "Plain alerts" [e164]
+- StaticText "Plain alerts" [e179]
+
+# target 'Fieldset alerts': snapshot line '- checkbox "Fieldset alerts" (disabled) [e163]'
+$ abx click e163
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs/home/runs/2026-12-19/044800-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e159]
+- StaticText "Rails alerts" [e167]
+- checkbox "Upper alerts" [e160]
+- StaticText "Upper alerts" [e169]
+- checkbox "Mixed alerts Mixed note" [e161]
+- StaticText "Mixed alerts" [e171]
+- textbox "Mixed note" [e158]
+- checkbox "Locked alerts" (disabled) [e162]
+- StaticText "Locked alerts" [e174]
+- checkbox "Fieldset alerts" (disabled) [e163]
+- StaticText "Fieldset alerts" [e177]
+- checkbox "Plain alerts" [e164]
+- StaticText "Plain alerts" [e179]
+
+RESULT 'Fieldset alerts': click exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs/home/runs/2026-12-19/044800-click.png'] page=['http://127.0.0.1:8791/r4.html · r4'] box=['- checkbox "Fieldset alerts" (disabled) [e163]']
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+url=http://127.0.0.1:8791/r4.html title=r4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · r4
+- checkbox "Rails alerts" [e198]
+- StaticText "Rails alerts" [e206]
+- checkbox "Upper alerts" [e199]
+- StaticText "Upper alerts" [e208]
+- checkbox "Mixed alerts Mixed note" [e200]
+- StaticText "Mixed alerts" [e210]
+- textbox "Mixed note" [e197]
+- checkbox "Locked alerts" (disabled) [e201]
+- StaticText "Locked alerts" [e213]
+- checkbox "Fieldset alerts" (disabled) [e202]
+- StaticText "Fieldset alerts" [e216]
+- checkbox "Plain alerts" [e203]
+- StaticText "Plain alerts" [e218]
+
+# target 'Plain alerts': snapshot line '- checkbox "Plain alerts" [e203]'
+$ abx click e203
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8791/r4.html title=down:plainlbl change:plain:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/r4.html · down:plainlbl change:plain:true
+- checkbox "Rails alerts" [e198]
+- StaticText "Rails alerts" [e206]
+- checkbox "Upper alerts" [e199]
+- StaticText "Upper alerts" [e208]
+- checkbox "Mixed alerts Mixed note" [e200]
+- StaticText "Mixed alerts" [e210]
+- textbox "Mixed note" [e197]
+- checkbox "Locked alerts" (disabled) [e201]
+- StaticText "Locked alerts" [e213]
+- checkbox "Fieldset alerts" (disabled) [e202]
+- StaticText "Fieldset alerts" [e216]
+- checkbox "Plain alerts" (checked, focused) [e203]
+- StaticText "Plain alerts" [e218]
+
+RESULT 'Plain alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/r4.html · down:plainlbl change:plain:true'] box=['- checkbox "Plain alerts" (checked, focused) [e203]']
+[exit 0]

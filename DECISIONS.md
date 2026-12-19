@@ -3859,3 +3859,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `input:not([type=hidden])`. Proof: `t_abx.py` check 238 and `c2-coder/repro-branch.txt`. Undo: restore `input`.
 - **Left open.** The reviewer's nit that the `clicked its label` flag relies on `press()` returning None (C2) is not
   changed.
+
+## #180 test-change ruling: test lines changed in the merge with main (2026-12-19, burn-down loop 5, r4 verifier)
+
+Ruled by the r4 verifier (not the coder). The branch's own commits since the tests commit `54bf6e3` add test lines only:
+38 added, 0 removed or changed (`git log -p --first-parent --no-merges 54bf6e3..HEAD`). The merge `171aef0` changed
+five test lines in its conflict resolution and moved the five #180 check names and the `check_hidden_guard()` call
+(`git show --remerge-diff 171aef0`). Both diffs are in
+`evidence/issues/180-hidden-guard-visible-controls/r4-verifier/tests-diff.txt`. **Accepted**, all of it:
+- `stealth-check/t_abx.py`, `check_hidden_guard`: it reports `ALL_CHECKS[233]` to `[237]` instead of `[137]` to `[141]`
+  (four lines). Main's new checks took positions 137 onward, so the branch's five check names moved to the end of the
+  list. A script comparing `ALL_CHECKS` at `14eaf2b` (before the merge), `ee5afb3` (main) and `4956018` found the five
+  names unchanged at 233-237 and main's 233 names at their indices on main. The conditions checked are unchanged.
+- The `check_hidden_guard()` call moved after main's 10i-10r calls, and its comment label changed from 10i to 10s (one
+  line). Only the order of the run changes.
+- All five checks, and the fix wave's 238 and 239, pass in this round's integration run at `4956018`
+  (`r4-verifier/integration-branch.txt`, lines 132-138).
