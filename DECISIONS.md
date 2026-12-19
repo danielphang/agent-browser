@@ -1653,6 +1653,111 @@ Undo: revert 313acb1.
   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
   Undo: reopen #170 and work #231 as a fix wave.
 
+## A tab that closes continues in its opener (2026-12-06, #146, burn-down loop 4, r1 coder)
+- What: when the agent's tab closes without abx closing it, abx continues in the tab that opened it. (1) During an
+  act (a picker's `window.close()` in its click handler), the act prints `closed tab: <url>` and ends in the opener
+  with its `url=` line. (2) Gone by the next command (a late `window.close()`, the user choosing "Leave" after `back`
+  handed a "Leave site?" to them, a close slower than `back`'s 2 s wait, or the user closing it), that command prints
+  `closed tab: <url>` and runs in the opener. A new window opens only when no opener is open. No new CDP method.
+- Why: main took 26.1 s for the closing click (`settle: timeout`, `url=?`), its next snapshot was `about:blank` in a
+  new window and `back` refused; a late close left `text` empty and added a window (pages 4 -> 5). The branch: 1.1 s,
+  `closed tab:` and the opener's `url=`, next snapshot the opener with the picked seat and the typed notes; late
+  close, `closed tab:` then the opener's text, pages 3 -> 3. Same `repro.py` both times
+  (`evidence/issues/146-closed-tab-opener/r1-coder/repro-main.txt`, `repro-branch.txt`).
+- Signal for "the tab closed": Chrome's error code -32001 ("Session with given id not found.") on the page's own
+  session, which `Tab.send` turns into `TabClosed`, an exception that is not a `CDPError`. Chrome sends it on every
+  call after `Target.detachedFromTarget` (`repro-main.txt`, spike). Rejected: the `Target.detachedFromTarget` event
+  (an event name is a token the allowlist scan in `test_allowlist.py` would need added, for no gain), and asking
+  `Target.getTargets` on each failed read (extra browser calls on every navigation). An out-of-process frame's
+  session going away (the iframe was removed) stays a `CDPError`: only the page's own session decides.
+- State: the agent state keeps `opener` (Chrome's `openerId` for the current tab) and `url`, written when abx makes a
+  tab current (`switch_to`, from `Target.getTargets`); `url` is also written at the end of each command from the URL
+  it read. A chain closes back one tab at a time because continuing in the opener records the opener's own
+  `openerId`; no list is kept. A state file from before this change has no `opener`: a closed tab then opens a new
+  window, as on main. Undo: revert the fix commit (the extra keys are ignored by main).
+- Deviation from the issue's suggestion: at the start of a command (`attach`), abx prints only `closed tab: <url>`, not
+  also the opener's `url=` line. The `new tab:` line `attach` prints for a late tab is one line too. An act already ends
+  with `url=`, and `snapshot` with its header, so a second `url=` line there would only add noise. SKILL.md says the
+  agent is back in the tab that opened the closed one. Undo: append the opener's location in `attach`'s branch.
+- `back`'s exit-3 message now reads `this tab did not close: it asks before leaving ("Leave site?"), or it is slow to
+  close — …` (#146 item 2). The wait stays 2 s: no slow close was reproduced, and a tab that closes later is now
+  handled by the next command.
+- R106-1: `back` re-reads the history inside the act, after the pacer's wait. Residual, not handled: if the page goes
+  back to its first entry by itself during that wait, `currentIndex - 1` is -1 and `back` goes to the last entry. Not
+  observed; it needs a page that navigates back on its own mid-wait. Undo: move the read back above `act`.
+- R106-2: the visibility scaffolding in `test_back_close.py` (`FakeTab.visible`, its `read` branch, the fixture
+  setattr) stays. It is what makes `test_opener_reported_hidden_after_the_close_still_continues_there` fail if a
+  visibility check comes back, which is what its docstring says it guards. No test line changed.
+- Out of scope: a non-act command (`snapshot`, `text`, `wait`, `screenshot`) whose tab closes while it runs ends with
+  `error: TabClosed: …` (exit 1); the next command continues in the opener.
+- Tier standard (`evidence/issues/146-closed-tab-opener/INTENT.md`, design note there). Tests: commit 3d15ce5 adds
+  lines only (`abx/tests/test_tabs.py`, `test_back_close.py`, new `test_tab_closes.py`, `stealth-check/t_abx.py` checks
+  131/132 and `check_self_close`, pages `www/selfclose.html`, `selfclose-popup.html`); red run `r1-coder/red.txt`.
+  TELLS B11 residual (a) now also names this path. This role has no subagent tool, so Comment Sicko
+  (`no-comments`) did not run; the r1 reviewer reads the comments.
+- Test change needing the r1 verifier's ruling (test-change rule): `stealth-check/t_abx.py` check 132, one line
+  changed after the tests commit 3d15ce5. `header(n).startswith(opener)` read output line 1, which on that snapshot is
+  the `closed tab:` line `attach` prints before the `<url> · <title>` header (as it prints `new tab:`; SKILL.md "After
+  `ok` (and any `new tab:` line) comes `<url> · <title>`"). It became `n.out.splitlines()[1:3] == [f"closed tab:
+  {popup}", f"{opener} · Seat"]`, which asserts the same header and also the line order, replacing the looser
+  `closed tab:` anywhere in the output. Evidence: the full run failed only on that line, with every behaviour in the
+  raw transcript (`r1-coder/integration.txt`, `integration-run/transcript.txt`, the snapshot after `click e36`). The
+  corrected check passes on the fix (`r1-coder/self-close-only.txt`) and fails on main's code
+  (`r1-coder/self-close-only-main.txt`). Undo: restore that line from 3d15ce5.
+
+## #146 test-change ruling: `t_abx.py` check 132 reads the header after `closed tab:` (2026-12-06, burn-down loop 4, r1 verifier)
+
+Ruled by the r1 verifier (not the coder), against the tests commit `3d15ce5`. The tests commit adds lines only; after it,
+`abx/tests/` is untouched and one line of `stealth-check/t_abx.py` changed, in `3fc62ab`, no merges
+(`evidence/issues/146-closed-tab-opener/r1-verifier/tests-diff.txt`). **Accepted**:
+- `f"closed tab: {popup}" in n.out and header(n).startswith(opener)` became
+  `n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"]`. The new line implies both old conditions'
+  intent and more: `closed tab:` must be line 1 (not anywhere), and the header must equal `<opener> · Seat` (not only
+  start with the opener URL). The old pair could not both hold for any output where `attach` prints its line before the
+  snapshot, which is where `attach` already prints `new tab:` (SKILL.md: "After `ok` (and any `new tab:` line) comes
+  `<url> · <title>`"); it pinned an output order, not a behaviour. Not a weakening: the check still fails on main's code
+  (`r1-coder/self-close-only-main.txt`) and passes at the branch head in this round's own integration run
+  (`r1-verifier/integration.txt`).
+Undo: restore that line from `3d15ce5`.
+
+## #146 rf1: an act cut off by its tab closing is an error; a read command says the tab closed (2026-12-06, burn-down loop 4, rf1 coder)
+- What (V146-1, blocking): the line between "abx was still sending the action" and "the action was sent and its page
+  closed the tab" is the act's settle. `TabClosed` caught in `Run.settle` continues in the opener and the act ends `ok`
+  as in r1 (the picker case). `TabClosed` that escapes `fn` before its settle (`type` mid-text, a pointer move the user
+  cut short, a reply refused for the up event of a click or key) still switches to the opener and prints
+  `closed tab: <url>`, but the act ends exit 1 `error: the tab closed before <command> finished: it may have happened
+  in part or not at all; snapshot to check`. abx cannot know how much reached the page, so it never claims `ok`.
+- What (V146-2, should-fix): `TabClosed` that reaches `Run.main` (a read command such as `wait`, or an act's reads
+  before its action or after its settle) prints `error: this tab closed; the next command continues in the tab that
+  opened it (a new window if that is closed too)`, exit 1, no screenshot (the tab is gone), instead of
+  `error: TabClosed: Runtime.evaluate: Session with given id not found.` Both errors are in SKILL.md's error list.
+  This supersedes the r1 coder's "Out of scope" bullet above.
+- Why: before the fix, at 53a9696, `abx type <Code> hello` into a tab whose input handler closes it at two characters
+  printed `ok`, `closed tab:`, the opener's `url=`, and the page got `he`; `wait` printed the internal exception
+  (`evidence/issues/146-closed-tab-opener/rf1-coder/repro-before.txt` S7, S8). Red unit run on the tests commit:
+  `rf1-coder/red.txt`.
+- Rejected: (a) treating only a refused `Input.*` call as cut off: `type`'s focus reads sit between the click and the
+  first key, so a close there would end `ok` with nothing typed; (b) moving each command's settle out of its `fn` into
+  `act`: eight commands change (one, `scroll`, has no settle) to draw the same line.
+- Residuals, conservative (never a false `ok`): `type` and `scroll` have no settle, so a tab that closes after their
+  last input was acknowledged but before the act reads the url ends with `error: this tab closed; …` though the input
+  all arrived (before this round: `error: TabClosed: …`, same path). A page that closes its tab on mousedown or keydown,
+  so that the matching up event is refused, is reported as cut off.
+- Tests: commit a406ec4 adds lines only (`abx/tests/test_tab_closes.py`: `CodeField`, `ClosesWhileWaiting`, two
+  tests). Undo: revert the rf1 fix commit; the two tests then fail.
+
+## #146 gatekeeper: left open for one fix wave on R2-1 (2026-12-06, burn-down loop 4)
+- What: PR #232 is left open and ready (not draft, not merged). The merge rule's four conditions hold at `3400951`
+  (no blocking finding or failed check; the r2 reviewer read the final diff; 604 unit tests pass with nothing to merge
+  from `origin/main`; REPORT.md exists), but the r2 reviewer's R2-1 is a reproduced `should-fix` and the loop cap is
+  not reached, so by the merge rule it goes to a fix wave first. R2-1: after a self-closing tab, `act` reports the
+  opener's old HTTP status as its own (`evidence/issues/146-closed-tab-opener/r2-review/repro-status-branch.txt`).
+- Why: deferring a reproduced, user-visible should-fix is what the rule allows only at the cap; the gatekeeper writes
+  no code. Next: one coder round on R2-1 (nits R2-2, R2-3 if cheap), narrowed re-verify, one reviewer round.
+- No test-change ruling needed: the only changed test line (check 132) is ruled above; nothing new since.
+- Undo: merge PR #232 as it stands and file R2-1 as a follow-up. Evidence:
+  `evidence/issues/146-closed-tab-opener/REPORT.md`, `gates.txt`.
+
 ## Profile settings are checked once: a non-numeric `ABX_PORT` is exit 2, the profile dir is absolute (2026-12-06, #172, burn-down loop 4, r1 coder)
 - `profile_settings` checks `ABX_PORT` with `str.isdecimal()` once, before the name branch, so both branches share
   it. `isdecimal`, not the named branch's old `isdigit`: `isdigit` accepts superscript digits (`9²22`) that `int`
@@ -3638,3 +3743,60 @@ Undo: revert 313acb1.
   #383 rather than a fix round of their own.
 - **Evidence.** `evidence/issues/271-chrome-main-pid/r1-verifier/verdict.json`, `r1-review/verdict.json`, `gates.txt`.
 - **Undo.** Take #383 into a fix wave.
+
+## #146 c2 coder: merge with main, the opener's old HTTP status (2026-12-19, burn-down loop 5)
+- **Merge.** `origin/main` (`c83809f`, 43 commits) was merged into the branch (`b1ef044`); eight files conflicted.
+  Each resolution keeps both sides:
+  - `act` keeps main's crash and slow-load handling, downloads and start status (#289, #235, #290, #175) and the
+    branch's `TabClosed` handling.
+  - `cmd_back` paces on the previous entry's domain, as main does (#275). It re-reads the history inside the act after
+    the pacer's wait, as the branch does (R106-1). Both sets of tests pass.
+  - `Tab.send` maps -32001 on the page's session to `TabClosed`, and maps an unanswered call to `Loading` or `Crashed`.
+  - SKILL.md, DESIGN-abx.md, TELLS.md and this file keep both texts.
+- **Test lines changed in the conflict resolution (ruling pending: the next verifier rules them).** Five lines:
+  - `abx/tests/test_tabs.py`: the branch's fake `class Browser(FakeCDP)` is renamed `NewWindowCDP`, and so is its one
+    use in `step`. Main added another `class Browser` to the same module for `abx tabs` (#350), so the later definition
+    would replace the earlier one for both sets of tests.
+  - `stealth-check/t_abx.py`: `check_self_close` uses `ALL_CHECKS[231]` and `[232]`, not `[131]` and `[132]`. Main's
+    new checks took positions 131 onward, so the branch's two names moved to the end of the list unchanged. The call
+    moved after main's 12c-12k calls, and its comment label changed from 12c to 12l.
+  - Evidence: `evidence/issues/146-closed-tab-opener/c2-coder/tests-diff.txt` (`git show --remerge-diff b1ef044`).
+- **R2-1 fixed.** `act` runs `check_status` only when it ends in its own tab or a tab it opened. An opener that a
+  closed tab hands back to existed before the act, and abx did not read its document then. The challenge check still
+  runs there. At the merge, main's cache check (#285) turned the same comparison into
+  `HTTP 404 (from Chrome's cache; nothing was sent)` and, on the fake Chrome, a `TypeError` in the existing
+  closing-press test. Evidence: `c2-coder/merge-red-trace.txt`, `red-r2-1.txt`, `unit.txt`,
+  `repro-status-after-fix.txt`. Undo: revert the fix commit `8924abb`.
+- **R2-2 fixed** in SKILL.md: `error: this tab closed; …` after an act means the action may have happened.
+- **R2-3 left open (nit).** Passing the caller's target info into `switch_to` changes its signature, and an existing
+  test line calls it (`test_tabs.py:76`, `run.switch_to("B")`). That change needs a ruling for one saved round trip.
+- **Not changed.** After a close, `Pacer.after` still records a slot on the opener's site as where the act landed. That
+  counts one extra act there, which makes abx wait more, never less.
+
+## #146 test-change ruling: test lines changed in the merge with main (2026-12-19, burn-down loop 5, r4 verifier)
+
+Ruled by the r4 verifier (not the coder). The branch's own commits since the tests commit `3d15ce5` add test lines only,
+apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test lines in its conflict resolution
+(`git show --remerge-diff b1ef044`, in `evidence/issues/146-closed-tab-opener/r4-verifier/tests-diff.txt`).
+**Accepted**, all five:
+- `abx/tests/test_tabs.py`: the branch's fake `class Browser(FakeCDP)` is now `class NewWindowCDP(FakeCDP)`, and `step`
+  builds `NewWindowCDP(pages)`. Main added its own `class Browser` (#350) further down the same module, which would
+  replace the branch's class for the branch's tests. The class body and every assertion are unchanged. The unit suite
+  runs both sets of tests: 903 passed at `4abde45` (`r4-verifier/unit.txt`).
+- `stealth-check/t_abx.py`: `check_self_close` reports `ALL_CHECKS[231]` and `[232]` instead of `[131]` and `[132]`, and
+  its call moved after main's 12c-12k checks with the comment label 12l. Main's new checks took positions 131 onward, so
+  the branch's two check names moved to the end of the list with their text unchanged; at `4abde45`, `ALL_CHECKS[231]`
+  and `[232]` are those two names, and main's checks keep the indices they have on main. The conditions checked are
+  unchanged. Both checks pass in this round's integration run (`r4-verifier/integration-1.txt`, lines 197-198).
+
+## #146 gatekeeper, burn-down loop 5: merged with three nits open (2026-12-19)
+- What: PR #232 is squash-merged. The merge rule holds at `50698859`: the r4 verifier and r3 reviewer report no
+  `blocking` finding and no failed check; the r3 reviewer read the diff at `cc66beac` (later commits add evidence only);
+  903 unit tests pass after `git merge origin/main` (already up to date); REPORT.md proves the Done-when. Every changed
+  test line is ruled (the two "#146 test-change ruling" entries above).
+- Open nits, not at the loop cap, so no fix wave is required: R3-1 (the status of a page the popup loaded in the opener
+  is not reported, as on main; `DESIGN-abx.md:110` overstates it) is filed as #387. R3-2 / R2-3 (`switch_to`'s extra
+  `Target.getTargets`) and C2-1 (an unanswered call on a closed tab, assumption) are left without an issue; the
+  reasons are in "#146 c2 coder" above.
+- Evidence: `evidence/issues/146-closed-tab-opener/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
+- Undo: revert the squash commit on `main`.

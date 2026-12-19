@@ -1,0 +1,38 @@
+Closes #146
+
+## Why
+When the agent's tab closed by itself (a picker's `window.close()`), or closed after `back` handed "Leave site?" to the user, abx opened a fresh agent window instead of continuing in the tab that opened it. A click that closed its own tab took 26.1 s and printed `settle: timeout` / `url=?` (`r1-coder/repro-main.txt`).
+
+## What changed
+- `Tab.send` raises `TabClosed` when Chrome answers -32001 ("Session with given id not found.") on the page's own session.
+- Closed while the act settles (what it sent closed the tab): `closed tab: <url>`, the act ends `ok` in the opener (`url=` of the opener).
+- Closed while the action was still being sent (rf1, V146-1: `type` mid-text): same switch to the opener, but exit 1 `error: the tab closed before <command> finished: …`, since abx cannot tell how much reached the page.
+- Closed during a read command such as `wait` (rf1, V146-2): `error: this tab closed; the next command continues in the tab that opened it …`, not the internal exception.
+- The agent state keeps the current tab's `opener` and `url`; `attach` continues in the opener when the tab is gone by the next command. A new window opens only when no opener is left; a chain closes back one tab at a time.
+- `back`'s exit-3 message names a slow close as well as "Leave site?"; `back` reads the history after the pacer's wait (R106-1).
+- Docs: SKILL.md (`closed tab:` line, `back`, errors), DESIGN-abx.md, TELLS B11 (a), DECISIONS.md.
+
+## Scope
+No new CDP method. Not changed: `back`'s 2 s wait, #145. Also fixed, by rf1 (V146-3): a click whose page opens a new tab and closes its own ends in that act with `closed tab:`, `new tab:` and the new tab's `url=` (2.1 s; main 26.3 s, then a blank window; `r2-verifier/main-vs-branch.txt` S10).
+
+## Tradeoffs
+- Decisions made without you (DECISIONS.md "A tab that closes continues in its opener" and "#146 rf1"): signal = error code -32001, not the `Target.detachedFromTarget` event; `attach` prints only `closed tab: <url>`; the act's settle is the line between "still sending" and "sent".
+- Conservative residual: `type`/`scroll` have no settle, so a tab closing just after their last key ends with `error: this tab closed; …` though the input arrived (never a false `ok`).
+
+## Blast Radius
+`abx/abx/cli.py` (`main`, `attach`, `act`, `settle`, `switch_to`, `close`, `cmd_back`), `page.py` (`Tab.send`), `cdp.py` (`CDPError.code`). Every act and tab switch runs through these; `switch_to` makes one more `Target.getTargets` call. Old agent-state files lack `opener`: a closed tab then opens a new window, as before.
+
+## Verification
+- Tests first: 3d15ce5 and a406ec4 (rf1), both add lines only; red `r1-coder/red.txt`, `rf1-coder/red.txt`.
+- Unit at 03e490d: 604 passed (`rf1-coder/unit.txt`).
+- Main vs branch, same script (`rf1-coder/main-vs-branch.txt`): closing click 26.1 s -> 0.89-1.09 s, 10/10 ok; mid-type close: branch said `ok` before rf1, now exit 1 in the opener; `wait`: 17.4 s timeout -> 2.6 s readable error.
+- Integration at 03e490d: 132 PASS, 0 FAIL, 7 not exercised; #146 checks 131/132 pass (`rf1-coder/integration.txt`). Focus checks not exercised: screen locked (`rf1-coder/screen-state.txt`).
+- Tests diff vs 3d15ce5 (`rf1-coder/tests-diff.txt`): the one changed line (t_abx.py check 132) is ruled Accepted by the r1 verifier in DECISIONS.md.
+
+Evidence: `evidence/issues/146-closed-tab-opener/` (INTENT.md, r1-coder/, r1-verifier/, rf1-coder/; REPORT.md is written at the gatekeeper stage).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+

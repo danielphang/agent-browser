@@ -7,7 +7,7 @@ import time
 from itertools import accumulate, takewhile
 
 from . import human
-from .cdp import CDPError
+from .cdp import SESSION_GONE, CDPError
 
 INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "menuitemcheckbox",
                "menuitemradio", "tab", "option", "listbox", "switch", "slider", "spinbutton", "gridcell", "treeitem",
@@ -506,6 +506,11 @@ class NotClickable(Exception):
     pass
 
 
+class TabClosed(Exception):
+    """The page's tab is gone (its page or the user closed it): nothing sent to it will be answered again (#146). Not a
+    CDPError, so no retry-on-navigation or stale-ref handler takes it for a page that is only loading or changing."""
+
+
 class Loading(TimeoutError):
     """A call on the page's session that Chrome left unanswered while the page still draws: once a navigation has
     started, Chrome holds the page's calls until the new page commits, so a slow site looks like a hung page (#235)."""
@@ -538,14 +543,19 @@ class Tab:
         self.top = parent.top if parent else self
 
     async def send(self, method, params=None, **kw):
-        """A call on this frame's session. One left unanswered for its timeout raises the reason, judged from one
-        screenshot of the page (1 s; browser-side, unseen by the page): Crashed when Chrome refuses it at once, the
-        renderer gone; Loading when Chrome sends one, as it holds the page's calls until a pending navigation commits
-        while the page still draws; TimeoutError when it sends none, as a JS dialog or a busy script stops the page
-        drawing too. The page's screenshot says nothing about an out-of-process frame's renderer, so a call on that
-        frame's own session is never Loading."""
+        """A call on this frame's session. On the page's own session, a "session gone" answer is TabClosed; an
+        out-of-process frame's session going away only means that frame went. One left unanswered for its timeout
+        raises the reason, judged from one screenshot of the page (1 s; browser-side, unseen by the page): Crashed when
+        Chrome refuses it at once, the renderer gone; Loading when Chrome sends one, as it holds the page's calls until a
+        pending navigation commits while the page still draws; TimeoutError when it sends none, as a JS dialog or a busy
+        script stops the page drawing too. The page's screenshot says nothing about an out-of-process frame's renderer,
+        so a call on that frame's own session is never Loading."""
         try:
             return await self.cdp.send(method, params, session_id=self.sid, **kw)
+        except CDPError as e:
+            if e.code == SESSION_GONE and self.sid == self.top.sid:
+                raise TabClosed(str(e)) from e
+            raise
         except TimeoutError:
             try:
                 await self.cdp.send("Page.captureScreenshot", session_id=self.top.sid, timeout=1)
