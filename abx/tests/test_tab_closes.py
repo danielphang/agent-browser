@@ -204,3 +204,31 @@ def test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in
 
     code, out, _ = run_abx(["text"], capsys)
     assert out == ["ok", "closed tab: http://site.test/picker", "text of Seat"]
+
+
+class OpenerServed404(FakeChrome):
+    """A, the opener, is a page the site sent with HTTP 404 a minute before the act, as a "no seats left" page can be.
+    Each tab answers how long ago its page began loading (60 s) and how many bytes the site sent for it."""
+
+    def page(self, tid, method, params):
+        expr = params.get("expression")
+        if tid == "A" and expr == cli.DOC_JS:
+            return {"result": {"type": "list", "value": [65.0, 404]}}
+        if expr == cli.AGE_JS:
+            return {"result": {"type": "number", "value": 60000.0}}
+        if expr == cli.TRANSFER_JS:
+            return {"result": {"type": "number", "value": 2048}}
+        return super().page(tid, method, params)
+
+
+def test_act_whose_tab_closes_reports_no_http_status_of_the_opener(browser, capsys, tmp_path):
+    """R2-1: the press only closed the picker, so it loaded no page. The opener's 404 came before it and is no answer
+    to it: no `HTTP` line, and the action log records no status for the press."""
+    browser.__class__ = OpenerServed404
+    run_abx(["text"], capsys)
+
+    code, out, _ = run_abx(["press", "Enter"], capsys)
+    assert code == 0 and out[0] == "ok" and "closed tab: http://site.test/picker" in out
+    assert not any("HTTP" in line for line in out)
+    rows = [json.loads(line) for p in (tmp_path / "runs").rglob("actions.jsonl") for line in p.read_text().splitlines()]
+    assert [row["status"] for row in rows if row["command"] == "press"] == [None]
