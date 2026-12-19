@@ -1,0 +1,19 @@
+$ ABX_IT_CDP_PORT=9352 ABX_IT_WEB_PORT=8881 ABX_IT_BASE=$TMPDIR/abx-it-a2-repro uv run --project /Users/dphang/dev/agent-browser-wt/issue-140/abx python long_gap_repro.py /Users/dphang/dev/agent-browser-wt/issue-140   (branch HEAD 996cd1368d4f5efdde75ff132588add7f8dac35e)
+tree=/Users/dphang/dev/agent-browser-wt/issue-140 harness=/Users/dphang/dev/agent-browser-wt/issue-140/stealth-check/t_abx.py RUN=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-repro/run-20261219-081741
+warm-up open (ABX_PACE=0, launches Chrome): exit=0 'ok\nurl=http://127.0.0.1:8881/index.html?tag=warm title=probe' ''
+INJECT after cap1 (exit 0, t1=1797697066.048): pacing.json next['::1'] = t1 + 26.0
+PASS caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 27.7s (cap 2 per 30s on ::1)' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 27.657, '2/30s')]  [Issue #12; TELLS D1]
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.16), ('/cap3', 30.02)] first->third 30.0s  [Issue #12; TELLS D1]
+CMD abx open http://127.0.0.1:8881/index.html?tag=warm exit=0 3.77s stderr=''
+CMD abx open http://[::1]:8883/cap1 exit=0 1.11s stderr=''
+CMD abx open http://[::1]:8883/cap2 exit=0 1.14s stderr=''
+CMD abx open http://[::1]:8883/cap3 exit=0 28.82s stderr='paced: waiting 27.7s (cap 2 per 30s on ::1)'
+ACTION-LOG {"args": {"dialog": "dismiss", "url": "http://127.0.0.1:8881/index.html?tag=warm"}, "waited_s": 0, "cap": null}
+ACTION-LOG {"args": {"dialog": "dismiss", "url": "http://[::1]:8883/cap1"}, "waited_s": 0, "cap": null}
+ACTION-LOG {"args": {"dialog": "dismiss", "url": "http://[::1]:8883/cap2"}, "waited_s": 0, "cap": null}
+ACTION-LOG {"args": {"dialog": "dismiss", "url": "http://[::1]:8883/cap3"}, "waited_s": 27.657, "cap": "2/30s"}
+PACING {"next": {"127.0.0.1": 1797697068.497933, "::1": 1797697100.331573}, "hist": {"::1": [1797697065.042549, 1797697066.207021, 1797697095.042549]}, "backoff": {}}
+cleanup: Chrome processes left on the throwaway profile: []
+CAPS RESULTS ['PASS', 'PASS']
+exit=
+(note: the shell is zsh, where ${PIPESTATUS[0]} is empty, so the exit line above is blank. long_gap_repro.py exits 0 exactly when CAPS RESULTS is [PASS, PASS]; see that line.)
