@@ -1,0 +1,70 @@
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9344, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r3rev-171-branch-vdwwmu5a
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=1
+[exit 0] [6.10s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back
+[exit 0] [6.16s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
+--- stderr
+
+RESULT run 1: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test'; cycling line = True
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=2
+[exit 0] [3.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [2.08s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back
+[exit 0] [6.14s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
+--- stderr
+
+RESULT run 2: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test'; cycling line = True
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=3
+[exit 0] [3.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [2.07s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back
+[exit 0] [6.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test
+--- stderr
+
+RESULT run 3: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test'; cycling line = False

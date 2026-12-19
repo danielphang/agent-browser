@@ -1,0 +1,47 @@
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9344, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r3rev-171-branch-zqp8ox4d
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=1
+[exit 0] [6.06s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.45s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back
+[exit 0] [4.63s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
+--- stderr
+
+RESULT run 1: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test'; cycling line = False
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=2
+[exit 0] [3.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.41s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back
+[exit 0] [4.65s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
+--- stderr
+
+RESULT run 2: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test'; cycling line = False

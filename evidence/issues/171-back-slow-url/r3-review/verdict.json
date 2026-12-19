@@ -1,0 +1,83 @@
+{
+  "stage": "issue-171-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 171 (body and the loop 4 gatekeeper comment); gh pr view 234 (head 40a235f, not draft, body). gh pr diff 234 failed (HTTP 406, over 300 files, evidence included), so the diff was read locally: git diff origin/main...HEAD (merge base 7b34b0c = origin/main) for abx, stealth-check, DECISIONS.md, DESIGN-abx.md",
+    "abx/abx/cli.py (ENTRY_JS 24-26, act 335-374, Run.settle 452-463, cmd_back 853-883), abx/abx/page.py (Tab.read 608-619, Tab.settle 665-688), abx/tests/test_back_commit.py, abx/tests/test_allowlist.py (lines 9-11), stealth-check/t_abx.py (ref 299-303, check_back_refetched, check_back_slow_frame), stealth-check/server.py, stealth-check/www/back.html, stealth-check/www/backframe.html, skills/browser/SKILL.md and README.md (back mentions)",
+    "evidence/issues/171-back-slow-url/INTENT.md, REPORT.md (lines 1-75), r2-review/verdict.json, r4-verifier/verdict.json, r4-verifier/integration.txt (lines 1-3, 175-176, summary), r4-verifier/screen-state.txt, r4-verifier/c2/main-vs-branch.txt, c2-coder/repro_c2.py (harness, lines 1-120)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 40a235f: 930 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges f97a3a2..HEAD plus git show --remerge-diff e33022b, for abx/tests and stealth-check/t_abx.py. The only removed or changed lines are 9f7e722 (fake's docstring line and same_doc history line) and the merge's ALL_CHECKS 131/132 -> 235/236 move; both are ruled in DECISIONS.md 'Ruling: the #171 c2 fix wave changes five test lines' (r4 verifier). Nothing changed since that ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue's proof (t_abx.py #171 checks) and the main-vs-branch regression run at this head",
+      "result": "not-exercised",
+      "evidence": "Not rerun by the reviewer: since cb9d23a, where the r4 verifier ran both, only DECISIONS.md and evidence changed (prod-diff-since-r4.txt). ../r4-verifier/integration.txt lines 175-176 PASS, 234 PASS 0 FAIL; ../r4-verifier/regress/main-vs-branch.txt and c2/main-vs-branch.txt. Screen locked (screen-state.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV3-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:878 (first self.settle) with :879-882",
+      "claim": "When the back waits, the first settle ran on the page being left, and the note it appended stays in the output beside the url= of the page gone back to. From a page with a carousel (settle returns 'cycling') whose cross-site iframe holds the back, abx back prints 'settle: cycling text (carousel or loading animation); if content is missing, abx wait --text ...' and then url= of a static page. The note describes the page left, so an agent follows a wrong hint and runs abx wait on a page that has nothing missing. Main prints the page left (the V1 defect), so main is not better here and this is not Severity (a).",
+      "evidence": "Real Chrome, local pages: carousel-branch.txt (branch, 3 runs: url=back.html?nostore 3/3, the cycling line in runs 1 and 2, back 6.1-6.2 s) vs carousel-main.txt (main 7b34b0c: url=backcarousel.html, the page left, 3/3); harness repro_carousel.py; screen-state.txt, loadavg.txt. The same on the unit tests' fake Chrome: never-calm.txt, test_cycling_page_left_then_back_commits_late (branch: cycling line + url=http://x/s).",
+      "reproduced": true,
+      "fix": "Drop what the first settle appended once the wait has seen the page leave: keep n = len(self.lines) before the first settle and del self.lines[n:] before the second. Add a unit test (additions only) to test_back_commit.py: L cycles through two SETTLE_JS answers, the back commits at 3 s, and the output has url=S and no 'settle: cycling' line."
+    },
+    {
+      "id": "RV3-2",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:877-882 (end, the loop, the second self.settle)",
+      "claim": "When the first settle times out (10 s on a page whose text never calms) and the back is still pending, end has passed, so the loop does not run, and the second settle runs on the same page for another 10 s. abx back then takes 20.6 s and prints 'settle: timeout' twice; main takes 10.3 s and prints it once, with the same url= (the page left). This exceeds the bound DESIGN-abx.md and decision 1 state ('max 10 s from the back'). It also makes the recorded bound M about 1 s longer than it needs to be: after the 10 s wait runs out, the second settle re-reads the page that is still being left. Not Severity (a) as written only because decision 1 in REPORT.md accepts a slower timeout path where both trees print the same url=; the orchestrator may rule otherwise. Reproduced on the unit tests' fake Chrome (real Run/cmd_back/Tab/settle code), not on real Chrome: it needs a page that never calms plus a back held more than 10 s.",
+      "evidence": "never-calm.txt, test_never_calm_page_back_never_commits: branch lines ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L'] in 20.56 s; main 7b34b0c (git archive into a scratch folder, same fake) ['settle: timeout', 'url=http://x/l title=Page L'] in 10.28 s. Harness repro_never_calm.py.",
+      "reproduced": true,
+      "fix": "Settle a second time only when the wait ended because the page left or Chrome dropped the back, never when end ran out. Together with RV3-1 this reads as: settle; if still pending, poll until not pending or end; if it ended before end, drop the first settle's lines and settle again. Add a unit test (additions only): SETTLE_JS never calm, the back never commits; one 'settle: timeout' line, url=L, secs < 11."
+    },
+    {
+      "id": "RV3-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:871-875, 879-880",
+      "claim": "pending() folds in new_url, so it answers False for a same-URL back that is still pending; the name says something the code does not. pending() is also called twice back to back (the if and the first while test), each a world read plus a history read.",
+      "evidence": "cli.py:874 'return (new_url and await self.tab.read(ENTRY_JS, None, 0) == left'; cli.py:879-880",
+      "reproduced": true,
+      "fix": "Move new_url to the call site (if new_url and await pending():) and let one loop decide, e.g. while time.monotonic() < end and await pending(): sleep, with a flag for whether it waited, which RV3-2's fix needs anyway."
+    },
+    {
+      "id": "RV3-4",
+      "severity": "nit",
+      "lens": "prose",
+      "location": "abx/abx/cli.py:24-25",
+      "claim": "The ENTRY_JS comment's second clause does not parse on a first read: 'and the document when it leaves it, also where the new document is at the URL left'.",
+      "evidence": "cli.py:24-25",
+      "reproduced": true,
+      "fix": "For example: '# The document and URL the page shows. A back to another URL changes the URL when it commits; a back that lands on a new document at the URL it left (a sign-in page that sends a signed-in user on, #171) changes the document.'"
+    },
+    {
+      "id": "RV3-5",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/171-back-slow-url/REPORT.md:3-5, 45-49; PR #234 body, ## Tradeoffs second bullet",
+      "claim": "REPORT.md still says the narrowed re-verify and a reviewer round have not run and that the test-line changes await a ruling; the PR body also says 'ruling pending'. The r4 verifier ran and ruled them (r4-verifier/verdict.json; DECISIONS.md 'Ruling: the #171 c2 fix wave changes five test lines'). R4-1 (PR Verification cites coder files only) is still open as well.",
+      "evidence": "REPORT.md line 5 'The narrowed re-verify and a reviewer round have not run on this wave yet.'; line 45 'Test lines changed, ruling pending.'; gh pr view 234 body Tradeoffs bullet 2",
+      "reproduced": true,
+      "fix": "Gatekeeper: after the fix wave, regenerate REPORT.md tables with report.py, replace the status and ruling-pending paragraphs, and point the PR body's Verification at verifier files."
+    }
+  ],
+  "summary": "Gate pass-with-fixes: two should-fix findings, no blocking. The change is small (25 lines in cmd_back), uses no new CDP method (Page.getNavigationHistory, Page.navigateToHistoryEntry, Runtime.evaluate and Page.createIsolatedWorld are on the allowlist; the extra reads are isolated-world or browser-side, so no new tell), and DESIGN-abx.md and DECISIONS.md describe it; SKILL.md needs no change because url= now means what it already says. The tests drive the real Run/cmd_back/Tab through a fake Chrome and assert the printed url= and elapsed time (observable behaviour); test-line changes are ruled. Evidence holds: r4-verifier/integration.txt lines 175-176 PASS at cb9d23a, and nothing but DECISIONS.md changed since. Unit 930 passed at 40a235f. RV3-1 (real Chrome, 2/3 runs): when the back waits, the first settle's note about the page left (the carousel 'settle: cycling' hint) is printed beside the url= of the page gone back to. RV3-2 (fake Chrome): when the first settle times out and the back is still pending, the second settle runs on the same page, so back takes 20.6 s with two 'settle: timeout' lines where main takes 10.3 s with one; one fix (settle again only when the wait ended before the bound, after dropping the first settle's lines) closes both and trims the recorded bound M. Nits: pending() folds in new_url and runs twice in a row; the ENTRY_JS comment does not parse; REPORT.md and the PR body still say the re-verify and test-line ruling are pending. Observation already in REPORT.md: on main 7b34b0c the issue's literal route prints url=S; the branch's gain is V1. gh pr diff 234 fails with HTTP 406 (over 300 files, evidence included); the diff was read locally from the merge base."
+}
