@@ -1,0 +1,16 @@
+$ git diff -- TELLS.md
+diff --git a/TELLS.md b/TELLS.md
+index 3e5431b..be72825 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -10,7 +10,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | A1 | `navigator.webdriver === true` (from `--enable-automation`) | Chrome launched by `bin/agent-chrome`, never by a framework | probe `webdriver`; t_abx.py "probe: webdriver false everywhere", "launch: exact Chrome flags" | TESTED |
+ | A2 | "controlled by automated test software" infobar | same as A1 | screenshot of window chrome | TODO (needs screen capture permission) |
+ | A3 | `HeadlessChrome` in UA | headful only | probe `ua` | TESTED (headless=new still leaks it) |
+-| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)". No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
++| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)"; the outer > inner check reads only each document's latest row, so a transient outer = 0 at document start is not caught (A12). No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |
+ | A5 | Chromium / Chrome-for-Testing brands in UA-CH | stable Google Chrome only | probe `brands` includes `Google Chrome` | TESTED |
+ | A6 | "Unsupported command-line flag" bar (`--disable-blink-features=…`) | don't pass the flag (not needed, A1) | t_abx.py "launch: exact Chrome flags" (abx's flags are exactly the expected set); the bar itself is not screenshotted | TESTED (mitigation) |
+ | A7 | Debug port discoverable from the page (page probes `ws://127.0.0.1:9222`, a known port-scan technique) | bind 127.0.0.1; non-default port; rely on Chrome Local Network Access gating | public-origin page tries ws/fetch to the port | RESEARCH |
+$ grep -n "^| A4 " TELLS.md | grep -c A12
+1

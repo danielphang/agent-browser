@@ -1,0 +1,109 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-prove-it-works/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-explain-the-number/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 174 (body; no comments)",
+    "evidence/issues/174-sticky-bar-click/INTENT.md",
+    "evidence/issues/174-sticky-bar-click/r1-coder/verdict.json, repro.py, repro-main.txt, repro-branch.txt",
+    "git diff origin/main..HEAD: abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md, stealth-check/t_abx.py",
+    "abx/abx/page.py (SCROLLER_JS, SPANS_JS, wheel, box, clips, click_node, cover, hit_cover, name_cover, _wheel_toward)",
+    "abx/tests/test_sticky_click.py",
+    "stealth-check/www/sticky.html, stealth-check/www/probe.js, stealth-check/server.py"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at aec104d (code commit 7b8b2ce): cd abx && uv run pytest -q -> 618 passed (includes test_allowlist; no CDP method name on any added line, allowlist file unchanged: cdp-methods.txt)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, run 1 at aec104d (run 2: next check; flake analysis: flakes.txt; tell lines: probe-wide.txt) (screen locked): 132 PASS, 1 FAIL, 5 NOT-EXERCISED each. All 3 `sticky:` checks and every `probe:` tell check (no untrusted input, no scroll without wheel, >=10 moves before each mousedown, webdriver false) pass in both. The single FAIL differs per run (run 1 #164 RV1, run 2 #164 V1 = open #209), each passes in the other run, and main 363e48b fails RV1 with the identical key list: a main flake, not this change",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py run 2, same code: 132 PASS, 1 FAIL (#164 V1, open flake #209; RV1 passes here), 5 NOT-EXERCISED; all 3 sticky checks pass",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "integration focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow before both runs; t_abx.py printed NOT-EXERCISED for these 5. The diff does not touch launch or focus code."
+    },
+    {
+      "name": "tests-untouched diff: git diff ad0030e HEAD -- abx/tests stealth-check/t_abx.py = 0 removed or changed lines (43b9ef2 adds 31 lines to test_sticky_click.py); no DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when), real abx on sticky.html in throwaway Chrome at the committed code (page.py sha1 780fe41): row under the sticky header after `scroll down 300` clicked after abx's own wheel (press clientY 351, below the 120 px header); row under the fixed footer clicked on the first try from a fresh load (clientY 729 of 1459); footer link under the full-page backdrop refused `covered by div` with 0 wheels and 0 mousedowns; hover takes the same path (wheeled, no mousedown). t_abx.py sticky checks pass in both runs; unit test with a fake hit node in the top band passes",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same repro.py, 9 cases (main = git archive of a8e123e, page.py sha1 e248849 printed by the run): main refuses A1, A2 (twice), B1, B3 where the branch clicks/hovers; both refuse A3 with 0 wheels; B2, B4, B5 refused on both with the same message; B6 refused on both with the same message and close ref (the branch also scrolls the page, see V4). No case where main does better (branch side: repro-branch.txt)",
+      "result": "pass",
+      "evidence": "repro-main.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "abx/abx/page.py:687 (hit_cover, frameId branch)",
+      "claim": "A button in a same-origin iframe that sits under the PARENT page's sticky header is still refused at once with `covered (by something outside its frame)`, no wheel: DOM.getNodeForLocation returns the parent's header with the parent's frameId, and that branch returns stuck=True. A person would scroll it out exactly as on the top-level page. Not a regression (main refuses the same way), but the fix stops short on a frame path the unit tests do not cover. DECISIONS.md justifies it with 'its box cannot be read from this frame', yet the wheel decision needs only SPANS_JS on the hit node, not its box",
+      "evidence": "repro-branch.txt B2 vs repro-main.txt B2 (www/v-iframe.html, v-iframe-inner.html)",
+      "reproduced": true,
+      "fix": "When the hit node's frame is an ancestor of this frame, run SPANS_JS on it in that frame (via the parent Tab) and return stuck only when it spans, as for a same-frame cover; keep stuck=True for a child-frame cover. Add a t_abx/unit case for a frame under the parent's sticky header."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:724 (_wheel_toward keeps the pointer when it is already inside the wheel area)",
+      "claim": "In the new covered branch the wheel area is the scroll container's on-screen box, which includes the strip under the bar. When the pointer already rests there, over the page-level header, it is not moved, and the wheel goes to the root scroller instead of the pane. The pane does not move, the box is unchanged, and the click is refused `covered by header`. The pointer stays put, so the retry SKILL.md allows fails the same way. When the pointer starts outside the area, the random point lands in the covered strip with probability strip/area (about 11% on this page), so B3's success is probabilistic.",
+      "evidence": "repro-branch.txt B4 (pointer parked by `hover Header link`: refused, 1 wheel event, pane unmoved) vs B3 (pointer beside the pane: clicked at clientY 389); www/v-pane-header.html",
+      "reproduced": true,
+      "fix": "For the covered case, put the wheel pointer over a point the scroller owns: e.g. move to (px, middle of area) or pick click_point from the part of the area outside the covered band, and move there even if the pointer is already inside the area but over the cover."
+    },
+    {
+      "id": "V3",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "abx/abx/page.py:656 and :722 (near=0.25 band)",
+      "claim": "A header taller than a quarter of the viewport still refuses with no wheel for targets in the band: a 420 px sticky header on the 1459 px test viewport, row at viewport y 380..410 \u2192 `covered by header`, 0 extra wheels. On a typical laptop agent viewport (~800 px) the cut-off is a ~200 px header (header + nav + promo strip), so a user on a short window hits the original bug. The coder recorded this limit (C3, DECISIONS.md); main refuses the same way.",
+      "evidence": "repro-branch.txt B5 (wheels 4 before and after the click: only `scroll down 300`) vs repro-main.txt B5; www/v-tall-header.html",
+      "reproduced": true,
+      "fix": "Decide by where the point would land rather than a fixed band: hit-test (px, middle of the wheel area) with the same DOM.getNodeForLocation; refuse with no wheel only when that also lands on the cover (or the point is already within a few px of the middle). This keeps the mid-screen-cover and backdrop refusals and drops the viewport-size dependence."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/page.py:654-659",
+      "claim": "Behind a fixed non-modal dialog that does not span the viewport, the branch wheels the page (scrollY 600 -> 132, 5 wheel events) and then refuses with the same `covered by dialog \"Promo\" (close: eN)` main gives with no input. This is the documented 'at most one trip toward the middle', and the outcome text is identical. But a refused click now changes the scroll position, which can fire lazy-load or scroll-triggered popups on real pages.",
+      "evidence": "repro-branch.txt B6 vs repro-main.txt B6; www/v-dialog.html",
+      "reproduced": true
+    },
+    {
+      "id": "V5",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/174-sticky-bar-click/r1-coder/repro-branch.txt:1",
+      "claim": "The coder's branch reproduction ran on 'tests commit ad0030e + uncommitted fix', not the committed code 7b8b2ce. The verifier reran it at the committed code (repro-branch.txt prints the loaded page.py and its sha1, which match HEAD) with the same result, so the claim holds.",
+      "evidence": "r1-coder/repro-branch.txt line 1; r1-verifier/repro-branch.txt lines 1-4"
+    }
+  ],
+  "summary": "Verifier r1, #174, at aec104d (code 7b8b2ce). The Done-when holds end to end. In a throwaway Chrome, real abx clicks a row under the sticky header and a row under the fixed footer after its own wheel (press outside the bar), and it refuses the backdrop link with no wheel and no mousedown. Main a8e123e refuses all three bar cases on the same reproduction, and no case does better on main. The unit suite gives 618 passed. Two t_abx.py runs each have 132 PASS, and their one FAIL differs per run (#164 RV1, #164 V1). Both are the #209 key-window flake, and main fails RV1 with the same key list. Focus checks are not exercised (screen locked). No new CDP method, the probe-wide tell checks all pass, and the tests diff adds lines only, so no ruling is needed. The three mutants I spot-checked each fail their own test. Paths the tests miss: a same-origin iframe under the parent's header (V1), the pointer resting on the bar inside the pane's box (V2), and a header taller than a quarter of the viewport (V3). All three still refuse as on main, so they are should-fix, not blocking. Note: an earlier 'main' run passed the export root as --project, so uv used the branch venv. That file was discarded, and repro.py now prints the loaded page.py path and sha1."
+}

@@ -1,0 +1,30 @@
+{
+  "stage": "issue-108-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 108",
+    "evidence/issues/108-fail-closed/INTENT.md", "evidence/issues/108-fail-closed/r1-verifier/verdict.json",
+    "evidence/issues/108-fail-closed/r1-verifier/repro.py", "evidence/issues/108-fail-closed/r1-verifier/main-run/transcript.txt",
+    "evidence/issues/108-fail-closed/rf1-coder/verdict.json", "evidence/issues/108-fail-closed/rf1-coder/fix-diff.txt",
+    "git diff eed5d7a 959c885", "abx/abx/pace.py (after, response)"],
+  "checks": [
+    {"name": "full unit suite on branch 959c885, run by this verifier (225 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since tests commit 97ee195 through HEAD 959c885 (empty diff of abx/tests and stealth-check/t_abx.py); no test line changed in the fix wave, so no new DECISIONS.md ruling is needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "V1 (r1 should-fix) closed end to end: real abx on a throwaway Chrome (9347) and local fixture; the three StaticText refs now fail with the documented `error: not clickable (not an element)` (exit 1, title unchanged = nothing clicked) instead of the raw `CDPError: TypeError`; opacity:0 button still `not clickable (hidden)`; visible button still clicked", "result": "pass", "evidence": "branch-run/transcript.txt"},
+    {"name": "issue proof, Pacer.after hold (end to end): after a 429 hold on ::1 (132.5 s), a click on 127.0.0.1 landing on ::1 leaves ::1 at 128.5 s; the next `abx open [::1]/ok` says `paced: waiting 128.3s` and the server gets no request in 15 s", "result": "pass", "evidence": "branch-run/result.json"},
+    {"name": "main-vs-branch regression run of the same repro.py (main 0fecf9a vs branch 959c885): main cuts the hold to 3.1 s and lets the retry hit /ok after `paced: waiting 3.0s`; branch holds. Click outcomes identical on both (same refusals, same single real click on the visible button); only the StaticText refusal wording differs (main `covered by p/span`, branch `not an element`). Nothing where main does better.", "result": "pass", "evidence": "main-run/transcript.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run by brief: lane A owns its ports. Fix wave adds one JS line in STYLE_JS and one SKILL.md line; no CDP method added. repro.py drove the real abx CLI on a throwaway Chrome on 9347 instead."},
+    {"name": "focus/frontmost checks", "result": "not-exercised", "evidence": "screen-state.txt: frontmost = com.apple.loginwindow (screen locked); runs done anyway, focus not assessed"}
+  ],
+  "findings": [
+    {"id": "V3", "severity": "nit", "lens": "test-coverage", "location": "abx/abx/page.py:23 STYLE_JS",
+     "claim": "The new `nodeType !== 1 -> 'not an element'` guard has no unit test (unit tests cannot run the JS); it is covered only by the end-to-end repro here. If PR #89 (#66) rewrites STYLE_JS the guard could be dropped silently.",
+     "evidence": "fix-wave-diff.txt; branch-run/transcript.txt lines 50, 91, 132", "reproduced": true,
+     "fix": "Carry into #89's review, or a t_abx.py check that a StaticText ref is refused (or clicked, after #89) without a CDPError."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py:115 Pacer.after (paced domain)",
+     "claim": "Carried from r1, unchanged by the fix wave: the paced domain's own slot is still overwritten with now+gap, so a hold set by another agent on that domain during the act is shortened. Pre-existing; follow-up.",
+     "evidence": "abx/abx/pace.py after(): `st[\"next\"][domain] = now + gap`", "reproduced": false}
+  ],
+  "summary": "Narrowed round 2. V1 is fixed: in real Chrome, StaticText refs are refused as the documented `not clickable (not an element)` with nothing clicked; fail-closed on other JS exceptions is unchanged. The fix wave (one STYLE_JS line plus one SKILL.md line) is correct and minimal. Unit suite green (225), tests untouched since the tests commit. The main-vs-branch rerun of the r1 repro shows the branch keeps the 429 hold where main lets the early retry through, and no click outcome is worse than main. No blocking or should-fix findings; two nits for the follow-up list. Integration and focus checks were not exercised (lane A owns the ports; the screen was locked)."
+}

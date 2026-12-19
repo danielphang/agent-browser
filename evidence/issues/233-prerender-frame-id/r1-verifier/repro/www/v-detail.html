@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>V detail</title>
+<!-- #233 r1 verifier: the acts the r1 tests do not reach on an activated prerendered page: type, hover + scroll of a
+     pane (off_pane), a click inside a same-origin iframe (hit_cover across frames), a far click that needs a wheel
+     (_wheel_point). #log shows what each act did; probe.js reports automation tells. -->
+<style>body{font-family:-apple-system,sans-serif;margin:8px} #pane{height:150px;width:300px;overflow:auto;border:1px solid #999}
+ #pane button{display:block;height:40px;width:100%} iframe{width:340px;height:90px}</style>
+<p id="state"></p>
+<label>Name <input id="name"></label>
+<div id="pane"></div>
+<iframe title="inner" src="frame.html?name=inner"></iframe>
+<p id="typed">typed:</p>
+<p id="log">log:</p>
+<div style="height:2400px"></div>
+<button id="far" onclick="note(`far clicked trusted=${event.isTrusted}`)">Far</button>
+<script>
+  const state = document.getElementById('state'), at_load = document.prerendering, pane = document.getElementById('pane');
+  state.textContent = `prerendered: ${at_load}`;
+  document.addEventListener('prerenderingchange', () => state.textContent = `prerendered: ${at_load}, activated`);
+  const note = s => document.getElementById('log').textContent += ' | ' + s;
+  for (let i = 1; i <= 30; i++) pane.insertAdjacentHTML('beforeend', `<button>Row ${i}</button>`);
+  document.getElementById('name').addEventListener('input', e => document.getElementById('typed').textContent =
+    `typed: ${e.target.value} trusted=${e.isTrusted}`);
+  let t; pane.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => note(`pane=${pane.scrollTop}`), 200); });
+</script>
+<script src="probe.js"></script>

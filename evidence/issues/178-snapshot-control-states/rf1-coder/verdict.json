@@ -1,0 +1,39 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave rf1 after verify r1)",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 178",
+                  "evidence/issues/178-snapshot-control-states/r1-verifier/verdict.json",
+                  "evidence/issues/178-snapshot-control-states/r1-verifier/hunt/ (www/hunt.html, ax/hunt.json, render-branch.txt, render-diff.txt, render.py)",
+                  "evidence/issues/178-snapshot-control-states/r1-verifier/expanded-false.txt",
+                  "evidence/issues/178-snapshot-control-states/r1-verifier/repro.py",
+                  "evidence/issues/178-snapshot-control-states/r1-coder/ (verdict.json, capture.py, render_diff.py, dump.py, integration.txt)",
+                  "evidence/issues/178-snapshot-control-states/REPORT.md",
+                  "abx/abx/page.py", "abx/tests/test_snapshot.py", "abx/tests/CONTRACT.md", "abx/tests/ax_roles.json",
+                  "stealth-check/t_abx.py", "stealth-check/www/fields.html", "skills/browser/SKILL.md", "DESIGN-abx.md",
+                  "DECISIONS.md (#105 and #178 sections)"],
+  "checks": [
+    {"name": "V1 reproduced before the fix: format_snapshot at b239916 on real Chrome 158 captures prints the drawn text of date/time parts under them (\"01\", \"02\", \"mm\", \"dd\", \"yyyy\", \"07\", \"05\", \"January\"); main prints none of them", "result": "pass", "evidence": "hunt/repro-before.txt"},
+    {"name": "tests first: new test test_a_date_or_time_fields_parts_list_their_value_once (tests commit eb567ee, real Chrome 158 capture abx/tests/ax_dates.json of the new stealth-check/www/dates.html) fails at b239916's page.py on exactly those drawn-text lines (1 failed, 52 passed in test_snapshot.py)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green on the branch at 7201245 (654 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "V1 fixed, unit level: r1 page.py vs rf1 on fresh captures of all 30 local pages (default and --all): only dates.html differs, and only by the drawn-text lines removed", "result": "pass", "evidence": "render-diff-r1-vs-rf1.txt"},
+    {"name": "V1 fixed on both hunt pages: r1-verifier hunt.json loses the \"01\"/\"02\" lines; rf1 values.json (filled/empty date, time, datetime-local, month, week, custom slider/spinbutton/combobox) renders every valued control as main does; vs main only the aria-labelled buttons' visible text is new (intended #178)", "result": "pass", "evidence": "hunt/render-diff.txt"},
+    {"name": "main-vs-branch render, all 30 local pages incl. dates.html (default and --all): only roles.html differs, by the intended #178 lines", "result": "pass", "evidence": "render-diff-main-vs-branch.txt"},
+    {"name": "main-vs-branch through the real CLI on one throwaway Chrome tab (r1 verifier's repro.py, port 9338): dates.html identical; roles.html shows the #178 states and link texts; every other page identical except the probe status line's ref (page re-render between the two snapshots)", "result": "pass", "evidence": "live/diff.txt"},
+    {"name": "integration t_abx.py at 7201245: 136 PASS, 0 FAIL, 5 not exercised; #178 checks 134-136 PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests diff since tests commit 800ea71: test_snapshot.py and ax_dates.json have only added lines; the one changed line is the CONTRACT.md format_snapshot prose row (C1, needs the round-2 verifier's ruling)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks in t_abx.py (5)", "result": "not-exercised", "evidence": "Screen locked during the run: screen-state.txt shows com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "test-change", "location": "abx/tests/CONTRACT.md:47 (format_snapshot row, changed in rf1 tests commit eb567ee)",
+     "claim": "The rf1 tests commit changes one existing line in abx/tests: the CONTRACT.md format_snapshot row's static-text clause now says text inside a control is left out when the nearest control has a non-empty AX value or a name that contains it, or it has no letter or digit (was: name or value contains it). Prose describing the V1 rule, not an assertion; no test line removed or changed. Needs the round-2 verifier's ruling in DECISIONS.md.",
+     "evidence": "tests-diff.txt", "reproduced": true,
+     "fix": "Verifier rules; the row's other clauses are unchanged."},
+    {"id": "C2", "severity": "nit", "lens": "fit to the issue", "location": "abx/abx/page.py:_extra (V2)",
+     "claim": "V2 resolved by the finding's second option, not by code: a collapsed treeitem still prints no state (#105's absence = collapsed rule), recorded in DECISIONS.md, and SKILL.md now says a closed tree item shows none. A treeitem-only `collapsed` fixes one instance of a gap every role has (an aria-expanded=false button reads like a plain button); the all-roles fix prints `collapsed` on every native <select>. Both change the tests commit's assertions (test_snapshot.py:673,675; t_abx.py:755) that a coder may not edit. Proposed as a follow-up issue.",
+     "evidence": "../r1-verifier/expanded-false.txt; ../r1-verifier/hunt/render-branch.txt lines 20-21; DECISIONS.md #178 section, rf1 V2 bullet", "reproduced": true,
+     "fix": "Follow-up issue: decide which roles print `collapsed` when AX expanded is false, with a test-writer and verifier ruling for the changed assertions."}
+  ],
+  "summary": "V1 (should-fix) fixed by replacing the value-substring test in _repeats with 'the control has a non-empty AX value': Chrome draws each date/time part's value as text under it (\"01\" for 1, \"January\", \"07\", and \"mm\"/\"dd\"/\"yyyy\" in an empty field whose parts report value \"0\"), so that text is the value as drawn and the part's line already shows it. The reproduction was wider than the finding (empty date, time, month and week fields too, hunt/repro-before.txt). New local page stealth-check/www/dates.html, its real Chrome 158 capture abx/tests/ax_dates.json and one added test, red at b239916 and green now. Every valued control on 30 local pages and both hunt pages now renders as on main; vs main only roles.html differs (render diff, and live through the CLI). V2 (should-fix) resolved by the finding's second option: DECISIONS.md records why #105's rule is kept for treeitem, SKILL.md says a closed tree item shows no state, and the general aria-expanded=false gap is proposed as a new issue. Unit 654 pass; integration 136 PASS 0 FAIL (5 focus checks not exercised, screen locked). No CDP or tell change. Comment Sicko (no-comments) not spawned: this session has no agent-spawning tool; the diff adds no code comments beyond a docstring update, the test's fixture-provenance comment and the page's purpose comment, matching the files' existing pattern."
+}

@@ -1,0 +1,191 @@
+$ git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py
+commit a79dacfffd7e927f4c48107819d5f9f571438824
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 22:24:36 2026 -0800
+
+    tests for #287 review fix wave 1: no wheel step just after a long task
+    
+    A fake page whose main thread is busy 400 ms of every 450 holds each CDP call until its task ends. The far click's wheel
+    steps must not reach the page within 8 ms after a task ends (reviewer finding R287-R1-1). Red at a01bd311 (14 of the
+    steps) and on main (4: the first step of each burst).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_wheel_point.py b/abx/tests/test_wheel_point.py
+index 86742495..ca7b2cd1 100644
+--- a/abx/tests/test_wheel_point.py
++++ b/abx/tests/test_wheel_point.py
+@@ -162,3 +162,36 @@ def test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_bur
+     fake = FakePage((0, 620, 800, 820), "pane", PANE)
+     click(fake, (500.0, 500.0))
+     assert fake.presses == [5] and not any(a == b == "pane" for a, b in zip(fake.wheels, fake.wheels[1:]))
++
++
++class BusyPage(FakePage):
++    """FakePage whose main thread runs a 400 ms task every 450 ms (reviewer r1's busytell.html). Chrome answers each read
++    and acknowledges each input only between tasks, so a call made during one returns when it ends. `steps` logs the
++    page time (ms) at which each wheel step reached the page: its timeStamp is when Chrome took it, not when the page
++    ran its listener."""
++
++    def __init__(self, *a):
++        super().__init__(*a)
++        self.now, self.steps = 0.0, []
++
++    async def sleep(self, s):
++        self.now += s * 1000
++
++    async def send(self, method, params=None, **kw):
++        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel":
++            self.steps.append(self.now)
++        if self.now % 450 < 400:
++            self.now += 400 - self.now % 450
++        return await super().send(method, params, **kw)
++
++
++def test_no_wheel_step_reaches_the_page_just_after_one_of_its_long_tasks_ends(monkeypatch):
++    """Reviewer finding R287-R1-1: abx waits on the page for each read (the box re-read after a step, the hit tests
++    before a burst), so a step sent the moment a read answers reaches the page just after one of its long tasks ends,
++    every time, where a person's wheel is timed by their hand. No step of the far click arrives within 8 ms after a
++    task ends."""
++    fake = BusyPage((0, 0, 240, 4000), "pane", PANE)
++    monkeypatch.setattr(page.asyncio, "sleep", fake.sleep)
++    click(fake, (500.0, 300.0))
++    assert fake.presses == [5] and len(fake.steps) > 10
++    assert [round(t) for t in fake.steps if (t - 400) % 450 < 8] == []
+
+commit 7015f5e28eabf667cd1a79283405a3e29b5cbefa
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 20:21:57 2026 -0800
+
+    tests for #287 fix wave rf1
+    
+    Verifier r1 found four paths the r1 tests missed. Five unit tests on the
+    fake page (one wheel step into a pane when no point wheels the page; a
+    pane across the target's column; a map that takes the wheel unseen; a
+    map the page would carry under the pointer; a pane that arrives
+    mid-burst) and t_abx.py checks 203-206 on skipmain.html, grid90.html
+    (from r1-verifier/www-extra), map.html?tall and the new gridfull.html.
+    Only added test lines; red on r1 HEAD 8aca9a50.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_wheel_point.py b/abx/tests/test_wheel_point.py
+index 7879266f..86742495 100644
+--- a/abx/tests/test_wheel_point.py
++++ b/abx/tests/test_wheel_point.py
+@@ -115,3 +115,50 @@ def test_pointer_resting_over_the_page_is_not_moved_before_the_wheel():
+     fake = FakePage((0, 0, 240, 4000), "pane", PANE)
+     click(fake, (500.0, 300.0))
+     assert fake.events[0] == "mouseWheel" and fake.presses == [5]
++
++
++def test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane():
++    """Verifier finding V287-1: a pane fills the viewport, so no point on screen wheels the page. The act ends
++    `off-screen`, as on main, but the pane takes one wheel step, where main gave it a burst and r1 two: once a step
++    has moved nothing, abx wheels again only from a point that passes, and none does."""
++    fake = FakePage((0, 0, 800, 4000), "pane", PANE)
++    with pytest.raises(page.NotClickable, match="off-screen"):
++        click(fake, (100.0, 300.0))
++    assert fake.wheels == ["pane"] and fake.presses == []
++
++
++def test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it():
++    """Verifier finding V287-3: a pane spans the width and the top 96% of the viewport, so every point in the target's
++    column on the rows tried first, and beside it, is over it. The wheel goes from the strip of page below it, the
++    pane stays put and the far click lands."""
++    fake = FakePage((0, 0, 800, 575), "pane", PANE)
++    click(fake, (100.0, 300.0))
++    assert fake.presses == [5] and fake.pane == 0 and "pane" not in fake.wheels
++
++
++def test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst():
++    """Verifier finding V287-4: a map under the first point tried zooms on a wheel, and nothing on the page shows it
++    will. The target did not move after one step, so the rest of the burst is not sent there: the zoom moves one step
++    and the far click lands from a point off the map."""
++    fake = FakePage((0, 100, 800, 500), "eats", None)
++    click(fake, (600.0, 200.0))
++    assert fake.presses == [5] and fake.zoom == 9
++
++
++def test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer():
++    """Found in the rf1 fix wave (map.html?tall): each wheel step goes to whatever is under the pointer when it fires.
++    The map fills the viewport but for a strip above and one below it. After the map takes one step, a wheel from the
++    strip above would carry the map under the pointer within the burst; the wheel goes from the strip below, and the
++    zoom moves that one step only."""
++    fake = FakePage((0, 100, 800, 590), "eats", None)
++    click(fake, (600.0, 200.0))
++    assert fake.presses == [5] and fake.zoom == 9
++
++
++def test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst():
++    """Found in the rf1 fix wave (grid90.html): each wheel step goes to whatever is under the pointer when it fires, so
++    a pane that was below the viewport when the burst began scrolls up under the pointer. The step it takes ends the
++    burst, and the next one starts off the pane: it never takes two steps in a row, and the far click lands."""
++    fake = FakePage((0, 620, 800, 820), "pane", PANE)
++    click(fake, (500.0, 500.0))
++    assert fake.presses == [5] and not any(a == b == "pane" for a, b in zip(fake.wheels, fake.wheels[1:]))
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 4daeca19..036e2334 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -534,6 +534,17 @@ ALL_CHECKS = [
+     "the page scrolled and the number field still holds 12, 3 of 3 runs (#287)",
+     "wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh "
+     "below is clicked in one command and the page scrolled, 3 of 3 runs (#287)",
++    "wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target "
++    "(skipmain.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still "
++    "0, 3 of 3 runs (#287 V287-2)",
++    "wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is "
++    "clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3)",
++    "wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all stores` "
++    "below is clicked in one command, the page scrolled and the zoom moved one wheel step at most (11, then 10 or 11), "
++    "3 of 3 runs (#287 V287-4)",
++    "wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is "
++    "refused `off-screen`, as on main, and the grid's scrollTop is at most one wheel burst (0.7 of the viewport), "
++    "3 of 3 runs (#287 V287-1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1545,6 +1556,29 @@ def check_wheel_point():
+     check(ALL_CHECKS[202], ok("map", lambda st: st.get("clicked") == "allstores"),
+           f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['map']}",
+           "abx click: wheel point; #287")
++    for name, url in (("skipmain", "skipmain.html?"), ("grid90", "grid90.html?"), ("maptall", "map.html?tall&"),
++                      ("gridfull", "gridfull.html?")):
++        first, far = (("button", "Zoom in"), ("button", "Show all stores")) if name == "maptall" else (
++            ("button", "Row 3"), ("button", "Export all"))
++        for i in range(3):
++            o = abx("open", f"{BASE}/{url}tag={name}{i}")
++            s = abx("snapshot")
++            a = abx("click", ref(s.out, *first) or "e0")
++            b = abx("click", ref(s.out, *far) or "e0")
++            runs.setdefault(name, []).append(([o.code, s.code, a.code, b.code], b.line1, state()))
++    for i, name in ((203, "skipmain"), (204, "grid90")):
++        check(ALL_CHECKS[i], ok(name, lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
++              f"runs (exits open/snapshot/click/click, far line1, state)={runs[name]}", "abx click: wheel point; #287")
++    check(ALL_CHECKS[205], ok("maptall", lambda st: st.get("zoom") in ("10", "11")
++                              and st.get("clicked") == "allstores"),
++          f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['maptall']}",
++          "abx click: wheel step probe; #287")
++    check(ALL_CHECKS[206], all(
++        ex == [0, 0, 0, 1] and line1 == "error: not clickable (off-screen)" and st.get("clicked") == "r3"
++        and st.get("grid", "").isdigit() and st.get("vh", "").isdigit() and int(st["grid"]) <= 0.7 * int(st["vh"]) + 1
++        for ex, line1, st in runs["gridfull"]),
++          f"runs (exits open/snapshot/click/click, far line1, state)={runs['gridfull']}",
++          "abx click: wheel point; #287")
+ 
+ 
+ def check_upload():
+exit=0
+
+# removed or changed test lines (diff lines starting with "-" other than the ---/a header):
+       0
+# added lines:
+     114
+# merge commits on the branch since the tests commit:
+       0
+# commits touching tests:
+a79dacff tests for #287 review fix wave 1: no wheel step just after a long task
+7015f5e2 tests for #287 fix wave rf1

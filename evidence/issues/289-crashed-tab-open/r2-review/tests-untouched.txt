@@ -1,0 +1,12 @@
+$ git log -p --first-parent --no-merges aa39b890..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" (removed/changed lines only, excluding file headers)
+-    "crash: a JS alert a page opens on its own between commands still hands `abx open` off (exit 3, `page not "
+-    "responding`): the alert stays up, and the tab neither navigates nor sends the request (#289)",
+-    """#289: a JS alert the page opens on its own, after the act that loaded it ended, is no crash. Chrome's navigation
+-    would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and ABX_HOME, after the
+-    action-log check; its window is closed afterwards."""
+-    time.sleep(5.5)  # the page alerts 4 s after it loads, after that open has returned
+-    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
+-          f"first open exit={o.code} out={o.out.strip()[:120]!r}; open with the alert up exit={r.code} ({r.secs:.1f}s) "
+--- merge commits in branch:
+--- commits touching tests after aa39b890:
+d0450977 fix(open): load the URL in a crashed tab; other commands say it crashed (#289)

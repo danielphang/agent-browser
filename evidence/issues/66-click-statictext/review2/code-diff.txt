@@ -1,0 +1,67 @@
+$ git diff origin/main HEAD -- abx skills TELLS.md
+diff --git a/TELLS.md b/TELLS.md
+index fdc65b0..3cd34b4 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -63,7 +63,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | D6 | TLS/HTTP2/TCP fingerprint, header set/order, client hints (`tls.*`, `h2.*`, `tcp.*`, `hdr.*`) | real Chrome on the real OS (intrinsic); never emulate UA | header parity: server logs abx-driven vs human-driven headers | intrinsic; parity test TODO |
+ | D7 | Retrying hard after a challenge; challenge loops (≥5 unsolved → block, `chal.loop`) | backoff + human handoff on challenge; ≤1 reload of a challenge page | t_abx.py "challenge: block page -> exit 3 + handoff message", "challenge: multiplier bumped + screenshot" (reload count not checked) | TESTED (handoff + backoff) |
+ | D8 | Periodic/scheduled runs (same minute every hour/day, 24/7 polling: `beh.timing.periodic`, `pat.no_sleep`) | jitter scheduled start by minutes; back off when nothing changes; no all-night polling — skill guidance (`skills/browser/SKILL.md` "Recurring checks"); abx itself does not detect periodic runs | — | skill guidance only |
+-| D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can list visually hidden elements | snapshot marks/omits non-visible elements; abx refuses to click/type into an element that isn't visible or isn't the hit-test target at the click point (`elementFromPoint` in isolated world); never visit Disallow paths | honeypot link + field on probe page; abx must refuse: t_abx.py "snapshot: display:none honeypot not listed", "honeypot: opacity-0 link refused", "honeypot: off-screen input refused", "honeypot: covered button refused" (robots Disallow not checked) | TESTED |
++| D9 | Honeypots: hidden links/fields (`display:none`, off-screen, opacity 0, `email_confirm`-style inputs, robots-Disallow paths) — hard override ≥80 (`beh.nav.honeypot`). An a11y snapshot can list visually hidden elements | snapshot marks/omits non-visible elements; abx refuses to click/type into an element that isn't visible or isn't the hit-test target at the click point (`elementFromPoint` in isolated world); never visit Disallow paths | honeypot link + field on probe page; abx must refuse: t_abx.py "snapshot: display:none honeypot not listed", "honeypot: opacity-0 link refused", "honeypot: off-screen input refused", "honeypot: covered button refused", "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused" (#66) (robots Disallow not checked) | TESTED |
+ | D10 | Enumeration / coverage / repeats (walking dates day by day, same query again: `pat.enumeration`, `pat.coverage`, `pat.repeat`, per-query limit) | ask only what the task needs; cache results within a run; no systematic sweeps; abx counts identical repeated queries. A real sweep looks like enumeration whatever we do | — | TODO |
+ | D11 | URL guessing → 4xx (`pat.errors`) | navigate via site UI; never guess URLs | — | TODO |
+ | D12 | Ignoring `Retry-After` (early retry doubles the penalty) | after an act lands on a 429/503 document (status read in the isolated world, no Network domain), the domain is held 120 s × 2^(n−1) (n-th in a row, cap 30 min, +0–20 % jitter), persisted per domain; `Retry-After` itself is unreadable without the Network domain, so a longer explicit value is still undercut | `t_abx.py` "429:" checks ([::1] server answering 429) | partial (#13) |
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 86cb39d..69b40c1 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -18,13 +18,17 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
+ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
+              " return {src: f.src, width: r.width, height: r.height}; })")
+ 
+-# Run on the element. Returns '' when it may be clicked, else why not.
++# Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
++# Returns '' when it may be clicked, else why not.
+ STYLE_JS = """function () {
+-  if (this.nodeType !== 1) return 'not an element';
+-  const r = this.getBoundingClientRect(), s = getComputedStyle(this);
++  if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element';
++  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
++  if (!this.isConnected || !el) return 'detached';
++  const g = document.createRange();
++  g.selectNodeContents(this);
++  const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+   let o = 1;
+-  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+-  if (!this.isConnected) return 'detached';
++  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+ }"""
+ # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
+@@ -40,7 +44,9 @@ SCROLLER_JS = """function () {
+   return null;
+ }"""
+ # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
++# The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
+ COVER_JS = """function (h) {
++  if (this.nodeType === 3 && h === this.parentNode) return '';
+   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+   return 'covered by ' + h.nodeName.toLowerCase();
+ }"""
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index e7a209b..6b1336b 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -120,10 +120,9 @@ Observe (never paced):
+ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
+ - `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+-- `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
++- `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
+-  `(not an element)` means the ref is a `StaticText`: click the link or button that contains that text instead.
+   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+   located from a screenshot. Points outside the visible page are refused.
+ - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all

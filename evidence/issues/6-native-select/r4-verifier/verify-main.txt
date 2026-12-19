@@ -1,0 +1,161 @@
+tree: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree  rev: 65510311fa0dfa1b2f6a7d6aec5d4cd5d80a9241
+$ abx open http://127.0.0.1:8803/jump.html?tag=jc1
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jc1 title=Jump menu
+[exit 0]
+=== V8 run 1: Go -> Canada (the wanted option navigates)
+$ abx select e3 Canada
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe jc1 fields {'go': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=jc2
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jc2 title=Jump menu
+[exit 0]
+=== V8 run 2: Go -> Canada (the wanted option navigates)
+$ abx select e21 Canada
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe jc2 fields {'go': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=jc3
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jc3 title=Jump menu
+[exit 0]
+=== V8 run 3: Go -> Canada (the wanted option navigates)
+$ abx select e39 Canada
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe jc3 fields {'go': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=ju
+ok
+url=http://127.0.0.1:8803/jump.html?tag=ju title=Jump menu
+[exit 0]
+=== V4 guard: Go -> United States (United Kingdom, passed on the way, navigates)
+$ abx select e58 United States
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe ju fields {'go': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=jk
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jk title=Jump menu
+[exit 0]
+=== new: Go -> United Kingdom (wanted option reached by the first key, shares 'U' with United States, navigates)
+$ abx select e77 United Kingdom
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe jk fields {'go': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=rr1
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=rr1 title=Select edges r3
+[exit 0]
+=== V7 run 1: Rerender -> United States (United Kingdom re-renders the select)
+$ abx select e100 United States
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe rr1 fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=rr2
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=rr2 title=Select edges r3
+[exit 0]
+=== V7 run 2: Rerender -> United States (United Kingdom re-renders the select)
+$ abx select e163 United States
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe rr2 fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=rc
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=rc title=Select edges r3
+[exit 0]
+=== V7 reached: Rerender -> Canada
+$ abx select e226 Canada
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe rc fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=ed
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=ed title=Select edges r3
+[exit 0]
+=== V9: Color -> Cobalt (display:none)
+$ abx select e286 Cobalt
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+=== V10: Lock -> Two (fieldset disabled)
+$ abx select e287 Two
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+=== regression: Shirt -> Medium
+$ abx select e285 Medium
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+=== regression: Color -> Cyan
+$ abx select e286 Cyan
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+=== regression: Grouped -> Spain
+$ abx select e288 Spain
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe ed fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge4.html?tag=hot
+ok
+url=http://127.0.0.1:8803/edge4.html?tag=hot title=Select edges r4
+[exit 0]
+=== new (C2-1 assumption): Hot -> Canada (keydown handler swallows the key and navigates; nothing selected)
+$ abx select e347 Canada
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe hot fields {'hot': '', 'later': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+no probe line tagged hotnav
+$ abx open http://127.0.0.1:8803/edge4.html?tag=al
+ok
+url=http://127.0.0.1:8803/edge4.html?tag=al title=Select edges r4
+[exit 0]
+=== new: Later -> United States (United Kingdom re-renders the select 300 ms after its change)
+$ abx select e377 United States
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe al fields {'hot': '', 'later': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/select.html?tag=base
+ok
+url=http://127.0.0.1:8803/select.html?tag=base title=Select page
+[exit 0]
+=== issue proof: Country -> United States on select.html
+$ abx select e404 United States
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+abx: error: argument command: invalid choice: 'select' (choose from snapshot, text, screenshot, open, click, type, press, scroll, back, wait)
+[exit 2]
+probe base fields {'country': ''} keydowns [] changes [] progFocus 0 untrustedInput None
+after: - combobox "Country" = "Choose…" [e404]
+./verify.sh: line 49: 60637 Terminated: 15          python3 $WT/stealth-check/server.py $SP/www $SP/probe.jsonl 8803
+script exit=0

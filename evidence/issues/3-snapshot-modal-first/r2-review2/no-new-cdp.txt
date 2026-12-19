@@ -1,0 +1,9 @@
+$ git diff origin/main...HEAD -- abx/abx | grep "^+" | grep -oE "\"[A-Z][A-Za-z]+\.[a-z][A-Za-z]+\""
+[grep exit 1 ; 1 = no CDP method literal added]
+
+$ git diff --stat origin/main...HEAD -- abx/abx/cdp.py abx/tests/test_allowlist.py TELLS.md
+[empty = untouched]
+
+$ grep -n "await self\.\(box\|viewport\|send\)" in on_screen
+5:        vw, vh = (await self.viewport())[:2]
+11:                    x, y, w, h = await self.box(m)

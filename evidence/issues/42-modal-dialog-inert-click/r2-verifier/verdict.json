@@ -1,0 +1,27 @@
+{
+  "stage": "issue-42-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 42",
+    "r1-verifier/verdict.json", "r1-review/verdict.json", "r1-coder/verdict.json", "rf1-coder/verdict.json",
+    "r1-verifier/repro.py", "r1-verifier/pages/*.html", "rf1-coder/repro-main.txt",
+    "git diff dbfebfb 9c5a18b (fix wave: abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, stealth-check/t_abx.py, stealth-check/www/stackedmodal.html)"],
+  "checks": [
+    {"name": "branch on origin/main cb442d8 (rebase no-op: origin/main already an ancestor of HEAD 9c5a18b)", "result": "pass", "evidence": "rebase.txt"},
+    {"name": "unit suite on HEAD 9c5a18b, rerun by the verifier (244 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on HEAD 9c5a18b (final code, incl. the comment-only page.py edit the coder ran before): 61 PASS incl. all five #42 checks [58..62]; the only 3 FAILs are lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost integration checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow, before both browser runs); integration.txt lines 4, 67, 69 print NOT EXERCISED"},
+    {"name": "tests diff since tests commit fcf57c5: 0 removed/changed lines; fix wave adds 16 lines to t_abx.py only (no ruling needed)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue Done-when proof on local pages: link behind showModal() dialog refused 'covered by dialog \"Cookie choices\"', URL unchanged; inside button clicked (#inside); inert link refused 'inert' (repro cases 1-3; t_abx.py [58..60])", "result": "pass", "evidence": "summary.txt"},
+    {"name": "V1 re-check: topmost of two stacked modals clicked on branch as on main (cases 4, 12: #b); lower/outer modal refused with the top dialog's name (cases 5, 7, 13); lower modal usable again after top closed (case 14: #a); t_abx.py [61],[62] PASS", "result": "pass", "evidence": "summary.txt"},
+    {"name": "main-vs-branch regression run, same 16-case driver (r1's 11 cases + stackedmodal, close-top, shadow-host-at-centre): branch equal to or better than main on every case; main better on none", "result": "pass", "evidence": "repro-branch.txt"}
+  ],
+  "findings": [
+    {"id": "V4", "severity": "nit", "lens": "docs", "location": "DECISIONS.md #42 entry ('Edge left as is')",
+     "claim": "The recorded edge names only a top modal whose centre is covered by a popover; a modal whose centre lies outside the viewport (elementFromPoint returns null) also does not count and falls back to hit-testing. Same fail-closed outcome as main; wording only. Not reproduced.",
+     "reproduced": false,
+     "fix": "Add 'or whose centre is outside the viewport' to the edge clause."}
+  ],
+  "summary": "Narrowed round 2 on PR #88 (HEAD 9c5a18b, already on origin/main cb442d8). V1 (blocking in r1) is FIXED: with stacked modals the topmost dialog's button clicks on the branch as on main (cases 4, 12), the lower/outer modal is refused as 'covered by dialog \"<top>\"' (5, 7, 13, incl. the corner layout where the refusal must come from BLOCKED_JS since main hits the #124 TypeError there), and closing the top modal makes the lower one usable again (14). The new live() check also holds when a shadow host sits at the modal centre (15: refused with the name; 16: inside button clicked). V2/V3 FIXED: DECISIONS.md now states the cb442d8 baseline (#124 TypeError, confirmed by repro-main.txt cases 1, 8, 9, 10, 13, 15) and the shadow-root wording matches case 8 (both TypeError). The fix wave's diff adds tests only (no ruling needed), adds no CDP method (elementFromPoint runs inside the existing isolated-world Runtime.callFunctionOn; allowlist test green in unit.txt). Unit 244 passed; integration 61 PASS, 3 focus checks not-exercised (screen locked). Main-vs-branch: branch equal or better on all 16 cases. One docs nit."
+}

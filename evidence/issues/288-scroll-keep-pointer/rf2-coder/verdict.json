@@ -1,0 +1,73 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (fix wave after verify r2; folder rf2-coder)",
+  "model": "opus",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves laziness protocol, subtract before you add, fix root causes, test behavior not implementation; no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py",
+    "gh issue view 288; gh pr view 325",
+    "evidence/issues/288-scroll-keep-pointer/REPORT.md, r2-verifier/{verdict.json, vrepro.sh, vup.sh, vrepro-branch.txt case K, compare.py, regression-main-vs-branch.txt, integration.txt}, rf1-coder/{verdict.json, up.sh}",
+    "git diff origin/main (abx/abx/cli.py, abx/abx/page.py, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md); DECISIONS.md #288 and #288 rf1",
+    "abx/abx/page.py (SCROLL_BOX_JS, SCROLLER_JS, OFF_PANE_JS, WHEEL_JS, Tab.off_pane); abx/abx/cli.py (cmd_hover, cmd_scroll); abx/tests/test_move.py (off_pane case); stealth-check/t_abx.py (header, abx runner, check, ref, check_scroll_pane, check_scroll_focused_field, run_checks order, ALL_CHECKS tail); stealth-check/www/panes.html, panefield.html"
+  ],
+  "checks": [
+    {
+      "name": "V288-2 reproduced before the fix, headless Chrome 158 on 9397 (repro.sh = r2-verifier/vrepro.sh with this lane's ports), HEAD 65ff853f: case K (click Result 5, which the snapshot shows focused; hover Result 3; scroll down 1500): list 0, rows 20, zoom -5/-6, map 15-16 wheels, every exit 0, 3 of 3",
+      "result": "pass",
+      "evidence": "repro-before.txt"
+    },
+    {
+      "name": "new t_abx check ALL_CHECKS[210] (check_scroll_after_click, tests commit cb350365, additions only) is red at cb350365 in the integration Chrome on 9335 (it_subset.py runs it after the full run's first open): FAIL, list 0, rows 20, map 15-16 wheels, Result 5 focused, all exits 0, 3 of 3",
+      "result": "pass",
+      "evidence": "red-it-subset.txt"
+    },
+    {
+      "name": "which focused elements take a wheel, headless Chrome 158, one mouseWheel deltaY=100 over each in a scrolling pane, focused and not: only a focused input[type=number] steps (12 to 11) and keeps the pane still; date, time, datetime-local, month, week, range, select, button, link, text, textarea and div[tabindex] scroll the pane 100 px whether focused or not",
+      "result": "pass",
+      "evidence": "wheel-kinds.txt"
+    },
+    {
+      "name": "full unit suite with the fix (the worktree's code, identical to the fix commit 860ad92a): 756 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "the #288 t_abx checks with the fix (it_subset.py, integration Chrome on 9335): ALL_CHECKS[210] passes (list 1500, rows 40, zoom 10, map 0 wheels, Result 5 focused, 3 of 3), and the Done-when pane check and both V288-1 checks pass",
+      "result": "pass",
+      "evidence": "green-it-subset.txt"
+    },
+    {
+      "name": "full integration run at 860ad92a (t_abx.py, screen locked): 210 PASS, 0 FAIL, 5 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when) at 860ad92a: t_abx panes.html check, hover Result 3 then scroll down 1500, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, map 0 wheels; `scroll command: wheel steps` passes (a plain scroll moves the page)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression, integration: of 212 gating checks run on both (main 9ca14741 code, r1 verifier run; branch 860ad92a), none passes on main and not on the branch; the pane check goes FAIL to PASS; the 3 checks added since (V288-1 x2, V288-2) pass",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, headless (repro.sh, 3 runs each, main 9ca14741 abx via git archive): every case equals main or beats it. A: list 1500/3000, map 0 (main list 0, map 15-31). K: list 1500, map 0 (main list 0, map 15-16). P3: list 600, map 0 (main list 0, map 6-7). E, G, P1, P2: 12 kept as on main. F: scrollY=2000 on both",
+      "result": "pass",
+      "evidence": "repro-after.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit cd129630: git log -p --first-parent --no-merges cd129630..860ad92a -- abx/tests stealth-check/t_abx.py stealth-check/www: 0 removed or changed lines, 121 added (0159e996, cb350365), no merge commits, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost com.apple.loginwindow before each run (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The fix wave touches no launch or focus code"
+    }
+  ],
+  "findings": [],
+  "summary": "V288-2 fixed. OFF_PANE_JS now counts only a focused input[type=number] inside the hovered pane, not any focused element (one added line; the 'focused element that is the container' clause goes, since a number field holds nothing). In headless Chrome 158 a number field is the only focused kind that steps on a wheel (wheel-kinds.txt). So click a result, hover another, scroll now scrolls the list: list 1500, rows 40, map 0 wheels, 3 of 3, in the integration Chrome and headless. Before the fix, and on main: list 0, map 15-16 wheels. V288-1 still holds (12 kept in E, G, P1, P2, as on main). The test is a new t_abx check, ALL_CHECKS[210], committed first (cb350365, additions only). It asserts the snapshot shows Result 5 focused, so it cannot pass if Chrome stops focusing the clicked button. It is red at cb350365 and green at 860ad92a. Unit 756 passed. Integration 210 PASS, 0 FAIL, 5 not exercised (locked screen). Nothing regresses against main. No new CDP method or input event type. Docs follow the rule: DESIGN-abx.md, TELLS.md C7, SKILL.md ('a number field inside that pane'), docstrings, and the DECISIONS.md entry '#288 rf2'. Left as is: test_move.py's off_pane docstring still says 'a pane that does not hold the focused element'. Changing it would be a changed test line that needs a ruling, and the test (fake answers page/focused/frame) still holds. Comment Sicko and /deslop could not be spawned: this session has no Agent tool. I reviewed the changed comments myself; the one kept comment states Chrome's wheel behaviour, which we cannot change."
+}

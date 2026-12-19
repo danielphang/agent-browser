@@ -1,0 +1,39 @@
+$ git diff --name-only 5908782 -- abx/tests stealth-check/t_abx.py   (working tree)
+abx/tests/test_snapshot.py
+[exit 0]
+
+$ git diff 5908782 -- abx/tests
+diff --git a/abx/tests/test_snapshot.py b/abx/tests/test_snapshot.py
+index c78d2b6..1e18833 100644
+--- a/abx/tests/test_snapshot.py
++++ b/abx/tests/test_snapshot.py
+@@ -216,7 +216,28 @@ def test_alertdialog_and_aria_modal_also_hoisted():
+     for role, modal in [("alertdialog", False), ("dialog", False), ("generic", True)]:
+         out = page.format_snapshot(dialog_fixture(role=role, modal=modal), URL, "Big", max_chars=2000)
+         assert len(find(out, "button", "Close modal")) == 1, (role, modal)
+-        assert any(BEHIND in ln for ln in lines(out)), (role, modal)
++        assert any(BEHIND in ln for ln in lines(out)) == modal, (role, modal)
++
++
++def test_non_modal_dialog_hoisted_without_behind_note():
++    """show() dialogs and closed off-canvas drawers are role=dialog with AX modal=false: listed first, but nothing is
++    behind them, so no note (r1-verifier V1)."""
++    out = page.format_snapshot(dialog_fixture(modal=False), URL, "Big", max_chars=2000)
++    assert LINE.match(lines(out)[1]).group(2) == "dialog", out[:400]
++    assert len(find(out, "button", "Close modal")) == 1
++    assert BEHIND not in out
++
++
++def test_nested_dialog_keeps_its_role_line():
++    """A dialog inside a hoisted dialog is listed under it, with its own line (r1-verifier V2)."""
++    nodes = dialog_fixture(k=5)
++    nodes[-4]["childIds"].append("9010")  # the outer dialog (9000)
++    nodes += [n(9010, "alertdialog", "Inner confirm", 9010, [9011], parent=9000),
++              n(9011, "button", "Inner OK", 9011, [], parent=9010)]
++    out = page.format_snapshot(nodes, URL, "Big")
++    inner = find(out, "alertdialog", "Inner confirm")
++    assert len(inner) == 1 and inner[0].group(1) == "  ", out[:400]
++    assert find(out, "button", "Inner OK")[0].group(1) == "    ", out[:400]
+ 
+ 
+ def test_hidden_dialog_not_hoisted():

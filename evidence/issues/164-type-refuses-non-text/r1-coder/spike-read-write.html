@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><body>
+<div id=host></div>
+<script>
+const types = ['text','search','email','url','tel','password','number','date','time','datetime-local','month','week',
+  'checkbox','radio','file','range','color','submit','button','reset','image','hidden'];
+const rows = [];
+for (const t of types) { const i = document.createElement('input'); i.type = t; document.body.append(i);
+  rows.push(`input[${t}] rw=${i.matches(':read-write')} ro=${i.readOnly}`); }
+const mk = h => { const d = document.createElement('div'); d.innerHTML = h; document.body.append(d); return d.firstElementChild; };
+for (const h of ['<textarea></textarea>', '<textarea readonly></textarea>', '<input disabled>', '<input readonly>',
+  '<fieldset disabled><input></fieldset>', '<select><option>a</option></select>', '<button>b</button>', '<a href=#>l</a>',
+  '<div contenteditable>x</div>', '<div contenteditable><span>inner</span></div>', '<div contenteditable=false>x</div>',
+  '<div tabindex=0>x</div>', '<input type=checkbox readonly>']) {
+  const el = mk(h); const t = el.localName === 'fieldset' ? el.firstElementChild : el.localName === 'div' && el.firstElementChild ? el.firstElementChild : el;
+  rows.push(`${h} -> <${t.localName}> rw=${t.matches(':read-write')} ce=${t.isContentEditable} dis=${t.matches(':disabled')} ro=${t.readOnly}`); }
+document.designMode = 'off';
+const sr = document.getElementById('host').attachShadow({mode: 'open'}); sr.innerHTML = '<input id=s>';
+sr.getElementById('s').focus();
+let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+rows.push(`shadow deep active=${a.localName}#${a.id} top=${document.activeElement.id}`);
+document.body.insertAdjacentHTML('beforeend', '<pre id=out></pre>');
+document.getElementById('out').textContent = 'UA ' + navigator.userAgent + '\n' + rows.join('\n');
+</script>

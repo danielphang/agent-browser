@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>Heavy lag</title>
+<body>
+<p id=lag>lag: none</p>
+<div id=big></div>
+<script>
+// #167 verifier: 20 000 elements, no iframe. A worker ticks every 20 ms; the page logs each gap > 250 ms between ticks
+// it handles (its main thread was busy that long) with the wall time, so a run can be matched to the command windows.
+// ?late=<ms> adds "needle top <wall ms>" that long after loading (results arriving in the page itself).
+const gaps = []; let last = 0, ticks = 0;
+const w = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 20)"])));
+w.onmessage = () => {
+  const now = Date.now(); ticks++;
+  if (last && now - last > 250) gaps.push([now, now - last]);
+  last = now;
+};
+setInterval(() => { document.getElementById("lag").textContent = "lag: " + JSON.stringify({ticks, gaps: gaps.slice(-40)}); }, 200);
+const html = [];
+for (let i = 0; i < 4000; i++) html.push(`<div class=row><span>Row ${i}</span> <a href="#r${i}">link ${i}</a> <button>b${i}</button></div>`);
+document.getElementById("big").innerHTML = html.join("");
+const late = new URLSearchParams(location.search).get("late");
+if (late) setTimeout(() => document.body.insertAdjacentHTML("afterbegin", `<p>needle top ${Date.now()}</p>`), +late);
+</script>
+</body>

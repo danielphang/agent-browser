@@ -1,0 +1,13 @@
+$ git log --oneline ad0030e..HEAD -- abx/tests stealth-check/t_abx.py   (test commits since the r1 tests commit ad0030e)
+878ac28 test(abx): #174 rf1 a frame under the page's header is wheeled over the page, not the frame
+407f7e4 test(abx): #174 rf1 tests for a tall header, a pointer resting on the bar, a frame under the page's header
+43b9ef2 test(abx): tests for #174, a sticky header inside a scroll container
+
+$ git diff ad0030e HEAD --numstat -- abx/tests stealth-check/t_abx.py   (second column = removed lines)
+151	0	abx/tests/test_sticky_click.py
+
+$ git diff ad0030e HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed test lines; 0 = added lines only, no DECISIONS.md ruling needed)
+0
+
+$ git diff 407f7e4 e8ddcee --stat -- abx/tests stealth-check/t_abx.py; git diff 878ac28 e830fdf --stat -- abx/tests stealth-check/t_abx.py   (each rf1 fix commit against its tests commit)
+(empty above = fix commits change no test file)

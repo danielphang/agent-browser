@@ -1,0 +1,280 @@
+# tree=/Users/dphang/dev/agent-browser-wt/issue-350 head=32344542 cdp=9342 web=8782 www=/Users/dphang/dev/agent-browser-wt/issue-350/stealth-check/www
+
+## S1 Done-when: tabs.html -> tabs2.html -> tabs3.html, a /json/new tab, tabs, back, tabs
+$ ABX_AGENT=v abx open http://127.0.0.1:8782/tabs.html   [exit 0, 3.8s]
+ok
+url=http://127.0.0.1:8782/tabs.html title=Tabs
+
+$ ABX_AGENT=v abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8782/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8782/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=v abx click e13   [exit 0, 3.5s]
+ok
+new tab: http://127.0.0.1:8782/tabs2.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=v abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8782/tabs3.html
+
+$ ABX_AGENT=v abx click e7   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs3.html title=Tab three
+
+# /json/new: http://127.0.0.1:8782/tabs.html?tag=foreign
+$ ABX_AGENT=v abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html · Tabs
+  - http://127.0.0.1:8782/tabs2.html · Tab two
+    - http://127.0.0.1:8782/tabs3.html · Tab three (current)
+
+$ ABX_AGENT=v abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=v abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html · Tabs
+  - http://127.0.0.1:8782/tabs2.html · Tab two (current)
+
+
+## S4 one tab in between closed: A tabs.html?tag=m -> B tabs2 -> C tabs3 (current); close B
+$ ABX_AGENT=m abx open http://127.0.0.1:8782/tabs.html?tag=m   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8782/tabs.html?tag=m title=Tabs
+
+$ ABX_AGENT=m abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs.html?tag=m · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8782/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8782/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=m abx click e13   [exit 0, 3.6s]
+ok
+new tab: http://127.0.0.1:8782/tabs2.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=m abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8782/tabs3.html
+
+$ ABX_AGENT=m abx click e7   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs3.html title=Tab three
+
+# Target.getTargets page targets before (name, url, openerId):
+#   A    http://127.0.0.1:8782/tabs.html?tag=m         opener=None
+#   ?    chrome://newtab/                              opener=None
+#   ?    http://127.0.0.1:8782/tabs2.html              opener=not open
+#   ?    http://127.0.0.1:8782/tabs.html?tag=foreign   opener=None
+#   B    http://127.0.0.1:8782/tabs2.html              opener=A
+#   ?    http://127.0.0.1:8782/tabs.html               opener=None
+#   C    http://127.0.0.1:8782/tabs3.html              opener=B
+# harness closes B through /json/close: Target is closing
+# Target.getTargets page targets after (name, url, openerId):
+#   A    http://127.0.0.1:8782/tabs.html?tag=m         opener=None
+#   ?    chrome://newtab/                              opener=None
+#   ?    http://127.0.0.1:8782/tabs2.html              opener=not open
+#   ?    http://127.0.0.1:8782/tabs.html?tag=foreign   opener=None
+#   ?    http://127.0.0.1:8782/tabs.html               opener=None
+#   C    http://127.0.0.1:8782/tabs3.html              opener=A
+# claim: C's openerId is now B's opener A -> True
+$ ABX_AGENT=m abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html?tag=m · Tabs
+  - http://127.0.0.1:8782/tabs3.html · Tab three (current)
+
+$ ABX_AGENT=m abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs.html?tag=m title=Tabs
+
+$ ABX_AGENT=m abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html?tag=m · Tabs (current)
+
+
+## S4b two tabs in between closed: A tabs.html?tag=d -> B (tabs2, then `abx open tabs.html?tag=d2`) -> C tabs2 -> D tabs3 (current); close B, then C
+$ ABX_AGENT=d abx open http://127.0.0.1:8782/tabs.html?tag=d   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8782/tabs.html?tag=d title=Tabs
+
+$ ABX_AGENT=d abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs.html?tag=d · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8782/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8782/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=d abx click e13   [exit 0, 3.5s]
+ok
+new tab: http://127.0.0.1:8782/tabs2.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=d abx open http://127.0.0.1:8782/tabs.html?tag=d2   [exit 0, 1.1s]
+ok
+url=http://127.0.0.1:8782/tabs.html?tag=d2 title=Tabs
+
+$ ABX_AGENT=d abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs.html?tag=d2 · Tabs
+- heading "Tabs" [e10]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e13]
+- link "Open leave guard" [e15] -> http://127.0.0.1:8782/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e18]
+- link "Open tab two" [e20] -> http://127.0.0.1:8782/tabs2.html
+- StaticText "leave guard ran: nothing" [e23]
+
+$ ABX_AGENT=d abx click e20   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8782/tabs2.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=d abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8782/tabs3.html
+
+$ ABX_AGENT=d abx click e7   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs3.html title=Tab three
+
+# Target.getTargets page targets before (name, url, openerId):
+#   ?    http://127.0.0.1:8782/tabs.html?tag=m         opener=None
+#   B    http://127.0.0.1:8782/tabs.html?tag=d2        opener=A
+#   D    http://127.0.0.1:8782/tabs3.html              opener=C
+#   C    http://127.0.0.1:8782/tabs2.html              opener=B
+#   ?    chrome://newtab/                              opener=None
+#   ?    http://127.0.0.1:8782/tabs2.html              opener=not open
+#   ?    http://127.0.0.1:8782/tabs.html?tag=foreign   opener=None
+#   ?    http://127.0.0.1:8782/tabs.html               opener=None
+#   A    http://127.0.0.1:8782/tabs.html?tag=d         opener=None
+$ ABX_AGENT=d abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html?tag=d · Tabs
+  - http://127.0.0.1:8782/tabs.html?tag=d2 · Tabs
+    - http://127.0.0.1:8782/tabs2.html · Tab two
+      - http://127.0.0.1:8782/tabs3.html · Tab three (current)
+
+# harness closes B through /json/close: Target is closing
+# Target.getTargets page targets after closing B (name, url, openerId):
+#   ?    http://127.0.0.1:8782/tabs.html?tag=m         opener=None
+#   D    http://127.0.0.1:8782/tabs3.html              opener=C
+#   C    http://127.0.0.1:8782/tabs2.html              opener=A
+#   ?    chrome://newtab/                              opener=None
+#   ?    http://127.0.0.1:8782/tabs2.html              opener=not open
+#   ?    http://127.0.0.1:8782/tabs.html?tag=foreign   opener=None
+#   ?    http://127.0.0.1:8782/tabs.html               opener=None
+#   A    http://127.0.0.1:8782/tabs.html?tag=d         opener=None
+# harness closes C through /json/close: Target is closing
+# Target.getTargets page targets after closing C (name, url, openerId):
+#   ?    http://127.0.0.1:8782/tabs.html?tag=m         opener=None
+#   D    http://127.0.0.1:8782/tabs3.html              opener=A
+#   ?    chrome://newtab/                              opener=None
+#   ?    http://127.0.0.1:8782/tabs2.html              opener=not open
+#   ?    http://127.0.0.1:8782/tabs.html?tag=foreign   opener=None
+#   ?    http://127.0.0.1:8782/tabs.html               opener=None
+#   A    http://127.0.0.1:8782/tabs.html?tag=d         opener=None
+# claim: D's openerId is now A, the nearest open ancestor -> True
+$ ABX_AGENT=d abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html?tag=d · Tabs
+  - http://127.0.0.1:8782/tabs3.html · Tab three (current)
+
+$ ABX_AGENT=d abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs.html?tag=d title=Tabs
+
+$ ABX_AGENT=d abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs.html?tag=d · Tabs (current)
+
+
+## S4c the chain's top closed: A tabs.html?tag=r -> B tabs2 -> C tabs3 (current); close A
+$ ABX_AGENT=r abx open http://127.0.0.1:8782/tabs.html?tag=r   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8782/tabs.html?tag=r title=Tabs
+
+$ ABX_AGENT=r abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs.html?tag=r · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8782/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8782/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=r abx click e13   [exit 0, 3.5s]
+ok
+new tab: http://127.0.0.1:8782/tabs2.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=r abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8782/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8782/tabs3.html
+
+$ ABX_AGENT=r abx click e7   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs3.html title=Tab three
+
+# harness closes A through /json/close: Target is closing
+# Target.getTargets page targets after closing A (name, url, openerId):
+#   ?    http://127.0.0.1:8782/tabs.html?tag=m         opener=None
+#   ?    chrome://newtab/                              opener=None
+#   ?    http://127.0.0.1:8782/tabs2.html              opener=not open
+#   ?    http://127.0.0.1:8782/tabs.html?tag=foreign   opener=None
+#   C    http://127.0.0.1:8782/tabs3.html              opener=B
+#   ?    http://127.0.0.1:8782/tabs.html               opener=None
+#   B    http://127.0.0.1:8782/tabs2.html              opener=None
+#   ?    http://127.0.0.1:8782/tabs.html?tag=d         opener=None
+$ ABX_AGENT=r abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs2.html · Tab two
+  - http://127.0.0.1:8782/tabs3.html · Tab three (current)
+
+$ ABX_AGENT=r abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=r abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs2.html · Tab two (current)
+
+$ ABX_AGENT=r abx back   [exit 1, 0.2s]
+error: no previous page in this tab
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-350v2-issue-350-1797643693/home/runs/2026-12-18/172900-back.png
+
+# done

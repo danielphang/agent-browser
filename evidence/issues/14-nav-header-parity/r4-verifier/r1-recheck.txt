@@ -1,0 +1,26 @@
+$ git log --oneline ffb37bd..HEAD
+7cec735 Gatekeeper evidence for #14: gates, REPORT; left open (R1 follow-up filed as #60, citations pending)
+
+$ git diff --stat dcddab5 HEAD -- . ":(exclude)evidence"  (non-evidence change since r2-verifier = fix-wave diff)
+(end; empty = no fix wave)
+
+$ git diff ac6d5e2 HEAD -- abx/tests stealth-check/t_abx.py | wc -l   (tests untouched since tests commit)
+       0
+
+$ grep -n "#60" TELLS.md DECISIONS.md
+grep exit=1
+
+$ sed -n 31p TELLS.md | grep -o "A hand-typed URL was not captured[^|]*"
+A hand-typed URL was not captured (screen locked) — the reference is the Fetch Metadata spec's user-typed profile. Remaining signal is behavioural: many `open`s = many typed URLs with no Referer (`beh.nav.referer_broken`), hence the SKILL rule to click links 
+
+$ sed -n 84p TELLS.md
+| `hdr.fetch_meta.*`, `hdr.origin.foreign` | B8, B10 | B8 TESTED (#14): `open` = typed-URL metadata, clicks = link metadata; hand-typed capture pending |
+
+$ sed -n 79,85p DECISIONS.md
+  Tested (#14, 2026-12-04, Chrome 158): `abx open` (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`,
+  `Sec-Fetch-User: ?1`, `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed
+  URL — with the same header names and order as a link click (which adds `Referer` and `same-origin`). No code change;
+  `open` keeps `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
+  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. Not yet compared with a URL typed by hand (needs an
+  unlocked screen); the SKILL rule "Click links, don't `open` them … `open` only a URL the user gave you" still applies
+  because a run of `open`s looks like a run of typed URLs.

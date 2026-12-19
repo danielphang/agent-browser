@@ -1,0 +1,14 @@
+$ git log --oneline -S"contains that text" -- skills/browser/SKILL.md   # R2: added by #108, removed by #89
+cb442d8 Click StaticText refs: label text, covered/opacity-0 text guarded (#66) (#89)
+209e643 Fail closed: Tab.call on a JS exception, Pacer.after on an active 429 hold (#108) (#113)
+
+$ grep -n "contains that text" skills/browser/SKILL.md   # at eb74eca
+exit=1 (1 = not present)
+
+$ git log --oneline -S"type on a text ref is refused" -- stealth-check/t_abx.py   # V3: check 57 added by #89
+cb442d8 Click StaticText refs: label text, covered/opacity-0 text guarded (#66) (#89)
+
+$ grep -n "not an element" stealth-check/t_abx.py abx/abx/page.py
+stealth-check/t_abx.py:363:    "StaticText: type on a text ref is refused (not an element), no click or keys",
+stealth-check/t_abx.py:820:    check(ALL_CHECKS[57], r.code == 1 and r.line1 == "error: not clickable (not an element)" and not cl and not ks,
+abx/abx/page.py:32:  if (this.nodeType !== 1 && !(text && this.nodeType === 3)) return 'not an element';

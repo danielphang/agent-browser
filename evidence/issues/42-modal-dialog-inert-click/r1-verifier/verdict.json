@@ -1,0 +1,36 @@
+{
+  "stage": "issue-42-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 42", "gh issue view 124",
+    "abx/abx/page.py", "abx/abx/cli.py (check_ref, click_ref, cmd_snapshot)", "abx/tests/test_click_guard.py",
+    "abx/tests/test_allowlist.py", "stealth-check/t_abx.py", "stealth-check/www/showmodal.html", "DECISIONS.md",
+    "r1-review/verdict.json"],
+  "checks": [
+    {"name": "unit suite on the branch rebased onto origin/main cb442d8 (244 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the rebased branch: 59 PASS; the only 3 FAILs are lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost integration checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt prints NOT EXERCISED for the 3 focus/frontmost checks"},
+    {"name": "tests untouched since tests commit fcf57c5 (empty diff); tests commit adds lines only vs main; rebase renumbering ruled in DECISIONS.md", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue's Done-when proof: link behind showModal() dialog refused 'covered by dialog \"Cookie choices\"', URL unchanged; inside button clicked (#inside); inert link refused 'inert' (t_abx.py [58..60] and repro case 1-3)", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run of the same 11-case reproduction: case 4 (button in the topmost of two sibling showModal() dialogs) is clicked on main (#b) and refused on the branch", "result": "fail", "evidence": "repro-main.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "blocking", "lens": "correctness / regression (Severity a)", "location": "abx/abx/page.py:41 (BLOCKED_JS: [...document.querySelectorAll(':modal')].find(m => !inside(m)))",
+     "claim": "With two sibling modal dialogs open (dialog A opens a separate <dialog> B with showModal(), a common settings->confirm pattern), the branch refuses every element in the TOPMOST dialog B, because the element is not inside A. The snapshot lists only B's button, so the agent has no way to proceed: `abx click e42` -> exit 1 'not clickable (covered by dialog \"Settings\")', URL unchanged. Main clicks it (exit 0, URL #b). Main does better than the branch on the same reproduction. DECISIONS.md's rationale ('an element in a lower, sibling modal is refused rather than clicked into nothing') is also already true on main via hit-testing (case 5 and 7: main 'covered by dialog'), so the all-modals rule buys nothing and breaks the top dialog.",
+     "evidence": "repro-main.txt lines 90-97 (case 4: exit 0, url ...sibling.html#b) vs repro-branch.txt lines 84-90 (case 4: exit 1 'not clickable (covered by dialog \"Settings\")', url unchanged); page pages/sibling.html; driver repro.py",
+     "reproduced": true,
+     "fix": "Refuse only when the element is outside the topmost modal, not outside any. Hit-testing already gets stacking right (main refuses lower-modal elements as 'covered by dialog'); the only miss is the topmost modal's ::backdrop, which DOM.getNodeForLocation returns as a pseudo-element hit (on current main that is the #124 TypeError path). Smallest fix candidates: (1) in Tab.cover, map a pseudo-element/::backdrop hit to its originating element (as #124 suggests) and report 'covered by dialog \"<name>\"' — then BLOCKED_JS's modal half can be deleted; or (2) in BLOCKED_JS pick the topmost modal (e.g. the :modal whose own centre elementFromPoint lands inside it) and test only that. Add sibling.html as a t_abx.py case (top-dialog button clicked, lower-dialog button refused)."},
+    {"id": "V2", "severity": "should-fix", "lens": "claims vs raw output", "location": "evidence/issues/42-modal-dialog-inert-click/r1-coder/red-integration.txt; DECISIONS.md #42 entry",
+     "claim": "The coder's red run (old main 1ec5375) showed `ok` for the behind-dialog click; on current main cb442d8 (after #66/#108 fail-closed) the same click is no longer reported ok but fails with 'error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')' (the ::backdrop pseudo-element hit, #124). The branch's improvement on the rebased base is a correct message instead of a raw TypeError, not ok->refused. REPORT.md/DECISIONS should state the current baseline; it also shows #124's fix is the natural home for the modal case (see V1 fix 1).",
+     "evidence": "repro-main.txt case 1 (=== main: 1 ...): 'error: CDPError: TypeError: ... toLowerCase'; repro-branch.txt case 1: 'error: not clickable (covered by dialog \"Cookie choices\")'",
+     "reproduced": true,
+     "fix": "Describe the rebased baseline in REPORT.md; cite #124."},
+    {"id": "V3", "severity": "nit", "lens": "claims vs raw output", "location": "DECISIONS.md #42 entry ('Modals inside shadow roots are not seen')",
+     "claim": "A showModal() dialog in a shadow root is not seen by BLOCKED_JS, but the click is not reported ok: both main and branch fail closed with the #124 TypeError (no click). The DECISIONS wording implies an ok-but-nothing-happened outcome.",
+     "evidence": "repro-main.txt and repro-branch.txt case 8: 'error: CDPError: TypeError: ... toLowerCase', url unchanged",
+     "reproduced": true,
+     "fix": "Reword to: not seen by BLOCKED_JS; currently fails closed via the backdrop hit (#124)."}
+  ],
+  "summary": "Rebased PR #88 onto origin/main cb442d8 (conflicts in t_abx.py ALL_CHECKS, page.py click_node, DECISIONS.md resolved; #42 checks renumbered to [58..60], ruled in DECISIONS.md). Unit suite 244 passed; integration 59 PASS with only the 3 lock-forced focus FAILs (screen locked -> not-exercised). The issue's Done-when holds on local pages: the link behind a showModal() dialog is refused 'covered by dialog \"Cookie choices\"' with no click, the dialog's own button still clicks, an inert link is refused 'inert'; type into a field behind a modal and a StaticText ref behind it are refused before any input; a non-modal show() dialog does not block. No new CDP method (allowlist test green), no new tell: one more isolated-world Runtime.callFunctionOn. BLOCKING V1: with two sibling modal dialogs, the branch refuses the button in the topmost one, which main clicks (main-vs-branch run, case 4). V2: on current main the original symptom is already a fail-closed TypeError (#124), not ok."
+}

@@ -1,0 +1,30 @@
+$ git rev-parse HEAD
+6c2620baf84956bc638528125164c9f9f2f8819a
+
+=== the r1 review's reproduction (r1-review/named_relative.py), unchanged, at the fix
+$ cat profiles.json
+{"work": {"dir": "work-chrome", "port": 9336}}
+$ uv run --project abx python ../r1-review/named_relative.py <home> <repoA> <repoB>
+cwd=<scratch>/repoA  ->  profile=<scratch>/home/work-chrome port=9336 agent=work
+cwd=<scratch>/repoB  ->  profile=<scratch>/home/work-chrome port=9336 agent=work
+exit=0
+
+=== contradiction.py (red.txt's second case) at the fix
+profile = <scratch>/home/work-chrome
+exit=0
+
+=== edges.py: every dir spelling from cwd <scratch>/repoA
+relative                                 dir='work-chrome'                                      env={} -> profile=<scratch>/home/work-chrome
+absolute                                 dir='<scratch>/abs-chrome' env={} -> profile=<scratch>/abs-chrome
+tilde                                    dir='~/.agent-chrome-x'                                env={} -> profile=/Users/<user>/.agent-chrome-x
+empty                                    dir=''                                                 env={} -> Fail code 2: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+default data dir relative to home        dir='../../../../../../../../Users/<user>/Library/Application Support/Google/Chrome' env={} -> Fail code 2: <scratch>/home/../../../../../../../../Users/<user>/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+relative + matching ABX_PROFILE          dir='work-chrome'                                      env={'ABX_PROFILE': '<scratch>/home/work-chrome'} -> profile=<scratch>/home/work-chrome
+relative + ABX_PROFILE relative to cwd   dir='work-chrome'                                      env={'ABX_PROFILE': 'work-chrome'} -> Fail code 2: ABX_PROFILE=work-chrome contradicts profile 'work' (<scratch>/home/work-chrome); unset it
+relative, ABX_HOME=home given relative   cwd=<scratch> -> profile=<scratch>/home/work-chrome
+exit=0
+
+$ ls -A <scratch>/repoA <scratch>/repoB  # nothing written into either cwd
+<scratch>/repoA:
+
+<scratch>/repoB:

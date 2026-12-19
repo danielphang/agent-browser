@@ -1,0 +1,18 @@
+'Wrapped text that spans several lines in a narrow box': ref=e6 exit=0 out=ok
+url=http://127.0.0.1:8771/v66-edge.html title=v66 edge | page saw: click(target=wrap trusted=true)
+'Sibling covered text': ref=e9 exit=1 out=error: not clickable (covered by span)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66edge-162242/home/runs/2026-12-04/162251-click.png | page saw: nothing
+'Plain link text': ref=None exit=- out=NO REF | page saw: nothing
+'Span acting as link': ref=e13 exit=0 out=ok
+url=http://127.0.0.1:8771/v66-edge.html title=v66 edge | page saw: click(target=spanlink trusted=true) spanlink-handler
+'Shadow root text': ref=e15 exit=1 out=error: not clickable (covered by #document-fragment)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66edge-162242/home/runs/2026-12-04/162257-click.png | page saw: nothing
+'Pointer none text': ref=e17 exit=1 out=error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66edge-162242/home/runs/2026-12-04/162258-click.png | page saw: nothing
+'Pseudo covered text': ref=e20 exit=0 out=ok
+url=http://127.0.0.1:8771/v66-edge.html title=v66 edge | page saw: click(target=pseudo trusted=true)
+'Clipped tail text': ref=e24 exit=1 out=error: not clickable (covered by section)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v66edge-162242/home/runs/2026-12-04/162303-click.png | page saw: nothing
+'Second label text': ref=e26 exit=0 out=ok
+url=http://127.0.0.1:8771/v66-edge.html title=v66 edge | page saw: click(target=l2 trusted=true) click(target=cb2 trusted=true) cb2=true
+EXIT 0

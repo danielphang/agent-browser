@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>Hash cost page</title>
+<body><h1>Hash cost</h1><pre id=out>measuring</pre><div id=big></div>
+<script>
+// Verifier rH: page-side cost of main's poll (innerText.length) vs the branch's SETTLE_JS (innerText + 31-hash loop) on ~3 MB of text.
+const big = document.getElementById('big'); const line = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. ';
+let html = ''; for (let k = 0; k < 6000; k++) html += '<p>' + k + ' ' + line.repeat(9) + '</p>'; big.innerHTML = html;
+setTimeout(() => {
+  const mainPoll = () => [location.href, document.body ? document.body.innerText.length : -1, document.readyState];
+  const branchPoll = () => (t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return [location.href, document.body ? t.length : -1, document.readyState, h]; })(document.body ? document.body.innerText : '');
+  const time = f => { const a = performance.now(); f(); return performance.now() - a; };
+  const m = [], b = [];
+  for (let r = 0; r < 5; r++) { m.push(time(mainPoll)); b.push(time(branchPoll)); }
+  const len = document.body.innerText.length;
+  document.getElementById('out').textContent = 'HASHCOST len=' + len + ' main_ms=' + m.map(x => x.toFixed(1)).join(',') +
+    ' branch_ms=' + b.map(x => x.toFixed(1)).join(',');
+}, 500);
+</script></body>

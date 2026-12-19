@@ -1,0 +1,94 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 274 (body, Done when)",
+    "gh pr view 292 (body)",
+    "git diff ce6ca774..eb8291d5 (page.py STATES, SKILL.md, DESIGN-abx.md, test_snapshot.py, t_abx.py check_required, www/required.html)",
+    "abx/abx/page.py (_extra, format_snapshot line builder)",
+    "abx/tests/CONTRACT.md (format_snapshot row)",
+    "DECISIONS.md (#164 CONTRACT.md ruling, #188 ruling)",
+    "stealth-check/t_abx.py (REF regex, abx(), env)",
+    "evidence/issues/274-required-invalid-states/r1-coder/verdict.json, ax-probe.py, ax-probe.txt, tests-untouched.txt",
+    "evidence/issues/274-required-invalid-states/REPORT.md, INTENT.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch at 3f17c22c: 691 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py on the branch at 3f17c22c: 176 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0",
+      "result": "pass",
+      "evidence": "integration-branch.txt"
+    },
+    {
+      "name": "tests-untouched: no commits touch abx/tests or t_abx.py after tests commit 4f572f5c, no merge commits, and the whole branch diff on those paths has 0 removed lines (49 added); no ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (unit): required true / invalid \"true\" / invalid \"false\" print (required) and (invalid) on the first two lines only; order before focused",
+      "result": "pass",
+      "evidence": "proof-unit.txt"
+    },
+    {
+      "name": "issue proof (integration): after a click on Book that Chrome refuses (url unchanged, page logs `Refused: name email agree`), the snapshot prints Name (required, focused), Email = \"abc\" (required, invalid), I agree (invalid), Phone unmarked: t_abx check 176 PASS and the verifier's own repro on the branch (t_abx check 176 is line 113 of integration-branch.txt)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "issue proof (fixtures): format_snapshot of ax_dates/ax_fields/ax_roles.json is byte-identical on main ce6ca774 and the branch (78 lines each)",
+      "result": "pass",
+      "evidence": "fixtures-main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: same abx steps (open, snapshot, click submit, snapshot) on required.html and the hunt page; the branch output equals main's once the two new state words are removed; main never prints a marker the branch lacks (raw runs: repro-main.txt, repro-branch.txt)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and screen-state-repro.txt show com.apple.loginwindow; integration-branch.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "DESIGN-abx.md:110-111; abx/tests/test_snapshot.py test_required_and_invalid_fields_are_marked (Notes node); PR #292 Tradeoffs; REPORT.md What changed",
+      "claim": "The claim that Chrome's \"spelling\" and \"grammar\" stay silent is false in real Chrome. Chrome 158 reports aria-invalid=spelling as invalid \"true\", so the branch prints `- textbox \"Notes\" = \"teh\" (invalid)`. The unit test's `invalid: \"spelling\"` node is a shape Chrome does not send, so it passes without testing real behaviour. The cost is small, because aria-invalid=spelling is rare, but DESIGN-abx.md and the PR state something the raw output contradicts.",
+      "evidence": "ax-raw-hunt.txt: `textbox 'Notes' invalid='true' required=False` for <input aria-invalid=spelling> (hunt.html); repro-branch.txt: `- textbox \"Notes\" = \"teh\" (invalid) [e42]`",
+      "reproduced": true,
+      "fix": "In DESIGN-abx.md, replace the spelling/grammar clause with the observed fact: Chrome reports aria-invalid=spelling/grammar as \"true\", so those fields print (invalid) too. Correct the PR Tradeoffs line and REPORT.md. Leave the unit test as it is, because it only adds coverage of _extra's filter. Rewording its docstring would be a changed test line that needs a verifier ruling."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "abx/tests/CONTRACT.md:50 (format_snapshot row)",
+      "claim": "The contract still lists the states as checked, selected, pressed, expanded, disabled, readonly, focused. The code now also prints required and invalid, so the contract no longer says what format_snapshot does. #164 fixed the same drift for readonly in a review fix wave and ruled it in DECISIONS.md.",
+      "evidence": "contract-states.txt",
+      "reproduced": true,
+      "fix": "Add `required, invalid,` between readonly and focused in the CONTRACT.md row, with `invalid` only when \"true\". This changes a line under abx/tests, so the next round's verifier rules it in DECISIONS.md, as #164's rvf1 verifier did."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "behaviour",
+      "location": "skills/browser/SKILL.md:138-140",
+      "claim": "A disabled required field prints `(disabled, required)` and stays empty. Chrome skips disabled fields when it validates, so the SKILL.md advice to look for empty (required) fields can point an agent at a field it cannot fill and that did not stop the submit. Also, a required checkbox, radio or select never prints (required). Chrome gives them only `invalid`, and an unticked required box, radio group or empty select prints (invalid) from page load, before any submit.",
+      "evidence": "repro-branch.txt: `- textbox \"Locked\" (disabled, required) [e43]`, `- radio \"Small\" (invalid)` and `- combobox \"Country\" = \"Choose\" (invalid)` in the snapshot before the click; ax-raw-hunt.txt",
+      "reproduced": true,
+      "fix": "Optional: in SKILL.md, say 'empty (required) ones that are not (disabled)'."
+    }
+  ],
+  "summary": "The Done-when holds end to end. The unit cases pass, and t_abx check 176 passes on the branch: 176 PASS, 0 FAIL, focus checks not exercised on a locked screen. The fixture outputs are byte-identical to main's. The main-vs-branch run of the same abx steps on required.html and a hunt page differs only by the two new state words, so main is never better than the branch. The hunt page has a required textarea, select, radio group, out-of-range number, aria-invalid true and spelling, a disabled required field and an aria-required contenteditable. There is no new tell: the diff adds no CDP method and changes no input path. The properties come from the existing Accessibility.getFullAXTree call, and the allowlist test is in the green unit run. No test line was removed or changed after the tests commit, so no ruling was needed. Two should-fix findings: V1, the 'spelling/grammar stay silent' claim is false in real Chrome, where aria-invalid=spelling prints (invalid); V2, CONTRACT.md's state list is stale. One nit: V3, a disabled required field prints (required)."
+}

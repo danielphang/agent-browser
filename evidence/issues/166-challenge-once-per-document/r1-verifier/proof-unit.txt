@@ -1,0 +1,12 @@
+$ cd abx && uv run pytest -v tests/test_challenge_count.py
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again PASSED [ 20%]
+tests/test_challenge_count.py::test_a_new_challenge_document_counts_again PASSED [ 40%]
+tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[127.0.0.1] PASSED [ 60%]
+tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[ABX_PACE=0] PASSED [ 80%]
+tests/test_challenge_count.py::test_a_challenge_whose_document_cannot_be_read_counts PASSED [100%]
+
+============================== 5 passed in 4.72s ===============================
+[exit 0]

@@ -1,0 +1,14 @@
+{
+  "stage": "issue-12-coder-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/12-pacing-window-caps/r1-review/probe_review.txt", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "R1: SKILL.md timeout advice now covers any long 'paced: waiting' (cap or backoff), says waits can last hours for the daily cap, and that a killed wait still counts (doc-only diff)", "result": "pass", "evidence": "diff.txt"},
+    {"name": "unit suite green after the edit (187 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration not re-run: doc-only change, no code touched", "result": "not-exercised", "evidence": "diff.txt touches only skills/browser/SKILL.md"}
+  ],
+  "findings": [],
+  "summary": "R1 fixed by rewording one sentence in skills/browser/SKILL.md: the long-timeout advice moved from the 429-only context to cover any long paced wait, with a note that a killed wait still counts. Net +1 line."
+}

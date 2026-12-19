@@ -1,0 +1,25 @@
+{
+  "stage": "issue-81-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 81",
+    "stealth-check/t_abx.py",
+    "README.md",
+    "evidence/INDEX.md"
+  ],
+  "checks": [
+    {"name": "tests first: abx/tests/test_it_status.py red on the tests commit c05f23d (7 failed: FAIL != NOT-EXERCISED, no exit_code/summary)", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite green (cd abx && uv run pytest -q): 202 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof, locked screen: t_abx.py exits 0 with 'SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof, real FAIL still exits 1 alongside NOT-EXERCISED (unit: test_real_fail_still_exits_1_alongside_not_exercised, test_locked_screen_does_not_hide_a_real_failure)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof, unlocked integration run unchanged (0 not exercised)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost bundleID=com.apple.loginwindow (screen locked); covered only by unit test_unlocked_focus_check_unchanged / test_unlocked_summary_reports_zero_not_exercised"},
+    {"name": "tests-untouched diff since tests commit: abx/tests unchanged; stealth-check/t_abx.py changed (it is the subject of the issue: check() status, exit_code(), summary(), docstring) - needs the verifier's ruling in DECISIONS.md", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "Left to the verifier (one integration lane at a time); branch run only in integration.txt"}
+  ],
+  "findings": [],
+  "summary": "t_abx.py: lock-forced focus/front-app checks now print NOT-EXERCISED (never a pass; check() returns False) instead of FAIL; exit_code() = 1 only on a FAIL; summary() adds 'N not exercised' to the SUMMARY line. README updated. Not changed (skill-change path): dev-skills/devel-workflow/SKILL.md still describes lock-forced 'FAIL ... NOT EXERCISED' lines + exit 1 as not-exercised; proposed wording in the PR."
+}

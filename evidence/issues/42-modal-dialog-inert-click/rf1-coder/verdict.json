@@ -1,0 +1,66 @@
+{
+ "stage": "issue-42-coder-fix",
+ "round": 2,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 124",
+  "abx/abx/page.py",
+  "abx/tests/test_click_guard.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/showmodal.html",
+  "DECISIONS.md",
+  "DESIGN-abx.md",
+  "r1-verifier/verdict.json",
+  "r1-verifier/repro.py",
+  "r1-verifier/repro-main.txt",
+  "r1-verifier/repro-branch.txt",
+  "r1-verifier/pages/sibling.html",
+  "r1-verifier/pages/nested.html"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on the branch (rebased on origin/main cb442d8) with the fix: 244 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py with the fix: 61 PASS incl. all five #42 checks ([58..62], two new stacked-modal checks); the only 3 FAILs are lock-forced NOT EXERCISED focus lines. Run before a comment-only edit in page.py (BLOCKED_JS string unchanged)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus/frontmost integration checks",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt prints NOT EXERCISED for the 3 focus/frontmost checks"
+  },
+  {
+   "name": "tests diff since tests commit fcf57c5: added lines only (two ALL_CHECKS names, one stacked-modal block), 0 removed/changed",
+   "result": "pass",
+   "evidence": "test-diff.txt"
+  },
+  {
+   "name": "issue proof: link behind a showModal() dialog refused 'covered by dialog \"Cookie choices\"', URL unchanged; inside button clicked; inert link refused 'inert'",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, verifier's 11-case driver: branch equal to or better than main on every case (case 4 topmost sibling modal now clicked, #b, as on main)",
+   "result": "pass",
+   "evidence": "repro-after-branch.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py BLOCKED_JS live()",
+   "claim": "Known limit: a top modal whose centre is covered by something above it in the top layer (e.g. a popover) or lies outside the viewport does not count, so the guard falls back to hit-testing for it (main's behaviour, which fails closed via the #124 TypeError for a backdrop hit). Not reproduced; recorded in DECISIONS.md.",
+   "reproduced": false
+  }
+ ],
+ "summary": "Fix wave for verify r1 on PR #88 (branch already on origin/main cb442d8). Both findings reproduced first with the verifier's driver on branch and main. V1 fixed by counting only modals not blocked by a higher modal (elementFromPoint at the modal's centre lands inside it), a 3-line change in BLOCKED_JS; the branch now matches or beats main on all 11 cases. Added stealth-check/www/stackedmodal.html and two t_abx.py checks (added lines only). V2/V3 fixed in DECISIONS.md, and page.py/DESIGN-abx.md comments corrected. Unit 244 passed; integration 61 PASS, screen locked so the 3 focus checks are not-exercised. No new CDP method (elementFromPoint is page-side DOM, inside the existing isolated-world Runtime.callFunctionOn). Addressed findings (no longer open, so not listed as findings): V1: FIXED. Reproduced first: branch before fix refused the topmost sibling modal's button ('covered by dialog \"Settings\"', repro-before-branch.txt case 4) while main clicked it (repro-main.txt case 4, url #b). Fix: only modals whose own centre hit-tests inside themselves (document.elementFromPoint; a higher modal's ::backdrop hits as that dialog and blocked content is skipped, checked in a throwaway Chrome) count as blocking. After: case 4 clicked (#b), lower-modal and outer-modal buttons refused with the top dialog's name (cases 5, 7). New local page stealth-check/www/stackedmodal.html puts the top dialog in a corner so the lower-modal refusal comes from BLOCKED_JS, not from the top dialog's box in the hit-test; t_abx.py [61] top button clicked, [62] lower button refused 'covered by dialog \"Confirm\"', both PASS. Evidence: repro-before-branch.txt case 4; repro-main.txt case 4; repro-after-branch.txt cases 4-7; integration.txt lines 45-46. V2: FIXED in DECISIONS.md (REPORT.md does not exist yet; whoever writes it should use the same baseline). Reproduced: on main cb442d8 the behind-dialog click fails closed with 'CDPError: TypeError: ... toLowerCase' (#124), not ok (repro-main.txt case 1, also 9, 10). DECISIONS.md now states both baselines (old main 1ec5375 ok; current main TypeError) and that the change turns the TypeError into an actionable reason. page.py and DESIGN-abx.md comments no longer say hit-testing 'returns what is under' the backdrop. V3 (nit) shadow-root wording fixed in the same entry. Evidence: repro-main.txt case 1; DECISIONS.md 'Click guard: modal dialogs and inert'."
+}

@@ -1,0 +1,30 @@
+$ uv run --project abx python evidence/issues/3-snapshot-modal-first/r2-coder/repro.py  (after fix)
+### nonmodal <dialog>.show() (modal=false)
+http://x · P
+- dialog "" [e10]
+  - button "Close chat" [e11]
+- button "Book row 1" [e2]
+
+### closed offscreen role=dialog drawer (modal=false)
+http://x · P
+- dialog "Menu drawer" [e10]
+  - button "Close menu" [e11]
+- button "Book row 1" [e2]
+
+### aria-modal dialog (modal=true)
+http://x · P
+- dialog "Sign up" [e10]
+  - button "Close modal" [e11]
+--- (dialog open: the rest of the page is behind it) ---
+- button "Book row 1" [e2]
+
+### two.html: Outer modal with nested alertdialog
+http://x · P
+- dialog "Outer" [e10]
+  - button "Outer close" [e11]
+  - alertdialog "Inner confirm" [e12]
+    - button "Inner OK" [e13]
+--- (dialog open: the rest of the page is behind it) ---
+- button "Book row 1" [e2]
+
+[exit 0]

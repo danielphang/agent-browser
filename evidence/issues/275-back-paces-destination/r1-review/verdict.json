@@ -1,0 +1,58 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 275 (body; no comments)",
+    "gh pr view 294 (title, body)",
+    "pr-diff-code.txt (git diff origin/main...HEAD excluding evidence/)",
+    "abx/abx/cli.py:290-315 (act), 540-551 (cmd_open), 700-709 (cmd_back)",
+    "abx/abx/pace.py:30-36 (domain_of, pace_skipped)",
+    "abx/tests/test_paced_refusal.py (whole file)",
+    "stealth-check/t_abx.py:489-570 (ALL_CHECKS tail, Busy, check_429, check_back_into_hold), 151-166 (abx helper)",
+    "DESIGN-abx.md:265-271, README.md:136, skills/browser/SKILL.md:93-100",
+    "evidence/issues/275-back-paces-destination/REPORT.md",
+    "r1-coder/verdict.json, r1-verifier/verdict.json, rf1-coder/verdict.json, r2-verifier/verdict.json",
+    "r2-verifier/integration-branch.txt:120, r2-verifier/integration-main.txt:125, r2-verifier/main-vs-branch.txt, r2-verifier/unit.txt",
+    "gh issue view 78, gh issue view 285 (overlap check); gh issue list --state all --limit 200 (dedup)"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 0dae40db (origin/main ca5653ea is the merge base, no merge needed), re-run by the reviewer: 693 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git log -p --first-parent --no-merges 9b1e7a94..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed lines; the only change is rf1's one added `Cache-Control: no-store` line; no merge commits; no DECISIONS.md ruling needed", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof re-read from raw files: check 177 PASS on the branch (back exit 1, `next act on ::1 allowed in 128s`, hits ['/first']) and FAIL on main through both clauses (back exit 0, hits ['/first', '/first']); per-check comparison shows no check where the branch fails and main does not", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV1-skill-referent",
+      "severity": "nit",
+      "lens": "docs / minimize reader load",
+      "location": "skills/browser/SKILL.md:96-97",
+      "claim": "Same as the verifier's open V2. '`back` counts on the site it goes back to, so leaving that site with `back` does not wait and going `back` to it does.' The nearest antecedent of 'that site' is 'the site it goes back to', which makes the first clause self-contradictory; the intended referent is the 429-held site of the paragraph. An agent reading the shipped skill still gets the gist from 'counts on the site it goes back to'.",
+      "evidence": "skills/browser/SKILL.md:96-97 as quoted; pr-diff-code.txt",
+      "reproduced": true,
+      "fix": "`back` is paced on the page it goes back to: leaving a held site with `back` does not wait, going `back` into one does."
+    },
+    {
+      "id": "RV2-back-fixture-two-fakes",
+      "severity": "nit",
+      "lens": "test behaviour / minimize reader load",
+      "location": "abx/tests/test_paced_refusal.py:105-142",
+      "claim": "The `back` fixture takes `held_site` only for its ABX_HOME and set_hold, then starts a second fake Chrome and re-points chrome.ensure and ABX_PORT at it; held_site's own server and `sent` stay running unused (both tests discard it: `set_hold, _ = held_site`). A reader has to work out which fake is live. The tests themselves are sound under both imagined edits: pacing `back` on the page it leaves fails (a) (refused, exit 1) and (b) (navigates, exit 0); an internal refactor that keeps the CDP traffic keeps them green.",
+      "evidence": "abx/tests/test_paced_refusal.py:106 `def back(held_site, monkeypatch, capsys)`, :147 and :161 `set_hold, _ = held_site`",
+      "reproduced": true,
+      "fix": "None for this PR: changing a test line now needs a DECISIONS.md ruling, which costs more than the clarity gained. A later cleanup could split held_site's pacing-state setup from its fake Chrome."
+    },
+    {
+      "id": "RV3-285-cached-429-shape",
+      "severity": "nit",
+      "lens": "cross-issue interaction",
+      "location": "stealth-check/t_abx.py:514",
+      "claim": "The Busy 429 server now sends `Cache-Control: no-store` (rf1, needed so check 177's no-second-request clause can fail on main). Open issue #285's Done-when plans a t_abx.py check on 'the [::1] 429 server' showing that `back` to its *cached* page prints no `backoff:` line. With no-store that page is never cached, so #285's check as written would pass vacuously; it needs its own cacheable 429 route. No defect in this PR.",
+      "evidence": "stealth-check/t_abx.py:514; gh issue view 285 Done-when: 'A t_abx.py check on the [::1] 429 server shows that `back` to its cached page prints no `backoff:` line'",
+      "reproduced": true,
+      "fix": "Gatekeeper: one comment on #285 noting the Busy server is no-store since #275, so its check needs a cacheable 429 path (e.g. a second handler without the header)."
+    }
+  ],
+  "summary": "Approve. The code change is the issue's proposed fix and nothing more: cmd_back hoists the history entry it already read into `prev` and passes pace.domain_of(prev['url']) to act(), exactly as cmd_open passes its URL's domain (cli.py:704-709, +1 net line). act() then reserves the slot, caps and 429 hold on the destination and still marks the landed domain in after(), so a redirect on the way back is covered as for open. No new CDP method (Page.navigateToHistoryEntry and Page.getNavigationHistory were already sent), no new tell; one isolated-world location read before pacing is skipped. Docs updated where behaviour changed: DESIGN-abx.md Pacing names the rule and SKILL.md tells the agent; README only lists back as paced, still true. Tests: two cli.main tests assert observable behaviour (exit code, first line naming the held site, whether Page.navigateToHistoryEntry reached Chrome, pacing.json kept or byte-identical) and the Pacer's sleep raises, so 'no sleep' is enforced; both were red on main for the bug. Check 177 runs inside check_429 while the hold is live and, after rf1's no-store line, fails on main through both clauses (raw r2-verifier files re-read). Tests diff since 9b1e7a94 is added lines only. Unit 693 passed at HEAD. Findings are three nits: the SKILL.md referent (verifier's V2, still open), the back fixture's unused second fake, and a note for #285 that the Busy server is now no-store. The proposed cross-site link click follow-up is not filed yet and has no existing issue (#78, closed, is the after() side), so it is returned as a new issue for the gatekeeper."
+}

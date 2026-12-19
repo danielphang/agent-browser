@@ -1,0 +1,42 @@
+$ cd abx && uv run pytest -q tests/test_profiles.py (new tests, before the fix)
+>       assert "default Chrome data dir" in usage_error(tmp_path, {"ABX_PROFILE": str(alias / "Default")})
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_profiles.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-272/test_default_chrome_data_dir_i5')
+env = {'ABX_PROFILE': '/System/Volumes/Data/Users/dphang/Library/Application Support/Google/Chrome/Default'}
+argv = ('snapshot',)
+
+    def usage_error(home, env=None, argv=("snapshot",)):
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_profiles.py:57: Failed
+__________ test_abx_port_alone_means_whatever_chrome_is_on_that_port ___________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-272/test_abx_port_alone_means_what0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107683750>
+
+    def test_abx_port_alone_means_whatever_chrome_is_on_that_port(tmp_path, monkeypatch):
+        """README: a Chrome you started yourself is `ABX_PORT=N`; its profile is not ~/.agent-chrome and that is fine."""
+        monkeypatch.setattr(chrome, "user_data_dir", lambda port: tmp_path / "by-hand")
+        run = run_with(tmp_path, {"ABX_PORT": "9338"})
+        run.check_profile()
+>       assert run.lines == []
+E       AssertionError: assert ['warning: th...rofiles.json'] == []
+E         
+E         Left contains one more item: 'warning: the Chrome on port 9338 runs profile /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dpha...t0/by-hand, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json'
+E         Use -v to get more diff
+
+tests/test_profiles.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_profiles.py::test_port_is_compared_as_a_number - abx.cli.Fa...
+FAILED tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[~/library/application support/google/chrome]
+FAILED tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[~/Library/Application Support/Google/chrome/Default]
+FAILED tests/test_profiles.py::test_default_chrome_data_dir_is_refused_by_another_path_to_the_same_folder
+FAILED tests/test_profiles.py::test_abx_port_alone_means_whatever_chrome_is_on_that_port
+5 failed, 26 passed in 0.08s
+exit=1

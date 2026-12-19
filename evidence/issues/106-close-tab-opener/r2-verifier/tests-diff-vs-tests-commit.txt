@@ -1,0 +1,216 @@
+$ git diff 007b520 HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index 95a1414..0fefae1 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -10,7 +10,7 @@ ALLOW = {
+     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
+     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+-    "Target.closeTarget",  # #106: `back` closes an adopted tab with no previous page (DECISIONS.md)
++    "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
+ }
+ 
+ # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
+@@ -24,7 +24,8 @@ TOKEN = re.compile(r"(?<![\w.])(" + "|".join(sorted(DOMAINS, key=len, reverse=Tr
+ 
+ NEVER = ["Runtime.enable", "Console.enable", "Log.enable", "Network.enable", "Fetch.enable",
+          "DOM.scrollIntoViewIfNeeded", "Input.insertText", "Input.synthesizeScrollGesture",
+-         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront"]
++         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront",
++         "Target.closeTarget"]  # #106 V106-1: closes a tab without its beforeunload, unlike a person's close
+ 
+ 
+ def sources():
+diff --git a/abx/tests/test_back_close.py b/abx/tests/test_back_close.py
+index 1a6a320..fd9c8c6 100644
+--- a/abx/tests/test_back_close.py
++++ b/abx/tests/test_back_close.py
+@@ -9,16 +9,15 @@ from abx import chrome, cli
+ 
+ 
+ class FakeCDP:
+-    def __init__(self, pages):
+-        self.pages, self.calls = pages, []
++    def __init__(self, pages, guarded=()):
++        self.pages, self.calls, self.guarded = pages, [], guarded  # guarded: tabs whose beforeunload shows "Leave site?"
+ 
+     async def send(self, method, params=None, *, session_id=None, **kw):
+         self.calls.append((method, params, session_id))
+         if method == "Target.getTargets":
+             return {"targetInfos": list(self.pages)}
+-        if method == "Target.closeTarget":
+-            self.pages[:] = [p for p in self.pages if p["targetId"] != params["targetId"]]
+-            return {"success": True}
++        if method == "Page.close":
++            self.pages[:] = [p for p in self.pages if session_id != "S-" + p["targetId"] or p["targetId"] in self.guarded]
+         return {}
+ 
+     async def attach(self, tid):
+@@ -103,7 +102,7 @@ def test_back_with_no_history_closes_the_adopted_tab_and_continues_in_its_opener
+     run, line1, cdp = back(home, "B", pages)
+ 
+     assert line1 == "ok"
+-    assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]  # browser-level, not on the tab's session
++    assert cdp.sent("Page.close") == [(None, "S-B")]  # on the tab's session: runs beforeunload, as Cmd+W does (V106-1)
+     assert not cdp.sent("Page.navigateToHistoryEntry")
+     assert run.tab.target_id == "A"
+     assert "closed tab: http://x/B" in run.lines
+@@ -130,7 +129,7 @@ def test_back_with_history_navigates_in_the_tab_and_closes_nothing(home):
+ 
+     assert line1 == "ok"
+     assert cdp.sent("Page.navigateToHistoryEntry") == [({"entryId": 0}, "S-B")]
+-    assert not cdp.sent("Target.closeTarget")
++    assert not cdp.sent("Page.close")
+     assert run.tab.target_id == "B"
+ 
+ 
+@@ -145,18 +144,50 @@ def test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing(home
+     run, line1, cdp = back(home, current, pages)
+ 
+     assert line1 == "error: no previous page in this tab"
+-    assert not cdp.sent("Target.closeTarget")
++    assert not cdp.sent("Page.close")
+     assert run.tab.target_id == current
+     assert json.loads(run.state_path.read_text())["targetId"] == current
+ 
+ 
+-def test_opener_left_hidden_after_the_close_is_an_error_not_ok(home):
+-    """Chrome may show another tab than the opener after the close; acting in a hidden tab is tell B5, so say so."""
++def test_opener_reported_hidden_after_the_close_still_continues_there(home):
++    """visibilityState is no signal for "Chrome shows another tab": an occluded window (locked screen, covered window)
++    reports hidden and focus emulation reports visible (r1-coder/spike-visibility-NOTE.md). So no check on it."""
+     pages = [page("A"), page("B", opener="A"), page("C", opener="A")]
+     FakeTab.history = {"A": 2, "B": 0}
+     FakeTab.visible = {"A": "hidden"}
+     run, line1, cdp = back(home, "B", pages)
+ 
+-    assert line1.startswith("error:") and "hidden" in line1
+-    assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]
++    assert line1 == "ok"
++    assert cdp.sent("Page.close") == [(None, "S-B")]
++    assert run.lines[-1] == "url=http://x/A title=title A"
+     assert json.loads(run.state_path.read_text())["targetId"] == "A"  # never left pointing at the closed tab
++
++
++def test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed(home, monkeypatch):
++    """V106-1: a page whose beforeunload asks "Leave site?" stays open after Page.close. abx must not print
++    `closed tab:` or move to the opener: exit 3 (hand off), still on that tab, no screenshot of a page that can't answer."""
++    async def no_wait(s):
++        pass
++    monkeypatch.setattr(cli.asyncio, "sleep", no_wait)
++    pages = [page("A"), page("B", opener="A")]
++    FakeTab.history = {"A": 2, "B": 0}
++    (home / "agents" / "main.json").write_text(json.dumps({"targetId": "B", "seen": ["A", "B"]}))
++    run = cli.Run(cli.parser().parse_args(["back"]), {"ABX_HOME": str(home), "ABX_PACE": "0"})
++    run.state = json.loads(run.state_path.read_text())
++    run.cdp = cdp = FakeCDP(pages, guarded={"B"})
++
++    async def go():
++        await run.attach()
++        try:
++            with pytest.raises(cli.Fail) as e:
++                await run.cmd_back()
++            return e.value
++        finally:
++            await run.close()
++    err = asyncio.run(go())
++
++    assert err.code == 3 and not err.shot and "Leave site?" in str(err)
++    assert cdp.sent("Page.close") == [(None, "S-B")]
++    assert not any(l.startswith("closed tab:") for l in run.lines)
++    assert run.tab.target_id == "B"
++    assert json.loads(run.state_path.read_text())["targetId"] == "B"
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 891cfe2..e992203 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -325,6 +325,10 @@ ALL_CHECKS = [
+     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+     "select: unknown option refused, nothing changed",
++    "back: no previous page in an adopted tab closes it, url= is its opener (#106)",
++    "back: click in the opener after the close lands visible and focused (#106)",
++    "back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1)",
++    "back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -419,6 +423,43 @@ def check_wait_popup():
+           "#34; Run.close() seen = targets at command start")
+ 
+ 
++def check_leave_guard():
++    """#106 V106-1: `back` closes an adopted tab the way a person's close does, running its beforeunload first. Without
++    user activation on the page Chrome closes it; after a click on it Chrome shows "Leave site?" and keeps it open, and
++    abx must hand that to the user instead of reporting the tab closed. Own agent (own window) and ABX_HOME, run after
++    the action-log check: the "it" agent's window and log stay untouched. The tab left behind the dialog is closed by
++    the harness afterwards."""
++    env = dict(ENV, ABX_AGENT="lg", ABX_HOME=str(RUN / "home-lg"))
++
++    def guard_tabs():
++        return [t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
++                if t.get("type") == "page" and "leaveguard.html" in t.get("url", "")]
++
++    abx("open", BASE + "/tabs.html", env=env)
++    s = abx("snapshot", env=env)
++    abx("click", ref(s.out, "link", "Open leave guard") or "e0", env=env)
++    r = abx("back", env=env)
++    ran = wait_for(lambda: "pagehide" in (t := abx("text", env=env).out) and t) or ""
++    ran = next((ln.strip() for ln in ran.splitlines() if "leave guard ran:" in ln), ran.strip()[-120:])
++    check(ALL_CHECKS[77], r.code == 0 and f"closed tab: {BASE}/leaveguard.html" in r.out and not guard_tabs()
++          and ran.endswith("leave guard ran: beforeunload pagehide"),
++          f"exit={r.code} out={r.out.strip()[-160:]!r} guard tabs left={len(guard_tabs())} tabs.html: {ran!r}",
++          "#106 V106-1; Page.close")
++
++    s = abx("snapshot", env=env)
++    abx("click", ref(s.out, "link", "Open leave guard") or "e0", env=env)
++    s = abx("snapshot", env=env)
++    abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: a close now shows "Leave site?"
++    r = abx("back", env=env)
++    time.sleep(1)
++    left = guard_tabs()
++    check(ALL_CHECKS[78], r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
++          f"exit={r.code} out={r.out.strip()[-200:]!r} guard tabs left={len(left)}", "#106 V106-1")
++    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
++        if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
++            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
++
++
+ def check_probe_controls():
+     """The A11 and B3 probes must be able to fail: trip each on a page of its own (excluded from the gating checks)."""
+     r = abx("open", BASE + "/index.html?tag=a11ctl&tamper=1")
+@@ -729,6 +770,23 @@ def run_checks():
+     check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
+           f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
+ 
++    # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
++    r = abx("back")
++    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
++                                                                         timeout=5).read()) if t.get("type") == "page"]
++    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
++    check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
++          and not any("page2.html" in u for u in left),
++          f"exit={r.code} out={r.out.strip()[-200:]!r} pages left={left}", "#106 back closes an adopted tab")
++    s9 = abx("snapshot")
++    hdr9 = s9.out.splitlines()[1] if len(s9.out.splitlines()) > 1 else ""
++    r = abx("click", ref(s9.out, "button", "Click me") or "e0")
++    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["page"].endswith("index.html")])
++    c = cl[-1] if cl else {}
++    check(ALL_CHECKS[76], s9.code == 0 and hdr9.startswith(U) and r.code == 0 and c.get("buttons") == 1
++          and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
++          f"snapshot header={hdr9!r} click exit={r.code} probe={c}", "#106; B5")
++
+     # 10 settle ------------------------------------------------------------------------------------------------------------
+     o = abx("open", BASE + "/slow.html?tag=slow")
+     s4 = abx("snapshot")
+@@ -924,6 +982,9 @@ def run_checks():
+           f"rows={len(rows)} cmds={n_cmds} bad={bad} missing keys={[sorted(keys - set(r_)) for r_ in rows if not keys <= set(r_)][:2]} "
+           f"typed text present={text in raw or 'x@y.z' in raw}", "Exit codes and logging")
+ 
++    # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
++    check_leave_guard()
++
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+     L = lines()

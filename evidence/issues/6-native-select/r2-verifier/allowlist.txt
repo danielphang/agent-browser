@@ -1,0 +1,12 @@
+$ git diff origin/main HEAD -- abx/abx | grep -nE "\"[A-Z][a-zA-Z]+\.[a-zA-Z]+\"|Runtime.enable|insertText|scrollIntoView|bringToFront|activateTarget|\.value\s*=|selectedIndex\s*="
+46:         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
+137:             await self.send("Input.dispatchKeyEvent", e)
+149:             await self.send("Input.dispatchKeyEvent", ev[down])
+161:+        nodes = (await self.send("Accessibility.getFullAXTree"))["nodes"]
+[exit 0]
+$ git show origin/main:abx/tests/test_allowlist.py | grep -n "getFullAXTree\|callFunctionOn\|dispatchKeyEvent"
+9:    "Accessibility.getFullAXTree", "DOM.getContentQuads", "DOM.getNodeForLocation", "DOM.resolveNode", "Page.createIsolatedWorld",
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+12:    "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+59:    for m in ["Accessibility.getFullAXTree", "Input.dispatchMouseEvent", "Input.dispatchKeyEvent",
+[exit 0]

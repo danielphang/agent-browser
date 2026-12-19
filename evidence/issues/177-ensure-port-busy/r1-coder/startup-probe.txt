@@ -1,0 +1,42 @@
+# Every /json/version probe (10 ms apart) from launch until Chrome answers, 3 throwaway launches on port 9368.
+# Question: does a starting Chrome ever give anything but a refused connection before its answer? (decides whether a non-Chrome answer after launch may fail at once)
+$ uv run --project abx python startup_probe.py 9368 <scratch>
+    """Launch a throwaway Chrome like chrome.ensure does and classify every /json/version probe until it answers."""
+    import json, shutil, subprocess, sys, time, urllib.request, urllib.error
+    from collections import Counter
+    from pathlib import Path
+    
+    port, base = int(sys.argv[1]), Path(sys.argv[2])
+    for run in range(3):
+        prof = base / f"startup-{run}"
+        shutil.rmtree(prof, ignore_errors=True)
+        t0 = time.monotonic()
+        subprocess.run(["open", "-na", "Google Chrome", "--args", f"--user-data-dir={prof}", f"--remote-debugging-port={port}",
+                        "--remote-debugging-address=127.0.0.1", "--no-first-run", "--no-default-browser-check"], check=True)
+        seen, order = Counter(), []
+        while time.monotonic() - t0 < 20:
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1) as r:
+                    url = json.load(r)["webSocketDebuggerUrl"]
+                kind = "chrome"
+            except urllib.error.HTTPError as e:
+                kind = f"HTTPError {e.code}"
+            except urllib.error.URLError as e:
+                kind = f"URLError({type(e.reason).__name__})"
+            except Exception as e:
+                kind = type(e).__name__
+            seen[kind] += 1
+            if not order or order[-1][0] != kind:
+                order.append((kind, round(time.monotonic() - t0, 3)))
+            if kind == "chrome":
+                break
+            time.sleep(0.01)
+        print(f"run {run}: outcomes {dict(seen)}; first seen at s: {order}")
+        pid = (prof / "SingletonLock").readlink().name.rpartition("-")[2]
+        subprocess.run(["kill", pid]); time.sleep(2)
+        shutil.rmtree(prof, ignore_errors=True)
+run 0: outcomes {'URLError(ConnectionRefusedError)': 19, 'chrome': 1}; first seen at s: [('URLError(ConnectionRefusedError)', 0.052), ('chrome', 0.462)]
+run 1: outcomes {'URLError(ConnectionRefusedError)': 15, 'chrome': 1}; first seen at s: [('URLError(ConnectionRefusedError)', 0.05), ('chrome', 0.373)]
+run 2: outcomes {'URLError(ConnectionRefusedError)': 16, 'chrome': 1}; first seen at s: [('URLError(ConnectionRefusedError)', 0.061), ('chrome', 0.396)]
+exit=0
+pgrep exit=1 (1 = no Chrome left)

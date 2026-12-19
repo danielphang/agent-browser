@@ -1,0 +1,24 @@
+base HEAD 5787421934d79a6bae5171b9969f2554a0999491; each mutation applied to a copy of the tree, suite run, file restored
+23:MAX_WAIT_S = 0.0
+=== mutation: default MAX_WAIT_S 540 -> 0 (every paced wait refused, even the 2.5 s gap)
+511 passed in 14.03s
+23:MAX_WAIT_S = 3.0
+=== mutation: default MAX_WAIT_S 540 -> 3 (ordinary gaps refused about half the time)
+511 passed in 15.10s
+23:MAX_WAIT_S = 3000.0
+=== mutation: default MAX_WAIT_S 540 -> 3000 (over the 600 s tool timeout: issue reappears for waits 600-3000 s)
+511 passed in 14.15s
+184:        if (seconds := float(value)) >= 0 and False:
+=== mutation: control: max_wait() always raises
+FAILED tests/test_tabs.py::test_adopted_tab_and_known_tabs_are_not_adopted_again
+FAILED tests/test_upload.py::test_upload_clicks_then_sets_the_files_on_the_input_chrome_names
+FAILED tests/test_upload.py::test_upload_without_a_chooser_fails_and_undoes_the_interception
+FAILED tests/test_upload.py::test_upload_two_files_into_a_single_file_input_is_refused
+FAILED tests/test_upload.py::test_upload_one_file_into_a_single_file_input - ...
+FAILED tests/test_upload.py::test_upload_into_a_folder_input_is_refused - abx...
+FAILED tests/test_upload.py::test_upload_clicks_with_the_see_through_file_input_guard
+FAILED tests/test_upload.py::test_upload_never_disables_the_page_domain - abx...
+FAILED tests/test_upload.py::test_upload_in_a_cross_site_iframe_is_refused_before_any_click
+FAILED tests/test_upload.py::test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click
+FAILED tests/test_upload.py::test_upload_in_a_same_site_iframe_uses_the_frame_world
+115 failed, 396 passed in 9.88s

@@ -1,0 +1,14 @@
+# branch: tests commit 6791b76 + fix in the working tree
+$ cd <scratch>/cwd && uv run --project <worktree>/abx python evidence/issues/172-port-profile-boundary/r1-coder/repro_relative.py
+cwd: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i172/cwd
+ABX_PROFILE: Users/dphang/Library/Application Support/Google/Chrome
+guard: passed
+Run.profile (goes into --user-data-dir): /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i172/cwd/Users/dphang/Library/Application Support/Google/Chrome
+that dir from Chrome's cwd /: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i172/cwd/Users/dphang/Library/Application Support/Google/Chrome
+is the everyday Chrome data dir: False
+exit=0
+$ cd / && uv run --project <worktree>/abx python evidence/issues/172-port-profile-boundary/r1-coder/repro_relative.py
+cwd: /
+ABX_PROFILE: Users/dphang/Library/Application Support/Google/Chrome
+guard: refused, exit 2: /Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
+exit=0

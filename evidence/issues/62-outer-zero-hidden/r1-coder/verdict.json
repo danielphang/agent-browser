@@ -1,0 +1,28 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 62",
+    "evidence/issues/16-local-probes/r1-verifier/outer-repro.txt",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt",
+    "evidence/issues/16-local-probes/r1-verifier/outer_repro.py",
+    "TELLS.md",
+    "DECISIONS.md",
+    "stealth-check/t_abx.py (A4 check)",
+    "stealth-check/www/probe.js",
+    "stealth-check/server.py"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main -- abx/tests stealth-check/t_abx.py is empty; docs-only, no tests commit)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof 1: TELLS.md row for outer=0 on hidden pages (A12, cross-referenced from A4/A10 and the coverage table)", "result": "pass", "evidence": "docs-diff.txt"},
+    {"name": "issue proof 2: research run, throwaway Chrome on 9348 + local probe site, outer/inner/vis/focus per window state (fresh, reload, navigate, background tab, minimised, covered by a second window, each undone)", "result": "pass", "evidence": "research.txt"},
+    {"name": "issue proof 3: occluded but unminimised window on an UNLOCKED screen reports outer=0?", "result": "not-exercised", "evidence": "screen-state.txt shows com.apple.loginwindow (screen locked): every page was hidden, so the covered-window rows in research.txt cannot separate occlusion from the lock. Needs one run of research_outer.py on an unlocked screen."}
+  ],
+  "findings": [],
+  "summary": "Docs + research only, no abx code. Added TELLS A12: a document created while its page is hidden reports outerWidth/outerHeight=[0,0] (inner correct), a headless-like trait; cross-referenced from A10 and the env.headless.traits coverage row; DECISIONS.md records no abx mitigation (patching or emulating window size would be a worse tell, B4/B7). research.txt (screen locked): fresh load in a visible window = [1200,1546] and keeps it after going hidden; every later reload/navigation = [0,0] in all states, and stays 0 after restore until the next document. Unlocked-screen occlusion question is not-exercised; proposed as a needs-user follow-up."
+}

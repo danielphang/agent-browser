@@ -1,0 +1,11 @@
+$ uv run --project abx python evidence/issues/3-snapshot-modal-first/r3-review/half_cap_under_cap.py   (HEAD)
+branch: 7564 chars (cap 12000); 'Close modal' lines: 1; truncated: False
+branch line before note: []
+exit=0
+
+$ grep -n "_modal(node)\|modal = " abx/abx/page.py   (R3-3: computed once per node)
+102:def _modal(node):
+103:    """AX `modal` property: true for aria-modal and showModal(), false for show(), drawers and plain role=dialog."""
+125:        modal = _rendered(node) and _modal(node)
+126:        if modal and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
+129:        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (

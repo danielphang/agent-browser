@@ -1,0 +1,31 @@
+{
+  "stage": "issue-8-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/8-file-upload/r2-verifier/verdict.json", "evidence/issues/8-file-upload/r2-verifier/extra-run.txt",
+    "evidence/issues/8-file-upload/r2-verifier/extra/upload3.html", "abx/abx/cli.py", "abx/abx/page.py",
+    "abx/tests/test_upload.py", "stealth-check/t_upload.py", "stealth-check/www/upload.html", "DECISIONS.md", "TELLS.md",
+    "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "V2-1 reproduced first: new overlay case in t_upload.py (opacity:0 input over a button, both refs) red before the fix: `not clickable (covered by #document-fragment)` for the button (hit lands in the input's UA shadow; same refusal as the verifier's `covered by input`) and `not clickable (hidden)` for the input. The 21st FAIL (`a later click`) in this run was my test-ordering bug (overlay section reopened the page before the stale-ref click), fixed by moving the overlay section last", "result": "pass", "evidence": "red-overlay.txt"},
+    {"name": "V2-1 fixed: t_upload.py 21/21 on throwaway Chrome 9339; both overlay refs exit 0 `uploaded: resume.txt`, page sees trusted click -> input -> change on #overlay with the file; off-screen honeypot still refused `not clickable (off-screen)`; all earlier cases unchanged", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "verifier's own repro verify8r2.py rerun: CASE R1 button and input refs now exit 0 `uploaded: a.txt`; R2-R7 unchanged (folder still refused, plain upload after it lands)", "result": "pass", "evidence": "verify8r2-rerun.txt"},
+    {"name": "unit suite: 205 passed (no test edited; click_ref(ref) signature kept so test_upload.py's stub still fits)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "test changes this round are additions only: overlay widget in upload.html, section 5 in t_upload.py; no assertion removed or loosened", "result": "pass", "evidence": "test-diff-r3.txt"},
+    {"name": "focus: frontmost app unchanged by upload", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow); see INFO line in integration-upload.txt"},
+    {"name": "full integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "lane constraint: only lane A runs t_abx.py; `click` path is unchanged (file_ok is false unless the command is upload) and the unit suite covers it"}
+  ],
+  "findings": [
+    {"id": "C3-1", "severity": "nit", "lens": "design", "location": "abx/abx/page.py STYLE_JS/COVER_JS, click_node(file_ok); abx/abx/cli.py click_ref",
+      "claim": "V2-1 fix: a `file_ok` flag (true only when the command is `upload`) makes STYLE_JS ignore opacity on a file input and COVER_JS accept a hit inside a file input. Size, visibility:hidden, off-screen and other covers still refuse; `click` unchanged. Cost recorded in DECISIONS D-8: an opacity:0 file input that covers nothing is no longer refused by upload (off-screen honeypot still is). Flag derived from args.command inside click_ref rather than a new parameter, so the unit test stub click_ref(ref) is untouched.",
+      "evidence": "integration-upload.txt"},
+    {"id": "C3-2", "severity": "nit", "lens": "response", "location": "V2-2",
+      "claim": "No change: a refusal after the chooser opened leaves it unanswered (no cancel). Already documented as a C16 residual; a later upload still works (verify8r2-rerun.txt CASE R7).",
+      "evidence": "verify8r2-rerun.txt"},
+    {"id": "C3-3", "severity": "nit", "lens": "response", "location": "V2-3 (r1 V-2 accept=)",
+      "claim": "Not fixed here; returned as a new issue in the coder output (accept= mismatch set without warning).",
+      "evidence": "../r1-verifier/extra-run.txt"}
+  ],
+  "summary": "V2-1 reproduced (red-overlay.txt) and fixed for upload only: see-through file inputs no longer trip the hidden/covered guard (page.py +file_ok, cli.py 1 line). t_upload.py 21/21 with a new overlay case for both refs, verifier repro R1 now exit 0, units 205 passed. V2-2 acknowledged (C16 residual), V2-3 proposed as a new issue."
+}

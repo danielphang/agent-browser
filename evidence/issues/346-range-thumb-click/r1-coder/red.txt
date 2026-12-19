@@ -1,0 +1,54 @@
+$ git rev-parse HEAD (main's abx code; tests and fixture uncommitted on top)
+3ca93db0eb0a5965ee18211753776a611ed46297
+$ cd abx && uv run pytest -q
+layout = ((22, 194, 16, 200), (22, 194, 16, 200), (22, 378, 16, 16))
+
+    @pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS)
+    def test_click_on_a_range_presses_inside_its_thumb(layout):
+        cdp = RangeCDP(layout)
+        asyncio.run(Tab(cdp, "T", "S").click_node(INPUT))
+        x, y, w, h = layout[2]
+>       assert [(p["type"], x <= p["x"] < x + w and y <= p["y"] < y + h) for p in buttons(cdp)] == [
+            ("mousePressed", True), ("mouseReleased", True)], buttons(cdp)
+E       AssertionError: [{'type': 'mousePressed', 'x': 31.522871959423206, 'y': 248.5039662819938, 'button': 'left', ...}, {'type': 'mouseReleased', 'x': 31.522871959423206, 'y': 248.5039662819938, 'button': 'left', ...}]
+E       assert [('mousePress...ased', False)] == [('mousePress...eased', True)]
+E         
+E         At index 0 diff: ('mousePressed', False) != ('mousePressed', True)
+E         Use -v to get more diff
+
+tests/test_range_click.py:83: AssertionError
+__________ test_click_on_a_range_presses_inside_its_thumb[big thumb] ___________
+
+layout = ((22, 417, 400, 12), (22, 401, 400, 44), (378, 401, 44, 44))
+
+    @pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS)
+    def test_click_on_a_range_presses_inside_its_thumb(layout):
+        cdp = RangeCDP(layout)
+        asyncio.run(Tab(cdp, "T", "S").click_node(INPUT))
+        x, y, w, h = layout[2]
+>       assert [(p["type"], x <= p["x"] < x + w and y <= p["y"] < y + h) for p in buttons(cdp)] == [
+            ("mousePressed", True), ("mouseReleased", True)], buttons(cdp)
+E       AssertionError: [{'type': 'mousePressed', 'x': 193.96554692356486, 'y': 420.56992537353506, 'button': 'left', ...}, {'type': 'mouseReleased', 'x': 193.96554692356486, 'y': 420.56992537353506, 'button': 'left', ...}]
+E       assert [('mousePress...ased', False)] == [('mousePress...eased', True)]
+E         
+E         At index 0 diff: ('mousePressed', False) != ('mousePressed', True)
+E         Use -v to get more diff
+
+tests/test_range_click.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[low]
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[high]
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[vertical]
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[big thumb]
+4 failed, 776 passed in 74.58s (0:01:14)
+(pytest exits 1 when a test fails; the exit line above was lost to a shell quirk, so the new file is rerun below)
+$ cd abx && uv run pytest -q tests/test_range_click.py
+
+tests/test_range_click.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[low]
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[high]
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[vertical]
+FAILED tests/test_range_click.py::test_click_on_a_range_presses_inside_its_thumb[big thumb]
+4 failed, 1 passed in 0.04s
+exit 1

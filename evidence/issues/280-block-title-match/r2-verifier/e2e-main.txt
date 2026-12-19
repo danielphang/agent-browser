@@ -1,0 +1,63 @@
+# main = git archive origin/main a36d9e70 abx -> $S/main-tree; S=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v280r2
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-280/evidence/issues/280-block-title-match/r2-verifier/e2e_probe.py $S/main-tree/abx $S/run-main
+so
+  open exit=3 line1='error: challenge' line2="challenge: block page (mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflo"
+  snapshot exit=3 line1='error: challenge' line2="challenge: block page (mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflo"
+  mult=2.0
+gh
+  open exit=3 line1='error: challenge' line2='challenge: block page (Git push: Access denied · Issue #42 · acme/tool) — ask the user to solve it in the "vgh'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Git push: Access denied · Issue #42 · acme/tool) — ask the user to solve it in the "vgh'
+  mult=2.0
+jury
+  open exit=3 line1='error: challenge' line2='challenge: block page (Jury duty: Attention Required for all summoned residents) — ask the user to solve it in'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Jury duty: Attention Required for all summoned residents) — ask the user to solve it in'
+  mult=2.0
+akamai
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/akamai title=Access Denied'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/akamai · Access Denied'
+  mult=1.0
+px
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/px title=Access to this page has been denied.'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/px · Access to this page has been denied.'
+  mult=1.0
+cf
+  open exit=3 line1='error: challenge' line2='challenge: block page (Just a moment...) — ask the user to solve it in the "vcf" window, then continue'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Just a moment...) — ask the user to solve it in the "vcf" window, then continue'
+  mult=2.0
+cf1020
+  open exit=3 line1='error: challenge' line2='challenge: block page (Access denied | www.shop.test used Cloudflare to restrict access) — ask the user to sol'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Access denied | www.shop.test used Cloudflare to restrict access) — ask the user to sol'
+  mult=2.0
+upper
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/upper title=ACCESS DENIED'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/upper · ACCESS DENIED'
+  mult=1.0
+padded
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/padded title=Access Denied'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/padded · Access Denied'
+  mult=1.0
+scripted
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/scripted title=Access to this page has been denied.'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/scripted · Access to this page has been denied.'
+  mult=1.0
+docs
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/docs title=Access Denied | Example Docs'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/docs · Access Denied | Example Docs'
+  mult=1.0
+help
+  open exit=3 line1='error: challenge' line2='challenge: block page (Access denied | Troubleshooting sign-in | Example Help Center) — ask the user to solve '
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Access denied | Troubleshooting sign-in | Example Help Center) — ask the user to solve '
+  mult=2.0
+shop
+  open exit=3 line1='error: challenge' line2='challenge: block page (Access denied | Example Shop) — ask the user to solve it in the "vshop" window, then co'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Access denied | Example Shop) — ask the user to solve it in the "vshop" window, then co'
+  mult=2.0
+cf1020lc
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/cf1020lc title=access denied | shop.test used cloudflare to restrict access'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/cf1020lc · access denied | shop.test used cloudflare to restrict access'
+  mult=1.0
+attn
+  open exit=3 line1='error: challenge' line2='challenge: block page (Attention Required! | Cloudflare) — ask the user to solve it in the "vattn" window, the'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Attention Required! | Cloudflare) — ask the user to solve it in the "vattn" window, the'
+  mult=2.0
+[exit 0]

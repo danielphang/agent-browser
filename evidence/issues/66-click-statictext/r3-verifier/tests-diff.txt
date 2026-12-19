@@ -1,0 +1,18 @@
+$ git diff 55671fd HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (since the rf1 tests commit 55671fd)
+[exit 0, empty = untouched]
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+25	0	stealth-check/t_abx.py
+15	0	stealth-check/www/index.html
+$ git diff 71db8fe~1 71db8fe   (fix wave rf2, the only non-evidence change since r2)
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index ce76465..6b1336b 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -123,7 +123,6 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
+-  `(not an element)` means the ref is a `StaticText`: click the link or button that contains that text instead.
+   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+   located from a screenshot. Points outside the visible page are refused.
+ - `abx type <eN> "<text>" [--clear]` — click the field, then type the text key by key. `--clear` first selects all

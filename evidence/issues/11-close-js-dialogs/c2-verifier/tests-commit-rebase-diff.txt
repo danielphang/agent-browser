@@ -1,0 +1,34 @@
+$ diff <(git show 80a526b -- stealth-check/t_abx.py abx/tests | grep -E "^[-+][^-+]") <(git show f6fd543 -- ... same)
+148c148
+< +    o = abx("open", BASE + "/dialog.html?tag=dlg")
+---
+> +    o = abx("open", BASE + "/jsdialog.html?tag=dlg")
+154c154
+< +            page_line("dialog.html", "dlg")))
+---
+> +            page_line("jsdialog.html", "dlg")))
+158c158
+< +                      f"{(page_line('dialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
+---
+> +                      f"{(page_line('jsdialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
+160c160
+< +    check(ALL_CHECKS[44], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
+---
+> +    check(ALL_CHECKS[87], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
+163c163
+< +    check(ALL_CHECKS[45], r.code == 0 and pl is not None and r.secs < 12
+---
+> +    check(ALL_CHECKS[88], r.code == 0 and pl is not None and r.secs < 12
+167c167
+< +    check(ALL_CHECKS[46], r.code == 0 and pl is not None and r.secs < 12
+---
+> +    check(ALL_CHECKS[89], r.code == 0 and pl is not None and r.secs < 12
+170c170
+< +    check(ALL_CHECKS[47], r.code == 0 and pl is not None and r.secs < 12
+---
+> +    check(ALL_CHECKS[90], r.code == 0 and pl is not None and r.secs < 12
+172c172
+< +    check(ALL_CHECKS[48], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
+---
+> +    check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
+[exit 1]

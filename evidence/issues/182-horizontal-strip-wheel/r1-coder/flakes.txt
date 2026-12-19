@@ -1,0 +1,10 @@
+integration run 1 (integration.txt, HEAD f73fc05): SUMMARY: 140 PASS, 1 FAIL, 5 not exercised, 269 INFO; exit 1
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.6s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8771/waitpopup.html · Popup during wait\n- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome\'s 5 s user-ac'  [#34; Run.close() seen = targets at command star
+
+integration run 2 (integration-run2.txt, same abx/ and stealth-check/ as f73fc05): SUMMARY: 141 PASS, 0 FAIL, 5 not exercised, 269 INFO; exit 0
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (4.7s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://127.0.0.1:8771/waitpopup.html?popup=1\nhttp://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait\n- StaticText "Issue #34: the button op'  [#34; Run.close() seen = targets at command star
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=False  [#34; DECISIONS Known gaps (measured)]
+
+The one FAIL in run 1 is the #34 wait-popup check, open flake #149 (same signature: wait took 5.6 s, the popup tab not adopted); it passes in run 2. The #182 diff does not touch tabs, wait or adoption (git diff origin/main --stat -- abx/abx: page.py only, click_node/strip/wheel).
+ abx/abx/page.py | 60 +++++++++++++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 54 insertions(+), 6 deletions(-)

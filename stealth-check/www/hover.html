@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf-8><title>Hover menus</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4;margin:0 0 8px}
+ .bar{display:flex;gap:60px;margin:20px 0 200px}
+ .menu{position:relative;width:180px}
+ .menu > button{width:100%;font-size:20px;padding:8px}
+ .sub{display:none;position:absolute;top:100%;left:0;width:100%;background:#fff;border:1px solid #888;z-index:2}
+ .sub button{display:block;width:100%;font-size:18px;padding:8px}
+ #cssmenu:hover .sub{display:block}  /* CSS-only menu */
+</style>
+<body>
+<h1>Hover menus</h1>
+<pre id=out>running</pre>
+<div class=bar>
+ <div class=menu id=cssmenu>
+  <button id=css-top>Products</button>
+  <div class=sub><button role=menuitem id=css-laptops>Laptops</button><button role=menuitem id=css-phones>Phones</button></div>
+ </div>
+ <div class=menu id=jsmenu>
+  <button id=js-top>Account</button>
+  <div class=sub id=jssub><button role=menuitem id=js-settings>Settings</button><button role=menuitem id=js-signout>Sign out</button></div>
+ </div>
+</div>
+<p id=chosen>chosen: none</p>
+<script>
+// JS menu: opens on mouseenter, closes 300 ms after mouseleave (a common site pattern).
+const jm = document.getElementById('jsmenu'), js = document.getElementById('jssub');
+let closeT = null;
+jm.addEventListener('mouseenter', () => { clearTimeout(closeT); js.style.display = 'block'; });
+jm.addEventListener('mouseleave', () => { closeT = setTimeout(() => { js.style.display = ''; }, 300); });
+document.querySelectorAll('.sub button').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('chosen').textContent = 'chosen: ' + b.id; }));
+</script>
+<script src=probe.js></script>
+</body>

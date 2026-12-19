@@ -1,0 +1,19 @@
+$ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx python /Users/dphang/dev/agent-browser-wt/issue-184/evidence/issues/184-skill-portable-path/r1-coder/check_act_list.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/skills/browser/SKILL.md
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx/abx/cli.py
+SKILL.md   : open click hover type select press scroll upload back
+parser act : open click hover type select press scroll upload back
+missing from SKILL.md: none
+not act commands     : none
+[exit 0]
+
+$ grep -n 'parents=\[act\]' abx/abx/cli.py
+107:    sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url")
+108:    sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
+110:    sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
+112:    s = sub.add_parser("type", help="click a field and type text", parents=[act])
+116:    s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
+119:    sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
+120:    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
+124:                                      "choose files in it", parents=[act])
+127:    sub.add_parser("back", help="go back one page", parents=[act])
+[exit 0]

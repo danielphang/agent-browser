@@ -1,0 +1,8 @@
+$ git diff 735c901..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+exit=0
+
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www | grep -E "^-[^-]" (removed test lines vs main)
+grep_exit=1 (1 = none removed)
+
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md --stat
+exit=0

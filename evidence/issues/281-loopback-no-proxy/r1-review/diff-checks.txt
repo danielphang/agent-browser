@@ -1,0 +1,14 @@
+# HEAD e2a5cb5f, tests commit 0aad8021
+$ git log -p --first-parent --no-merges 0aad8021..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git log --merges --oneline 0aad8021..HEAD
+exit=0
+$ git diff origin/main...HEAD --stat -- abx/abx abx/pyproject.toml abx/uv.lock abx/tests
+ abx/abx/cdp.py           |  2 +-
+ abx/abx/chrome.py        |  6 +++--
+ abx/pyproject.toml       |  2 +-
+ abx/tests/test_launch.py | 58 +++++++++++++++++++++++++++++++++++++++++++++++-
+ abx/uv.lock              |  2 +-
+ 5 files changed, 64 insertions(+), 6 deletions(-)
+$ rg -n "\"[A-Z][A-Za-z]+\.[a-z][A-Za-z]+\"" over the code diff (new CDP method strings)
+(none above = no CDP method string added to abx/abx)

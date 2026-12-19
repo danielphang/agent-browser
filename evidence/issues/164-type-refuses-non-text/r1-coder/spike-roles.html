@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><body>
+<div id=divbtn role=button tabindex=0>Div button</div><a id=abtn href=# role=button>A button</a>
+<input id=combo role=combobox><div id=dcombo role=combobox tabindex=0>pick</div><div id=sw role="switch checkbox" tabindex=0>s</div>
+<div id=tabi role=tab tabindex=0>t</div><div id=lb role=listbox tabindex=0>l</div><div id=plain tabindex=0>p</div>
+<div id=cebtn role=button contenteditable>x</div><input id=t>
+<pre id=out></pre>
+<script>
+const NO_TEXT = function () {
+  if (!this.matches?.('input, textarea, select, button, a[href]') || this.matches(':read-write')) return '';
+  if (this.matches(':disabled')) return 'disabled ' + this.localName;
+  if (this.readOnly) return 'read-only ' + this.localName;
+  return this.localName === 'a' ? 'link' : this.localName === 'input' ? this.type : this.localName;
+};
+const ROLES = ['button', 'checkbox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'radio', 'switch', 'tab'];
+const FOCUS = function () {
+  const doc = this.ownerDocument;
+  let el = doc.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el || el === doc.body || el === doc.documentElement) return el?.isContentEditable ? '' : 'body';
+  if (el.matches(':read-write')) return '';
+  const role = el.getAttribute('role')?.trim().split(/\s+/)[0];
+  return ROLES.includes(role) ? role : NO_TEXT.call(el);
+};
+const rows = [];
+for (const id of ['divbtn','abtn','combo','dcombo','sw','tabi','lb','plain','cebtn','t']) {
+  document.getElementById(id).focus();
+  rows.push(`${id}: pre=${JSON.stringify(NO_TEXT.call(document.getElementById(id)))} post=${JSON.stringify(FOCUS.call(document.getElementById(id)))} active=${document.activeElement.id}`);
+}
+document.getElementById('out').textContent = rows.join('\n');
+</script>

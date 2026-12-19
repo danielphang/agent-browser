@@ -1,0 +1,20 @@
+{
+  "stage": "issue-15-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["gh issue view 15", "gh pr view 69", "TELLS.md (origin/main vs branch diff)", "stealth-check/t_abx.py", "stealth-check/www/probe.js", "evidence/issues/15-tells-status/INTENT.md", "evidence/issues/15-tells-status/r1-coder/*", "evidence/issues/19-named-profiles/r2-verifier/integration.txt", "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/scripts/gate.py"],
+  "checks": [
+    {"name": "unit suite on the branch (191 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "docs-only: no file under abx/, stealth-check/, skills/, bin/ changed vs origin/main (tests untouched); t_abx.py/www last changed in 7f5846a (#16), before the cited run", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "coder's check_names.py re-run by verifier: 29 quoted names in TESTED rows all in ALL_CHECKS and PASS in the cited run (exit 0)", "result": "pass", "evidence": "coder-checker-rerun.txt"},
+    {"name": "independent AST check: every name quoted in a TESTED row resolves to a check() call with gating on; INFO-only checks (C3 offset) are only cited by TODO rows; table rows keep header cell count", "result": "pass", "evidence": "gating-check.txt"},
+    {"name": "both checkers are sensitive: mutant TELLS.md (bogus C6 name, C3 flipped to TESTED) makes both exit 1", "result": "pass", "evidence": "checker-mutation.txt"},
+    {"name": "TODO notes are accurate: C3 'click: offset from centre (C3)' and B6 'B6 focus/blur during …' are gating=False and appear only as INFO lines in the cited run", "result": "pass", "evidence": "info-lines-and-cited-run.txt"},
+    {"name": "fresh t_abx.py integration run on this branch", "result": "not-exercised", "evidence": "Docs-only change (diff-scope.txt): no browser behaviour changed, and the brief allows integration only in lane A, which this verifier was not assigned. The cited run (evidence/issues/19-named-profiles/r2-verifier/integration.txt) used the identical t_abx.py/www."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "fit", "location": "PR #69 body / r1-coder/provenance.txt", "claim": "Issue #15 asks for 'a passing run'. The cited run exits 1 (49 PASS, 3 FAIL): the 3 FAILs are focus checks marked NOT EXERCISED because the screen was locked, none of them cited by TELLS.md. Every cited check PASSes in it, so the mapping is proven, but the PR should say the run as a whole was exit 1 for that reason (or a lane-A run with the screen unlocked could replace it).", "evidence": "info-lines-and-cited-run.txt", "reproduced": true, "fix": "One sentence in REPORT.md/PR body naming the 3 screen-locked focus FAILs as not-exercised and uncited."},
+    {"id": "V2", "severity": "nit", "lens": "fit", "location": "issue #15 body: 'Rows that remain TODO and are testable locally become separate issues'", "claim": "No open issue exists yet for the locally testable TODO rows C3, C9, C13, C14, B6, B9 (B8 is covered by #14/#60). Returned below as new_issues for the orchestrator to file.", "evidence": "open-issues-vs-todo.txt", "reproduced": true, "fix": "File the new_issues from this verifier's output."}
+  ],
+  "summary": "Docs-only change verified. Every check name the new TELLS.md cites for a TESTED row is a gating check in the current t_abx.py and a PASS line in the latest full run on identical harness code; rows left TODO (C3, C9, C13, C14, B6) correctly cite only INFO lines or unit tests. Two independent checkers agree and both fail on a mutant. Unit suite green; no code or test touched. Only nits: the cited run's overall exit 1 (screen-locked focus checks) should be stated, and remaining locally-testable TODO rows still need issues."
+}

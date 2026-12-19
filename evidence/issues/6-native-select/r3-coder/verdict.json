@@ -1,0 +1,30 @@
+{
+  "stage": "issue-6-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "evidence/issues/6-native-select/r2-verifier/verify.sh",
+    "evidence/issues/6-native-select/r2-verifier/verify.txt", "evidence/issues/6-native-select/r2-verifier/snapshot-options.sh",
+    "evidence/issues/6-native-select/r2-verifier/snapshot-options.txt", "evidence/issues/6-native-select/r2-verifier/edge2.html",
+    "evidence/issues/6-native-select/r2-verifier/jump.html", "evidence/issues/6-native-select/r2-coder/verdict.json",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/cdp.py", "abx/tests/test_select.py", "stealth-check/t_abx.py",
+    "stealth-check/www/select.html", "skills/browser/SKILL.md", "DECISIONS.md"],
+  "checks": [
+    {"name": "V3, V4, V6 reproduced before the fix on a throwaway Chrome (9353): Mars -> exit 1 'could not select' with planet left on Mercury (trusted change); Cherry (hidden) selected; jump menu -> raw 'CDPError: DOM.resolveNode ...' with the page on ?v=gb", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "red: the two new r3 unit tests fail against the r2 production code", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the fix (142 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "after the fix: Mars and Cherry refused before any input ('option ... is disabled or hidden', no planet change before Venus in the probe); Venus and Coconut still selected with trusted input+change, untrustedInput False, cdpEver False; jump menu -> 'error: the page changed while selecting (now http://127.0.0.1:8799/jump.html?tag=jumped&v=gb); run snapshot'", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "integration t_abx.py: 44 PASS incl. the 3 select checks; same result as r2-verifier", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (3 FAIL lines marked NOT EXERCISED)", "result": "not-exercised", "evidence": "integration.txt: screen locked (frontmost=com.apple.loginwindow)"},
+    {"name": "test changes since the tests commit 3850532: additions, plus the r2 relaxation of typed == 'Z' now bounded (len <= 3, V5); orchestrator to rule on it (DECISIONS.md #6 entry)", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {"id": "R3-1", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py format_snapshot",
+     "claim": "The snapshot still lists disabled-optgroup and hidden options as plain 'option' lines (AX tree); abx select now refuses them with a clear error before any input, so an agent learns on the first try. Marking them in the snapshot would be a separate change to the snapshot format.",
+     "evidence": "repro-after.txt (Mars, Cherry refused)", "reproduced": true},
+    {"id": "R3-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_select",
+     "claim": "Selecting an option can still pass a hidden option on the way (Coconut passes Cherry: trusted change to Cherry first), the same as a keyboard user and already covered by C16(b).",
+     "evidence": "repro-after.txt (probe changes fruit Cherry then Coconut)", "reproduced": true}
+  ],
+  "summary": "V3: SELECT_JS marks an option unavailable when it matches :disabled (covers <optgroup disabled>) or is hidden (V6, honeypot risk); pick_option refuses it before any input. V4: a CDPError while typing (a change handler navigated or replaced the select) becomes 'the page changed while selecting (now <url>); run snapshot'. V5: the relaxed test assertion gets the len(typed) <= 3 bound and the DECISIONS entry is reworded as a proposal for the orchestrator to rule. SKILL.md and DECISIONS.md updated. Unit 142 passed; integration 44 PASS, 3 not-exercised (screen locked)."
+}

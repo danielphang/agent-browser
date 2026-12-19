@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Prerender start</title>
+<!-- #233: the page goes to the results 4 s after the click, so they load while no abx command runs. Chrome does not
+     prerender for a tab with a DevTools session (PrerenderingDisabledByDevTools). -->
+<h1>Find a flight</h1>
+<button onclick="this.textContent = 'Searching…'; setTimeout(() => location.href = 'prerender-list.html', 4000)">Search</button>

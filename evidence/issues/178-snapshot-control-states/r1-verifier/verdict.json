@@ -1,0 +1,117 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue 178 (json: body, comments)",
+  "gh pr 249",
+  "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_snapshot.py, abx/tests/CONTRACT.md, stealth-check/t_abx.py, stealth-check/www/roles.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+  "DECISIONS.md #105 section",
+  "evidence/issues/178-snapshot-control-states/REPORT.md",
+  "evidence/issues/178-snapshot-control-states/r1-coder/ (verdict.json, capture.py, dump.py, render_diff.py, render-diff-main-vs-branch.txt, tests-diff.txt, tests-commit-changed-lines.txt, screen-state.txt, integration.txt head/tail)"
+ ],
+ "checks": [
+  {
+   "name": "unit suite on the branch at 7b13f59: 653 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests first: tests commit 800ea71 with origin/main ae01769's page.py: exactly the 4 new behaviour tests fail (4 failed, 649 passed)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit: git log -p --first-parent --no-merges 800ea71..HEAD -- abx/tests stealth-check/t_abx.py is empty; vs main, test_snapshot.py and t_abx.py have 0 removed/changed lines; the one changed line (CONTRACT.md format_snapshot row, prose) is ruled accepted in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof, live: abx open + snapshot of roles.html on a throwaway Chrome lists gridcell 8 (disabled), 9 (selected), menuitemcheckbox Show carts (checked), menuitemradio Sort by time (checked), treeitem Lessons (expanded), DisclosureTriangle Price (expanded), the collapsed ones on their own lines, and each 'View details' link's visible text under it; main prints bare StaticText and no link text; after abx click on More filters the branch shows (expanded, focused), main still a bare StaticText; --find '2:30' finds the link on the branch, '(nothing matches)' on main",
+   "result": "pass",
+   "evidence": "live/diff.txt"
+  },
+  {
+   "name": "issue proof, unit level: the new unit tests on the real Chrome 158 capture ax_roles.json pass on the branch and fail on main",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "integration t_abx.py at 7b13f59: checks 134-136 (#178) PASS in both runs; run 1 135 PASS 1 FAIL, rerun 135 PASS 1 FAIL, 5 not exercised (screen lock). The one FAIL both times is #164 V1's late-field check, open flake #209: its key list starts with the previous command's keyup ('u','e','latefield'); the diff touches no type/input code (no-new-tell.txt) and main's run failed the same mechanism one check later (#164 RV1 catching ('u','e','latefield2'))",
+   "result": "pass",
+   "evidence": "integration-rerun.txt"
+  },
+  {
+   "name": "main-vs-branch regression, full t_abx.py: origin/main ae01769 (git archive) 131 PASS 2 FAIL vs branch 135 PASS 1 FAIL; no check passes on main and fails on the branch except the #209 flake, which main fails in its sibling check; main's #34 FAIL is open flake #149",
+   "result": "pass",
+   "evidence": "main-vs-branch-integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression, same reproduction through the real CLI: main's and the branch's abx snapshot the same live tab of every local page except jsdialog.html: 25 pages identical; carousel, modal and ticker differ only by page motion between the two snapshots (rotating slide, ticking clock, re-rendered probe line); the verifier's own headless capture of all 29 pages renders identically with both page.py versions except roles.html",
+   "result": "pass",
+   "evidence": "live/diff.txt"
+  },
+  {
+   "name": "blast radius, static: verifier's own Chrome capture of the 29 local pages rendered with main and branch format_snapshot (default and --all): 56 identical renders, only roles.html differs",
+   "result": "pass",
+   "evidence": "render-diff-all-pages.txt"
+  },
+  {
+   "name": "no new automation tell: the abx/abx diff touches no CDP call; test_allowlist passes; TELLS.md, probe.js, test_allowlist.py untouched",
+   "result": "pass",
+   "evidence": "no-new-tell.txt"
+  },
+  {
+   "name": "focus/frontmost checks in t_abx.py (5)",
+   "result": "not-exercised",
+   "evidence": "Screen locked for every run: screen-state.txt, screen-state-rerun.txt, screen-state-main-run.txt show com.apple.loginwindow frontmost; t_abx.py printed them NOT-EXERCISED. The diff touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "should-fix",
+   "lens": "paths the tests miss",
+   "location": "abx/abx/page.py:231 (_repeats)",
+   "claim": "A filled <input type=date> (and time/datetime-local) gains a duplicate text line per field part: Chrome shows the month spinbutton's value as 1 but its text as \"01\", so the branch prints `- spinbutton \"Month Month\" = \"1\"` then `  - StaticText \"01\"`, and the same for the day. Main printed neither text line. No local page has a filled date input, so neither the unit tests nor the 29-page render diff saw it, yet date fields are the booking forms this issue is about.",
+   "evidence": "hunt/render-diff.txt (hunt.json default: '+  - StaticText \"01\" [e70]', '+  - StaticText \"02\" [e72]'); hunt/render-branch.txt lines 34-37; page hunt/www/hunt.html #K",
+   "reproduced": true,
+   "fix": "Leave out every StaticText under a control that has a non-empty AX value (that text is the value's display), instead of the substring-of-value test; or compare after stripping leading zeros. Add a filled date input to roles.html / ax_roles.json and assert no StaticText under its spinbuttons."
+  },
+  {
+   "id": "V2",
+   "severity": "should-fix",
+   "lens": "fit to the issue",
+   "location": "abx/abx/page.py:_extra (states) with treeitem now in INTERACTIVE",
+   "claim": "A collapsed treeitem (aria-expanded=false) prints exactly like a leaf treeitem: `- treeitem \"Back 9\" [e41]` vs `- treeitem \"Front 9\" [e39]`. The issue lists `treeitem \"Courses\" [expanded False]` among the states that are lost and its Done-when asks that a collapsed treeitem print its expanded state; the branch meets that only under #105's 'absence = collapsed' convention, which is unambiguous for <summary> (always expandable) but not for treeitem, so an agent cannot tell which tree nodes it can open.",
+   "evidence": "hunt/render-branch.txt lines 20-21 (hunt.html #D: Front 9 is a leaf, Back 9 has aria-expanded=false); abx/tests/test_snapshot.py test_grid_menu_tree_and_summary_list_their_states asserts ('treeitem','Courses'): None; expanded-false.txt (every node in the 29-page capture and hunt.json with AX expanded=false)",
+   "reproduced": true,
+   "fix": "Print `collapsed` for a treeitem whose AX `expanded` property is present and false (a leaf has no such property). Not for every role: Chrome also reports expanded=false on every native <select> combobox and on aria-expanded=false buttons (expanded-false.txt), so a global rule would change fields.html, select.html and index.html lines and the render-diff identity. Or record in DECISIONS.md why #105's absence convention is kept for treeitem despite the leaf ambiguity."
+  },
+  {
+   "id": "V3",
+   "severity": "nit",
+   "lens": "paths the tests miss",
+   "location": "abx/abx/page.py:INTERACTIVE (gridcell)",
+   "claim": "Empty grid cells (calendar padding, blank data-grid cells) now print `- gridcell \"\" [eN]` lines that main did not print; a date grid of buttons also prints each day twice (gridcell then button). Consistent with how unnamed buttons already print, but it is noise in month views.",
+   "evidence": "hunt/render-diff.txt ('+- gridcell \"\" [e24]', '+- gridcell \"\" [e25]', '+- gridcell \"1\" [e26]' / '+  - button \"1\" [e27]')",
+   "reproduced": true,
+   "fix": "Skip an unnamed gridcell with no states, or leave as is."
+  },
+  {
+   "id": "V4",
+   "severity": "nit",
+   "lens": "paths the tests miss",
+   "location": "abx/abx/page.py:231 (_repeats, case-sensitive)",
+   "claim": "Icon-font ligature text under an aria-labelled button now prints: `- button \"Close\"` then `  - StaticText \"close\"`, `- button \"Show more\"` then `  - StaticText \"expand_more\"` (Material Icons markup). Case-insensitive matching would drop the first; the second is unavoidable with a text rule.",
+   "evidence": "hunt/render-diff.txt ('+  - StaticText \"close\" [e17]', '+  - StaticText \"expand_more\" [e21]')",
+   "reproduced": true,
+   "fix": "casefold both sides in _repeats."
+  }
+ ],
+ "summary": "The issue's Done-when holds end to end on local pages. Live through the real CLI on a throwaway Chrome, the branch lists roles.html's gridcells, menu items, tree items and <summary> elements with their states, puts each aria-labelled link's visible text under it, and shows (expanded) after a click on a closed summary; main prints bare StaticText for all of these (live/diff.txt). Unit 653 pass; red run fails exactly the 4 new tests on main's page.py; no test line changed after the tests commit, and the one changed contract-prose line is ruled accepted in DECISIONS.md. Integration at 7b13f59: #178 checks 134-136 pass; the only FAIL in two runs is the open #209 flake, which main shows too (main also fails #149). No new CDP call or tell. Regression: 25 local pages snapshot identically with main and branch abx on the same live tab, 3 differ only by page motion, and the verifier's own 29-page capture renders identically except roles.html. Round-1 hunt (hunt/www/hunt.html, 20 markup cases) found two should-fix gaps the tests miss: filled date inputs gain duplicate \"01\"/\"02\" text lines (V1), and a collapsed treeitem is indistinguishable from a leaf (V2), plus two noise nits (V3 empty gridcells, V4 case-sensitive icon ligatures). Pre-existing on main, one line: #209 and #149 integration flakes."
+}

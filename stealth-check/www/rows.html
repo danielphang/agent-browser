@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>Tee times</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} li{margin:6px 0}</style>
+<body>
+<h1>Your tee times</h1>
+<ul id=rows></ul>
+<button id=only>Show 9:20 AM only</button>
+<p id=clicked>clicked: nothing</p>
+<script>
+// #282: refs from a snapshot of this list must not outlive its document. Each row's details link goes to this page on
+// the other loopback site, so the next load of this same URL runs in a new renderer process, which numbers its nodes
+// afresh; every load after the first in this tab adds a row at the top, so an old number lands on another row's control.
+// "Show 9:20 AM only" changes only the URL (history.replaceState): the document, and so its refs, stay.
+const loads = +(sessionStorage.getItem("rowsLoads") || 0) + 1;
+sessionStorage.setItem("rowsLoads", loads);
+const other = location.hostname === "a.localhost" ? "b.localhost" : "a.localhost";
+const times = [...(loads > 1 ? ["7:00 AM"] : []), "8:10 AM", "9:20 AM", "10:30 AM"];
+const rows = document.getElementById("rows"), clicked = document.getElementById("clicked");
+for (const t of times) {
+  const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("button");
+  a.href = `${location.protocol}//${other}:${location.port}/rows.html`;
+  a.textContent = `${t} details`;
+  b.textContent = `Cancel ${t}`;
+  b.addEventListener("click", () => { clicked.textContent = `clicked: Cancel ${t}`; });
+  li.append(a, " ", b);
+  rows.append(li);
+}
+document.getElementById("only").addEventListener("click", () => history.replaceState(null, "", "?only=920"));
+</script>
+</body>

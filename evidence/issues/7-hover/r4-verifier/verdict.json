@@ -1,0 +1,81 @@
+{
+ "stage": "06-verify-fix-wave",
+ "round": 4,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 7 --comments",
+  "evidence/issues/7-hover/INTENT.md",
+  "evidence/issues/7-hover/gates.txt",
+  "evidence/issues/7-hover/r3-verifier/verdict.json",
+  "evidence/issues/7-hover/r3-verifier/e2e/run.py",
+  "evidence/issues/7-hover/r3-verifier/e2e/www/voverlay.html",
+  "evidence/issues/7-hover/c2-coder/verdict.json",
+  "evidence/issues/7-hover/c2-coder/r3v1-e2e.txt",
+  "evidence/issues/7-hover/c2-coder/red.txt",
+  "git show 783f1bf (page.py, test_hover.py, SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+  "abx/abx/page.py (STYLE_JS, BLOCKED_JS, hover_node, click_node, cover)"
+ ],
+ "checks": [
+  {
+   "name": "unit suite re-run by verifier at eb1e320 (branch rebased on main 1e7ef28): 361 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "integration t_abx.py on the branch: 82 PASS, 0 FAIL, exit 0, incl. the 4 hover checks (items absent before hover; hover no press + CSS menu listed; CSS item click lands buttons 1; JS menu item click lands)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt bundleID=com.apple.loginwindow before every run; integration.txt and integration-main.txt report 3 not exercised"
+  },
+  {
+   "name": "tests since tests commit a35b797: only abx/tests/test_hover.py changed; removed lines are the import (ruled in loop 2) and the r3 parametrized test, ruled accepted in DECISIONS.md by this verifier; t_abx.py unchanged",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "R3V1 re-check: product card hover (overlay covers the hovered link) exits 0 'ok' 4/4 and the next snapshot lists 'Quick view' 4/4 (r3 verifier saw exit 1 'covered by button' 4/4)",
+   "result": "pass",
+   "evidence": "e2e-head.txt"
+  },
+  {
+   "name": "R2V1 kept after the fix: nested CSS flyout, 6 trials, both hovers exit 0 every time, click lands 3, refused 'covered by p' 3, 0 silent misclicks (exit 0 iff landed)",
+   "result": "pass",
+   "evidence": "e2e-head.txt"
+  },
+  {
+   "name": "fix wave diff: only click_node's post-move check branches on press (cover for click, STYLE_JS for hover); no CDP method literal added or removed vs main; allowlist + hover tests 11 passed",
+   "result": "pass",
+   "evidence": "fix-diff.txt"
+  },
+  {
+   "name": "main-vs-branch regression, same product-card reproduction (origin/main 1e7ef28 via git archive): main has no hover (exit 2) and a plain click on the 'Red shoe' link reports ok 4/4 but lands on 'Quick view' 4/4 (dishonest); branch refuses 'covered by button' 4/4, nothing clicked (0 dishonest). Main does not do better.",
+   "result": "pass",
+   "evidence": "e2e-main.txt"
+  },
+  {
+   "name": "main-vs-branch integration: main 78 PASS / 0 FAIL, branch 82 PASS / 0 FAIL; check sets differ only by the 4 added hover checks",
+   "result": "pass",
+   "evidence": "integration-main-vs-branch.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R4V1",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/page.py click_node (pre-move and post-move cover() for press=True)",
+   "claim": "Out of this narrowed round's scope, proposed as a new issue: a click on a product-card link whose own :hover overlay (Quick view) covers it is always refused 'covered by button' (0/4 landed with and without a prior hover), and SKILL.md's advice for that error (hover again, snapshot, click again) loops. Honest, and better than main, which reports ok while clicking Quick view 4/4. The agent can still click the card's title link or the overlay itself.",
+   "evidence": "e2e-head.txt",
+   "reproduced": true,
+   "fix": "New issue: when the cover is a descendant of the target's hover container that appeared after the move, say so in the error (e.g. 'covered by button \"Quick view\" (opened by hover)') and add a SKILL.md line to click the revealed control or another link to the same item."
+  }
+ ],
+ "summary": "R3V1 is fixed at eb1e320: hover on a product card whose overlay covers it exits ok 4/4 with Quick view listed; R2V1 still holds (nested flyout 0 silent misclicks in 6, hover refuses a closed menu as 'hidden' per the new unit test). Unit 361 passed, integration 82 PASS/0 FAIL incl. the 4 hover proof checks; main-vs-branch: main misclicks Quick view while reporting ok 4/4 on the same card, branch refuses honestly; integration check sets differ only by the hover checks. Fix diff adds no CDP method. The one changed test (r3 press=False case asserting the defect) ruled accepted in DECISIONS.md. Focus checks not exercised (screen locked). One out-of-scope nit proposed as a new issue."
+}

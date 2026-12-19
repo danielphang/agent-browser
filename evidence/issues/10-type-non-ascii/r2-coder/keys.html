@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>keys</title></head><body>
+<label>Input box <input id="inp" aria-label="Input box"></label><br>
+<label>Area box <textarea id="ta" aria-label="Area box"></textarea></label><br>
+<div id="ce" contenteditable="true" role="textbox" aria-label="Editable div" style="border:1px solid #999;min-height:30px;width:300px"></div>
+<script>
+const L=[];
+function post(){ fetch('/log',{method:'POST',body:JSON.stringify({wall:Date.now(),
+  vals:{inp:inp.value,ta:ta.value,ce:ce.textContent},ev:L})}); }
+let tmr=null; function kick(){ clearTimeout(tmr); tmr=setTimeout(post,150); }
+['keydown','keypress','keyup','beforeinput','input','textInput','compositionstart','compositionupdate','compositionend'].forEach(t=>
+ addEventListener(t,ev=>{ L.push({t, el:ev.target.id, key:ev.key, code:ev.code, kc:ev.keyCode, which:ev.which, cc:ev.charCode,
+   tr:ev.isTrusted, comp:ev.isComposing, it:ev.inputType, data:ev.data, sh:ev.shiftKey, loc:ev.location}); kick(); },true));
+</script></body></html>

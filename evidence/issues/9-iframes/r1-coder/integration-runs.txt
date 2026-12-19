@@ -1,0 +1,16 @@
+Integration runs of stealth-check/t_abx.py on this branch (lane A, throwaway Chrome on 9335, local pages only), in order.
+Each file is the raw stdout/stderr of `uv run --project abx python stealth-check/t_abx.py --out <dir>`, exit code last.
+
+run1  integration-run1-ref-not-json.txt   screen locked. 15 FAIL: every act on a ref printed `ok` then exited 1:
+      TypeError: Object of type Ref is not JSON serializable (integration-run1-files/transcript.txt line 56; the action
+      log row). Fixed in cli.log_row; regression test test_action_log_row_names_the_ref (red: red-log-row.txt).
+run2  integration-run2.txt                55 PASS 1 FAIL: "probe: every mousedown preceded by >=10 moves" - a mousedown
+      on page2.html at (689,492) with 0 moves 220 ms after page2 opened; abx's pointer was at (37,284) (its link click
+      on index at 1796420601613), so not an abx event: a physical click in the test window (screen unlocked, frontmost
+      com.google.Chrome before the run).
+run3  integration-run3.txt                56 PASS 0 FAIL (code identical to final except a docstring and line wraps).
+run4  integration-run4-external-clicks.txt 55 PASS 1 FAIL: "focus: no focus steal" during `click e34` (main-frame inner
+      scroll-container button). The probe logged three mousedowns during that one command: 'section' (618,499),
+      'innerbtn' (abx's target) and 'spacer' (867,526); abx sends exactly one mousePressed per click, so the other two
+      (and the test Chrome coming to the front) are a person using the test window.
+run5  integration.txt                     56 PASS 0 FAIL on the final code. screen-state.txt = frontmost before run5.

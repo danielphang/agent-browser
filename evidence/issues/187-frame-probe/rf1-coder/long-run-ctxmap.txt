@@ -1,0 +1,35 @@
+# The about:blank-then-page2 precondition (ca1c73e6, unpushed, amended) in a full t_abx run with main's abx (origin/main 5cf7abb8)
+# plus ctxmap-world-log.patch (world-id log) and a scratch-only hook that lists the tab's live context ids 1..39
+# after each of the three opens. Result: 145 PASS 0 FAIL, check 145 PASS: after t_abx's 429 page, about:blank stays in
+# that page's renderer (live ids 5, 6), so page2 gets a fresh one (abx world 5), which names nothing on frames.html (1, 4, 8).
+$ ABX_WORLD_LOG=dbg-world.log uv run --project abx python stealth-check/t_abx.py --out dbgrun-out   (in the scratch tree)
+CTXMAP about:blank: tabs=[('page', 'about:blank'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html'), ('page', 'chrome://newtab/'), ('iframe', 'chrome-untrusted://new-tab-page/one-google-bar?paramsencoded'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/')]
+CTXMAP about:blank: 2587E1 about:blank: ['5=about:blank/top/other', '6=about:blank/top/other']
+CTXMAP framesprev: tabs=[('page', 'http://localhost:8771/page2.html?tag=framesprev'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html'), ('page', 'chrome://newtab/'), ('iframe', 'chrome-untrusted://new-tab-page/one-google-bar?paramsencoded'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/')]
+CTXMAP framesprev: 2587E1 http://localhost:8771/page2.html?tag=framesprev: ['1=http://localhost:8771/page2.html?tag=framesprev/top/other', '5=http://localhost:8771/page2.html?tag=framesprev/top/other']
+CTXMAP tag=frames: tabs=[('page', 'http://127.0.0.1:8771/frames.html?tag=frames'), ('iframe', 'http://localhost:8771/frame.html?name=cross'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html'), ('page', 'chrome://newtab/'), ('iframe', 'chrome-untrusted://new-tab-page/one-google-bar?paramsencoded'), ('browser_ui', 'chrome://omnibox-popup.top-chrome/')]
+CTXMAP tag=frames: 2587E1 http://127.0.0.1:8771/frames.html?tag=frames: ['1=http://127.0.0.1:8771/frames.html?tag=frames/top/main', '4=http://127.0.0.1:8771/frame.html?name=same/frame/main', '8=http://127.0.0.1:8771/frames.html?tag=frames/top/other']
+PASS frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its same-origin iframe's (#187) — exit=0 out='ok\nurl=http://127.0.0.1:8771/frames.html?tag=frames title=Frames'  [#187; TELLS B3]
+SUMMARY: 145 PASS, 0 FAIL, 5 not exercised, 288 INFO; exit 0
+--- world log of the three opens (time, argv, tab, event)
+1796692426.060 open about:blank | 2587E1 created 4
+1796692426.379 open about:blank | 2587E1 ctx=4 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+1796692426.681 open about:blank | 2587E1 created 6
+1796692426.683 open about:blank | 2587E1 ctx=6 Runtime.evaluate -> ['about:blank', 0, 'complete', 0]
+1796692426.985 open about:blank | 2587E1 ctx=6 Runtime.evaluate -> ['about:blank', 0, 'complete', 0]
+1796692427.287 open about:blank | 2587E1 ctx=6 Runtime.evaluate -> ['about:blank', 0, 'complete', 0]
+1796692427.289 open about:blank | 2587E1 ctx=6 Runtime.evaluate -> ['about:blank', '']
+1796692427.553 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 created 6
+1796692427.874 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 ctx=6 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+1796692428.179 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 created 5
+1796692428.181 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 ctx=5 Runtime.evaluate -> ['http://localhost:8771/page2.html?tag=framesprev', 229, 'complete', -76345295]
+1796692428.483 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 ctx=5 Runtime.evaluate -> ['http://localhost:8771/page2.html?tag=framesprev', 229, 'complete', -76345295]
+1796692428.786 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 ctx=5 Runtime.evaluate -> ['http://localhost:8771/page2.html?tag=framesprev', 229, 'complete', -76345295]
+1796692428.789 open http://localhost:8771/page2.html?tag=framesprev | 2587E1 ctx=5 Runtime.evaluate -> ['http://localhost:8771/page2.html?tag=framesprev', 'Page two']
+1796692429.029 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 created 5
+1796692429.352 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 ctx=5 Runtime.evaluate CDPError Runtime.evaluate: Cannot find context with specified id
+1796692429.658 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 created 8
+1796692429.660 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 ctx=8 Runtime.evaluate -> ['http://127.0.0.1:8771/frames.html?tag=frames', 17, 'complete', 1197073281]
+1796692429.963 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 ctx=8 Runtime.evaluate -> ['http://127.0.0.1:8771/frames.html?tag=frames', 17, 'complete', 1197073281]
+1796692430.267 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 ctx=8 Runtime.evaluate -> ['http://127.0.0.1:8771/frames.html?tag=frames', 17, 'complete', 1197073281]
+1796692430.268 open http://127.0.0.1:8771/frames.html?tag=frames | 2587E1 ctx=8 Runtime.evaluate -> ['http://127.0.0.1:8771/frames.html?tag=frames', 'Frames']

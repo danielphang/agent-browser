@@ -1,0 +1,83 @@
+# mutation: copy of abx (HEAD e12417b + the R1 assert) in a scratch dir; cli.py errors=backslashreplace -> errors=replace, then the unit test
+$ grep -n errors= abx/abx/cli.py
+693:    print("\n".join(out).encode(errors="replace").decode())
+$ cd abx && uv run pytest -q tests/test_output.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
+Installed 7 packages in 5ms
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row _________
+
+fake_chrome = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-739/test_text_ending_in_half_an_em0')
+capsys = <_pytest.capture.CaptureFixture object at 0x109610050>
+
+    def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, capsys):
+        with pytest.raises(SystemExit) as e:
+            cli.main(["text"])
+        out = capsys.readouterr().out.splitlines()
+        assert e.value.code == 0
+        assert out[0] == "ok"
+        assert out[1].startswith("Loved the noodles ")
+>       assert out[1] == "Loved the noodles \\ud83d…"
+E       AssertionError: assert 'Loved the noodles ?…' == 'Loved the noodles \\ud83d…'
+E         
+E         - Loved the noodles \ud83d…
+E         ?                   ^^^^^^
+E         + Loved the noodles ?…
+E         ?                   ^
+
+tests/test_output.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.22s
+exit=1
+
+# mutation: copy of abx (HEAD e12417b + the R1 assert) in a scratch dir; cli.py errors=backslashreplace -> errors=ignore, then the unit test
+$ grep -n errors= abx/abx/cli.py
+693:    print("\n".join(out).encode(errors="ignore").decode())
+$ cd abx && uv run pytest -q tests/test_output.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
+Installed 7 packages in 5ms
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row _________
+
+fake_chrome = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-740/test_text_ending_in_half_an_em0')
+capsys = <_pytest.capture.CaptureFixture object at 0x10ad94050>
+
+    def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, capsys):
+        with pytest.raises(SystemExit) as e:
+            cli.main(["text"])
+        out = capsys.readouterr().out.splitlines()
+        assert e.value.code == 0
+        assert out[0] == "ok"
+        assert out[1].startswith("Loved the noodles ")
+>       assert out[1] == "Loved the noodles \\ud83d…"
+E       AssertionError: assert 'Loved the noodles …' == 'Loved the noodles \\ud83d…'
+E         
+E         - Loved the noodles \ud83d…
+E         ?                   ------
+E         + Loved the noodles …
+
+tests/test_output.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.10s
+exit=1
+
+# control: the same scratch copy with cli.py as committed (errors=backslashreplace)
+693:    print("\n".join(out).encode(errors="backslashreplace").decode())
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
+Installed 7 packages in 5ms
+.                                                                        [100%]
+1 passed in 0.12s
+exit=0

@@ -11,6 +11,9 @@
  #sdiv .inner{height:4000px;position:relative}
  #innerbtn{position:absolute;top:3900px;left:20px}
  #spacer{height:3200px}
+ #covtextwrap{position:relative;display:inline-block}
+ #textoverlay{position:absolute;inset:-6px;background:rgba(200,255,200,.85);z-index:5}
+ #hptext{opacity:0}
 </style>
 <body>
 <h1>Probe page</h1>
@@ -29,6 +32,37 @@
  <span id=covwrap><button id=covered>Covered button</button><div id=overlay>overlay</div></span>
 </section>
 <section>
+ <!-- issue #66: StaticText refs are text nodes: a label's text (toggles its checkbox), covered text, opacity-0 text.
+      aria-label keeps the label text out of the checkbox's name, so the snapshot lists it as its own StaticText. -->
+ <label id=agreelbl><input type=checkbox id=agree aria-label=Agree>I agree to terms</label>
+ <span id=covtextwrap><span id=covtext>Covered text</span><div id=textoverlay></div></span>
+ <span id=hptext>Free gift</span>
+ <div id=shadowtext></div>
+</section>
+<section>
+ <!-- issue #164: `type` refuses what takes no text (also the "Click me" button) before clicking it, and sends no key
+      when its click leaves focus on <body> (a span with role=button is not focusable) or on a custom button. -->
+ <input id=disfield aria-label="Disabled field" disabled>
+ <input id=rofield aria-label="Readonly field" value=fixed readonly>
+ <span id=spanbtn role=button>Span button</span>
+ <div id=divbtn role=button tabindex=0 style="display:inline-block">Div button</div>
+ <!-- #164 V1: icons that focus their field 100 ms after the click, so `type` must wait for focus to arrive. The second
+      is focusable: its click first leaves focus on the icon itself. -->
+ <span id=lateicon role=button onclick="setTimeout(() => latefield.focus(), 100)">Late icon</span>
+ <input id=latefield aria-label="Late field">
+ <div id=lateicon2 role=button tabindex=0 style="display:inline-block"
+      onclick="setTimeout(() => latefield2.focus(), 100)">Late tab icon</div>
+ <input id=latefield2 aria-label="Late tab field">
+ <!-- #164 RV1: a custom select whose trigger is a <button role=combobox>: its click opens the list, focus stays on the
+      button, and a typed letter picks the first option starting with it. -->
+ <button id=fruitbtn role=combobox aria-label="Fruit picker" aria-expanded=false aria-controls=fruits
+         onclick="fruits.hidden = !fruits.hidden; this.ariaExpanded = !fruits.hidden"
+         onkeydown="const o = [...fruits.children].find(o => o.textContent[0].toLowerCase() === event.key);
+                    if (o) { this.textContent = fruitpick.value = o.textContent; fruits.hidden = true; }">Fruit</button>
+ <div id=fruits role=listbox hidden style="position:absolute"><div role=option>Apple</div><div role=option>Banana</div></div>
+ <input id=fruitpick type=hidden>
+</section>
+<section>
  <button id=loadmore>Load more</button>
  <div id=delayed></div>
 </section>
@@ -43,8 +77,20 @@ document.getElementById('loadmore').addEventListener('click', () => {
   const d = document.getElementById('delayed'); d.textContent = 'Loading…';
   setTimeout(() => { d.innerHTML = '<p>Delayed content ready</p><button id=delayedbtn>Delayed button</button>'; }, 3000);
 });
+// issue #66: text directly under a shadow root (the hit test returns the ShadowRoot, not an element)
+document.getElementById('shadowtext').attachShadow({mode: 'open'}).append('Shadow root text');
+const agree = document.getElementById('agree');  // probe fields() reports input values: expose the checked state
+agree.addEventListener('change', () => { agree.value = agree.checked ? 'checked' : 'unchecked'; });
 document.getElementById('farbtn').addEventListener('click', () => { document.getElementById('farnote').textContent = 'far clicked'; });
 document.getElementById('innerbtn').addEventListener('click', () => { document.getElementById('innerbtn').textContent = 'Inner button (clicked)'; });
+</script>
+<script>
+// A11 control (t_abx.py, tag=a11ctl): ?tamper=1 overrides a navigator field in the main frame only; probe.js must
+// then report a main/iframe/worker disagreement.
+if (/[?&]tamper=1/.test(location.search)) {
+  const g = Object.getOwnPropertyDescriptor(Navigator.prototype, 'hardwareConcurrency').get;
+  Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', {get() { return g.call(this) + 1; }, configurable: true});
+}
 </script>
 <script src=probe.js></script>
 </body>

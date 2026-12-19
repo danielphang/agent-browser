@@ -1,0 +1,10 @@
+$ python3 r2-verifier/compare_runs.py rvf1-verifier/it-main-noproxy.txt rvf1-verifier/it-branch-noproxy.txt   # main = origin/main ee5afb3d (git archive), branch = HEAD d8ff1dc8; same command, no proxy, lane A2
+main:   SUMMARY: 229 PASS, 1 FAIL, 11 not exercised, 788 INFO; exit 1
+branch: SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0
+
+checks in both runs: 234; with a different status: 1
+  main={'FAIL': 1} branch={'PASS': 1}  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+checks only in the main run: 0
+checks only in the branch run: 0
+
+checks where the branch fails more often than main: 0

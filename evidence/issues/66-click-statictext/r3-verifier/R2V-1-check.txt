@@ -1,0 +1,7 @@
+$ grep -n "not an element" skills/browser/SKILL.md README.md DESIGN-abx.md abx/abx/*.py
+abx/abx/page.py:24:  if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element';
+[exit 0]
+$ grep -n "StaticText" skills/browser/SKILL.md
+61:- StaticText "This domain is for use in illustrative examples in documents." [e9]
+123:- `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
+Integration (integration-branch.txt) shows every StaticText ref is now answered ok / covered by div / hidden, never not an element; main (integration-main.txt) answers not an element for all four.

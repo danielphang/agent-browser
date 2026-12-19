@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>iframe-under-modal</title>
+<style>#bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+#dlg{position:absolute;left:30%;top:60%;background:#fff;padding:16px;width:300px}</style>
+<!-- Target inside a same-origin iframe; the TOP page has a backdrop wrapping a dialog (design 4: out of scope). -->
+<body><h1>Frame under modal</h1>
+<iframe src="data:text/html,<a href='#x'>Target link</a>" srcdoc="<a href='#x'>Target link</a>" width=400 height=100></iframe>
+<div id=bd><div id=dlg role=dialog aria-label="Top offer"><p>Offer</p><button aria-label="Close" onclick="bd.remove()">×</button></div></div></body>

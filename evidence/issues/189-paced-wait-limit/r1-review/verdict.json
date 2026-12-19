@@ -1,0 +1,53 @@
+{
+  "stage": "issue-189-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 189 (body; no comments)", "gh pr view 204", "gh pr diff 204 (whole diff)",
+    "abx/abx/pace.py (Pacer._state, before, after, response, challenge)",
+    "abx/abx/cli.py (max_wait, Run.__init__, Run.main, act, cmd_open..cmd_back, close_to_opener, log_row, main)",
+    "abx/tests/test_pace.py (#189 block), abx/tests/test_paced_refusal.py, abx/tests/CONTRACT.md (Pacer rows)",
+    "skills/browser/SKILL.md:80-98,286-292", "README.md:131-136", "DESIGN-abx.md:54-60,205-225", "DECISIONS.md:1307-1350",
+    "evidence/issues/189-paced-wait-limit/REPORT.md",
+    "evidence/issues/189-paced-wait-limit/r1-coder/killed-wait-main.txt, killed-wait-branch.txt, killed_wait.py",
+    "evidence/issues/189-paced-wait-limit/r1-verifier/verdict.json",
+    "evidence/issues/189-paced-wait-limit/r2-verifier/verdict.json, gate.txt, killed-cli-branch-under-limit.txt, max-wait-values-branch.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at 52c1e85 (PR head; branch base 8d4086f is origin/main, no merge needed), re-run by the reviewer: 511 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commits in 9cc503a..HEAD; git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (only 12 added lines in test_paced_refusal.py); the tests commit's two CONTRACT.md rows are ruled accepted in DECISIONS.md:1340", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done when), re-run by the reviewer: the issue's fake-clock killed-wait reproduction (cap 1 per 1h, retry every 600 s) on the branch refuses at once with the time left, hist stays [0], and acts at +3600 s; the FakeTime unit tests for over-limit refusal (pacing.json byte-identical, no sleep) and at-limit sleep are in the passing suite", "result": "pass", "evidence": "killed-wait-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproduction on main 8d4086f: waits 3600, 6600 ... 24600 s, hist grows by one slot per killed attempt, never acts in 8 attempts (branch does better)", "result": "pass", "evidence": "killed-wait-main.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. The diff sends no new CDP method and the refusal happens before anything page-level is sent (r2-verifier/killed-cli-branch.txt: only Target.getTargets/attachToTarget)."}
+  ],
+  "findings": [
+    {"id": "RV1", "severity": "should-fix", "lens": "evidence",
+     "location": "evidence/issues/189-paced-wait-limit/REPORT.md:3-5",
+     "claim": "REPORT.md is stale at the PR head. Its status line still says the work is at verifier round 1 gate `fail`, `awaiting the round 2 re-verify`, and it has no r2-verifier gate section, although the r2 verifier evidence was committed in 52c1e85 with gate pass. The PR body links this file as the full evidence, so a cold reader is told the PR is failing.",
+     "evidence": "REPORT.md:3 `Status: verifier round 1 gate \\`fail\\` on one blocking finding (V1, ...` and `awaiting the round 2 re-verify`; ../r2-verifier/gate.txt `\"gate\": \"pass\"`; `grep -c r2-verifier REPORT.md` finds no gate section for it",
+     "reproduced": true,
+     "fix": "Rerun `python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/189-paced-wait-limit` after this review and rewrite the status prose to the current state (r2 pass, review round 1 result, open nits V2/V4/R2-1)."},
+    {"id": "RV2", "severity": "nit", "lens": "docs",
+     "location": "skills/browser/SKILL.md:89-91",
+     "claim": "The 429/503 sentence still says the next act `sleeps that long (2 min, doubling up to 30 min if it happens again)`. With the 540 s limit, the 4th backoff in a row (960-1152 s) and up is always refused, not slept, and the 3rd sometimes is. Lines 92-96 do say a longer wait is not slept, so the paragraph contradicts itself before it corrects itself.",
+     "evidence": "SKILL.md:89-90 quoted above; abx/tests/test_pace.py test_backoff_wait_over_the_limit_is_refused_and_names_the_backoff (4th 429 in a row raises TooLong) passes in unit.txt",
+     "reproduced": true,
+     "fix": "Say `the next act on that site waits that long (2 min, doubling up to 30 min if it happens again; past 9 min it is refused, see below)`."},
+    {"id": "RV3", "severity": "nit", "lens": "docs",
+     "location": "README.md:134, skills/browser/SKILL.md:289",
+     "claim": "`ABX_MAX_WAIT=inf` turns the limit off (cli.max_wait accepts it, and the CLI then sleeps any wait as main did), but no doc says so. A person running abx in a terminal with no tool timeout now gets refusals for cap waits they used to sleep through, with no documented way back.",
+     "evidence": "../r2-verifier/max-wait-values-branch.txt:44-49 (`ABX_MAX_WAIT='inf'` runs the command, no usage error); abx/abx/cli.py:179-186",
+     "reproduced": true,
+     "fix": "Add `inf` = no limit to the README environment row (the SKILL.md row is for agents, which should not use it)."},
+    {"id": "RV4", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/pace.py:112-122, abx/abx/cli.py:182",
+     "claim": "The reason is built once as `why`, then wrapped in two different nested conditional f-strings (`f' ({why})' if why else ''` in the TooLong message, `f' ({why} on {domain})' if why else ''` in the print); a reader has to parse f-strings inside f-strings to see the two output formats. cli.max_wait stringifies pace.MAX_WAIT_S only to parse it back.",
+     "evidence": "pace.py:115 and :122 quoted above; cli.py:182 `value = env.get(\"ABX_MAX_WAIT\", str(pace.MAX_WAIT_S))`",
+     "reproduced": true,
+     "fix": "Optional: compute the parenthesised suffix once per format in plain statements; `value = env.get(\"ABX_MAX_WAIT\")` with `if value is None: return pace.MAX_WAIT_S`."}
+  ],
+  "summary": "Reviewed the whole PR 204 diff against #189. Correct: Pacer.before raises TooLong inside the _state() context before the post-yield write, so pacing.json is untouched; the raise comes before act()'s try/finally, so Pacer.after does not run and no slot is held; every act command calls pacer.before before any input, so 'no screenshot, nothing reached the page' holds (only the pre-existing attach reads run); Run.main catches TooLong ahead of the generic handler; log_row still writes a row (cap recorded for a cap refusal). No CDP method, allowlist or TELLS change, so no new tell. Test changes: only added lines after 9cc503a, and the two CONTRACT.md rows are ruled. Tests drive behaviour (cli.main against a fake Chrome, pacing.json bytes, exit code, line 1) rather than internals. Docs (SKILL.md, README, DESIGN-abx.md, CONTRACT.md, DECISIONS.md) are updated. My reruns: 511 unit tests pass at 52c1e85; the issue's killed-wait reproduction acts at +3600 s on the branch and never acts on main. Findings: one should-fix (REPORT.md status is stale: still says r1 fail, awaiting r2) and three nits (SKILL.md backoff sentence contradicts the limit; ABX_MAX_WAIT=inf undocumented; nested f-strings in pace.before). Already on main, not this PR: SKILL.md:82-84 says usage errors print only on stderr, but bad profile settings (and now a bad ABX_MAX_WAIT) print `error:` on stdout. t_abx.py not-exercised (lane A)."
+}

@@ -1,0 +1,48 @@
+{
+  "stage": "issue-168-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "gh issue view 168",
+    "gh pr view 221 / gh pr diff 221 (non-evidence part: DECISIONS.md, abx/tests/test_it_focus.py, stealth-check/t_abx.py)",
+    "stealth-check/t_abx.py (header, check(), focus monitor, abx runner, check_leave_guard, check_focus, run_checks launch)",
+    "abx/abx/chrome.py (parse_front, frontmost, activate_cmd, restore_front)",
+    "abx/tests/test_focus.py",
+    "abx/tests/test_it_status.py:63",
+    "evidence/issues/168-newtab-focus-checks/REPORT.md",
+    "evidence/issues/168-newtab-focus-checks/r1-coder/red-main-logic.txt",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/replay-unlocked-compare.txt",
+    "evidence/issues/168-newtab-focus-checks/r2-verifier/integration.txt",
+    "evidence/issues/168-newtab-focus-checks/r2-verifier/integration-main.txt",
+    "evidence/issues/168-newtab-focus-checks/r2-verifier/regression-compare.txt",
+    "evidence/issues/168-newtab-focus-checks/r2-verifier/pytest.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at PR head 86620db (cd abx && uv run pytest -q): 550 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests-untouched diff 8c18cf0..HEAD: abx/tests additions only (test_it_focus.py +4 after the tests commit), no merge commits; the removed/changed lines are all in stealth-check/t_abx.py and ruled accepted by the r1 verifier in DECISIONS.md '#168 test-change ruling'; no abx/abx, allowlist, pyproject or TELLS.md change, so no new CDP method or tell", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised", "result": "not-exercised", "evidence": "Every integration run in this PR was on a locked screen (r2-verifier/integration.txt:3 'bundle=com.apple.loginwindow'); the issue leaves this for #158"}
+  ],
+  "findings": [
+    {
+      "id": "R168-1",
+      "severity": "should-fix",
+      "lens": "correctness (test strength)",
+      "location": "stealth-check/t_abx.py:114, :784, :799, :824",
+      "claim": "The harness's focus instrument is now the code under test. The monitor (:114), the launch check (:824) and restore_front_if_chrome all read abx's chrome.frontmost(), which abx itself uses to decide whether to restore. If frontmost() ever loses the pid (lsappinfo with `-only bundleid` gives none: test_focus.py GHOSTTY fixture), abx silently stops restoring the front AND every harness sample has front pid None, so on an unlocked run the no-steal check (:784, guard is only len(SAMPLES) > 10), the restored-after-new-tab checks (:799, `cpid not in [None, ...]`) and the launch-restore check (:826, `fp != cp`) all PASS while the test Chrome sits in front. Main's independent front_info() copy would have FAILed that run. Reproduced on the branch's check_focus with pid-less samples and the test Chrome never leaving the front: 0 gating FAILs.",
+      "evidence": "r1-review/blind-samples.txt (script blind_samples.py): 'PASS focus: no focus steal ... stolen during=[]', 'PASS focus: frontmost app restored after new-tab click -- click e19: frontmost pids 0.7-1.0 s after: [None, None, None, None] chrome=222', 'gating FAILs: 0'",
+      "reproduced": true,
+      "fix": "Keep the shared parser (the issue asked for it) but make a blind instrument fail loudly: gate the no-steal check on samples that carry a front pid, e.g. `sum(1 for _, fp_, _ in SAMPLES if fp_) > 10` instead of `len(SAMPLES) > 10`, plus one test in test_it_focus.py feeding pid-less samples that expects FAIL."
+    },
+    {
+      "id": "R168-2",
+      "severity": "nit",
+      "lens": "test behavior, not implementation",
+      "location": "abx/tests/test_it_focus.py:118",
+      "claim": "The restore test derives its expected argv from chrome.activate_cmd(OPERATOR, bundle) rather than from the requirement its docstring states (by PID for the operator's Chrome, open -b otherwise). A harness that went by PID with its own JXA would fail the test while behaving correctly. activate_cmd's own output is pinned in test_focus.py:42-46, so the test is not vacuous.",
+      "evidence": "abx/tests/test_it_focus.py:118 `== [chrome.activate_cmd(OPERATOR, bundle)]`; docstring :104 'it must go by PID'",
+      "reproduced": false,
+      "fix": "Assert the observable command: for com.google.Chrome, argv[0] == 'osascript' and 'runningApplicationWithProcessIdentifier(111)' in argv[-1]; for Ghostty, argv == ['open', '-b', 'com.mitchellh.ghostty']."
+    }
+  ],
+  "summary": "The diff does what the issue asks with a net deletion of the harness's own lsappinfo copy: every click printing `new tab:` leaves the steal list, gets its own INFO and restored line, and the harness restores by PID via chrome.activate_cmd. HARNESS_RESTORES (beyond the proposal) is justified and now tested. DECISIONS.md records the change and the r1 verifier's test-change ruling. No abx code, CDP method or tell. Evidence opened and matches: red-main-logic 7 failed/2 passed on main's logic, r2 integration 121 PASS 0 FAIL 5 not exercised, regression-compare shows no PASS lost, unit suite 550 passed at head (rerun here). One should-fix: sharing abx's frontmost() makes the integration focus checks blind to a pid-less frontmost() regression (reproduced on synthetic samples). One nit on the restore test's expected value. Base already has: steal() and check_focus each derive cpid separately (moved verbatim)."
+}

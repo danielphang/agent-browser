@@ -1,0 +1,127 @@
+{
+  "stage": "issue-177-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 177; gh issue view 238; gh issue view 242",
+    "abx/abx/chrome.py (whole file)",
+    "abx/abx/cli.py (Fail, profile_settings, Run.main, check_profile, main)",
+    "abx/tests/test_focus.py, abx/tests/test_profiles.py, abx/tests/test_hung_page.py, abx/tests/test_it_focus.py",
+    "stealth-check/t_abx.py (header, chrome.* uses)",
+    "DESIGN-abx.md (module map, Configuration, Chrome lifecycle)",
+    "DECISIONS.md (#172, #173, #176 sections)",
+    "skills/browser/SKILL.md (Chrome paragraph, Configuration)",
+    "README.md (profiles section)",
+    "TELLS.md (A1 row)",
+    "evidence/issues/173-lsof-timeout (verdict.json, REPORT.md, folder layout)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: da92cb3 adds abx/tests/test_launch.py alone (6 tests). At main's code 4 are red for the issue's reasons: 404 -> `error: RuntimeError: Chrome did not open port` after 15 s with a launch; 200 HTML -> `error: JSONDecodeError`; slow answer -> `open` called; live SingletonLock -> RuntimeError after 15 s. The 2 stale-lock tests (launch still happens) are green, as guards",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "added test 921563a (a Chrome that stopped accepting: full listen queue) red at main's code (`open` called) and at the first fix (URLError: Broken pipe), committed before the code that passes it; added lines only",
+      "result": "pass",
+      "evidence": "red-queue-full.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at the content of 682cf68: 642 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit (test_launch.py, recording subprocess.run, lsof/ps real): 404 and 200-HTML holders give `error: port N is in use by another program (pid <holder>...)`, exit 1, no `open`; a first answer after the 1 s timeout is waited for, no `open`; a SingletonLock naming a live process on the profile gives `error: Chrome pid P already runs profile X`, no `open`; stale locks (exited pid, pid of another program) still launch with the exact flags",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, real (proof.sh, throwaway profiles, local only): http.server on 9367 -> branch prints the port-in-use error naming the python pid in 0.16 s incl. uv startup (< 2 s), exit 1, no SingletonLock and no Chrome on the profile; once the server stops the next snapshot launches and prints ok (2.90 s)",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "main-vs-branch run of the same proof script. Case 1: main 15.72 s RuntimeError and leaves a Chrome on the profile (lock studio-52855), then fails again 15.66 s with the port free; branch 0.16 s error, nothing left, then ok. Case 2 (real Chrome on the profile without the port): main 15.67 s RuntimeError; branch 0.13 s profile error. Case 3 (abx Chrome SIGSTOPped 3 s): main 5.22 s and a new chrome://newtab/ page; branch 3.13 s, pages unchanged. Branch better on every case, worse on none",
+      "result": "pass",
+      "evidence": "proof-main.txt"
+    },
+    {
+      "name": "tests-untouched diff: git diff da92cb3 -- abx/tests stealth-check/t_abx.py at 682cf68 is the 921563a addition only; 0 removed or changed lines, so nothing to rule",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at the content of 682cf68, screen locked: 133 PASS, 0 FAIL, 5 not exercised (focus checks), exit 0; `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "queue-full test repeated 30 times at the final code: 30 passed (it failed once in a full-suite run at the ConnectionError-only rule, unit-einval-fail.txt, which led to the final rule)",
+      "result": "pass",
+      "evidence": "flake-queue-full.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal, restored after new-tab click); the launch path changed",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every Chrome run; integration.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/chrome.py ws_url, ensure",
+      "claim": "Deviation from the issue's proposal: a reset is not failed at once. Every OSError but a refusal waits, because macOS reports a full listen queue (a Chrome that stopped accepting) as ConnectionResetError, BrokenPipeError or URLError(EINVAL from setsockopt), varying run to run. Recorded in DECISIONS.md.",
+      "evidence": "ws-url-kinds.txt; ws-url-kinds-first-fix.txt; unit-einval-fail.txt; red-queue-full.txt",
+      "reproduced": true,
+      "fix": "None; reviewer judges the rule."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/chrome.py ensure",
+      "claim": "Costs of that rule: a program that accepts and closes every connection unanswered costs 15 s per command before abx names it (`nothing answered on port N within 15 s (pid P: ...)`); an invalid port (99999, 0) waits 15 s and fails without launching. Main launched Chrome in both cases. The range check is #238.",
+      "evidence": "ws-url-kinds.txt",
+      "reproduced": true,
+      "fix": "None in this PR."
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/chrome.py launch, profile_pid",
+      "claim": "Message wording differs from the issue's: `Chrome pid P already runs profile X but does not answer on port N` (not `without the debugging port`): on main the Chrome abx launched while http.server held 127.0.0.1:9367 listened on [::1]:9367. And `free it or use another port` (not `set ABX_PORT`): with a named profile ABX_PORT that differs from the entry is a usage error.",
+      "evidence": "repro-main.txt",
+      "reproduced": true,
+      "fix": "None."
+    },
+    {
+      "id": "C4",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/chrome.py ensure",
+      "claim": "A Chrome that is still starting more than 15 s after an earlier launch now gets the profile error on the next command instead of a forwarded launch. Inferred, not run: Chrome answered 0.37-0.46 s after launch in startup-probe.txt.",
+      "evidence": "startup-probe.txt",
+      "reproduced": false,
+      "fix": "None."
+    },
+    {
+      "id": "C5",
+      "severity": "nit",
+      "lens": "workflow",
+      "location": "r1-coder",
+      "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. no-comments applied by hand: the code diff adds one # comment (why launch refuses when profile_pid finds a Chrome); docstrings state each function's contract.",
+      "evidence": "git show 682cf68 -- abx/abx/chrome.py",
+      "reproduced": true,
+      "fix": "Reviewer reads the docstrings with the diff."
+    }
+  ],
+  "summary": "chrome.ensure launches Chrome only on a refused connection. ws_url returns None for refused, raises chrome.Unavailable at once for an answer that is not Chrome's (naming the holder's pid and command via lsof/ps), and lets every other OSError through as no answer, which ensure waits on for up to 15 s without launching. launch() first reads <profile>/SingletonLock and fails if ps shows that pid running this --user-data-dir. Run.main prints Unavailable as a plain `error:` line, exit 1. Tests first (da92cb3; 921563a added the queue-full case, additions only). 642 unit tests pass; integration 133 PASS, 0 FAIL. The issue's http.server reproduction: 0.16 s and no Chrome left on the branch vs 15.72 s and a Chrome left on main; a port-less Chrome on the profile: 0.13 s vs 15.67 s; a paused Chrome: no stray page vs one. Docs: SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md. No CDP or allowlist change. Focus checks not exercised (screen locked)."
+}

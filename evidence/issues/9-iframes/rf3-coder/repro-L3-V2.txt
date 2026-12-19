@@ -1,0 +1,35 @@
+$ git merge-tree --write-tree origin/main 6e65194  (original tests commit vs main 0895963) -> tree bb79fe6b29bcb9a5ea160704da59b3df283da018
+$ git show bb79fe6b29bcb9a5ea160704da59b3df283da018:stealth-check/t_abx.py | grep -n 'check_wait_popup()|check_frames()|ALL_CHECKS[51..54]|conflict markers'
+306:<<<<<<< origin/main
+340:>>>>>>> 6e65194
+417:def check_wait_popup():
+492:<<<<<<< origin/main
+527:        check(ALL_CHECKS[51], all(r.code == 0 for r in rs) and "(cap 2 per 30s on ::1)" in r3.err
+534:        check(ALL_CHECKS[52], [h for _, h in OK_HITS] == ["/cap1", "/cap2", "/cap3"] and span >= 29,
+550:def check_frames():
+562:    check(ALL_CHECKS[51], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
+568:    check(ALL_CHECKS[52], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
+572:    check(ALL_CHECKS[53], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
+582:    check(ALL_CHECKS[54], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
+584:>>>>>>> 6e65194
+741:    check(ALL_CHECKS[53], r.code == 0 and bool(cl) and pl is not None,
+747:    check(ALL_CHECKS[54], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+1044:    check_wait_popup()
+1047:    check_frames()
+
+After the rf3 resolution (HEAD 4693899):
+414:def check_wait_popup():
+545:def check_frames():
+557:    check(ALL_CHECKS[83], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
+563:    check(ALL_CHECKS[84], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
+567:    check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
+577:    check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
+1038:    check_frames()
+1040:    check_wait_popup()
+
+integration on HEAD: frames checks and the wait-popup check after them:
+PASS frames: snapshot lists same-origin and cross-site (out-of-process) iframe content with frame refs — open 
+PASS frames: click lands in both iframes (trusted) — click exits=[0, 0] outs=['ok\nurl=http://127.0.0.1:8771/f
+PASS frames: type lands in both iframes — type exits=[0, 0] outs=['ok\nurl=http://127.0.0.1:8771/frames.html?t
+PASS frames: captcha frame inside an iframe -> exit 3, its content not listed — exit=3 out='error: challenge\n
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s)

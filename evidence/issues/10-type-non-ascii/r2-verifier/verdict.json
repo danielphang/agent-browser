@@ -1,0 +1,36 @@
+{
+  "stage": "issue-10-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 10",
+    "git diff origin/main HEAD -- abx/abx DECISIONS.md TELLS.md skills README.md", "abx/abx/human.py", "abx/abx/page.py type_text", "abx/abx/cli.py type argument",
+    "evidence/issues/10-type-non-ascii/r1-verifier/verdict.json", "evidence/issues/10-type-non-ascii/r2-coder/verdict.json",
+    "evidence/issues/10-type-non-ascii/r2-coder/e2e-summary.txt", "evidence/issues/10-type-non-ascii/r2-coder/run.sh"],
+  "checks": [
+    {"name": "unit suite re-run by verifier: 131 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: since tests commit 593251e only an added test (test_unicode_spaces_claim_no_key, r2 for V1); no test edited, skipped or deleted; no code in the tests commit", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "no CDP call added/removed in abx/abx; no Input.insertText/Runtime.enable/scrollIntoView/bringToFront/activateTarget", "result": "pass", "evidence": "cdp-diff.txt"},
+    {"name": "integration t_abx.py on throwaway Chrome 9335: 42 PASS incl. 'type: non-ASCII lands; one trusted keydown per char; insertText, no composition' (value 'José Ñoño 東京'), ASCII typing/Shift/--clear/press unchanged, webdriver/cdpEver/untrusted clean", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (3)", "result": "not-exercised", "evidence": "Screen locked (frontmost=com.apple.loginwindow); t_abx.py prints them as FAIL 'NOT EXERCISED' (integration.txt). No focus code changed in #10."},
+    {"name": "PROOF: probe page index.html on throwaway Chrome 9345: abx type e4 'José Ñoño 東京' exit 0; Name field value == 'José Ñoño 東京'; every beforeinput/input trusted insertText; 0 composition; webdriver false, untrustedInput false, cdpEver false", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "V1 re-check: '山田　太郎' (U+3000) in input, thin/medium-math/ogham/NBSP/narrow-NBSP spaces in textarea, U+3000+NBSP in contenteditable: exit 0, each sent as trusted keydown(code '', kc 0)->keypress->beforeinput insertText->keyup", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "edge chars land: İ (U+0130), Kelvin K, Angstrom Å, skin-tone emoji 👍🏽, flag 🇯🇵 via --clear; 0 untrusted, 0 composition across all fields", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "regression: ASCII 'Hello, World! ~42' --clear lands exactly in textarea", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "refusals: ZWJ, LRM U+200E, soft hyphen, U+2028, private-use U+E000 -> exit 2 usage error before Chrome is touched", "result": "pass", "evidence": "e2e-transcript.txt"},
+    {"name": "action log under ABX_HOME does not contain typed non-ASCII text", "result": "pass", "evidence": "e2e-transcript.txt"},
+    {"name": "V2 re-check: TELLS C15 now documents lone-high-surrogate keypress and per-code-point combining/VS16 keystrokes; e2e shows the same (kc=55357/55356 for 👍🏽🇯🇵)", "result": "pass", "evidence": "e2e-summary.txt"}
+  ],
+  "findings": [
+    {"id": "V3", "severity": "nit", "lens": "docs", "location": "skills/browser/SKILL.md:114",
+     "claim": "SKILL.md says 'Any printable text ... including ... emoji' and that only 'tabs, newlines and other control characters' are refused, but format characters are refused too: ZWJ (so ZWJ emoji like 👨‍👩‍👧 and 🏳️‍🌈), LRM U+200E (common in copied RTL text), soft hyphen. Safe failure (exit 2, nothing typed, error names the char); an agent may not know to strip them.",
+     "evidence": "e2e-transcript.txt (section 3: '\\u200d', '\\u200e', '\\xad' -> exit 2)",
+     "reproduced": true,
+     "fix": "Say 'control and invisible format characters (e.g. zero-width joiner, direction marks) are refused' in SKILL.md."},
+    {"id": "V4", "severity": "nit", "lens": "behaviour", "location": "Chrome editing (not abx)",
+     "claim": "In a contenteditable, an NBSP typed between non-space chars is stored as a plain space by Chrome's whitespace normalization even though abx sent '\\xa0' (beforeinput data='\\xa0'); input/textarea keep it. Same as a real keyboard insertText; informational only.",
+     "evidence": "e2e-summary.txt (ce beforeinput data='\\xa0'; final ce value '...10 \\u20ac')",
+     "reproduced": true}
+  ],
+  "summary": "Issue #10 is proven fixed on local pages with a throwaway Chrome: 'José Ñoño 東京' lands exactly in the probe Name field with trusted keydown/keypress/beforeinput insertText/input/keyup per char, no composition, no automation signals; V1 (Unicode spaces) fixed and re-checked across input/textarea/contenteditable; V2 documented. Unit 131 green, tests only added to, no new CDP method, integration 42 PASS (3 focus checks not-exercised: screen locked). Two nits: SKILL.md wording about refused format chars (ZWJ/LRM), and Chrome normalizes NBSP in contenteditable (not abx)."
+}

@@ -1,0 +1,16 @@
+# HEAD facfe00 + fix (uncommitted at run time). Real CLI from an empty scratch cwd; ABX_PORT=9335 so a broken fix could only reach the throwaway port.
+$ lsof -nP -tiTCP:9335 -sTCP:LISTEN (before)
+none
+$ ABX_HOME=<scratch>/home ABX_PORT=9335 ABX_PROFILE= abx snapshot
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+$ ABX_HOME=<scratch>/home ABX_PORT=9335 abx --profile blank snapshot   # profiles.json: {"blank": {"dir": "", "port": 9335}}
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+$ ABX_HOME=<scratch>/home ABX_PORT=9335 ABX_PROFILE_NAME=blank ABX_PROFILE= abx snapshot
+error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+exit=2
+$ lsof -nP -tiTCP:9335 -sTCP:LISTEN (after)
+none
+$ ls -A <scratch>/cwd2 (no Chrome profile files)
+entries=0

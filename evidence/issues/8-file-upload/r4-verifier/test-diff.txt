@@ -1,0 +1,16 @@
+$ git diff 552fead 818faf0 --stat -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py
+ abx/tests/CONTRACT.md       |   1 +
+ abx/tests/test_allowlist.py |   1 +
+ abx/tests/test_upload.py    |  23 ++++-
+ stealth-check/t_upload.py   | 225 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 245 insertions(+), 5 deletions(-)
+$ git diff 552fead 818faf0 -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py | grep "^-[^-]"   (removed/changed lines)
+-with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C14). Fakes stand in for Chrome; the
+-real-Chrome proof is stealth-check/t_abx.py (upload.html) in the issue's evidence folder."""
+-    def __init__(self, chooser):
+-        self.chooser, self.sent, self.waited = chooser, [], []
+-        return {}
+$ git diff 832740c 818faf0 --stat -- abx stealth-check   (since r3 verifier: expect empty)
+[exit 0]
+$ grep -n "D-8\|#8" DECISIONS.md
+144:## File upload: click, intercept the chooser, answer it (2026-12-04, #8) — D-8

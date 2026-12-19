@@ -1,0 +1,11 @@
+$ gh pr view 69 --json body -q .body | grep -n "exit 1|NOT EXERCISED|Review rounds|rf1 verifier|9c1bf54"
+9:Generated from origin/main vs this branch (`r1-coder/row-map.txt`). Every quoted name in a TESTED row is in `ALL_CHECKS` and is a `PASS` line in the latest full integration run, `evidence/issues/19-named-profiles/r2-verifier/integration.txt`. That run used the current t_abx.py/www, which have not changed since #16 (`r1-coder/provenance.txt`). **That run as a whole exits 1** (`SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1`): the 3 FAILs are focus checks that were NOT EXERCISED because the screen was locked (frontmost=loginwindow), none of them cited by TELLS.md (`r2-review/cited-run-and-pr-body.txt`). Every cited name PASSes, but there is no fully passing integration run behind this PR. The checker script: `r1-coder/check_names.py`, output: `r1-coder/check-names.txt` (29 names, 0 missing, exit 0).
+55:## Review rounds and gates
+61:| rf1 coder | pass: C14 clause replaced in 9c1bf54 | `rf1-coder/gate.txt` |
+62:| rf1 verifier | pass | `rf1-verifier/gate.txt` |
+63:| r2 review | fail: R2-1 should-fix, this report was missing and the PR body did not disclose the run's exit 1 | `r2-review/gate.txt` |
+exit=0
+$ diff <(gh pr view 69 body) pr-body-after.md
+76d75
+< 
+exit=1

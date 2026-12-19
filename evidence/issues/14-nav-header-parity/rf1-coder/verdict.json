@@ -1,0 +1,16 @@
+{
+  "stage": "issue-14-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "r1-review/followup-issue-search.txt",
+    "TELLS.md:31,84", "DECISIONS.md:78-86", "PR #59 body"],
+  "checks": [
+    {"name": "R1 reproduced: no open or closed issue tracks the hand-typed capture; TELLS:31,84 and DECISIONS:83 leave it pending; PR body says 'A follow-up was proposed' with no number", "result": "pass", "evidence": "followup-state.txt"},
+    {"name": "R1 fix: follow-up issue filed and its number cited in PR, TELLS B8, DECISIONS", "result": "not-exercised", "evidence": "The orchestrator's hard rule says new issues go in new_issues and the coder does not file them, so the coder cannot file it here. The follow-up is drafted in this agent's new_issues output (labels needs-user, stealth, unproven). After the orchestrator files it, cite #N in TELLS.md:31 ('A hand-typed URL was not captured (screen locked)' -> add 'tracked in #N'), TELLS.md:84 ('hand-typed capture pending' -> 'hand-typed capture pending (#N)'), DECISIONS.md:83 ('Not yet compared with a URL typed by hand' -> add '(#N)') and the PR body line 26 ('A follow-up was proposed' -> 'Follow-up: #N')."},
+    {"name": "no code, test or doc change in rf1", "result": "pass", "evidence": "no-change.txt"},
+    {"name": "unit suite", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration", "result": "not-exercised", "evidence": "No code changed in rf1, and only lane A runs integration. The last run is r2-coder/integration.txt."}
+  ],
+  "findings": [],
+  "summary": "R1 is confirmed: nothing tracks the hand-typed capture. This round changes no code. The coder may not file issues, so the needs-user follow-up is drafted in new_issues. Once it has a number, four one-line citations remain (TELLS:31, TELLS:84, DECISIONS:83 and the PR body). The 160 unit tests pass."
+}

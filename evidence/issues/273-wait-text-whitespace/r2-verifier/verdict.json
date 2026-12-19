@@ -1,0 +1,75 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, no comments); gh pr 291 (title, body, head 4a2c9dbf, ready)",
+    "evidence/issues/273-wait-text-whitespace/INTENT.md, r1-verifier/verdict.json, r1-verifier/repro.py, edges.html, edges-frame.html",
+    "evidence/issues/273-wait-text-whitespace/rf1-coder/verdict.json, compare.txt, repro-main.txt, repro-fix.txt",
+    "git diff 8bb95493..319efa6a (the fix wave: DECISIONS.md, abx/abx/cli.py, abx/tests/test_frames.py, abx/tests/test_wait_text.py)",
+    "abx/abx/cli.py cmd_wait; abx/abx/page.py `.includes(` uses; skills/browser/SKILL.md diff vs origin/main"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at branch head 4a2c9dbf, run by the verifier: 703 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 4a2c9dbf, run 2: SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the #273 check PASS (line 130). Run 1 at the same head (integration-run1.txt) had 175 PASS, 1 FAIL: the #164 V1 late-focus type check (line 36), whose key list starts with the previous command's keyup ('u','e','latefield'), the open flake #209; this diff touches only the wait expression",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "focus checks of both integration runs (launch frontmost restore, no focus steal, 3 new-tab restores)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state-integration-run2.txt shows com.apple.loginwindow; integration-run2.txt lines 4, 188, 193-195 are the 5 NOT-EXERCISED lines. The diff touches no launch or focus code."
+    },
+    {
+      "name": "tests-untouched since the tests commit 67ce3d98 (no merge commits): 4914be1e adds lines only; one changed line, abx/tests/test_frames.py:93 in 2a11bfc2 (fake's regex end anchor dropped), ruled accepted by this verifier in DECISIONS.md; old regex on the head fails 6 frame tests, new regex on main's code passes all 37, head passes 37 (ruling evidence: test-change.txt)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when), real throwaway Chrome on local spaces.html at 4a2c9dbf: the names snapshot prints (`Tee times Monday`, `Price: $45 · 4 spots`, `Book now`) and `7:05 AM $45` / `Price: $45` exit 0 in 0.12 s; main ce6ca774 exits 1 on each after 3.3 s (timeout 3); SKILL.md has the any-run-of-whitespace sentence; unit cases in test_wait_text.py; t_abx.py #273 check PASS",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same script (r1-verifier repro.py + literal.html + padded cases), fresh Chrome per side, 48 waits: 15 better on the branch, 33 the same, 0 better on main; the three V1 rows (`Gift\\ufeffcard` from snapshot and text, `Unit\\x1fsep` from text) exit 0 as on main; exit codes on the 33 rows shared with rf1-coder's independent run match on both sides (raw: repro-main.txt, repro-head.txt; cross-check-rf1.txt)",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "V1 red-then-green: the 2 added U+FEFF/U+001F cases fail at the tests commit 4914be1e (round-1 Python collapse) and pass at the head (last block; head green in unit.txt)",
+      "result": "pass",
+      "evidence": "test-change.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "claims vs raw files",
+      "location": "PR #291 body, `## What changed` last bullet and `## Blast Radius`",
+      "claim": "The body says the test_frames.py change 'waits for the r2 verifier's ruling'; it is now ruled (accepted, DECISIONS.md). Blast Radius cites 33 waits; this round measured 48 with the same result (0 worse than main).",
+      "evidence": "gh pr view 291 body; DECISIONS.md last #273 bullet; compare.txt",
+      "reproduced": true,
+      "fix": "Gatekeeper: replace 'It waits for the r2 verifier's ruling' with 'Ruled accepted by the r2 verifier (DECISIONS.md)'; optionally cite r2-verifier/compare.txt."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "correctness (carried from r1, not addressed by the fix wave, unchanged)",
+      "location": "abx/abx/cli.py:525",
+      "claim": "A blank `--text '   '` collapses to '' and exits 0 at once on any page (main timed out). compare.txt counts it among the 15 'better' rows; it is a misuse, not a real improvement.",
+      "evidence": "compare.txt row `edges.html hand-blank '   '` (main=1, head=0 0.14 s)",
+      "reproduced": true,
+      "fix": "Optional follow-up: refuse a blank --text as a usage error (exit 2)."
+    }
+  ],
+  "summary": "V1 is fixed: at 4a2c9dbf the page text and the wanted string are collapsed by one JS rule (`.replace(/\\s+/g, ' ')`, wanted side trimmed; JS trim and \\s cover the same characters), so a raw substring stays a substring. Measured in real Chrome on 48 waits (spaces, edges, and a new literal.html with quotes, backslash, regex specials, U+2028 and a leading U+FEFF): 0 worse than main, 15 better, the three V1 regressions exit 0 again; exit codes match rf1-coder's independent run on all 33 shared rows. V2 is fixed: DECISIONS.md, REPORT.md and the PR body now state the measured behaviour. The fix wave's one changed test line (test_frames.py fake regex) is ruled accepted in DECISIONS.md: it is the fake's parser adapting to the new expression tail, it moves no result on main's code, and without it 6 frame tests fail on the head. Unit 703 passed; t_abx.py run 2 176 PASS 0 FAIL (run 1: open flake #209 in the type check; 5 focus checks not exercised, screen locked). No new CDP method or tell: only the evaluated string changed. Nits only: a stale PR-body line about the ruling, and V3 (blank --text) carried unchanged."
+}

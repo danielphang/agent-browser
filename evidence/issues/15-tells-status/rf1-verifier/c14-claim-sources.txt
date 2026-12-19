@@ -1,0 +1,90 @@
+$ grep -n "target_arg\|\"click\"" abx/abx/cli.py
+31:def target_arg(s):
+40:    if isinstance(v := target_arg(s), int):
+67:    sub.add_parser("click", help="click a ref (e12) or a point (300,200)").add_argument("target", type=target_arg)
+
+$ grep -n "def click\|isinstance(target, tuple)\|tuple\|devicePixelRatio\|scale" abx/abx/page.py
+184:        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1 / await self.eval("devicePixelRatio")}
+208:    async def click_at(self, x, y, target_width=40):
+224:    async def click_node(self, backend_id):
+
+$ grep -n "click" stealth-check/t_abx.py | grep -E "[0-9]+,[0-9]+|point"
+exit 1 (1 = no point-click check)
+
+$ grep -n "click.*\[\|abx(.*click" stealth-check/t_abx.py
+438:    r = abx("click", ref(s.out, "button", "Click me") or "e0")
+518:    r = abx("click", ref(s.out, "link", "Special offers") or "e0")
+530:    r = abx("click", ref(s.out, "button", "Covered button") or "e0")
+538:    r = abx("click", ref(s.out, "button", "Inner button") or "e0")
+547:    r = abx("click", ref(s.out, "button", "Far button") or "e0")
+565:    r = abx("click", ref(s.out, "button", "Load more") or "e0")
+576:    r = abx("click", ref(s.out, "link", "Open page two") or "e0")
+582:    r = abx("click", p2ref or "e0")
+591:    r = abx("click", p2ref or "e0")
+612:    u = abx("click")
+701:    newtab_cmd = next((c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out), None)
+$ sed -n 176,232p abx/abx/page.py
+            same, prev, first = (same + 1 if cur == prev else 0), cur, first or cur[0]
+            if same >= 2 and cur[2] == "complete" and (cur[0] != first or time.monotonic() - start >= nav_s):
+                return True
+        return False
+
+    async def screenshot(self, path):
+        """Viewport PNG in CSS pixels, so a point in the image is a point for `click x,y`."""
+        w, h, x, y = await self.viewport()
+        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1 / await self.eval("devicePixelRatio")}
+        data = (await self.send("Page.captureScreenshot", {"format": "png", "clip": clip}))["data"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(base64.b64decode(data))
+        return path
+
+    # ---- pointer ------------------------------------------------------------------------------------------------
+    async def mouse_event(self, **p):
+        await self.send("Input.dispatchMouseEvent", p)
+
+    async def move_to(self, x, y, target_width=40):
+        if self.mouse is None:
+            self.mouse = human.initial_pointer(*(await self.viewport())[:2], self.rng)
+        t0 = time.monotonic()
+        for px, py, t in human.mouse_path(self.mouse, (x, y), target_width, self.rng)[1:]:
+            await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
+            await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+        self.mouse = (x, y)
+
+    async def wheel(self, total_px):
+        for d, ms in human.scroll_steps(total_px, self.rng):
+            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=0, deltaY=d)
+            await asyncio.sleep(ms / 1000)
+
+    async def click_at(self, x, y, target_width=40):
+        await self.move_to(x, y, target_width)
+        await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
+        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+
+    async def box(self, backend_id):
+        try:
+            q = (await self.send("DOM.getContentQuads", {"backendNodeId": backend_id}))["quads"]
+        except CDPError:
+            q = []
+        if not q:
+            raise NotClickable("hidden")
+        xs, ys = q[0][0::2], q[0][1::2]
+        return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+
+    async def click_node(self, backend_id):
+        """Guarded click: refuse hidden/covered elements; wheel (never script-scroll) until the point is hittable."""
+        if reason := await self.call(backend_id, STYLE_JS):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        last = None
+        for _ in range(30):
+            vw, vh, sx, sy = await self.viewport()
+            x, y, w, h = await self.box(backend_id)
+
+$ grep -n "click_at\|click_node" abx/abx/*.py
+abx/abx/cli.py:279:            await self.tab.click_node(ref)
+abx/abx/cli.py:335:            await (self.tab.click_at(*t) if isinstance(t, tuple) else self.click_ref(t))
+abx/abx/page.py:208:    async def click_at(self, x, y, target_width=40):
+abx/abx/page.py:224:    async def click_node(self, backend_id):
+abx/abx/page.py:240:                return await self.click_at(px, py, w)

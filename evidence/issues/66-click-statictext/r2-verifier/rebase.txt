@@ -1,0 +1,47 @@
+rebased onto origin/main 209e643 during this round (main moved: #113 fail-closed landed after the first fetch)
+conflict: abx/abx/page.py STYLE_JS. main added: if (this.nodeType !== 1) return 'not an element'; branch handles text nodes. Resolution: if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element'; then the branch lines.
+45e4eb7 COVER_JS: accept a text node's parentNode as its hit, so shadow-root text clicks (#66, V1-1)
+4d40d7e tests for #66 V1-1: click text directly under a shadow root
+88aed7e evidence #66: r1 verify (gate pass-with-fixes: shadow-root text still refused); rule rebase test renumbering
+beeb1bd evidence #66: r1 code review (gate pass, 3 nits)
+db8b24b Click StaticText refs: treat a text node's parent as its hit, measure text via Range (#66)
+9b475c5 tests for #66: click StaticText refs (label text, covered text, opacity-0 text)
+209e643 Fail closed: Tab.call on a JS exception, Pacer.after on an active 429 hold (#108) (#113)
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index f47f8e1..c8c5e99 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -18,13 +18,17 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
+ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
+              " return {src: f.src, width: r.width, height: r.height}; })")
+ 
+-# Run on the element. Returns '' when it may be clicked, else why not.
++# Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
++# Returns '' when it may be clicked, else why not.
+ STYLE_JS = """function () {
+-  if (this.nodeType !== 1) return 'not an element';
+-  const r = this.getBoundingClientRect(), s = getComputedStyle(this);
++  if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element';
++  const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
++  if (!this.isConnected || !el) return 'detached';
++  const g = document.createRange();
++  g.selectNodeContents(this);
++  const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+   let o = 1;
+-  for (let e = this; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+-  if (!this.isConnected) return 'detached';
++  for (let e = el; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+ }"""
+ # Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
+@@ -40,7 +44,9 @@ SCROLLER_JS = """function () {
+   return null;
+ }"""
+ # Run on the element with the node hit at the click point: '' if the hit is the element or inside it (any shadow tree).
++# The hit is never a text node: for a text node (a StaticText ref) a hit on its parent (element or shadow root) counts.
+ COVER_JS = """function (h) {
++  if (this.nodeType === 3 && h === this.parentNode) return '';
+   for (let e = h; e; e = e.parentNode || e.host) if (e === this) return '';
+   return 'covered by ' + h.nodeName.toLowerCase();
+ }"""
+25	0	stealth-check/t_abx.py

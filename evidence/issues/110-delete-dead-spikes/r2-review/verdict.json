@@ -1,0 +1,28 @@
+{
+  "stage": "issue-110-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 110 --json title,body,comments (no comments)",
+    "gh pr view 121 --json title,body,isDraft,state,headRefOid,mergeable (head ad6d6e5, not draft, MERGEABLE, 0 commits behind origin/main 2ce2794)",
+    "git diff origin/main...HEAD -- . ':!evidence' (ACCEPTANCE.md, DECISIONS.md, PLAN.md, README.md, REPORT.md, TESTS.md, 3 deleted stealth-check scripts)",
+    "stealth-check/rt_enable.py, TESTS.md:1-60, DECISIONS.md:13,89,227-240",
+    "evidence/issues/110-delete-dead-spikes/r1-coder/{refs-before.txt,refs-after.txt,deps-check.txt}, rf1-coder/{refs-after.txt,tests-diff.txt}, r1-review/verdict.json, rvf1-verifier/verdict.json",
+    "gh issue view 21, gh issue view 111, gh issue list --state all --limit 200 (dedup)"
+  ],
+  "checks": [
+    {"name": "unit suite on PR head ad6d6e5 (cd abx && uv run pytest -q): 241 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests and abx/skills/probe/server/t_abx.py untouched vs origin/main; test_allowlist.py diff empty (no CDP method added); branch 0 commits behind origin/main", "result": "pass", "evidence": "tests-and-code-untouched.txt"},
+    {"name": "issue proof parts 1+2 (as amended by V1): t_patchright/t_pr2/t_zendriver/PLAN.md absent; names only in the DECISIONS.md entry; rt_enable.py present, byte-identical to main, named in TESTS.md:19 with the port (9333) and tag (baseline) the script actually uses; REPORT.md:59 -> open #21 (warm-up); part 3 -> open #111", "result": "pass", "evidence": "issue-proof.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns the ports); diff touches no abx, probe, server or t_abx.py code (tests-and-code-untouched.txt). Screen locked: screen-state.txt = com.apple.loginwindow."}
+  ],
+  "findings": [
+    {"id": "RV2-1", "severity": "nit", "lens": "readability", "location": "DECISIONS.md:240", "claim": "The entry's evidence pointer lists r1-coder/refs-after.txt first; that file is the round-1 state (rt_enable.py absent, DECISIONS.md excluded from the grep), which the fix wave reversed. The final-state proof is rf1-coder/refs-after.txt. A cold reader opening the first cited file sees rt_enable.py deleted.", "evidence": "f1-decisions-cites-stale-refs.txt", "reproduced": true, "fix": "DECISIONS.md:240: cite rf1-coder/refs-after.txt as the final state (r1-coder/refs-before.txt for before)."},
+    {"id": "RV2-2", "severity": "nit", "lens": "fit", "location": "DECISIONS.md:234-235", "claim": "Carried from r1-review R2, still open: t_b5.py and t_focus2.py import patchright (undeclared in abx/pyproject.toml) and are 'proposed as a follow-up', but no issue exists (dedup over #1-#120: none). The sentence points nowhere until the gatekeeper files it.", "evidence": "f2-t_b5-t_focus2-no-issue.txt", "reproduced": true, "fix": "Gatekeeper files the new_issues entry and DECISIONS.md:235 cites its number."},
+    {"id": "RV2-3", "severity": "nit", "lens": "fit", "location": "evidence/issues/110-delete-dead-spikes/REPORT.md (absent)", "claim": "No REPORT.md in the issue's evidence folder at ad6d6e5; merge rule (4) requires it. Orchestrator's step-8 item, not a code defect; listed so the merge is not attempted without it.", "evidence": "f3-no-report-md.txt", "reproduced": true, "fix": "Orchestrator generates it with scripts/report.py before merge."}
+  ],
+  "summary": "Final-diff review at ad6d6e5. The non-evidence diff is a clean subtraction (+19/-110): three unrunnable patchright/zendriver spikes and PLAN.md deleted, all three PLAN.md mentions fixed (README layout, ACCEPTANCE.md:12, REPORT.md:59 -> open #21), rt_enable.py kept as the B1 positive control and correctly described in TESTS.md:19 (port 9333, tag=baseline match the script). r1-review R1 is fixed: DECISIONS.md:233 and the live PR body cite open #111 for part 3. No code, tests or allowlist touched (no CDP method, no tell); unit suite 241 passed; branch is current with main. Three nits only: DECISIONS.md:240 cites the superseded r1-coder/refs-after.txt, the t_b5/t_focus2 follow-up is still unfiled (proposed in new_issues), and the issue's REPORT.md is not written yet (merge rule 4). Integration not exercised (lane A ports; screen locked)."
+}

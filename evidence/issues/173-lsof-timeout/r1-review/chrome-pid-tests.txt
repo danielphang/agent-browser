@@ -1,0 +1,9 @@
+$ uv run pytest -q --durations=0 tests/test_focus.py -k chrome_pid
+..                                                                       [100%]
+============================== slowest durations ===============================
+2.00s call     tests/test_focus.py::test_chrome_pid_gives_up_on_a_stalled_lsof
+0.12s call     tests/test_focus.py::test_chrome_pid_asks_lsof_to_skip_blocking_stat_calls
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+2 passed, 5 deselected in 2.15s
+exit=0

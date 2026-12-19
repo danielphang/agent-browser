@@ -1,0 +1,7 @@
+$ uv run pytest -q tests/test_allowlist.py
+.....                                                                    [100%]
+5 passed in 0.04s
+exit=0
+
+$ git diff 7b6a8406 2ed498a8 -- abx/abx | grep -E "^[+-].*(send|cdp|\.call\(|Runtime\.|DOM\.|Input\.|Page\.)"
+grep exit=1 (1 = no CDP lines in the fix wave diff)

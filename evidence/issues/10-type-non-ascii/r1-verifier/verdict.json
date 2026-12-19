@@ -1,0 +1,35 @@
+{
+  "stage": "issue-10-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 10",
+    "git diff origin/main...HEAD (abx/abx/human.py, abx/tests/test_human.py, abx/tests/CONTRACT.md, stealth-check/t_abx.py, stealth-check/www/probe.js, DECISIONS.md, TELLS.md, README.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py type_text", "abx/abx/cli.py type argument", "stealth-check/server.py",
+    "evidence/issues/10-type-non-ascii/INTENT.md", "evidence/issues/10-type-non-ascii/r1-coder/* (raw files only)"],
+  "checks": [
+    {"name": "unit suite re-run by verifier: 128 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file (abx/tests, stealth-check/t_abx.py) changed after tests commit 593251e", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "no CDP method added or changed in abx/abx (only human.py key_for_char changed; Input.insertText not used)", "result": "pass", "evidence": "cdp-diff.txt"},
+    {"name": "integration t_abx.py on throwaway Chrome 9335: 42 PASS incl. new 'type: non-ASCII lands; one trusted keydown per char; insertText, no composition' (value 'José Ñoño 東京'); webdriver/cdpEver/untrusted all clean", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (3: launch frontmost restored, no focus steal, frontmost restored after new-tab click)", "result": "not-exercised", "evidence": "Screen locked during the run (frontmost=com.apple.loginwindow); t_abx.py prints these as FAIL 'NOT EXERCISED' (integration.txt). Unrelated to #10 (no focus code changed)."},
+    {"name": "e2e proof on probe page (stealth-check/www/index.html, throwaway Chrome 9343): abx type 'José Ñoño 東京' -> Name field value exact; every beforeinput/input is trusted insertText; 0 composition; webdriver false, cdpEver false", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "e2e on scratch keys.html (input, textarea, contenteditable): accents, Shift capitals (Ñ Ü), CJK, emoji, €ßØ, non-BMP CJK 𠀀 land; keydown->keypress->beforeinput->textInput->input->keyup, all isTrusted, 0 composition, key==char, accents on base-letter code", "result": "pass", "evidence": "e2e-summary.txt"},
+    {"name": "e2e refusals: newline, tab, ZWJ emoji -> exit 2 usage error, no key events reach the page", "result": "pass", "evidence": "e2e-transcript.txt"},
+    {"name": "action log under ABX_HOME does not contain typed non-ASCII text (redaction)", "result": "pass", "evidence": "e2e-transcript.txt"},
+    {"name": "key_for_char edge characters (İ ı Å ﬁ Ａ ẞ combining marks, VS16, spaces)", "result": "pass", "evidence": "edge-chars.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "should-fix", "lens": "correctness/docs", "location": "abx/abx/human.py:63 (ch.isprintable()); skills/browser/SKILL.md:114",
+     "claim": "Space separators other than ASCII space are refused with exit 2: U+3000 ideographic space (what a Japanese IME emits for space in full-width mode, common in names/addresses like '山田　太郎'), U+00A0 NBSP, U+202F narrow NBSP (French number/currency formatting). Python's isprintable() is False for category Zs except ' '. SKILL.md now says 'Any printable text can be typed, including ... CJK' and only 'tabs, newlines and other control characters' are refused, so an agent will hit an unexplained usage error on ordinary CJK text. Safe failure (nothing typed), but the shipped doc and the behaviour disagree.",
+     "evidence": "repro-fullwidth-space.txt (abx type e4 '山田　太郎' -> exit 2 \"'\\u3000' is not a single printable character\"); edge-chars.txt (U+3000, U+00A0, U+202F refused)",
+     "reproduced": true,
+     "fix": "Accept category Zs too (e.g. `ch.isprintable() or unicodedata.category(ch) == 'Zs'`), typed as a no-physical-key char (code '', keyCode 0) — or, if refused on purpose, say so in SKILL.md and the error message. Add a unit test for U+3000."},
+    {"id": "V2", "severity": "nit", "lens": "stealth", "location": "abx/abx/human.py key_for_char / page.py type_text (one keystroke per code point); TELLS.md C15",
+     "claim": "Not documented in C15: (a) for non-BMP chars (😀, 𠀀) Chrome fires keypress with keyCode/charCode = a lone high surrogate (55357, 55360), which no physical keyboard produces; (b) a combining mark (U+0301 in NFD 'é') or emoji variation selector (U+FE0F in '❤️') is sent as its own keystroke with keydown key='\\u0301'/'\\ufe0f'. A real emoji picker or IME inserts such clusters as one insertText with no per-code-point key events. Text lands correctly; this is a fingerprintable residual, not a functional bug.",
+     "evidence": "e2e-summary.txt (lines 'keypress key=😀 ... cc=55357', 'keypress key=𠀀 ... cc=55360', 'keydown key=́ ... kc=0', 'keydown key=️')",
+     "reproduced": true,
+     "fix": "Add (a) and (b) to TELLS C15 as accepted residual now; a later issue can type grapheme clusters as one keyDown(text=cluster) (see new issue)."}
+  ],
+  "summary": "Issue #10 is fixed: on a throwaway Chrome and local pages, abx type 'José Ñoño 東京' lands exactly in the probe Name field, in a textarea and a contenteditable, with one trusted keydown(+keypress)+keyup per char and trusted beforeinput/input insertText, no composition events, no new CDP method; integration's new #10 check passes (42 PASS; 3 focus checks not-exercised, screen locked). Unit suite 128 green, tests unchanged since the tests commit. One should-fix: U+3000 ideographic space / NBSP are refused (exit 2) although SKILL.md promises any printable text incl. CJK. One nit: undocumented residual tells for surrogate-pair keypress charCode and standalone combining/VS16 keystrokes."
+}

@@ -1,0 +1,60 @@
+{
+  "stage": "issue-81-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 81 (json: title, body, comments)",
+    "gh pr view 84 (body)",
+    "gh pr diff 84 / git diff origin/main...HEAD -- README.md abx/tests/test_it_status.py stealth-check/t_abx.py",
+    "stealth-check/t_abx.py (whole file around check/main/run_checks/__main__)",
+    "evidence/issues/81-not-exercised-status/INTENT.md",
+    "evidence/issues/81-not-exercised-status/r1-coder/verdict.json",
+    "evidence/issues/81-not-exercised-status/r1-coder/integration.txt",
+    "evidence/issues/81-not-exercised-status/r1-coder/red.txt",
+    "evidence/issues/81-not-exercised-status/r1-coder/unit.txt",
+    "evidence/issues/81-not-exercised-status/r1-coder/test-diff.txt",
+    "evidence/issues/81-not-exercised-status/r1-coder/screen-state.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on PR head 63215b3 (cd abx && uv run pytest -q): 202 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: abx/tests unchanged since tests commit c05f23d (t_abx.py change is the issue's subject; ruling is the verifier's, see nit R3)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof, locked-screen integration run exits 0 with '3 not exercised' (reviewer did not re-run; lane A only, one at a time)", "result": "not-exercised", "evidence": "Reviewer is not lane A. Opened ../r1-coder/integration.txt: lines 3,55,57 are the 3 NOT-EXERCISED lines, no ^FAIL lines, line 91 'SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0', line 92 '[exit 0]'; grep counts 49 PASS / 36 INFO lines (one INFO is the bare print at t_abx.py:403, not a check), consistent with the summary."},
+    {"name": "issue proof, unlocked run unchanged", "result": "not-exercised", "evidence": "Screen locked per ../r1-coder/screen-state.txt (com.apple.loginwindow); unit-only coverage (test_unlocked_focus_check_unchanged, test_unlocked_summary_reports_zero_not_exercised)."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "Not run by reviewer (integration lane A only); verifier's job this round."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "dev-skills/devel-workflow/SKILL.md:88-90",
+      "claim": "After merge the skill still says t_abx.py's lock-forced 'FAIL … NOT EXERCISED: screen locked' lines and their exit 1 count as not-exercised; that output no longer exists, so a cold reader will look for lines that are never printed. Out of scope here by INTENT.md (skill changes go through the reviewed Learning path) and the replacement wording is already proposed in the PR body under 'Decisions made without you'.",
+      "evidence": "grep -n 'NOT EXERCISED' dev-skills/devel-workflow/SKILL.md -> line 88; PR #84 body proposal",
+      "reproduced": true,
+      "fix": "Route the PR's proposed sentence through the Learning reviewer and record it in evidence/INDEX.md Automated decisions."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_it_status.py:77",
+      "claim": "summary() is called twice in one assert; a local `s = t.summary(t.RESULTS, rc)` reads better. Cosmetic only.",
+      "reproduced": true,
+      "fix": "Bind the summary once."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "process",
+      "location": "DECISIONS.md (no entry yet for #81)",
+      "claim": "stealth-check/t_abx.py lines changed after tests commit c05f23d (r1-coder/test-diff.txt). By the test-change rule this needs the round's verifier's ruling in DECISIONS.md; no verifier round exists yet. Unruled at the gatekeeper it becomes blocking.",
+      "evidence": "../r1-coder/test-diff.txt; ls evidence/issues/81-not-exercised-status -> INTENT.md r1-coder r1-review only",
+      "reproduced": true,
+      "fix": "Verifier rules it (the changed lines are the implementation of #81, not a weakened test)."
+    }
+  ],
+  "summary": "Correct and minimal. check() (stealth-check/t_abx.py:68-76) now gives lock-forced focus/front-app checks status NOT-EXERCISED and still returns False (never a pass); exit_code() (t_abx.py:79-80) is 1 only on FAIL; summary() (t_abx.py:83-85) adds the not-exercised count and replaces the 3 inline counters at __main__ (net code shrink there). The return value of check() is never consumed elsewhere (grep), so returning False changes nothing else; setup-error exit 2 path untouched. Non-gating checks on a locked screen stay INFO (tested). README.md:142-144 and the module docstring updated. No abx/ code touched, so no CDP method change. New tests import the harness with ABX_IT_BASE=tmp_path and a fake argv; red run (r1-coder/red.txt) fails 7 for the right reason (FAIL != NOT-EXERCISED, no exit_code). Locked-screen proof in r1-coder/integration.txt says what the coder claims. Unlocked run and main-vs-branch regression are not exercised. Pre-existing hardcoded scratch default for ABX_IT_BASE (t_abx.py:36-38) is already tracked as #64; no new issue. Only nits."
+}

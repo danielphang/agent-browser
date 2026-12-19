@@ -1,0 +1,16 @@
+# Is the changed test line load-bearing? HEAD c19571e9 code, test_status.py with the restored page's age=60_000 put back to the default 0 (the r1 fake, which tells a restore by the order alone)
+$ diff <(git show c19571e9:abx/tests/test_status.py) mutated
+239c239
+<     run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324, age=60_000))
+---
+>     run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324, age=0))
+$ uv run pytest -q tests/test_status.py -k back_forward_cache_keeps
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+E         
+E         At index 1 diff: {} != {'busy.test': 1}
+E         Use -v to get more diff
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+E         
+E         At index 1 diff: {} != {'busy.test': 1}
+E         Use -v to get more diff
+2 failed, 15 deselected in 0.11s

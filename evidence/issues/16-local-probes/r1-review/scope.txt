@@ -1,0 +1,9 @@
+$ git diff --name-only origin/main...HEAD -- abx/ DECISIONS.md skills/
+[exit 0] (empty = no abx code, allowlist, DECISIONS or SKILL change)
+$ git diff --name-only dc2d8b9 HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = tests unchanged after tests commit)
+$ grep -n CONTROL_TAGS stealth-check/t_abx.py
+295:CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+672:    PG = [l for l in P if l.get("tag") not in CONTROL_TAGS]
+$ grep -n "^| A4" TELLS.md
+13:| A4 | Headless fingerprint (SwiftShader WebGL, 800×600 screen, outer=inner size, Notification perms) | headful only | probe `hw` (unmasked WebGL renderer not SwiftShader/llvmpipe/software, screen ≠ 800×600, outer > inner, `Notification.permission` consistent with `permissions.query`); t_abx.py "probe: no headless traits (A4)". No negative control (a software renderer needs launch flags) | TESTED locally (`evidence/issues/16-local-probes/r1-coder/integration.txt`) |

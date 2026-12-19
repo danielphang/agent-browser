@@ -1,0 +1,897 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 39a5700..659337e 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1652,3 +1652,96 @@ Undo: revert 313acb1.
+   along the way and filed, not caused by this PR: #227 (real-site combobox check, needs-user), #228 (chip
+   contenteditable drops text with ok, main too), #229 (click-to-first-key gap), #230 (SKILL.md Meta+Arrow in rtl).
+   Undo: reopen #170 and work #231 as a fix wave.
++
++## A tab that closes continues in its opener (2026-12-06, #146, burn-down loop 4, r1 coder)
++- What: when the agent's tab closes without abx closing it, abx continues in the tab that opened it. (1) During an
++  act (a picker's `window.close()` in its click handler), the act prints `closed tab: <url>` and ends in the opener
++  with its `url=` line. (2) Gone by the next command (a late `window.close()`, the user choosing "Leave" after `back`
++  handed a "Leave site?" to them, a close slower than `back`'s 2 s wait, or the user closing it), that command prints
++  `closed tab: <url>` and runs in the opener. A new window opens only when no opener is open. No new CDP method.
++- Why: main took 26.1 s for the closing click (`settle: timeout`, `url=?`), its next snapshot was `about:blank` in a
++  new window and `back` refused; a late close left `text` empty and added a window (pages 4 -> 5). The branch: 1.1 s,
++  `closed tab:` and the opener's `url=`, next snapshot the opener with the picked seat and the typed notes; late
++  close, `closed tab:` then the opener's text, pages 3 -> 3. Same `repro.py` both times
++  (`evidence/issues/146-closed-tab-opener/r1-coder/repro-main.txt`, `repro-branch.txt`).
++- Signal for "the tab closed": Chrome's error code -32001 ("Session with given id not found.") on the page's own
++  session, which `Tab.send` turns into `TabClosed`, an exception that is not a `CDPError`. Chrome sends it on every
++  call after `Target.detachedFromTarget` (`repro-main.txt`, spike). Rejected: the `Target.detachedFromTarget` event
++  (an event name is a token the allowlist scan in `test_allowlist.py` would need added, for no gain), and asking
++  `Target.getTargets` on each failed read (extra browser calls on every navigation). An out-of-process frame's
++  session going away (the iframe was removed) stays a `CDPError`: only the page's own session decides.
++- State: the agent state keeps `opener` (Chrome's `openerId` for the current tab) and `url`, written when abx makes a
++  tab current (`switch_to`, from `Target.getTargets`); `url` is also written at the end of each command from the URL
++  it read. A chain closes back one tab at a time because continuing in the opener records the opener's own
++  `openerId`; no list is kept. A state file from before this change has no `opener`: a closed tab then opens a new
++  window, as on main. Undo: revert the fix commit (the extra keys are ignored by main).
++- Deviation from the issue's suggestion: at the start of a command (`attach`), abx prints only `closed tab: <url>`, not
++  also the opener's `url=` line. The `new tab:` line `attach` prints for a late tab is one line too. An act already ends
++  with `url=`, and `snapshot` with its header, so a second `url=` line there would only add noise. SKILL.md says the
++  agent is back in the tab that opened the closed one. Undo: append the opener's location in `attach`'s branch.
++- `back`'s exit-3 message now reads `this tab did not close: it asks before leaving ("Leave site?"), or it is slow to
++  close — …` (#146 item 2). The wait stays 2 s: no slow close was reproduced, and a tab that closes later is now
++  handled by the next command.
++- R106-1: `back` re-reads the history inside the act, after the pacer's wait. Residual, not handled: if the page goes
++  back to its first entry by itself during that wait, `currentIndex - 1` is -1 and `back` goes to the last entry. Not
++  observed; it needs a page that navigates back on its own mid-wait. Undo: move the read back above `act`.
++- R106-2: the visibility scaffolding in `test_back_close.py` (`FakeTab.visible`, its `read` branch, the fixture
++  setattr) stays. It is what makes `test_opener_reported_hidden_after_the_close_still_continues_there` fail if a
++  visibility check comes back, which is what its docstring says it guards. No test line changed.
++- Out of scope: a non-act command (`snapshot`, `text`, `wait`, `screenshot`) whose tab closes while it runs ends with
++  `error: TabClosed: …` (exit 1); the next command continues in the opener.
++- Tier standard (`evidence/issues/146-closed-tab-opener/INTENT.md`, design note there). Tests: commit 3d15ce5 adds
++  lines only (`abx/tests/test_tabs.py`, `test_back_close.py`, new `test_tab_closes.py`, `stealth-check/t_abx.py` checks
++  131/132 and `check_self_close`, pages `www/selfclose.html`, `selfclose-popup.html`); red run `r1-coder/red.txt`.
++  TELLS B11 residual (a) now also names this path. This role has no subagent tool, so Comment Sicko
++  (`no-comments`) did not run; the r1 reviewer reads the comments.
++- Test change needing the r1 verifier's ruling (test-change rule): `stealth-check/t_abx.py` check 132, one line
++  changed after the tests commit 3d15ce5. `header(n).startswith(opener)` read output line 1, which on that snapshot is
++  the `closed tab:` line `attach` prints before the `<url> · <title>` header (as it prints `new tab:`; SKILL.md "After
++  `ok` (and any `new tab:` line) comes `<url> · <title>`"). It became `n.out.splitlines()[1:3] == [f"closed tab:
++  {popup}", f"{opener} · Seat"]`, which asserts the same header and also the line order, replacing the looser
++  `closed tab:` anywhere in the output. Evidence: the full run failed only on that line, with every behaviour in the
++  raw transcript (`r1-coder/integration.txt`, `integration-run/transcript.txt`, the snapshot after `click e36`). The
++  corrected check passes on the fix (`r1-coder/self-close-only.txt`) and fails on main's code
++  (`r1-coder/self-close-only-main.txt`). Undo: restore that line from 3d15ce5.
++
++## #146 test-change ruling: `t_abx.py` check 132 reads the header after `closed tab:` (2026-12-06, burn-down loop 4, r1 verifier)
++
++Ruled by the r1 verifier (not the coder), against the tests commit `3d15ce5`. The tests commit adds lines only; after it,
++`abx/tests/` is untouched and one line of `stealth-check/t_abx.py` changed, in `3fc62ab`, no merges
++(`evidence/issues/146-closed-tab-opener/r1-verifier/tests-diff.txt`). **Accepted**:
++- `f"closed tab: {popup}" in n.out and header(n).startswith(opener)` became
++  `n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"]`. The new line implies both old conditions'
++  intent and more: `closed tab:` must be line 1 (not anywhere), and the header must equal `<opener> · Seat` (not only
++  start with the opener URL). The old pair could not both hold for any output where `attach` prints its line before the
++  snapshot, which is where `attach` already prints `new tab:` (SKILL.md: "After `ok` (and any `new tab:` line) comes
++  `<url> · <title>`"); it pinned an output order, not a behaviour. Not a weakening: the check still fails on main's code
++  (`r1-coder/self-close-only-main.txt`) and passes at the branch head in this round's own integration run
++  (`r1-verifier/integration.txt`).
++Undo: restore that line from `3d15ce5`.
++
++## #146 rf1: an act cut off by its tab closing is an error; a read command says the tab closed (2026-12-06, burn-down loop 4, rf1 coder)
++- What (V146-1, blocking): the line between "abx was still sending the action" and "the action was sent and its page
++  closed the tab" is the act's settle. `TabClosed` caught in `Run.settle` continues in the opener and the act ends `ok`
++  as in r1 (the picker case). `TabClosed` that escapes `fn` before its settle (`type` mid-text, a pointer move the user
++  cut short, a reply refused for the up event of a click or key) still switches to the opener and prints
++  `closed tab: <url>`, but the act ends exit 1 `error: the tab closed before <command> finished: it may have happened
++  in part or not at all; snapshot to check`. abx cannot know how much reached the page, so it never claims `ok`.
++- What (V146-2, should-fix): `TabClosed` that reaches `Run.main` (a read command such as `wait`, or an act's reads
++  before its action or after its settle) prints `error: this tab closed; the next command continues in the tab that
++  opened it (a new window if that is closed too)`, exit 1, no screenshot (the tab is gone), instead of
++  `error: TabClosed: Runtime.evaluate: Session with given id not found.` Both errors are in SKILL.md's error list.
++  This supersedes the r1 coder's "Out of scope" bullet above.
++- Why: before the fix, at 53a9696, `abx type <Code> hello` into a tab whose input handler closes it at two characters
++  printed `ok`, `closed tab:`, the opener's `url=`, and the page got `he`; `wait` printed the internal exception
++  (`evidence/issues/146-closed-tab-opener/rf1-coder/repro-before.txt` S7, S8). Red unit run on the tests commit:
++  `rf1-coder/red.txt`.
++- Rejected: (a) treating only a refused `Input.*` call as cut off: `type`'s focus reads sit between the click and the
++  first key, so a close there would end `ok` with nothing typed; (b) moving each command's settle out of its `fn` into
++  `act`: eight commands change (one, `scroll`, has no settle) to draw the same line.
++- Residuals, conservative (never a false `ok`): `type` and `scroll` have no settle, so a tab that closes after their
++  last input was acknowledged but before the act reads the url ends with `error: this tab closed; …` though the input
++  all arrived (before this round: `error: TabClosed: …`, same path). A page that closes its tab on mousedown or keydown,
++  so that the matching up event is refused, is reported as cut off.
++- Tests: commit a406ec4 adds lines only (`abx/tests/test_tab_closes.py`: `CodeField`, `ClosesWhileWaiting`, two
++  tests). Undo: revert the rf1 fix commit; the two tests then fail.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index a7f1d5c..fd19884 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -68,8 +68,26 @@ listening Chrome's `--user-data-dir` with `ps`; a different dir adds a `warning:
+   poll the port ≤15 s, then for 2 s give the front back to the recorded app whenever our Chrome has taken it
+   (`restore_front`: `open -b <bundleid>`, or by pid through JXA when that app is another Chrome) [TESTED #4: brief
+   flicker; DECISIONS.md "No focus stealing"]. Exact flags; nothing else (A1, A6).
+-- Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ...}`. If missing or the target is gone, create with
++- Agent target: `$ABX_HOME/agents/<agent>.json = {"targetId": ..., "opener": ..., "url": ...}`. `opener` and `url` are
++  Chrome's `openerId` and `url` for the target when abx made it current (`Run.switch_to`), and `url` is refreshed at
++  the end of each command from the URL it read. If the target is gone and `opener` is an open page (#146: its page
++  closed it, the user did, or it closed after `back`'s "Leave site?" hand-off), print `closed tab: <url>` and continue
++  in the opener, recording the opener's own `openerId`, so a chain of tabs closes back one by one. If missing, or the
++  target and its opener are both gone, create with
+   `Target.createTarget {url:"about:blank", newWindow:true, focus:false}` [TESTED no focus steal].
++- Closed tab during a command (#146): Chrome answers every call on a closed target's session with error -32001
++  ("Session with given id not found.") after `Target.detachedFromTarget`
++  (`evidence/issues/146-closed-tab-opener/r1-coder/repro-main.txt`, spike). `Tab.send` raises `TabClosed` (not a
++  `CDPError`) for that code on the page's own session; an out-of-process frame's session going away stays a
++  `CDPError`. `TabClosed` skips `Tab.read`'s ride-out-a-navigation retry and `settle`'s loop. Caught in
++  `Run.settle` (the action was sent and its page closed the tab, or the user did while it settled, here or in a
++  tab it adopted): `closed tab: <url>`, switch to `opener`, then the act ends as usual (`url=` of the opener,
++  challenge and status checks there). Caught in `act` from the action before its settle (V146-1: `type` mid-text, a
++  pointer move the user cut short): the same switch, then exit 1 `error: the tab closed before <command> finished:
++  …`, since abx cannot tell how much reached the page. No open opener → `error: this tab closed and no tab that
++  opened it is open; …`, and the next command opens a new window. Anywhere else (a read command such as `wait`, or
++  an act's reads before its action or after its settle) → exit 1 `error: this tab closed; the next command continues
++  in the tab that opened it …` (V146-2), and the next command does.
+ - New tabs: `Target.getTargets` before each act and again after settle (retry up to 2 s; the tab may start at about:blank
+   before Baylands' 302). Adopt a new `type:"page"` target only if its `openerId` == current target (set even for rel=noopener
+   [TESTED, evidence/04-review-r2/opener-check.txt]); never adopt orphans (another agent's window or a user tab). Adopt = attach, send focus
+@@ -191,12 +209,14 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   `keypress`).
+ - `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
+ - Every pointer movement uses the Bezier path from the saved position and saves the final position.
+-- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
++- `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle; the entry is taken from a history
++  read after the pacer's wait (R106-1: a page may push entries meanwhile). With no previous page (#106): if
+   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
+   `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
+   Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open
+-  (the page asked "Leave site?") → exit 3 `error: this tab asks before leaving ("Leave site?") …`, still on that tab,
+-  no screenshot (the page cannot answer while the dialog is up). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
++  (the page asked "Leave site?", or it is slow to close) → exit 3 `error: this tab did not close: it asks before
++  leaving ("Leave site?"), or it is slow to close …`, still on that tab, no screenshot (the page cannot answer while
++  the dialog is up); if it closes after all, the next command continues in the opener (`attach`, #146). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
+   visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
+   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
+ - `abx upload <eN> <file>...` (#8) → `Page.setInterceptFileChooserDialog {enabled:true}` on the ref's session (Page is
+diff --git a/TELLS.md b/TELLS.md
+index 7f7c692..4fda28d 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -36,7 +36,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | B14 | Main-thread stall from an AX tree read (#167 rf1, r1-verifier V1): Chrome builds `Accessibility.getFullAXTree` on the page's renderer main thread, ~1 s on a 16 000-element page, so the page's timers, rendering and input wait that long. A page that times its own event loop (a worker heartbeat, a long-task observer) sees a long task with no script of its own behind it, once per read | one AX read per `snapshot`; `text` and `wait --text` read it only when `page.FRAMES_SEEN_JS` finds a rendered iframe in the page or its open shadow roots, and `wait` lists again only when that changes, else after max(1 s, 9 × the last listing's time), so AX reads take at most about a tenth of a wait | unit `test_frames.py` (no AX read on a page with no frame; a slow listing repeated after 9× its time; a late frame listed at once); page-logged gaps on a 16 000-element page, main vs branch, `evidence/issues/167-frame-shadow-text/rf1-coder/bench/summary.txt` | TESTED locally: no gap on a page with no frame (as on main); a page with a rendered iframe still stalls once per listing (and once per `snapshot`/`text`) |
+ | B12 | JS dialog answered by automation (#11): answered in a few ms (a page can time `confirm()`/`alert()` from call to return), and `Page.enable` on the acting session (puppeteer/playwright enable Page too; no page-visible effect known — unlike `Runtime.enable`, B1) | answer after a human pause (`human.dialog_ms`: 0.7–1.3 s reaction + 30 ms/char, ≤ 4.3 s); `Page.enable` only on act sessions, never `Runtime`/`Console` | t_abx.py "dialog: …" (page-measured open time ≥ 500 ms) + probe `cdpNow`/`cdpEver` on the dialog page | TESTED locally (`evidence/issues/11-close-js-dialogs/`) |
+ | B7 | Emulation overrides patchright may send (`setDeviceMetricsOverride` when a viewport is set, `setEmulatedMedia`) | connect with no viewport (`no_viewport`), never set media/locale/tz | probe inner/outer size, matchMedia vs OS settings | PROBE |
+-| B11 | Tab closed by `Page.close` on its own session (#106: `abx back` in an adopted tab with no previous page). Chrome runs the same path as a person's tab close: `beforeunload` first, then `pagehide`/`visibilitychange`/`unload`; nothing runs in any page and no domain is enabled. `Target.closeTarget` (r1) skipped `beforeunload` (pagehide only), a sequence a person's close never makes, and silently discarded leave-guarded pages (V106-1, `evidence/issues/106-close-tab-opener/r1-verifier/repro-branch.txt`); it is now on the never list. A page that cancels `beforeunload` after user activation gets Chrome's "Leave site?" and stays open: abx exits 3 and leaves the choice to the user. Residuals: (a) Chrome picks the tab it shows next by its own rules (the opener, or another tab the opener opened earlier); abx cannot show the opener without a forbidden method, and `visibilityState` cannot tell (it follows focus emulation and occlusion: `evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`), so in that case the next act goes to a tab that is not the shown one, under focus emulation (B6 class); (b) Chrome's own UI close paths were not driven side by side (no allowed way to send a browser Cmd+W); the match rests on `Page.close` being documented to run `beforeunload` hooks and on the observed sequence | only for tabs the agent's own tab opened; never the agent window; never `Target.activateTarget` / `Page.bringToFront` / `Target.closeTarget` | unit `test_back_close.py`, `test_allowlist.py` NEVER; t_abx.py "back: no previous page in an adopted tab closes it…", "back: click in the opener after the close lands visible and focused (#106)", "back: closing an adopted tab runs its beforeunload first…", "back: a tab kept open by "Leave site?" is handed to the user…"; probe-wide B5 check covers the opener after the close | PROBE (local) |
++| B11 | Tab closed by `Page.close` on its own session (#106: `abx back` in an adopted tab with no previous page). Chrome runs the same path as a person's tab close: `beforeunload` first, then `pagehide`/`visibilitychange`/`unload`; nothing runs in any page and no domain is enabled. `Target.closeTarget` (r1) skipped `beforeunload` (pagehide only), a sequence a person's close never makes, and silently discarded leave-guarded pages (V106-1, `evidence/issues/106-close-tab-opener/r1-verifier/repro-branch.txt`); it is now on the never list. A page that cancels `beforeunload` after user activation gets Chrome's "Leave site?" and stays open: abx exits 3 and leaves the choice to the user. Residuals: (a) Chrome picks the tab it shows next by its own rules (the opener, or another tab the opener opened earlier); abx cannot show the opener without a forbidden method, and `visibilityState` cannot tell (it follows focus emulation and occlusion: `evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`), so in that case the next act goes to a tab that is not the shown one, under focus emulation (B6 class). The same holds when the page or the user closes the agent's tab (#146: abx continues in its opener, from the act that saw it close or from the next command; it sends nothing to close or show a tab); (b) Chrome's own UI close paths were not driven side by side (no allowed way to send a browser Cmd+W); the match rests on `Page.close` being documented to run `beforeunload` hooks and on the observed sequence | only for tabs the agent's own tab opened; never the agent window; never `Target.activateTarget` / `Page.bringToFront` / `Target.closeTarget` | unit `test_back_close.py`, `test_allowlist.py` NEVER; t_abx.py "back: no previous page in an adopted tab closes it…", "back: click in the opener after the close lands visible and focused (#106)", "back: closing an adopted tab runs its beforeunload first…", "back: a tab kept open by "Leave site?" is handed to the user…"; probe-wide B5 check covers the opener after the close | PROBE (local) |
+ 
+ ## C. Input behaviour
+ | # | Tell | Mitigation | Test | Status |
+diff --git a/abx/abx/cdp.py b/abx/abx/cdp.py
+index 8b12716..f475ff5 100644
+--- a/abx/abx/cdp.py
++++ b/abx/abx/cdp.py
+@@ -6,8 +6,13 @@ from contextlib import suppress
+ from websockets.asyncio.client import connect
+ 
+ 
++SESSION_GONE = -32001  # Chrome's error code on a session whose target closed: "Session with given id not found."
++
++
+ class CDPError(Exception):
+-    pass
++    def __init__(self, message, code=None):
++        super().__init__(message)
++        self.code = code
+ 
+ 
+ class CDP:
+@@ -33,7 +38,7 @@ class CDP:
+         mid = await self.post(method, params, session_id=session_id)
+         r = await self._read_until(lambda r: r.get("id") == mid, timeout)
+         if "error" in r:
+-            raise CDPError(f"{method}: {r['error'].get('message')}")
++            raise CDPError(f"{method}: {r['error'].get('message')}", r["error"].get("code"))
+         return r["result"]
+ 
+     async def _read_until(self, done, timeout):
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index c544f3d..608d204 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -15,7 +15,8 @@ from pathlib import Path
+ from . import chrome, human, pace
+ from .cdp import CDP, CDPError
+ from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
+-                   NotClickable, Tab, _url, format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
++                   NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, modal_ids, pick_option,
++                   type_ahead_target)
+ 
+ # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
+ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+@@ -214,6 +215,9 @@ class Run:
+         except TimeoutError:  # e.g. a JS dialog opened while no action was running (abx only answers its own, #11)
+             return [f'error: page not responding (JS dialog open, or page hung) — ask the user to check the '
+                     f'"{self.agent}" window, then continue'] + self.lines, 3
++        except TabClosed:
++            return ["error: this tab closed; the next command continues in the tab that opened it (a new window if "
++                    "that is closed too)"] + self.lines, 1
+         except Exception as e:  # anything unexpected still gets an `error:` line, exit 1 and a log row
+             code, msg = 1, f"{type(e).__name__}: {e}"
+         await self.error_shot()
+@@ -230,6 +234,8 @@ class Run:
+         if self.tab:
+             if self.tab.mouse:
+                 self.state["mouse"] = list(self.tab.mouse)
++            if self.url:
++                self.state["url"] = self.url
+             # not the tabs open now: one the page opened during this command must look new to the next one (#34)
+             self.state["seen"] = list(dict.fromkeys([*self.known, self.tab.target_id]))
+         with suppress(Exception):
+@@ -248,7 +254,11 @@ class Run:
+         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+         self.known = [t["targetId"] for t in infos if t["type"] == "page"]
+         tid = self.state.get("targetId")
+-        if not any(t["targetId"] == tid and t["type"] == "page" for t in infos):
++        if tid not in self.known and self.state.get("opener") in self.known:  # it closed since the last command (#146)
++            self.lines.append(f"closed tab: {self.state.get('url', '?')}")
++            tid = self.state["opener"]
++            self.remember(next(t for t in infos if t["targetId"] == tid))
++        elif tid not in self.known:
+             front = chrome.frontmost()
+             tid = await chrome.create_agent_target(self.cdp.send)
+             chrome.restore_front(front, self.port)
+@@ -262,7 +272,8 @@ class Run:
+     # ---- shared act machinery -------------------------------------------------------------------------------------
+     async def act(self, kind, fn, domain=None):
+         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge or a
+-        429/503."""
++        429/503. A tab that closes before `fn` reaches its settle closed while abx was still sending the action: abx
++        continues in the opener but cannot tell how much of the action reached the page, so it never reports `ok`."""
+         self.domain = domain or pace.domain_of((await self.tab.location())[0])
+         self.waited = self.pacer.before(self.domain)
+         doc = (await self.tab.read(DOC_JS, [None, 0], 0))[0]
+@@ -270,7 +281,12 @@ class Run:
+         front = chrome.frontmost()
+         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+         try:
+-            await fn()
++            try:
++                await fn()
++            except TabClosed:
++                await self.to_opener()
++                raise Fail(f"the tab closed before {self.args.command} finished: it may have happened in part or not "
++                           f"at all; snapshot to check")
+             await self.adopt_new_tab(before)
+             self.url, title = await self.tab.location()
+         finally:
+@@ -318,14 +334,34 @@ class Run:
+         await self.settle()
+ 
+     async def switch_to(self, tid, announce=True):
++        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), self.tab.mouse)
+-        self.state["targetId"] = tid
+-        self.state.pop("snapshot", None)
++        self.remember(next(t for t in infos if t["targetId"] == tid))
+         if announce:
+             self.lines.append(f"new tab: {(await self.tab.location())[0]}")
+ 
++    def remember(self, info):
++        """The page `info` describes is the agent's tab from now on: the last snapshot's refs were for another page.
++        Its opener and url are kept for when it closes (#146)."""
++        self.state.update(targetId=info["targetId"], opener=info.get("openerId"), url=info["url"])
++        self.state.pop("snapshot", None)
++
++    async def to_opener(self):
++        """The agent's tab closed during this command, by its page (window.close(), as pickers and sign-in popups do)
++        or by the user: continue in the tab that opened it (#146)."""
++        infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
++        if not any(t["targetId"] == self.state.get("opener") and t["type"] == "page" for t in infos):
++            raise Fail("this tab closed and no tab that opened it is open; the next command opens a new window")
++        self.lines.append(f"closed tab: {self.state.get('url', '?')}")
++        await self.switch_to(self.state["opener"], announce=False)
++
+     async def settle(self, max_s=10.0, nav_s=0.0):
+-        done = await self.tab.settle(max_s, nav_s)
++        """Wait for the page to stop changing after an action. A tab that closes meanwhile was closed by what the action
++        sent, as a picker's window.close() does once you pick: continue in its opener (#146)."""
++        try:
++            done = await self.tab.settle(max_s, nav_s)
++        except TabClosed:
++            return await self.to_opener()
+         if done == "cycling":
+             self.lines.append('settle: cycling text (carousel or loading animation); '
+                               'if content is missing, abx wait --text "<expected>"')
+@@ -666,11 +702,11 @@ class Run:
+         await self.act("act", go)
+ 
+     async def cmd_back(self):
+-        h = await self.tab.send("Page.getNavigationHistory")
+-        if h["currentIndex"] == 0:
++        if (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == 0:
+             return await self.close_to_opener()
+ 
+         async def go():
++            h = await self.tab.send("Page.getNavigationHistory")
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+             await self.settle()
+         await self.act("act", go)
+@@ -678,8 +714,9 @@ class Run:
+     async def close_to_opener(self):
+         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would
+         (Cmd+W: its beforeunload runs first) and continue there (#106). abx only adopts tabs its own tab opened, so the
+-        opener is the agent's; the agent's own window has no opener and is never closed. If the page keeps the tab open
+-        with "Leave site?", that is the user's call: exit 3, still on this tab. Not paced: closing sends nothing to the
++        opener is the agent's; the agent's own window has no opener and is never closed. A tab still open after the wait
++        (the page asked "Leave site?", or it is slow to close) is the user's call: exit 3, still on this tab; if it
++        closes after all, the next command continues in the opener (#146). Not paced: closing sends nothing to the
+         site beyond what the page itself does on leaving."""
+         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+         opener = next((t.get("openerId") for t in infos if t["targetId"] == self.tab.target_id), None)
+@@ -692,10 +729,10 @@ class Run:
+             gone = await self.target_gone(self.tab.target_id)
+         finally:
+             chrome.restore_front(front, self.port)
+-        if not gone:  # the page asked to confirm leaving and Chrome shows "Leave site?": the user's call
++        if not gone:
+             self.url = closed
+-            raise Fail(f'this tab asks before leaving ("Leave site?") — ask the user to choose in the "{self.agent}" '
+-                       f'window, then continue', 3, shot=False)
++            raise Fail(f'this tab did not close: it asks before leaving ("Leave site?"), or it is slow to close — ask '
++                       f'the user to check the "{self.agent}" window, then continue', 3, shot=False)
+         self.lines.append(f"closed tab: {closed}")
+         await self.switch_to(opener, announce=False)
+         self.url, title = await self.tab.location()
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index c41f693..01205f3 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -7,7 +7,7 @@ import time
+ from itertools import accumulate, takewhile
+ 
+ from . import human
+-from .cdp import CDPError
++from .cdp import SESSION_GONE, CDPError
+ 
+ INTERACTIVE = {"link", "button", "textbox", "searchbox", "combobox", "checkbox", "radio", "menuitem", "tab", "option",
+                "listbox", "switch", "slider", "spinbutton"}
+@@ -404,6 +404,11 @@ class NotClickable(Exception):
+     pass
+ 
+ 
++class TabClosed(Exception):
++    """The page's tab is gone (its page or the user closed it): nothing sent to it will be answered again (#146). Not a
++    CDPError, so no retry-on-navigation or stale-ref handler takes it for a page that is only loading or changing."""
++
++
+ def _value(r):
+     """A Runtime.evaluate/callFunctionOn result's value. A JS exception raises CDPError (fail closed: a guard that
+     throws must not read as "nothing to object to")."""
+@@ -424,7 +429,14 @@ class Tab:
+         self.top = parent.top if parent else self
+ 
+     async def send(self, method, params=None, **kw):
+-        return await self.cdp.send(method, params, session_id=self.sid, **kw)
++        """A call on this tab's session. On the page's own session, a "session gone" answer is TabClosed; an
++        out-of-process frame's session going away only means that frame went."""
++        try:
++            return await self.cdp.send(method, params, session_id=self.sid, **kw)
++        except CDPError as e:
++            if e.code == SESSION_GONE and self.sid == self.top.sid:
++                raise TabClosed(str(e)) from e
++            raise
+ 
+     async def event(self, method, timeout=None):
+         return await self.cdp.event(method, session_id=self.sid, timeout=timeout)
+diff --git a/abx/tests/test_back_close.py b/abx/tests/test_back_close.py
+index fd9c8c6..2456123 100644
+--- a/abx/tests/test_back_close.py
++++ b/abx/tests/test_back_close.py
+@@ -191,3 +191,57 @@ def test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed(h
+     assert not any(l.startswith("closed tab:") for l in run.lines)
+     assert run.tab.target_id == "B"
+     assert json.loads(run.state_path.read_text())["targetId"] == "B"
++
++
++def command(home, argv, pages, guarded=()):
++    """Run one command against `pages` from the saved agent state; returns (run, `ok` or the Fail, cdp)."""
++    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PACE": "0"})
++    run.state = json.loads(run.state_path.read_text())
++    run.cdp = cdp = FakeCDP(pages, guarded)
++
++    async def go():
++        await run.attach()
++        try:
++            await getattr(run, "cmd_" + argv[0])()
++            return "ok"
++        except cli.Fail as e:
++            return e
++        finally:
++            await run.close()
++    return run, asyncio.run(go()), cdp
++
++
++def test_tab_that_closes_after_the_leave_site_hand_off_leaves_the_next_command_in_its_opener(home, monkeypatch):
++    """#146: `back` handed the tab to the user (exit 3: "Leave site?", or a close slower than its wait), and the tab
++    closed afterwards (the user chose Leave, or the close finished). The next command continues in the opener, not in
++    a new agent window. The hand-off message names both causes."""
++    async def no_wait(s):
++        pass
++    monkeypatch.setattr(cli.asyncio, "sleep", no_wait)
++    pages = [page("A"), page("B", opener="A")]
++    FakeTab.history = {"A": 2, "B": 0}
++    (home / "agents" / "main.json").write_text(json.dumps({"targetId": "A", "seen": ["A"]}))
++    run, _, _ = command(home, ["text"], pages)
++    assert run.lines[0] == "new tab: http://x/B"  # B, which A opened, became the agent's tab
++
++    _, err, _ = command(home, ["back"], pages, guarded={"B"})
++    assert err.code == 3 and "Leave site?" in str(err) and "slow" in str(err)
++    del pages[1]  # the user chose Leave
++
++    run, _, cdp = command(home, ["text"], pages)
++    assert run.tab.target_id == "A"
++    assert "closed tab: http://x/B" in run.lines
++    assert not cdp.sent("Target.createTarget")
++    assert json.loads(run.state_path.read_text())["targetId"] == "A"
++
++
++def test_back_goes_to_the_entry_before_the_current_one_as_the_history_stands_after_the_pacer_wait(home, monkeypatch):
++    """R106-1: a page can add history entries (an SPA's pushState) while `back` waits for its pacing turn. Back goes
++    to the entry before the current one as the history is then, not as it was before the wait."""
++    pages = [page("A"), page("B", opener="A")]
++    FakeTab.history = {"A": 2, "B": 1}
++    monkeypatch.setattr(cli.pace.Pacer, "before", lambda self, domain: FakeTab.history.update(B=3) or 0.0)
++    run, line1, cdp = back(home, "B", pages)
++
++    assert line1 == "ok"
++    assert cdp.sent("Page.navigateToHistoryEntry") == [({"entryId": 2}, "S-B")]
+diff --git a/abx/tests/test_tab_closes.py b/abx/tests/test_tab_closes.py
+new file mode 100644
+index 0000000..cc9f801
+--- /dev/null
++++ b/abx/tests/test_tab_closes.py
+@@ -0,0 +1,206 @@
++"""#146: a tab whose page closes it during an act, as a seat, date or sign-in picker does with window.close() in its
++click or key handler. abx must continue in the tab that opened it at once, not wait out settle and its reads on the dead
++tab and open a new window on the next command. Drives cli.main against a fake Chrome on a local websocket that answers
++as real Chrome did (evidence/issues/146-closed-tab-opener/r1-coder/repro-main.txt, spike): once the tab closes,
++`Target.detachedFromTarget` for its session, then error -32001 for every call on that session. No Chrome needed."""
++import functools
++import json
++import threading
++import time
++
++import pytest
++from websockets.sync.server import serve
++
++from abx import chrome, cli
++
++GONE = {"code": -32001, "message": "Session with given id not found."}
++
++
++class FakeChrome:
++    """Pages {id: (url, title, opener)}; a page in `closes_on_enter` closes itself when Enter is released in it."""
++
++    def __init__(self):
++        self.pages = {"A": ("http://site.test/seat", "Seat", None), "B": ("http://site.test/picker", "Pick", "A")}
++        self.closes_on_enter, self.sessions, self.methods = {"B"}, {}, []
++
++    def handler(self, ws):
++        for raw in ws:
++            msg = json.loads(raw)
++            self.methods.append(msg["method"])
++            reply = {"id": msg["id"]}
++            if "sessionId" not in msg:
++                reply["result"] = self.browser(msg["method"], msg["params"])
++            elif (tid := self.sessions[msg["sessionId"]]) not in self.pages:
++                reply["error"] = GONE
++            else:
++                reply.update(result=self.page(tid, msg["method"], msg["params"]), sessionId=msg["sessionId"])
++            ws.send(json.dumps(reply))
++            if tid_closed := self.closing(msg):
++                del self.pages[tid_closed]
++                ws.send(json.dumps({"method": "Target.detachedFromTarget",
++                                    "params": {"sessionId": msg["sessionId"], "targetId": tid_closed}}))
++
++    def browser(self, method, params):
++        if method == "Target.getTargets":
++            return {"targetInfos": [{"targetId": t, "type": "page", "url": u, "title": n, "attached": False,
++                                     **({"openerId": o} if o else {})} for t, (u, n, o) in self.pages.items()]}
++        if method == "Target.attachToTarget":
++            self.sessions["S-" + params["targetId"]] = params["targetId"]
++            return {"sessionId": "S-" + params["targetId"]}
++        if method == "Target.createTarget":
++            self.pages["NEW"] = ("about:blank", "", None)
++            return {"targetId": "NEW"}
++        return {}
++
++    def page(self, tid, method, params):
++        url, title, _ = self.pages[tid]
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": 1}
++        if method != "Runtime.evaluate":
++            return {}
++        expr = params["expression"]
++        if expr == cli.DOC_JS:
++            value = [float(ord(tid[0])), 200]
++        elif "readyState" in expr:
++            value = [url, 10, "complete", 7]
++        elif expr.startswith("[location.href, document.title]"):
++            value = [url, title]
++        elif expr.startswith("[document.title"):
++            value = [title, []]
++        elif "innerText" in expr:
++            value = f"text of {title}"
++        else:
++            value = ""
++        return {"result": {"type": type(value).__name__, "value": value}}
++
++    def closing(self, msg):
++        tid = self.sessions.get(msg.get("sessionId"))
++        if tid in self.closes_on_enter and tid in self.pages and msg["method"] == "Input.dispatchKeyEvent" \
++                and msg["params"].get("type") == "keyUp" and msg["params"].get("key") == "Enter":
++            return tid
++        return None
++
++
++@pytest.fixture
++def browser(monkeypatch, tmp_path):
++    fake = FakeChrome()
++    with serve(fake.handler, "127.0.0.1", 0) as server:
++        threading.Thread(target=server.serve_forever, daemon=True).start()
++        port = server.socket.getsockname()[1]
++        monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
++        monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
++        monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
++        monkeypatch.setattr(cli.CDP, "connect", functools.partial(cli.CDP.connect, timeout=3))
++        monkeypatch.setattr(cli.sys, "platform", "darwin")
++        for name in ("ABX_PROFILE", "ABX_PROFILE_NAME"):
++            monkeypatch.delenv(name, raising=False)
++        monkeypatch.setenv("ABX_HOME", str(tmp_path))
++        monkeypatch.setenv("ABX_PORT", str(port))
++        monkeypatch.setenv("ABX_AGENT", "shopper")
++        monkeypatch.setenv("ABX_PACE", "0")
++        (tmp_path / "agents").mkdir()
++        (tmp_path / "agents" / "shopper.json").write_text(json.dumps({"targetId": "A", "seen": ["A"]}))
++        yield fake
++
++
++def run_abx(argv, capsys):
++    t0 = time.monotonic()
++    with pytest.raises(SystemExit) as e:
++        cli.main(argv)
++    return e.value.code, capsys.readouterr().out.splitlines(), time.monotonic() - t0
++
++
++def test_act_whose_tab_closes_itself_continues_in_the_opener_at_once(browser, capsys):
++    code, out, _ = run_abx(["text"], capsys)
++    assert code == 0 and out[1] == "new tab: http://site.test/picker"  # A opened B: B is the agent's tab now
++
++    code, out, secs = run_abx(["press", "Enter"], capsys)  # B's Enter handler calls window.close()
++    assert code == 0 and out[0] == "ok"
++    assert "closed tab: http://site.test/picker" in out
++    assert out[-1] == "url=http://site.test/seat title=Seat"
++    assert secs < 5, f"{secs:.1f} s: waited on the closed tab"
++
++    code, out, _ = run_abx(["text"], capsys)
++    assert code == 0 and out == ["ok", "text of Seat"]
++    assert "Target.createTarget" not in browser.methods
++
++
++class CodeField(FakeChrome):
++    """B, the picker, is a one-time-code field that closes its tab once it holds two characters, as the r1 verifier's
++    chain.html Code input does, so `type` is cut off mid-text. Every question abx asks about the field answers "": it
++    takes text, is shown and not covered, and has the focus."""
++    typed = ""
++
++    def page(self, tid, method, params):
++        if method == "Accessibility.getFullAXTree":
++            return {"nodes": [{"nodeId": "1", "role": {"value": "RootWebArea"}, "name": {"value": "Pick"},
++                               "childIds": ["7"], "backendDOMNodeId": 1},
++                              {"nodeId": "7", "parentId": "1", "role": {"value": "textbox"}, "name": {"value": "Code"},
++                               "backendDOMNodeId": 7}]}
++        if method == "DOM.resolveNode":
++            return {"object": {"objectId": "code"}}
++        if method == "Runtime.callFunctionOn":
++            return {"result": {"type": "string", "value": ""}}
++        if method == "Page.getLayoutMetrics":
++            return {"cssVisualViewport": {"clientWidth": 800, "clientHeight": 600, "pageX": 0, "pageY": 0}}
++        if method == "DOM.getContentQuads":
++            return {"quads": [[100, 100, 300, 100, 300, 130, 100, 130]]}
++        if method == "DOM.getNodeForLocation":
++            return {"backendNodeId": 7}
++        return super().page(tid, method, params)
++
++    def closing(self, msg):
++        if self.sessions.get(msg.get("sessionId")) == "B" and "B" in self.pages \
++                and msg["method"] == "Input.dispatchKeyEvent":
++            self.typed += msg["params"].get("text", "")
++            return "B" if len(self.typed) == 2 else None
++        return None
++
++
++def test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok(browser, capsys):
++    """V146-1: the tab closed while abx was still typing; the page got "he" of "hello". `ok` would tell the agent the
++    text was typed. The act ends with an error instead, already in the opener, and the next command runs there."""
++    browser.__class__ = CodeField
++    run_abx(["text"], capsys)
++    code, out, _ = run_abx(["snapshot"], capsys)
++    assert code == 0 and '- textbox "Code" [e7]' in out
++
++    code, out, _ = run_abx(["type", "e7", "hello"], capsys)
++    assert browser.typed == "he"
++    assert code == 1 and out[0].startswith("error: the tab closed before type finished")
++    assert "closed tab: http://site.test/picker" in out
++
++    code, out, _ = run_abx(["text"], capsys)
++    assert code == 0 and out == ["ok", "text of Seat"]
++    assert "Target.createTarget" not in browser.methods
++
++
++class ClosesWhileWaiting(FakeChrome):
++    """B never shows the awaited text and closes itself right after `wait` first looks for it, as a picker's timer
++    does."""
++
++    def page(self, tid, method, params):
++        if ".includes(" in params.get("expression", ""):
++            return {"result": {"type": "boolean", "value": False}}
++        return super().page(tid, method, params)
++
++    def closing(self, msg):
++        if self.sessions.get(msg.get("sessionId")) == "B" and "B" in self.pages \
++                and ".includes(" in msg["params"].get("expression", ""):
++            return "B"
++        return None
++
++
++def test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener(browser, capsys):
++    """V146-2: `wait` (likewise `snapshot`, `text`) whose tab closes while it runs. The error says what happened in
++    words SKILL.md lists, not abx's internal exception, and the next command continues in the opener."""
++    browser.__class__ = ClosesWhileWaiting
++    run_abx(["text"], capsys)
++
++    code, out, secs = run_abx(["wait", "--text", "never appears", "--timeout", "10"], capsys)
++    assert code == 1 and out[0].startswith("error: this tab closed")
++    assert not any("TabClosed" in line or "Session with given id" in line for line in out)
++    assert secs < 5
++
++    code, out, _ = run_abx(["text"], capsys)
++    assert out == ["ok", "closed tab: http://site.test/picker", "text of Seat"]
+diff --git a/abx/tests/test_tabs.py b/abx/tests/test_tabs.py
+index 38c370b..1b1607a 100644
+--- a/abx/tests/test_tabs.py
++++ b/abx/tests/test_tabs.py
+@@ -78,3 +78,75 @@ def test_adopted_tab_and_known_tabs_are_not_adopted_again(home):
+     nxt = command(home, ["snapshot"], pages)
+     assert nxt.tab.target_id == "B" and nxt.lines == []
+     assert set(json.loads(nxt.state_path.read_text())["seen"]) >= {"A", "U", "B"}
++
++
++class Browser(FakeCDP):
++    """Also opens a new agent window on Target.createTarget, and records each method sent."""
++
++    def __init__(self, pages):
++        super().__init__(pages)
++        self.methods = []
++
++    async def send(self, method, params=None, **kw):
++        self.methods.append(method)
++        if method == "Target.createTarget":
++            self.pages.append(page("NEW"))
++            return {"targetId": "NEW"}
++        return await super().send(method, params, **kw)
++
++
++def step(home, pages):
++    """One `snapshot` command's tab handling against `pages`: attach, then close (which saves the agent state)."""
++    run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(home)})
++    run.state = json.loads(run.state_path.read_text())
++    run.cdp = Browser(pages)
++    asyncio.run(run.attach())
++    asyncio.run(run.close())
++    return run
++
++
++def test_tab_closed_since_the_last_command_continues_in_its_opener(home):
++    """#146: the agent's tab closed between commands (its page called window.close() late, or the user chose "Leave"
++    after a "Leave site?" hand-off). The next command continues in the tab that opened it, not in a new window."""
++    pages = [page("A")]
++    step(home, pages)
++    pages.append(page("B", opener="A"))
++    assert step(home, pages).lines == ["new tab: http://x/B"]
++    del pages[1]  # B closes itself before the next command
++
++    run = step(home, pages)
++    assert run.tab.target_id == "A"
++    assert run.lines == ["closed tab: http://x/B"]
++    assert "Target.createTarget" not in run.cdp.methods
++    nxt = step(home, pages)
++    assert nxt.tab.target_id == "A" and nxt.lines == []
++
++
++def test_tab_closed_with_its_opener_gone_too_opens_a_new_window(home):
++    pages = [page("A")]
++    step(home, pages)
++    pages.append(page("B", opener="A"))
++    step(home, pages)
++    pages[:] = [page("U")]  # both closed; U is a tab the agent never used
++
++    run = step(home, pages)
++    assert run.tab.target_id == "NEW" and "Target.createTarget" in run.cdp.methods
++    assert not any(line.startswith("closed tab:") for line in run.lines)
++
++
++def test_tabs_closing_one_by_one_go_back_up_the_chain_of_openers(home):
++    """A opened B and B opened C: C closing continues in B, then B closing continues in A."""
++    pages = [page("A")]
++    step(home, pages)
++    pages.append(page("B", opener="A"))
++    step(home, pages)
++    pages.append(page("C", opener="B"))
++    assert step(home, pages).tab.target_id == "C"
++
++    del pages[2]
++    run = step(home, pages)
++    assert run.tab.target_id == "B" and run.lines == ["closed tab: http://x/C"]
++    del pages[1]
++    run = step(home, pages)
++    assert run.tab.target_id == "A" and run.lines == ["closed tab: http://x/B"]
++    assert "Target.createTarget" not in run.cdp.methods
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 92d3ac7..2320da7 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -105,7 +105,10 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error
+ 
+ Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+ `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
+-appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran), `settle: timeout` (the page kept changing for
++appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran),
++`closed tab: <url>` (the tab you were in closed itself, as a seat, date or sign-in picker does once you pick, or the user
++closed it; you are back in the tab that opened it, and the act's `url=` line is that tab; this line can also appear at
++the start of any command when the tab closed after the last one), `settle: timeout` (the page kept changing for
+ 10 s, 20 s for `open` — normal for pages with tickers/clocks/ads; snapshot anyway and check), `settle: cycling text (…)` (abx stopped
+ waiting because the page only repeated text it had already shown — a carousel, a loading animation, or a pause in
+ loading on a page with a carousel; after a click whose script navigates late, the `url=` line can still show the
+@@ -121,7 +124,7 @@ happened; don't repeat it, just snapshot.
+ 
+ Observe (never paced):
+ 
+-- `abx snapshot [--all] [--max N] [--find TEXT]` — outline of the page. After `ok` (and any `new tab:` line) comes `<url> · <title>`, then one line per element:
++- `abx snapshot [--all] [--max N] [--find TEXT]` — outline of the page. After `ok` (and any `new tab:` or `closed tab:` line) comes `<url> · <title>`, then one line per element:
+   `- <role> "<name>" [eN]`, links add `-> <url>`. Indentation = nesting (e.g. options inside a listbox).
+   A field's current value and its states come between name and ref: `- textbox "Date" = "12/07/2026" [e17]`,
+   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
+@@ -208,7 +211,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
+   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
+   the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+-  "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
++  "Leave site?" instead (or a page may be slow to close): `back` then exits 3 and the tab stays open; hand it to the
++  user (they choose, it is their data), do not retry. If the tab closes after all, your next command continues in the
++  tab that opened it and starts with `closed tab: <url>`.
+ - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
+   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
+   input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
+@@ -229,7 +234,12 @@ answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still
+ 
+ Errors you will see: `error: stale ref, run snapshot` (the page changed since your snapshot — take a new one),
+ `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
+-these), `error: navigation failed: net::ERR_…`.
++these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no tab that opened it is open; …`
++(your next command starts in a new, blank agent window), `error: the tab closed before <command> finished: …` with
++`closed tab: <url>` (the tab closed while abx was still typing, moving the pointer or clicking — you are in the tab that
++opened it; part of the action may not have happened: snapshot and check before going on), `error: this tab closed; …`
++(it closed while abx was reading it, e.g. during `wait` or `snapshot`; your next command starts with
++`closed tab: <url>` in the tab that opened it).
+ 
+ ## Rules
+ 
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 18d7a1d..b0557b9 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -427,6 +427,10 @@ ALL_CHECKS = [
+     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
+     "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
+     "not before it (#170)",
++    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
++    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
++    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
++    "opener with the picked seat, and no page was added (#146)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -558,6 +562,55 @@ def check_leave_guard():
+             urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+ 
+ 
++def check_self_close():
++    """#146: a tab that closes itself, as a seat or sign-in picker does with window.close(). On the click that closes it,
++    abx must continue in the tab that opened it at once, not wait out settle on the dead tab and then open a new window
++    on the next command. A tab that closes after its click returned is followed by a command that continues in the
++    opener. Own agent (own window) and ABX_HOME, after the action-log check, like check_leave_guard."""
++    env = dict(ENV, ABX_AGENT="sc", ABX_HOME=str(RUN / "home-sc"))
++    opener, popup = f"{BASE}/selfclose.html", f"{BASE}/selfclose-popup.html"
++
++    def page_ids():
++        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
++                                                                   timeout=5).read()) if t.get("type") == "page"}
++
++    def header(r):
++        return r.out.splitlines()[1] if len(r.out.splitlines()) > 1 else ""
++
++    abx("open", opener, env=env)
++    s = abx("snapshot", env=env)
++    abx("type", ref(s.out, "textbox", "Notes") or "e0", "aisle please", env=env)
++    s = abx("snapshot", env=env)
++    abx("click", ref(s.out, "button", "Choose seat") or "e0", env=env)
++    s = abx("snapshot", env=env)
++    before = page_ids()
++    r = abx("click", ref(s.out, "button", "Seat 12A") or "e0", env=env)
++    n = abx("snapshot", env=env)
++    after = page_ids()
++    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
++    check(ALL_CHECKS[131], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
++          and last.startswith(f"url={opener}") and n.code == 0 and header(n).startswith(opener)
++          and "picked: 12A" in n.out and '"aisle please"' in n.out and after < before and len(after) == len(before) - 1,
++          f"click exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[-200:]!r}; next snapshot exit={n.code} "
++          f"header={header(n)!r} picked={'picked: 12A' in n.out} notes={'aisle please' in n.out}; "
++          f"pages {len(before)} -> {len(after)}, added={sorted(after - before)}", "#146 TabClosed in act")
++
++    abx("click", ref(n.out, "button", "Choose seat") or "e0", env=env)
++    s = abx("snapshot", env=env)
++    c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
++    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
++        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
++    before = page_ids()
++    n = abx("snapshot", env=env)
++    after = page_ids()
++    check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
++          and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
++          and after == before,
++          f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
++          f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
++          "#146 attach continues in the opener")
++
++
+ def check_probe_controls():
+     """The A11 and B3 probes must be able to fail: trip each on a page of its own (excluded from the gating checks)."""
+     r = abx("open", BASE + "/index.html?tag=a11ctl&tamper=1")
+@@ -1521,6 +1574,8 @@ def run_checks():
+ 
+     # 12b back closes a tab with a leave guard (#106 V106-1): own agent, after the action-log check ---------------------
+     check_leave_guard()
++    # 12c a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
++    check_self_close()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+diff --git a/stealth-check/www/selfclose-popup.html b/stealth-check/www/selfclose-popup.html
+new file mode 100644
+index 0000000..d399f92
+--- /dev/null
++++ b/stealth-check/www/selfclose-popup.html
+@@ -0,0 +1,12 @@
++<!doctype html><meta charset=utf-8><title>Pick a seat</title>
++<body><h1>Pick a seat</h1>
++<p>#146: a seat button writes the seat into the page that opened this tab, then closes this tab: at once, or 6 s
++later (after the click's command has returned).</p>
++<button onclick="pick('12A', 0)">Seat 12A</button>
++<button onclick="pick('14C', 6000)">Seat 14C</button>
++<script>
++function pick(seat, ms) {
++  opener.document.getElementById('picked').textContent = 'picked: ' + seat;
++  setTimeout(() => window.close(), ms);
++}
++</script></body>
+diff --git a/stealth-check/www/selfclose.html b/stealth-check/www/selfclose.html
+new file mode 100644
+index 0000000..d4c7014
+--- /dev/null
++++ b/stealth-check/www/selfclose.html
+@@ -0,0 +1,8 @@
++<!doctype html><meta charset=utf-8><title>Seat</title>
++<body><h1>Seat</h1>
++<p>#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab
++(window.close()), as seat, date and sign-in pickers do.</p>
++<p><input id=notes aria-label="Notes"></p>
++<button onclick="window.open('selfclose-popup.html')">Choose seat</button>
++<p id=picked>picked: none</p>
++</body>

@@ -1,0 +1,33 @@
+{
+  "stage": "issue-66-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 66 (body, no comments)",
+    "evidence/issues/66-click-statictext/INTENT.md",
+    "evidence/issues/66-click-statictext/r1-coder/verdict.json",
+    "evidence/issues/66-click-statictext/r1-review/verdict.json",
+    "git diff origin/main (abx/abx/page.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/index.html, TELLS.md)",
+    "abx/abx/page.py (STYLE_JS, COVER_JS, SCROLLER_JS, box, click_node, cover, call)",
+    "abx/abx/cli.py (click_ref)",
+    "stealth-check/t_abx.py (harness helpers, #66 checks)"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch rebased onto origin/main 0fecf9a (220 passed, includes the CDP allowlist test; the diff adds no CDP method)", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration stealth-check/t_abx.py on the rebased branch: 54 PASS; the only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus checks", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "issue proof (Done-when 1-3): StaticText 'I agree to terms' click exits 0 with a trusted mousedown on the label (agreelbl) and the checkbox checked; covered StaticText refused 'covered by div' with no mousedown; opacity-0 StaticText refused 'hidden' with no mousedown", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "main-vs-branch, same reproduction (branch t_abx.py + probe page run against main 0fecf9a abx code): no check passes on main and fails on the branch; label-text click and opacity-0-hidden flip FAIL->PASS (main: 'not clickable (covered by label)', the issue's symptom)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main-vs-branch, verifier edge page (v66-edge.html): wrapped multi-line text, a span acting as a link and a for= label's text now click (main refused all three 'covered by <parent>'); sibling-overlay and overflow-clipped text still refused; no case regresses", "result": "pass", "evidence": "edge/edge-branch.txt"},
+    {"name": "tests untouched since the tests commit; tests commit adds only lines vs origin/main (index renumbering from the rebase ruled in DECISIONS.md)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen-state.txt and screen-state-main-run.txt: frontmost com.apple.loginwindow (screen locked); the diff does not touch launch or focus code"}
+  ],
+  "findings": [
+    {"id": "V1-1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/page.py:48 (COVER_JS)", "claim": "Text that is a direct child of a shadow root is still refused: DOM.getNodeForLocation's hit is the ShadowRoot itself, not the host, so the new `h === (this.parentElement || this.getRootNode().host)` branch never matches and abx answers 'not clickable (covered by #document-fragment)', the same as main. The shadow-host half of the new line is dead code with no test, and the r1 reviewer's summary that it 'accepts a hit ... or shadow host' is not supported by a run.", "evidence": "edge/edge-branch.txt: 'Shadow root text': exit=1 out=error: not clickable (covered by #document-fragment); edge/edge-main.txt same; page edge/v66-edge.html (#host shadow root appended 'Shadow root text')", "reproduced": true, "fix": "Compare with the text's parent node instead: `if (this.nodeType === 3 && h === this.parentNode) return '';` (parentNode is the ShadowRoot for shadow-root text and the parent element otherwise), and add the shadow-root text case to the probe page."},
+    {"id": "V1-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/page.py:23-31 (STYLE_JS), COVER_JS", "claim": "Text visually hidden by its own parent's ::before overlay (95% opaque, z-index above the text) is clicked: the hit test maps the pseudo-element to the parent. Pre-existing: main clicks the same StaticText ref, and the element path has the same gap for any element covered by its own pseudo-element. Out of scope for #66.", "evidence": "edge/edge-branch.txt and edge/edge-main.txt: 'Pseudo covered text': exit=0 out=ok, page saw click(target=pseudo)", "reproduced": true, "fix": "Separate issue (proposed in new_issues)."},
+    {"id": "V1-3", "severity": "nit", "lens": "correctness", "location": "abx/abx/page.py:48 (COVER_JS)", "claim": "Text in a `pointer-events:none` element is refused 'covered by div' although a person's click there reaches the ancestor. Conservative (no wrong click) and identical on main.", "evidence": "edge/edge-branch.txt: 'Pointer none text': exit=1 out=error: not clickable (covered by div)", "reproduced": true, "fix": "None needed for #66; mention in SKILL.md only if agents hit it."}
+  ],
+  "summary": "Rebased PR #89 onto origin/main 0fecf9a (conflicts in t_abx.py ALL_CHECKS and TELLS.md D9; the three #66 check indexes renumbered 51-53 -> 53-55, ruled in DECISIONS.md). Unit suite 220 passed. Integration on the rebased branch: the issue's Done-when holds end to end on the local probe (label-text click toggles the checkbox via a trusted click on the label; covered text refused 'covered by div'; opacity-0 text refused 'hidden'); only lock-forced focus checks fail (screen locked -> not-exercised). The same t_abx.py and probe page against main's abx code reproduce the issue ('covered by label') and show no check that main passes and the branch fails. A verifier edge page adds wrapped text, a span-as-link and a for= label (all fixed vs main) plus sibling-overlay and clipped text (still refused). One should-fix: text directly under a shadow root is still refused because the hit is the ShadowRoot, so the new shadow-host comparison is dead code; fix is h === this.parentNode. No new CDP method or automation tell found (the Range is created in abx's isolated world and never touches the Selection)."
+}

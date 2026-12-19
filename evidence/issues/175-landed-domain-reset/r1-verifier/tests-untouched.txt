@@ -1,0 +1,13 @@
+$ git log -p --first-parent --no-merges 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = no test line touched after the tests commit)
+
+$ git log --merges --oneline 093d37a..HEAD
+(no merge commits)
+
+$ git diff 8027dd3 093d37a --stat -- abx/tests stealth-check/t_abx.py  # tests commit vs main
+ abx/tests/CONTRACT.md  |  2 +-
+ abx/tests/test_pace.py | 19 +++++++++++++++++++
+ 2 files changed, 20 insertions(+), 1 deletion(-)
+
+$ git diff 8027dd3 093d37a -- abx/tests | grep "^-[^-]"  # removed/changed lines in the tests commit
+-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |

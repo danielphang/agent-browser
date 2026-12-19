@@ -1,0 +1,12 @@
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+015400df6eec0f06d4efcb12b340c48bdaf8f1c2
+f9f4d3835fecab63ef8f1c850da64018996bbb8f
+f9f4d3835fecab63ef8f1c850da64018996bbb8f
+$ git diff origin/main --stat -- abx stealth-check TELLS.md
+$ cd abx && uv run pytest -q
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 89%]
+.........................                                                [100%]
+241 passed in 0.90s
+exit=0 (pytest exit code, re-confirmed by a separate run without the tail pipe)

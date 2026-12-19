@@ -1,0 +1,28 @@
+{
+  "stage": "issue-66-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "abx/abx/page.py",
+    "stealth-check/t_abx.py",
+    "stealth-check/www/index.html",
+    "stealth-check/www/probe.js",
+    "skills/browser/SKILL.md",
+    "TELLS.md"
+  ],
+  "checks": [
+    {"name": "tests-first red run on the tests commit (production code = main): label-text click fails 'not clickable (covered by label)' (the issue's symptom); opacity-0 text refused for the wrong reason ('covered by span'); covered-text check passes on main too (guards against over-accepting). Other FAILs are lock-forced NOT EXERCISED only", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof: clicking StaticText 'I agree to terms' exits 0, trusted mousedown on the label (agreelbl, 23 moves, buttons 1), checkbox becomes checked", "result": "pass", "evidence": "integration.txt"},
+    {"name": "guard kept for text: covered StaticText refused 'covered by div', opacity-0 StaticText refused 'hidden', no mousedown on either", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration run stealth-check/t_abx.py on the fix: 52 PASS; the only 3 FAILs are 'NOT EXERCISED: screen locked' focus checks; probe: no untrusted input PASS (label's simulated click on the checkbox is trusted)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost was com.apple.loginwindow (screen locked) before every run"},
+    {"name": "full unit suite (191 passed, includes CDP allowlist test; no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched since the tests commit (empty diff) and the tests commit only adds lines vs origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "tests commit adds no removed lines to abx/tests or t_abx.py", "result": "pass", "evidence": "tests-commit-removed-lines.txt"}
+  ],
+  "findings": [],
+  "summary": "Two JS snippets in abx/abx/page.py now handle a text-node ref (StaticText). COVER_JS: the hit test never returns a text node, so a hit exactly on the text's parent element (or shadow host) counts as the text; a hit on anything else (e.g. an overlay sibling inside the parent) is still 'covered'. STYLE_JS: it threw on text nodes (no getBoundingClientRect; getComputedStyle needs an element) and Tab.call dropped the exception, so the hidden check silently passed; it now measures the text's box via a Range and reads style/opacity from the parent element. Without this second fix, fixing cover alone would let abx click opacity-0 text. No new CDP method. SKILL.md and TELLS.md D9 updated. Deviation: the first red run (red-try1-no-ref.txt) showed Chrome folds a label's text into a wrapped checkbox's name and drops the StaticText; the fixture checkbox got aria-label=Agree and the unpushed tests commit was amended before the red run that counts (red.txt)."
+}

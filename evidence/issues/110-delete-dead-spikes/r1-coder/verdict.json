@@ -1,0 +1,34 @@
+{
+  "stage": "issue-110-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "PLAN.md",
+    "README.md",
+    "ACCEPTANCE.md",
+    "REPORT.md",
+    "DECISIONS.md",
+    "abx/pyproject.toml",
+    "stealth-check/t_patchright.py",
+    "stealth-check/t_pr2.py",
+    "stealth-check/t_zendriver.py",
+    "stealth-check/rt_enable.py"
+  ],
+  "checks": [
+    {"name": "issue proof: the 5 files are gone and git grep for their names outside evidence/ (and the new DECISIONS.md entry) returns nothing", "result": "pass", "evidence": "refs-after.txt"},
+    {"name": "before-state: the only references were PLAN.md mentions in ACCEPTANCE.md:12, README.md:165, REPORT.md:59", "result": "pass", "evidence": "refs-before.txt"},
+    {"name": "t_patchright/t_pr2/t_zendriver import packages abx/pyproject.toml does not declare (rt_enable imports only websockets, which is declared)", "result": "pass", "evidence": "deps-check.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) vs origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "tests-first red run", "result": "not-exercised", "evidence": "Deletion/docs-only issue: no behaviour to test; per brief docs-only skips tests (proof = diff + grep)."},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns its ports); no abx code or browser behaviour changed; deleted scripts are not imported by t_abx.py. Screen locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [
+    {"id": "C1-N1", "severity": "nit", "lens": "fit", "location": "issue #110 body, part (1)", "claim": "The issue says all four scripts import patchright/zendriver; rt_enable.py imports only websockets (declared). It is still unreferenced one-off spike code, so it is deleted; DECISIONS.md states the accurate reason.", "evidence": "deps-check.txt", "reproduced": true},
+    {"id": "C1-N2", "severity": "nit", "lens": "fit", "location": "stealth-check/t_b5.py, stealth-check/t_focus2.py", "claim": "Two more scripts import undeclared patchright and cannot run, but are cited as evidence (DECISIONS.md:34, TESTS.md:46, t_abx.py:82,132) and were not named by the issue; kept. Proposed as a follow-up.", "evidence": "refs-before.txt", "reproduced": true}
+  ],
+  "summary": "Deleted stealth-check/{t_patchright,t_pr2,t_zendriver,rt_enable}.py and PLAN.md (116 lines removed); removed PLAN.md mentions from README.md layout block and ACCEPTANCE.md:12, and repointed REPORT.md:59's dangling 'warm-up step from PLAN.md' to open issue #21. DECISIONS.md entry records the deletion, the deferral of part 3 (needs operator's yes per the issue), and t_b5/t_focus2 kept. No code or test changes."
+}

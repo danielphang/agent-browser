@@ -1,0 +1,16 @@
+{
+  "stage": "issue-10-coder",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "evidence/issues/10-type-non-ascii/r1-review/edge-sweep.txt",
+    "evidence/issues/10-type-non-ascii/r1-review/verdict.json", "skills/browser/SKILL.md", "abx/abx/human.py"],
+  "checks": [
+    {"name": "R1: every input the new SKILL.md type text names behaves as stated via cli.parser(): accented/CJK/single emoji (incl. VS16 heart)/U+3000/NBSP accepted; tab, newline, ZWJ-joined emoji (family, rainbow flag), U+200E, U+200F, soft hyphen refused with exit 2 naming the character", "result": "pass", "evidence": "claims.txt"},
+    {"name": "edited SKILL.md lines 113-118 are each <= 120 characters", "result": "pass", "evidence": "width.txt"},
+    {"name": "unit suite green (131 passed, incl. CDP allowlist tests); no test edited", "result": "pass", "evidence": "unit.txt"},
+    {"name": "change is docs-only (skills/browser/SKILL.md), no code or CDP method change", "result": "pass", "evidence": "diff.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: only lane A runs integration; this fix changes no code, only skill text."}
+  ],
+  "findings": [],
+  "summary": "R1 fixed in docs only: SKILL.md abx type entry now says single emoji are typeable and names the refused invisible format characters (zero-width joiners in joined emoji, U+200E/U+200F direction marks, soft hyphen U+00AD) alongside control characters, wrapped at 120 chars. Every named case verified against the real parser."
+}

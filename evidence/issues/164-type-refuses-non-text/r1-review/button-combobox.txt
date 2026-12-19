@@ -1,0 +1,47 @@
+$ grep -n "Combobox\|combobox" DECISIONS.md (the #164 section)
+1270:  itself (a `tabindex` listbox or combobox with type-ahead), a field in a closed shadow root (focus reads as its host),
+1277:  refused; combobox, listbox, plain `tabindex` and contenteditable pass).
+
+$ PR #194 body, Tradeoffs:
+"Combobox/listbox widgets, closed-shadow fields and editor iframes still get the keys, as on main."
+
+$ grep -n "a\[href\]" abx/abx/page.py   (NO_TEXT_JS refuses every <button>, whatever its role)
+128:  if (!this.matches?.('input, textarea, select, button, a[href]') || this.matches(':read-write')) return '';
+
+$ grep -n combo ../r1-verifier/v164hunt.html
+28:<section><button id=combo role=combobox aria-expanded=false aria-controls=lb onclick="const l=document.getElementById('lb');l.hidden=false;this.setAttribute('aria-expanded','true');l.firstElementChild.focus()">Fruit</button>
+
+### r1-verifier/hunt-main.txt, CASE button role=combobox
+===== CASE: button role=combobox opening a listbox with type-ahead
+snapshot line before: '- combobox "" = "Fruit" [e1836]'
+$ abx type e1836 b
+[exit 0] [1.10s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/v164hunt.html title=v164 hunt
+--- stderr
+
+page LOG: click(combo) key(none:b)
+page text head: ['ok', 'LOG: click(combo) key(none:b)']
+snapshot after [Fruit]: '- combobox "" = "Fruit" (expanded) [e1836]'
+snapshot after [Banana]: '- option "Banana" (selected, focused) [e1864]'
+
+
+### r1-verifier/hunt-branch.txt, CASE button role=combobox
+===== CASE: button role=combobox opening a listbox with type-ahead
+snapshot line before: '- combobox "" = "Fruit" [e1838]'
+$ abx type e1838 b
+[exit 1] [0.19s]
+--- stdout
+error: cannot type into e1838 (button)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-w62nt2vb/home/runs/2026-12-05/102851-type.png
+--- stderr
+
+page LOG:
+page text head: ['ok', 'LOG:']
+snapshot after [Fruit]: '- combobox "" = "Fruit" [e1838]'
+snapshot after [Banana]: None
+
+$ grep -n -i combobox skills/browser/SKILL.md
+130:  Shows interactive elements (link, button, textbox, searchbox, combobox, checkbox, radio, menuitem, tab, option,
+176:- `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`

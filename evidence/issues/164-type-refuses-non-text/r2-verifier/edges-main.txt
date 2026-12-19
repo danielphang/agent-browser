@@ -1,0 +1,307 @@
+# MAIN 8d4086f: abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx; page http://127.0.0.1:8779/r2-edges.html; 3 rounds; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r2e164-d6ib_adr
+
+===== round 1 CASE: field focus in setTimeout 400
+snapshot line before: '- button "Icon timeout 400" [e35]'
+$ abx type e35 cats
+[exit 0] [2.56s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(t400) key(body:c) key(body:a) key(body:t) key(q400:s)
+page two? False
+snapshot after [Field 400]: '- textbox "Field 400" = "s" (focused) [e2]'
+
+===== round 1 CASE: field focus in setTimeout 800 (past the wait)
+snapshot line before: '- button "Icon timeout 800" [e80]'
+$ abx type e80 cats
+[exit 0] [1.99s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(t800) key(body:c) key(body:a) key(body:t) key(q800:s)
+page two? False
+snapshot after [Field 800]: '- textbox "Field 800" = "s" (focused) [e47]'
+
+===== round 1 CASE: navigates 100 ms after the click
+snapshot line before: '- button "Nav icon 100" [e125]'
+$ abx type e125 cats
+[exit 0] [2.64s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=v164 r2 page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(body:t) key(body:s)
+page two? True
+snapshot after [Field nav 100]: None
+
+===== round 1 CASE: navigates 300 ms after the click
+snapshot line before: '- button "Nav icon 300" [e175]'
+$ abx type e175 cats
+[exit 0] [2.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=v164 r2 page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(body:t) key(body:s)
+page two? True
+snapshot after [Field nav 300]: None
+
+===== round 1 CASE: icon removes itself and focuses its field 100 ms after
+snapshot line before: '- button "Gone icon 100" [e225]'
+$ abx type e225 cats
+[exit 0] [1.87s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(gone) key(body:c) key(qgone:a) key(qgone:t) key(qgone:s)
+page two? False
+snapshot after [Field gone]: '- textbox "Field gone" = "ats" (focused) [e192]'
+
+===== round 1 CASE: focusable toggle button (focus stays on it)
+snapshot line before: '- button "Toggle bold" [e270]'
+$ abx type e270 cats
+[exit 0] [1.77s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(tog) key(tog:c) key(tog:a) key(tog:t) key(tog:s)
+page two? False
+snapshot after [Field toggle]: '- textbox "Field toggle" [e237]'
+
+===== round 1 CASE: focus in field, then moved to a button 100 ms after
+snapshot line before: '- button "Bounce icon" [e314]'
+$ abx type e314 cats
+[exit 0] [2.92s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(bounce) key(qb:c) key(bb:a) key(bb:t) key(bb:s)
+page two? False
+snapshot after [Field bounce]: '- textbox "Field bounce" = "c" [e281]'
+
+===== round 2 CASE: field focus in setTimeout 400
+snapshot line before: '- button "Icon timeout 400" [e352]'
+$ abx type e352 cats
+[exit 0] [2.58s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(t400) key(body:c) key(body:a) key(q400:t) key(q400:s)
+page two? False
+snapshot after [Field 400]: '- textbox "Field 400" = "ts" (focused) [e319]'
+
+===== round 2 CASE: field focus in setTimeout 800 (past the wait)
+snapshot line before: '- button "Icon timeout 800" [e397]'
+$ abx type e397 cats
+[exit 0] [1.69s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(t800) key(body:c) key(body:a) key(body:t) key(body:s)
+page two? False
+snapshot after [Field 800]: '- textbox "Field 800" (focused) [e364]'
+
+===== round 2 CASE: navigates 100 ms after the click
+snapshot line before: '- button "Nav icon 100" [e441]'
+$ abx type e441 cats
+[exit 0] [2.28s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=v164 r2 page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(body:a) key(body:t) key(body:s)
+page two? True
+snapshot after [Field nav 100]: None
+
+===== round 2 CASE: navigates 300 ms after the click
+snapshot line before: '- button "Nav icon 300" [e491]'
+$ abx type e491 cats
+[exit 0] [2.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=v164 r2 page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(body:t) key(body:s)
+page two? True
+snapshot after [Field nav 300]: None
+
+===== round 2 CASE: icon removes itself and focuses its field 100 ms after
+snapshot line before: '- button "Gone icon 100" [e541]'
+$ abx type e541 cats
+[exit 0] [1.91s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(gone) key(body:c) key(qgone:a) key(qgone:t) key(qgone:s)
+page two? False
+snapshot after [Field gone]: '- textbox "Field gone" = "ats" (focused) [e508]'
+
+===== round 2 CASE: focusable toggle button (focus stays on it)
+snapshot line before: '- button "Toggle bold" [e586]'
+$ abx type e586 cats
+[exit 0] [1.47s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(tog) key(tog:c) key(tog:a) key(tog:t) key(tog:s)
+page two? False
+snapshot after [Field toggle]: '- textbox "Field toggle" [e553]'
+
+===== round 2 CASE: focus in field, then moved to a button 100 ms after
+snapshot line before: '- button "Bounce icon" [e630]'
+$ abx type e630 cats
+[exit 0] [1.88s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(bounce) key(qb:c) key(bb:a) key(bb:t) key(bb:s)
+page two? False
+snapshot after [Field bounce]: '- textbox "Field bounce" = "c" [e597]'
+
+===== round 3 CASE: field focus in setTimeout 400
+snapshot line before: '- button "Icon timeout 400" [e668]'
+$ abx type e668 cats
+[exit 0] [2.45s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(t400) key(body:c) key(body:a) key(q400:t) key(q400:s)
+page two? False
+snapshot after [Field 400]: '- textbox "Field 400" = "ts" (focused) [e635]'
+
+===== round 3 CASE: field focus in setTimeout 800 (past the wait)
+snapshot line before: '- button "Icon timeout 800" [e713]'
+$ abx type e713 cats
+[exit 0] [2.46s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(t800) key(body:c) key(q800:a) key(q800:t) key(q800:s)
+page two? False
+snapshot after [Field 800]: '- textbox "Field 800" = "ats" (focused) [e680]'
+
+===== round 3 CASE: navigates 100 ms after the click
+snapshot line before: '- button "Nav icon 100" [e758]'
+$ abx type e758 cats
+[exit 0] [1.96s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=v164 r2 page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(body:a) key(body:t) key(body:s)
+page two? True
+snapshot after [Field nav 100]: None
+
+===== round 3 CASE: navigates 300 ms after the click
+snapshot line before: '- button "Nav icon 300" [e808]'
+$ abx type e808 cats
+[exit 0] [2.30s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/page2.html title=v164 r2 page two
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: key(body:a) key(body:t) key(body:s)
+page two? True
+snapshot after [Field nav 300]: None
+
+===== round 3 CASE: icon removes itself and focuses its field 100 ms after
+snapshot line before: '- button "Gone icon 100" [e858]'
+$ abx type e858 cats
+[exit 0] [2.57s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(gone) key(body:c) key(qgone:a) key(qgone:t) key(qgone:s)
+page two? False
+snapshot after [Field gone]: '- textbox "Field gone" = "ats" (focused) [e825]'
+
+===== round 3 CASE: focusable toggle button (focus stays on it)
+snapshot line before: '- button "Toggle bold" [e903]'
+$ abx type e903 cats
+[exit 0] [2.43s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(tog) key(tog:c) key(tog:a) key(tog:t) key(tog:s)
+page two? False
+snapshot after [Field toggle]: '- textbox "Field toggle" [e870]'
+
+===== round 3 CASE: focus in field, then moved to a button 100 ms after
+snapshot line before: '- button "Bounce icon" [e947]'
+$ abx type e947 cats
+[exit 0] [1.76s]
+--- stdout
+ok
+url=http://127.0.0.1:8779/r2-edges.html title=v164 r2 edges
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main164/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+page LOG: click(bounce) key(qb:c) key(bb:a) key(bb:t) key(bb:s)
+page two? False
+snapshot after [Field bounce]: '- textbox "Field bounce" = "c" [e914]'
+
+# tally MAIN 8d4086f (full = exit 0, field == 'cats'; ok-not-full = exit 0 and field != 'cats'; refused = exit != 0, its first line; keys = keydowns the page logged)
+  field focus in setTimeout 400                              n= 3  ok-not-full(keys=4)=3
+  field focus in setTimeout 800 (past the wait)              n= 3  ok-not-full(keys=4)=3
+  navigates 100 ms after the click                           n= 3  ok-not-full(keys=2)=1  ok-not-full(keys=3)=2
+  navigates 300 ms after the click                           n= 3  ok-not-full(keys=2)=2  ok-not-full(keys=3)=1
+  icon removes itself and focuses its field 100 ms after     n= 3  ok-not-full(keys=4)=3
+  focusable toggle button (focus stays on it)                n= 3  ok-not-full(keys=4)=3
+  focus in field, then moved to a button 100 ms after        n= 3  ok-not-full(keys=4)=3
+
+# done MAIN 8d4086f
+[exit 0]

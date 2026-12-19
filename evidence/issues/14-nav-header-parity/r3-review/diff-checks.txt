@@ -1,0 +1,6 @@
+$ git diff --stat dcddab5 HEAD -- . :!evidence  (non-evidence change since r2-verifier)
+exit=0
+$ git diff --name-only ac6d5e2 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git diff origin/main...HEAD -- abx/abx | grep -E "^[+-].*send\(\"[A-Z]"
+exit=1 (1 = no CDP call added/removed)

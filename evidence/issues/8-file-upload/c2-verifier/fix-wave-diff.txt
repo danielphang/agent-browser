@@ -1,0 +1,29 @@
+$ git show --stat 8a168f6 -- abx stealth-check DECISIONS.md
+8a168f6bbd544dff7ff6c710548f54f89e8d4399 abx upload: fix V3-1/V3-2, keep Page enabled for dialogs, act in the ref's frame (#8 c2)
+
+ DECISIONS.md                  | 40 +++++++++++++++++++++++++++----
+ abx/abx/cli.py                | 22 +++++++++--------
+ abx/abx/page.py               | 15 ++++++------
+ abx/tests/test_allowlist.py   | 13 +++++-----
+ abx/tests/test_upload.py      | 56 ++++++++++++++++++++++++++++++++++++-------
+ stealth-check/t_upload.py     | 33 +++++++++++++++++++++----
+ stealth-check/www/upload.html |  8 +++++++
+ 7 files changed, 148 insertions(+), 39 deletions(-)
+
+$ git diff 9260b74 HEAD --stat -- abx stealth-check
+ abx/abx/cdp.py                |  29 ++++-
+ abx/abx/cli.py                |  39 +++++++
+ abx/abx/page.py               |  39 ++++---
+ abx/tests/CONTRACT.md         |   1 +
+ abx/tests/test_allowlist.py   |  13 +++
+ abx/tests/test_cdp.py         |  41 +++++++
+ abx/tests/test_upload.py      | 175 +++++++++++++++++++++++++++++
+ stealth-check/t_upload.py     | 250 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/www/probe.js    |   2 +-
+ stealth-check/www/upload.html |  49 +++++++++
+ 10 files changed, 620 insertions(+), 18 deletions(-)
+
+$ git rev-parse HEAD origin/issue/8-file-upload origin/main
+8a168f6bbd544dff7ff6c710548f54f89e8d4399
+9a84c02531294d1710773f7b80e3e8f2cb9465be
+9260b74a8cf3d86d713d04686b6b68bdec337836

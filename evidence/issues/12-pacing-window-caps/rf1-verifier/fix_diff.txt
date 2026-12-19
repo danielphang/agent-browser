@@ -1,0 +1,32 @@
+$ git show --stat cd3b36f; git diff 8117aa4 cd3b36f -- . ":!evidence"
+commit cd3b36f6367030e17a52f7b1c67597d8d29a95a9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 4 06:31:37 2026 -0800
+
+    skill: long-wait timeout advice covers cap and backoff waits (review R1, #12)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ evidence/issues/12-pacing-window-caps/rf1-coder/diff.txt | 16 ++++++++++++++++
+ evidence/issues/12-pacing-window-caps/rf1-coder/unit.txt |  5 +++++
+ .../issues/12-pacing-window-caps/rf1-coder/verdict.json  | 14 ++++++++++++++
+ skills/browser/SKILL.md                                  |  5 +++--
+ 4 files changed, 38 insertions(+), 2 deletions(-)
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 1087fa3..eb27704 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -76,8 +76,9 @@ used up the next act waits and says why (`paced: waiting 312.0s (cap 120 per 10m
+ If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act prints `backoff: HTTP 429 from
+ <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
+ it happens again). Don't retry sooner (not with curl or another agent either): an early retry is what gets you
+-blocked. Give that command a long enough timeout, or work on another site meanwhile. Any other error status (4xx/5xx) is
+-printed as `HTTP 404` etc. after the url line; the act itself succeeded.
++blocked. Any `paced: waiting` (cap or backoff) can be long, up to hours for the daily cap: give that command a long
++enough timeout, or work on another site meanwhile. A wait killed by a timeout still counts against the budget.
++Any other error status (4xx/5xx) is printed as `HTTP 404` etc. after the url line; the act itself succeeded.
+ If a click/press/back leads to a page that could not be reached at all (refused, DNS, bad port), the url line shows
+ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error page.
+ 
+exit=0

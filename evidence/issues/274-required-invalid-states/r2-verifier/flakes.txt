@@ -1,0 +1,32 @@
+# t_abx.py at HEAD b79b86ae, three runs, screen locked for all (screen-state-it*.txt)
+== integration.txt
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+SUMMARY: 175 PASS, 1 FAIL, 5 not exercised, 331 INFO; exit 1
+== integration-run2.txt
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+SUMMARY: 175 PASS, 1 FAIL, 5 not exercised, 331 INFO; exit 1
+== integration-run3.txt
+SUMMARY: 176 PASS, 0 FAIL, 5 not exercised, 331 INFO; exit 0
+
+== both FAILs are open flake #209: the key window's 300 ms lead pad counts the previous type command's last keyup
+   run 1 RV1 keys start ('u','e','latefield2') = check 113's last keyup; run 2 V1 keys start ('u','e','latefield') = check 112's last keyup
+   the commands themselves did the right thing (Banana picked, 1 click; latefield2='late'); each check passes in the other two runs
+$ grep -n "Issue #164 RV1\]\|Issue #164 V1\]" integration*.txt
+integration-run2.txt:36:PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field,
+integration-run2.txt:37:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in th
+integration-run2.txt:38:PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the 
+integration-run3.txt:36:PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field,
+integration-run3.txt:37:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in th
+integration-run3.txt:38:PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the 
+integration.txt:36:PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit
+integration.txt:37:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that fi
+integration.txt:38:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys,
+
+$ git diff --stat ce6ca774 HEAD -- abx/abx   (the branch touches no type/key code)
+ abx/abx/page.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+== check 176 (#274 proof) in each run
+integration.txt:114:PASS snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, the invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274) — click exit=0 line1='ok' snapshot exit=0 header='http://127.0.0.1:8771/required.html · required' missing=[] lines=['- StaticText "Name" [e658]', '- textbo
+integration-run3.txt:114:PASS snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, the invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274) — click exit=0 line1='ok' snapshot exit=0 header='http://127.0.0.1:8771/required.html · required' missing=[] lines=['- StaticText "Name" [e659]', '- t
+integration-run2.txt:114:PASS snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, the invalid email and the unticked required box are marked (required)/(invalid); an optional field is not (#274) — click exit=0 line1='ok' snapshot exit=0 header='http://127.0.0.1:8771/required.html · required' missing=[] lines=['- StaticText "Name" [e660]', '- t

@@ -1,0 +1,48 @@
+$ git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py
+commit 5d0adff7f028aa0c0faeefa37477086b40715fff
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 11:34:48 2026 -0800
+
+    test(#189): a bad ABX_MAX_WAIT is a usage error before Chrome (V1, red)
+    
+    The r1 verifier found that ABX_MAX_WAIT=10m (or abc) crashes every abx
+    command with a traceback, where main runs it. nan and -1 are accepted and
+    turn the limit off or refuse every act. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_paced_refusal.py b/abx/tests/test_paced_refusal.py
+index 0b55232..80f1786 100644
+--- a/abx/tests/test_paced_refusal.py
++++ b/abx/tests/test_paced_refusal.py
+@@ -87,3 +87,15 @@ def test_abx_max_wait_sets_the_limit(held_site, tmp_path, monkeypatch, capsys):
+                         r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
+     assert acted(sent) == []
+     assert (tmp_path / "pacing.json").read_bytes() == state
++
++
++@pytest.mark.parametrize("value", ["10m", "abc", "nan", "-1"])
++def test_a_bad_abx_max_wait_is_a_usage_error_before_chrome(held_site, monkeypatch, capsys, value):
++    """Not a number of seconds >= 0: every command, observe ones too, ends with an `error:` line and exit 2 before
++    anything reaches Chrome, like a bad profile setting."""
++    set_hold, sent = held_site
++    monkeypatch.setenv("ABX_MAX_WAIT", value)
++    code, out = run_abx(["snapshot"], capsys)
++    assert code == 2
++    assert out[0].startswith("error: ABX_MAX_WAIT"), out
++    assert sent == []
+exit=0
+
+$ git show --remerge-diff 46bd009 -- abx/tests stealth-check/t_abx.py
+commit 46bd0099ee577a47468e9a0e6e2148b2a47b7862
+Merge: 6864f28 53960da
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 05:17:54 2026 -0800
+
+    Merge remote-tracking branch 'origin/main' into issue/189-paced-wait-limit
+    
+    # Conflicts:
+    #       DECISIONS.md
+    #       abx/abx/cli.py
+exit=0

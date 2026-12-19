@@ -1,0 +1,88 @@
+$ git diff origin/main f6fd5432e810a3f8a73efcae547a5853de1b4f85 -- abx/tests stealth-check  (the rebased tests commit vs main: conflict resolution)
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index d7365b8..6c91813 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -11,6 +11,8 @@ ALLOW = {
+     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
++    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B11)
++    "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+ }
+ ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
+ 
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index cc61747..f99a8ca 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -335,6 +335,9 @@ ALL_CHECKS = [
+     "frames: click lands in both iframes (trusted)",
+     "frames: type lands in both iframes",
+     "frames: captcha frame inside an iframe -> exit 3, its content not listed",
++    "dialog: alert closed and reported", "dialog: confirm dismissed by default, text reported",
++    "dialog: confirm --dialog accept", "dialog: prompt --dialog accept returns its default text",
++    "dialog: open for a human-like time (page-measured >= 500 ms)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -1019,6 +1022,35 @@ def run_checks():
+           and bool(cl) and "chosen: js-signout" in t.out,
+           f"hover exit={r.code} click exit={r2.code} line1={r2.line1!r} probe={cl[-1:] if cl else None} "
+           f"chosen={'chosen: js-signout' in t.out}", "#7 proof: JS menu")
++    # issue #11: a JS dialog opened by an action is closed by abx (dismiss unless --dialog accept), reported with its text
++    o = abx("open", BASE + "/jsdialog.html?tag=dlg")
++    sd = abx("snapshot")
++    opened = []
++
++    def dlg(button, want, *flags):
++        r = abx("click", ref(sd.out, "button", button) or "e0", *flags)
++        pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("result") == want else None)(
++            page_line("jsdialog.html", "dlg")))
++        if pl:
++            opened.append(int(pl["fields"].get("openms") or 0))
++        return r, pl, f"exit={r.code} {r.secs:.1f}s out={r.out.strip()[:160]!r} result=" \
++                      f"{(page_line('jsdialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
++
++    r, pl, d = dlg("Alert", "alert closed")
++    check(ALL_CHECKS[87], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
++          and 'dialog: alert "Alert from the probe" -> dismissed' in r.out, d, "Issue #11")
++    r, pl, d = dlg("Confirm", "confirm false")
++    check(ALL_CHECKS[88], r.code == 0 and pl is not None and r.secs < 12
++          and 'dialog: confirm "Delete the probe item?" -> dismissed' in r.out and "--dialog accept" in r.out, d,
++          "Issue #11: default dismiss")
++    r, pl, d = dlg("Confirm", "confirm true", "--dialog", "accept")
++    check(ALL_CHECKS[89], r.code == 0 and pl is not None and r.secs < 12
++          and 'dialog: confirm "Delete the probe item?" -> accepted' in r.out, d, "Issue #11: --dialog accept")
++    r, pl, d = dlg("Prompt", 'prompt "probe default"', "--dialog", "accept")
++    check(ALL_CHECKS[90], r.code == 0 and pl is not None and r.secs < 12
++          and 'dialog: prompt "Your name?" -> accepted' in r.out, d, "Issue #11: prompt accept = OK")
++    check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
++          "Issue #11: no superhuman dialog answer")
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+diff --git a/stealth-check/www/jsdialog.html b/stealth-check/www/jsdialog.html
+new file mode 100644
+index 0000000..dbb8ca1
+--- /dev/null
++++ b/stealth-check/www/jsdialog.html
+@@ -0,0 +1,18 @@
++<!doctype html><meta charset=utf-8><title>Dialogs</title>
++<style>body{font-family:-apple-system,sans-serif;margin:16px} #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4} button{font-size:24px;margin:8px}</style>
++<body>
++<h1>Dialogs</h1>
++<pre id=out>running</pre>
++<!-- issue #11: each button opens a JS dialog. The answer lands in #result and how long the dialog stayed open (ms, as a
++     page could measure it) in #openms; the probe logs both (input values). -->
++<button id=alertbtn onclick="ask(() => (alert('Alert from the probe'), 'alert closed'))">Alert</button>
++<button id=confirmbtn onclick="ask(() => 'confirm ' + confirm('Delete the probe item?'))">Confirm</button>
++<button id=promptbtn onclick="ask(() => 'prompt ' + JSON.stringify(prompt('Your name?', 'probe default')))">Prompt</button>
++<p><label>Result <input id=result readonly aria-label="Result"></label>
++   <label>Open ms <input id=openms readonly aria-label="Open ms"></label></p>
++<script>
++function ask(fn) { const t = performance.now(); const r = fn();
++  document.getElementById('openms').value = Math.round(performance.now() - t); document.getElementById('result').value = r; }
++</script>
++<script src=probe.js></script>
++</body>

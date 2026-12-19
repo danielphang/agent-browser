@@ -1,0 +1,37 @@
+{
+  "stage": "06-fix-wave",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/7-hover/r2-verifier/nested-misclick.txt", "evidence/issues/7-hover/r2-verifier/e2e.txt",
+    "evidence/issues/7-hover/r2-verifier/e2e/run.py", "evidence/issues/7-hover/r2-verifier/e2e/www/vnested.html",
+    "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_hover.py", "skills/browser/SKILL.md", "DESIGN-abx.md"
+  ],
+  "checks": [
+    {"name": "R2V1 reproduced at HEAD 371fcd3: 5/8 nested-flyout clicks print ok (exit 0) but land on <p>", "result": "pass", "evidence": "repro-before.txt"},
+    {"name": "R2V1 probe before fix: missed trials pressed on 'p'", "result": "pass", "evidence": "probe-before-clicks.txt"},
+    {"name": "red: new unit test (target gone after move -> NotClickable, no press; click and hover) fails before fix", "result": "pass", "evidence": "red.txt"},
+    {"name": "R2V1 after fix: 10 trials, 0 silent misclicks (7 landed ok, 3 refused 'not clickable (covered by p)' exit 1)", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "R2V1 after fix, probe: refused trials had inputs=0, clicks=[] (no press reached the page); webdriver/cdpEver/untrusted false", "result": "pass", "evidence": "probe-after-clicks.txt"},
+    {"name": "SKILL.md recovery for 'covered by' (hover each level again, snapshot, click; <=3 retries): 7/8 landed, 0 silent misclicks; 1 trial refused 4 times", "result": "pass", "evidence": "recipe-retry.txt"},
+    {"name": "unit suite: 118 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests changed since tests commit 699715e: only additions to test_hover.py (no test weakened)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py: 45 PASS, 0 real failures", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked (frontmost=loginwindow), see integration.txt FAIL lines marked NOT EXERCISED; same as r2"},
+    {"name": "R2V2: SKILL.md act-command list now includes hover", "result": "pass", "evidence": "../../../../skills/browser/SKILL.md"}
+  ],
+  "findings": [
+    {
+      "id": "C3-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/human.py mouse_path / abx/abx/page.py click_node",
+      "claim": "The fix turns a silent misclick into an honest refusal, but on a nested CSS :hover flyout about 3 in 10 clicks are still refused because the curved path leaves the menu; one trial was refused 4 times in a row. A menu-aware path (stay inside the hovered ancestor) is a separate change; proposed as a new issue.",
+      "evidence": "recipe-retry.txt; repro-after.txt",
+      "reproduced": true,
+      "fix": "New issue: keep the pointer path inside the open menu's boxes when moving to an item of a hover menu."
+    }
+  ],
+  "summary": "R2V1 fixed: click_node runs the hit test again after the pointer move and before the press (also at the end of hover); if the target is gone it raises NotClickable and presses nothing. No new CDP method (DOM.getNodeForLocation already allowlisted). click_at split into move_to + press. R2V2 fixed in SKILL.md, plus a line on recovering from 'covered by' on menus. DESIGN-abx.md describes the second hit test. Remaining: nested flyouts still refuse ~30% of first clicks (new issue proposed)."
+}

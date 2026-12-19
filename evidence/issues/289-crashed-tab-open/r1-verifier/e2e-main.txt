@@ -1,0 +1,60 @@
+$ uv run --project abx python evidence/issues/289-crashed-tab-open/r1-verifier/repro/v_e2e.py <main abx: git archive origin/main a154b241>   Wed Dec  9 05:55:34 PST 2026
+tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-a154 chrome=Chrome/158.0.8127.108 (headed) port=9557 www=/Users/dphang/dev/agent-browser-wt/issue-289/stealth-check/www run=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/i289-v-xmrqwjyi
+
+=== P1 crash (Page.crash), then commands; open a probe page on the SAME host
+[   1.6] [v1] $ abx open http://127.0.0.1:8897/page2.html?tag=v1before   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/page2.html?tag=v1before title=Page two
+[   2.6] (harness) Page.crash -> TIMEOUT
+[   2.6] (harness) screenshot of the crashed tab -> {'code': -32603, 'message': 'Internal error'}
+[  17.7] [v1] $ abx snapshot   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v1" window, then continue
+[  32.9] [v1] $ abx back   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v1" window, then continue
+[  48.0] [v1] $ abx open http://127.0.0.1:8897/index.html?tag=v1after   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v1" window, then continue
+[  63.1] [v1] $ abx snapshot   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v1" window, then continue
+[  63.1] server got /index.html?tag=v1after: False; tab url now http://127.0.0.1:8897/page2.html?tag=v1before
+
+=== P2 busy page (main-world loop 24 s, no dialog): open during the loop; page's focus/visibility log
+[  65.8] [v2] $ abx open http://127.0.0.1:8897/page2.html?tag=v2busy   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/page2.html?tag=v2busy title=Page two
+[  65.8] (harness) install listeners + loop -> {'result': {'type': 'number', 'value': 1, 'description': '1'}}
+[  82.4] [v2] $ abx open http://127.0.0.1:8897/page2.html?tag=v2after   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v2" window, then continue
+[  92.8] (harness) page log after the loop -> {"result": {"type": "string", "value": "[[1796824600307,\"hidden\",false],[[\"loopend\",1796824624904,\"hidden\"]],\"http://127.0.0.1:8897/page2.html?tag=v2busy\"]"}}
+[  92.8] server got /page2.html?tag=v2after: False
+
+=== P3 alert raised during `wait` while ANOTHER tab is in front in the agent's window; then open
+[  94.0] [v3] $ abx open http://127.0.0.1:8897/latealert.html   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/latealert.html title=Late alert
+[  94.0] (harness) activate the agent tab -> {}
+[  94.1] (harness) createTarget in front -> {'targetId': '74998D1FC8A4D4940A53D359F8DCE594'}
+[  94.1] (harness) window of 46F0B97450C40B370A9C5C31D7C4E2AB -> {'windowId': 1642299157, 'bounds': {'left': 44, 'top': 74, 'width': 1200, 'height': 1546, 'windowState': 'normal'}}
+[  94.1] (harness) window of 74998D1FC8A4D4940A53D359F8DCE594 -> {'windowId': 1642299157, 'bounds': {'left': 44, 'top': 74, 'width': 1200, 'height': 1546, 'windowState': 'normal'}}
+[ 112.2] [v3] $ abx wait --text never on this page --timeout 8   [exit 3, 18.2s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v3" window, then continue
+[ 112.2] after wait: agent tab title='Late alert'
+[ 127.3] [v3] $ abx open http://127.0.0.1:8897/page2.html?tag=v3after   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v3" window, then continue
+[ 127.3] tab after: url=http://127.0.0.1:8897/latealert.html title='Late alert'; server got /page2.html?tag=v3after: False
+
+=== P4 renderer processes SIGKILLed (as an out-of-memory kill), not Page.crash
+[ 128.5] [v4] $ abx open http://127.0.0.1:8897/page2.html?tag=v4before   [exit 0, 1.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/page2.html?tag=v4before title=Page two
+[ 128.6] (harness) SIGKILL renderer pids of this Chrome: [341, 344, 463, 521]
+[ 130.1] (harness) screenshot of the killed tab -> {'code': -32603, 'message': 'Internal error'}
+[ 145.2] [v4] $ abx snapshot   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v4" window, then continue
+[ 160.3] [v4] $ abx open http://127.0.0.1:8897/index.html?tag=v4after   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v4" window, then continue
+[ 175.4] [v4] $ abx snapshot   [exit 3, 15.1s]
+     out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "v4" window, then continue
+[ 175.4] server got /index.html?tag=v4after: False; tab url now http://127.0.0.1:8897/page2.html?tag=v4before
+
+-- actions.jsonl: [["v1", "open", "ok", 1.109], ["v1", "snapshot", "error: page not responding (JS dialog open, or pag", 15.013], ["v1", "back", "error: page not responding (JS dialog open, or pag", 15.012], ["v1", "open", "error: page not responding (JS dialog open, or pag", 15.012], ["v1", "snapshot", "error: page not responding (JS dialog open, or pag", 15.01], ["v2", "open", "ok", 1.111], ["v2", "open", "error: page not responding (JS dialog open, or pag", 15.007], ["v3", "open", "ok", 1.121], ["v3", "wait", "error: page not responding (JS dialog open, or pag", 18.079], ["v3", "open", "error: page not responding (JS dialog open, or pag", 15.011], ["v4", "open", "ok", 1.104], ["v4", "snapshot", "error: page not responding (JS dialog open, or pag", 15.011], ["v4", "open", "error: page not responding (JS dialog open, or pag", 15.013], ["v4", "snapshot", "error: page not responding (JS dialog open, or pag", 15.011]]
+[exit 0]

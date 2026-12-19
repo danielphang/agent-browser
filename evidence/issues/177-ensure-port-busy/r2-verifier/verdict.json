@@ -1,0 +1,79 @@
+{
+  "stage": "issue-177-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue view 177 (body, Done when); gh issue view 149 (open #34 flake)",
+    "evidence/issues/177-ensure-port-busy/r1-verifier/verdict.json, repro.sh, edge_probe.py, repro-main.txt",
+    "evidence/issues/177-ensure-port-busy/rf1-coder/verdict.json, flakes.txt, repro-after.txt",
+    "evidence/issues/177-ensure-port-busy/REPORT.md",
+    "git diff b65eb08..HEAD (fix wave: abx/abx/chrome.py, abx/tests/test_launch.py, DECISIONS.md, DESIGN-abx.md)",
+    "git diff origin/main...HEAD -- abx/abx/chrome.py abx/abx/cli.py",
+    "abx/abx/chrome.py (ws_url, launch, ensure at HEAD 0ec23c8)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 0ec23c8 (cd abx && uv run pytest -q): 646 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges da92cb3..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines; no merge commits; origin/main...HEAD test_launch.py +203 -0. Nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue Done-when, real run (r1 repro.sh unchanged, case 1, throwaway profile, local only): python3 -m http.server holds 9381, branch prints `error: port 9381 is in use by another program (pid 11860: ... -m http.server 9381 ...)` in 0.16 s incl. uv startup, exit 1, SingletonLock none, 0 Chrome processes on the profile. With the server stopped the next snapshot launches and prints ok (2.86 s). The unit half of Done-when (404, timeout, live SingletonLock, no `open` call) is in test_launch.py inside the green suite",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "V1 and V2 closed, in process (edge_probe2.py, recorded subprocess.run, no Chrome): null URL, empty URL, [] and \"x\" (the r1 findings) plus number URL, list URL, {} and a truncated body all give the port-in-use Unavailable naming the holder pid in 0.04-0.05 s with open_calls=0; a Chrome-shaped answer is still returned unchanged with open_calls=0. V1 end to end: repro-branch.txt case 2 (null-URL holder) prints the port-in-use error in 0.15 s, SingletonLock none, 0 Chrome (r1: 15.21 s and a Chrome left)",
+      "result": "pass",
+      "evidence": "edge-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same script and same session (repro.sh; main = origin/main e794d31 via git archive): case 1 main 15.79 s RuntimeError and a Chrome left (lock studio-12487), then 15.69 s again with the port free, branch 0.16 s error and nothing left, then ok; case 2 main 0.14 s `InvalidURI: None isn't a valid URI` plus a wrong-profile warning, branch 0.15 s port-in-use naming the holder, neither launches; case 3 main 15.67 s, branch 0.13 s profile error; case 4 (Chrome SIGSTOPped 3 s) main 5.23 s and a second chrome://newtab/ page, branch 3.12 s, pages unchanged. In process (edge-main.txt vs edge-branch.txt) main returns None/''/5/['ws://x'] or raises TypeError/KeyError/IncompleteRead where the branch names the holder; neither launches. Branch better or equal on every case, worse on none. Main run 1's case-1 lines were swallowed by uv venv creation (repro-main-run1-venv-creation.txt, 16.34 s and a Chrome left), so run 2 is the record",
+      "result": "pass",
+      "evidence": "repro-main.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A) at HEAD 0ec23c8, screen locked: rerun 133 PASS, 0 FAIL, 5 not exercised, exit 0; `launch: abx open launches Chrome` and `launch: exact Chrome flags` PASS. Run 1 (integration.txt) was 132/1: the #34 wait-popup check, wait 5.6 s and no ?popup=1 tab, the exact signature open flake #149 records on unrelated and test-only trees; it passes in the rerun (wait 5.0 s). The branch's success path for an answering Chrome is the same as main's (ws_url returns the string, no launch, no restore loop, no extra subprocess), and the fix wave's isinstance check is inert for a string, so the diff cannot reach that check",
+      "result": "pass",
+      "evidence": "integration-rerun.txt"
+    },
+    {
+      "name": "focus checks (front restored after launch, no focus steal); the launch path changed in r1",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the repro runs and both integration runs; integration*.txt NOT-EXERCISED lines"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "README.md:119 (`the command fails at once and names the pid`)",
+      "claim": "Carried from r1, not in this wave's list, still open at HEAD: a program that accepts and closes waits the full 15 s before it is named (r1-verifier/edge-branch.txt accept-close 15.11 s; rf1-coder/repro-after.txt 15.10 s), so 'at once' overstates it.",
+      "evidence": "README.md:119 at 0ec23c8; ../rf1-coder/repro-after.txt case=accept-close elapsed=15.10s",
+      "reproduced": true,
+      "fix": "Say 'at once when it answers' or drop 'at once'."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/chrome.py ws_url, `except OSError: raise`",
+      "claim": "Carried from r1, still open at HEAD: the clause is load-bearing (http.client.RemoteDisconnected is both ConnectionResetError and HTTPException) but reads as redundant, so a later reader may delete it and turn a full listen queue into a false 'in use by another program'.",
+      "evidence": "abx/abx/chrome.py at 0ec23c8; r1-verifier/verdict.json V4",
+      "reproduced": true,
+      "fix": "Catch http.client.RemoteDisconnected by name, or say why in the docstring."
+    }
+  ],
+  "summary": "Narrowed round 2. The fix wave closes V1 (blocking) and V2 (should-fix): ws_url returns the URL only when it is a non-empty string and catches TypeError, so null, empty, non-string and non-object answers all give the port-in-use error naming the holder in 0.04-0.05 s with no launch, and a Chrome-shaped answer is still returned (edge-branch.txt). V1's end-to-end case now fails in 0.15 s with no Chrome left (repro-branch.txt case 2). Main-vs-branch on the same script in the same session: branch better or equal on all four cases and all nine in-process cases, worse on none. The issue's Done-when holds (http.server holder: error in 0.16 s, no Chrome, then ok once freed). Unit 646 passed. Tests only added, nothing to rule. Integration rerun 133/0. Run 1's single FAIL is open flake #149 (identical signature, passes in the rerun, success path unchanged from main). Focus checks not exercised because the screen was locked. V3 and V4 nits from r1 remain open for the follow-up. No new CDP method, launch flags unchanged, no new tell."
+}

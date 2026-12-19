@@ -1,0 +1,59 @@
+$ gh issue list --state open --limit 100 --json number,title
+68 abx upload: support folder pickers (webkitdirectory)
+67 abx upload: warn or refuse when a file does not match the input's accept attribute
+66 click on a StaticText ref always fails: not clickable (covered by <parent>)
+64 stealth-check scripts default ABX_IT_BASE to one Claude session's scratchpad path
+62 Hidden or occluded headful pages report outerWidth/outerHeight = 0 (headless-like tell, A4/A10)
+60 Capture navigation headers of a URL typed by hand and compare with abx open (TELLS B8 leg c of #14)
+58 Pacing caps: clearer error for wrong-shaped pacing.json caps; prune history of domains not visited again
+55 Close JS dialogs shown by a new tab while it loads (act that opens a tab)
+53 abx type: type grapheme clusters (emoji + VS16, combining marks, non-BMP) as one keystroke
+52 Consider IME composition for CJK typing (Input.imeSetComposition) — residual tell C15
+50 abx select: compressed mousedown->mouseup on the click that opens the menu, and intermediate change events (TELLS C16)
+49 abx select: prove behaviour with the visible macOS menu (screen unlocked)
+47 Pointer path to a hover-menu item leaves the menu, so nested flyouts close before the click
+46 click: keep a hover menu open when its item is below the fold (wheel with the pointer on the menu)
+43 Covered-click error: page-wide dialog fallback can name an unrelated non-modal dialog behind a full-page loading overlay
+42 abx click reports ok behind a native showModal() dialog; the click does nothing
+40 Snapshot: a closed aria-modal drawer earlier in the DOM crowds the real open modal out of the moved block
+39 Snapshot: a closed modal hidden only by opacity is listed first as an open dialog
+38 Snapshot: closed off-canvas role=dialog drawers are listed first as if open
+36 settle: carousel plus a countdown on the same page still times out
+34 A tab the page opens during a non-act command (e.g. `wait --text`) is never adopted
+33 Integration test: add a check for a late popup (window.open after the command returned)
+32 Focus: a late popup (window.open after the act returns) leaves the agent Chrome frontmost, and the next command does not restore it
+29 README: '/schedule' cannot drive the local agent Chrome (cloud agent)
+28 abx: warn (or refuse) when one agent's runs on a domain look periodic (TELLS D8)
+22 Test against real anti-bot vendors (Turnstile, Akamai, DataDome, CreepJS)
+21 Warm up the agent profile (Google account, common logins)
+20 1Password: `abx type <ref> --secret op://vault/item/field`
+17 Acceptance checklist: pacing check 11 can't pass when the agent thinks slower than the gap
+15 Reconcile TELLS.md status column with what t_abx.py actually tests
+14 Verify navigation-header parity: `abx open` vs a clicked link vs a typed URL (TELLS B8)
+12 Pacing: per-window caps (10 s / 1 min / 10 min / 1 h / 24 h) per site
+11 Close JS dialogs (alert/confirm) instead of handing off to the user
+9 iframes: snapshot and act inside iframes (same-origin and out-of-process)
+8 File upload: `abx upload <ref> <path>`
+7 Hover: `abx hover <ref>` for menus that open on mouseover
+6 Native <select> dropdowns are not supported
+3 Snapshot: surface open dialogs/modals first so the default cap doesn't cut off their close button
+2 Overlay errors: `not clickable (covered by div)` should name the covering element and its close button
+1 settle times out on pages with carousels (open 20 s, every click 10 s)
+exit=0
+
+$ grep TODO rows of TELLS.md (branch)
+| A2 | "cont
+| B6 | Focus
+| B8 | Navig
+| B9 | Reque
+| B10 | Side
+| C3 | Click
+| C9 | Mouse
+| C13 | Modi
+| C14 | Scre
+| D1 | Super
+| D2 | No dw
+| D4 | Paral
+| D6 | TLS/H
+| D10 | Enum
+| D11 | URL 

@@ -1,0 +1,8 @@
+$ git diff 0bb2906 HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0]
+
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" (removed test lines vs main)
+[grep exit 1 ; 1 = no removed lines]
+
+$ git diff 78a92bc 0bb2906 --stat (wave tests commit)
+6	0	stealth-check/t_abx.py

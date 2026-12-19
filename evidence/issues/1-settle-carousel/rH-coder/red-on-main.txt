@@ -1,0 +1,19 @@
+$ (origin/main c7fe6a6 abx + this branch's abx/tests/test_settle.py) uv run pytest -q tests/test_settle.py
+FAILED tests/test_settle.py::test_carousel_page_settles_within_2s - Assertion...
+FAILED tests/test_settle.py::test_carousel_page_settles_within_2s_on_open - A...
+FAILED tests/test_settle.py::test_carousel_click_still_waits_nav_s - Assertio...
+FAILED tests/test_settle.py::test_progressive_render_with_carousel_waits_until_growth_stops
+FAILED tests/test_settle.py::test_url_change_restarts_the_wait - AssertionErr...
+FAILED tests/test_settle.py::test_carousel_swapping_markup_settles_within_2s
+FAILED tests/test_settle.py::test_hidden_nodes_added_forever_settle_on_static_text
+FAILED tests/test_settle.py::test_rows_main_settles_are_identical_to_main - A...
+FAILED tests/test_settle.py::test_same_length_tickers_settle_within_1s_without_cycling
+FAILED tests/test_settle.py::test_carousel_rows_settle_early_and_say_cycling
+FAILED tests/test_settle.py::test_stream_on_carousel_page_settles_complete_and_says_cycling
+FAILED tests/test_settle.py::test_stalled_stream_on_carousel_page_is_flagged_never_true
+FAILED tests/test_settle.py::test_loading_animation_rows_say_cycling - Assert...
+FAILED tests/test_settle.py::test_never_later_than_main_and_cycling_exactly_when_earlier
+FAILED tests/test_settle.py::test_cli_prints_cycling_line_and_never_timeout_with_it
+15 failed, 8 passed in 0.16s
+[exit ]
+NOTE (coder): main polls 3 fields; this fake answers 4 ([href, len, readyState, hash]) and main compares the whole list, so on main every 'same as main' test fails on the shape alone. Not a red for any reason in the design; kept only to show the new tests import and run against main's code. The meaningful reference is the test file's own main_rule (origin/main's rule on cur[:3]).

@@ -1,0 +1,60 @@
+{
+  "stage": "issue-284-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 284 (body; no comments); gh pr view 314; gh pr diff 314 (7.7 MB, read as git diff origin/main...HEAD per file)",
+    "abx/abx/cli.py (Fail, Run.main, close, error_shot, act, ready_tab, on_dialog, cmd_open, cmd_click, cmd_select, cmd_press, cmd_upload, cmd_back, close_to_opener, main), abx/abx/cdp.py (_read_until, _on_event, event), abx/abx/page.py (press, keys, type_text)",
+    "abx/tests/test_leave_site.py; stealth-check/t_abx.py (ALL_CHECKS 192/193, check_leave_site_stays, run_checks); stealth-check/www/leaveguard.html",
+    "skills/browser/SKILL.md (exit-code table, output lines, back bullet, JS dialogs), DESIGN-abx.md 255-280, TELLS.md B11, DECISIONS.md #284 entry, README.md act row",
+    "evidence: REPORT.md, r1-coder/verdict.json, r1-verifier/verdict.json, r1-verifier/main-vs-branch.txt, r1-verifier/integration-summary.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 197d018b (cd abx && uv run pytest -q): 728 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: tests commit 35f8ac9a adds 148 lines and removes none; git log -p --first-parent --no-merges 35f8ac9a..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merges on the branch, so no test line needs a ruling",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R284-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:346-347",
+      "claim": "The hint condition now lists the types that do NOT get the hint (`accept or type in (\"alert\", \"beforeunload\")`) and needs a backslash continuation. Only confirm and prompt get the hint, so a reader has to work out the complement of four dialog types to know where it appears.",
+      "evidence": "cli.py:346-347: `hint = \"\" if accept or d[\"type\"] in (\"alert\", \"beforeunload\") else \\` / `\" (to answer OK instead, rerun with --dialog accept)\"`",
+      "reproduced": true,
+      "fix": "`hint = \" (to answer OK instead, rerun with --dialog accept)\" if not accept and d[\"type\"] in (\"confirm\", \"prompt\") else \"\"`, which names the dialogs that get it, matching SKILL.md:132-133 (\"on a dismissed confirm/prompt\"). Same behavior for all four Chrome dialog types."
+    },
+    {
+      "id": "R284-2",
+      "severity": "nit",
+      "lens": "test behavior",
+      "location": "abx/tests/test_leave_site.py:110",
+      "claim": "`page.url == GUARD` asserts state that the fake changes only when it receives accept=True (GuardedPage.send, lines 28-29), so it can never fail when `page.answers == [False]` holds. It adds no check of its own. The behavior it claims (the page is kept) is proved by the t_abx.py checks 192/193 snapshot read and the verifier's harness reads, not by this line.",
+      "evidence": "test_leave_site.py:28-29 `if self.answers[-1:] == [True]: self.url = params.get(\"url\", PREV)`; line 110 `assert page.answers == [False] and page.url == GUARD`",
+      "reproduced": true,
+      "fix": "Drop `and page.url == GUARD` (keep the comment on answers), or leave it. Not worth a fix wave alone."
+    },
+    {
+      "id": "R284-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:244-245",
+      "claim": "The `abx back` bullet still describes \"Leave site?\" only for the close-the-tab case. An agent that reads only that bullet does not learn that `back` through history now also exits 3. The JS dialogs paragraph (SKILL.md:259-263) and the exit table (:122) do say it, so nothing is wrong, just split.",
+      "evidence": "SKILL.md:244-245 `A page you typed into may ask \"Leave site?\" instead: back then exits 3 and the tab stays open; hand it to the user ...` sits inside the 'no previous page left, it closes that tab' sentence",
+      "reproduced": true,
+      "fix": "Optional: make that sentence cover both cases (\"A page you typed into may ask \\\"Leave site?\\\": back then exits 3 and you stay on that page/tab; hand it to the user ...\")."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. The change is 5 lines in Run.on_dialog: after the same Stay answer and pause as on main, a dismissed beforeunload raises Fail(..., 3) from the CDP event handler, which propagates out of whatever send is waiting (cdp.py:57-61) to Run.main; no handler on the act paths swallows Fail (only `suppress(Exception)` in close/error_shot, both outside act). The close path is untouched because close_to_opener never enables Page on the closing tab, so on_dialog never sees that dialog. No CDP method added or removed in the diff (cdp-methods.txt). Docs updated: SKILL.md exit table and JS dialogs, DESIGN-abx.md, DECISIONS.md. Tests are behavior-level (cli.main through a fake browser; exit code, printed lines, the answer Chrome receives) and t_abx.py 192/193 are exactly the issue's Done-when; ALL_CHECKS indices 192/193 match the strings. Evidence: r1-verifier/main-vs-branch.txt shows the 6 intended diffs and identical page state (URL, typed text, page event log) on main and branch; integration-summary.txt shows 192/193 and the close-path checks 77/78 passing in two runs, the only FAILs being the known flakes #209/#149. Unit 728 passed at HEAD (unit.txt). Three nits (hint condition wording, one vacuous test assertion, back bullet in SKILL.md). The coder's C284-1 (two different hand-offs for the close path vs the rest) is a fair follow-up proposal for the gatekeeper. Branch is level with origin/main (0 commits behind at review time)."
+}

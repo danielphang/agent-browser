@@ -1,0 +1,11 @@
+# main ecb0f2d abx code vs branch c1e94a5, same t_abx.py + probe page (branch stealth-check/); 58 vs 58 gated checks
+# checks passing on main but not on branch (regressions):
+# checks passing on branch but not on main:
+PASS StaticText: clicking a label's text clicks it (checkbox toggled)
+PASS honeypot: covered StaticText refused
+PASS honeypot: opacity-0 StaticText refused
+PASS StaticText: clicking text directly under a shadow root clicks it
+# checks failing on both:
+FAIL launch: frontmost app restored after launch
+FAIL focus: no focus steal during commands (lsappinfo)
+FAIL focus: frontmost app restored after new-tab click

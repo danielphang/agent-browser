@@ -1,0 +1,683 @@
+$ uv run --project <export of pre>/abx python repro.py <export of pre>/abx <www: stealth-check/www + r1-verifier/edges*.html + r2-verifier/literal.html + c2-coder/spots.html> <scratch> pre
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/x-pre/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/x-pre/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/x-pre/abx
+Installed 7 packages in 6ms
+label: pre abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/x-pre/abx
+$ abx 'open' 'http://127.0.0.1:8780/spaces.html'
+[exit 0] [4.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'snapshot'
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8780/spaces.html · Spaces
+- heading "Tee times Monday" [e4]
+- StaticText "Price: $45 · 4 spots" [e8]
+- button "Book now" [e9]
+- StaticText "7:05 AM" [e15]
+- StaticText "$45" [e17]
+--- stderr
+
+$ abx 'text'
+[exit 0] [0.12s]
+--- stdout
+ok
+Tee times
+Monday
+
+Price: $45 · 4 spots
+
+Book
+now
+7:05 AM	$45
+--- stderr
+
+text repr: 'ok\nTee times\nMonday\n\nPrice:\xa0$45 · 4\xa0spots\n\nBook\nnow\n7:05 AM\t$45\n'
+$ abx 'wait' '--text' 'Tee times Monday' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Price: $45 · 4 spots' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Book now' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' '7:05 AM' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' '$45' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Tee times' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Monday' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Price:\xa0$45 · 4\xa0spots' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Book' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'now' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' '7:05 AM\t$45' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' '7:05 AM $45' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Price: $45' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Price: $46' '--timeout' '3'
+[exit 1] [3.25s]
+--- stdout
+error: timeout: text 'Price: $46' not on the page after 3 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/runs/run-pre-232657/home/runs/2026-12-18/232706-wait.png
+--- stderr
+
+$ abx 'wait' '--text' '\t Price: $45 \xa0' '--timeout' '3'
+[exit 0] [0.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' '$4 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' ' 45' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' '$45 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Book now ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' ' Price: $45 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spaces.html title=Spaces
+--- stderr
+
+$ abx 'open' 'http://127.0.0.1:8780/edges.html'
+[exit 0] [1.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'snapshot'
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8780/edges.html · Edges
+- StaticText "Gift﻿card" [e27]
+- StaticText "Next line" [e29]
+- StaticText "Unit sep" [e31]
+- StaticText "Two spaces" [e33]
+- StaticText "Total 4 spots" [e35]
+- StaticText "Book now" [e37]
+- iframe "" -> http://127.0.0.1:8780/edges-frame.html
+  - StaticText "Seat 12A" [f1e39]
+--- stderr
+
+$ abx 'text'
+[exit 0] [0.12s]
+--- stdout
+ok
+Gift﻿card
+
+Nextline
+
+Unitsep
+
+Two  spaces
+
+Total 4 spots
+
+Book now
+- iframe "" -> http://127.0.0.1:8780/edges-frame.html
+Seat 12A
+--- stderr
+
+text repr: 'ok\nGift\ufeffcard\n\nNext\x85line\n\nUnit\x1fsep\n\nTwo  spaces\n\nTotal 4\xa0spots\n\nBook now\n- iframe "" -> http://127.0.0.1:8780/edges-frame.html\nSeat\xa012A\n'
+$ abx 'wait' '--text' 'Gift\ufeffcard' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Next line' '--timeout' '3'
+[exit 1] [3.28s]
+--- stdout
+error: timeout: text 'Next line' not on the page after 3 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/runs/run-pre-232657/home/runs/2026-12-18/232712-wait.png
+--- stderr
+
+$ abx 'wait' '--text' 'Unit sep' '--timeout' '3'
+[exit 1] [3.32s]
+--- stdout
+error: timeout: text 'Unit sep' not on the page after 3 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/runs/run-pre-232657/home/runs/2026-12-18/232715-wait.png
+--- stderr
+
+$ abx 'wait' '--text' 'Two spaces' '--timeout' '3'
+[exit 0] [0.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Total 4 spots' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Book now' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Seat 12A' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Gift\ufeffcard' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Next' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'line' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Unit\x1fsep' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Two  spaces' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Total 4\xa0spots' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Book now' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Seat\xa012A' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'spots Book' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Seat 12A' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'wait' '--text' 'Seat 12B' '--timeout' '3'
+[exit 1] [3.29s]
+--- stdout
+error: timeout: text 'Seat 12B' not on the page after 3 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/runs/run-pre-232657/home/runs/2026-12-18/232720-wait.png
+--- stderr
+
+$ abx 'wait' '--text' '   ' '--timeout' '3'
+[exit 0] [0.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/edges.html title=Edges
+--- stderr
+
+$ abx 'open' 'http://127.0.0.1:8780/literal.html'
+[exit 0] [1.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'snapshot'
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8780/literal.html · Literal
+- StaticText "Say "hi" \ back" [e47]
+- StaticText "Calc a+b*c (x) $1" [e49]
+- StaticText "Line sep" [e51]
+- StaticText "﻿Lead bom" [e53]
+--- stderr
+
+$ abx 'text'
+[exit 0] [0.13s]
+--- stdout
+ok
+Say "hi" \ back
+
+Calc a+b*c (x) $1
+
+Line sep
+
+﻿Lead bom
+--- stderr
+
+text repr: 'ok\nSay "hi" \\ back\n\nCalc a+b*c (x) $1\n\nLine\u2028sep\n\n\ufeffLead bom\n'
+$ abx 'wait' '--text' 'Say "hi" \\ back' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'Calc a+b*c (x) $1' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'Line sep' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' '\ufeffLead bom' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'Say "hi" \\ back' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'Calc a+b*c (x) $1' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'Line' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'sep' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' '\ufeffLead bom' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' '  Say "hi" \\ back \n' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'a+b*c (x) $1' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' 'Line sep' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' '\ufeffLead bom' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/literal.html title=Literal
+--- stderr
+
+$ abx 'wait' '--text' "Say 'hi'" '--timeout' '3'
+[exit 1] [3.25s]
+--- stdout
+error: timeout: text "Say 'hi'" not on the page after 3 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273c2/runs/run-pre-232657/home/runs/2026-12-18/232727-wait.png
+--- stderr
+
+$ abx 'open' 'http://127.0.0.1:8780/spots.html'
+[exit 0] [1.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'snapshot'
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8780/spots.html · Spots
+- StaticText "Price: $45 · 14 spots" [e57]
+- StaticText "Total: $450" [e59]
+- button "Book now" [e60]
+--- stderr
+
+$ abx 'text'
+[exit 0] [0.12s]
+--- stdout
+ok
+Price: $45 · 14 spots
+
+Total: $450
+
+Book now
+--- stderr
+
+text repr: 'ok\nPrice: $45 · 14 spots\n\nTotal: $450\n\nBook now\n'
+$ abx 'wait' '--text' 'Price: $45 · 14 spots' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Total: $450' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Book now' '--timeout' '3'
+[exit 0] [0.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Price: $45 · 14 spots' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Total: $450' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Book now' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' ' 4 spots' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Total: $45 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' '$4 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' ' 45' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' '$45 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' ' 14 spots' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Total: $450 ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+$ abx 'wait' '--text' 'Book now ' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8780/spots.html title=Spots
+--- stderr
+
+cleanup: killed ['49829', '49841', '49842', '49843', '49850', '49852', '49853', '49865', '50178', '50179'], left []
+RESULTS
+{"page": "spaces.html", "src": "snapshot", "text": "Tee times Monday", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "snapshot", "text": "Price: $45 \u00b7 4 spots", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "snapshot", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "snapshot", "text": "7:05 AM", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "snapshot", "text": "$45", "exit": 0, "secs": 0.13}
+{"page": "spaces.html", "src": "text", "text": "Tee times", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "text", "text": "Monday", "exit": 0, "secs": 0.13}
+{"page": "spaces.html", "src": "text", "text": "Price:\u00a0$45 \u00b7 4\u00a0spots", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "text", "text": "Book", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "text", "text": "now", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "text", "text": "7:05 AM\t$45", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "hand", "text": "7:05 AM $45", "exit": 0, "secs": 0.13}
+{"page": "spaces.html", "src": "hand", "text": "Price: $45", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "hand-negative", "text": "Price: $46", "exit": 1, "secs": 3.25}
+{"page": "spaces.html", "src": "hand-padded", "text": "\t Price: $45 \u00a0", "exit": 0, "secs": 0.14}
+{"page": "spaces.html", "src": "edge-negative", "text": "$4 ", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "edge-negative", "text": " 45", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "edge", "text": "$45 ", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "edge", "text": "Book now ", "exit": 0, "secs": 0.12}
+{"page": "spaces.html", "src": "edge", "text": " Price: $45 ", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "snapshot", "text": "Gift\ufeffcard", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "snapshot", "text": "Next line", "exit": 1, "secs": 3.28}
+{"page": "edges.html", "src": "snapshot", "text": "Unit sep", "exit": 1, "secs": 3.32}
+{"page": "edges.html", "src": "snapshot", "text": "Two spaces", "exit": 0, "secs": 0.14}
+{"page": "edges.html", "src": "snapshot", "text": "Total 4 spots", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "snapshot", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "snapshot", "text": "Seat 12A", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Gift\ufeffcard", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Next", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "line", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Unit\u001fsep", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Two  spaces", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Total 4\u00a0spots", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "text", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Seat\u00a012A", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "hand-cross-block", "text": "spots Book", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "hand-frame", "text": "Seat 12A", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "hand-negative", "text": "Seat 12B", "exit": 1, "secs": 3.29}
+{"page": "edges.html", "src": "hand-blank", "text": "   ", "exit": 0, "secs": 0.14}
+{"page": "literal.html", "src": "snapshot", "text": "Say \"hi\" \\ back", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "snapshot", "text": "Calc a+b*c (x) $1", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "snapshot", "text": "Line sep", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "snapshot", "text": "\ufeffLead bom", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "Say \"hi\" \\ back", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "Calc a+b*c (x) $1", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "Line", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "sep", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "\ufeffLead bom", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-padded", "text": "  Say \"hi\" \\ back \n", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-specials", "text": "a+b*c (x) $1", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-u2028-as-space", "text": "Line sep", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-bom-padded", "text": "\ufeffLead bom", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-negative", "text": "Say 'hi'", "exit": 1, "secs": 3.25}
+{"page": "spots.html", "src": "snapshot", "text": "Price: $45 \u00b7 14 spots", "exit": 0, "secs": 0.13}
+{"page": "spots.html", "src": "snapshot", "text": "Total: $450", "exit": 0, "secs": 0.13}
+{"page": "spots.html", "src": "snapshot", "text": "Book now", "exit": 0, "secs": 0.13}
+{"page": "spots.html", "src": "text", "text": "Price: $45 \u00b7 14 spots", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "text", "text": "Total: $450", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "text", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-negative", "text": " 4 spots", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-negative", "text": "Total: $45 ", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-negative", "text": "$4 ", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-negative", "text": " 45", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge", "text": "$45 ", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge", "text": " 14 spots", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge", "text": "Total: $450 ", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge", "text": "Book now ", "exit": 0, "secs": 0.12}
+[exit 0]

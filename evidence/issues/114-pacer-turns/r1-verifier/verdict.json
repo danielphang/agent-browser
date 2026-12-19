@@ -1,0 +1,23 @@
+{
+  "stage": "issue-114-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 114 (body and comments)",
+    "abx/abx/pace.py", "abx/abx/cli.py (Run.__init__, act, check_status)", "abx/tests/test_pace.py (4a9ec69 diff)",
+    "abx/tests/CONTRACT.md (4a9ec69 diff)", "DECISIONS.md, DESIGN-abx.md, TELLS.md (branch diff)",
+    "skills/browser/SKILL.md:263, README.md:56", "evidence/issues/114-pacer-turns/INTENT.md", "evidence/issues/114-pacer-turns/REPORT.md",
+    "evidence/issues/114-pacer-turns/r1-coder/* (verdict.json, turns_sim.py, sim-main.txt, sim-branch.txt, v3-r2-on-main.txt)",
+    "gh issue view 186 (B6: acts on one domain overlap)"],
+  "checks": [
+    {"name": "unit suite at 55d0d15, run by the verifier: 497 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (Done-when): the branch's test_pace.py against origin/main's pace.py fails exactly the two #114 tests (A's next slot 0.51 s after B's, inside B's 3.19 s gap; a 123.5 s hold cut to 3.1 s) and passes the other 71 incl. every D1 distribution test; on the branch all 73 pass (unit.txt)", "result": "pass", "evidence": "red-on-main-pace.txt"},
+    {"name": "tests-untouched: nothing under abx/tests or t_abx.py changed after tests commit 4a9ec69, no merge commits; the one changed line (CONTRACT.md Pacer.after row, in 4a9ec69) is ruled accepted in DECISIONS.md by this verifier", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "main-vs-branch regression run, real OS processes + real clock + real flock on one pacing.json, 30 trials per scenario (e2e_pace.py): turns A before B main 10/30 vs branch 0/30, within 1.0 s main 14/30 vs 0/30 (branch closest 1101 ms); three agents A before C main 27/30 vs 0/30; mid-act 429 hold cut main 30/30 (worst 142 s) vs 0/30; redirect landed-domain turn kept 0/30 shortened on both; single agent next = act end + gap within 0.4 ms (branch) / 2.0 ms (main)", "result": "pass", "evidence": "e2e-branch.txt"},
+    {"name": "main-vs-branch edge paths the tests miss, fake clock (edge_probe.py): redirect with B's turn on the paced domain (main cut 3.9 s, branch kept); ABX_PACE=0 agent's after() on a held domain (main cut 139 s, branch kept); cap-moved slot single agent next = act end + gap on both; B's whole command inside A's long act (main cut 0.3 s, branch kept); after() with no before() keeps the later slot (no production caller)", "result": "pass", "evidence": "edge-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py and its ports for lane A (unit tests only), and pacing is skipped for localhost/127.0.0.1 (pace.py:27-29), so a local-page browser run cannot exercise this diff. pace.py makes no CDP calls; the real-process run in e2e-*.txt drives the same before/after/response sequence cli.py:266-277 and :356 call. No screen-state recorded because no browser run happened."}
+  ],
+  "findings": [],
+  "summary": "No blocking, should-fix or nit finding. The fix holds end to end with real processes, real clock and the real file lock: on main's pace.py another agent's turn is moved back (A acted before B in 10/30 trials, before C in 27/30) and a mid-act 429 hold is cut in 30/30 (worst 142 s); on the branch all are 0/30, and a lone agent's next slot is still act end + gap (D1 unchanged). The two #114 unit tests are red on main's pace.py and green on the branch; the D1 tests pass unchanged. No CDP method, no allowlist change, no new tell (pace.py only, single-agent timing identical). The coder's numbers in sim-main/sim-branch and the V3/R2 claim (t_abx.py check 57, SKILL.md sentence gone) match the raw files. Ruled the one changed test line (CONTRACT.md Pacer.after row) accepted in DECISIONS.md. Unlisted side effect, an improvement: an ABX_PACE=0 agent's after() no longer erases another agent's hold (edge-main.txt case 2). Pre-existing on main, not this PR: a turn is a reserved start slot, so an act longer than the gap still overlaps the next agent's act (edge case 5 construction; tracked in #186 B6 / TELLS D4)."
+}

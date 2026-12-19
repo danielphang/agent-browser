@@ -1,0 +1,21 @@
+# harness: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/cronjob-readme.sh
+#!/bin/sh
+# Literal README.md:95 recipe, /path/to/agent-browser = the issue-29 worktree. $1 = prompt; $2 = "noallow" drops --allowedTools (control).
+cd /Users/dphang/dev/agent-browser-wt/issue-29 || exit 9
+if [ "$2" = noallow ]; then
+  PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" claude -p "$1" < /dev/null
+else
+  PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" claude -p "$1" --allowedTools "Bash(uv run --project abx abx *)" < /dev/null
+fi
+
+# prompt: Use the browser skill. Do not open any website or start Chrome. Run only the abx help command (abx --help) the way the skill says to invoke abx, once. Then reply with two lines: the exact Bash command you ran, and the first line of its output. If the command was blocked or denied, reply BLOCKED and the command.
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob-readme.sh "$P"   (README recipe)
+uv run --project abx abx --help
+usage: abx [-h] [--profile NAME]
+exit=0
+
+$ env -i HOME=$HOME USER=$USER PATH=/usr/bin:/bin cronjob-readme.sh "$P" noallow   (control: recipe without --allowedTools)
+BLOCKED
+`uv run --project abx abx --help`
+exit=0

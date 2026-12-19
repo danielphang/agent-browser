@@ -1,0 +1,112 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "gh issue view 183 (body, no comments)",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/scripts/report.py",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/architect/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/docs/harness/claude-code.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+  "abx/abx/human.py (initial_pointer, click_point, mouse_path)",
+  "abx/abx/page.py (Tab.__init__, viewport, move_to, click_at, press, click_node, _wheel_toward, _wheel_across)",
+  "abx/abx/cli.py (cmd_click point parsing and viewport check, cmd_scroll, mouse state save/load)",
+  "abx/tests/test_human.py, test_hover.py (FakeCDP), CONTRACT.md, test_it_scripts.py, test_allowlist.py",
+  "stealth-check/t_abx.py (check, ref, page_line, ALL_CHECKS, check_sticky, check_strip, probe-wide checks 40-41, CONTROL_TAGS), stealth-check/www/probe.js, sticky.html, stealth-check/server.py",
+  "DESIGN-abx.md (click path), TELLS.md (C2, C9, C10), DECISIONS.md (#174, #182 entries), skills/browser/SKILL.md, README.md",
+  "evidence/issues/182-horizontal-strip-wheel/INTENT.md, r1-coder/verdict.json, REPORT.md; evidence/issues/174-sticky-bar-click/r1-coder/repro.py",
+  "evidence/issues/183-mouse-path-viewport/r1-coder/integration.txt (SUMMARY, topbar, probe lines)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: b9314fc4 (insertions only) adds 5 unit tests (2000 edge-hugging paths stay inside the viewport, a top-bar move still curves, a zero-length move is one point, Tab.move_to between two links 12 px from the top sends no mouseMoved outside the reported viewport, click_at where the pointer rests sends only press/release), the topbar.html fixture, a probe `leaves` log and the gating t_abx `topbar:` check. Red at main's code: the 5 fail (main's move_to sends mouseMoved at y -2.8..-23; 20-24 mouseMoved for a click at rest), 678 others pass. b7dba9da adds 2 tests for the two mutants r1 left alive, red at main too",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at 76cbbbaf: 685 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (Done-when), real abx CLI on stealth-check/www/topbar.html, throwaway Chrome 9335: ten clicks alternating between two top-bar links all land with 0 document mouseleave / mouseout-to-nothing (main: 15 at y -2..-6, 5 of 10 moves); `click 350,255` three times: 0 and 0 mousemoves before the 2nd and 3rd mousedown (main: 18 and 22)",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run: same repro.py, same page and probe, abx from origin/main bd5117fe (git archive) vs the branch; main does better on nothing",
+   "result": "pass",
+   "evidence": "repro-main.txt"
+  },
+  {
+   "name": "pure-function simulation of the issue's top-bar moves (y 15-45, 400-1100 px apart, 1280x800) through mouse_path as each Tab.move_to calls it: main 896/2000 leave the viewport (lowest y -112.5), branch 0/2000",
+   "result": "pass",
+   "evidence": "sim.txt"
+  },
+  {
+   "name": "mutants: each of 7 rules broken alone (no zero-length rule, move_to passes no viewport, bow always dropped, flip only, flatten only, only the first control point bounded, x only) fails at least one test; unmutated 121 passed",
+   "result": "pass",
+   "evidence": "mutants.txt"
+  },
+  {
+   "name": "tests-untouched diff: git diff b9314fc4 -- abx/tests stealth-check/t_abx.py = 15 added lines (b7dba9da), 0 removed or changed; the tests commit itself is insertions only against main",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "integration t_abx.py (lane A, screen locked) at 720a26ee: 142 PASS, 0 FAIL, 5 not exercised, exit 0. The new gating `topbar:` check passes (10/10 clicks land, 0 document leaves, line 111); `probe: every mousedown preceded by >=10 moves` and `never a mousemove at (0,0)` still pass",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the repro and the integration run; t_abx.py printed NOT-EXERCISED for these checks. The diff does not touch launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "process",
+   "location": "stealth-check/www/topbar.html",
+   "claim": "Fixture fixed after the tests commit in its own commit 720a26ee: its hash links changed the URL, so every ref after the first click was stale (exit 1, `stale ref, run snapshot`) and the t_abx topbar check could not pass on any code. The nav now calls preventDefault, as a single-page app's router does. abx/tests and t_abx.py unchanged",
+   "evidence": "repro-main-fixture-bug.txt"
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/human.py:82",
+   "claim": "Deviation from the issue's proposed fix: replacing test_zero_length_move_does_not_crash was not needed. It still passes (a one-point path starts at t 0 and ends at the point), so the zero-length rule got a new test instead and no test line changed. `viewport` is an optional keyword so the existing seeded path tests stay untouched; the only production caller (Tab.move_to) always passes it",
+   "evidence": "tests-untouched.txt; DECISIONS.md #183 entry, choice 1"
+  },
+  {
+   "id": "C3",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "stealth-check/t_abx.py:1705",
+   "claim": "Latent coupling: t_abx.py probe check `every mousedown preceded by >=10 moves` assumes every click moves. Correct now (no t_abx command clicks where the pointer rests), but a future check that clicks one point twice will fail it although that click is human. Recorded in DECISIONS.md and TELLS C2; no test line changed",
+   "reproduced": false
+  },
+  {
+   "id": "C4",
+   "severity": "nit",
+   "lens": "process",
+   "location": "evidence/issues/183-mouse-path-viewport/",
+   "claim": "Comment Sicko (no-comments) and /deslop not run: this role has no subagent tool and cursor-team-kit is not installed. Self-check: no comment line added in abx/abx (one existing-style inline comment was removed before commit). REPORT.md not written: the Write tool refused it as a subagent report file, so it is left to the gatekeeper (report.py); the PR body links its path and this verdict"
+  }
+ ],
+ "summary": "Coder r1, #183. mouse_path takes the viewport and keeps both Bezier control points inside it (keep the side, else flip, else flatten), so a path between two on-screen points stays in the document; a zero-length move returns one point, so a click where the pointer rests sends no mouseMoved. Tab.move_to reads the viewport on every move (Page.getLayoutMetrics, allowlisted). Tests first (b9314fc4, b7dba9da), fix 76cbbbaf, fixture fix 720a26ee, docs 975529f3. Unit 685 passed; 7/7 mutants caught; main vs branch on the local page: 15 vs 0 document leave events over 10 top-bar clicks, 18/22 vs 0/0 moves before a repeated point click. Focus checks not exercised (screen locked)."
+}

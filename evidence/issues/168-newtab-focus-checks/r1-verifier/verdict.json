@@ -1,0 +1,93 @@
+{
+  "stage": "issue-168-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 168 (body, no comments)",
+    "stealth-check/t_abx.py (diff origin/main...HEAD, check(), restore_front_if_chrome, abx(), check_wait_popup, check_leave_guard, check_focus)",
+    "abx/tests/test_it_focus.py",
+    "abx/abx/chrome.py (parse_front, frontmost, activate_cmd, restore_front)",
+    "abx/abx/cli.py (act, adopt_new_tab, switch_to: every source of a 'new tab:' line)",
+    "DECISIONS.md (#168 coder entry, prior rulings)",
+    "evidence/issues/168-newtab-focus-checks/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/replay.py, r1-coder/flakes.txt, r1-coder/integration.txt",
+    "evidence/issues/4-prove-focus-restore/r1-verifier/other-chrome-front.txt (abx's JXA by-PID restore, proven unlocked)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 52b28cf (cd abx && uv run pytest -q): 550 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 8c18cf0: abx/tests additions only (test_it_focus.py, 116/0); removed/changed lines only in stealth-check/t_abx.py (c06b6ee verbatim move, ccc45c1 fix), no merge commits; ruled in DECISIONS.md '#168 test-change ruling' by this verifier",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, dry check on synthetic recorded-shape data: HEAD's test_it_focus.py against main's step-14 logic moved verbatim (c06b6ee tree) fails 7 of 9 for the issue's reasons (stolen during=['click e8', 'click e8']; one restored line not three; open -b com.google.Chrome instead of by-PID); the same tests pass at HEAD",
+      "result": "pass",
+      "evidence": "red-main-logic.txt"
+    },
+    {
+      "name": "issue proof, dry check on a recorded run with the leave-guard clicks (#106 r2-verifier transcript, coder's replay.py rerun by the verifier): main logic FAIL stolen during=['click e8', 'click e8']; branch PASS, 3 INFO lines (click e19, e8, e8), 3 restored lines; --left 0/1/2 fails exactly that click on the branch while main's logic PASSes",
+      "result": "pass",
+      "evidence": "replay-coder-script-branch.txt"
+    },
+    {
+      "name": "issue proof, harness restore by PID (unit, fake subprocess): operator's Chrome recorded before launch -> chrome.activate_cmd(pid) osascript JXA, never open -b com.google.Chrome; any other app -> open -b <bundle>",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt and screen-state-main.txt: frontmost com.apple.loginwindow (screen locked); the issue leaves this for #158"
+    },
+    {
+      "name": "no false FAIL on real data: 9 recorded UNLOCKED t_abx.py runs (#4, #9, #34; operator app Ghostty, Claude desktop or the operator's Chrome pid 1845) replayed through main's and the branch's check_focus with their measured samples: 9/9 identical statuses; after every real new-tab click the next command started 0.04-0.05 s later with the operator's app already in front, so the new harness-restore rule fired 0 times",
+      "result": "pass",
+      "evidence": "replay-unlocked-compare.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD (lane A, screen locked): 121 PASS, 0 FAIL, 5 not exercised (launch restore, no-steal, 3 restored-after-new-tab lines, lock only), exit 0; INFO lines name click e23, click e8, click e8",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: origin/main 24b0d8d harness on identical abx code, screen locked: main 121 PASS 0 FAIL 3 not exercised; branch keeps every check main passes, no FAIL, differs only by 2 more NOT-EXERCISED restored lines (one per extra new-tab click)",
+      "result": "pass",
+      "evidence": "regression-compare.txt"
+    },
+    {
+      "name": "no abx production code, CDP allowlist or dependency change (git diff origin/main HEAD -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml is empty): no new automation tell possible",
+      "result": "pass",
+      "evidence": "no-abx-change.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V168-1",
+      "severity": "should-fix",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py:146 (HARNESS_RESTORES.append in restore_front_if_chrome); abx/tests/test_it_focus.py:101-116",
+      "claim": "No test covers that restore_front_if_chrome records its restore. Deleting the HARNESS_RESTORES.append line leaves all 9 #168 tests green, and then the restored-after-new-tab check is again unfalsifiable on an unlocked run (the harness's own restore makes the 0.7-1.0 s samples look restored), which is the exact hole the coder added HARNESS_RESTORES to close. The tests only feed HARNESS_RESTORES by hand.",
+      "evidence": "mutation-restore-record.txt",
+      "reproduced": true,
+      "fix": "In test_harness_gives_the_front_back_to_the_app_recorded_before_launch, also assert len(t.HARNESS_RESTORES) == 1 after the call (and, optionally, that it stays empty when the test Chrome is not frontmost)."
+    },
+    {
+      "id": "V168-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:787-801 (check_focus INFO and restored detail)",
+      "claim": "The two leave-guard clicks print identical details ('click e8: ...'), so a FAIL on one of them does not say which. Harmless today; the order of lines is the only tell.",
+      "evidence": "integration.txt (INFO ... click e8: stole=False twice; NOT-EXERCISED ... click e8 twice)",
+      "reproduced": true,
+      "fix": "Add the click's start time relative to launch (or its index among new-tab clicks) to the detail."
+    }
+  ],
+  "summary": "The change does what #168 asks, on the evidence I produced myself. Unit suite 550 passed. HEAD's new tests fail 7/9 on main's step-14 logic (moved verbatim, proven) for the issue's reasons and pass at HEAD. The coder's replay of the #106 leave-guard run reproduces: main FAILs stolen during=['click e8','click e8'], the branch passes with one INFO and one restored line per new-tab click. My own replay of 9 real unlocked recordings through both versions gives identical statuses, and the new harness-restore rule fired 0 times on them, so it adds no false FAIL on measured data. Integration at HEAD 121 PASS / 0 FAIL / 5 not exercised (locked), main's harness on the same abx code 121 / 0 / 3: no regression, only two more NOT-EXERCISED restored lines. No abx code, CDP method or allowlist change, so no new tell. Test changes are all in the harness and ruled accepted in DECISIONS.md. Unlocked by-PID proof is not-exercised (screen locked), left for #158 as the issue says. One should-fix: the HARNESS_RESTORES wiring is untested (mutation survives). One nit on ambiguous 'click e8' details."
+}

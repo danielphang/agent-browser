@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Upload probe 5</title>
+<!-- c2-verifier #8: a <label> wrapping its own file input, with an unrelated transparent file input laid over the label -->
+<style>.wrap{position:relative;display:inline-block;padding:8px;font-size:18px}
+ #decoy2{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}</style>
+<body><h1>Upload probe 5</h1>
+<section><span class=wrap><label id=lab>Own label text <input id=own type=file aria-label="Own input"></label><input id=decoy2 type=file aria-label="Decoy two"></span></section>
+<script>
+window.UP = [];
+document.querySelectorAll('input[type=file]').forEach(inp => ['click', 'input', 'change', 'cancel'].forEach(t =>
+  inp.addEventListener(t, ev => { const e = {ty: t, el: inp.id, tr: ev.isTrusted, wall: Date.now(), files: []}; UP.push(e);
+    if (t === 'change') for (const f of inp.files) e.files.push({name: f.name, size: f.size}); })));
+</script>
+<script src=probe.js></script></body>

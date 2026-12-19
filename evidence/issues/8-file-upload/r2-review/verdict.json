@@ -1,0 +1,46 @@
+{
+  "stage": "issue-8-review",
+  "round": 2,
+  "role": "code reviewer round 2 (burn-down loop 3; reviews local HEAD 1e02ad3 = rebased branch on origin/main 9260b74; PR #65 on GitHub still shows the pre-rebase head 9a84c02, see branch-state.txt)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 8 (body + comments)", "gh pr view 65 (head, draft, mergeable)",
+    "git diff 9260b74 HEAD (all non-evidence files; saved as diff-reviewed.txt)",
+    "abx/abx/cli.py (act, ready_tab, frame_tab, ref_tab, on_ref, click_ref, read_frames, cmd_upload)", "abx/abx/cdp.py",
+    "abx/abx/page.py (STYLE_JS, COVER_JS, Tab.root, hidden, click_node, cover)",
+    "abx/tests/test_allowlist.py", "abx/tests/test_upload.py (oopif case)", "stealth-check/t_upload.py (cases 1-8)",
+    "DECISIONS.md D-8", "TELLS.md C18", "evidence/issues/8-file-upload/REPORT.md", "evidence/issues/8-file-upload/gates.txt",
+    "r1-review/verdict.json", "rvf1-verifier/verdict.json", "rvf1-verifier/integration-upload.txt",
+    "r1-coder/spike-intercept.txt", "r1-coder/spike-intercept-2.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on local HEAD 1e02ad3 (rebased onto origin/main 9260b74), macOS: 492 passed, exit 0", "result": "pass", "evidence": "unit.txt"}
+  ],
+  "findings": [
+    {"id": "R2-1", "severity": "should-fix", "lens": "correctness",
+     "location": "abx/abx/cli.py:591 (`if el.oopif:`) with abx/abx/cli.py frame_tab (`sid = ... if f[\"oopif\"] else parent.sid`) and abx/abx/page.py Tab.root",
+     "claim": "The cross-site-iframe guard checks only the ref's own frame. A ref in a same-process iframe nested inside an out-of-process iframe has oopif=False but shares the OOPIF's session (frame_tab gives it parent.sid), where Page is not enabled (ready_tab enables it on the top session only). cmd_upload then intercepts on that session, clicks, and waits 3 s for an event the spike shows never comes without Page.enable (r1-coder/spike-intercept.txt B1: `fileChooserOpened events: []`). Outcome: a click on the page, then `no file chooser opened`, which contradicts SKILL.md:198/DESIGN-abx.md ('refused before any click'). Whether Chrome also shows a native file sheet in that state (left open in the agent window after abx exits) is unmeasured.",
+     "evidence": "nested-oopif-guard.txt (nested_oopif_guard.py: frame Tab built as frame_tab builds it: nested.oopif False, nested.sid == the OOPIF's session, nested.root() is the OOPIF); r1-coder/spike-intercept.txt B1",
+     "reproduced": false,
+     "fix": "One line: `if el.root().oopif:` (or `el.sid != self.tab.sid`), plus a test_upload case with a frame_tabs[2] child of the existing oopif frame_tabs[1]."},
+    {"id": "R2-2", "severity": "nit", "lens": "docs/evidence",
+     "location": "evidence/issues/8-file-upload/REPORT.md:6, :47",
+     "claim": "REPORT.md still says 'Next: a narrowed re-verify' and 'The R1-1 and R1-2 fixes have not yet been re-checked by an independent verifier', and its proof table cites rvf1-coder runs; rvf1-verifier has since passed them (rvf1-verifier/verdict.json). Same as RVF1-V1, still open; the gatekeeper must regenerate before the merge rule (4).",
+     "evidence": "REPORT.md lines 6 and 47 vs rvf1-verifier/verdict.json",
+     "reproduced": true,
+     "fix": "Regenerate with scripts/report.py after this round and update the outcome/unproven prose."},
+    {"id": "R2-3", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/page.py COVER_JS `'covered by ' + h.nodeName.toLowerCase()` (refusals in rvf1-verifier/integration-upload.txt:27, :32)",
+     "claim": "When the cover is a file input, the refusal reads `not clickable (covered by #document-fragment)`: the hit is the input's user-agent shadow root and name_cover does not name it, so the agent is not told which element covers its ref. The same path exists for `click` on main (pre-existing naming gap), but `upload` is the command that now meets file-input covers on purpose.",
+     "evidence": "rvf1-verifier/integration-upload.txt lines 27 and 32",
+     "reproduced": true,
+     "fix": "In COVER_JS/name_cover, step from a ShadowRoot hit to its host before naming (e.g. `covered by input` / the input's label)."},
+    {"id": "R2-4", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/cdp.py:17, :58",
+     "claim": "CDP.events keeps every event read for the life of the connection, and event() scans it from the start and never consumes a match. Harmless for a one-command process with one chooser, but it is an unbounded list kept for one caller.",
+     "evidence": "diff-reviewed.txt (cdp.py hunk)",
+     "reproduced": true,
+     "fix": "Optional: keep only events for methods someone may wait on, or clear the list in event() once matched."}
+  ],
+  "summary": "Round-2 review of the whole branch diff (local 1e02ad3, rebased on main 9260b74; GitHub PR #65 still shows the stale pre-rebase head 9a84c02 and is CONFLICTING, so the gatekeeper must push the rebased branch before merging). The r1-review findings are closed: R1-1 (event() timeout no longer cuts dialog handlers; shared _read_until), R1-2 (label ref under a foreign file input refused), R1-3 (REPORT.md rewritten), R1-4 (SKILL.md example); R1-5 remains as a documented choice (D-8). The design stays minimal and correct for the Done-when: the issue's proof holds in rvf1-verifier/integration-upload.txt (page received resume.txt with name/size/contents after a trusted click -> input -> change; clean probe; 28/28), t_abx 98/0; CDP surface is on the allowlist and recorded in D-8 and TELLS C18; docs updated; test-line changes ruled in D-8. My unit run: 492 passed. One should-fix (R2-1, not reproduced end to end): the cross-site-iframe guard misses a same-process frame nested inside an OOPIF, which then clicks and waits for a chooser event that cannot come; one-line fix. Three nits: stale REPORT.md prose, `covered by #document-fragment` naming, unbounded CDP.events."
+}

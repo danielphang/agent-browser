@@ -1,0 +1,105 @@
+# mutation: launch-every-refusal
+--- <worktree>/abx/abx/chrome.py	2026-12-06 21:21:13
++++ <scratch>/mut-launch-every-refusal/abx/abx/chrome.py	2026-12-06 22:25:33
+@@ -145,7 +145,7 @@
+         except OSError:
+             pass
+         else:
+-            if before is None:
++            if True:
+                 before = launch(port, profile)
+         if time.monotonic() > end:
+             raise Unavailable(f"nothing answered on port {port} within 15 s{listener(port)}")
+
+$ cd <scratch>/mut-launch-every-refusal/abx && uv run pytest -q -p no:cacheprovider tests/test_launch.py
+............F                                                            [100%]
+=================================== FAILURES ===================================
+________________ test_a_chrome_still_starting_is_launched_once _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1283/test_a_chrome_still_starting_i0')
+calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...appinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['lsof', '-b', '-nP', '-t', '-iTCP:58969', '-sTCP:LISTEN']]
+
+    def test_a_chrome_still_starting_is_launched_once(tmp_path, calls):
+        """A launched Chrome refuses connections for about 0.4 s before it answers (r1-coder/startup-probe.txt). A second
+        launch in that time would find the first one's profile lock and fail, or open a stray window."""
+        port = free_port()
+        body, ws = devtools(port)
+        started = []
+        calls.on_open = lambda: threading.Timer(0.5, lambda: started.append(serve(port, lambda n: (0, 200, body)))).start()
+        try:
+            assert chrome.ensure(port, tmp_path / "profile") == ws
+        finally:
+            for server in started:
+                stop(server)
+>       assert len(launches(calls)) == 1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = len([['open', '-na', 'Google Chrome', '--args', '--user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/...80000gn/T/pytest-of-dphang/pytest-1283/test_a_chrome_still_starting_i0/profile', '--remote-debugging-port=58969', ...]])
+E        +    where [['open', '-na', 'Google Chrome', '--args', '--user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/...80000gn/T/pytest-of-dphang/pytest-1283/test_a_chrome_still_starting_i0/profile', '--remote-debugging-port=58969', ...]] = launches([['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...appinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['lsof', '-b', '-nP', '-t', '-iTCP:58969', '-sTCP:LISTEN']])
+
+tests/test_launch.py:240: AssertionError
+=============================== warnings summary ===============================
+tests/test_launch.py::test_a_chrome_still_starting_is_launched_once
+  /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-launch-every-refusal/abx/.venv/lib/python3.13/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-24
+  
+  Traceback (most recent call last):
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/threading.py", line 1345, in run
+      self.function(*self.args, **self.kwargs)
+      ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-launch-every-refusal/abx/tests/test_launch.py", line 234, in <lambda>
+      calls.on_open = lambda: threading.Timer(0.5, lambda: started.append(serve(port, lambda n: (0, 200, body)))).start()
+                                                                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-launch-every-refusal/abx/tests/test_launch.py", line 67, in serve
+      server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/socketserver.py", line 457, in __init__
+      self.server_bind()
+      ~~~~~~~~~~~~~~~~^^
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/http/server.py", line 140, in server_bind
+      socketserver.TCPServer.server_bind(self)
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/socketserver.py", line 478, in server_bind
+      self.socket.bind(self.server_address)
+      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  OSError: [Errno 48] Address already in use
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_launch.py::test_a_chrome_still_starting_is_launched_once
+  /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-launch-every-refusal/abx/.venv/lib/python3.13/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-23
+  
+  Traceback (most recent call last):
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/threading.py", line 1345, in run
+      self.function(*self.args, **self.kwargs)
+      ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-launch-every-refusal/abx/tests/test_launch.py", line 234, in <lambda>
+      calls.on_open = lambda: threading.Timer(0.5, lambda: started.append(serve(port, lambda n: (0, 200, body)))).start()
+                                                                          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-launch-every-refusal/abx/tests/test_launch.py", line 67, in serve
+      server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/socketserver.py", line 457, in __init__
+      self.server_bind()
+      ~~~~~~~~~~~~~~~~^^
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/http/server.py", line 140, in server_bind
+      socketserver.TCPServer.server_bind(self)
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+    File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/socketserver.py", line 478, in server_bind
+      self.socket.bind(self.server_address)
+      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  OSError: [Errno 48] Address already in use
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_chrome_still_starting_is_launched_once - ...
+1 failed, 12 passed, 2 warnings in 15.67s
+exit=1

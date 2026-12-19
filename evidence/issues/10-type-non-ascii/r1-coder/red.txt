@@ -1,0 +1,439 @@
+$ cd abx && uv run pytest -q   (tests commit, before implementation)
+.............................................FFFFFFFFFFFFF.............. [ 56%]
+........................................................                 [100%]
+=================================== FAILURES ===================================
+______________ test_accented_lowercase_on_base_key[\xe9-KeyE-69] _______________
+
+ch = 'é', code = 'KeyE', kc = 69
+
+    @pytest.mark.parametrize("ch, code, kc", [("é", "KeyE", 69), ("ñ", "KeyN", 78), ("ü", "KeyU", 85), ("ç", "KeyC", 67)])
+    def test_accented_lowercase_on_base_key(ch, code, kc):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'é'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'é'
+
+abx/human.py:61: ValueError
+______________ test_accented_lowercase_on_base_key[\xf1-KeyN-78] _______________
+
+ch = 'ñ', code = 'KeyN', kc = 78
+
+    @pytest.mark.parametrize("ch, code, kc", [("é", "KeyE", 69), ("ñ", "KeyN", 78), ("ü", "KeyU", 85), ("ç", "KeyC", 67)])
+    def test_accented_lowercase_on_base_key(ch, code, kc):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'ñ'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'ñ'
+
+abx/human.py:61: ValueError
+______________ test_accented_lowercase_on_base_key[\xfc-KeyU-85] _______________
+
+ch = 'ü', code = 'KeyU', kc = 85
+
+    @pytest.mark.parametrize("ch, code, kc", [("é", "KeyE", 69), ("ñ", "KeyN", 78), ("ü", "KeyU", 85), ("ç", "KeyC", 67)])
+    def test_accented_lowercase_on_base_key(ch, code, kc):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'ü'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'ü'
+
+abx/human.py:61: ValueError
+______________ test_accented_lowercase_on_base_key[\xe7-KeyC-67] _______________
+
+ch = 'ç', code = 'KeyC', kc = 67
+
+    @pytest.mark.parametrize("ch, code, kc", [("é", "KeyE", 69), ("ñ", "KeyN", 78), ("ü", "KeyU", 85), ("ç", "KeyC", 67)])
+    def test_accented_lowercase_on_base_key(ch, code, kc):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'ç'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'ç'
+
+abx/human.py:61: ValueError
+_____________ test_accented_capital_wrapped_in_shift[\xd1-KeyN-78] _____________
+
+ch = 'Ñ', code = 'KeyN', kc = 78
+
+    @pytest.mark.parametrize("ch, code, kc", [("Ñ", "KeyN", 78), ("É", "KeyE", 69)])
+    def test_accented_capital_wrapped_in_shift(ch, code, kc):
+>       assert human.key_for_char(ch)["shift"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'Ñ'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'Ñ'
+
+abx/human.py:61: ValueError
+_____________ test_accented_capital_wrapped_in_shift[\xc9-KeyE-69] _____________
+
+ch = 'É', code = 'KeyE', kc = 69
+
+    @pytest.mark.parametrize("ch, code, kc", [("Ñ", "KeyN", 78), ("É", "KeyE", 69)])
+    def test_accented_capital_wrapped_in_shift(ch, code, kc):
+>       assert human.key_for_char(ch)["shift"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'É'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'É'
+
+abx/human.py:61: ValueError
+_______________ test_char_without_base_key_claims_no_key[\u6771] _______________
+
+ch = '東'
+
+    @pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+    def test_char_without_base_key_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '東'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for '東'
+
+abx/human.py:61: ValueError
+_______________ test_char_without_base_key_claims_no_key[\u4eac] _______________
+
+ch = '京'
+
+    @pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+    def test_char_without_base_key_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '京'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for '京'
+
+abx/human.py:61: ValueError
+_____________ test_char_without_base_key_claims_no_key[\U0001f600] _____________
+
+ch = '😀'
+
+    @pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+    def test_char_without_base_key_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '😀'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for '😀'
+
+abx/human.py:61: ValueError
+_______________ test_char_without_base_key_claims_no_key[\u20ac] _______________
+
+ch = '€'
+
+    @pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+    def test_char_without_base_key_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = '€'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for '€'
+
+abx/human.py:61: ValueError
+________________ test_char_without_base_key_claims_no_key[\xdf] ________________
+
+ch = 'ß'
+
+    @pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+    def test_char_without_base_key_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'ß'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'ß'
+
+abx/human.py:61: ValueError
+________________ test_char_without_base_key_claims_no_key[\xd8] ________________
+
+ch = 'Ø'
+
+    @pytest.mark.parametrize("ch", ["東", "京", "😀", "€", "ß", "Ø"])
+    def test_char_without_base_key_claims_no_key(ch):
+>       k = human.key_for_char(ch)
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'Ø'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'Ø'
+
+abx/human.py:61: ValueError
+_______________________ test_cli_accepts_non_ascii_text ________________________
+
+s = 'José Ñoño 東京'
+
+    def convert(s):
+        try:
+>           validate(s)
+
+abx/cli.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+abx/cli.py:62: in <lambda>
+    s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+                                                   ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ch = 'é'
+
+    def key_for_char(ch):
+        if len(ch) != 1 or not " " <= ch <= "~":
+>           raise ValueError(f"no US-keyboard key for {ch!r}")
+E           ValueError: no US-keyboard key for 'é'
+
+abx/human.py:61: ValueError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='text', nargs=None, const=None, default=None, type=<function checked.<locals>.convert at 0x10b4494e0>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'José Ñoño 東京'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+>           result = type_func(arg_string)
+                     ^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 'José Ñoño 東京'
+
+    def convert(s):
+        try:
+            validate(s)
+        except ValueError as e:
+>           raise argparse.ArgumentTypeError(prefix + str(e))
+E           argparse.ArgumentTypeError: cannot type: no US-keyboard key for 'é'
+
+abx/cli.py:45: ArgumentTypeError
+
+During handling of the above exception, another exception occurred:
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['e3', 'José Ñoño 東京']
+namespace = Namespace(ref=3, text=None, clear=False), intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2546: in _get_values
+    value = self._get_value(action, arg_string)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _StoreAction(option_strings=[], dest='text', nargs=None, const=None, default=None, type=<function checked.<locals>.convert at 0x10b4494e0>, choices=None, required=True, help=None, metavar=None, deprecated=False)
+arg_string = 'José Ñoño 東京'
+
+    def _get_value(self, action, arg_string):
+        type_func = self._registry_get('type', action.type, action.type)
+        if not callable(type_func):
+            msg = _('%r is not callable')
+            raise ArgumentError(action, msg % type_func)
+    
+        # convert the value to the appropriate type
+        try:
+            result = type_func(arg_string)
+    
+        # ArgumentTypeErrors indicate errors
+        except ArgumentTypeError as err:
+            msg = str(err)
+>           raise ArgumentError(action, msg)
+E           argparse.ArgumentError: argument text: cannot type: no US-keyboard key for 'é'
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2584: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+    def test_cli_accepts_non_ascii_text():
+        from abx import cli
+>       a = cli.parser().parse_args(["type", "e3", "José Ñoño 東京"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_human.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2041: in take_action
+    action(self, namespace, argument_values, option_string)
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1286: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx type', usage=None, description=None, formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx type: error: argument text: cannot type: no US-keyboard key for 'é'\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: no US-keyboard key for 'é'
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_accented_lowercase_on_base_key[\xe9-KeyE-69]
+FAILED tests/test_human.py::test_accented_lowercase_on_base_key[\xf1-KeyN-78]
+FAILED tests/test_human.py::test_accented_lowercase_on_base_key[\xfc-KeyU-85]
+FAILED tests/test_human.py::test_accented_lowercase_on_base_key[\xe7-KeyC-67]
+FAILED tests/test_human.py::test_accented_capital_wrapped_in_shift[\xd1-KeyN-78]
+FAILED tests/test_human.py::test_accented_capital_wrapped_in_shift[\xc9-KeyE-69]
+FAILED tests/test_human.py::test_char_without_base_key_claims_no_key[\u6771]
+FAILED tests/test_human.py::test_char_without_base_key_claims_no_key[\u4eac]
+FAILED tests/test_human.py::test_char_without_base_key_claims_no_key[\U0001f600]
+FAILED tests/test_human.py::test_char_without_base_key_claims_no_key[\u20ac]
+FAILED tests/test_human.py::test_char_without_base_key_claims_no_key[\xdf] - ...
+FAILED tests/test_human.py::test_char_without_base_key_claims_no_key[\xd8] - ...
+FAILED tests/test_human.py::test_cli_accepts_non_ascii_text - SystemExit: 2
+13 failed, 115 passed in 0.71s
+exit 1

@@ -1,0 +1,8 @@
+# gatekeeper spot-check, HEAD 49e51643: raw files opened against what the last verifier and reviewer verdicts claim
+r1-verifier/env-matrix-branch.txt: every variant read so far (lower/upper/http_only x refusing/closed, https_only refusing) prints ok, exit=0 after 0.1s, "proxy saw: []", "Chrome launches abx ran: []". Matches the claim "branch ok in 12/12, proxy saw 0 requests, 0 launches".
+r1-verifier/integration.txt: last line "SUMMARY: 186 PASS, 0 FAIL, 5 not exercised, 349 INFO; exit 0"; 186 lines start with PASS. Matches.
+r1-verifier/tests-diff.txt: the first-parent no-merges log after 0aad8021 is empty, no merge commits; the only line the tests commit changed vs main is "-from abx import chrome, cli". Matches; that line is ruled in DECISIONS.md "Ruling: #281 test lines changed" (r1 verifier).
+r1-review/mutants.txt: HEAD 4 passed; chrome.py reverted -> 2 failed ("abx launched Chrome while one answers on the port", "port N is in use by another program"); cdp.py reverted -> 2 failed (ConnectionRefusedError at the proxy port, InvalidProxyStatus); both reverted -> 4 failed; scratch files identical to origin/main. Matches.
+r1-review/unit.txt: "707 passed in 67.32s", exit=0. Matches.
+r1-review/diff-checks.txt: code diff is cdp.py, chrome.py, pyproject.toml, test_launch.py, uv.lock; no CDP method string added. Matches.
+Commits after the reviewer's HEAD e2a5cb5f (6e4f46e0, 49e51643) touch only evidence/issues/281-loopback-no-proxy/r1-review/*: git diff --stat e2a5cb5f..49e51643 lists 6 files, all under r1-review/. So the reviewer read the final code diff.

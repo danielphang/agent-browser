@@ -1,0 +1,25 @@
+{
+  "stage": "issue-11-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/11-close-js-dialogs/r2-verifier/verdict.json",
+    "evidence/issues/11-close-js-dialogs/r2-verifier/e2e-r1accept.sh", "evidence/issues/11-close-js-dialogs/r2-verifier/e2e-r1accept-out.txt",
+    "evidence/issues/11-close-js-dialogs/r2-verifier/e2e-out.txt", "evidence/issues/11-close-js-dialogs/r2-verifier/www/late.html",
+    "abx/abx/cli.py", "abx/abx/cdp.py", "abx/tests/test_dialog.py", "skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {"name": "V3 reproduced before fix (throwaway Chrome 9361, verifier's late.html, --dialog accept): run 1 output lists loop 1-4 while the probe log shows loop 5 answered r=true about 60 ms before the click ended, unreported", "result": "pass", "evidence": "e2e-v3-before.txt"},
+    {"name": "V3 red: new unit test test_close_does_not_answer_a_late_dialog fails with the cli.py fix stashed", "result": "pass", "evidence": "red.txt"},
+    {"name": "V3 fixed e2e: output lists loop 1-4, probe log has no loop 5 answer (left open), state file still saved with seen; the next command gets the existing exit-3 hand-off 'page not responding (JS dialog open...)'", "result": "pass", "evidence": "e2e-v3-after.txt"},
+    {"name": "V4 doc: SKILL.md now says a dismissed Leave-site makes `open` fail with net::ERR_ABORTED and `back` print the same url= (matches r2-verifier e2e-out.txt R4 and r1-coder e2e-out.txt)", "result": "pass", "evidence": "fix-diff.txt"},
+    {"name": "unit suite green (cd abx && uv run pytest -q): 150 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests only added since tests commit 80a526b (no removed lines in abx/tests)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration (t_abx.py): 47 PASS incl. all 5 dialog checks; same 3 focus checks not exercised as r1/r2", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus: no focus steal / frontmost restored (3 lsappinfo checks)", "result": "not-exercised", "evidence": "Screen locked (frontmost=com.apple.loginwindow) during the run; t_abx.py marks them NOT EXERCISED (integration.txt)."}
+  ],
+  "findings": [],
+  "summary": "V3: Run.close() now clears the CDP event handlers before its Target.getTargets, so a dialog that opens after the act is no longer answered unseen (with --dialog accept it was accepted without a report line); it stays open and the next command hands off with exit 3, the documented between-command path. One line of code plus a unit test (red without the fix). V4: SKILL.md sentence corrected (open fails with net::ERR_ABORTED, back prints the same url=). Unit 150 passed; integration unchanged (focus checks not exercised, screen locked). No new CDP methods."
+}

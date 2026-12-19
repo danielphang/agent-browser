@@ -1,0 +1,81 @@
+{
+  "stage": "issue-175-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh api repos/danielphang/agent-browser/issues/175 (gh issue view printed nothing)",
+    "gh pr view 193 (body, 33 lines) and gh pr diff 193",
+    "git diff origin/main...794ac01 -- abx DESIGN-abx.md (code, CONTRACT.md, tests, design)",
+    "abx/abx/pace.py:23-160, abx/abx/cli.py:255-365 and every self.act caller (475-622), abx/abx/chrome.py:100-102",
+    "abx/tests/test_status.py:1-80 and the added cases",
+    "DECISIONS.md:1244-1360 (the #175 entries and rulings)",
+    "evidence/issues/175-landed-domain-reset/REPORT.md",
+    "evidence/issues/175-landed-domain-reset/r1-review/verdict.json, rvf1-verifier/verdict.json",
+    "evidence/issues/175-landed-domain-reset/r3-verifier/e2e-branch.txt, e2e-main.txt (RESULT lines and the click scenario)",
+    "evidence/issues/175-landed-domain-reset/rvf1-coder/donewhen-tests.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at PR head 794ac01, re-run by the reviewer: 506 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits since tests commit 093d37a; t_abx.py untouched; net against the base only the CONTRACT.md Pacer.response row is removed (test_pace.py +41/-0, test_status.py +40/-0); every changed test line across 093d37a, 3d9856d, 09e6919 has a ruling in DECISIONS.md (1268, 1302, 1352); only DECISIONS.md changed outside evidence/ since the last code commit d0a573a",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when proof: real abx, b's second 429 after back waits 272 s (click) / 269 s (open) on the branch vs 139 s / 143 s on main b4c1679 (RESULT lines opened by the reviewer); the FakeTime Done-when tests and test_normal_response_resets_backoff pass in the reviewer's own suite run",
+      "result": "pass",
+      "evidence": "../r3-verifier/e2e-branch.txt"
+    },
+    {
+      "name": "no CDP method added or removed in abx/abx; test_allowlist.py and TELLS.md untouched",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports) and limits this role to unit tests. Pacing skips localhost/127.0.0.1, so the probe cannot reach Pacer.response; the diff adds no CDP call and touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RW1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:353 with abx/abx/pace.py:141",
+      "claim": "The issue's own path still resets the streak when the page `back` lands on has no hostname. check_status falls back to the paced domain when the landed URL has none (`pace.domain_of(url) or self.domain`), so `back` from b.test's 429 page to about:blank or a file:// page (status 0) calls response('b.test', 0, 'b.test', 'act', 429), and `streak.pop(landed_domain or domain)` ends b.test's streak although nothing answered. Its next 429 waits 120 s again, the exact growth #175 removes. Main does the same, so this is not a regression. A chrome://newtab/ landing keeps the streak, because it has the host 'newtab'. The agent window is created at about:blank (chrome.py:101). Reproduced through Run.act with a fake CDP. Not checked in real Chrome: whether that about:blank stays as a back-able history entry after the first `open`.",
+      "evidence": "hostless-back-branch.txt: \"back from b.test page (start status 429) to 'about:blank' (status 0): backoff={}\" and the same for file:///tmp/x.html; hostless-back-main.txt shows the same on b4c1679; script hostless_back.py",
+      "reproduced": true,
+      "fix": "Treat status 0 as no answer, as the PR already does for start_status 0. Add `if not status: return 0` before the reset in Pacer.response, or pass the raw landed domain and keep the self.domain fallback only for the 429 hold. Add a test_status case: back from the 429 page to about:blank with status 0 leaves {'twitter.test': 1}."
+    },
+    {
+      "id": "RW2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/pace.py:126-133, 142",
+      "claim": "Pacer.response takes two of cli's concepts (`kind`, `start_status`) to compute one fact: did `domain` answer this act. That fact now takes a 7-line docstring, a CONTRACT.md row and the DESIGN bullet to explain. The docstring and DESIGN-abx.md:211 also say 'a `back` or click', but every non-open command passes kind 'act', so a `press Enter` or `type` that submits from the 429 page follows the same rule.",
+      "evidence": "pace.py:142 `if kind == \"open\" or start_status not in (0, *BACKOFF_STATUS):`; cli.py act callers 487-622 all pass \"act\"",
+      "reproduced": true,
+      "fix": "Optional: have Run.act compute `answered = kind == 'open' or start_status not in (0, 429, 503)` and pass one boolean, so response pops `landed_domain or domain` and, when answered, `domain`. Say 'any act other than open' in place of 'back or click'."
+    },
+    {
+      "id": "RW3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:210-214; DECISIONS.md:1246, 1348; evidence/issues/175-landed-domain-reset/REPORT.md:6",
+      "claim": "r1-review nits RV2 and RV3 are still open. The DESIGN bullet splits the reset rule around the start-status sentence. The first #175 DECISIONS heading states the superseded rule. The r3 ruling credits the CONTRACT.md row change to d0a573a, which does not touch abx/tests. REPORT.md's status line still says 'Pending: the re-check of RV1', which rvf1-verifier finished.",
+      "evidence": "r1-review/verdict.json RV2, RV3; REPORT.md:6 'Pending: the re-check of RV1 and the merge step'",
+      "reproduced": true,
+      "fix": "Apply RV2 and RV3's fixes. Update REPORT.md's status line when the gatekeeper writes it."
+    }
+  ],
+  "summary": "Reviewed the whole PR #193 diff at 794ac01 (code at d0a573a) against #175. The rule is small and correct for the paths the issue and the verifiers named. A non-429/503 status ends the landed domain's streak. It also ends the paced domain's, unless an act other than open started on that domain's 429/503 page or on a page with no status. The start status comes from the existing DOC_JS read, and no CDP method is added (cdp-methods.txt). The Done-when holds. Real abx waits 272/269 s on the branch against 139/143 s on main (r3-verifier/e2e-*.txt, opened). The unit suite passes 506 at head (unit.txt), and every changed test line is ruled (tests-untouched.txt). The tests assert persisted streaks and waits through Pacer.response and Run.act, so they test behaviour. No blocking finding. One should-fix (RW1): a back from the 429 page to a hostless page such as about:blank, with status 0, still ends the streak because check_status falls back to the paced domain. Main does the same. The fix is one line. Two nits: response takes two cli concepts where one boolean would do, and RV2/RV3 plus a stale REPORT.md status line are still open."
+}

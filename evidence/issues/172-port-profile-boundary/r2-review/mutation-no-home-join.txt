@@ -1,0 +1,26 @@
+# mutation: remove the $ABX_HOME join (cli.py:172-173) in a scratch copy at 8debdfc4f4c9e9b93cdc1ac6b4ab2f51fc2dde2c; run test_profiles.py
+# diff:
+172,173d171
+<         if profile:
+<             profile = home / Path(profile).expanduser()
+        home.mkdir()
+        registry(home, work={"dir": "work-chrome", "port": 9336})
+        for cwd in ("repoA", "repoB"):
+            (tmp_path / cwd).mkdir()
+            monkeypatch.chdir(tmp_path / cwd)
+            for env in ({}, {"ABX_PROFILE": str(home / "work-chrome")}):
+>               assert run_with(home, {"ABX_PROFILE_NAME": "work", **env}).profile == home / "work-chrome"
+E               AssertionError: assert PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1199/test_relative_registry_dir_is_0/repoA/work-chrome') == (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1199/test_relative_registry_dir_is_0/home') / 'work-chrome')
+E                +  where PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1199/test_relative_registry_dir_is_0/repoA/work-chrome') = <abx.cli.Run object at 0x1093834d0>.profile
+E                +    where <abx.cli.Run object at 0x1093834d0> = run_with(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1199/test_relative_registry_dir_is_0/home'), {'ABX_PROFILE_NAME': 'work'})
+
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut172/abx/tests/test_profiles.py:153: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_profiles.py::test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json
+1 failed, 3 passed, 40 deselected in 0.11s
+exit (see FAILED line above: 1 failed)
+# note: the named case test_relative_dir_is_taken_from_the_working_directory[env1] is among the 3 that still PASS without the join
+PASSED tests/test_profiles.py::test_relative_dir_is_taken_from_the_working_directory[env0]
+PASSED tests/test_profiles.py::test_relative_dir_is_taken_from_the_working_directory[env1]
+PASSED tests/test_profiles.py::test_default_chrome_data_dir_is_refused_relative_to_the_working_directory
+FAILED tests/test_profiles.py::test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json

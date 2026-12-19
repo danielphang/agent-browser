@@ -1,0 +1,17 @@
+# production code at 6791b76 = origin/main 826c34a (tests commit adds tests only)
+$ ABX_HOME=<scratch>/home ABX_PORT=92x2 uv run --project abx abx snapshot
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-172/abx/.venv/bin/abx", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-172/abx/abx/cli.py", line 732, in main
+    t0, run = time.time(), Run(args, os.environ)
+                           ~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-172/abx/abx/cli.py", line 184, in __init__
+    self.profile, self.port, agent = profile_settings(env, name, self.home)
+                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-172/abx/abx/cli.py", line 154, in profile_settings
+    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
+                                                                      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '92x2'
+exit=1

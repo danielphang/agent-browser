@@ -1,0 +1,12 @@
+$ grep -n "pacing.json\|not valid JSON\|fix or delete" skills/browser/SKILL.md README.md abx/tests/CONTRACT.md DESIGN-abx.md abx/abx/pace.py
+skills/browser/SKILL.md:204:`~/.abx/pacing.json` under `"caps"` (e.g. `{"*": {"1h": 300}, "example.com": {"24h": 500}}`; `null` turns a window
+README.md:121:| per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`). Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
+DESIGN-abx.md:109:## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
+DESIGN-abx.md:117:  `{"10s": 5, "1m": 20, "10m": 120, "1h": 400, "24h": 2000}`; `pacing.json` `"caps"` overrides them, `"*"` for all
+abx/tests/CONTRACT.md:32:| `Pacer.caps` | `(domain: str) -> dict[str, int]` | issue #12: `DEFAULT_CAPS` ← `pacing.json` `caps["*"]` ← `caps[domain]`, `null` entries dropped; a value that is not a positive int → `ValueError` mentioning `pacing.json caps` |
+abx/tests/CONTRACT.md:33:| `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+abx/abx/pace.py:17:# Per-window budgets per domain (TELLS D1): at most N act slots in any window. Overridable in pacing.json
+abx/abx/pace.py:36:        raise ValueError(f"pacing.json caps: bad window {key!r} (use e.g. 10s, 1m, 24h)")
+abx/abx/pace.py:59:                raise ValueError(f"{self.path} is not valid JSON ({e}); fix or delete it") from None
+abx/abx/pace.py:80:                raise ValueError(f"pacing.json caps: {k!r} must be a positive whole number or null, not {v!r}")
+exit 0

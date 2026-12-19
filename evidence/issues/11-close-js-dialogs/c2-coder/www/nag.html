@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Nag</title><body><h1>Nag dialog</h1>
+<!-- rvf1 verifier: a page that asks again until OK, a common pattern. With abx's default --dialog dismiss it never
+     stops opening confirms, all inside one click (one CDP call). -->
+<button id=nag onclick="nag()">Nag</button>
+<p><input id=result aria-label="Result" readonly></p>
+<script>
+function post(o){ fetch('/log', {method:'POST', body: JSON.stringify(Object.assign({page:'nag', t: Date.now()}, o))}); }
+function nag(){ let n = 0; while (!confirm('Please confirm ' + (++n))) post({ev:'answer', n, r:false});
+  document.getElementById('result').value = 'nag accepted after ' + n; post({ev:'done', n}); }
+</script>
+<script src=probe.js></script></body>

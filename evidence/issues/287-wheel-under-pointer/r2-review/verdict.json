@@ -1,0 +1,78 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 287 (body; no comments); gh pr view 322 (37-line body, ready, head 3639518a); gh pr diff 322 --name-only",
+    "git diff origin/main...HEAD (origin/main debea4a4 = merge-base, no merges): abx/abx/page.py, abx/tests/test_wheel_point.py, stealth-check/t_abx.py (check_wheel_point, ALL_CHECKS 199-206), DECISIONS.md (#287, fix wave, review fix wave 1), DESIGN-abx.md, TELLS.md C11",
+    "abx/abx/page.py at HEAD: SCROLLER_JS, WHEEL_JS, Tab.call/_object/box/origin, wheel, click_node and its moved closure, hit_at, _wheel_toward, _wheel_point, _wheel_across; abx/abx/cli.py cmd_scroll",
+    "git diff 9625e1e4..HEAD outside evidence/: DECISIONS.md and TELLS.md only (code = 9625e1e4)",
+    "evidence: r1-review/verdict.json; rvf1-verifier/{verdict.json,busytell-recheck.txt,busyphase-table.txt,compare-it.txt,integration.txt,screen-state.txt}; r1-coder/integration-red.txt (checks 199-202 FAIL on main); r2-verifier/regression-main-vs-branch.txt (farsnap, farjank rows), www-extra/farsnap.html; REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at branch HEAD 3639518a (code 9625e1e4), local macOS: 749 passed, exit 0 (includes the issue's unit proof test_pointer_resting_over_a_side_pane_that_scrolls_is_moved_off_it_and_the_far_click_lands)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 92289a1d: git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py has 114 added lines and 0 removed or changed; no merge commits on the branch (origin/main is the merge-base), so no ruling is due",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no CDP method name or input event type on a changed line of abx/abx (origin/main...HEAD); test_allowlist.py 5 passed",
+      "result": "pass",
+      "evidence": "tells.txt"
+    },
+    {
+      "name": "branch head and base recorded (HEAD 3639518a, origin/main debea4a4 = merge-base, no merges)",
+      "result": "pass",
+      "evidence": "head.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R287-R2-1",
+      "severity": "nit",
+      "lens": "stealth (residual of R287-R1-1; detectability unproven)",
+      "location": "abx/abx/page.py:645-650 (Tab.wheel: gap, step, then `await moved()`), abx/abx/page.py:762-771 (moved: box read per step); TELLS.md:53 (C11 row)",
+      "claim": "rvf1 fixed the phase half of R287-R1-1 (no step 0-8 ms after a long task) but not its period half: each step still waits for a box read the page answers only between tasks, so on busytell.html the branch sends exactly one wheel step per 450 ms page period. In the rvf1 verifier's own raw runs, 0 of 77 branch inter-step gaps are under 200 ms (min 379 ms), against 27 of 79 on main (33-91 ms, abx's own 30-90 ms clock). A probe of 'minimum gap between wheel events during one burst >= the page's long-task period' separates the branch from main. Whether it separates abx from a person is unproven (Chrome may coalesce a person's wheel events queued during a long task into one), and DECISIONS.md '#287 review fix wave 1' records the one-step-per-task rate as a cost, so this is not ruled a new tell here. TELLS.md C11 does not mention it.",
+      "evidence": "gaps.txt (computed from ../rvf1-verifier/busytell-recheck.txt: main gaps n=79 short<200ms=27; fix n=77 short=0 min=379)",
+      "reproduced": true,
+      "fix": "Fold into the follow-up the rvf1 verifier proposed for V287-RVF1-1 (time each input step from abx's own clock: dispatch the box read concurrently and send the next step at its scheduled time, ending the burst on a read that has answered 'unmoved'); meanwhile add the one-step-per-long-task cadence as a suspected residual on TELLS.md C11."
+    },
+    {
+      "id": "R287-R2-2",
+      "severity": "nit",
+      "lens": "correctness / docs (carried from R287-R1-2, not addressed in rvf1)",
+      "location": "abx/abx/page.py:748-750 (click_node docstring: 'the node under the pointer is not wheeled from again in this act') vs abx/abx/page.py:784-785 and 894 (the covered-in-place path calls _wheel_toward / _wheel_point with no avoid=ate)",
+      "claim": "The docstring states an act-wide invariant the #174 cover path does not keep: after a lost step, a later covered-in-place wheel can go from the node in `ate`. DECISIONS.md records 'no read on the covered-in-place wheel', so the behaviour is decided; only the docstring over-claims. Not worse than main.",
+      "reproduced": false,
+      "fix": "Narrow the docstring (and DESIGN-abx.md's 'not wheeled from again in that act') to the off-screen path, or pass avoid=ate on the cover call."
+    },
+    {
+      "id": "R287-R2-3",
+      "severity": "nit",
+      "lens": "readability (minimize reader load; carried from R287-R1-3)",
+      "location": "abx/abx/page.py:756-771 (click_node locals top, last, seen, held, stuck, ate, anchor, f and the moved closure that mutates seen and ate), abx/abx/page.py:858 (_wheel_toward: 9 parameters, 17-line docstring)",
+      "claim": "'What can change ate?' still needs three frames traced (click_node -> _wheel_toward -> wheel -> moved). rvf1 rewrote this seam's timing without reshaping it.",
+      "reproduced": false,
+      "fix": "Optional, with the R287-R2-1 follow-up: have wheel return whether the burst stopped on an unmoved step and let click_node record the eaten node itself, dropping the closure and `seen` threading."
+    },
+    {
+      "id": "R287-R2-4",
+      "severity": "nit",
+      "lens": "evidence / PR text",
+      "location": "evidence/issues/287-wheel-under-pointer/REPORT.md (no rvf1-verifier section); PR #322 body, Verification ('Integration at 9625e1e4: 205 PASS, 1 FAIL')",
+      "claim": "REPORT.md's checks tables stop at rvf1-coder, and the PR body cites rvf1-coder's run with the #209 flake rather than the rvf1 verifier's run at ef3c9f79 (206 PASS, 0 FAIL, 5 not exercised). The Done-when is still proven by the rows present.",
+      "evidence": "grep -n rvf1-verifier REPORT.md returns nothing; ../rvf1-verifier/integration.txt 'SUMMARY: 206 PASS, 0 FAIL, 5 not exercised'",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md with report.py at the gatekeeper step and update the PR body's Verification line."
+    }
+  ],
+  "summary": "Review round 2 of PR #322 at 3639518a (code 9625e1e4). The diff solves the issue: WHEEL_JS/_wheel_point judge each wheel point by hit test, focus and scroll container; the per-step box read ends a burst at a lost step; rvf1 moved each step's gap ahead of it so no step leaves the moment a held read answers. Done-when is proven by raw files I opened: checks 199-202 FAIL on main (r1-coder/integration-red.txt) and PASS at ef3c9f79 with grid=0, nav=0, guests=12, zoom 11 (rvf1-verifier/integration.txt, 206 PASS, 0 FAIL, 5 not exercised, screen locked); the unit Done-when test passes in my run (749 passed). Test lines only added (114/0), no merges, no CDP method or input type on a changed line. No blocking or should-fix finding. Four nits: the branch still sends one wheel step per page task period on a busy page (0 of 77 sub-200 ms gaps vs main's 27 of 79, computed from the rvf1 verifier's raw runs; detectability unproven, recorded as a cost in DECISIONS.md, fold into the V287-RVF1-1 follow-up); the click_node docstring over-claims the `ate` invariant on the cover path; reader load of the moved/ate closure; REPORT.md and the PR Verification line predate the rvf1 verifier."
+}

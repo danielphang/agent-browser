@@ -1,0 +1,45 @@
+$ git diff 9ee302f 79034d2 -- . ":!evidence"
+ abx/abx/pace.py        |  4 ++--
+ abx/tests/test_pace.py | 15 +++++++++++++++
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+diff --git a/abx/abx/pace.py b/abx/abx/pace.py
+index e78148e..35d8fa3 100644
+--- a/abx/abx/pace.py
++++ b/abx/abx/pace.py
+@@ -55,8 +55,8 @@ class Pacer:
+             f.seek(0)
+             try:
+                 st = json.loads(f.read() or "{}")
+-            except ValueError:
+-                st = {}
++            except ValueError as e:  # never rewrite it: it holds the user's caps and the 429/503 holds
++                raise ValueError(f"{self.path} is not valid JSON ({e}); fix or delete it") from None
+             st.setdefault("next", {})
+             yield st
+             f.seek(0)
+diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
+index 0d1148c..94ed56e 100644
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+@@ -119,6 +119,21 @@ def test_state_persists_across_instances(tmp_path):
+     json.loads((tmp_path / "pacing.json").read_text())  # valid JSON on disk
+ 
+ 
++def test_empty_state_file_is_fresh_state(tmp_path):
++    (tmp_path / "pacing.json").write_text("")
++    assert mk(tmp_path, FakeTime()).before("example.com") == 0
++
++
++def test_invalid_state_file_raises_and_is_kept(tmp_path):
++    """A hand-edit typo must not erase the user's caps or a 429 hold (review R2-1)."""
++    path, bad = tmp_path / "pacing.json", '{"caps": {"*": {"1m": 5,}}, "next": {"example.com": 9e12}}'
++    path.write_text(bad)
++    ft = FakeTime()
++    with pytest.raises(ValueError, match="not valid JSON.*fix or delete it"):
++        mk(tmp_path, ft).before("example.com")
++    assert path.read_text() == bad and ft.slept == []
++
++
+ def test_gap_medians(tmp_path):
+     ft = FakeTime()
+     p = mk(tmp_path, ft, seed=5)

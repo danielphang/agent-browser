@@ -1,0 +1,20 @@
+$ git rev-parse HEAD origin/main; git log --oneline HEAD..origin/main
+7cec735e8790f35d961c1a428a3644d6f36aed43
+1ec5375be2dfc2e4b4b85f1ace3812d4ad188f59
+1ec5375 Add /devel-loop-workflow: plan, capped burn-down, check, reviewed learning, walkthrough each loop (#85)
+be98596 devel-workflow: apply reviewed loop-1 decisions; project gh permissions; ledger (#82)
+a18201f CI: run unit tests on ubuntu, cancel superseded runs, skip evidence/docs-only pushes (#79) (#80)
+6bbe0b7 Named profiles: abx profile registry (#19) (#63)
+7f5846a Probe A4 headless traits, A11 cross-context, B3 stack signatures locally (#16) (#61)
+
+$ git merge-tree --write-tree --name-only HEAD origin/main
+3b8a0a7df3551b2bf11e380900dacd990ac70cc2
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+Auto-merging TELLS.md
+Auto-merging abx/abx/cli.py
+Auto-merging skills/browser/SKILL.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+exit=1

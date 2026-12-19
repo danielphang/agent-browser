@@ -1,0 +1,15 @@
+# gate.py on every verdict.json under evidence/issues/186-docs-drift, by the gatekeeper at d4100c5
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-186-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-review/verdict.json
+{"gate": "pass", "stage": "issue-186-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-186-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+
+# spot-check (gatekeeper): r1-verifier/done-when-grep.txt shows branch exit=1 (empty) and 8 origin/main lines, as the verifier claims;
+# r1-verifier/contract-main-vs-branch.txt ends '0 failure(s)' with 'pick_new_tab: a lone orphan page is not adopted (-> None)';
+# r1-review/unit.txt ends '500 passed', exit=0; r1-review/tests-diff.txt shows only abx/tests/CONTRACT.md's 3 rows under abx/tests, no .py;
+# DECISIONS.md:1293 holds the r1 verifier's test-change ruling (accepted) for those 3 rows.

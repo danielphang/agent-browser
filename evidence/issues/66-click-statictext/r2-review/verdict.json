@@ -1,0 +1,94 @@
+{
+  "stage": "issue-66-code-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 66 (body; no comments)",
+    "gh pr view 89 (head 95d691a, body)",
+    "git diff origin/main...HEAD (2ce2794...8c018b6), code and docs: abx/abx/page.py, abx/abx/cli.py, skills/browser/SKILL.md, TELLS.md, DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/index.html (saved as code-diff.txt)",
+    "evidence/issues/66-click-statictext/review2/verdict.json",
+    "evidence/issues/66-click-statictext/rvf1-verifier/verdict.json, integration.txt, main-vs-branch.txt, screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on HEAD 8c018b6, which is already on origin/main 2ce2794 (0 commits behind; no rebase needed): 241 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: vs main only added lines (t_abx.py 31/0, index.html 15/0, abx/tests 0); empty since the last tests commit 0bb2906",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue #66 proof (read, not re-run; integration.txt lines 24-28): label StaticText click exits 0 and checks the checkbox; covered/opacity-0 StaticText refused with no click; shadow-root text clicks; type on StaticText refused, no keys",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "integration t_abx.py re-run by this reviewer",
+      "result": "not-exercised",
+      "evidence": "reviewer role; the rvf1 verifier ran it on the same code tree (HEAD 8420030 code == 8c018b6 code, only evidence added since) and this agent is not the lane that owns ports 9335"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-S1",
+      "severity": "should-fix",
+      "lens": "process",
+      "location": "PR #89 head (origin/issue/66-click-statictext 95d691a) vs local branch 8c018b6",
+      "claim": "PR 89 on GitHub was 19 commits behind the reviewed branch and based on old main: it lacked the R2-B1 fix (abx type on a StaticText ref reports ok while keys go to BODY), the R2V-1 SKILL.md fix and three rebases. Squash-merging the PR as it stood would ship review2's blocking bug. PR body is also stale (r1 numbers: 191 unit, 52 PASS) and REPORT.md does not exist (merge rule 4).",
+      "evidence": "pr-state.txt",
+      "reproduced": true,
+      "fix": "Push the branch with --force-with-lease (this reviewer's push was refused by the permission system: `git push --force-with-lease=issue/66-click-statictext:95d691aa8d239fb577e02191b9dfd41fd1e559b8 origin HEAD:issue/66-click-statictext`; see push-refused.txt), then write REPORT.md (report.py) and replace the PR body with it, including the Decisions-made-without-you list from DECISIONS.md. Until then PR 89 must not be merged from GitHub."
+    },
+    {
+      "id": "R3-S2",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:51 (COVER_JS 'covered by ' + h.nodeName) reached via abx/abx/page.py:277",
+      "claim": "Carried from review2 R2-S1, still open and not yet filed: when the hit-test returns a CSS pseudo-element (text whose parent has an ::after overlay) the resolved object has no nodeName, COVER_JS throws and the user sees 'error: CDPError: TypeError: ... toLowerCase'. Fails closed (no click). Pre-existing on main for elements; this PR makes StaticText refs reach it.",
+      "evidence": "../rvf1-verifier/repro-branch.txt line 4 vs ../rvf1-verifier/repro-main.txt line 4; ../review2/edge/edge-main-pseudo-button.txt",
+      "reproduced": true,
+      "fix": "Out of scope for #66: follow-up issue (in new_issues). In Tab.cover map a pseudo-element hit to its originating element, add a probe check."
+    },
+    {
+      "id": "R3-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:270 (cover docstring), abx/abx/page.py:46",
+      "claim": "Carried R1-N2: cover()'s docstring still says '' only when the hit is the element or inside it; COVER_JS now also accepts a text ref's parentNode (the comment on line 47 says so, the docstring does not)."
+    },
+    {
+      "id": "R3-N2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:27-29",
+      "claim": "Carried R1-N1: STYLE_JS creates and fills a Range on every call, element refs included, but reads it only for text nodes. `const r = this.nodeType === 3 ? (g => (g.selectNodeContents(this), g.getBoundingClientRect()))(document.createRange()) : this.getBoundingClientRect()` or an if keeps it to text refs."
+    },
+    {
+      "id": "R3-N3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:245, abx/abx/cli.py:287",
+      "claim": "The boolean parameter `text` on click_node/click_ref reads like text to type (cmd_type also handles `self.args.text`); `allow_text` would say what it means."
+    },
+    {
+      "id": "R3-N4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:123, skills/browser/SKILL.md:128",
+      "claim": "The two edited bullets run to 164 and 203 characters where the surrounding lines wrap at about 118; rewrap."
+    },
+    {
+      "id": "R3-N5",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md (#66 sections)",
+      "claim": "Carried R1-N3: the fixture's aria-label=Agree decision (Chrome folds a wrapping label's text into an unnamed checkbox's name) is recorded only in the PR body and an HTML comment in stealth-check/www/index.html:35-36, not in DECISIONS.md."
+    }
+  ],
+  "summary": "The code is correct for the issue and small: COVER_JS accepts a text ref's parentNode as its hit (element or shadow root), STYLE_JS measures text via a Range and reads style/opacity from the parent, and abx type keeps refusing text refs via click_node(text=False). No new CDP method (allowlist test passes in unit.txt). SKILL.md and TELLS.md D9 are updated. Integration evidence proves the Done-when: label-text click toggles the checkbox, and covered, opacity-0 and type-on-text are refused with no click. Unit 241 passed on the branch, which is current with origin/main 2ce2794. Tests diff vs main has only added lines. No blocking finding. Main process gap (R3-S1): PR 89 on GitHub showed a stale 6-commit head without the R2-B1 fix. This reviewer's --force-with-lease push of the branch was refused by the permission system (blocked-by-permission; exact command in push-refused.txt), so the evidence commit is local only and PR 89 still shows the stale head. REPORT.md and a fresh PR body are still needed before merge. R3-S2 (pseudo-element TypeError, pre-existing and fails closed) goes to a follow-up issue. 5 nits."
+}

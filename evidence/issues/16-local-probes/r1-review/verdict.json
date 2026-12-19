@@ -1,0 +1,34 @@
+{
+  "stage": "issue-16-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 16",
+    "gh pr diff 61 (TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js, stealth-check/www/index.html)",
+    "stealth-check/t_abx.py (latest_per_page, wait_for, page_line, P/L checks)", "README.md", "DESIGN-abx.md",
+    "evidence/issues/16-local-probes/INTENT.md", "evidence/issues/16-local-probes/r1-coder/verdict.json",
+    "evidence/issues/16-local-probes/r1-coder/integration.txt", "evidence/issues/16-local-probes/r1-coder/red.txt",
+    "evidence/issues/16-local-probes/r1-coder/test-diff.txt", "evidence/issues/16-local-probes/r1-verifier/verdict.json",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt"],
+  "checks": [
+    {"name": "unit suite re-run by reviewer: 160 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no abx/ code, allowlist, DECISIONS.md or skills/ change (no new CDP method in abx); raw Runtime.evaluate is test-only control code", "result": "pass", "evidence": "scope.txt"},
+    {"name": "no test changed after tests commit dc2d8b9", "result": "pass", "evidence": "scope.txt"},
+    {"name": "diff read in full; issue proof met: 3 gating checks (A4/A11/B3) + 2 controls PASS in coder integration (lines 37,38,52-54), red on tests commit", "result": "pass", "evidence": "../r1-coder/integration.txt"},
+    {"name": "integration re-run", "result": "not-exercised", "evidence": "reviewer role; only lane A runs integration (coder and verifier runs already saved)"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "readability", "location": "stealth-check/t_abx.py:295",
+     "claim": "The CONTROL_TAGS comment says control pages are 'excluded from the probe-wide checks', but only the #16 checks filter them (PG, line 672); the A1/B1/B2/C1/B5/C7/C2/C10 checks over L/P still include the a11ctl/b3ctl pages (which is fine and even useful: b3ctl shows a raw evaluate does not trip B1). The comment misleads a future editor.",
+     "evidence": "scope.txt (grep CONTROL_TAGS: defined at 295, used only at 672)", "reproduced": true,
+     "fix": "Reword to 'excluded from the A4/A11/B3 gating checks'."},
+    {"id": "R2", "severity": "nit", "lens": "docs", "location": "TELLS.md:13",
+     "claim": "Concur with verifier V1: the A4 row says 'No negative control (a software renderer needs launch flags)', but the verifier showed a --headless=new throwaway Chrome trips the `screen` sub-check; only gl/outer/notif have never been seen to trip. The row understates what is proven and overstates why.",
+     "evidence": "../r1-verifier/adversarial-headless.txt; scope.txt (TELLS A4 row)", "reproduced": true,
+     "fix": "Replace with: 'No control in t_abx.py; headless=new trips `screen` only (evidence/issues/16-local-probes/r1-verifier/adversarial-headless.txt); gl/outer/notif never seen to trip.'"},
+    {"id": "R3", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:676-681 (a4_bad outer) and 683 (A11 ctx)",
+     "claim": "Concur with verifier V2: gates read the latest line per page load; a load's first post can carry outer [0,0] and ctx null, so a page left within ~150 ms of load would fail A4/A11 falsely (flake, never a false pass). Not seen in any gating run.",
+     "evidence": "../r1-verifier/outer-integration-stale.txt (first stale-page line outer [0,0], later lines [1200,1546])", "reproduced": false,
+     "fix": "Only if it flakes: judge A4/A11 on the latest line per pid that has ctx and a nonzero outer."}
+  ],
+  "summary": "PR #61 does what issue #16 asks: probe.js logs hw (A4), ctx (A11 main/iframe/worker) and b3 (13 hooked main-world DOM APIs, foreign stack frames), t_abx.py gates on them with A11/B3 controls that trip, red on the tests commit and green after, TELLS rows updated. Test-infrastructure only: no abx code, allowlist or CDP change; README/SKILL need no update. Three nits (a misleading comment, a TELLS wording the verifier already flagged, a theoretical flake); nothing blocking or should-fix."
+}

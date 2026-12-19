@@ -7,9 +7,9 @@ leave the agent window in front until you switch away).
 
 Two pieces:
 
-- **`abx`** — a small Python CLI (`abx/`, ~950 lines, one dependency) that drives Chrome over the DevTools
-  protocol directly. No Playwright/Puppeteer/patchright: it uses 18 CDP methods, enforced by a unit test, and none of
-  the ones bot detectors look for (`Runtime.enable`, request interception, programmatic scroll/focus, …).
+- **`abx`** — a small Python CLI (`abx/`, one dependency) that drives Chrome over the DevTools protocol directly. No
+  Playwright/Puppeteer/patchright: it uses a short CDP allowlist, enforced by a unit test, and none of the methods
+  bot detectors look for (`Runtime.enable`, request interception, programmatic scroll/focus, …).
 - **The `browser` skill** — `skills/browser/SKILL.md`, the instructions an agent follows: observe → act → verify,
   when to stop and hand off to you, and what it must never do. Harness-neutral; Claude Code picks it up through
   `.claude/skills/browser`, other agents through `AGENTS.md`.
@@ -80,8 +80,8 @@ minute every hour and all-night polling look like a bot. The skill's "Recurring 
 no more often than every 15–30 minutes) apply either way.
 
 **Hand-offs to you**
-Captcha, "checking your browser", access-denied pages, or a JavaScript alert: abx exits with code 3 and the agent
-stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
+Captcha, "checking your browser", access-denied pages, or a JavaScript alert the page opened on its own between
+commands (or that a new tab showed while loading): abx exits with code 3 and the agent stops with *"Please solve the check in the 'main' Chrome window, then tell me to continue."* You solve it, say
 "continue", and it picks up where it was. It never tries to solve or bypass a challenge.
 
 ### Does it "hold the goal"?
@@ -90,23 +90,42 @@ Within a conversation, yes: the agent keeps the goal and loops until it's done o
 most three different approaches, then reports what it tried with a screenshot). abx itself is stateless apart from
 each agent's window, pointer position and last snapshot. So `/browser book me a tee time` will find the slot and go
 as far as the confirm screen, then ask you — log in once yourself in the agent window, or say "go ahead and book".
-Across conversations, use `/loop` or `/schedule`.
+Across conversations: a `/loop` left running in an open Claude Code session keeps going; for checks that must
+outlive the session, have a local scheduler (cron or launchd) on this Mac run
+`cd /path/to/agent-browser && PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH" claude -p "…" --allowedTools "Bash(uv run --project abx abx *)"`
+(the skill loads only from this directory, cron's PATH has neither `claude` nor `uv`, and a headless run cannot
+approve abx calls). Not `/schedule`: it starts a cloud agent, which cannot reach the agent Chrome on your machine.
 
 ### Using a different Chrome profile
 
 | You want | Works? | How |
 |---|---|---|
-| A second agent profile (e.g. "work" logins) | yes | `ABX_PROFILE=~/.agent-chrome-work ABX_PORT=9223 ABX_AGENT=work abx …` (abx launches it on first use) |
-| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` |
+| A second agent profile (e.g. "work" logins) | yes | add it to `~/.abx/profiles.json` (below), then `abx --profile work …` or `ABX_PROFILE_NAME=work abx …` (abx launches it on first use) |
+| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` (alone: abx then uses whatever profile that Chrome runs, without a warning) |
 | Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
 
-Gotchas: change `ABX_PORT` and `ABX_PROFILE` together (the profile is only used when abx launches Chrome; if
-something already answers on the port, it is ignored), and use a different `ABX_AGENT` per Chrome (window state is
-kept per agent name in `~/.abx/agents/`).
+Named profiles live in `~/.abx/profiles.json`, one entry per Chrome, each with its own dir and port:
+
+```json
+{"work": {"dir": "~/.agent-chrome-work", "port": 9223}}
+```
+
+A name sets the profile dir, the port and the default agent name (`ABX_AGENT` still overrides it), so one variable
+is enough. An `ABX_PORT` or `ABX_PROFILE` that contradicts the named entry is a usage error, and so is the
+everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, in any spelling), from either place. If a different
+Chrome already answers on the port (started by hand or for another profile), the command still runs there, and
+line 2 of its output is `warning: the Chrome on port N runs profile X, not Y …` (abx reads Chrome's
+`--user-data-dir` with `ps`). abx reaches the port directly, never through a proxy (`http_proxy`, `https_proxy`
+or macOS's web proxy), so no `no_proxy` entry is needed. abx launches Chrome only when nothing listens on the port. If another program holds
+it, or a Chrome already runs the profile without answering on the port, the command fails at once and names the
+pid (`error: port N is in use by another program (pid …)`, `error: Chrome pid P already runs profile X …`). Without a name, `ABX_PORT` and `ABX_PROFILE` work as before: change them together
+and use a different `ABX_AGENT` per Chrome (window state is kept per agent name in `~/.abx/agents/`). An
+`ABX_PORT` that is not a number and an empty `ABX_PROFILE` or `dir` are usage errors. A relative `ABX_PROFILE` is
+taken from the directory abx runs in, and a relative `dir` from the folder that holds `profiles.json`.
 
 ### Not supported yet
 
-Native `<select>` dropdowns, file upload, hover menus, iframes, non-ASCII typing, password-manager secrets. The agent
+Password-manager secrets. The agent
 says so instead of working around it. Open work is tracked in
 [GitHub issues](https://github.com/danielphang/agent-browser/issues).
 
@@ -114,26 +133,35 @@ says so instead of working around it. Open work is tracked in
 
 | | |
 |---|---|
-| observe (never paced) | `snapshot [--all] [--max N]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `type <eN> "<text>" [--clear]`, `press <key>`, `scroll <down\|up> [px]`, `back` |
+| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text "<s>" [--timeout S]` |
+| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
-| environment | `ABX_AGENT` (main) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) |
+| environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
+| per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`), or, past `ABX_MAX_WAIT`, fail at once with `error: paced: next act on <site> allowed in …s (…); not waiting` and nothing used. Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
 
 Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skills/browser/sites/`.
 
 ## Development
 
 ```sh
-cd abx && uv run pytest -q                                  # unit tests (no Chrome)
+cd abx && uv run pytest -q                                  # unit tests (no Chrome; `node` on PATH)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
+uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
 ```
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
 (`stealth-check/www/probe.js`). Its focus checks need an unlocked screen; on a locked screen they report
-`NOT EXERCISED` rather than passing.
+`NOT-EXERCISED`, which never counts as a pass and does not by itself fail the run (exit 0 when nothing else fails).
+The run also fails when it skips a check: each name in the script's `ALL_CHECKS` list that no line reported
+gets a `FAIL` line at the end, also on a locked screen.
+The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
+These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+temp dir).
 
-CI (`.github/workflows/test.yml`) runs only the unit tests, on every PR and push to main (macOS runner).
-The integration test needs a real Chrome and a display, so run it locally before merging browser changes.
+Tests run locally: the unit suite on macOS is the gate for every merge. `.github/workflows/test.yml` runs the unit
+tests on Ubuntu only when started by hand (`gh workflow run test`); it skips the one test that needs a Mac's everyday
+Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
+run it locally before merging browser changes.
 
 Changes go through the project's build workflow — `/devel-workflow` in Claude Code
 (`dev-skills/devel-workflow/SKILL.md`): intent restated, tests first, coder and an independent verifier, code
@@ -147,5 +175,5 @@ skills/browser/      the shipped skill + per-site notes
 stealth-check/       integration test, probe page, local test server
 dev-skills/          project-only skills (devel-workflow)
 evidence/            raw evidence from the build, one folder per stage round; INDEX.md is the ledger
-DESIGN-abx.md TELLS.md DECISIONS.md PLAN.md REPORT.md ACCEPTANCE.md WORKFLOW.md
+DESIGN-abx.md TELLS.md DECISIONS.md REPORT.md ACCEPTANCE.md WORKFLOW.md
 ```

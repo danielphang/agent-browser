@@ -1,0 +1,62 @@
+# gatekeeper, burn-down loop 3, Sat Dec  5 03:28:50 PST 2026
+# loop-3 stages: l3-designer, l3-design-review, rH-coder, rH-verifier, rf1-coder, rf1-verifier, r1-review, rvf1-coder, rvf1-verifier, r2-review. r1-/r2-/r3-coder and -verifier and POSTMORTEM.md are from loop 2 (abandoned, superseded).
+# last verifier: rvf1-verifier (pass). last reviewer: r2-review (pass-with-fixes: RV2-1 should-fix, RV2-2 nit; no blocking, no failed check)
+
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./l3-design-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-design-review", "round": 1, "role": "design-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 3, "nit": 2, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./l3-designer/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-design", "round": 1, "role": "designer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-review (burn-down loop 3, round 1: code review of PR 41 at 99fc427, code head bd25251)", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify", "round": 1, "role": "verifier", "failed_checks": ["unnamed fixed bar over link + invisible pre-rendered dialog elsewhere -> must not name the invisible dialog", "visible dialog with sibling backdrop + earlier invisible dialog -> must name the visible one; following the given close ref must clear the cover", "unnamed overlay inside a named form that also contains the target -> must not name the target's own container"], "not_exercised": ["integration focus checks (3)"], "blocking": 2, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 20]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-review (burn-down loop 3, round 2: code review of PR 41 final diff at 6d07e6f, code head bd25251)", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify", "round": 2, "role": "verifier", "failed_checks": ["NEW: visible non-modal dialog elsewhere on the page (chat widget) must not be named when an unnamed header covers the target  [see also: edge-cases-branch.txt (=== chatwidget), shot-chatwidget.png, edge-cases-main.txt (main: covered by div), pages/chatwidget.html]", "NEW: the dialog that holds the target must not be named as the cover, nor its close ref offered  [see also: edge-cases-branch-indialog2.txt, shot-indialog2.png, edge-cases-branch.txt (=== indialog), edge-cases-main.txt (main: covered by div), pages/indialog2.html, pages/indialog.html]"], "not_exercised": ["integration focus checks (3)"], "blocking": 2, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+[exit 20]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify", "round": 3, "role": "verifier", "failed_checks": ["NEW F1: target is pointer-events:none inside a full-height wrapper (hit = target's own ancestor, spans viewport) + a visible non-modal cookie dialog -> must not name the cookie dialog [see also: edge-cases-main.txt (main: covered by div), repro_f1.txt, shot-penone.png, pages/penone.html]", "NEW F2: unnamed full-viewport loading overlay + visible chat widget dialog -> names the chat widget; closing it does not help [see also: edge-cases-main.txt, shot-loading.png, pages/loading.html]", "NEW F3: backdrop beside dialog on a page with a layout scrollbar -> 'covered by div' instead of naming 'Spring sale' (backdrop.right=1185 < innerWidth=1200) [see also: edge-cases-branch.txt (=== scrollbar), pages/scrollbar.html]"], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 1, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+[exit 20]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rf1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-code fix wave after rH-verifier round 1 (burn-down loop 3, fresh coder)", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rf1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-verify (burn-down loop 3, round 2: narrowed re-verify of fix wave rf1 / bd25251)", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rH-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-2-code (burn-down loop 3, fresh coder on the approved design)", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rH-verifier/verdict.json
+{"gate": "fail", "stage": "issue-2-verify (burn-down loop 3, verifier on the fresh coder's work)", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore)"], "blocking": 1, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+[exit 20]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-2-code (burn-down loop 3, review fix wave 1 after r1-review: RV1 stale REPORT.md / PR body)", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py ./rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-2-verify (burn-down loop 3, re-check after review fix wave 1: RV1 stale REPORT.md / PR body)", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py re-run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+
+# spot checks (gatekeeper)
+# rvf1-verifier/unit.txt: "473 passed in 12.39s / exit 0" - matches the verdict.
+# rvf1-verifier/code-unchanged.txt: git diff --stat bd25251 HEAD -- . ":!evidence" is empty - matches "fix wave changed no code".
+# r2-review/mutant-cdperror-fallback.txt: the mutant at page.py:595 'except ZeroDivisionError'; cover tests 74 passed, exit 0 - matches RV2-1.
+# r2-review/test-diff.txt: numstat test_cover.py +21/-0, test_hover.py +2/-0, removed/changed lines 0, merge-base c0a39d4 - matches.
+# rf1-verifier/integration.txt lines 74-80: cover checks PASS, 'covered by dialog "2027 Links Card" (close: e65)'; SUMMARY 98 PASS, 0 FAIL, 3 not exercised.
+# rf1-verifier/screen-state.txt: com.apple.loginwindow (locked) -> focus checks not-exercised.
+# rf1-verifier/matrix-compare.txt row 40 veil-wraps-chat: main 'covered by div', branch names "Chat with us", retry 'covered by div' - matches V2.
+# test-change rule: since tests commit 34151b0 the test diff is additions only, so there is nothing to rule.

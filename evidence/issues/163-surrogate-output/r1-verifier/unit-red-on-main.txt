@@ -1,0 +1,32 @@
+$ (origin/main 8027dd3 tree + branch abx/tests/test_output.py) cd abx && uv run pytest -q tests/test_output.py
+
+argv = ['text']
+
+    def main(argv=None):
+        args = parser().parse_args(argv)
+        if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
+            print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
+            sys.exit(1)
+        try:
+            t0, run = time.time(), Run(args, os.environ)
+        except Fail as e:  # bad profile settings: a usage error, Chrome untouched
+            print(f"error: {e}")
+            sys.exit(e.code)
+        run.state_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(run.state_path.with_suffix(".lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # one command at a time per agent
+    
+            async def go():
+                try:
+                    return await run.main()
+                finally:
+                    await run.close()
+            out, code = asyncio.run(go())
+>       print("\n".join(out))
+E       UnicodeEncodeError: 'utf-8' codec can't encode character '\ud83d' in position 21: surrogates not allowed
+
+abx/cli.py:692: UnicodeEncodeError
+=========================== short test summary info ============================
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+1 failed in 0.14s
+exit=1

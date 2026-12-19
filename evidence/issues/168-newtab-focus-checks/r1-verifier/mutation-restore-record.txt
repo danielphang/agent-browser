@@ -1,0 +1,14 @@
+# mutation: delete the line that records a harness restore in restore_front_if_chrome (HEAD tree exported to scratch)
+$ sed -i "" "/HARNESS_RESTORES.append(time.time())/d" stealth-check/t_abx.py
+$ diff <(git show HEAD:stealth-check/t_abx.py) mutated
+146d145
+<         HARNESS_RESTORES.append(time.time())
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut/abx
+Installed 7 packages in 5ms
+.........                                                                [100%]
+9 passed in 0.09s
+[exit 0]

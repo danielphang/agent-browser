@@ -1,0 +1,102 @@
+$ abx open http://127.0.0.1:8781/vfold.html?tag=fw0
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw0 title=Menu at the fold
+
+$ abx scroll down 500
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw0 title=Menu at the fold
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vfold.html?tag=fw0 · Menu at the fold
+- heading "Menu at the fold" [e3]
+- StaticText "chosen: none" [e6]
+- button "Fold menu" [e7]
+
+$ abx hover e7
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw0 title=Menu at the fold
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vfold.html?tag=fw0 · Menu at the fold
+- heading "Menu at the fold" [e3]
+- StaticText "chosen: none" [e6]
+- button "Fold menu" [e7]
+- menuitem "Fold A" [e12]
+- menuitem "Fold B" [e13]
+- menuitem "Fold C" [e14]
+
+$ abx click e14
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw0 title=Menu at the fold
+
+$ abx text
+[exit 0]
+ok
+Menu at the fold
+
+chosen: fold-c
+
+Fold menu
+Fold A
+Fold B
+Fold C
+
+$ abx open http://127.0.0.1:8781/vfold.html?tag=fw1
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw1 title=Menu at the fold
+
+$ abx scroll down 500
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw1 title=Menu at the fold
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vfold.html?tag=fw1 · Menu at the fold
+- heading "Menu at the fold" [e22]
+- StaticText "chosen: none" [e25]
+- button "Fold menu" [e26]
+
+$ abx hover e26
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw1 title=Menu at the fold
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8781/vfold.html?tag=fw1 · Menu at the fold
+- heading "Menu at the fold" [e22]
+- StaticText "chosen: none" [e25]
+- button "Fold menu" [e26]
+- menuitem "Fold A" [e31]
+- menuitem "Fold B" [e32]
+- menuitem "Fold C" [e33]
+
+$ abx click e33
+[exit 0]
+ok
+url=http://127.0.0.1:8781/vfold.html?tag=fw1 title=Menu at the fold
+
+$ abx text
+[exit 0]
+ok
+Menu at the fold
+
+chosen: fold-c
+
+Fold menu
+Fold A
+Fold B
+Fold C
+

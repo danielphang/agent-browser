@@ -1,0 +1,6 @@
+tests commit (first test( commit on the branch): cd129630
+$ git log --merges --oneline cd129630..HEAD
+$ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | cut -c1 | sort | uniq -c   (counts of added '+' / removed '-' lines)
+ 121 +
+$ git diff --stat cc0c26be HEAD -- abx/tests stealth-check   (this fix wave)
+exit=0

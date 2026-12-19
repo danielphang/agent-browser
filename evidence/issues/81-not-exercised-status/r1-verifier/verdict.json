@@ -1,0 +1,50 @@
+{
+  "stage": "issue-81-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 81 --comments",
+    "stealth-check/t_abx.py",
+    "abx/tests/test_it_status.py",
+    "README.md",
+    "DECISIONS.md",
+    "evidence/issues/81-not-exercised-status/r1-coder/",
+    "evidence/issues/81-not-exercised-status/r1-gatekeeper/gates.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on branch rebased onto origin/main 95cf648 (344 passed)", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration t_abx.py on branch (74 PASS, 0 FAIL, 3 not exercised, exit 0)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched diff since tests commit ab2a195: only t_abx.py lines changed, ruled accepted in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof: locked-screen run exits 0 with '3 not exercised' when all other checks pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: a real FAIL still exits 1 alongside NOT-EXERCISED (one check forced false, end to end)", "result": "pass", "evidence": "real-fail-integration.txt"},
+    {"name": "issue proof: unlocked run unchanged (end to end)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost was com.apple.loginwindow before every run; unlocked path covered only by unit tests test_unlocked_* in rebased-tests.txt"},
+    {"name": "focus/frontmost checks (3) on unlocked screen", "result": "not-exercised", "evidence": "screen-state.txt: com.apple.loginwindow"},
+    {"name": "main-vs-branch regression: same check names, same statuses except the 3 lock-forced FAIL -> NOT-EXERCISED; main exit 1, branch exit 0", "result": "pass", "evidence": "main-integration.txt"},
+    {"name": "new tests are red on main's harness (7 failed, 4 passed)", "result": "pass", "evidence": "main-red-unit.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V81-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "dev-skills/devel-workflow/SKILL.md Project rules (locked screen bullet)",
+      "claim": "After merge the skill still says t_abx.py's lock-forced lines are `FAIL … NOT EXERCISED: screen locked` with exit 1; the harness now prints `NOT-EXERCISED` and exits 0. Stale but harmless (the rule's intent still holds). Skill edits go through the Learning reviewer, so not changed here.",
+      "evidence": "integration.txt last line vs main-integration.txt last line",
+      "reproduced": true,
+      "fix": "Propose in the ledger: replace that sentence with 't_abx.py prints lock-forced focus checks as NOT-EXERCISED and they do not set exit 1'."
+    },
+    {
+      "id": "V81-2",
+      "severity": "nit",
+      "lens": "correctness (pre-existing, out of scope)",
+      "location": "stealth-check/t_abx.py:70 and :497",
+      "claim": "Lock detection reads PRE_FRONT once, at run start. If the screen locks after launch, the focus checks still measure vacuously and report PASS (same on main). Not introduced by this PR.",
+      "evidence": "t_abx.py:497 `PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)` is the only writer; :70 is the only reader",
+      "reproduced": false,
+      "fix": "Treat focus checks as NOT-EXERCISED when any SAMPLES entry during the run shows com.apple.loginwindow frontmost."
+    }
+  ],
+  "summary": "PR 84 rebased cleanly onto origin/main 95cf648. Unit suite green (344). Screen locked for every run. Branch: 74 PASS, 0 FAIL, 3 not exercised, exit 0; main on the same local probe: 74 PASS, 3 FAIL, exit 1, same checks, only the 3 lock-forced focus checks differ. A forced real failure on the branch still exits 1 with the summary counting it. The 7 removed/changed t_abx.py lines since the tests commit are ruled accepted in DECISIONS.md. No abx/abx or CDP changes, so no new tell. Unlocked end-to-end run and the focus checks are not-exercised (locked screen). Two nits, no blocking."
+}

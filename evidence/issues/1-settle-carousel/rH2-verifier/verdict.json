@@ -1,0 +1,25 @@
+{
+  "stage": "issue-1-verifier",
+  "round": 2,
+  "role": "verifier (fresh, burn-down loop 3 round 2, narrowed re-verify after fix wave rf1-coder; folder rH2-verifier, not r2-verifier, so loop 1's committed r2-verifier evidence is not overwritten - same convention as rH-verifier)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 1 --comments",
+    "evidence/issues/1-settle-carousel/gates.txt", "evidence/issues/1-settle-carousel/rH-verifier/verdict.json",
+    "evidence/issues/1-settle-carousel/rH-verifier/settle_repro.py", "evidence/issues/1-settle-carousel/rH-verifier/matrix_real_chrome.txt",
+    "evidence/issues/1-settle-carousel/rf1-coder/verdict.json", "evidence/issues/1-settle-carousel/rf1-coder/v1_repro.txt",
+    "git diff 253bcf8 22f2944 (fix wave: DECISIONS.md, skills/browser/SKILL.md, rf1-coder evidence)",
+    "abx/abx/cli.py (settle nav_s=1.5 on click, cycling line)", "abx/abx/page.py Tab.settle"
+  ],
+  "checks": [
+    {"name": "unit suite on HEAD 22f2944 (merge-base = origin/main c7fe6a6): 278 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched: git diff 735c901..HEAD over abx/tests, stealth-check/t_abx.py, stealth-check/www is empty; fix wave 253bcf8..22f2944 changes no code (abx/abx diff empty) and no test line, so no new DECISIONS ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py on HEAD 22f2944: 70 PASS, 0 FAIL, exit 0, incl. 'settle: carousel page settles fast on open and click' (open 2.1 s, click 2.3 s, no timeouts), slow.html 3.6 s complete, and the focus checks (screen unlocked, frontmost com.google.Chrome)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when): local carousel.html in throwaway real Chrome settles fast on branch (open 2.11 s / click 2.62 s, settle: cycling) vs main timeout (20.33 s / 10.85 s)", "result": "pass", "evidence": "regression_table.txt"},
+    {"name": "main-vs-branch regression run, same 30 cases same order (rH-verifier/settle_repro.py), branch 22f2944 vs main c7fe6a6: no case where main does better except the recorded, flagged trade-off rows (8a dots, 8b blink, 8c carousel-spa, carousel-nav 'Go late' = V-1), all of which print `settle: cycling`. The only 'branch slower' row, stream-carousel.html (6.66 s vs 4.53 s), is main returning mid-stream without STREAM-COMPLETE (w21 of w33) while the branch has it, i.e. the branch is better. Stream, refilter, hidden nodes, tickers/clocks, slow, static rows equal within 0.13 s (raw: regression.jsonl, regression.txt)", "result": "pass", "evidence": "regression_table.txt"},
+    {"name": "V-1 fix (docs) matches behaviour: after click 'Go late' on carousel-nav.html the branch prints `settle: cycling` and url= still carousel-nav.html (as DECISIONS #1 and SKILL.md now say); main lands on landed.html at 4.46 s; 'Go soon' (1.0 s) lands on both", "result": "pass", "evidence": "v1_nav_stdout.txt"},
+    {"name": "V-1 documented backstop works: after the early return, `abx wait --text LANDED-PAGE` exits 0 in 1.99 s on url=landed.html?from=late and the text contains LANDED-PAGE", "result": "pass", "evidence": "v1_backstop.txt"}
+  ],
+  "findings": [],
+  "summary": "Narrowed round 2 after fix wave rf1-coder (docs-only, commit 22f2944). V-1 is resolved: DECISIONS #1 now lists the late-script-navigation member of the recorded trade-off and SKILL.md says the url= line can still show the clicked-from page; both match the raw behaviour (branch returns at 2.62 s with settle: cycling on the old url; main 4.46 s on the new page) and the documented backstop `abx wait --text` reaches the landed page. The fix wave touches no code and no test. Unit 278 pass; integration 70 PASS 0 FAIL with focus checks exercised (screen unlocked); tests untouched since 735c901. Main-vs-branch on 30 real-Chrome cases: carousel issue page 2.1/2.6 s vs main 20.3/10.9 s timeouts; no unflagged loss, no case where main does better outside the recorded flagged trade-off rows. Open nits V-2 (hash poll cost) and V-3 (site note) from rH-verifier were not in this fix wave and are unchanged."
+}

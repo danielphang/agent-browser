@@ -1,0 +1,27 @@
+--- mainabx/abx/abx/page.py	2026-12-07 15:34:02
++++ dbgabx/abx/page.py	2026-12-07 16:50:30
+@@ -463,12 +463,22 @@
+     # ---- isolated world ---------------------------------------------------------------------------------------
+     async def _world(self, method, params, ctx_key):
+         """Send a call that runs in the abx isolated world (created on demand; forgotten when a call fails)."""
++        import os as _os
++        def _log(m):
++            if _os.environ.get("ABX_WORLD_LOG"):
++                open(_os.environ["ABX_WORLD_LOG"], "a").write(m + "\n")
+         try:
+             if self.ctx is None:
+                 r = await self.send("Page.createIsolatedWorld", {"frameId": self.target_id, "worldName": "abx"})
+                 self.ctx = r["executionContextId"]
+-            return await self.send(method, {**params, ctx_key: self.ctx})
+-        except CDPError:
++                _log(f"{self.target_id[:6]} created {self.ctx}")
++            out = await self.send(method, {**params, ctx_key: self.ctx})
++            if method == "Runtime.evaluate" and "location.href" in params.get("expression", ""):
++                v = (out.get("result") or {}).get("value")
++                _log(f"{self.target_id[:6]} ctx={self.ctx} {method} -> {str(v)[:90]}")
++            return out
++        except CDPError as e:
++            _log(f"{self.target_id[:6]} ctx={self.ctx} {method} CDPError {str(e)[:80]}")
+             self.ctx = None
+             raise
+ 

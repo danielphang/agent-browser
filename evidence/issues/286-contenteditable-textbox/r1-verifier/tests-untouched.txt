@@ -1,0 +1,20 @@
+$ git log --oneline f1447eba..HEAD
+52c1c0ef docs(evidence): #286 coder round 1 evidence and report
+aea3658b fix(snapshot): list an editor with no ARIA role as a textbox (#286)
+b0b017f0 test(snapshot): tests for #286
+
+$ git diff b0b017f0 HEAD -- abx/tests stealth-check/t_abx.py   (after the tests commit)
+exit 0 (empty above = untouched)
+
+$ git diff f1447eba b0b017f0 --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/ax_editors.json  | 7567 ++++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_snapshot.py |   45 +
+ stealth-check/t_abx.py     |   38 +
+ 3 files changed, 7650 insertions(+)
+
+$ removed lines in the tests commit (git diff f1447eba b0b017f0 -- abx/tests stealth-check/t_abx.py | grep "^-" | grep -v "^---")
+removed-line count: 0
+$ git diff --numstat f1447eba HEAD -- abx/tests stealth-check/t_abx.py
+7567	0	abx/tests/ax_editors.json
+45	0	abx/tests/test_snapshot.py
+38	0	stealth-check/t_abx.py

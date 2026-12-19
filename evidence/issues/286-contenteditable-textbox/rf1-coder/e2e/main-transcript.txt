@@ -1,0 +1,195 @@
+$ abx open http://127.0.0.1:8842/fields.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8842/fields.html title=fields
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-src/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-src/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-src/abx
+Installed 7 packages in 9ms
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/fields.html · fields
+- StaticText "has text" [e99]
+--- stderr
+
+
+$ abx snapshot --find san jose
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/fields.html · fields
+(nothing matches "san jose")
+--- stderr
+
+
+$ abx open http://127.0.0.1:8842/rte-long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8842/rte-long.html title=rte-long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/rte-long.html · rte-long
+- heading "Edit post" [e145]
+- iframe "Rich Text Area" -> about:srcdoc
+  - heading "Opening hours" [f1e147]
+  - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e150]
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e152]
+--- stderr
+
+
+$ abx snapshot --find closed on public
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/rte-long.html · rte-long
+- iframe "Rich Text Area" -> about:srcdoc
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e152]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8842/long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8842/long.html title=long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e158]
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e159]
+- textbox "Long password" = "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••…" [e160]
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e168]
+- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e171]
+- StaticText "The bare div ends with the word zebra." [e173]
+- StaticText "short text" [e174]
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/long.html · long
+- StaticText "The bare div ends with the word zebra." [e173]
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/long.html · long
+(nothing matches "walrus")
+--- stderr
+
+
+$ abx snapshot --find heron
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/long.html · long
+(nothing matches "heron")
+--- stderr
+
+
+$ abx open http://127.0.0.1:8842/edges.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8842/edges.html title=edges
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/edges.html · edges
+- StaticText "Paragraph two ends with the word zebra." [e188]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8842/nested.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8842/nested.html title=nested
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/nested.html · nested
+- StaticText "tab child" [e257]
+- StaticText "deep tab" [e258]
+- StaticText "Hello" [e260]
+- StaticText "@ann" [e261]
+- StaticText "there" [e262]
+- StaticText "span tab" [e263]
+- StaticText "deeper" [e264]
+- link "a link in link" [e265] -> http://127.0.0.1:8842/page2.html
+- StaticText "caption text" [e271]
+- StaticText "island" [e272]
+- StaticText "nested editable" [e273]
+- StaticText "inner ce true" [e274]
+- StaticText "host in wrappers" [e275]
+- StaticText "li tab" [e278]
+- button "btn in editor" [e279]
+- heading "editable title" [e281]
+- textbox "Role box" = "tab in role box" [e283]
+--- stderr
+
+
+$ abx type e257  Q
+exit 1
+--- stdout
+error: not clickable (not an element)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf1-286-main-d85lsy8x/home/runs/2026-12-08/163445-type.png
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8842/nested.html · nested
+- StaticText "tab child" [e257]
+- StaticText "deep tab" [e258]
+- StaticText "Hello" [e260]
+- StaticText "@ann" [e261]
+- StaticText "there" [e262]
+- StaticText "span tab" [e263]
+- StaticText "deeper" [e264]
+- link "a link in link" [e265] -> http://127.0.0.1:8842/page2.html
+- StaticText "caption text" [e271]
+- StaticText "island" [e272]
+- StaticText "nested editable" [e273]
+- StaticText "inner ce true" [e274]
+- StaticText "host in wrappers" [e275]
+- StaticText "li tab" [e278]
+- button "btn in editor" [e279]
+- heading "editable title" [e281]
+- textbox "Role box" = "tab in role box" [e283]
+--- stderr
+
+

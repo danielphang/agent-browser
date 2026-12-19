@@ -1,0 +1,18 @@
+{
+  "stage": "issue-13-coder-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/13-retry-after-backoff/r1-review/empty-url-repro.txt", "evidence/issues/13-retry-after-backoff/r1-review/empty_url_repro.py",
+    "evidence/issues/13-retry-after-backoff/r3-coder/verdict.json", "abx/abx/cli.py", "abx/abx/page.py", "abx/abx/pace.py", "abx/tests/test_status.py"],
+  "checks": [
+    {"name": "red: 2 new RV1 tests in tests/test_status.py fail before the fix (hold lands on '' instead of busy.test / ok.test)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (159 passed) incl. CDP allowlist; no new CDP method (Tab.location reuses isolated-world Runtime.evaluate / Page.getNavigationHistory)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "reviewer's repro after the fix: 'backoff: HTTP 429 from busy.test', backoff {'busy.test': 1}", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "tests changed: only additions to abx/tests/test_status.py (+19), nothing removed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "real-Chrome timing of the url=? case followed by a 429", "result": "not-exercised", "evidence": "the 5 s location() timeout cannot be forced on a local probe page without a slow-load fixture; code path covered by fakes only, same as the reviewer (reproduced=false)"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "this agent is not lane A (only lane A runs integration); change is 2 lines inside check_status, no new CDP method"}
+  ],
+  "findings": [],
+  "summary": "RV1 fixed in abx/abx/cli.py check_status: when act's url read timed out (self.url == ''), the location is re-read; if it is still unreadable the hold falls back to the domain the act paced (self.domain), so a 429 never holds domain ''. Two tests added in test_status.py (re-read succeeds -> busy.test; still unreadable -> act domain), both red before the fix. Unit 159 passed. Deviation from the reviewer's suggestion: used both remedies (re-read, then self.domain) because self.domain alone holds the origin site on a cross-domain click."
+}

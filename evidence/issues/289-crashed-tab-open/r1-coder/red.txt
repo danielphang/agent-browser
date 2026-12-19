@@ -1,0 +1,43 @@
+$ cd abx && uv run pytest -q   # tests commit only, abx code = origin/main a154b241
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+...............FF....................................................... [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+___________________ test_open_loads_the_url_in_a_crashed_tab ___________________
+
+crashed_tab = <test_hung_page.PageSession object at 0x1080f9550>
+capsys = <_pytest.capture.CaptureFixture object at 0x1080178a0>
+
+    def test_open_loads_the_url_in_a_crashed_tab(crashed_tab, capsys):
+        code, out = run_abx(["open", URL], capsys)
+>       assert (code, out[0]) == (0, "ok")
+E       AssertionError: assert (3, 'error: p...hen continue') == (0, 'ok')
+E         
+E         At index 0 diff: 3 != 0
+E         Use -v to get more diff
+
+tests/test_hung_page.py:113: AssertionError
+_______ test_a_command_on_a_crashed_tab_says_so_and_that_open_reloads_it _______
+
+crashed_tab = <test_hung_page.PageSession object at 0x108545f90>
+capsys = <_pytest.capture.CaptureFixture object at 0x108017790>
+
+    def test_a_command_on_a_crashed_tab_says_so_and_that_open_reloads_it(crashed_tab, capsys):
+        code, out = run_abx(["snapshot"], capsys)
+>       assert code == 1
+E       assert 3 == 1
+
+tests/test_hung_page.py:119: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_open_loads_the_url_in_a_crashed_tab - As...
+FAILED tests/test_hung_page.py::test_a_command_on_a_crashed_tab_says_so_and_that_open_reloads_it
+2 failed, 757 passed in 68.74s (0:01:08)
+[exit 1]

@@ -1,0 +1,13 @@
+$ git diff --stat 6df3e51..HEAD -- . ":(exclude)evidence"
+ DECISIONS.md | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+$ git diff --stat c072d48..HEAD -- . ":(exclude)evidence"  (since r3-verifier commit: fix wave rvf1 + review)
+(empty = nothing outside evidence/)
+$ git log --merges --oneline 093d37a..HEAD
+(empty = no merge commits)
+$ git log -p --first-parent --no-merges c072d48..HEAD -- abx/tests stealth-check/t_abx.py
+(empty = no test line changed since the r3-verified state)
+$ git diff --numstat 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+22	0	abx/tests/test_pace.py
+40	0	abx/tests/test_status.py

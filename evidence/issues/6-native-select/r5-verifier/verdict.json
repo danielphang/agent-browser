@@ -1,0 +1,98 @@
+{
+  "stage": "issue-6-verify",
+  "round": 5,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 (body + comments)",
+    "evidence/issues/6-native-select/r4-verifier/verdict.json",
+    "evidence/issues/6-native-select/r4-verifier/verify.sh",
+    "evidence/issues/6-native-select/rf4-coder/verdict.json",
+    "evidence/issues/6-native-select/rf4-coder/repro.sh",
+    "evidence/issues/6-native-select/rf4-coder/repro-after.txt",
+    "git diff a3d2261 a3c3d37 -- abx skills DECISIONS.md (fix wave rf4: abx/abx/cli.py, abx/tests/test_select.py, skills/browser/SKILL.md, DECISIONS.md)",
+    "git diff 3648171 a3c3d37 -- abx/tests stealth-check/t_abx.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at a3c3d37 (branch based on current origin/main 6551031): 331 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py on the branch: 74 PASS incl. the 3 select: checks; the only FAILs are the 3 focus checks marked NOT EXERCISED: screen locked",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus/front-app checks (3)",
+      "result": "not-exercised",
+      "evidence": "screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt FAIL lines say NOT EXERCISED"
+    },
+    {
+      "name": "main-vs-branch regression: t_abx.py on an archive of origin/main 6551031 gives 71 PASS with the same 3 lock-forced FAILs; every check main passes also passes on the branch; the branch adds the 3 select: checks",
+      "result": "pass",
+      "evidence": "regression-compare.txt"
+    },
+    {
+      "name": "main-vs-branch, same select reproduction (16 cases): main has no select command (argparse exit 2 on every case, verify-main.txt); branch results in verify-branch.txt",
+      "result": "pass",
+      "evidence": "verify-main.txt"
+    },
+    {
+      "name": "tests diff: the fix wave adds one test and changes one assert line (V8 test, line added in 55daadf); ruled accepted by this verifier in DECISIONS.md 'Verifier r5 ruling'; since tests commit 3648171 the only other removed lines are the 2 ruled in r4",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "the changed V8 test and the new V12 test are red on the pre-fix cli.py (a3d2261) with a3c3d37 tests: 2 failed",
+      "result": "pass",
+      "evidence": "red-check.txt"
+    },
+    {
+      "name": "no new CDP method or script value setting in the fix wave's abx lines; allowlist test passes",
+      "result": "pass",
+      "evidence": "allowlist.txt"
+    },
+    {
+      "name": "issue proof (select.html, throwaway Chrome 9363): Country -> United States exit 0 'selected: \"United States\"', value us, keydowns on the select, trusted input+change, progFocus 0 [verify-branch.txt (=== issue proof)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "V12 re-check: Hot -> Canada (keydown swallowed, page navigates, nothing selected) now prints 'not read back: the page changed after typing \"C\", which can select only \"Canada\" here; snapshot to check' exit 0, no 'selected:' line; probe changes [] [verify-branch.txt (=== new (C2-1 assumption))]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "V8 path after the fix: jump menu Go -> Canada 3/3 exit 0 with the 'not read back:' line and url=...v=ca; trusted input+change on the select; V4 guard (Go -> United States) still errors exit 1 [verify-branch.txt (=== V8 run 1-3, V4 guard)]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "earlier fixes unchanged: V7 re-render (sync 2/2 and async 300 ms) stops with 'the page replaced the dropdown', V9 Cobalt refused, V10 Lock disabled, Shirt/Color/Grouped still selected [verify-branch.txt]",
+      "result": "pass",
+      "evidence": "verify-branch.txt"
+    },
+    {
+      "name": "real macOS NSMenu visible (screen unlocked)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: com.apple.loginwindow (screen locked)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V13",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_select.py:346 test_select_jump_menu_whose_wanted_option_navigates_reports_selected",
+      "claim": "The test's name and docstring ('reports_selected', 'that is the option chosen') still describe the old behaviour; after rf4 it asserts the 'not read back:' line, not 'selected:'. A reader may think the V12 fix and this test contradict each other.",
+      "evidence": "tests-diff.txt",
+      "reproduced": true,
+      "fix": "Rename to ..._reports_not_read_back and reword the docstring (a rename/docstring edit is a changed test line; the next verifier rules it)."
+    }
+  ],
+  "summary": "Narrowed round 5 for #6 (fix wave rf4: 6245256 tests + a3c3d37 fix). V12 (blocking in r4) is fixed and re-proved on a real page in a throwaway Chrome (9363, local probe 8807): the keydown-swallowing select that navigates now gets 'not read back: ... snapshot to check' (exit 0) instead of 'selected: \"Canada\"'; abx prints 'selected:' only after a successful read. The jump menu Go -> Canada gets the same honest line 3/3 with trusted input+change; V4 guard, V7, V9, V10 and the issue proof (select.html Country -> United States, trusted keys + input/change) hold. Unit 331 passed; both changed/new tests red on the pre-fix cli.py. Integration 74 PASS vs main 71 PASS, none missing; only the 3 lock-forced focus checks fail on both (not exercised, screen locked). Main has no select command (exit 2 on all 16 cases). No new CDP method. I accepted the one changed test line in DECISIONS.md ('Verifier r5 ruling'). One nit in the fix wave's diff (V13, stale test name). Visible NSMenu and focus checks not exercised (screen locked)."
+}

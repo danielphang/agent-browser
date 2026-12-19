@@ -1,0 +1,30 @@
+$ grep -n "before its window is shown\|only on documents created\|proposed as a .needs-user. follow-up\|Closes #62 (partly" TELLS.md DECISIONS.md evidence/issues/62-outer-zero-hidden/REPORT.md
+evidence/issues/62-outer-zero-hidden/REPORT.md:57:- **R1** (should-fix) A12 describes the tell as 'whenever the page's document was created while the page was hidden', says the integration-run [0,0] happened 'before its window is shown', says the value 'stays 0 ... until the next document', and DECISIONS gives 'keep the agent window visible while pages load' as the mitigation. The cited raw file contradicts this: in outer-integration-stale.txt the SAME document (probe pid dc9ig9iq) reports outer [0,0] with visibilityState=visible, then [1200,1546] 160 ms later, still visible. So there is a second form of the tell: a transient 0 on a visible page at first script run that recovers inside the document. The row misattributes it to hidden state, and the stated mitigation does not cover it. A future reader would wrongly conclude a visible window is safe. — claims-crosscheck.txt (last block: outer-integration-stale.txt lines 1-2, same pid, vis visible, [0,0] then [1200,1546])
+evidence/issues/62-outer-zero-hidden/REPORT.md:58:- **R2** (should-fix) The PR closes #62 but the issue's own open question (occluded, unminimised window on an unlocked screen) is only 'proposed as a needs-user follow-up', with no issue number. Merging closes the only tracker for that question. The merge rule needs deferred items in ONE follow-up issue cited in REPORT.md and the PR body. REPORT.md does not exist yet either. — gh pr view 97 body: 'Closes #62 (partly: the unlocked-screen occlusion question is not-exercised ...)'; DECISIONS.md:152-153 'proposed as a `needs-user` follow-up'; evidence/issues/62-outer-zero-hidden/ has no REPORT.md
+[exit 0 ; 1 = no stale wording]
+
+$ grep -n "A12" TELLS.md
+18:| A10 | Fully occluded window → page `hidden`, timers/rAF throttled (reliability + tell; `env.timing.coarse`, `beh.focus.never_visible`) | keep agent windows partially visible / on a separate Space?; rely on focus emulation. A hidden page also reports `outerWidth/outerHeight = 0` on new documents (A12) | cover window fully, probe `vis` + input timing | RESEARCH |
+20:| A12 | `outerWidth`/`outerHeight` = 0 on a headful page (reads as headless, A4: `outer > inner` fails; inner size stays correct). Two forms. (a) A document created while its page is hidden (A10) reports `[0,0]` for the rest of its life. Observed with a throwaway Chrome and the screen locked: a fresh load in a visible window reports the real size and keeps it after the page goes hidden; every later reload or navigation reports `[0,0]`, in the foreground tab, a background tab, a minimised window and a covered window alike, and it stays 0 after the window is restored. Whether a later document loaded while visible recovers is untested (screen stayed locked). (b) A visible page can report `[0,0]` briefly at first: in one integration run the same document read `[0,0]` with `visibilityState=visible`, then `[1200,1546]` 160 ms later | (a) keep the agent window visible (not minimised, screen unlocked) while pages load; (b) none known. Never emulate or patch window sizes (B7) | `evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py` (fresh load, reloads, background tab, minimised, covered by a second window, then each undone). Open (#98): does an occluded but unminimised window on an **unlocked** screen report 0, and how often and how long does (b) happen? | (a) OBSERVED locally, screen locked (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`; `evidence/issues/16-local-probes/r1-verifier/outer-repro.txt`); (b) OBSERVED once (`evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt` lines 1-2); unlocked occlusion RESEARCH (#98) |
+94:| `env.headless.traits` | A3, A4, A12 | TESTED (headful, visible); A12 `outer = 0` when a document loads hidden, and briefly on a visible page (#98) |
+
+$ sed -n 142,153p DECISIONS.md
+- Evidence: `evidence/issues/19-named-profiles/r1-coder/` (unit.txt, live-profiles.txt: two profiles side by side).
+
+## outer size 0 on hidden pages (2026-12-04, #62)
+- New tell A12 in `TELLS.md`, two forms: (a) a document created while its page is hidden reports
+  `outerWidth/outerHeight = 0` (inner size correct) for its whole life, which reads as headless. Seen only with the
+  screen locked so far (`evidence/issues/62-outer-zero-hidden/r1-coder/research.txt`). (b) a visible page reported
+  `[0,0]` and then its real size 160 ms later in the same document
+  (`evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt` lines 1-2).
+- No abx change: abx neither reads nor sets window size, and patching `outerWidth` in the page or sending
+  `Emulation.*`/`Browser.setWindowBounds` would be a worse tell (B4/B7) and a new CDP method. The operational
+  mitigation (keep the agent window visible while pages load) covers form (a) only; form (b) has no mitigation yet.
+- Open questions, deferred to `needs-user` #98: does an occluded but unminimised window on an unlocked screen report 0
+
+$ cat evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt
+dc9ig9iq 1796397598726 None [0, 0] [1200, 1459] visible False
+dc9ig9iq 1796397598886 None [1200, 1546] [1200, 1459] visible True
+dc9ig9iq 1796397600340 None [1200, 1546] [1200, 1459] visible True
+# same pid dc9ig9iq, vis=visible on line 1 with [0,0]; A12 form (b) and DECISIONS now describe exactly this and say mitigation covers form (a) only
+# stale-wording grep matched only REPORT.md lines 57-58, which quote the r1-review findings verbatim; no match in TELLS.md or DECISIONS.md

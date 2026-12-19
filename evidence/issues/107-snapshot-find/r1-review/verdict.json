@@ -1,0 +1,32 @@
+{
+  "stage": "issue-107-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 107 --json title,body,comments,state",
+    "gh pr diff 115 / gh pr view 115", "abx/abx/page.py", "abx/abx/cli.py", "abx/tests/test_snapshot.py",
+    "README.md", "skills/browser/SKILL.md", "skills/browser/sites/baylandsgolflinks.com.md", "DESIGN-abx.md",
+    "evidence/issues/107-snapshot-find/INTENT.md", "evidence/issues/107-snapshot-find/r1-coder/{verdict.json,proof.txt,unit.txt,red.txt,tests-diff.txt}",
+    "evidence/issues/107-snapshot-find/r1-verifier/{verdict.json,NOTES.txt,e2e.sh,transcript-branch.txt}"],
+  "checks": [
+    {"name": "unit suite on cb6c047 re-run by reviewer: 234 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit d595cc6 (empty diff); tests commit adds 87 lines, removes 0, so no ruling needed; no CDP call added or changed in abx/abx (only grep hit is an unchanged context line)", "result": "pass", "evidence": "tests-diff-and-cdp.txt"},
+    {"name": "issue proof (reviewed the verifier's raw run): `snapshot --max 300 --find far` prints only `button \"Far button\" [e36]` past the cap, and `click e36` then shows `far clicked`", "result": "pass", "evidence": "../r1-verifier/transcript-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "The brief reserves t_abx.py for lane A; a reviewer runs unit tests only. The verifier's e2e on its own ports is ../r1-verifier/transcript-branch.txt."}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "readability", "location": "abx/abx/page.py:84",
+     "claim": "The no-match case pushes a fake row `(0, \"\", \"\", '(nothing matches ...)')` into `rows` so that `row[-1]` picks it up. It works, but a sentinel shaped like a real row is harder to read than building the output lines directly.",
+     "evidence": "page.py:84 `rows = [r for i, r in enumerate(rows) if i in hits] or [(0, \"\", \"\", f'(nothing matches \"{find}\")')]`", "reproduced": true,
+     "fix": "Build the lines directly, e.g. `body = [r[-1] for i, r in enumerate(rows) if i in hits] or [f'(nothing matches \"{find}\")']` in the find branch and `body = [r[-1] for r in rows]` otherwise; then `out = [header] + body`."},
+    {"id": "R2", "severity": "nit", "lens": "usability", "location": "abx/abx/page.py:84",
+     "claim": "When the only match is a named container that the default view leaves out, `--find` says `(nothing matches \"main\")` even though `--all --find main` finds `navigation \"Main\"`. An agent may read this as 'the element is not on the page'.",
+     "evidence": "nomatch-all.txt", "reproduced": true,
+     "fix": "Optional: when `not all_nodes`, add a hint to the note, e.g. `(nothing matches \"main\"; --all also searches containers)`."},
+    {"id": "R3", "severity": "nit", "lens": "docs", "location": "DESIGN-abx.md:75",
+     "claim": "Same as verifier V1: the design's command line `abx snapshot [--all] [--max N]` does not list --find. SKILL.md and README.md are updated.",
+     "evidence": "grep -n snapshot DESIGN-abx.md -> 75:- `abx snapshot [--all] [--max N]` ...", "reproduced": true,
+     "fix": "Add `[--find TEXT]` and one sentence at DESIGN-abx.md:75-79."}
+  ],
+  "summary": "The diff is small and correct. format_snapshot collects rows and, with find, keeps every matching row plus its kept ancestors via a depth-indexed path (page.py:79-84). The cap still applies after filtering, the header stays, and refs, urls and indentation are unchanged. cli.py adds one flag and passes it through, and the snapshot state is still saved first. No CDP change. The tests cover ancestors, case, refs/urls not matched, no match, --all, past-the-cap and the CLI path. SKILL.md, README.md and the baylands site note now advise --find instead of --max 60000. Evidence checks out: re-ran 234 passed, the tests diff is empty, and the verifier's e2e transcript shows a --find ref working for click. Three nits, nothing blocking or should-fix. Proposed follow-up: `text <eN>`, the optional part of the issue that was left out (dedup: no existing issue)."
+}

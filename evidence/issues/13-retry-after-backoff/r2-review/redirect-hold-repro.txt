@@ -1,0 +1,5 @@
+backoff wait on www.example.com: 143s
+hold left on example.com (act domain of the retry): 0s
+hold left on www.example.com: 128s
+=> the retry's before('example.com') waits only the normal gap; Chrome then follows the redirect to www early
+exit=0

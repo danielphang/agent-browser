@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>Select edges r4</title>
+<body>
+<h1>Select edges r4</h1>
+<pre id=out>running</pre>
+<p><label>Hot <select id=hot><option value="">Choose…</option><option value=ca>Canada</option><option value=gb>United Kingdom</option></select></label></p>
+<p><label>Hot was <input id=hotwas></label></p>
+<p id=ar><label>Later <select id=later><option value="">Choose…</option><option value=ca>Canada</option><option value=gb>United Kingdom</option><option value=us>United States</option></select></label></p>
+<script>
+// r4: a select whose keydown (not change) handler swallows the key and navigates: nothing is selected.
+// It records the select's value 50 ms after the key (just before navigating) and shows it on the next page as #hotwas.
+document.getElementById('hot').addEventListener('keydown', e => { e.preventDefault(); setTimeout(() => {
+  sessionStorage.hotWas = 'value=' + JSON.stringify(document.getElementById('hot').value); location.href = 'edge4.html?tag=hotnav'; }, 50); });
+if (sessionStorage.hotWas) document.getElementById('hotwas').value = sessionStorage.hotWas;
+// r4: an async re-render (300 ms after a change, e.g. after a fetch)
+document.getElementById('ar').addEventListener('change', e => {
+  if (e.target.id !== 'later') return;
+  const s = e.target; setTimeout(() => { const c = s.cloneNode(true); c.value = s.value; s.replaceWith(c); }, 300);
+});
+</script>
+<script src=probe.js></script>
+</body>

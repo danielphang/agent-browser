@@ -1,0 +1,684 @@
+$ abx open http://127.0.0.1:8787/edges.html
+[exit 0] [1.61s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.16s]
+--- stdout
+ok
+http://127.0.0.1:8787/edges.html · Edges
+- heading "Edges page" [e20]
+- StaticText "Golf" [e23]
+- textbox "Golf" = "San Francisco golf courses" [e2]
+- StaticText "Tee" [e27]
+- textbox "Tee" = "tee times at baylands golf" [e3]
+- StaticText "Blank" [e30]
+- textbox "Blank" [e4]
+- StaticText "Hebrew" [e33]
+- textbox "Hebrew" = "שלום עולם טוב מאוד" [e5]
+- StaticText "Picky" [e37]
+- textbox "Picky" = "golf courses near" [e6]
+- StaticText "Mail" [e41]
+- textbox "Mail" = "someone@example.com" [e7]
+- StaticText "Site" [e45]
+- textbox "Site" = "https://example.com/path" [e8]
+- StaticText "Phone" [e49]
+- textbox "Phone" = "4155551234567" [e9]
+- StaticText "Secret" [e53]
+- textbox "Secret" = "••••••••••••••" [e10]
+- StaticText "Find" [e54]
+- searchbox "Find" = "baylands golf course" [e11]
+- StaticText "Wipe" [e58]
+- textbox "Wipe" = "erase me please" [e12]
+- StaticText "Day" [e62]
+- spinbutton "Month Month" = "12" [e168]
+- StaticText "/" [e64]
+- spinbutton "Day Day" = "7" [e170]
+- StaticText "/" [e66]
+- spinbutton "Year Year" = "2026" [e172]
+- button "Show date picker Show date picker" [e146]
+- textbox "Rich" = "one two three four" [e68]
+- textbox "Chip" = "Hi there @Bob" [e73]
+- StaticText "Long" [e77]
+- textbox "Long" = "line 1 line 2 line 3 line 4 line 5 line 6 line 7 line 8 line 9 line 10 line 11 line 12 line 13 line …" [e14]
+- StaticText "Shade" [e137]
+- textbox "Shade" = "shadow value text" [e15]
+- StaticText "DUMP{"golf":"San Francisco golf courses","tee":"tee times at baylands golf","blank":"","rtl":"שלום עולם טוב מאוד","picky":"golf courses near","mail":"someone@example.com","site":"https://example.com/path","phone":"4155551234567","secret":"hunter2hunter2","find":"baylands golf course","day":"2026-12-07","wipe":"erase me please","rich":"one twothree four","chip":"Hi there @Bob","long":"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30","shade":"shadow value text","scrollY":0}PMUD" [e177]
+- StaticText "EVLOG[]GOLVE" [e178]
+--- stderr
+
+$ abx type e2  near me
+[exit 0] [3.91s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e3  course
+[exit 0] [3.86s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e5  abc
+[exit 0] [2.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e6  xyz
+[exit 0] [2.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e7 .uk
+[exit 0] [1.89s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e8 /more
+[exit 0] [3.08s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e9 89
+[exit 0] [1.68s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e10 !!
+[exit 0] [1.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e11  today
+[exit 0] [3.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e68  five
+[exit 0] [2.48s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e73  yo
+[exit 0] [2.03s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e15  more
+[exit 0] [2.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e170 9
+[exit 0] [1.63s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e4 hello
+[exit 0] [2.69s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e4  world
+[exit 0] [3.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e12 x --clear
+[exit 0] [1.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e14  END
+[exit 0] [2.46s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.97s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e14 line 31
+[exit 0] [3.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.16s]
+--- stdout
+ok
+Edges page
+
+Golf 
+
+Tee 
+
+Blank 
+
+Hebrew 
+
+Picky 
+
+Mail 
+
+Site 
+
+Phone 
+
+Secret 
+
+Find 
+
+Wipe 
+
+Day 
+
+one two
+
+three four five
+
+Hi there @Bob yo
+
+Long 
+
+DUMP{"golf":"San Francisco golf courses near me","tee":"tee times at baylands golf course","blank":"hello world","rtl":" abcשלום עולם טוב מאוד","picky":"golf courses near xyz","mail":"someone@example.com.uk","site":"https://example.com/path/more","phone":"415555123456789","secret":"hunter2hunter2!!","find":"baylands golf course today","day":"2026-12-09","wipe":"x","rich":"one twothree four five","chip":"Hi there @Bob yo","long":"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30 END\nline 31","shade":"shadow value text more","scrollY":0}PMUD
+EVLOG[["golf","mousedown","","",0,1,2548.7,0],["golf","focus","","",0,1,2549.5,0],["golf","mouseup","","",0,1,2649.3,0],["golf","keydown","Meta","MetaLeft",1,1,2652,0],["golf","keydown","ArrowRight","ArrowRight",1,1,2712.8,0],["golf","keyup","ArrowRight","ArrowRight",1,1,2828.1,0],["golf","keyup","Meta","MetaLeft",0,1,2932,0],["golf","keydown"," ","Space",0,1,2986.8,0],["golf","keypress"," ","Space",0,1,2986.8,0],["golf","keyup"," ","Space",0,1,3091.7,0],["golf","keydown","n","KeyN",0,1,3263.1,0],["golf","keypress","n","KeyN",0,1,3263.1,0],["golf","keyup","n","KeyN",0,1,3363.5,0],["golf","keydown","e","KeyE",0,1,3596,0],["golf","keypress","e","KeyE",0,1,3596,0],["golf","keyup","e","KeyE",0,1,3710.1,0],["golf","keydown","a","KeyA",0,1,4023,0],["golf","keypress","a","KeyA",0,1,4023,0],["golf","keyup","a","KeyA",0,1,4129.1,0],["golf","keydown","r","KeyR",0,1,4232.2,0],["golf","keypress","r","KeyR",0,1,4232.2,0],["golf","keyup","r","KeyR",0,1,4295,0],["golf","keydown"," ","Space",0,1,4441.6,0],["golf","keypress"," ","Space",0,1,4441.6,0],["golf","keyup"," ","Space",0,1,4535.1,0],["golf","keydown","m","KeyM",0,1,4783.7,0],["golf","keypress","m","KeyM",0,1,4783.7,0],["golf","keyup","m","KeyM",0,1,4874.1,0],["golf","keydown","e","KeyE",0,1,5047.9,0],["golf","keypress","e","KeyE",0,1,5047.9,0],["golf","keyup","e","KeyE",0,1,5169.7,0],["tee","mousedown","","",0,1,5948.7,0],["tee","focus","","",0,1,5949,0],["tee","mouseup","","",0,1,6071.5,0],["tee","keydown","Meta","MetaLeft",1,1,6074.6,0],["tee","keydown","ArrowDown","ArrowDown",1,1,6190.3,0],["tee","keyup","ArrowDown","ArrowDown",1,1,6286.9,0],["tee","keyup","Meta","MetaLeft",0,1,6388.7,0],["tee","keydown"," ","Space",0,1,6466.3,0],["tee","keypress"," ","Space",0,1,6466.3,0],["tee","keyup"," ","Space",0,1,6529.9,0],["tee","keydown","c","KeyC",0,1,6787.4,0],["tee","keypress","c","KeyC",0,1,6787.4,0],["tee","keyup","c","KeyC",0,1,6887.4,0],["tee","keydown","o","KeyO",0,1,7667,0],["tee","keypress","o","KeyO",0,1,7667,0],["tee","keyup","o","KeyO",0,1,7784.5,0],["tee","keydown","u","KeyU",0,1,8154.7,0],["tee","keypress","u","KeyU",0,1,8154.7,0],["tee","keyup","u","KeyU",0,1,8231.2,0],["tee","keydown","r","KeyR",0,1,8408,0],["tee","keypress","r","KeyR",0,1,8408,0],["tee","keyup","r","KeyR",0,1,8505.1,0],["tee","keydown","s","KeyS",0,1,8721.4,0],["tee","keypress","s","KeyS",0,1,8721.4,0],["tee","keyup","s","KeyS",0,1,8782.2,0],["tee","keydown","e","KeyE",0,1,8915.7,0],["tee","keypress","e","KeyE",0,1,8915.7,0],["tee","keyup","e","KeyE",0,1,8975.2,0],["rtl","mousedown","","",0,1,9914.2,0],["rtl","focus","","",0,1,9914.4,0],["rtl","mouseup","","",0,1,9975.2,0],["rtl","keydown","Meta","MetaLeft",1,1,9976.7,0],["rtl","keydown","ArrowRight","ArrowRight",1,1,10096.4,0],["rtl","keyup","ArrowRight","ArrowRight",1,1,10168.5,0],["rtl","keyup","Meta","MetaLeft",0,1,10236.8,0],["rtl","keydown"," ","Space",0,1,10295.3,0],["rtl","keypress"," ","Space",0,1,10295.3,0],["rtl","keyup"," ","Space",0,1,10372,0],["rtl","keydown","a","KeyA",0,1,10573.4,0],["rtl","keypress","a","KeyA",0,1,10573.4,0],["rtl","keyup","a","KeyA",0,1,10655.1,0],["rtl","keydown","b","KeyB",0,1,10791.1,0],["rtl","keypress","b","KeyB",0,1,10791.1,0],["rtl","keyup","b","KeyB",0,1,10846.6,0],["rtl","keydown","c","KeyC",0,1,11002,0],["rtl","keypress","c","KeyC",0,1,11002,0],["rtl","keyup","c","KeyC",0,1,11068.6,0],["picky","mousedown","","",0,1,11948.7,0],["picky","focus","","",0,1,11949,0],["picky","mouseup","","",0,1,12017.7,0],["picky","keydown","Meta","MetaLeft",1,1,12019.5,0],["picky","keydown","ArrowRight","ArrowRight",1,1,12133.3,0],["picky","keyup","ArrowRight","ArrowRight",1,1,12213.8,0],["picky","keyup","Meta","MetaLeft",0,1,12293.8,0],["picky","keydown"," ","Space",0,1,12378.3,0],["picky","keypress"," ","Space",0,1,12378.3,0],["picky","keyup"," ","Space",0,1,12446.6,0],["picky","keydown","x","KeyX",0,1,12785.5,0],["picky","keypress","x","KeyX",0,1,12785.5,0],["picky","keyup","x","KeyX",0,1,12876.9,0],["picky","keydown","y","KeyY",0,1,12949.7,0],["picky","keypress","y","KeyY",0,1,12949.7,0],["picky","keyup","y","KeyY",0,1,13046.7,0],["picky","keydown","z","KeyZ",0,1,13215.8,0],["picky","keypress","z","KeyZ",0,1,13215.8,0],["picky","keyup","z","KeyZ",0,1,13333,0],["mail","mousedown","","",0,1,14482.2,0],["mail","focus","","",0,1,14482.5,0],["mail","mouseup","","",0,1,14540.3,0],["mail","keydown","Meta","MetaLeft",1,1,14542.7,0],["mail","keydown","ArrowRight","ArrowRight",1,1,14602.5,0],["mail","keyup","ArrowRight","ArrowRight",1,1,14663.5,0],["mail","keyup","Meta","MetaLeft",0,1,14724.4,0],["mail","keydown",".","Period",0,1,14820.7,0],["mail","keypress",".","Period",0,1,14820.7,0],["mail","keyup",".","Period",0,1,14923.7,0],["mail","keydown","u","KeyU",0,1,15096.8,0],["mail","keypress","u","KeyU",0,1,15096.8,0],["mail","keyup","u","KeyU",0,1,15163.7,0],["mail","keydown","k","KeyK",0,1,15464.7,0],["mail","keypress","k","KeyK",0,1,15464.7,0],["mail","keyup","k","KeyK",0,1,15553.5,0],["site","mousedown","","",0,1,16464.2,0],["site","focus","","",0,1,16464.5,0],["site","mouseup","","",0,1,16554,0],["site","keydown","Meta","MetaLeft",1,1,16556,0],["site","keydown","ArrowRight","ArrowRight",1,1,16670.1,0],["site","keyup","ArrowRight","ArrowRight",1,1,16750.4,0],["site","keyup","Meta","MetaLeft",0,1,16802.9,0],["site","keydown","/","Slash",0,1,16916,0],["site","keypress","/","Slash",0,1,16916,0],["site","keyup","/","Slash",0,1,16991.4,0],["site","keydown","m","KeyM",0,1,17207.4,0],["site","keypress","m","KeyM",0,1,17207.4,0],["site","keyup","m","KeyM",0,1,17278.6,0],["site","keydown","o","KeyO",0,1,17459.9,0],["site","keypress","o","KeyO",0,1,17459.9,0],["site","keyup","o","KeyO",0,1,17513.8,0],["site","keydown","r","KeyR",0,1,17676.4,0],["site","keypress","r","KeyR",0,1,17676.4,0],["site","keyup","r","KeyR",0,1,17780.7,0],["site","keydown","e","KeyE",0,1,17949.8,0],["site","keypress","e","KeyE",0,1,17949.8,0],["site","keyup","e","KeyE",0,1,18041,0],["phone","mousedown","","",0,1,19549.2,0],["phone","focus","","",0,1,19549.7,0],["phone","mouseup","","",0,1,19606.1,0],["phone","keydown","Meta","MetaLeft",1,1,19608.8,0],["phone","keydown","ArrowRight","ArrowRight",1,1,19674.4,0],["phone","keyup","ArrowRight","ArrowRight",1,1,19792.5,0],["phone","keyup","Meta","MetaLeft",0,1,19896.3,0],["phone","keydown","8","Digit8",0,1,19964.3,0],["phone","keypress","8","Digit8",0,1,19964.3,0],["phone","keyup","8","Digit8",0,1,20049.3,0],["phone","keydown","9","Digit9",0,1,20246.1,0],["phone","keypress","9","Digit9",0,1,20246.1,0],["phone","keyup","9","Digit9",0,1,20307.5,0],["secret","mousedown","","",0,1,21081.5,0],["secret","focus","","",0,1,21081.9,0],["secret","mouseup","","",0,1,21176.5,0],["secret","keydown","Meta","MetaLeft",1,1,21179.8,0],["secret","keydown","ArrowRight","ArrowRight",1,1,21279.2,0],["secret","keyup","ArrowRight","ArrowRight",1,1,21382.5,0],["secret","keyup","Meta","MetaLeft",0,1,21496.5,0],["secret","keydown","Shift","ShiftLeft",0,1,21585.8,0],["secret","keydown","!","Digit1",0,1,21624.8,0],["secret","keypress","!","Digit1",0,1,21624.8,0],["secret","keyup","!","Digit1",0,1,21686.9,0],["secret","keyup","Shift","ShiftLeft",0,1,21720.1,0],["secret","keydown","Shift","ShiftLeft",0,1,21946.7,0],["secret","keydown","!","Digit1",0,1,21964.6,0],["secret","keypress","!","Digit1",0,1,21964.6,0],["secret","keyup","!","Digit1",0,1,22054.3,0],["secret","keyup","Shift","ShiftLeft",0,1,22095.9,0],["find","mousedown","","",0,1,22981.6,0],["find","focus","","",0,1,22982.1,0],["find","mouseup","","",0,1,23063.8,0],["find","keydown","Meta","MetaLeft",1,1,23067,0],["find","keydown","ArrowRight","ArrowRight",1,1,23171.9,0],["find","keyup","ArrowRight","ArrowRight",1,1,23253,0],["find","keyup","Meta","MetaLeft",0,1,23368.4,0],["find","keydown"," ","Space",0,1,23478,0],["find","keypress"," ","Space",0,1,23478,0],["find","keyup"," ","Space",0,1,23600.6,0],["find","keydown","t","KeyT",0,1,23770.3,0],["find","keypress","t","KeyT",0,1,23770.3,0],["find","keyup","t","KeyT",0,1,23858.1,0],["find","keydown","o","KeyO",0,1,24457.4,0],["find","keypress","o","KeyO",0,1,24457.4,0],["find","keyup","o","KeyO",0,1,24531.9,0],["find","keydown","d","KeyD",0,1,24691.1,0],["find","keypress","d","KeyD",0,1,24691.1,0],["find","keyup","d","KeyD",0,1,24799.1,0],["find","keydown","a","KeyA",0,1,24934.3,0],["find","keypress","a","KeyA",0,1,24934.3,0],["find","keyup","a","KeyA",0,1,25055.7,0],["find","keydown","y","KeyY",0,1,25199.2,0],["find","keypress","y","KeyY",0,1,25199.2,0],["find","keyup","y","KeyY",0,1,25279.9,0],["rich","mousedown","","",0,1,26180.9,0],["rich","focus","","",0,1,26181.2,0],["rich","mouseup","","",0,1,26308.7,0],["rich","keydown","Meta","MetaLeft",1,1,26310,0],["rich","keydown","ArrowDown","ArrowDown",1,1,26384.5,0],["rich","keyup","ArrowDown","ArrowDown",1,1,26462.6,0],["rich","keyup","Meta","MetaLeft",0,1,26523.6,0],["rich","keydown"," ","Space",0,1,26621.7,0],["rich","keypress"," ","Space",0,1,26621.7,0],["rich","keyup"," ","Space",0,1,26690,0],["rich","keydown","f","KeyF",0,1,26796.3,0],["rich","keypress","f","KeyF",0,1,26796.3,0],["rich","keyup","f","KeyF",0,1,26890.4,0],["rich","keydown","i","KeyI",0,1,27054.3,0],["rich","keypress","i","KeyI",0,1,27054.3,0],["rich","keyup","i","KeyI",0,1,27165.5,0],["rich","keydown","v","KeyV",0,1,27356.3,0],["rich","keypress","v","KeyV",0,1,27356.3,0],["rich","keyup","v","KeyV",0,1,27454.3,0],["rich","keydown","e","KeyE",0,1,27684.8,0],["rich","keypress","e","KeyE",0,1,27684.8,0],["rich","keyup","e","KeyE",0,1,27745.5,0],["chip","mousedown","","",0,1,28730.8,0],["chip","focus","","",0,1,28731,0],["chip","mouseup","","",0,1,28823,0],["chip","keydown","Meta","MetaLeft",1,1,28824.3,0],["chip","keydown","ArrowDown","ArrowDown",1,1,28944.9,0],["chip","keyup","ArrowDown","ArrowDown",1,1,29064.7,0],["chip","keyup","Meta","MetaLeft",0,1,29179.4,0],["chip","keydown"," ","Space",0,1,29266.6,0],["chip","keypress"," ","Space",0,1,29266.6,0],["chip","keyup"," ","Space",0,1,29325.6,0],["chip","keydown","y","KeyY",0,1,29416.9,0],["chip","keypress","y","KeyY",0,1,29416.9,0],["chip","keyup","y","KeyY",0,1,29496.6,0],["chip","keydown","o","KeyO",0,1,29631.3,0],["chip","keypress","o","KeyO",0,1,29631.3,0],["chip","keyup","o","KeyO",0,1,29740.7,0],["shade","mousedown","","",0,1,30716.3,0],["shade","focus","","",0,1,30716.9,0],["shade","mouseup","","",0,1,30823.2,0],["shade","keydown","Meta","MetaLeft",1,1,30825.8,0],["shade","keydown","ArrowRight","ArrowRight",1,1,30879.1,0],["shade","keyup","ArrowRight","ArrowRight",1,1,30975.1,0],["shade","keyup","Meta","MetaLeft",0,1,31055.8,0],["shade","keydown"," ","Space",0,1,31136.7,0],["shade","keypress"," ","Space",0,1,31136.7,0],["shade","keyup"," ","Space",0,1,31229.3,0],["shade","keydown","m","KeyM",0,1,31367.5,0],["shade","keypress","m","KeyM",0,1,31367.5,0],["shade","keyup","m","KeyM",0,1,31445.8,0],["shade","keydown","o","KeyO",0,1,32058.6,0],["shade","keypress","o","KeyO",0,1,32058.6,0],["shade","keyup","o","KeyO",0,1,32174.8,0],["shade","keydown","r","KeyR",0,1,32294.5,0],["shade","keypress","r","KeyR",0,1,32294.5,0],["shade","keyup","r","KeyR",0,1,32376.2,0],["shade","keydown","e","KeyE",0,1,32614.6,0],["shade","keypress","e","KeyE",0,1,32614.6,0],["shade","keyup","e","KeyE",0,1,32675.8,0],["day","mousedown","","",0,1,33917.2,0],["day","focus","","",0,1,33918.1,0],["day","mouseup","","",0,1,33998.1,0],["day","keydown","9","Digit9",0,1,34001.3,0],["day","keypress","9","Digit9",0,1,34001.3,0],["day","keyup","9","Digit9",0,1,34120.9,0],["blank","mousedown","","",0,1,35165.2,0],["blank","focus","","",0,1,35165.7,0],["blank","mouseup","","",0,1,35210,0],["blank","keydown","h","KeyH",0,1,35212.1,0],["blank","keypress","h","KeyH",0,1,35212.1,0],["blank","keyup","h","KeyH",0,1,35320.1,0],["blank","keydown","e","KeyE",0,1,35446.5,0],["blank","keypress","e","KeyE",0,1,35446.5,0],["blank","keyup","e","KeyE",0,1,35523.6,0],["blank","keydown","l","KeyL",0,1,36333,0],["blank","keypress","l","KeyL",0,1,36333,0],["blank","keyup","l","KeyL",0,1,36443.6,0],["blank","keydown","l","KeyL",0,1,36650.4,0],["blank","keypress","l","KeyL",0,1,36650.4,0],["blank","keyup","l","KeyL",0,1,36747.9,0],["blank","keydown","o","KeyO",0,1,36857.6,0],["blank","keypress","o","KeyO",0,1,36857.6,0],["blank","keyup","o","KeyO",0,1,36923,0],["blank","mousedown","","",0,1,37746.8,0],["blank","mouseup","","",0,1,37843.7,0],["blank","keydown","Meta","MetaLeft",1,1,37846,0],["blank","keydown","ArrowRight","ArrowRight",1,1,37968.2,0],["blank","keyup","ArrowRight","ArrowRight",1,1,38063.2,0],["blank","keyup","Meta","MetaLeft",0,1,38176.4,0],["blank","keydown"," ","Space",0,1,38235.7,0],["blank","keypress"," ","Space",0,1,38235.7,0],["blank","keyup"," ","Space",0,1,38324.3,0],["blank","keydown","w","KeyW",0,1,38450.5,0],["blank","keypress","w","KeyW",0,1,38450.5,0],["blank","keyup","w","KeyW",0,1,38566.9,0],["blank","keydown","o","KeyO",0,1,38811.4,0],["blank","keypress","o","KeyO",0,1,38811.4,0],["blank","keyup","o","KeyO",0,1,38895.2,0],["blank","keydown","r","KeyR",0,1,39070.6,0],["blank","keypress","r","KeyR",0,1,39070.6,0],["blank","keyup","r","KeyR",0,1,39184.1,0],["blank","keydown","l","KeyL",0,1,39775.1,0],["blank","keypress","l","KeyL",0,1,39775.1,0],["blank","keyup","l","KeyL",0,1,39873.9,0],["blank","keydown","d","KeyD",0,1,40030.3,0],["blank","keypress","d","KeyD",0,1,40030.3,0],["blank","keyup","d","KeyD",0,1,40152.5,0],["wipe","mousedown","","",0,1,41216.3,0],["wipe","focus","","",0,1,41216.9,0],["wipe","mouseup","","",0,1,41306.6,0],["wipe","keydown","Meta","MetaLeft",1,1,41308.2,0],["wipe","keydown","a","KeyA",1,1,41370.3,0],["wipe","keyup","a","KeyA",1,1,41449.2,0],["wipe","keyup","Meta","MetaLeft",0,1,41556.9,0],["wipe","keydown","Backspace","Backspace",0,1,41610.5,0],["wipe","keyup","Backspace","Backspace",0,1,41695.8,0],["wipe","keydown","x","KeyX",0,1,41761.2,0],["wipe","keypress","x","KeyX",0,1,41761.2,0],["wipe","keyup","x","KeyX",0,1,41875.4,0],["long","mousedown","","",0,1,42879.3,0],["long","focus","","",0,1,42879.6,0],["long","mouseup","","",0,1,42974,0],["long","keydown","Meta","MetaLeft",1,1,42976.9,0],["long","keydown","ArrowDown","ArrowDown",1,1,43071.4,0],["long","keyup","ArrowDown","ArrowDown",1,1,43155.5,0],["long","keyup","Meta","MetaLeft",0,1,43234.6,0],["long","keydown"," ","Space",0,1,43320.3,0],["long","keypress"," ","Space",0,1,43320.3,0],["long","keyup"," ","Space",0,1,43439.1,0],["long","keydown","Shift","ShiftLeft",0,1,43565.8,0],["long","keydown","E","KeyE",0,1,43613.2,0],["long","keypress","E","KeyE",0,1,43613.2,0],["long","keyup","E","KeyE",0,1,43707.5,0],["long","keyup","Shift","ShiftLeft",0,1,43732.6,0],["long","keydown","Shift","ShiftLeft",0,1,43935.9,0],["long","keydown","N","KeyN",0,1,43973.4,0],["long","keypress","N","KeyN",0,1,43973.4,0],["long","keyup","N","KeyN",0,1,44094.2,0],["long","keyup","Shift","ShiftLeft",0,1,44125.5,0],["long","keydown","Shift","ShiftLeft",0,1,44321.5,0],["long","keydown","D","KeyD",0,1,44363,0],["long","keypress","D","KeyD",0,1,44363,0],["long","keyup","D","KeyD",0,1,44427.2,0],["long","keyup","Shift","ShiftLeft",0,1,44465.3,0],["long","keydown","Enter","Enter",0,1,44807.6,0],["long","keypress","Enter","Enter",0,1,44807.6,0],["long","keyup","Enter","Enter",0,1,44927.5,0],["long","mousedown","","",0,1,47231.9,0],["long","mouseup","","",0,1,47328.5,0],["long","keydown","Meta","MetaLeft",1,1,47331.4,0],["long","keydown","ArrowDown","ArrowDown",1,1,47405.7,0],["long","keyup","ArrowDown","ArrowDown",1,1,47515.2,0],["long","keyup","Meta","MetaLeft",0,1,47594.4,0],["long","keydown","l","KeyL",0,1,47650.2,0],["long","keypress","l","KeyL",0,1,47650.2,0],["long","keyup","l","KeyL",0,1,47758.1,0],["long","keydown","i","KeyI",0,1,47996.2,0],["long","keypress","i","KeyI",0,1,47996.2,0],["long","keyup","i","KeyI",0,1,48114.4,0],["long","keydown","n","KeyN",0,1,48263.6,0],["long","keypress","n","KeyN",0,1,48263.6,0],["long","keyup","n","KeyN",0,1,48343.3,0],["long","keydown","e","KeyE",0,1,48645.5,0],["long","keypress","e","KeyE",0,1,48645.5,0],["long","keyup","e","KeyE",0,1,48706.2,0],["long","keydown"," ","Space",0,1,48854.9,0],["long","keypress"," ","Space",0,1,48854.9,0],["long","keyup"," ","Space",0,1,48943.9,0],["long","keydown","3","Digit3",0,1,49244.7,0],["long","keypress","3","Digit3",0,1,49244.7,0],["long","keyup","3","Digit3",0,1,49335.7,0],["long","keydown","1","Digit1",0,1,49475.2,0],["long","keypress","1","Digit1",0,1,49475.2,0],["long","keyup","1","Digit1",0,1,49576.5,0]]GOLVE
+Shade
+--- stderr
+
+$ abx open http://127.0.0.1:8787/edges.html
+[exit 0] [1.45s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8787/edges.html · Edges
+- heading "Edges page" [e198]
+- StaticText "Golf" [e201]
+- textbox "Golf" = "San Francisco golf courses" [e181]
+- StaticText "Tee" [e205]
+- textbox "Tee" = "tee times at baylands golf" [e182]
+- StaticText "Blank" [e208]
+- textbox "Blank" [e183]
+- StaticText "Hebrew" [e211]
+- textbox "Hebrew" = "שלום עולם טוב מאוד" [e184]
+- StaticText "Picky" [e215]
+- textbox "Picky" = "golf courses near" [e185]
+- StaticText "Mail" [e219]
+- textbox "Mail" = "someone@example.com" [e186]
+- StaticText "Site" [e223]
+- textbox "Site" = "https://example.com/path" [e187]
+- StaticText "Phone" [e227]
+- textbox "Phone" = "4155551234567" [e188]
+- StaticText "Secret" [e231]
+- textbox "Secret" = "••••••••••••••" [e189]
+- StaticText "Find" [e232]
+- searchbox "Find" = "baylands golf course" [e190]
+- StaticText "Wipe" [e236]
+- textbox "Wipe" = "erase me please" [e191]
+- StaticText "Day" [e240]
+- spinbutton "Month Month" = "12" [e346]
+- StaticText "/" [e242]
+- spinbutton "Day Day" = "7" [e348]
+- StaticText "/" [e244]
+- spinbutton "Year Year" = "2026" [e350]
+- button "Show date picker Show date picker" [e324]
+- textbox "Rich" = "one two three four" [e246]
+- textbox "Chip" = "Hi there @Bob" [e251]
+- StaticText "Long" [e255]
+- textbox "Long" = "line 1 line 2 line 3 line 4 line 5 line 6 line 7 line 8 line 9 line 10 line 11 line 12 line 13 line …" [e193]
+- StaticText "Shade" [e315]
+- textbox "Shade" = "shadow value text" [e194]
+- StaticText "DUMP{"golf":"San Francisco golf courses","tee":"tee times at baylands golf","blank":"","rtl":"שלום עולם טוב מאוד","picky":"golf courses near","mail":"someone@example.com","site":"https://example.com/path","phone":"4155551234567","secret":"hunter2hunter2","find":"baylands golf course","day":"2026-12-07","wipe":"erase me please","rich":"one twothree four","chip":"Hi there @Bob","long":"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30","shade":"shadow value text","scrollY":0}PMUD" [e355]
+- StaticText "EVLOG[]GOLVE" [e356]
+--- stderr
+
+$ abx type e181  near me
+[exit 0] [3.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e182  course
+[exit 0] [2.82s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e184  abc
+[exit 0] [2.43s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e185  xyz
+[exit 0] [2.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e186 .uk
+[exit 0] [3.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e187 /more
+[exit 0] [2.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e188 89
+[exit 0] [1.67s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e189 !!
+[exit 0] [2.10s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e190  today
+[exit 0] [3.09s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e246  five
+[exit 0] [2.60s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e251  yo
+[exit 0] [1.74s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e194  more
+[exit 0] [3.91s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e348 9
+[exit 0] [1.53s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e183 hello
+[exit 0] [3.38s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e183  world
+[exit 0] [2.85s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e191 x --clear
+[exit 0] [1.87s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e193  END
+[exit 0] [3.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.90s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e193 line 31
+[exit 0] [2.86s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.18s]
+--- stdout
+ok
+Edges page
+
+Golf 
+
+Tee 
+
+Blank 
+
+Hebrew 
+
+Picky 
+
+Mail 
+
+Site 
+
+Phone 
+
+Secret 
+
+Find 
+
+Wipe 
+
+Day 
+
+one two
+
+three four five
+
+Hi there @Bob
+
+Long 
+
+DUMP{"golf":"San Francisco golf courses near me","tee":"tee times at baylands golf course","blank":"hello world","rtl":" abcשלום עולם טוב מאוד","picky":"golf courses near xyz","mail":"someone@example.com.uk","site":"https://example.com/path/more","phone":"415555123456789","secret":"hunter2hunter2!!","find":"baylands golf course today","day":"2026-12-09","wipe":"x","rich":"one twothree four five","chip":"Hi there @Bob","long":"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30 END\nline 31","shade":"shadow value text more","scrollY":9}PMUD
+EVLOG[["golf","mousedown","","",0,1,2361.2,0],["golf","focus","","",0,1,2361.7,0],["golf","mouseup","","",0,1,2475.9,0],["golf","keydown","Meta","MetaLeft",1,1,2478.3,0],["golf","keydown","ArrowRight","ArrowRight",1,1,2537.2,0],["golf","keyup","ArrowRight","ArrowRight",1,1,2600.4,0],["golf","keyup","Meta","MetaLeft",0,1,2671.4,0],["golf","keydown"," ","Space",0,1,2757.4,0],["golf","keypress"," ","Space",0,1,2757.4,0],["golf","keyup"," ","Space",0,1,2854.5,0],["golf","keydown","n","KeyN",0,1,3117.5,0],["golf","keypress","n","KeyN",0,1,3117.5,0],["golf","keyup","n","KeyN",0,1,3206.8,0],["golf","keydown","e","KeyE",0,1,3332.7,0],["golf","keypress","e","KeyE",0,1,3332.7,0],["golf","keyup","e","KeyE",0,1,3423.3,0],["golf","keydown","a","KeyA",0,1,3533.1,0],["golf","keypress","a","KeyA",0,1,3533.1,0],["golf","keyup","a","KeyA",0,1,3619,0],["golf","keydown","r","KeyR",0,1,3781.8,0],["golf","keypress","r","KeyR",0,1,3781.8,0],["golf","keyup","r","KeyR",0,1,3862.3,0],["golf","keydown"," ","Space",0,1,4023.2,0],["golf","keypress"," ","Space",0,1,4023.2,0],["golf","keyup"," ","Space",0,1,4088.6,0],["golf","keydown","m","KeyM",0,1,4272.1,0],["golf","keypress","m","KeyM",0,1,4272.1,0],["golf","keyup","m","KeyM",0,1,4389.1,0],["golf","keydown","e","KeyE",0,1,4628.9,0],["golf","keypress","e","KeyE",0,1,4628.9,0],["golf","keyup","e","KeyE",0,1,4737.1,0],["tee","mousedown","","",0,1,5713.6,0],["tee","focus","","",0,1,5713.9,0],["tee","mouseup","","",0,1,5798.6,0],["tee","keydown","Meta","MetaLeft",1,1,5801.7,0],["tee","keydown","ArrowDown","ArrowDown",1,1,5876,0],["tee","keyup","ArrowDown","ArrowDown",1,1,5936.7,0],["tee","keyup","Meta","MetaLeft",0,1,6052.5,0],["tee","keydown"," ","Space",0,1,6117.1,0],["tee","keypress"," ","Space",0,1,6117.1,0],["tee","keyup"," ","Space",0,1,6181.4,0],["tee","keydown","c","KeyC",0,1,6336.1,0],["tee","keypress","c","KeyC",0,1,6336.1,0],["tee","keyup","c","KeyC",0,1,6413.9,0],["tee","keydown","o","KeyO",0,1,6526.3,0],["tee","keypress","o","KeyO",0,1,6526.3,0],["tee","keyup","o","KeyO",0,1,6608.4,0],["tee","keydown","u","KeyU",0,1,6852.9,0],["tee","keypress","u","KeyU",0,1,6852.9,0],["tee","keyup","u","KeyU",0,1,6939.2,0],["tee","keydown","r","KeyR",0,1,7056.9,0],["tee","keypress","r","KeyR",0,1,7056.9,0],["tee","keyup","r","KeyR",0,1,7153.5,0],["tee","keydown","s","KeyS",0,1,7263.7,0],["tee","keypress","s","KeyS",0,1,7263.7,0],["tee","keyup","s","KeyS",0,1,7337.9,0],["tee","keydown","e","KeyE",0,1,7478.9,0],["tee","keypress","e","KeyE",0,1,7478.9,0],["tee","keyup","e","KeyE",0,1,7592.9,0],["rtl","mousedown","","",0,1,8578.3,0],["rtl","focus","","",0,1,8578.7,0],["rtl","mouseup","","",0,1,8662.9,0],["rtl","keydown","Meta","MetaLeft",1,1,8664.2,0],["rtl","keydown","ArrowRight","ArrowRight",1,1,8736.7,0],["rtl","keyup","ArrowRight","ArrowRight",1,1,8845.2,0],["rtl","keyup","Meta","MetaLeft",0,1,8898.2,0],["rtl","keydown"," ","Space",0,1,9002.1,0],["rtl","keypress"," ","Space",0,1,9002.1,0],["rtl","keyup"," ","Space",0,1,9114,0],["rtl","keydown","a","KeyA",0,1,9348.2,0],["rtl","keypress","a","KeyA",0,1,9348.2,0],["rtl","keyup","a","KeyA",0,1,9409.3,0],["rtl","keydown","b","KeyB",0,1,9714.8,0],["rtl","keypress","b","KeyB",0,1,9714.8,0],["rtl","keyup","b","KeyB",0,1,9805.3,0],["rtl","keydown","c","KeyC",0,1,9966.9,0],["rtl","keypress","c","KeyC",0,1,9966.9,0],["rtl","keyup","c","KeyC",0,1,10040.4,0],["picky","mousedown","","",0,1,10943.3,0],["picky","focus","","",0,1,10943.5,0],["picky","mouseup","","",0,1,10993.1,0],["picky","keydown","Meta","MetaLeft",1,1,10994.8,0],["picky","keydown","ArrowRight","ArrowRight",1,1,11047.7,0],["picky","keyup","ArrowRight","ArrowRight",1,1,11132.9,0],["picky","keyup","Meta","MetaLeft",0,1,11224.4,0],["picky","keydown"," ","Space",0,1,11328.5,0],["picky","keypress"," ","Space",0,1,11328.5,0],["picky","keyup"," ","Space",0,1,11415.2,0],["picky","keydown","x","KeyX",0,1,11629,0],["picky","keypress","x","KeyX",0,1,11629,0],["picky","keyup","x","KeyX",0,1,11696.6,0],["picky","keydown","y","KeyY",0,1,11916.8,0],["picky","keypress","y","KeyY",0,1,11916.8,0],["picky","keyup","y","KeyY",0,1,11973.3,0],["picky","keydown","z","KeyZ",0,1,12173.3,0],["picky","keypress","z","KeyZ",0,1,12173.3,0],["picky","keyup","z","KeyZ",0,1,12291.4,0],["mail","mousedown","","",0,1,13297.5,0],["mail","focus","","",0,1,13298,0],["mail","mouseup","","",0,1,13352.2,0],["mail","keydown","Meta","MetaLeft",1,1,13355.2,0],["mail","keydown","ArrowRight","ArrowRight",1,1,13471.2,0],["mail","keyup","ArrowRight","ArrowRight",1,1,13549.8,0],["mail","keyup","Meta","MetaLeft",0,1,13633.3,0],["mail","keydown",".","Period",0,1,13707.6,0],["mail","keypress",".","Period",0,1,13707.6,0],["mail","keyup",".","Period",0,1,13787,0],["mail","keydown","u","KeyU",0,1,14029.6,0],["mail","keypress","u","KeyU",0,1,14029.6,0],["mail","keyup","u","KeyU",0,1,14128.2,0],["mail","keydown","k","KeyK",0,1,14850.8,0],["mail","keypress","k","KeyK",0,1,14850.8,0],["mail","keyup","k","KeyK",0,1,14935.5,0],["site","mousedown","","",0,1,16578.7,0],["site","focus","","",0,1,16579.1,0],["site","mouseup","","",0,1,16721.9,0],["site","keydown","Meta","MetaLeft",1,1,16727.2,0],["site","keydown","ArrowRight","ArrowRight",1,1,16845.1,0],["site","keyup","ArrowRight","ArrowRight",1,1,16925.3,0],["site","keyup","Meta","MetaLeft",0,1,17002.3,0],["site","keydown","/","Slash",0,1,17078.6,0],["site","keypress","/","Slash",0,1,17078.6,0],["site","keyup","/","Slash",0,1,17196.3,0],["site","keydown","m","KeyM",0,1,17396.9,0],["site","keypress","m","KeyM",0,1,17396.9,0],["site","keyup","m","KeyM",0,1,17512.6,0],["site","keydown","o","KeyO",0,1,17646.5,0],["site","keypress","o","KeyO",0,1,17646.5,0],["site","keyup","o","KeyO",0,1,17735.7,0],["site","keydown","r","KeyR",0,1,17948.2,0],["site","keypress","r","KeyR",0,1,17948.2,0],["site","keyup","r","KeyR",0,1,18066.2,0],["site","keydown","e","KeyE",0,1,18228.8,0],["site","keypress","e","KeyE",0,1,18228.8,0],["site","keyup","e","KeyE",0,1,18341.9,0],["phone","mousedown","","",0,1,19429,0],["phone","focus","","",0,1,19429.5,0],["phone","mouseup","","",0,1,19563.5,0],["phone","keydown","Meta","MetaLeft",1,1,19570.7,0],["phone","keydown","ArrowRight","ArrowRight",1,1,19644.9,0],["phone","keyup","ArrowRight","ArrowRight",1,1,19743,0],["phone","keyup","Meta","MetaLeft",0,1,19807.1,0],["phone","keydown","8","Digit8",0,1,19871.6,0],["phone","keypress","8","Digit8",0,1,19871.6,0],["phone","keyup","8","Digit8",0,1,19936.9,0],["phone","keydown","9","Digit9",0,1,20082.3,0],["phone","keypress","9","Digit9",0,1,20082.3,0],["phone","keyup","9","Digit9",0,1,20182.2,0],["secret","mousedown","","",0,1,21161.3,0],["secret","focus","","",0,1,21161.9,0],["secret","mouseup","","",0,1,21287.1,0],["secret","keydown","Meta","MetaLeft",1,1,21291.6,0],["secret","keydown","ArrowRight","ArrowRight",1,1,21406.4,0],["secret","keyup","ArrowRight","ArrowRight",1,1,21502.3,0],["secret","keyup","Meta","MetaLeft",0,1,21623.5,0],["secret","keydown","Shift","ShiftLeft",0,1,21746.2,0],["secret","keydown","!","Digit1",0,1,21784.9,0],["secret","keypress","!","Digit1",0,1,21784.9,0],["secret","keyup","!","Digit1",0,1,21845.2,0],["secret","keyup","Shift","ShiftLeft",0,1,21862.6,0],["secret","keydown","Shift","ShiftLeft",0,1,22107.1,0],["secret","keydown","!","Digit1",0,1,22129.9,0],["secret","keypress","!","Digit1",0,1,22129.9,0],["secret","keyup","!","Digit1",0,1,22198.9,0],["secret","keyup","Shift","ShiftLeft",0,1,22217.4,0],["find","mousedown","","",0,1,23164.1,0],["find","focus","","",0,1,23165.1,0],["find","mouseup","","",0,1,23218.9,0],["find","keydown","Meta","MetaLeft",1,1,23222.1,0],["find","keydown","ArrowRight","ArrowRight",1,1,23326.2,0],["find","keyup","ArrowRight","ArrowRight",1,1,23397,0],["find","keyup","Meta","MetaLeft",0,1,23482.6,0],["find","keydown"," ","Space",0,1,23543.4,0],["find","keypress"," ","Space",0,1,23543.4,0],["find","keyup"," ","Space",0,1,23628,0],["find","keydown","t","KeyT",0,1,24059.7,0],["find","keypress","t","KeyT",0,1,24059.7,0],["find","keyup","t","KeyT",0,1,24152,0],["find","keydown","o","KeyO",0,1,24346.4,0],["find","keypress","o","KeyO",0,1,24346.4,0],["find","keyup","o","KeyO",0,1,24445.2,0],["find","keydown","d","KeyD",0,1,24582.7,0],["find","keypress","d","KeyD",0,1,24582.7,0],["find","keyup","d","KeyD",0,1,24671.1,0],["find","keydown","a","KeyA",0,1,24962.1,0],["find","keypress","a","KeyA",0,1,24962.1,0],["find","keyup","a","KeyA",0,1,25029.6,0],["find","keydown","y","KeyY",0,1,25239.2,0],["find","keypress","y","KeyY",0,1,25239.2,0],["find","keyup","y","KeyY",0,1,25351.2,0],["rich","mousedown","","",0,1,26328.5,0],["rich","focus","","",0,1,26329.6,0],["rich","mouseup","","",0,1,26450.4,0],["rich","keydown","Meta","MetaLeft",1,1,26456.7,0],["rich","keydown","ArrowDown","ArrowDown",1,1,26566.3,0],["rich","keyup","ArrowDown","ArrowDown",1,1,26669.3,0],["rich","keyup","Meta","MetaLeft",0,1,26781,0],["rich","keydown"," ","Space",0,1,26862.8,0],["rich","keypress"," ","Space",0,1,26862.8,0],["rich","keyup"," ","Space",0,1,26926.7,0],["rich","keydown","f","KeyF",0,1,27137.6,0],["rich","keypress","f","KeyF",0,1,27137.6,0],["rich","keyup","f","KeyF",0,1,27215.7,0],["rich","keydown","i","KeyI",0,1,27313.9,0],["rich","keypress","i","KeyI",0,1,27313.9,0],["rich","keyup","i","KeyI",0,1,27379.9,0],["rich","keydown","v","KeyV",0,1,27529.3,0],["rich","keypress","v","KeyV",0,1,27529.3,0],["rich","keyup","v","KeyV",0,1,27649.8,0],["rich","keydown","e","KeyE",0,1,27788.6,0],["rich","keypress","e","KeyE",0,1,27788.6,0],["rich","keyup","e","KeyE",0,1,27897.8,0],["chip","mousedown","","",0,1,28820.1,0],["chip","focus","","",0,1,28820.3,0],["chip","mouseup","","",0,1,28865.6,0],["chip","keydown","Meta","MetaLeft",1,1,28868.8,0],["chip","keydown","ArrowDown","ArrowDown",1,1,28972.5,0],["chip","keyup","ArrowDown","ArrowDown",1,1,29040.4,278],["chip","keyup","Meta","MetaLeft",0,1,29103.9,1045],["chip","keydown"," ","Space",0,1,29157.9,1156],["chip","keypress"," ","Space",0,1,29157.9,1156],["chip","keyup"," ","Space",0,1,29251.2,1156],["chip","keydown","y","KeyY",0,1,29369.7,1156],["chip","keypress","y","KeyY",0,1,29369.7,1156],["chip","keyup","y","KeyY",0,1,29482,1156],["chip","keydown","o","KeyO",0,1,29614.4,1156],["chip","keypress","o","KeyO",0,1,29614.4,1156],["chip","keyup","o","KeyO",0,1,29687.5,1156],["shade","mousedown","","",0,1,31382.6,527],["shade","focus","","",0,1,31383.7,527],["shade","mouseup","","",0,1,31444.6,527],["shade","keydown","Meta","MetaLeft",1,1,31447.7,527],["shade","keydown","ArrowRight","ArrowRight",1,1,31565.1,527],["shade","keyup","ArrowRight","ArrowRight",1,1,31668,527],["shade","keyup","Meta","MetaLeft",0,1,31760,527],["shade","keydown"," ","Space",0,1,31863,527],["shade","keypress"," ","Space",0,1,31863,527],["shade","keyup"," ","Space",0,1,31959.6,527],["shade","keydown","m","KeyM",0,1,32727.6,527],["shade","keypress","m","KeyM",0,1,32727.6,527],["shade","keyup","m","KeyM",0,1,32826.6,527],["shade","keydown","o","KeyO",0,1,32908.3,527],["shade","keypress","o","KeyO",0,1,32908.3,527],["shade","keyup","o","KeyO",0,1,32963.6,527],["shade","keydown","r","KeyR",0,1,33088.3,527],["shade","keypress","r","KeyR",0,1,33088.3,527],["shade","keyup","r","KeyR",0,1,33166.4,527],["shade","keydown","e","KeyE",0,1,33465.9,527],["shade","keypress","e","KeyE",0,1,33465.9,527],["shade","keyup","e","KeyE",0,1,33542.4,527],["day","mousedown","","",0,1,34816.6,527],["day","focus","","",0,1,34817.3,527],["day","mouseup","","",0,1,34932.6,527],["day","keydown","9","Digit9",0,1,34938.1,527],["day","keypress","9","Digit9",0,1,34938.1,527],["day","keyup","9","Digit9",0,1,35017.7,520],["blank","mousedown","","",0,1,36780,9],["blank","focus","","",0,1,36780.5,9],["blank","mouseup","","",0,1,36832,9],["blank","keydown","h","KeyH",0,1,36837.2,9],["blank","keypress","h","KeyH",0,1,36837.2,9],["blank","keyup","h","KeyH",0,1,36937,9],["blank","keydown","e","KeyE",0,1,37055.7,9],["blank","keypress","e","KeyE",0,1,37055.7,9],["blank","keyup","e","KeyE",0,1,37121,9],["blank","keydown","l","KeyL",0,1,37270.3,9],["blank","keypress","l","KeyL",0,1,37270.3,9],["blank","keyup","l","KeyL",0,1,37325.1,9],["blank","keydown","l","KeyL",0,1,37495.1,9],["blank","keypress","l","KeyL",0,1,37495.1,9],["blank","keyup","l","KeyL",0,1,37615.8,9],["blank","keydown","o","KeyO",0,1,38394.4,9],["blank","keypress","o","KeyO",0,1,38394.4,9],["blank","keyup","o","KeyO",0,1,38494.5,9],["blank","mousedown","","",0,1,39346.7,9],["blank","mouseup","","",0,1,39480.4,9],["blank","keydown","Meta","MetaLeft",1,1,39488.9,9],["blank","keydown","ArrowRight","ArrowRight",1,1,39542.2,9],["blank","keyup","ArrowRight","ArrowRight",1,1,39596,9],["blank","keyup","Meta","MetaLeft",0,1,39662.8,9],["blank","keydown"," ","Space",0,1,39779.3,9],["blank","keypress"," ","Space",0,1,39779.3,9],["blank","keyup"," ","Space",0,1,39855.8,9],["blank","keydown","w","KeyW",0,1,39982.6,9],["blank","keypress","w","KeyW",0,1,39982.6,9],["blank","keyup","w","KeyW",0,1,40101,9],["blank","keydown","o","KeyO",0,1,40271,9],["blank","keypress","o","KeyO",0,1,40271,9],["blank","keyup","o","KeyO",0,1,40342.6,9],["blank","keydown","r","KeyR",0,1,40550.4,9],["blank","keypress","r","KeyR",0,1,40550.4,9],["blank","keyup","r","KeyR",0,1,40608.4,9],["blank","keydown","l","KeyL",0,1,40904.6,9],["blank","keypress","l","KeyL",0,1,40904.6,9],["blank","keyup","l","KeyL",0,1,41006,9],["blank","keydown","d","KeyD",0,1,41192.5,9],["blank","keypress","d","KeyD",0,1,41192.5,9],["blank","keyup","d","KeyD",0,1,41281.7,9],["wipe","mousedown","","",0,1,42382.2,9],["wipe","focus","","",0,1,42383.1,9],["wipe","mouseup","","",0,1,42437.5,9],["wipe","keydown","Meta","MetaLeft",1,1,42441,9],["wipe","keydown","a","KeyA",1,1,42496,9],["wipe","keyup","a","KeyA",1,1,42616,9],["wipe","keyup","Meta","MetaLeft",0,1,42730,9],["wipe","keydown","Backspace","Backspace",0,1,42838.1,9],["wipe","keyup","Backspace","Backspace",0,1,42909.2,9],["wipe","keydown","x","KeyX",0,1,42972.9,9],["wipe","keypress","x","KeyX",0,1,42972.9,9],["wipe","keyup","x","KeyX",0,1,43095.7,9],["long","mousedown","","",0,1,44218.3,9],["long","focus","","",0,1,44218.7,9],["long","mouseup","","",0,1,44303.6,9],["long","keydown","Meta","MetaLeft",1,1,44310.9,9],["long","keydown","ArrowDown","ArrowDown",1,1,44369.4,9],["long","keyup","ArrowDown","ArrowDown",1,1,44490.6,9],["long","keyup","Meta","MetaLeft",0,1,44571.6,9],["long","keydown"," ","Space",0,1,44669.6,9],["long","keypress"," ","Space",0,1,44669.6,9],["long","keyup"," ","Space",0,1,44765.4,9],["long","keydown","Shift","ShiftLeft",0,1,44880.9,9],["long","keydown","E","KeyE",0,1,44909.8,9],["long","keypress","E","KeyE",0,1,44909.8,9],["long","keyup","E","KeyE",0,1,44981.1,9],["long","keyup","Shift","ShiftLeft",0,1,45024.7,9],["long","keydown","Shift","ShiftLeft",0,1,45209.4,9],["long","keydown","N","KeyN",0,1,45244.2,9],["long","keypress","N","KeyN",0,1,45244.2,9],["long","keyup","N","KeyN",0,1,45367.9,9],["long","keyup","Shift","ShiftLeft",0,1,45386.5,9],["long","keydown","Shift","ShiftLeft",0,1,46169.4,9],["long","keydown","D","KeyD",0,1,46216.4,9],["long","keypress","D","KeyD",0,1,46216.4,9],["long","keyup","D","KeyD",0,1,46325.8,9],["long","keyup","Shift","ShiftLeft",0,1,46349.3,9],["long","keydown","Enter","Enter",0,1,46901.4,9],["long","keypress","Enter","Enter",0,1,46901.4,9],["long","keyup","Enter","Enter",0,1,46973.5,9],["long","mousedown","","",0,1,49162.9,9],["long","mouseup","","",0,1,49237.6,9],["long","keydown","Meta","MetaLeft",1,1,49242.9,9],["long","keydown","ArrowDown","ArrowDown",1,1,49360.3,9],["long","keyup","ArrowDown","ArrowDown",1,1,49418.9,9],["long","keyup","Meta","MetaLeft",0,1,49484.1,9],["long","keydown","l","KeyL",0,1,49563.8,9],["long","keypress","l","KeyL",0,1,49563.8,9],["long","keyup","l","KeyL",0,1,49631.4,9],["long","keydown","i","KeyI",0,1,49801.7,9],["long","keypress","i","KeyI",0,1,49801.7,9],["long","keyup","i","KeyI",0,1,49898.6,9],["long","keydown","n","KeyN",0,1,50190.2,9],["long","keypress","n","KeyN",0,1,50190.2,9],["long","keyup","n","KeyN",0,1,50299.6,9],["long","keydown","e","KeyE",0,1,50486.2,9],["long","keypress","e","KeyE",0,1,50486.2,9],["long","keyup","e","KeyE",0,1,50573.7,9],["long","keydown"," ","Space",0,1,50734.6,9],["long","keypress"," ","Space",0,1,50734.6,9],["long","keyup"," ","Space",0,1,50828,9],["long","keydown","3","Digit3",0,1,51064.9,9],["long","keypress","3","Digit3",0,1,51064.9,9],["long","keyup","3","Digit3",0,1,51183.1,9],["long","keydown","1","Digit1",0,1,51280.5,9],["long","keypress","1","Digit1",0,1,51280.5,9],["long","keyup","1","Digit1",0,1,51335.2,9]]GOLVE
+Shade
+--- stderr
+
+$ abx open http://127.0.0.1:8787/edges.html
+[exit 0] [1.47s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8787/edges.html · Edges
+- heading "Edges page" [e375]
+- StaticText "Golf" [e378]
+- textbox "Golf" = "San Francisco golf courses" [e358]
+- StaticText "Tee" [e382]
+- textbox "Tee" = "tee times at baylands golf" [e359]
+- StaticText "Blank" [e385]
+- textbox "Blank" [e360]
+- StaticText "Hebrew" [e388]
+- textbox "Hebrew" = "שלום עולם טוב מאוד" [e361]
+- StaticText "Picky" [e392]
+- textbox "Picky" = "golf courses near" [e362]
+- StaticText "Mail" [e396]
+- textbox "Mail" = "someone@example.com" [e363]
+- StaticText "Site" [e400]
+- textbox "Site" = "https://example.com/path" [e364]
+- StaticText "Phone" [e404]
+- textbox "Phone" = "4155551234567" [e365]
+- StaticText "Secret" [e408]
+- textbox "Secret" = "••••••••••••••" [e366]
+- StaticText "Find" [e409]
+- searchbox "Find" = "baylands golf course" [e367]
+- StaticText "Wipe" [e413]
+- textbox "Wipe" = "erase me please" [e368]
+- StaticText "Day" [e417]
+- spinbutton "Month Month" = "12" [e523]
+- StaticText "/" [e419]
+- spinbutton "Day Day" = "7" [e525]
+- StaticText "/" [e421]
+- spinbutton "Year Year" = "2026" [e527]
+- button "Show date picker Show date picker" [e501]
+- textbox "Rich" = "one two three four" [e423]
+- textbox "Chip" = "Hi there @Bob" [e428]
+- StaticText "Long" [e432]
+- textbox "Long" = "line 1 line 2 line 3 line 4 line 5 line 6 line 7 line 8 line 9 line 10 line 11 line 12 line 13 line …" [e370]
+- StaticText "Shade" [e492]
+- textbox "Shade" = "shadow value text" [e371]
+- StaticText "DUMP{"golf":"San Francisco golf courses","tee":"tee times at baylands golf","blank":"","rtl":"שלום עולם טוב מאוד","picky":"golf courses near","mail":"someone@example.com","site":"https://example.com/path","phone":"4155551234567","secret":"hunter2hunter2","find":"baylands golf course","day":"2026-12-07","wipe":"erase me please","rich":"one twothree four","chip":"Hi there @Bob","long":"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30","shade":"shadow value text","scrollY":0}PMUD" [e532]
+- StaticText "EVLOG[]GOLVE" [e533]
+--- stderr
+
+$ abx type e358  near me
+[exit 0] [3.78s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e359  course
+[exit 0] [2.94s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e361  abc
+[exit 0] [2.35s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e362  xyz
+[exit 0] [2.42s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e363 .uk
+[exit 0] [1.89s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e364 /more
+[exit 0] [2.84s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e365 89
+[exit 0] [1.64s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e366 !!
+[exit 0] [1.90s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e367  today
+[exit 0] [2.94s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e423  five
+[exit 0] [2.56s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e428  yo
+[exit 0] [2.81s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e371  more
+[exit 0] [3.48s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e525 9
+[exit 0] [1.56s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e360 hello
+[exit 0] [2.83s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e360  world
+[exit 0] [2.88s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e368 x --clear
+[exit 0] [1.79s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e370  END
+[exit 0] [2.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.94s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx type e370 line 31
+[exit 0] [3.26s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/edges.html title=Edges
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.17s]
+--- stdout
+ok
+Edges page
+
+Golf 
+
+Tee 
+
+Blank 
+
+Hebrew 
+
+Picky 
+
+Mail 
+
+Site 
+
+Phone 
+
+Secret 
+
+Find 
+
+Wipe 
+
+Day 
+
+one two
+
+three four five
+
+Hi there @Bob
+
+Long 
+
+DUMP{"golf":"San Francisco golf courses near me","tee":"tee times at baylands golf course","blank":"hello world","rtl":" abcשלום עולם טוב מאוד","picky":"golf courses near xyz","mail":"someone@example.com.uk","site":"https://example.com/path/more","phone":"415555123456789","secret":"hunter2hunter2!!","find":"baylands golf course today","day":"2026-12-09","wipe":"x","rich":"one twothree four five","chip":"Hi there @Bob","long":"line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30 END\nline 31","shade":"shadow value text more","scrollY":0}PMUD
+EVLOG[["golf","mousedown","","",0,1,2364.1,0],["golf","focus","","",0,1,2365.3,0],["golf","mouseup","","",0,1,2445.5,0],["golf","keydown","Meta","MetaLeft",1,1,2450.4,0],["golf","keydown","ArrowRight","ArrowRight",1,1,2526.2,0],["golf","keyup","ArrowRight","ArrowRight",1,1,2615.1,0],["golf","keyup","Meta","MetaLeft",0,1,2679.9,0],["golf","keydown"," ","Space",0,1,2789.4,0],["golf","keypress"," ","Space",0,1,2789.4,0],["golf","keyup"," ","Space",0,1,2896.6,0],["golf","keydown","n","KeyN",0,1,3227,0],["golf","keypress","n","KeyN",0,1,3227,0],["golf","keyup","n","KeyN",0,1,3281.4,0],["golf","keydown","e","KeyE",0,1,3501.6,0],["golf","keypress","e","KeyE",0,1,3501.6,0],["golf","keyup","e","KeyE",0,1,3612.6,0],["golf","keydown","a","KeyA",0,1,3775.7,0],["golf","keypress","a","KeyA",0,1,3775.7,0],["golf","keyup","a","KeyA",0,1,3858.8,0],["golf","keydown","r","KeyR",0,1,4025.8,0],["golf","keypress","r","KeyR",0,1,4025.8,0],["golf","keyup","r","KeyR",0,1,4101.9,0],["golf","keydown"," ","Space",0,1,4217,0],["golf","keypress"," ","Space",0,1,4217,0],["golf","keyup"," ","Space",0,1,4338.4,0],["golf","keydown","m","KeyM",0,1,4486.6,0],["golf","keypress","m","KeyM",0,1,4486.6,0],["golf","keyup","m","KeyM",0,1,4602.2,0],["golf","keydown","e","KeyE",0,1,4776,0],["golf","keypress","e","KeyE",0,1,4776,0],["golf","keyup","e","KeyE",0,1,4889.9,0],["tee","mousedown","","",0,1,5745,0],["tee","focus","","",0,1,5745.5,0],["tee","mouseup","","",0,1,5797,0],["tee","keydown","Meta","MetaLeft",1,1,5804.2,0],["tee","keydown","ArrowDown","ArrowDown",1,1,5906,0],["tee","keyup","ArrowDown","ArrowDown",1,1,5973.8,0],["tee","keyup","Meta","MetaLeft",0,1,6074.4,0],["tee","keydown"," ","Space",0,1,6156.5,0],["tee","keypress"," ","Space",0,1,6156.5,0],["tee","keyup"," ","Space",0,1,6222,0],["tee","keydown","c","KeyC",0,1,6381.5,0],["tee","keypress","c","KeyC",0,1,6381.5,0],["tee","keyup","c","KeyC",0,1,6469.1,0],["tee","keydown","o","KeyO",0,1,6680.7,0],["tee","keypress","o","KeyO",0,1,6680.7,0],["tee","keyup","o","KeyO",0,1,6739,0],["tee","keydown","u","KeyU",0,1,6897.8,0],["tee","keypress","u","KeyU",0,1,6897.8,0],["tee","keyup","u","KeyU",0,1,7020.7,0],["tee","keydown","r","KeyR",0,1,7226.5,0],["tee","keypress","r","KeyR",0,1,7226.5,0],["tee","keyup","r","KeyR",0,1,7344,0],["tee","keydown","s","KeyS",0,1,7528.5,0],["tee","keypress","s","KeyS",0,1,7528.5,0],["tee","keyup","s","KeyS",0,1,7612.7,0],["tee","keydown","e","KeyE",0,1,7792.4,0],["tee","keypress","e","KeyE",0,1,7792.4,0],["tee","keyup","e","KeyE",0,1,7884.5,0],["rtl","mousedown","","",0,1,8815.4,0],["rtl","focus","","",0,1,8816,0],["rtl","mouseup","","",0,1,8881.2,0],["rtl","keydown","Meta","MetaLeft",1,1,8887.3,0],["rtl","keydown","ArrowRight","ArrowRight",1,1,8959.5,0],["rtl","keyup","ArrowRight","ArrowRight",1,1,9081.8,0],["rtl","keyup","Meta","MetaLeft",0,1,9137.4,0],["rtl","keydown"," ","Space",0,1,9216.4,0],["rtl","keypress"," ","Space",0,1,9216.4,0],["rtl","keyup"," ","Space",0,1,9324.5,0],["rtl","keydown","a","KeyA",0,1,9484.6,0],["rtl","keypress","a","KeyA",0,1,9484.6,0],["rtl","keyup","a","KeyA",0,1,9543.7,0],["rtl","keydown","b","KeyB",0,1,9796.8,0],["rtl","keypress","b","KeyB",0,1,9796.8,0],["rtl","keyup","b","KeyB",0,1,9919.1,0],["rtl","keydown","c","KeyC",0,1,10197.6,0],["rtl","keypress","c","KeyC",0,1,10197.6,0],["rtl","keyup","c","KeyC",0,1,10271,0],["picky","mousedown","","",0,1,11194.7,0],["picky","focus","","",0,1,11195.7,0],["picky","mouseup","","",0,1,11316.5,0],["picky","keydown","Meta","MetaLeft",1,1,11322.9,0],["picky","keydown","ArrowRight","ArrowRight",1,1,11428.7,0],["picky","keyup","ArrowRight","ArrowRight",1,1,11522.2,0],["picky","keyup","Meta","MetaLeft",0,1,11614.4,0],["picky","keydown"," ","Space",0,1,11731.5,0],["picky","keypress"," ","Space",0,1,11731.5,0],["picky","keyup"," ","Space",0,1,11801.4,0],["picky","keydown","x","KeyX",0,1,11872.1,0],["picky","keypress","x","KeyX",0,1,11872.1,0],["picky","keyup","x","KeyX",0,1,11927.4,0],["picky","keydown","y","KeyY",0,1,12110.2,0],["picky","keypress","y","KeyY",0,1,12110.2,0],["picky","keyup","y","KeyY",0,1,12187.3,0],["picky","keydown","z","KeyZ",0,1,12476.3,0],["picky","keypress","z","KeyZ",0,1,12476.3,0],["picky","keyup","z","KeyZ",0,1,12595.2,0],["mail","mousedown","","",0,1,13528.7,0],["mail","focus","","",0,1,13529.3,0],["mail","mouseup","","",0,1,13612.8,0],["mail","keydown","Meta","MetaLeft",1,1,13616.6,0],["mail","keydown","ArrowRight","ArrowRight",1,1,13682,0],["mail","keyup","ArrowRight","ArrowRight",1,1,13757.9,0],["mail","keyup","Meta","MetaLeft",0,1,13822.5,0],["mail","keydown",".","Period",0,1,13940.7,0],["mail","keypress",".","Period",0,1,13940.7,0],["mail","keyup",".","Period",0,1,14026.1,0],["mail","keydown","u","KeyU",0,1,14223.1,0],["mail","keypress","u","KeyU",0,1,14223.1,0],["mail","keyup","u","KeyU",0,1,14319.7,0],["mail","keydown","k","KeyK",0,1,14523.2,0],["mail","keypress","k","KeyK",0,1,14523.2,0],["mail","keyup","k","KeyK",0,1,14641.3,0],["site","mousedown","","",0,1,15360.7,0],["site","focus","","",0,1,15361.2,0],["site","mouseup","","",0,1,15414.6,0],["site","keydown","Meta","MetaLeft",1,1,15418.2,0],["site","keydown","ArrowRight","ArrowRight",1,1,15474.9,0],["site","keyup","ArrowRight","ArrowRight",1,1,15595.5,0],["site","keyup","Meta","MetaLeft",0,1,15711.4,0],["site","keydown","/","Slash",0,1,15808.4,0],["site","keypress","/","Slash",0,1,15808.4,0],["site","keyup","/","Slash",0,1,15869.7,0],["site","keydown","m","KeyM",0,1,16210.1,0],["site","keypress","m","KeyM",0,1,16210.1,0],["site","keyup","m","KeyM",0,1,16316.3,0],["site","keydown","o","KeyO",0,1,16498.9,0],["site","keypress","o","KeyO",0,1,16498.9,0],["site","keyup","o","KeyO",0,1,16581.6,0],["site","keydown","r","KeyR",0,1,16770.4,0],["site","keypress","r","KeyR",0,1,16770.4,0],["site","keyup","r","KeyR",0,1,16826.1,0],["site","keydown","e","KeyE",0,1,16983.9,0],["site","keypress","e","KeyE",0,1,16983.9,0],["site","keyup","e","KeyE",0,1,17092.4,0],["phone","mousedown","","",0,1,18325.4,0],["phone","focus","","",0,1,18326,0],["phone","mouseup","","",0,1,18440.8,0],["phone","keydown","Meta","MetaLeft",1,1,18443.3,0],["phone","keydown","ArrowRight","ArrowRight",1,1,18514.6,0],["phone","keyup","ArrowRight","ArrowRight",1,1,18577.4,0],["phone","keyup","Meta","MetaLeft",0,1,18635.1,0],["phone","keydown","8","Digit8",0,1,18689.4,0],["phone","keypress","8","Digit8",0,1,18689.4,0],["phone","keyup","8","Digit8",0,1,18762.2,0],["phone","keydown","9","Digit9",0,1,19064,0],["phone","keypress","9","Digit9",0,1,19064,0],["phone","keyup","9","Digit9",0,1,19138.4,0],["secret","mousedown","","",0,1,19943.6,0],["secret","focus","","",0,1,19944.4,0],["secret","mouseup","","",0,1,19992.2,0],["secret","keydown","Meta","MetaLeft",1,1,19996.7,0],["secret","keydown","ArrowRight","ArrowRight",1,1,20068.2,0],["secret","keyup","ArrowRight","ArrowRight",1,1,20178.6,0],["secret","keyup","Meta","MetaLeft",0,1,20260.5,0],["secret","keydown","Shift","ShiftLeft",0,1,20325.8,0],["secret","keydown","!","Digit1",0,1,20348.3,0],["secret","keypress","!","Digit1",0,1,20348.3,0],["secret","keyup","!","Digit1",0,1,20458.2,0],["secret","keyup","Shift","ShiftLeft",0,1,20505.6,0],["secret","keydown","Shift","ShiftLeft",0,1,20692.2,0],["secret","keydown","!","Digit1",0,1,20717.7,0],["secret","keypress","!","Digit1",0,1,20717.7,0],["secret","keyup","!","Digit1",0,1,20816.4,0],["secret","keyup","Shift","ShiftLeft",0,1,20850.2,0],["find","mousedown","","",0,1,21861.2,0],["find","focus","","",0,1,21862.2,0],["find","mouseup","","",0,1,21945.8,0],["find","keydown","Meta","MetaLeft",1,1,21951.3,0],["find","keydown","ArrowRight","ArrowRight",1,1,22057.8,0],["find","keyup","ArrowRight","ArrowRight",1,1,22167.9,0],["find","keyup","Meta","MetaLeft",0,1,22288.7,0],["find","keydown"," ","Space",0,1,22374.9,0],["find","keypress"," ","Space",0,1,22374.9,0],["find","keyup"," ","Space",0,1,22485.9,0],["find","keydown","t","KeyT",0,1,22649.9,0],["find","keypress","t","KeyT",0,1,22649.9,0],["find","keyup","t","KeyT",0,1,22736.2,0],["find","keydown","o","KeyO",0,1,22918.1,0],["find","keypress","o","KeyO",0,1,22918.1,0],["find","keyup","o","KeyO",0,1,22973.1,0],["find","keydown","d","KeyD",0,1,23137.9,0],["find","keypress","d","KeyD",0,1,23137.9,0],["find","keyup","d","KeyD",0,1,23223.7,0],["find","keydown","a","KeyA",0,1,23617.9,0],["find","keypress","a","KeyA",0,1,23617.9,0],["find","keyup","a","KeyA",0,1,23688.5,0],["find","keydown","y","KeyY",0,1,23776.8,0],["find","keypress","y","KeyY",0,1,23776.8,0],["find","keyup","y","KeyY",0,1,23891.2,0],["rich","mousedown","","",0,1,24894.6,0],["rich","focus","","",0,1,24895.6,0],["rich","mouseup","","",0,1,25026.1,0],["rich","keydown","Meta","MetaLeft",1,1,25031.5,0],["rich","keydown","ArrowDown","ArrowDown",1,1,25092.9,0],["rich","keyup","ArrowDown","ArrowDown",1,1,25197.9,0],["rich","keyup","Meta","MetaLeft",0,1,25260.7,0],["rich","keydown"," ","Space",0,1,25371.2,0],["rich","keypress"," ","Space",0,1,25371.2,0],["rich","keyup"," ","Space",0,1,25488,0],["rich","keydown","f","KeyF",0,1,25641.6,0],["rich","keypress","f","KeyF",0,1,25641.6,0],["rich","keyup","f","KeyF",0,1,25731.7,0],["rich","keydown","i","KeyI",0,1,25839.4,0],["rich","keypress","i","KeyI",0,1,25839.4,0],["rich","keyup","i","KeyI",0,1,25893.8,0],["rich","keydown","v","KeyV",0,1,26095,0],["rich","keypress","v","KeyV",0,1,26095,0],["rich","keyup","v","KeyV",0,1,26160.6,0],["rich","keydown","e","KeyE",0,1,26330.7,0],["rich","keypress","e","KeyE",0,1,26330.7,0],["rich","keyup","e","KeyE",0,1,26439.9,0],["chip","mousedown","","",0,1,27242.5,0],["chip","focus","","",0,1,27242.9,0],["chip","mouseup","","",0,1,27372.9,0],["chip","keydown","Meta","MetaLeft",1,1,27377.2,0],["chip","keydown","ArrowDown","ArrowDown",1,1,27454.4,0],["chip","keyup","ArrowDown","ArrowDown",1,1,27576.4,1035],["chip","keyup","Meta","MetaLeft",0,1,27696.5,1156],["chip","keydown"," ","Space",0,1,27753.1,1156],["chip","keypress"," ","Space",0,1,27753.1,1156],["chip","keyup"," ","Space",0,1,27828.5,1156],["chip","keydown","y","KeyY",0,1,28190.5,1156],["chip","keypress","y","KeyY",0,1,28190.5,1156],["chip","keyup","y","KeyY",0,1,28284.9,1156],["chip","keydown","o","KeyO",0,1,29151.9,1156],["chip","keypress","o","KeyO",0,1,29151.9,1156],["chip","keyup","o","KeyO",0,1,29221.9,1156],["shade","mousedown","","",0,1,31144.4,527],["shade","focus","","",0,1,31144.9,527],["shade","mouseup","","",0,1,31222.9,527],["shade","keydown","Meta","MetaLeft",1,1,31226.1,527],["shade","keydown","ArrowRight","ArrowRight",1,1,31324.4,527],["shade","keyup","ArrowRight","ArrowRight",1,1,31399.3,527],["shade","keyup","Meta","MetaLeft",0,1,31504,527],["shade","keydown"," ","Space",0,1,31619.9,527],["shade","keypress"," ","Space",0,1,31619.9,527],["shade","keyup"," ","Space",0,1,31685.6,527],["shade","keydown","m","KeyM",0,1,31810,527],["shade","keypress","m","KeyM",0,1,31810,527],["shade","keyup","m","KeyM",0,1,31914.1,527],["shade","keydown","o","KeyO",0,1,32103.7,527],["shade","keypress","o","KeyO",0,1,32103.7,527],["shade","keyup","o","KeyO",0,1,32196.1,527],["shade","keydown","r","KeyR",0,1,32345.8,527],["shade","keypress","r","KeyR",0,1,32345.8,527],["shade","keyup","r","KeyR",0,1,32441,527],["shade","keydown","e","KeyE",0,1,32626.4,527],["shade","keypress","e","KeyE",0,1,32626.4,527],["shade","keyup","e","KeyE",0,1,32727.4,527],["day","mousedown","","",0,1,34057.7,527],["day","focus","","",0,1,34058.8,527],["day","mouseup","","",0,1,34188.2,527],["day","keydown","9","Digit9",0,1,34193.7,527],["day","keypress","9","Digit9",0,1,34193.7,527],["day","keyup","9","Digit9",0,1,34250.2,520],["blank","mousedown","","",0,1,35926.4,0],["blank","focus","","",0,1,35927.1,0],["blank","mouseup","","",0,1,35974.2,0],["blank","keydown","h","KeyH",0,1,35979.4,0],["blank","keypress","h","KeyH",0,1,35979.4,0],["blank","keyup","h","KeyH",0,1,36034.5,0],["blank","keydown","e","KeyE",0,1,36191.7,0],["blank","keypress","e","KeyE",0,1,36191.7,0],["blank","keyup","e","KeyE",0,1,36308.1,0],["blank","keydown","l","KeyL",0,1,36474.2,0],["blank","keypress","l","KeyL",0,1,36474.2,0],["blank","keyup","l","KeyL",0,1,36584.2,0],["blank","keydown","l","KeyL",0,1,36761.1,0],["blank","keypress","l","KeyL",0,1,36761.1,0],["blank","keyup","l","KeyL",0,1,36838.4,0],["blank","keydown","o","KeyO",0,1,36962.9,0],["blank","keypress","o","KeyO",0,1,36962.9,0],["blank","keyup","o","KeyO",0,1,37066.7,0],["blank","mousedown","","",0,1,37912.8,0],["blank","mouseup","","",0,1,37967.9,0],["blank","keydown","Meta","MetaLeft",1,1,37975.1,0],["blank","keydown","ArrowRight","ArrowRight",1,1,38067,0],["blank","keyup","ArrowRight","ArrowRight",1,1,38164.5,0],["blank","keyup","Meta","MetaLeft",0,1,38222.8,0],["blank","keydown"," ","Space",0,1,38312.9,0],["blank","keypress"," ","Space",0,1,38312.9,0],["blank","keyup"," ","Space",0,1,38377.8,0],["blank","keydown","w","KeyW",0,1,38687.5,0],["blank","keypress","w","KeyW",0,1,38687.5,0],["blank","keyup","w","KeyW",0,1,38744.7,0],["blank","keydown","o","KeyO",0,1,39175.2,0],["blank","keypress","o","KeyO",0,1,39175.2,0],["blank","keyup","o","KeyO",0,1,39243.1,0],["blank","keydown","r","KeyR",0,1,39374.3,0],["blank","keypress","r","KeyR",0,1,39374.3,0],["blank","keyup","r","KeyR",0,1,39443.8,0],["blank","keydown","l","KeyL",0,1,39574.9,0],["blank","keypress","l","KeyL",0,1,39574.9,0],["blank","keyup","l","KeyL",0,1,39633.5,0],["blank","keydown","d","KeyD",0,1,39875.9,0],["blank","keypress","d","KeyD",0,1,39875.9,0],["blank","keyup","d","KeyD",0,1,39937.2,0],["wipe","mousedown","","",0,1,40994.4,0],["wipe","focus","","",0,1,40994.9,0],["wipe","mouseup","","",0,1,41112.2,0],["wipe","keydown","Meta","MetaLeft",1,1,41114.7,0],["wipe","keydown","a","KeyA",1,1,41188.9,0],["wipe","keyup","a","KeyA",1,1,41263.5,0],["wipe","keyup","Meta","MetaLeft",0,1,41323.2,0],["wipe","keydown","Backspace","Backspace",0,1,41428.6,0],["wipe","keyup","Backspace","Backspace",0,1,41508,0],["wipe","keydown","x","KeyX",0,1,41572.4,0],["wipe","keypress","x","KeyX",0,1,41572.4,0],["wipe","keyup","x","KeyX",0,1,41694,0],["long","mousedown","","",0,1,42710.8,0],["long","focus","","",0,1,42711.7,0],["long","mouseup","","",0,1,42767.4,0],["long","keydown","Meta","MetaLeft",1,1,42771.3,0],["long","keydown","ArrowDown","ArrowDown",1,1,42859.8,0],["long","keyup","ArrowDown","ArrowDown",1,1,42982.3,0],["long","keyup","Meta","MetaLeft",0,1,43069.5,0],["long","keydown"," ","Space",0,1,43133.4,0],["long","keypress"," ","Space",0,1,43133.4,0],["long","keyup"," ","Space",0,1,43215,0],["long","keydown","Shift","ShiftLeft",0,1,43423.9,0],["long","keydown","E","KeyE",0,1,43466.7,0],["long","keypress","E","KeyE",0,1,43466.7,0],["long","keyup","E","KeyE",0,1,43554.1,0],["long","keyup","Shift","ShiftLeft",0,1,43598,0],["long","keydown","Shift","ShiftLeft",0,1,43689.3,0],["long","keydown","N","KeyN",0,1,43710,0],["long","keypress","N","KeyN",0,1,43710,0],["long","keyup","N","KeyN",0,1,43798.8,0],["long","keyup","Shift","ShiftLeft",0,1,43818.8,0],["long","keydown","Shift","ShiftLeft",0,1,44040.1,0],["long","keydown","D","KeyD",0,1,44060.6,0],["long","keypress","D","KeyD",0,1,44060.6,0],["long","keyup","D","KeyD",0,1,44128.1,0],["long","keyup","Shift","ShiftLeft",0,1,44164.4,0],["long","keydown","Enter","Enter",0,1,44681.3,0],["long","keypress","Enter","Enter",0,1,44681.3,0],["long","keyup","Enter","Enter",0,1,44789.8,0],["long","mousedown","","",0,1,46977.5,0],["long","mouseup","","",0,1,47111.6,0],["long","keydown","Meta","MetaLeft",1,1,47114.7,0],["long","keydown","ArrowDown","ArrowDown",1,1,47173.7,0],["long","keyup","ArrowDown","ArrowDown",1,1,47245.8,0],["long","keyup","Meta","MetaLeft",0,1,47299.3,0],["long","keydown","l","KeyL",0,1,47400.7,0],["long","keypress","l","KeyL",0,1,47400.7,0],["long","keyup","l","KeyL",0,1,47458,0],["long","keydown","i","KeyI",0,1,47740.6,0],["long","keypress","i","KeyI",0,1,47740.6,0],["long","keyup","i","KeyI",0,1,47808.4,0],["long","keydown","n","KeyN",0,1,48201.2,0],["long","keypress","n","KeyN",0,1,48201.2,0],["long","keyup","n","KeyN",0,1,48259.2,0],["long","keydown","e","KeyE",0,1,48368.4,0],["long","keypress","e","KeyE",0,1,48368.4,0],["long","keyup","e","KeyE",0,1,48462.2,0],["long","keydown"," ","Space",0,1,48610.5,0],["long","keypress"," ","Space",0,1,48610.5,0],["long","keyup"," ","Space",0,1,48688.1,0],["long","keydown","3","Digit3",0,1,49054.4,0],["long","keypress","3","Digit3",0,1,49054.4,0],["long","keyup","3","Digit3",0,1,49138.1,0],["long","keydown","1","Digit1",0,1,49327.4,0],["long","keypress","1","Digit1",0,1,49327.4,0],["long","keyup","1","Digit1",0,1,49445.3,0]]GOLVE
+Shade
+--- stderr
+

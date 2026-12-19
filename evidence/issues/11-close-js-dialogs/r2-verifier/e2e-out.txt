@@ -1,0 +1,127 @@
+=== R1 late dialogs: page keeps opening confirms 50 ms apart after the click (6 total)
+$ abx open http://127.0.0.1:8793/late.html?tag=r1   [start 1796389484378]
+ok
+url=http://127.0.0.1:8793/late.html?tag=r1 title=Late
+[exit 0] [end 1796389488326] [3948ms]
+$ abx click e7   [start 1796389488437]
+ok
+dialog: confirm "loop 1" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "loop 2" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "loop 3" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "loop 4" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8793/late.html?tag=r1 title=Late
+[exit 0] [end 1796389496449] [8012ms]
+--- page answers so far (probe log)
+{"page":"late","t":1796389490694,"ev":"answer","msg":"loop 1","r":false,"openms":1060,"vis":"visible"}
+{"page":"late","t":1796389491930,"ev":"answer","msg":"loop 2","r":false,"openms":1009,"vis":"visible"}
+{"page":"late","t":1796389493574,"ev":"answer","msg":"loop 3","r":false,"openms":1417,"vis":"visible"}
+{"page":"late","t":1796389494965,"ev":"answer","msg":"loop 4","r":false,"openms":1192,"vis":"visible"}
+{"page":"late","t":1796389496387,"ev":"answer","msg":"loop 5","r":false,"openms":1309,"vis":"visible"}
+{"page":"late","t":1796389497198,"ev":"answer","msg":"loop 6","r":false,"openms":1,"vis":"hidden"}
+$ abx snapshot   [start 1796389499499]
+ok
+http://127.0.0.1:8793/late.html?tag=r1 · Late
+- heading "Late dialogs" [e5]
+- button "Loop" [e7]
+- button "Long loop" [e9]
+- textbox "Result" [e3]
+[exit 0] [end 1796389499612] [113ms]
+--- page answers after snapshot
+{"page":"late","t":1796389490694,"ev":"answer","msg":"loop 1","r":false,"openms":1060,"vis":"visible"}
+{"page":"late","t":1796389491930,"ev":"answer","msg":"loop 2","r":false,"openms":1009,"vis":"visible"}
+{"page":"late","t":1796389493574,"ev":"answer","msg":"loop 3","r":false,"openms":1417,"vis":"visible"}
+{"page":"late","t":1796389494965,"ev":"answer","msg":"loop 4","r":false,"openms":1192,"vis":"visible"}
+{"page":"late","t":1796389496387,"ev":"answer","msg":"loop 5","r":false,"openms":1309,"vis":"visible"}
+{"page":"late","t":1796389497198,"ev":"answer","msg":"loop 6","r":false,"openms":1,"vis":"hidden"}
+=== R1b long-message loop (pause > 3 s close() timeout), --dialog accept
+$ abx open http://127.0.0.1:8793/late.html?tag=r1b   [start 1796389503707]
+ok
+url=http://127.0.0.1:8793/late.html?tag=r1b title=Late
+[exit 0] [end 1796389507554] [3847ms]
+$ abx click e9 --dialog accept   [start 1796389507663]
+ok
+dialog: confirm "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL long 1" -> accepted
+dialog: confirm "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL long 2" -> accepted
+dialog: confirm "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL long 3" -> accepted
+url=http://127.0.0.1:8793/late.html?tag=r1b title=Late
+[exit 0] [end 1796389521708] [14045ms]
+--- page answers so far
+{"page":"late","t":1796389512438,"ev":"answer","msg":"LLLLLLL long 1","r":true,"openms":3979,"vis":"visible"}
+{"page":"late","t":1796389516767,"ev":"answer","msg":"LLLLLLL long 2","r":true,"openms":4101,"vis":"visible"}
+{"page":"late","t":1796389521261,"ev":"answer","msg":"LLLLLLL long 3","r":true,"openms":4266,"vis":"visible"}
+$ abx snapshot   [start 1796389522762]
+ok
+http://127.0.0.1:8793/late.html?tag=r1b · Late
+- heading "Late dialogs" [e5]
+- button "Loop" [e7]
+- button "Long loop" [e9]
+- textbox "Result" [e3]
+[exit 0] [end 1796389522877] [115ms]
+--- page answers after snapshot
+{"page":"late","t":1796389512438,"ev":"answer","msg":"LLLLLLL long 1","r":true,"openms":3979,"vis":"visible"}
+{"page":"late","t":1796389516767,"ev":"answer","msg":"LLLLLLL long 2","r":true,"openms":4101,"vis":"visible"}
+{"page":"late","t":1796389521261,"ev":"answer","msg":"LLLLLLL long 3","r":true,"openms":4266,"vis":"visible"}
+=== R2 scroll whose scroll handler alerts
+$ abx open http://127.0.0.1:8793/more.html?tag=r2   [start 1796389526991]
+ok
+url=http://127.0.0.1:8793/more.html?tag=r2 title=More
+[exit 0] [end 1796389530918] [3927ms]
+$ abx scroll down 400   [start 1796389531020]
+ok
+dialog: alert "You scrolled" -> dismissed
+url=http://127.0.0.1:8793/more.html?tag=r2 title=More
+[exit 0] [end 1796389533909] [2889ms]
+=== R3 prompt with no default text, --dialog accept -> empty string
+$ abx click e9 --dialog accept   [start 1796389534012]
+ok
+dialog: prompt "No default?" -> accepted
+url=http://127.0.0.1:8793/more.html?tag=r2 title=More
+[exit 0] [end 1796389538991] [4979ms]
+$ abx text   [start 1796389539011]
+ok
+More dialogs
+
+Empty prompt
+
+Go to leave page
+[exit 0] [end 1796389539168] [157ms]
+=== R4 back from a page with a beforeunload handler (after real typing gives activation)
+$ abx click e12   [start 1796389539271]
+ok
+url=http://127.0.0.1:8793/leave.html title=Leave
+[exit 0] [end 1796389541433] [2162ms]
+$ abx type e17 hi   [start 1796389541534]
+ok
+url=http://127.0.0.1:8793/leave.html title=Leave
+[exit 0] [end 1796389542683] [1149ms]
+$ abx back   [start 1796389542701]
+ok
+dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8793/leave.html title=Leave
+[exit 0] [end 1796389545030] [2329ms]
+$ abx text   [start 1796389545050]
+ok
+Leave
+[exit 0] [end 1796389545153] [103ms]
+$ abx back --dialog accept   [start 1796389545172]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8793/more.html?tag=r2 title=More
+[exit 0] [end 1796389547733] [2561ms]
+$ abx text   [start 1796389547754]
+ok
+More dialogs
+
+Empty prompt
+
+Go to leave page
+[exit 0] [end 1796389547854] [100ms]
+=== R5 observe command afterwards (no dialog left)
+$ abx snapshot   [start 1796389547874]
+ok
+http://127.0.0.1:8793/more.html?tag=r2 · More
+- heading "More dialogs" [e5]
+- textbox "Result" [e3]
+- button "Empty prompt" [e9]
+- link "Go to leave page" [e12] -> http://127.0.0.1:8793/leave.html
+[exit 0] [end 1796389547979] [105ms]

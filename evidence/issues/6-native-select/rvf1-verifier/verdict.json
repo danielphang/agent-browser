@@ -1,0 +1,25 @@
+{
+  "stage": "issue-6-review-fix-wave-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 6 --comments",
+    "evidence/issues/6-native-select/r1-review/repro.txt",
+    "evidence/issues/6-native-select/r1-review/repro_test.py",
+    "git show 6387f30 (abx/abx/cli.py, abx/tests/test_select.py)",
+    "evidence/issues/6-native-select/rvf1-coder/verdict.json"
+  ],
+  "checks": [
+    {"name": "R1 fixed: reviewer's repro_test.py now passes ('Åland' and '' refused with 0 clicks, 0 keydowns)", "result": "pass", "evidence": "r1-repro-after.txt"},
+    {"name": "R1 edges: whitespace-only label refused with no input; already-selected 'Åland' still succeeds with no input; 'Zürich' (ASCII prefix) still types and selects", "result": "pass", "evidence": "edge.txt"},
+    {"name": "unit suite at 6387f30: 333 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests-untouched: diff since f65872a on abx/tests and t_abx.py has 0 removed/changed lines (one added parametrized test)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration regression t_abx.py: 74 PASS; the only 3 FAILs are lock-forced NOT EXERCISED; all 3 select: checks PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, new-tab restore)", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) per screen-state.txt; integration.txt lines 'NOT EXERCISED: screen locked'"}
+  ],
+  "findings": [],
+  "summary": "R1 is fixed at 6387f30: cmd_select computes the typed US-keyboard prefix before go() and raises Fail ('cannot select <label> by typing: it does not start with a US-keyboard character') before any click or key when the target option is not already selected and the prefix is empty. Reviewer repro passes (0 clicks, 0 keys); edge probes pass; the removed 'and typed' guard is safe because typed is now non-empty whenever go() types. Unit suite 333 passed; tests diff adds only; integration 74 PASS with only lock-forced focus checks not exercised (screen locked)."
+}

@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><title>typing behind modal</title>
+<!-- r1-verifier: "Behind field" sits behind a showModal() dialog whose own field autofocuses. Typing into the
+     behind field must not land in the dialog's field. Also a plain text paragraph (StaticText ref) behind it, and a
+     non-modal dialog (show()) case on the same page. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} a,button,input{font-size:24px}</style>
+<body>
+<p><button onclick="d.showModal()">Open dialog</button> <button onclick="n.show()">Open nonmodal</button></p>
+<p><input aria-label="Behind field" id=bf></p>
+<p><a href="#behind">Behind link</a></p>
+<p onclick="location.hash='text'">Behind words here</p>
+<dialog id=d aria-label="Search"><input aria-label="Dialog field" id=df autofocus></dialog>
+<dialog id=n aria-label="Note" style="top:auto;bottom:0;margin:0"><p>Nonmodal note</p></dialog>
+<p id=log>bf= df=</p>
+<script>for (const i of [bf, df]) i.oninput = () => log.textContent = `bf=${bf.value} df=${df.value}`;</script>
+</body>

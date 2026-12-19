@@ -1,0 +1,44 @@
+{
+ "stage": "issue-169-code",
+ "round": 2,
+ "role": "coder (fix wave rf1, after verify r1)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 169; gh pr view 223",
+  "evidence/issues/169-mac-editing-commands/r1-verifier/verdict.json, home-end-change.txt, homeend-run.txt, compare.txt, cli_regress.py, www/vkeys.html",
+  "evidence/issues/169-mac-editing-commands/REPORT.md, INTENT.md",
+  "git diff b095b8b..03a5f67 (DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/human.py, abx/tests/CONTRACT.md, skills/browser/SKILL.md)",
+  "abx/tests/test_human.py (Home/End/Shift+Home rows at :336-338)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) on the rf1 docs change: 589 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "integration t_abx.py at 7b9e964 (lane A, screen locked): 124 PASS, 0 FAIL, 5 not exercised (focus, locked), exit 0; the three #169 checks PASS (Meta+ArrowUp scrollY 2000 -> 0, Meta+ArrowLeft caret 11 -> 0, Meta+Enter no keypress)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof on the local page via the real CLI (t_abx.py #169 checks at 7b9e964)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state-integration.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines"
+  },
+  {
+   "name": "tests-untouched diff: no line under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186; no merge commits; this wave changes DECISIONS.md, SKILL.md, REPORT.md and adds evidence only",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  }
+ ],
+ "findings": [],
+ "summary": "V1 (should-fix) reproduced at the branch head on the real CLI against the verifier's local page (homeend-compare.txt): End in a textarea with the caret at 3, main caret 3->10, branch caret stays 3 and scrollY 0->5324; Shift+End main 3-10, branch 3-22; Home with the page scrolled, main caret 22->11, branch 22; End in an input, main 3->11, branch 3 and the page scrolls. The Meta chords SKILL.md now points to do the caret work in a field on the branch: Meta+ArrowRight 3->10 (line end) in the textarea and 3->11 in the input, Meta+ArrowLeft 22->11, Shift+Meta+ArrowLeft/Right select to the line start/end, Meta+ArrowUp/Down go to the start/end of the text. Fixed as the finding suggests, with no code change: the Home/End rows stay (macOS's bindings as Playwright lists them, named in the issue), DECISIONS.md and REPORT.md no longer say plain Home/End are unchanged and record keeping them (undo: drop the four rows and their test rows), and SKILL.md says Home/End scroll the page even in a field and to use the Meta chords there. The unit tests already pin Home, End and Shift+Home (test_human.py:336-338), so no test was added. Unit 589 passed; integration 124 PASS, 0 FAIL at 7b9e964; focus checks not exercised (screen locked). No-comments lens: the wave adds no code comments (no code changed)."
+}

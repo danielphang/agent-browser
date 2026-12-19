@@ -1,0 +1,49 @@
+$ python3 evidence/issues/15-tells-status/r1-verifier/gating_check.py TELLS.md stealth-check/t_abx.py
+OK  A1    TESTED                       'probe: webdriver false everywhere' -> L654
+OK  A1    TESTED                       'launch: exact Chrome flags' -> L420
+OK  A4    TESTED locally (`evidence/is 'probe: no headless traits (A4)' -> L681
+OK  A6    TESTED (mitigation)          'launch: exact Chrome flags' -> L420
+OK  A11   TESTED locally (`evidence/is 'probe: iframe and worker agree with the main frame (A11)' -> L684
+OK  B1    TESTED (patchright 0/7, agen 'probe: no cdpNow/cdpEver' -> L655
+OK  B2    TESTED                       'probe: no automation globals' -> L658
+OK  B3    TESTED locally (`evidence/is 'probe: no foreign stack frames in hooked DOM APIs (B3)' -> L687
+OK  B5    TESTED (0 hidden/unfocused i 'probe: no input while hidden/unfocused (B5)' -> L659
+OK  C1    TESTED (zendriver `.click()` 'probe: no untrusted input' -> L657
+OK  C2    TESTED (teleport); linear: u 'click: >=10 mousemoves before the click' -> L441
+OK  C2    TESTED (teleport); linear: u 'probe: every mousedown preceded by >=10 moves, buttons==1' -> L665
+OK  C3    TODO (harness logs, does not 'click: offset from centre (C3)' -> L447 INFO
+OK  C4    TESTED                       'click: mousedown buttons==1, mouseup buttons==0, hold>=30ms' -> L442
+OK  C5    TESTED (fill=0 keys, type=5) 'type: value and keydowns == chars typed' -> L456
+OK  C6    TESTED                       'type: key timing sd > 5 ms (dwell, flight)' -> L482
+OK  C7    TESTED                       'scroll command: wheel steps' -> L560
+OK  C7    TESTED                       'probe: no scroll without wheel (C7/C11)' -> L661
+OK  C10   TESTED                       'probe: never a mousemove at (0,0) (C10)' -> L668
+OK  C11   TESTED                       'scroll container: inner button clicked via wheel' -> L542
+OK  C11   TESTED                       'far target: page wheel-scrolled then clicked' -> L551
+OK  C11   TESTED                       'probe: no scroll without wheel (C7/C11)' -> L661
+OK  C12   TESTED                       'type: field clicked before typing (no programmatic focus)' -> L486
+WARN C14   TODO (no size check)         'screenshot' -> L611  [non-TESTED row cites a gating check]
+OK  C15   TESTED locally (`evidence/is 'type: non-ASCII lands…' -> L506
+OK  D7    TESTED (handoff + backoff)   'challenge: block page -> exit 3 + handoff message' -> L620
+OK  D7    TESTED (handoff + backoff)   'challenge: multiplier bumped + screenshot' -> L626
+OK  D9    TESTED                       'snapshot: display:none honeypot not listed' -> L435
+OK  D9    TESTED                       'honeypot: opacity-0 link refused' -> L521
+OK  D9    TESTED                       'honeypot: off-screen input refused' -> L527
+OK  D9    TESTED                       'honeypot: covered button refused' -> L533
+WARN D12   partial (#13)                '429:' -> L332, L349  [non-TESTED row cites a gating check]
+0 bad
+exit=0
+
+$ git diff --name-only origin/main...HEAD | grep -v ^evidence/
+TELLS.md
+$ git rev-parse HEAD origin/main $(git merge-base HEAD origin/main)
+4dab2a5890a4433c9feb1bd632ba14b7a4825d02
+6bbe0b736ac4cdfbd70968925dcb8c2543cf1eae
+6bbe0b736ac4cdfbd70968925dcb8c2543cf1eae
+
+$ ls bin; grep -n "agent-chrome" TELLS.md | head -1 | cut -c1-140; grep -n "open -na" abx/abx/chrome.py
+ls: bin: No such file or directory
+exit=1
+10:| A1 | `navigator.webdriver === true` (from `--enable-automation`) | Chrome launched by `bin/agent-chrome`, never by a framework | probe 
+57:        return ["open", "-b", bundle]
+83:        subprocess.run(["open", "-na", "Google Chrome", "--args", f"--user-data-dir={profile}",

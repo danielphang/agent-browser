@@ -1,0 +1,61 @@
+{
+ "stage": "issue-146-review",
+ "round": 1,
+ "role": "code-reviewer",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation",
+  "gh issue view 146 (body and comments)", "gh pr view 232, gh pr diff 232",
+  "git diff origin/main...HEAD (code, docs, tests): r1-review/code-diff.txt",
+  "abx/abx/cli.py Run.main, close, attach, act, adopt_new_tab, switch_to, remember, to_opener, settle, cmd_open..cmd_back, close_to_opener",
+  "abx/abx/page.py TabClosed, Tab.send; abx/abx/cdp.py; abx/abx/chrome.py pick_new_tab",
+  "abx/tests/test_tab_closes.py, test_tabs.py, test_back_close.py (new cases)",
+  "stealth-check/t_abx.py check_self_close; stealth-check/www/selfclose.html, selfclose-popup.html",
+  "DECISIONS.md #146 entries, DESIGN-abx.md, TELLS.md B11, skills/browser/SKILL.md",
+  "r1-verifier/verdict.json, rf1-coder/verdict.json, r2-verifier/verdict.json",
+  "r2-verifier/repro-branch.txt, r2-verifier/main-vs-branch.txt, r2-verifier/integration-4.txt, r2-verifier/unit.txt",
+  "r1-verifier/repro_v2.py"
+ ],
+ "checks": [
+  {"name": "unit suite at branch head b2ad044 (code as of 03e490d): 604 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+  {"name": "tests-untouched diff vs tests commit 3d15ce5, no merges: the only removed/changed test line is t_abx.py check 132, ruled Accepted by the r1 verifier in DECISIONS.md ('#146 test-change ruling')", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "issue Done-when evidence opened and matched (not rerun by this role): both #146 t_abx.py checks PASS at ad69c4e (closing click 1.0 s, `closed tab:` + opener url=, picked + notes, pages -1; late close continues in the opener, no page added), 132 PASS / 0 FAIL; repro S1.0-S1.2 1.02-1.12 s exit 0; main 26.1-26.3 s on the same script; unit cases opener / no opener / chain present and green", "result": "pass", "evidence": "done-when-excerpt.txt"}
+ ],
+ "findings": [
+  {
+   "id": "R146-1", "severity": "should-fix", "lens": "docs",
+   "location": "PR #232 body, ## Scope (line 16 of r1-review/pr-body.txt)",
+   "claim": "The PR body says V146-3 is not changed: 'a picker that opens a tab and closes itself: the new tab is announced on the next command'. The r2 verifier measured the opposite at ad69c4e: S10 prints `closed tab: …d=61`, `new tab: …d=62`, `url=…d=62` in the same act (2.1 s), because adopt_new_tab now runs after the closed tab was left. A user reading the merged PR gets a wrong residual.",
+   "evidence": "pr-body.txt line 16; ../r2-verifier/main-vs-branch.txt '== S10' branch line; ../r2-verifier/verdict.json summary",
+   "reproduced": true,
+   "fix": "Gatekeeper: drop V146-3 from 'Not changed' and say it now resolves in the same act (S10), in the PR body and REPORT.md."
+  },
+  {
+   "id": "R146-2", "severity": "nit", "lens": "minimize-reader-load",
+   "location": "abx/abx/cli.py:336-340 (switch_to); callers 270, 332, 356, 737",
+   "claim": "switch_to now sends its own Target.getTargets only to look up the target's info, although every caller already holds a fresh list (attach's `infos` at 254, adopt_new_tab's `after` at 325, to_opener's `infos` at 352, close_to_opener's `infos` at 721). One more browser round-trip per tab switch and a second source for the same fact.",
+   "evidence": "code-diff.txt (switch_to hunk); cli.py lines cited",
+   "reproduced": true,
+   "fix": "Pass the info dict (or the caller's list) into switch_to and call remember(info) directly; delete the extra getTargets."
+  },
+  {
+   "id": "R146-3", "severity": "nit", "lens": "docs",
+   "location": "skills/browser/SKILL.md:241",
+   "claim": "SKILL.md explains `error: this tab closed; …` only as 'it closed while abx was reading it, e.g. during wait or snapshot'. DECISIONS.md '#146 rf1' records that the same error also ends a `type` or `scroll` whose input all arrived (no settle, tab closed before the act's url read). An agent following SKILL.md would not know the typing may have happened.",
+   "evidence": "SKILL.md:241; DECISIONS.md '#146 rf1' Residuals bullet (code-diff.txt)",
+   "reproduced": false,
+   "fix": "Add 'or just after type/scroll sent its input: snapshot to check' to that SKILL.md error entry."
+  },
+  {
+   "id": "R146-4", "severity": "nit", "lens": "correctness",
+   "location": "abx/abx/page.py:437 (Tab.send)",
+   "claim": "Assumption, not reproduced: -32001 on the page's own session is read as 'the tab closed'. If Chrome swaps a tab's page target while the tab stays open (speculation-rules prerender activation is the candidate), the branch would print `closed tab:` and continue in the opener, or error with 'no tab that opened it'. Main loses the tab in that case too (settle timeout, then a new window), so this is not a regression.",
+   "evidence": "page.py:437; no local reproduction attempted (reviewer role, integration lane not used)",
+   "reproduced": false,
+   "fix": "None in this PR; reproduce with a local speculationrules prerender page first (proposed issue)."
+  }
+ ],
+ "summary": "Whole-diff review of PR #232 at b2ad044 (code 03e490d) against #146. Correct as far as traced: TabClosed only from the page's own session on -32001; settle catches it as 'sent, page closed it' and every settle is the last statement of its fn, so nothing keeps acting in the opener; a TabClosed before settle switches to the opener and never reports ok; attach continues in a still-open opener and creates a window only when none is left; chain recorded via the opener's own openerId. Old state files lack `opener` and fall back to main's behaviour. No new CDP method (Target.getTargets/attach already allowlisted), no new page-visible call. Docs updated (SKILL.md, DESIGN-abx.md, TELLS B11, DECISIONS.md). Tests drive cli.main against a fake Chrome on a websocket and assert output, exit code and methods Chrome received: behavioural. Issue R106-1 fixed with a test; R106-2 kept with a recorded reason. Done-when evidence opened and matches. Unit 604 pass here. One should-fix (PR body says V146-3 unchanged; r2 measured it fixed), three nits."
+}

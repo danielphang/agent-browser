@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><title>strip hunt</title>
+<style>
+ /* #182 verifier r1: layouts the branch's tests do not cover (served only by r1-verifier/hunt.py).
+    L. a 300 px strip of 80 buttons, 100 px wide, 10 px apart: `Long 40` (~20 gestures away), `Long 80` (~41).
+    S. a full-width scroll-snap carousel (x mandatory, 300 px slides in a 300 px strip): `Slide 3`.
+    G. a 300x200 pane that scrolls on both axes (1200x800 inside): `Corner` at its far bottom-right.
+    B. a strip whose page script cancels wheel input (a carousel library): `Blk 9`.
+    H. a strip whose buttons report pointer entry: `abx hover` on `Hov 9`. */
+ body{font-family:-apple-system,sans-serif;margin:16px}
+ .strip{width:300px;display:flex;gap:10px;overflow-x:auto;margin-top:12px}
+ .strip>button{flex:0 0 100px;height:36px}
+ #snap{scroll-snap-type:x mandatory;gap:0}
+ #snap>button{flex:0 0 100%;scroll-snap-align:start}
+ #grid{width:300px;height:200px;overflow:auto;margin-top:12px;border:1px solid #999}
+ #grid>div{position:relative;width:1200px;height:800px}
+ #corner{position:absolute;left:1080px;top:740px}
+</style>
+<body>
+<p id=picked>picked none</p>
+<p id=hovered>hovered none</p>
+<p id=wheel>wheel dx=0 dy=0</p>
+<div class=strip id=long></div>
+<div class=strip id=snap></div>
+<div id=grid><div><button id=corner>Corner</button></div></div>
+<div class=strip id=blk></div>
+<div class=strip id=hov></div>
+<script>
+ for (let i = 1; i <= 80; i++) long.insertAdjacentHTML('beforeend', `<button id=l${i}>Long ${i}</button>`);
+ for (let i = 1; i <= 6; i++) snap.insertAdjacentHTML('beforeend', `<button id=s${i}>Slide ${i}</button>`);
+ for (let i = 1; i <= 12; i++) blk.insertAdjacentHTML('beforeend', `<button id=b${i}>Blk ${i}</button>`);
+ for (let i = 1; i <= 12; i++) hov.insertAdjacentHTML('beforeend', `<button id=h${i}>Hov ${i}</button>`);
+ blk.addEventListener('wheel', e => e.preventDefault(), {passive: false});
+ hov.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b) hovered.textContent = 'hovered ' + b.id; });
+ let dx = 0, dy = 0;
+ addEventListener('wheel', e => {
+   dx += e.deltaX; dy += e.deltaY;
+   wheel.textContent = `wheel dx=${Math.round(dx)} dy=${Math.round(dy)}`;
+ }, {passive: true});
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) picked.textContent = 'picked ' + b.id; });
+</script>
+<script src=probe.js></script>
+</body>

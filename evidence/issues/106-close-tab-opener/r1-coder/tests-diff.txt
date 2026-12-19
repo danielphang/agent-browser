@@ -1,0 +1,60 @@
+diff --git a/abx/tests/test_back_close.py b/abx/tests/test_back_close.py
+index 1a6a320..9410b21 100644
+--- a/abx/tests/test_back_close.py
++++ b/abx/tests/test_back_close.py
+@@ -150,13 +150,15 @@ def test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing(home
+     assert json.loads(run.state_path.read_text())["targetId"] == current
+ 
+ 
+-def test_opener_left_hidden_after_the_close_is_an_error_not_ok(home):
+-    """Chrome may show another tab than the opener after the close; acting in a hidden tab is tell B5, so say so."""
++def test_opener_reported_hidden_after_the_close_still_continues_there(home):
++    """visibilityState is no signal for "Chrome shows another tab": an occluded window (locked screen, covered window)
++    reports hidden and focus emulation reports visible (r1-coder/spike-visibility-NOTE.md). So no check on it."""
+     pages = [page("A"), page("B", opener="A"), page("C", opener="A")]
+     FakeTab.history = {"A": 2, "B": 0}
+     FakeTab.visible = {"A": "hidden"}
+     run, line1, cdp = back(home, "B", pages)
+ 
+-    assert line1.startswith("error:") and "hidden" in line1
++    assert line1 == "ok"
+     assert cdp.sent("Target.closeTarget") == [({"targetId": "B"}, None)]
++    assert run.lines[-1] == "url=http://x/A title=title A"
+     assert json.loads(run.state_path.read_text())["targetId"] == "A"  # never left pointing at the closed tab
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 891cfe2..a51c00e 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -325,6 +325,8 @@ ALL_CHECKS = [
+     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+     "select: unknown option refused, nothing changed",
++    "back: no previous page in an adopted tab closes it, url= is its opener (#106)",
++    "back: click in the opener after the close lands visible and focused (#106)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -729,6 +731,23 @@ def run_checks():
+     check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
+           f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
+ 
++    # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
++    r = abx("back")
++    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
++                                                                         timeout=5).read()) if t.get("type") == "page"]
++    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
++    check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
++          and not any("page2.html" in u for u in left),
++          f"exit={r.code} out={r.out.strip()[-200:]!r} pages left={left}", "#106 back closes an adopted tab")
++    s9 = abx("snapshot")
++    hdr9 = s9.out.splitlines()[1] if len(s9.out.splitlines()) > 1 else ""
++    r = abx("click", ref(s9.out, "button", "Click me") or "e0")
++    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["page"].endswith("index.html")])
++    c = cl[-1] if cl else {}
++    check(ALL_CHECKS[76], s9.code == 0 and hdr9.startswith(U) and r.code == 0 and c.get("buttons") == 1
++          and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
++          f"snapshot header={hdr9!r} click exit={r.code} probe={c}", "#106; B5")
++
+     # 10 settle ------------------------------------------------------------------------------------------------------------
+     o = abx("open", BASE + "/slow.html?tag=slow")
+     s4 = abx("snapshot")

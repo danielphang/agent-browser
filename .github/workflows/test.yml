@@ -1,15 +1,16 @@
-# Unit tests on every PR and on main. The integration test (stealth-check/t_abx.py) needs a real
-# Chrome and an unlocked display, so it stays local; see README "Development".
+# Unit tests on Ubuntu, started by hand only (Actions tab -> test -> Run workflow, or `gh workflow run test`).
+# The gate is the local macOS run every merge requires (rebased-tests.txt, devel-workflow merge rule). Running this
+# on every PR push spent the account's Actions budget for one real catch in 582 runs (2026-12-08). The integration
+# test (stealth-check/t_abx.py) needs a real Chrome and an unlocked display, so it stays local; see README "Development".
 name: test
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   unit:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3

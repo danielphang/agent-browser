@@ -1,0 +1,42 @@
+== ./c2-coder/verdict.json
+{"gate": "pass", "stage": "issue-6-code", "round": 4, "role": "coder (fresh, burn-down loop 3 carry-over: c2-coder)", "failed_checks": [], "not_exercised": ["integration focus/front-app checks (3)", "visible macOS NSMenu (#49): menu over another app, type-ahead into the open menu, second click closes it"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== ./r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-6-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py with the new select: checks", "visible macOS menu (screen unlocked): menu over another app, focus, second click closes it"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-6-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run / main-vs-branch regression re-run by this reviewer"], "blocking": 0, "should_fix": 1, "nit": 4, "rejected_deviations": 0}
+exit=10
+== ./r1-verifier/verdict.json
+{"gate": "fail", "stage": "issue-6-verify", "round": 1, "role": "verifier", "failed_checks": ["edge page: repeated-character option ('11', '22' in a 1..31 day select, '11' in a 1..12 month select) selected -> error: could not select '11' by typing (selected: '10'); '22' -> '20'; month '11' -> '10'", "edge page: single-character option '2' when the current selection is after it ('10') (case 'Day 2 2 s after a failed Day 11': error, selected '20')"], "not_exercised": ["integration focus checks (3) with the screen unlocked", "real macOS NSMenu visible (screen unlocked): typing reaches the open menu, second click closes it, no focus steal"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=20
+== ./r2-coder/verdict.json
+{"gate": "pass", "stage": "issue-6-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py", "visible macOS menu (screen unlocked)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./r2-review/verdict.json
+{"gate": "pass", "stage": "issue-6-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["focus/frontmost integration checks and the visible macOS NSMenu"], "blocking": 0, "should_fix": 0, "nit": 5, "rejected_deviations": 0}
+exit=0
+== ./r2-verifier/verdict.json
+{"gate": "fail", "stage": "issue-6-verify", "round": 2, "role": "verifier", "failed_checks": ["option inside a <optgroup disabled> (Mars) is refused before any input", "jump menu (onchange navigates): clean error"], "not_exercised": ["integration focus/front-app checks (3)", "real macOS NSMenu visible (screen unlocked): typing reaches the open menu, second click closes it, no focus steal"], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}
+exit=20
+== ./r3-coder/verdict.json
+{"gate": "pass", "stage": "issue-6-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus checks (3 FAIL lines marked NOT EXERCISED)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== ./r3-verifier/verdict.json
+{"gate": "fail", "stage": "issue-6-verify", "round": 3, "role": "verifier", "failed_checks": ["new path: change handler replaces the <select> in place (same URL, React/HTMX-style re-render) -> clean 'page changed' error and no stray keys", "new path: jump menu whose wanted option itself navigates (Go -> Canada, reached by the first key) -> reported as success"], "not_exercised": ["integration focus/front-app checks (3)", "real macOS NSMenu visible (screen unlocked): typing reaches the open menu, second click closes it, no focus steal"], "blocking": 0, "should_fix": 2, "nit": 3, "rejected_deviations": 0}
+exit=20
+== ./r4-verifier/verdict.json
+{"gate": "fail", "stage": "issue-6-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/front-app checks (3)", "real macOS NSMenu visible (screen unlocked)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== ./r5-verifier/verdict.json
+{"gate": "pass", "stage": "issue-6-verify", "round": 5, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/front-app checks (3)", "real macOS NSMenu visible (screen unlocked)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== ./rf4-coder/verdict.json
+{"gate": "pass", "stage": "issue-6-fix-wave", "round": 4, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/front-app checks (3)", "tests diff since a3d2261: one added test plus one changed assert line in test_select_jump_menu_whose_wanted_option_navigates_reports_selected ('selected: \"Canada\"' -> the 'not read back:' line); proposed in DECISIONS.md, ruling is the r5 verifier's, not the coder's"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-6-review-fix-wave", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== ./rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-6-review-fix-wave-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks (launch restore, no focus steal, new-tab restore)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0

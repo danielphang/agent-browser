@@ -1,0 +1,6 @@
+$ git diff --name-only dc2d8b9 HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = unchanged since tests commit)
+$ git diff --name-only origin/main HEAD -- abx/
+[exit 0] (empty = no abx code or unit test change)
+$ git diff origin/main HEAD -- abx/tests/test_allowlist.py | wc -l
+       0

@@ -1,0 +1,16 @@
+{
+  "stage": "issue-12-coder-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/references/roles.md", "evidence/issues/12-pacing-window-caps/r2-review/probe_r2.py",
+    "evidence/issues/12-pacing-window-caps/r2-review/probe_r2.txt", "abx/abx/pace.py", "abx/abx/cli.py", "abx/tests/test_pace.py"],
+  "checks": [
+    {"name": "R2-1: reviewer's section-3 scenario (429 hold + caps, then a trailing-comma hand-edit): before() now raises ValueError '<path> is not valid JSON (...); fix or delete it', the file is left byte-identical and nothing sleeps/acts", "result": "pass", "evidence": "probe_rf2.txt"},
+    {"name": "new unit tests: empty pacing.json is still fresh state; invalid pacing.json raises and is kept unchanged (test_pace.py)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "unit suite green (189 passed, was 187)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no CDP method added (diff touches only pace.py JSON parse and test_pace.py)", "result": "pass", "evidence": "diff.txt"},
+    {"name": "integration (stealth-check/t_abx.py) not run by coder: lane A only; change is a pure file-parse path covered by unit tests, CLI surfaces any ValueError as 'error: ValueError: ...' exit 1 via Run.main's generic handler", "result": "not-exercised", "evidence": "coder is not lane A; see diff.txt"}
+  ],
+  "findings": [],
+  "summary": "R2-1 fixed in abx/abx/pace.py Pacer._state: a non-empty pacing.json that fails json.loads now raises ValueError naming the file and saying to fix or delete it, before anything is written (empty file still means {}). Net code change 0 lines (2 replaced); 2 unit tests added."
+}

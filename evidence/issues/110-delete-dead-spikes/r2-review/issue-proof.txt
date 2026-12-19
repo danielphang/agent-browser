@@ -1,0 +1,31 @@
+stealth-check/t_patchright.py: absent
+stealth-check/t_pr2.py: absent
+stealth-check/t_zendriver.py: absent
+PLAN.md: absent
+stealth-check/rt_enable.py: present
+$ git diff origin/main HEAD -- stealth-check/rt_enable.py | wc -l
+       0
+$ git grep -n -E "t_patchright|t_pr2|t_zendriver|PLAN\.md|rt_enable" -- ":!evidence"
+DECISIONS.md:227:## Dead spike scripts and PLAN.md deleted (2026-12-04, #110)
+DECISIONS.md:228:- Deleted `stealth-check/t_patchright.py`, `t_pr2.py`, `t_zendriver.py` (spikes importing patchright/zendriver,
+DECISIONS.md:229:  undeclared in `abx/pyproject.toml`; none referenced outside `evidence/`) and `PLAN.md` (v4 plan
+DECISIONS.md:236:- `stealth-check/rt_enable.py` was deleted in round 1 as unreferenced and restored in fix wave 1 (verifier r1 V1):
+DECISIONS.md:239:  now named in that `TESTS.md` row. Evidence: `evidence/issues/110-delete-dead-spikes/r1-verifier/f1-rt_enable-is-b1-positive-control.txt`.
+TESTS.md:19:| Raw websocket sends `Runtime.enable` for 4 s (positive control, `stealth-check/rt_enable.py` against a `tag=baseline` tab on port 9333) | CDP=**true** exactly during t≈6–8 s, false after disconnect ✅ probe works |
+exit=0
+
+$ sed -n 1,7p stealth-check/rt_enable.py  (port + tag cited in TESTS.md:19)
+import asyncio, json, sys, urllib.request, websockets
+async def main():
+    tabs=json.load(urllib.request.urlopen('http://127.0.0.1:9333/json'))
+    t=[x for x in tabs if 'tag=baseline' in x['url']][0]
+    async with websockets.connect(t['webSocketDebuggerUrl'], max_size=None) as ws:
+        await ws.send(json.dumps({'id':1,'method':'Runtime.enable'})); await asyncio.sleep(4)
+asyncio.run(main())
+
+$ git grep -n 'raw CDP, not patchright' DECISIONS.md  (the 'raw-CDP decision above' DECISIONS.md:230 points at)
+DECISIONS.md:89:- abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
+
+$ gh issue view 21 / 111 (state,title) - run separately:
+{"number":21,"state":"OPEN","title":"Warm up the agent profile (Google account, common logins)"}
+{"number":111,"state":"OPEN","title":"Decide: stop committing raw evidence trees (63 MB, PR diffs over GitHub's limit)"}

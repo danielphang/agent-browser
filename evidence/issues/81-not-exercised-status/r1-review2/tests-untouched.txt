@@ -1,0 +1,10 @@
+$ git diff ab2a195 HEAD --stat -- abx/tests stealth-check/t_abx.py
+ stealth-check/t_abx.py | 26 ++++++++++++++++++--------
+ 1 file changed, 18 insertions(+), 8 deletions(-)
+$ git diff ab2a195 HEAD -- abx/tests | grep -c "^-[^-]"
+0
+$ git diff origin/main ab2a195 --stat -- abx/tests stealth-check
+ abx/tests/test_it_status.py | 85 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 85 insertions(+)
+$ grep -n "DECISIONS ruling" ; grep -n "Test-change ruling for #81" DECISIONS.md
+614:## Test-change ruling for #81: t_abx.py reports NOT-EXERCISED (2026-12-04, burn-down loop 3, verifier r1)

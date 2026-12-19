@@ -1,0 +1,366 @@
+$ abx open http://127.0.0.1:8843/fields.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/fields.html title=fields
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main286/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main286/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main286/abx
+Installed 7 packages in 6ms
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8843/page2.html
+- textbox "Focus box" = "typed" (focused) [e14]
+- StaticText "has text" [e99]
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/fields.html · fields
+- heading "Fields page" [e22]
+- StaticText "Date" [e25]
+- textbox "Date" = "12/07/2026" [e2]
+- StaticText "Empty box" [e29]
+- textbox "Empty box" [e3]
+- StaticText "Search box" [e32]
+- textbox "Search box" = "San Francisco golf courses" [e4]
+- StaticText "Reply" [e36]
+- textbox "Reply" = "tee times at baylands golf course" [e5]
+- textbox "Message" = "Hello there" [e39]
+- StaticText "Count" [e42]
+- spinbutton "Count" = "1234567" [e6]
+- StaticText "City" [e46]
+- combobox "City" = "San Jose" [e7]
+- StaticText "Hebrew name" [e50]
+- textbox "Hebrew name" = "שלום עולם טוב מאוד" [e8]
+- StaticText "Hebrew city" [e54]
+- textbox "Hebrew city" = "תל אביב יפו מרכז" [e9]
+- StaticText "Password" [e58]
+- textbox "Password" = "•••••••" [e10]
+- StaticText "Notes" [e60]
+- textbox "Notes" = "line one line two" [e11]
+- checkbox "Twilight" (checked) [e15]
+- checkbox "Early bird" [e16]
+- checkbox "Some options" (mixed) [e67]
+- radio "2 players" (checked) [e17]
+- radio "4 players" [e18]
+- StaticText "Course" [e72]
+- combobox "Course" = "South" [e12]
+  - option "North" [e132]
+  - option "South" (selected) [e133]
+- listbox "Times" [e13]
+  - option "7:00 AM" [e134]
+  - option "7:10 AM" (selected) [e135]
+  - option "7:20 AM" [e136]
+- button "Menu" (expanded) [e79]
+- button "More" [e81]
+- button "Book now" (disabled) [e84]
+- button "Search" [e86]
+- button "Mute" (pressed) [e89]
+- slider "Volume" = "3" [e92]
+- link "Page two" [e94] -> http://127.0.0.1:8843/page2.html
+- textbox "Focus box" = "typed" (focused) [e14]
+- StaticText "has text" [e99]
+--- stderr
+
+
+$ abx type e99 x
+exit 1
+--- stdout
+error: not clickable (not an element)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2v-286-main-fcrpwn9p/home/runs/2026-12-08/170151-type.png
+--- stderr
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/fields.html · fields
+- StaticText "has text" [e99]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/rte-long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/rte-long.html title=rte-long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/rte-long.html · rte-long
+- heading "Edit post" [e145]
+- iframe "Rich Text Area" -> about:srcdoc
+  - heading "Opening hours" [f1e147]
+  - StaticText "We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon." [f1e150]
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e152]
+--- stderr
+
+
+$ abx snapshot --find closed on public
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/rte-long.html · rte-long
+- iframe "Rich Text Area" -> about:srcdoc
+  - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e152]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/long.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/long.html title=long
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e158]
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e159]
+- textbox "Long password" = "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••…" [e160]
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e168]
+- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e171]
+- StaticText "The bare div ends with the word zebra." [e173]
+- StaticText "short text" [e174]
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+- StaticText "The bare div ends with the word zebra." [e173]
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+(nothing matches "walrus")
+--- stderr
+
+
+$ abx snapshot --find heron
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+(nothing matches "heron")
+--- stderr
+
+
+$ abx snapshot --find otter
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+(nothing matches "otter")
+--- stderr
+
+
+$ abx snapshot --find secretword
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/long.html · long
+(nothing matches "secretword")
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/edges.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/edges.html title=edges
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/edges.html · edges
+- StaticText "Paragraph two ends with the word zebra." [e188]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/nested.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/nested.html title=nested
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/nested.html · nested
+- StaticText "tab child" [e257]
+- StaticText "deep tab" [e258]
+- StaticText "Hello" [e260]
+- StaticText "@ann" [e261]
+- StaticText "there" [e262]
+- StaticText "span tab" [e263]
+- StaticText "deeper" [e264]
+- link "a link in link" [e265] -> http://127.0.0.1:8843/page2.html
+- StaticText "caption text" [e271]
+- StaticText "island" [e272]
+- StaticText "nested editable" [e273]
+- StaticText "inner ce true" [e274]
+- StaticText "host in wrappers" [e275]
+- StaticText "li tab" [e278]
+- button "btn in editor" [e279]
+- heading "editable title" [e281]
+- textbox "Role box" = "tab in role box" [e283]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/bigtextarea.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/bigtextarea.html title=bigtextarea
+--- stderr
+
+
+$ abx snapshot
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/bigtextarea.html · bigtextarea
+- heading "Editing Article" [e326]
+- textbox "Source" = "== Section 0 == Line 0 of the article source, with some words to make it look like wiki markup [[Lin…" [e323]
+- textbox "Summary" [e324]
+- button "Publish changes" [e809]
+- link "Cancel" [e811] -> http://127.0.0.1:8843/page2.html
+--- stderr
+
+
+$ abx snapshot --find publish
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/bigtextarea.html · bigtextarea
+- button "Publish changes" [e809]
+--- stderr
+
+
+$ abx open http://127.0.0.1:8843/links.html
+exit 0
+--- stdout
+ok
+url=http://127.0.0.1:8843/links.html title=links
+--- stderr
+
+
+$ abx snapshot --find walrus
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "walrus")
+--- stderr
+
+
+$ abx snapshot --find zebra
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "zebra")
+--- stderr
+
+
+$ abx snapshot --find san jose
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "san jose")
+--- stderr
+
+
+$ abx snapshot --find has text
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+- StaticText "has text" [e827]
+--- stderr
+
+
+$ abx snapshot --find example
+exit 0
+--- stdout
+ok
+http://127.0.0.1:8843/links.html · links
+(nothing matches "example")
+--- stderr
+
+

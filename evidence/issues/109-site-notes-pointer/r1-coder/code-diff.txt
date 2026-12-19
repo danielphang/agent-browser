@@ -1,0 +1,31 @@
+$ git diff 52c8d25 -- abx/abx
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index fb008c4..2a948e6 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -20,6 +20,8 @@ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0
+ # On Chrome's own error page for a load that got no HTTP response (refused, DNS, unsafe port): its net error code.
+ LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
+                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
++# Per-host notes the skill keeps (skills/browser/SKILL.md "Site notes"); an act points at the file once per agent+host.
++SITES = Path(__file__).resolve().parents[2] / "skills" / "browser" / "sites"
+ 
+ 
+ class Fail(Exception):
+@@ -220,9 +222,16 @@ class Run:
+             chrome.restore_front(front, self.port)
+             self.pacer.after(kind, self.domain, pace.domain_of(self.url))
+         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
++        self.point_at_site_notes()
+         await self.check_challenge()
+         await self.check_status(doc)
+ 
++    def point_at_site_notes(self):
++        told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
++        if host and host not in told and (path := SITES / f"{host}.md").is_file():
++            told.append(host)
++            self.lines.append(f"site notes: {path}")
++
+     async def adopt_new_tab(self, before):
+         for _ in range(10):  # a new tab may sit at about:blank briefly before its first navigation/redirect
+             after = (await self.cdp.send("Target.getTargets"))["targetInfos"]

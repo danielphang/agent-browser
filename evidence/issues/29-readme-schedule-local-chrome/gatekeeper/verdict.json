@@ -1,0 +1,14 @@
+{
+  "stage": "issue-29-gatekeeper",
+  "round": 1,
+  "role": "gatekeeper",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "all */verdict.json in this folder", "rvf1-verifier/cron-replay.txt", "rvf1-coder/headless-allowedtools.txt", "r2-review/issue-proof.txt", "r2-review/base.txt", "DECISIONS.md", "gh issue view 29", "gh pr view 87"],
+  "checks": [
+    {"name": "gate.py on every verdict.json: no fail, no invalid (review2 pass-with-fixes; its RV2-S1 fixed in rvf1, confirmed by rvf1-verifier)", "result": "pass", "evidence": "gates.txt"},
+    {"name": "unit suite on branch based on origin/main f9f4d38 (cd abx && uv run pytest -q): 241 passed, exit 0", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests untouched: git diff origin/main --stat -- abx stealth-check TELLS.md is empty", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Docs-only diff; brief excludes it (lane A owns ports); screen locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [],
+  "summary": "Spot-checked cron-replay.txt (README recipe gives `usage: abx`, control without --allowedTools BLOCKED), headless-allowedtools.txt (ABX_AGENT= prefix BLOCKED) and issue-proof.txt (/schedule only as a reasoned warning): they match the verdicts. No test change, so no ruling is needed. The open nits RVF1-N1/R2-N2 and R2-N1 are deferred to #120. R2-N3 is resolved: DECISIONS.md entry updated and REPORT.md written. The merge rule holds."
+}

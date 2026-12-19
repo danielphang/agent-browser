@@ -1,0 +1,12 @@
+$ ABX_HOME=<scratch> ABX_PORT='92x2' abx snapshot   # branch tree
+error: ABX_PORT=92x2 is not a port number
+exit=2
+$ ABX_HOME=<scratch> ABX_PORT='' abx snapshot   # branch tree
+error: ABX_PORT= is not a port number
+exit=2
+$ ABX_HOME=<scratch> ABX_PORT='9²22' abx snapshot   # branch tree
+error: ABX_PORT=9²22 is not a port number
+exit=2
+$ ABX_HOME=<scratch> ABX_PORT='9²22' abx --profile work snapshot   # branch tree
+error: ABX_PORT=9²22 is not a port number
+exit=2

@@ -10,7 +10,22 @@ ALLOW = {
     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+    "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
+    "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
+    "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+    # #8 upload: a trusted click opens the chooser, intercepted (Page.enable delivers the event); DECISIONS.md D-8
+    "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
+    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
 }
+# #9: an <iframe> element's frameId; #283: a date or time input's parts (depth -1, pierce). Read-only, not
+# page-visible (DECISIONS.md, TELLS B13)
+ALLOW |= {"DOM.describeNode"}
+# #290: events Chrome sends a Page-enabled session when an act starts a download; abx only reads them (DECISIONS.md,
+# TELLS B15)
+ALLOW |= {"Page.downloadWillBegin", "Page.downloadProgress"}
+# #233: the page's main frame id once Chrome refused its old one (a prerendered page shown in the tab): read-only, not
+# page-visible (DECISIONS.md, TELLS B16)
+ALLOW |= {"Page.getFrameTree"}
 
 # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
 DOMAINS = """Accessibility Animation Audits Autofill BackgroundService BluetoothEmulation Browser CSS CacheStorage Cast
@@ -23,7 +38,8 @@ TOKEN = re.compile(r"(?<![\w.])(" + "|".join(sorted(DOMAINS, key=len, reverse=Tr
 
 NEVER = ["Runtime.enable", "Console.enable", "Log.enable", "Network.enable", "Fetch.enable",
          "DOM.scrollIntoViewIfNeeded", "Input.insertText", "Input.synthesizeScrollGesture",
-         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront"]
+         "Page.addScriptToEvaluateOnNewDocument", "Runtime.addBinding", "Target.activateTarget", "Page.bringToFront",
+         "Target.closeTarget"]  # #106 V106-1: closes a tab without its beforeunload, unlike a person's close
 
 
 def sources():
@@ -67,3 +83,13 @@ def test_create_target_only_in_helper():
     assert used.get("Target.createTarget") == {"chrome.py"}
     src = sources()["chrome.py"]
     assert src.count("Target.createTarget") == 1, "createTarget only via create_agent_target (focus:false)"
+
+
+def test_file_chooser_methods_only_in_upload():
+    """#8: the chooser interception and setting files are scoped to the upload command. Page itself is enabled for
+    every act (#11, ready_tab) and never disabled, so a dialog the upload opens is still answered."""
+    src = sources()
+    body = src["cli.py"].split("async def cmd_upload", 1)[1].split("\n    async def ", 1)[0]
+    for m in ["Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles", "Page.fileChooserOpened"]:
+        assert methods_used().get(m) == {"cli.py"} and m in body, f"{m} outside cmd_upload"
+    assert "Page.disable" not in methods_used()

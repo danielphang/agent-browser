@@ -1,0 +1,38 @@
+# range-diff: original branch (pre-rebase, b417517) vs rebased onto origin/main 0fecf9a
+1:  c5ddbd8 ! 1:  dc8686b tests for #66: click StaticText refs (label text, covered text, opacity-0 text)
+    @@ Commit message
+     
+      ## stealth-check/t_abx.py ##
+     @@ stealth-check/t_abx.py: ALL_CHECKS = [
+    -     "probe control: main frame tampered -> A11 disagreement reported",
+    -     "probe: no foreign stack frames in hooked DOM APIs (B3)",
+          "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+    +     "caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap",
+    +     "caps: the server sees the third request >= 30 s after the first",
+     +    "StaticText: clicking a label's text clicks it (checkbox toggled)",
+     +    "honeypot: covered StaticText refused", "honeypot: opacity-0 StaticText refused",
+      ]
+    @@ stealth-check/t_abx.py: def run_checks():
+     +    r = abx("click", ref(s.out, "StaticText", "I agree to terms") or "e0")
+     +    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("agree") == "checked" else None)(page_line("index.html", "it")))
+     +    cl = [c for c in clicks_in(r) if c["el"] == "agreelbl"]
+    -+    check(ALL_CHECKS[51], r.code == 0 and bool(cl) and pl is not None,
+    ++    check(ALL_CHECKS[53], r.code == 0 and bool(cl) and pl is not None,
+     +          f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]} "
+     +          f"agree={(page_line('index.html', 'it') or {}).get('fields', {}).get('agree')!r}", "Issue #66")
+     +    r = abx("click", ref(s.out, "StaticText", "Covered text") or "e0")
+     +    time.sleep(1.2)
+     +    cl = [c for c in clicks_in(r) if c["el"] in ("covtext", "covtextwrap", "textoverlay")]
+    -+    check(ALL_CHECKS[52], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+    ++    check(ALL_CHECKS[54], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+     +          and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
+     +    r = abx("click", ref(s.out, "StaticText", "Free gift") or "e0")
+     +    time.sleep(1.2)
+     +    cl = [c for c in clicks_in(r) if c["el"] == "hptext"]
+    -+    check(ALL_CHECKS[53], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
+    ++    check(ALL_CHECKS[55], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
+     +          and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
+     +
+          # 6 scrolling ---------------------------------------------------------------------------------------------------
+2:  e944271 < -:  ------- Click StaticText refs: treat a text node's parent as its hit, measure text via Range (#66)
+-:  ------- > 2:  bebdb98 Click StaticText refs: treat a text node's parent as its hit, measure text via Range (#66)

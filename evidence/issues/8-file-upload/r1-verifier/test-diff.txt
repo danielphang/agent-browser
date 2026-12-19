@@ -1,0 +1,30 @@
+$ git diff --name-only 552fead HEAD -- abx/tests stealth-check/t_abx.py
+abx/tests/CONTRACT.md
+abx/tests/test_allowlist.py
+[exit 0]
+
+$ git diff 552fead HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 85b9f88..9ce1726 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -46,6 +46,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `CDPError` | `Exception` subclass | raised for an `error` response; `str(e)` contains Chrome's message |
+ | `CDP.connect` | `async classmethod (ws_url: str, *, timeout: float = 15.0) -> CDP` | websocket with `max_size=None` (messages > 1 MiB) |
+ | `CDP.send` | `async (method: str, params: dict \| None = None, *, session_id: str \| None = None, timeout: float \| None = None) -> dict` | unique increasing `id`; adds `sessionId` when given; returns `result` of the matching response, skipping events and other ids; raises `TimeoutError` after `timeout` (default the connect timeout) |
++| `CDP.event` | `async (method: str, *, session_id: str \| None = None, timeout: float \| None = None) -> dict \| None` | issue #8: `params` of the first `method` event for that session — one `send` already read past (events are kept), or the next to arrive; `None` after `timeout` |
+ | `CDP.attach` | `async (target_id: str) -> str` | `Target.attachToTarget {targetId, flatten: true}` → `sessionId` |
+ | `CDP.close` | `async () -> None` | closes the socket |
+ 
+diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
+index 7766697..c679bd0 100644
+--- a/abx/tests/test_allowlist.py
++++ b/abx/tests/test_allowlist.py
+@@ -12,6 +12,7 @@ ALLOW = {
+     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+     # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
+     "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
++    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
+ }
+ 
+ # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.

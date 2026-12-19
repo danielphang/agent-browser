@@ -1,0 +1,18 @@
+# t_abx.py, two full runs, screen locked for both (screen-state-1.txt, screen-state.txt).
+# run 1 (integration-1.txt, it-1/): the fix ec7d85fb's abx code, check 195 as in the tests commit 35334b98.
+# run 2 (integration.txt, it/): HEAD a9027aa2 = the same abx code, check 195 changed (cacheable 200 page).
+## run 1: SUMMARY: 195 PASS, 1 FAIL, 5 not exercised, 409 INFO; exit 1
+## run 2: SUMMARY: 195 PASS, 1 FAIL, 5 not exercised, 410 INFO; exit 1
+gating checks run1/run2: 199 199
+FAIL in both runs: []
+differing results (run1 -> run2):
+  PASS -> FAIL: wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+  None -> PASS: 429: `back` from a no-store [::1] 429 page to the 200 page before it, restored from Chrome's back/forward cache (its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285)
+## why each FAIL is not this change
+- check 195 (run 1): the check's premise, not abx. The headed Chrome never keeps a no-store page in its back/forward
+  cache (repro/replay195-nostore.txt: MainResourceHasCacheControlNoStore), so `back` fetched /ok-ns again (a real
+  200) and abx rightly ended the streak. Changed in a9027aa2 (to be ruled); passes in run 2 with the page's own
+  pageshow(persisted) proof (repro/replay195-cacheable.txt shows the same in a replay).
+- check 63 (run 2), #34 wait-popup: the open flake #149 ('t_abx.py: #34 check ... is flaky'). It fails on main too
+  (evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt, evidence/issues/174-sticky-bar-click/
+  r1-coder/flakes.txt). It passed in run 1 on the same abx code, and this diff touches no tab-adoption or `wait` code.

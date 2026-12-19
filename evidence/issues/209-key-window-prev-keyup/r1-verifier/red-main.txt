@@ -1,0 +1,32 @@
+$ (origin/main 31d5d8b6 exported by git archive, plus the branch's abx/tests/test_it_key_window.py) cd abx && uv run pytest -q tests/test_it_key_window.py
+        own = [key(ty, k, "latefield2", T0 * 1000 + 900 + 40 * i)
+               for i, (ty, k) in enumerate([("d", "l"), ("u", "l"), ("d", "a"), ("u", "a"),
+                                            ("d", "t"), ("u", "t"), ("d", "e"), ("u", "e")])]
+        log_page(t, keys=[key("u", "e", "latefield", PREV)] + own)
+>       assert [(k["ty"], k["key"], k["el"]) for k in t.keys_in(command(t))] == [(k["ty"], k["key"], k["el"]) for k in own]
+E       AssertionError: assert [('u', 'e', '...field2'), ...] == [('d', 'l', '...field2'), ...]
+E         
+E         At index 0 diff: ('u', 'e', 'latefield') != ('d', 'l', 'latefield2')
+E         Left contains one more item: ('u', 'e', 'latefield2')
+E         Use -v to get more diff
+
+tests/test_it_key_window.py:53: AssertionError
+_____ test_the_previous_commands_last_mousedown_is_not_this_commands_click _____
+
+t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/stealth-check/t_abx.py'>
+
+    def test_the_previous_commands_last_mousedown_is_not_this_commands_click(t):
+        log_page(t, clicks=[press("lateicon", PREV), press("lateicon2", T0 * 1000 + 700)])
+>       assert [c["el"] for c in t.clicks_in(command(t))] == ["lateicon2"]
+E       AssertionError: assert ['lateicon', 'lateicon2'] == ['lateicon2']
+E         
+E         At index 0 diff: 'lateicon' != 'lateicon2'
+E         Left contains one more item: 'lateicon2'
+E         Use -v to get more diff
+
+tests/test_it_key_window.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_key_window.py::test_the_previous_commands_last_keyup_is_not_this_commands_key
+FAILED tests/test_it_key_window.py::test_the_previous_commands_last_mousedown_is_not_this_commands_click
+2 failed in 0.06s
+[exit 1]

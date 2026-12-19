@@ -1,0 +1,12 @@
+$ git grep -ln -E "patchright|zendriver" -- stealth-check abx
+stealth-check/t_b5.py
+stealth-check/t_focus2.py
+$ grep -n -E "^(import|from)" stealth-check/t_b5.py stealth-check/t_focus2.py
+stealth-check/t_focus2.py:1:import asyncio, subprocess, threading, time, sys, re
+stealth-check/t_focus2.py:2:from patchright.async_api import async_playwright
+stealth-check/t_b5.py:1:import asyncio
+stealth-check/t_b5.py:2:from patchright.async_api import async_playwright
+$ sed -n 234,235p DECISIONS.md
+- `stealth-check/t_b5.py` and `t_focus2.py` also import patchright but are cited as evidence (`DECISIONS.md` B5 result,
+  `TESTS.md` focus section, `t_abx.py` comments) and were not named by the issue: kept, proposed as a follow-up.
+$ gh issue list --state all --limit 200 --json number,title | grep -i -E "t_b5|t_focus2|patchright"  (run standalone; 0 matches among #1-#120)

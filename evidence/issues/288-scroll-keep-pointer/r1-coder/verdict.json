@@ -1,0 +1,85 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 288 (body; no comments)",
+  "the issue's scratch page scan-tabx/www/pane.html and scan-human-l4/repro-panes.txt",
+  "abx/abx/cli.py (cmd_scroll, cmd_hover, act, pointer state, close)",
+  "abx/abx/page.py (Tab.move_to, Tab.wheel, click_node, _wheel_toward, _wheel_point)",
+  "abx/abx/human.py (initial_pointer, approach_start, scroll_steps)",
+  "abx/tests/test_move.py, test_hover.py, test_type.py, test_it_coverage.py, test_it_scripts.py, CONTRACT.md",
+  "stealth-check/t_abx.py, stealth-check/www/grid.html, sidenav.html, longform.html, map.html, keys.html, probe.js",
+  "DESIGN-abx.md, TELLS.md (C2, C7, C20), DECISIONS.md (#287 entries), skills/browser/SKILL.md",
+  "evidence/issues/287-wheel-under-pointer/r1-coder/ (layout, verdict, repro scripts)",
+  "gh issue list --search (dedup of the two flaky checks: #149, #209)"
+ ],
+ "checks": [
+  {
+   "name": "tests red before the fix: unit suite at the tests commit cd129630 on main's code: only test_scroll_after_hover_wheels_where_hover_left_the_pointer fails (main moves the pointer off the hovered row before the wheel); 752 pass, the three mid-page guards among them",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "the guards catch the issue's proposed fix: test_move.py with keep-pointer-prototype.diff applied: the click and page-loaded-since tests fail, 6 pass",
+   "result": "pass",
+   "evidence": "guard-vs-keep-pointer.txt"
+  },
+  {
+   "name": "Done-when 'on main the pane check fails': full t_abx.py at the tests commit cd129630 on main's code: the panes.html check FAILs 3 of 3 (list 0, rows 20, map 15-16 wheels); its other FAILs are #164 V1, #164 RV1 (key-window flake #209) and #34 (flake #149)",
+   "result": "pass",
+   "evidence": "integration-red.txt"
+  },
+  {
+   "name": "full unit suite at the fix commit 087721ca: 753 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (integration, Done-when) at 087721ca: panes.html, `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, map 0 wheels",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof (Done-when, plain scroll still moves the page): t_abx `scroll command: wheel steps` passes at 087721ca; with no saved pointer, `scroll down 2000` on keys.html gives scrollY=2000 on main and branch",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "full integration run at 087721ca: 206 PASS, 1 FAIL, 5 not exercised. The FAIL is #34's wait-popup check, which fails on main's code in integration-red.txt too and is the open flake #149",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run: of 212 gating t_abx checks, none passes on main and fails on the branch; 3 fail on main and pass on the branch (the pane check, two #209 flakes); #34 fails on both",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "main-vs-branch, throwaway headless Chrome 158 (1200x800), panes.html, 3 runs each: main list 0, rows 20, map 15 then 31 wheels; branch list 1500 then 3000, rows 40 then 60, map 0 wheels",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "main-vs-branch after a click or type (the issue's proposal regressed here, after-act-keep-pointer.txt): sidenav.html click then scroll down 2000 and longform.html type 12 then scroll down 600, 3 runs each: branch output equals main's (nav=0 page=1424; guests=12 page=600)",
+   "result": "pass",
+   "evidence": "after-act-branch.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit: `git diff cd129630 -- abx/tests stealth-check/t_abx.py stealth-check/www/panes.html` is empty",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt): t_abx records them NOT-EXERCISED. The change touches no launch or focus code"
+  }
+ ],
+ "findings": [],
+ "summary": "`hover` saves where it left the pointer (agent state `hovered`), and `scroll` wheels there with no move while the pointer still rests there on the same document. Otherwise scroll keeps main's random mid-page point. So `hover <row>` then `scroll` scrolls a list in its own pane, as the Done-when asks: 3 of 3 in the integration Chrome and headless, 0 of 3 on main. Deviation from the issue's proposed fix, decided on evidence and recorded in DECISIONS.md: wheeling wherever the pointer rests did worse than main after a click in a scrolling sidebar (the sidebar scrolled, not the article) and after `type` into a number field (12 stepped to 5 or 6 while abx printed ok; after-act-keep-pointer.txt). The unpushed tests commit was redone twice: once for that design change, once because panes.html's 60 px rows fit the integration window's 1419 px pane (integration-a7bebfb0-short-panes.txt, panes-probe-a7bebfb0.txt). Its rows are now 10vh. Red runs are at the final tests commit cd129630. No new CDP method, no new input event type. Docs: DESIGN-abx.md, SKILL.md, TELLS.md C7, CLI help. Comment Sicko could not be spawned (no agent tool in this session), so I applied the no-comments lens by hand: the one docstring added (cmd_scroll) states the why the tests encode. Two flaky t_abx checks are already filed (#149, #209); no new issues."
+}

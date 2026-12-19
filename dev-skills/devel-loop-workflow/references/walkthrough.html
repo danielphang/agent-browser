@@ -1,0 +1,439 @@
+<title>abx Build Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Narrow:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a product review binder. Epics are chapters; each story is a card with the BMAD fields (story, why, built, proof, status). */
+:root {
+  --bg: #f3f5f4; --surface: #ffffff; --ink: #18211f; --muted: #5a6764; --line: #cdd6d3;
+  --accent: #0d6e5f; --accent-soft: #dcefea;
+  --ok: #1d7a3a; --ok-soft: #e1f3e6; --warn: #9a6200; --warn-soft: #fbefd6; --bad: #b0302a; --bad-soft: #f8e2e0; --info: #33589c; --info-soft: #e3eaf7;
+  --display: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+  --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1514; --surface: #17201e; --ink: #e3ebe8; --muted: #93a39f; --line: #2c3a37;
+  --accent: #5cc4b0; --accent-soft: #163a33;
+  --ok: #6fd18c; --ok-soft: #173322; --warn: #e9b25a; --warn-soft: #3a2c12; --bad: #f08a82; --bad-soft: #3d1c1a; --info: #8eb0ee; --info-soft: #1b2a45; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #17201e; --ink: #e3ebe8; --muted: #93a39f; --line: #2c3a37;
+  --accent: #5cc4b0; --accent-soft: #163a33;
+  --ok: #6fd18c; --ok-soft: #173322; --warn: #e9b25a; --warn-soft: #3a2c12; --bad: #f08a82; --bad-soft: #3d1c1a; --info: #8eb0ee; --info-soft: #1b2a45; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 48px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(30px, 5vw, 44px); }
+h2 { font-size: 28px; }
+h3 { font-size: 18px; font-family: var(--body); font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+code { font-family: var(--mono); font-size: 0.86em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font: 600 12px/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+section, header { display: flex; flex-direction: column; gap: 16px; }
+.lede { font-size: 18px; max-width: 72ch; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.stat b { font: 700 26px/1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.epic-head { display: flex; flex-direction: column; gap: 8px; border-top: 3px solid var(--accent); padding-top: 14px; }
+.stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.story { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.story .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.story .id { font: 500 12px/1 var(--mono); color: var(--muted); }
+.story dl { margin: 0; display: grid; grid-template-columns: 64px 1fr; gap: 6px 10px; font-size: 14px; }
+.story dt { font: 600 11px/1.9 var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.story dd { margin: 0; min-width: 0; }
+.as { font-style: italic; font-size: 14.5px; color: var(--ink); }
+.chip { display: inline-block; font: 600 11.5px/1 var(--body); padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.info { background: var(--info-soft); color: var(--info); }
+.chip.muted { background: var(--line); color: var(--muted); }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 80ch; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.bars { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.bar { display: grid; grid-template-columns: 170px 1fr 34px; align-items: center; gap: 10px; font-size: 14px; }
+.bar .track { height: 14px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 3px; }
+.bar b { font-variant-numeric: tabular-nums; text-align: right; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 76ch; }
+.callout { background: var(--accent-soft); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.prompt { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 14px 16px; font-size: 15px; line-height: 1.6; max-width: 82ch; white-space: pre-line; }
+.step { display: flex; flex-direction: column; gap: 8px; }
+.step h3 { display: flex; gap: 10px; align-items: baseline; }
+.step h3 .n { font: 700 13px/1 var(--mono); color: var(--accent); }
+svg text { font-family: var(--body); }
+@media (max-width: 520px) { .bar { grid-template-columns: 110px 1fr 28px; } .story dl { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Product walkthrough · agent-browser · 2026-12-04</span>
+  <h1>abx and the browser skill: what we built and why</h1>
+  <p class="lede">An agent skill that browses in a real, visible Chrome the way a person does, so sites see a person and not a bot. Written BMAD-style: epics, then stories with the story, why, what was built, the proof, and where it stands. Every proof points at a file in the repo.</p>
+  <div class="stats">
+    <div class="stat"><b>1,088</b><span>lines of abx (Python, one dependency)</span></div>
+    <div class="stat"><b>191</b><span>unit tests, green on main</span></div>
+    <div class="stat"><b>18</b><span>CDP methods, enforced by an allowlist test</span></div>
+    <div class="stat"><b>11</b><span>PRs merged after the first build</span></div>
+    <div class="stat"><b>~11 h</b><span>unattended: 1 h 50 build + 9 h burn-down</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>How it fits together</h2>
+  <figure>
+    <div class="diagram">
+<svg viewBox="0 0 1000 300" width="100%" style="min-width:760px" role="img" aria-label="Architecture: the agent reads SKILL.md and runs abx commands; abx opens one websocket to the agent Chrome and uses only allowlisted CDP methods; Chrome runs pages; the user's own Chrome is never touched.">
+  <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker></defs>
+  <rect x="10" y="40" width="190" height="110" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/>
+  <text x="105" y="70" text-anchor="middle" font-weight="600" fill="var(--ink)" font-size="15">Agent</text>
+  <text x="105" y="92" text-anchor="middle" fill="var(--muted)" font-size="12.5">Claude Code, or any</text>
+  <text x="105" y="110" text-anchor="middle" fill="var(--muted)" font-size="12.5">harness via AGENTS.md</text>
+  <text x="105" y="132" text-anchor="middle" fill="var(--ink)" font-size="12.5">reads skills/browser/SKILL.md</text>
+  <line x1="200" y1="95" x2="268" y2="95" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="234" y="86" text-anchor="middle" fill="var(--muted)" font-size="11.5">abx &lt;cmd&gt;</text>
+  <rect x="272" y="20" width="360" height="160" rx="8" fill="var(--surface)" stroke="var(--ink)"/>
+  <text x="452" y="44" text-anchor="middle" font-weight="600" fill="var(--ink)" font-size="15">abx CLI (one command per call)</text>
+  <g font-size="12.5" fill="var(--ink)">
+    <rect x="288" y="58" width="104" height="48" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="340" y="78" text-anchor="middle">cli.py</text><text x="340" y="95" text-anchor="middle" fill="var(--muted)" font-size="11">commands, state</text>
+    <rect x="400" y="58" width="104" height="48" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="452" y="78" text-anchor="middle">page.py</text><text x="452" y="95" text-anchor="middle" fill="var(--muted)" font-size="11">snapshot, hit test</text>
+    <rect x="512" y="58" width="104" height="48" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="564" y="78" text-anchor="middle">human.py</text><text x="564" y="95" text-anchor="middle" fill="var(--muted)" font-size="11">mouse, keys</text>
+    <rect x="288" y="116" width="104" height="48" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="340" y="136" text-anchor="middle">pace.py</text><text x="340" y="153" text-anchor="middle" fill="var(--muted)" font-size="11">gaps, caps, 429</text>
+    <rect x="400" y="116" width="104" height="48" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="452" y="136" text-anchor="middle">chrome.py</text><text x="452" y="153" text-anchor="middle" fill="var(--muted)" font-size="11">launch, focus back</text>
+    <rect x="512" y="116" width="104" height="48" rx="5" fill="var(--bg)" stroke="var(--line)"/><text x="564" y="136" text-anchor="middle">cdp.py</text><text x="564" y="153" text-anchor="middle" fill="var(--muted)" font-size="11">one websocket</text>
+  </g>
+  <line x1="632" y1="140" x2="718" y2="140" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ah)"/>
+  <text x="675" y="130" text-anchor="middle" fill="var(--muted)" font-size="11.5">allowlisted CDP</text>
+  <rect x="722" y="70" width="268" height="130" rx="8" fill="var(--surface)" stroke="var(--ink)"/>
+  <text x="856" y="96" text-anchor="middle" font-weight="600" fill="var(--ink)" font-size="15">Agent Chrome (headful)</text>
+  <text x="856" y="118" text-anchor="middle" fill="var(--muted)" font-size="12.5">~/.agent-chrome · port 9222</text>
+  <text x="856" y="138" text-anchor="middle" fill="var(--muted)" font-size="12.5">one window per ABX_AGENT</text>
+  <text x="856" y="160" text-anchor="middle" fill="var(--ink)" font-size="12.5">sites see trusted input only</text>
+  <rect x="722" y="230" width="268" height="54" rx="8" fill="var(--bad-soft)" stroke="var(--bad)" stroke-dasharray="5 3"/>
+  <text x="856" y="254" text-anchor="middle" fill="var(--ink)" font-size="12.5">Your everyday Chrome</text>
+  <text x="856" y="272" text-anchor="middle" fill="var(--bad)" font-size="12">never touched (refused by profile check)</text>
+  <rect x="272" y="220" width="360" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 3"/>
+  <text x="452" y="246" text-anchor="middle" fill="var(--ink)" font-size="12.5">stealth-check/: throwaway Chrome on 9335 + probe page</text>
+  <text x="452" y="266" text-anchor="middle" fill="var(--muted)" font-size="12">records what a site's bot script would see</text>
+</svg>
+    </div>
+    <figcaption>abx reconnects for every command and keeps only small state per agent (window, pointer position, last snapshot) in <code>~/.abx/</code>. Every CDP method it may call is listed in <code>abx/tests/test_allowlist.py</code>; adding one is a recorded stealth decision.</figcaption>
+  </figure>
+  <figure>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  A["open url"] --> S["snapshot<br/>(outline with refs e123)"]
+  S --> C["click / type / press / scroll"]
+  C --> V{"verify:<br/>url= / new tab: / snapshot"}
+  V -- "not done" --> S
+  V -- "done" --> R["report to user"]
+  C -- "exit 3: captcha,<br/>block page, JS dialog" --> H["stop and ask the user<br/>to solve it in the agent window"]
+  H -- "user says continue" --> S
+</pre>
+    </div>
+    <figcaption>The loop the skill teaches: observe, act, verify. Commits (book, buy, send) and challenges always come back to you.</figcaption>
+  </figure>
+
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">Epic 1 · first build, 2026-12-03</span>
+    <h2>Browse like a person, invisibly to bot detection</h2>
+    <p class="muted">Built in one unattended run: design and review, failing tests first, coder and verifier, code review, then an agent that had read only SKILL.md did the real task. Evidence: <code>evidence/00–06</code>, ledger <code>evidence/INDEX.md</code>.</p>
+  </div>
+  <div class="stories">
+    <article class="story">
+      <div class="top"><h3>Drive Chrome with raw CDP</h3><span class="chip ok">shipped</span></div>
+      <p class="as">As a site's bot script, I should see nothing an automation framework leaves behind.</p>
+      <dl>
+        <dt>Why</dt><dd>patchright/Playwright leave tells: focus emulation per frame, programmatic scroll, a mouse that starts at (0,0) on each reconnect, zero-delay straight moves. <code>Runtime.enable</code> is itself detectable.</dd>
+        <dt>Built</dt><dd>One websocket, an isolated world for reads, refs = <code>e&lt;backendNodeId&gt;</code> from the accessibility tree. No <code>Runtime.enable</code>, no Network/Fetch, no <code>insertText</code>.</dd>
+        <dt>Proof</dt><dd>Spike: refs survive a reconnect, CDP probe never fires (<code>evidence/00-spike/</code>); allowlist test.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Move and type like a hand</h3><span class="chip ok">shipped</span></div>
+      <p class="as">As a site measuring pointer and key timing, I should see human variance.</p>
+      <dl>
+        <dt>Why</dt><dd>Teleporting clicks, centre clicks, zero hold time and uniform keystrokes are the classic behavioural tells (TELLS C2–C14).</dd>
+        <dt>Built</dt><dd>Bezier paths from the last pointer position, 8–16 ms steps, Fitts timing; off-centre press with 40–140 ms hold; per-key dwell and flight; real <code>code</code>/<code>keyCode</code>/Shift/<code>location</code>; wheel scrolling.</dd>
+        <dt>Proof</dt><dd>20–45 moves per click at 10–14 ms in the probe log (<code>evidence/04-verify-r2/regress.txt</code>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Refuse what a person can't click</h3><span class="chip ok">shipped</span></div>
+      <p class="as">As an agent, I should never fall into a honeypot.</p>
+      <dl>
+        <dt>Why</dt><dd>Hidden links and fields are a hard bot signal (TELLS D9); an accessibility outline lists elements people can't see.</dd>
+        <dt>Built</dt><dd>Hit test with <code>DOM.getNodeForLocation</code>: a click goes through only if the point lands on the target. Errors: hidden, covered by, off-screen.</dd>
+        <dt>Proof</dt><dd>Opacity-0 links, tiny buttons, overlays (including closed shadow roots) refused in the integration test.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Pace like one person per site</h3><span class="chip ok">shipped</span></div>
+      <p class="as">As a site counting actions, I should see a human rate, even from two agents.</p>
+      <dl>
+        <dt>Why</dt><dd>Superhuman rates and too-regular gaps (TELLS D1) and parallel tabs on one domain (D4).</dd>
+        <dt>Built</dt><dd>Log-normal gaps (open ~5 s, act ~2.5 s) under a file lock shared by all agents; ×2 after a challenge.</dd>
+        <dt>Proof</dt><dd>Two-agent run takes turns (<code>evidence/04-verify-r1/pacing-two-agents.txt</code>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Give focus back</h3><span class="chip ok">proven in loop 1</span></div>
+      <p class="as">As the user, I keep typing in my app while the agent works.</p>
+      <dl>
+        <dt>Why</dt><dd>Chrome comes to the front on launch and on new tabs; that interrupts you.</dd>
+        <dt>Built</dt><dd>Record the frontmost app, re-activate it after each command if Chrome took over.</dd>
+        <dt>Proof</dt><dd>Unlocked run, 44/44: 484 samples, no steal during commands; your app restored after launch and after a new-tab click (<code>evidence/issues/4-prove-focus-restore/r1-coder/integration.txt</code>). Late popups remain a gap (#32).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Hand challenges to the user</h3><span class="chip ok">shipped</span></div>
+      <p class="as">As the user, I solve captchas; the agent never tries.</p>
+      <dl>
+        <dt>Why</dt><dd>Retrying through a challenge escalates to a block (TELLS D7).</dd>
+        <dt>Built</dt><dd>Visible captcha iframes, block-page titles, or a hung page (JS dialog) → exit 3 with the window name to look at.</dd>
+        <dt>Proof</dt><dd>Local challenge page and dialog page in the integration test.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">Epic 2 · the skill</span>
+    <h2>Ask in English, get the answer from the real site</h2>
+  </div>
+  <div class="stories">
+    <article class="story">
+      <div class="top"><h3>Baylands tee times, by a naive agent</h3><span class="chip ok">accepted</span></div>
+      <p class="as">As a user, I ask for tomorrow's tee times and get the list.</p>
+      <dl>
+        <dt>Built</dt><dd><code>skills/browser/SKILL.md</code>, symlinked into <code>.claude/skills/</code>; <code>AGENTS.md</code> for other harnesses.</dd>
+        <dt>Proof</dt><dd>An agent that read only SKILL.md went home page → BOOK TEE TIMES (new tab, other domain) → date → 29 times, 8 actions, no challenge. Graded against abx's own action log (<code>evidence/05-acceptance-r1/GRADE.md</code>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Smoke test: next Monday</h3><span class="chip ok">done</span></div>
+      <p class="as">As a user, <code>/browser what's on baylands tee sheet next monday</code>.</p>
+      <dl>
+        <dt>Result</dt><dd>20 open times, 12:00–3:50 PM, Dec 7. One pop-up blocked the link; the agent closed it.</dd>
+        <dt>Led to</dt><dd>Issues #2 and #3 (name the covering element; list open dialogs first) and two site notes.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Site notes the agent keeps</h3><span class="chip ok">shipped</span></div>
+      <p class="as">As the next agent on a site, I start from what the last one learned.</p>
+      <dl>
+        <dt>Built</dt><dd><code>skills/browser/sites/&lt;host&gt;.md</code>, one per host: useful links, widgets that need <code>wait --text</code>, quirks.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">Epic 3 · burn-down loop 1, 2026-12-04</span>
+    <h2>Twenty issues through the workflow, nine hours unattended</h2>
+    <p class="muted">Each issue: a coder writes failing tests first, a fresh verifier tries to break it and saves the proof, a fresh reviewer reads the diff, a gatekeeper re-runs <code>gate.py</code> on every verdict, spot-checks raw files and merges or parks. 156 agents. The screen was locked for most of the run, so the 3 focus checks were not exercised in most PRs.</p>
+  </div>
+  <div class="bars" role="img" aria-label="Outcomes of 21 issues: 9 merged, 3 ready but merge refused by permissions, 7 drafts at the loop cap, 1 abandoned, 1 not reached.">
+    <div class="bar"><span>Merged</span><div class="track"><div class="fill" style="width:100%;background:var(--ok)"></div></div><b>9</b></div>
+    <div class="bar"><span>Ready, merge refused</span><div class="track"><div class="fill" style="width:33.3%;background:var(--info)"></div></div><b>3</b></div>
+    <div class="bar"><span>Draft at loop cap</span><div class="track"><div class="fill" style="width:77.8%;background:var(--warn)"></div></div><b>7</b></div>
+    <div class="bar"><span>Abandoned</span><div class="track"><div class="fill" style="width:11.1%;background:var(--bad)"></div></div><b>1</b></div>
+    <div class="bar"><span>Not reached (cap)</span><div class="track"><div class="fill" style="width:11.1%;background:var(--muted)"></div></div><b>1</b></div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Issue</th><th>Story</th><th>What was built / why it stopped</th><th>PR</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="num">#4</td><td>Prove focus restore</td><td>No code change needed; 44/44 with the screen unlocked. Docs now say "gives focus back after each command" instead of "never".</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/26">#26</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#10</td><td>Type non-ASCII</td><td>Accents, emoji, CJK typed as key events carrying the character. IME composition (#52) and grapheme clusters (#53) filed.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/51">#51</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#13</td><td>Back off after 429/503</td><td>Per-domain escalating hold read from the page's navigation status (no Network domain). Two review fixes deferred → #78.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/56">#56</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#16</td><td>New local probes</td><td>Headless traits (A4), cross-context consistency (A11), evaluate stack signatures (B3) now gate in <code>t_abx.py</code>.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/61">#61</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#19</td><td>Named profiles</td><td><code>abx --profile work</code> from <code>~/.abx/profiles.json</code>; refuses your everyday Chrome dir, case variants included (the verifier found that hole).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/63">#63</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#5</td><td>CI unit tests</td><td>GitHub Actions on every PR.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/25">#25</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#79</td><td>CI failure emails</td><td>Not test failures: hosted macOS runners were never acquired, so jobs were cancelled after ~15 min (33 of 167 runs). Now Ubuntu, superseded runs cancelled, evidence-only pushes skipped.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/80">#80</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#18 #23 #24</td><td>Docs</td><td>Looped-run guidance (jitter, no all-night polling); source cited for Chrome 136's default-profile rule; macOS-only stated and enforced.</td><td class="num">#27 #30 #31</td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#17</td><td>Acceptance pacing check</td><td>Check reworded to the pacing floor, plus a back-to-back integration test.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/44">#44</a></td><td><span class="chip info">ready</span></td></tr>
+        <tr><td class="num">#12</td><td>Per-window pacing caps</td><td>10 s / 1 min / 10 min / 1 h / 24 h budgets per site; a cap hit waits and says so.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/57">#57</a></td><td><span class="chip info">ready</span></td></tr>
+        <tr><td class="num">#15</td><td>TELLS.md statuses</td><td>Each row mapped to the check that tests it; 8 untested rows filed as issues (#70–#77).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/69">#69</a></td><td><span class="chip info">ready</span></td></tr>
+        <tr><td class="num">#1</td><td>Carousel settle</td><td>Carousels settle in 2 s, but fast counters regressed to 20 s timeouts.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/35">#35</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#3</td><td>Dialogs first in snapshot</td><td>Works; the moved block is cut at half the cap even when everything fits. 2-line fix drafted.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/37">#37</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#7</td><td>Hover</td><td><code>abx hover</code> works; a post-move hit test misfires for hover.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/45">#45</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#6</td><td>Native select</td><td>Keyboard-driven select; two edge cases (re-rendered select, jumpy lists).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/48">#48</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#11</td><td>Close JS dialogs</td><td>Handler works; its human pause runs at the wrong moment.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/54">#54</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#14</td><td>Header parity</td><td>Two of three legs measured; the typed-URL leg needs a person (#60).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/59">#59</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#8</td><td>File upload</td><td>Works; a stacked transparent file input picks the wrong target.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/65">#65</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td class="num">#2</td><td>Name the covering element</td><td>Fallback named an unrelated cookie dialog, which would mislead the agent. Post-mortem: no negative-case matrix at design.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/41">#41</a></td><td><span class="chip bad">abandoned</span></td></tr>
+        <tr><td class="num">#9</td><td>iframes</td><td>Not reached; PR cap.</td><td class="num">—</td><td><span class="chip muted">queued</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">Epic 4 · the way we build</span>
+    <h2>/devel-workflow: intent first, evidence always</h2>
+    <p class="muted"><code>dev-skills/devel-workflow/SKILL.md</code>, adapted from the spec-factory design and what actually ran here.</p>
+  </div>
+  <figure>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  I["Step 0: say back the intent<br/>goal · out of scope · proof"] --> T["Tests first<br/>(red for the right reason)"]
+  T --> C["Coder"]
+  C --> V["Verifier (fresh)<br/>tries to break it,<br/>saves the proof"]
+  V -- "fail, ≤3 rounds" --> C
+  V --> R["Reviewer (fresh)<br/>correctness, readability,<br/>deletions preferred"]
+  R -- "fixes" --> C
+  R --> G["Gatekeeper<br/>gate.py on every verdict,<br/>spot-check raw files"]
+  G --> M["Merge + REPORT.md in the PR"]
+  G -.-> F["File follow-up issues"]
+</pre>
+    </div>
+    <figcaption>Every agent writes <code>verdict.json</code>; <code>gate.py</code> rejects any claim without a raw evidence file. Issues are the backlog; out-of-scope findings become new issues instead of scope creep.</figcaption>
+  </figure>
+  <div class="callout">
+    <h3>Lessons from loop 1, going into the skill</h3>
+    <ul class="plain">
+      <li>Six of seven drafts stalled on non-blocking findings. Proposed rule: at the cap, merge at the quality bar and file a follow-up issue instead of parking a draft.</li>
+      <li>Permissions, not roles, blocked filing and three merges; the agent with the most context should be able to file.</li>
+      <li>A locked screen is a warning, never a blocker: record the check as not exercised and keep going.</li>
+      <li>An independent reviewer decides on workflow changes; the decisions go in the ledger (<code>evidence/INDEX.md</code>).</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Open and next</h2>
+  <ul class="plain">
+    <li><b>Loop 2</b> (cap 30): finish the 7 drafts, #9 iframes, then the follow-ups filed in loop 1 (#28–#78).</li>
+    <li><b>Needs you:</b> 1Password secrets (#20), warming up the agent profile (#21), real anti-bot vendor sites (#22), typed-URL header capture (#60), select menu with the screen unlocked (#49).</li>
+    <li><b>Unproven:</b> nothing new has been run on a real site since the acceptance run; focus checks ran unlocked once.</li>
+  </ul>
+  <p class="muted">Repo: <a href="https://github.com/danielphang/agent-browser">github.com/danielphang/agent-browser</a> · Issues are the backlog · Raw evidence under <code>evidence/</code>.</p>
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">Recreate it</span>
+    <h2>How we made the loop</h2>
+    <p class="muted">Everything above came from four prompts and a handful of files. Prompts are combined and lightly edited from the real conversation; minor back-and-forth is dropped. You need Claude Code, a git repo with <code>gh</code> logged in, and the two project skills in <code>dev-skills/</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">1</span>Build the first version</h3>
+    <p class="muted">One long unattended run (about 1 h 50 min) produced abx, the skill and the evidence trail.</p>
+    <div class="prompt">Build a CLI tool that drives a real, visible Chrome over CDP without automation tells, and a wrapper skill so I can give an agent browsing tasks in plain English: it should look at the page, act, react to what it sees, and loop as needed.
+Prove it on a real task: go to baylandsgolflinks.com, find the book-a-tee-time link, and report tomorrow's tee times.
+Workflow: plan and design, then a reviewer agent until they converge; a coder ↔ verifier loop; then a code-review loop for correctness and readability, preferring deletions over additions. Use specialised agents; nobody checks their own work. Tests are written first by a separate agent. Acceptance is done by a naive agent that reads only the skill file. Evidence, not verdicts: every run saves raw output, with a report for me and one you can double-check. Cap every loop at 3 rounds and hit the real site at most twice.
+Crank through without asking me; bring me in at the end to walk through the code and what it does.</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">2</span>Kick off the long run</h3>
+    <p class="muted">This prompt started loop 1: about 9 hours, 156 agents, 20 PRs.</p>
+    <div class="prompt">1. Push this to a new private GitHub repo.
+2. File every remaining issue as a GitHub issue: caveats, anything unproven, anything not built yet. We use issues to track and source work.
+3. Put the walkthrough in the README.
+4. Codify our development workflow as a project-only /devel-workflow skill, symlinked into .claude/skills. It always states the intent back to me first, always produces the verification evidence that proves a change works, and loops until it does.
+5. Then burn down the issues until they are done. When you find a new problem, fix it inline if it's in scope; otherwise file an issue for later.
+6. Cap this loop at 20 PRs. Use a dynamic workflow to run things in parallel if it helps.</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>Tune it after the first loop</h3>
+    <p class="muted">What loop 1 taught us, folded back into the workflow before loop 2.</p>
+    <div class="prompt">For workflow changes you suggest, an independent reviewer (Fable at high effort) decides. Keep a ledger of these automated decisions (proposed, accepted, denied, with reasons) on the progress board.
+At the loop cap, merge at our quality bar and file a follow-up issue instead of leaving drafts, so the loop closes what is closable and records the rest.
+Grant the permissions agents need to file issues and merge, so filing comes from whoever has the context.
+A locked screen is a warning, never a blocker. Default to getting the work done and assessing afterwards (code and tests are reversible here), and record decisions for me to review.
+Fix the CI failure noise first and track it in an issue.
+At the end of each loop, write a BMAD-style walkthrough of what was built and why, with visuals. Then resume with a cap of 30.</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">4</span>Or run it as one command</h3>
+    <div class="prompt">/devel-loop-workflow --cap 30</div>
+    <p class="muted">The loop skill: it reads the backlog, merges what already passes, carries over open PRs, runs each issue through <code>/devel-workflow</code>, has decisions reviewed independently, writes the ledger, and ends with this walkthrough.</p>
+  </div>
+
+  <h3 style="margin-top:8px">What happens inside one loop</h3>
+  <figure>
+    <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  B[("GitHub issues<br/>the backlog")] --> O["Orchestrator<br/>workflow script picks the next issue"]
+  O --> W["Coder: INTENT.md,<br/>failing test, fix, PR"]
+  W --> V["Verifier (fresh):<br/>break it, save proof"]
+  V -- "fail, max 3 rounds" --> W
+  V --> R["Reviewer (fresh):<br/>read the diff"]
+  R -- "fixes" --> W
+  R --> G{"Gatekeeper:<br/>gate.py on every verdict,<br/>open the raw files"}
+  G -- "merge rule holds" --> M["Squash-merge,<br/>REPORT.md in the PR"]
+  G -- "should-fix left at the cap" --> F["Merge + one<br/>follow-up issue"]
+  G -- "blocking left" --> D["Draft PR +<br/>POSTMORTEM.md"]
+  M --> C{"Cap reached?"}
+  F --> C
+  D --> C
+  W -. "new problem,<br/>out of scope" .-> B
+  F -.-> B
+  C -- "no" --> O
+  C -- "yes" --> S["Stop at a checkpoint:<br/>report to the user"]
+</pre>
+    </div>
+    <figcaption>One issue at a time per lane. Problems found along the way become new issues instead of growing the current PR. The loop ends at the cap, not when the backlog is empty.</figcaption>
+  </figure>
+  <div class="stories">
+    <article class="story">
+      <div class="top"><h3>What each agent is told</h3><span class="chip info">briefs</span></div>
+      <dl>
+        <dt>Skill</dt><dd><code>/devel-workflow</code> turns that into a procedure: say back the intent, tests first, coder → verifier → reviewer → gatekeeper, merge rule, who files issues, what needs you.</dd>
+        <dt>Briefs</dt><dd>Each agent gets one job, the files it may read, its evidence folder, and the hard rules (worktree only, uv only, allowlisted CDP, local pages only, no test weakening).</dd>
+        <dt>Proof</dt><dd>Working means a raw file shows it: the command, its exit code and output, a probe-log line or a screenshot, and the main branch run beside it for regressions. A claim without a file is thrown out by <code>gate.py</code>.</dd>
+        <dt>Verdict</dt><dd>Blocking: worse than main, abx claims success that didn't happen, the issue's own proof fails, a new tell, or a test changed without a ruling. Otherwise should-fix or nit. A failed check or a blocking finding stops the merge.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>What we record, and where</h3><span class="chip ok">state</span></div>
+      <dl>
+        <dt>Backlog</dt><dd>GitHub issues: one per problem, with the evidence path and a "Proof:" line saying what done looks like. Labels <code>needs-user</code> and <code>blocked</code> are skipped.</dd>
+        <dt>Per issue</dt><dd><code>evidence/issues/&lt;N&gt;-&lt;slug&gt;/</code>: <code>INTENT.md</code>, one folder per round and role with <code>verdict.json</code> and the raw outputs, <code>gates.txt</code>, <code>REPORT.md</code> (also the PR body), <code>POSTMORTEM.md</code> when abandoned.</dd>
+        <dt>Ledger</dt><dd><code>evidence/INDEX.md</code>: one line per stage and issue with what the orchestrator spot-checked, plus the Automated decisions table (proposed, accepted, denied, with reasons).</dd>
+        <dt>Rulings</dt><dd><code>DECISIONS.md</code>: every call made without you, why, and how to undo it.</dd>
+        <dt>Resume</dt><dd>Each PR has its own worktree and branch. The workflow's journal lets a paused run pick up where it stopped without redoing finished agents.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Caps that stop a runaway</h3><span class="chip warn">limits</span></div>
+      <dl>
+        <dt>Loop</dt><dd>At most N issue attempts per loop: 20 in loop 1, 30 in loop 2. Then it stops and reports, even with issues left.</dd>
+        <dt>Rounds</dt><dd>3 coder↔verifier rounds and 3 review rounds per issue; carry-overs get at most 2 more. Round 3 uses a fresh coder.</dd>
+        <dt>Real sites</dt><dd>At most 2 acceptance runs on a real site per task, none during the burn-down.</dd>
+        <dt>Escalation</dt><dd>Anything needing you (a login, an unlocked screen, an outside site) is labelled and skipped, never waited on. Permission refusals are recorded, not worked around.</dd>
+        <dt>Brakes</dt><dd>You can pause the run at any time and resume it from its journal. The workflow engine also caps total agents per run.</dd>
+      </dl>
+    </article>
+  </div>
+
+</section>
+</div>

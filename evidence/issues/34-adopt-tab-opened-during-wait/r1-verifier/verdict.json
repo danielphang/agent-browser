@@ -1,0 +1,28 @@
+{
+  "stage": "issue-34-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 34 (json: body, no comments)",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/tests/test_tabs.py, stealth-check/t_abx.py, stealth-check/www/waitpopup.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+    "abx/abx/cli.py (Run.close/attach/act/adopt_new_tab/switch_to/cmd_wait, main)", "abx/abx/chrome.py (create_agent_target, pick_new_tab)",
+    "abx/abx/cdp.py", "abx/tests/test_allowlist.py", "evidence/issues/34-adopt-tab-opened-during-wait/INTENT.md",
+    "evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/verdict.json, integration.txt, integration-red-try2-popup-window.txt"],
+  "checks": [
+    {"name": "unit suite on branch ff956dc, re-run by the verifier: 248 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the branch, re-run by the verifier with the screen unlocked (screen-state.txt: claudefordesktop frontmost): 65 PASS, 0 FAIL, exit 0, incl. the #34 check and the gating focus checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched since the tests commit 7149758 (empty diff); the one changed main line (the focus-steal exclusion) is ruled in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, verifier's own harness on local pages: S1 `wait --text` prints no `new tab:`, the next `snapshot` prints `new tab: …/waitpopup.html?popup=1` and drives it, the command after prints no second `new tab:`; S2 also when the wait times out (exit 1)", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run of the same script (main a29aa5b): main fails S1/S2 (no adoption, bug reproduced); negative cases identical on both: S4 orphan tab (no openerId) and S5 another agent's window opened during wait are never adopted; focus during wait identical (Chrome activates for the page's popup on both)", "result": "pass", "evidence": "repro-main.txt"}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "docs", "location": "skills/browser/SKILL.md:94",
+     "claim": "The edited line is 160 characters, not re-wrapped to the paragraph's width (the file has other long lines; same class as follow-up #126).",
+     "evidence": "awk 'length>120' skills/browser/SKILL.md -> line 94: 160", "reproduced": true,
+     "fix": "Re-wrap the sentence."},
+    {"id": "V2", "severity": "nit", "lens": "stealth (pre-existing, wider exposure)", "location": "abx/abx/cli.py attach() -> switch_to(); stealth-check/t_abx.py check_wait_popup placement",
+     "claim": "A late window.open makes Chrome open a popup window; after abx adopts it, later `abx open` commands navigate inside that popup window, where the A4 probe sees outer == inner (headless-like). Main already adopts late popups after a command returns (#4/#33), so this is not new, but #34 widens how often abx ends up driving a popup window. Out of scope here; proposed as a new issue.",
+     "evidence": "../r1-coder/integration-red-try2-popup-window.txt line 65: A4 bad=[('/challenge.html', ['outer'])] outer/inner=((1200, 1459), (1200, 1459)) (coder's raw file; not re-run by the verifier)", "reproduced": false}
+  ],
+  "summary": "Re-ran everything myself on ff956dc. Unit 248 passed; integration 65 PASS / 0 FAIL, screen unlocked. My own harness (repro34.py, local http.server pages in www/, throwaway Chrome 9335) run against main a29aa5b and the branch: the branch adopts a tab the page opens during `wait --text` on the next command (also after a timed-out wait); main does not. Orphan tabs and another agent's window opened during a wait are not adopted on either. Two popups at 3/3.5 s: Chrome blocked the second one, so multi-popup was not exercised. Focus: Chrome activates during the wait on main and on the branch alike (page-caused, #32). The adopting snapshot does not bring Chrome forward with the user's app frontmost (repro-focus-branch.txt). No CDP method added (close() drops a Target.getTargets call; allowlist test green). I ruled the one changed t_abx.py line from the tests commit in DECISIONS.md. Findings: two nits; no blocking or should-fix."
+}

@@ -1,0 +1,51 @@
+$ grep -n -E "SUMMARY|#282" r1-verifier/integration.txt
+117:PASS stale ref: a ref from rows.html is refused (`stale ref, run snapshot`, exit 1) after a link to the other site and an `open` of the same URL in a new renderer process, and the page shows nothing clicked (#282) — away='ok\nurl=http://b.localhost:8771/rows.html title=Tee times' open exit=0 click exit=1 line1='error: stale ref, run snapshot' text=' details Cancel 10:30 AM\nShow 9:20 AM only\n\nclicked: nothing'  [#282 stale ref: same URL, new process]
+118:PASS stale ref: a ref from before a click that only calls history.replaceState still clicks its button (#282) — replaceState click='ok\nurl=http://a.localhost:8771/rows.html?only=920 title=Tee times' click exit=0 line1='ok' text='s Cancel 10:30 AM\nShow 9:20 AM only\n\nclicked: Cancel 9:20 AM'  [#282 stale ref: same document, new URL]
+119:PASS stale ref: a ref from step 1 of booking.html's cross-site widget is refused after the frame goes to step 2 on another site, and step 2 shows nothing clicked (#282) — waits=0,0 continue exit=0 click exit=1 line1='error: stale ref, run snapshot' text='8771/step.html?n=2\nStep 2: payment\nPay $450 now Cancel booking\n\nclicked: nothing'  [#282 stale ref: frame, new document in a new process]
+564:SUMMARY: 189 PASS, 0 FAIL, 5 not exercised, 366 INFO; exit 0
+
+$ grep -n -E "^## |error: stale ref|^clicked:" r1-verifier/repro-branch.txt
+2:## A page case (issue): list, link to the other site, open of the same list URL, then an old ref
+34:error: stale ref, run snapshot
+47:clicked: nothing
+49:## B replaceState: snapshot, a click that only calls history.replaceState, then an old ref
+86:clicked: Cancel 9:20 AM
+88:## C fragment: snapshot, open of the same URL plus #later (same-document), then an old ref
+125:clicked: Cancel 10:30 AM
+127:## D frame case (issue): the booking frame goes cross-site to step 2, then an old frame ref
+161:error: stale ref, run snapshot
+172:clicked: nothing
+174:## E cross-site iframe with sandbox (no allow-scripts): a ref in it, fresh snapshot, nothing navigated
+211:## E2 same-site iframe with sandbox (no allow-scripts): a ref in it, fresh snapshot
+248:## F page served with CSP sandbox (scripts disabled): a ref, fresh snapshot
+266:## G in-process frame goes to its step 2 (same site), then an old frame ref
+300:error: stale ref, run snapshot
+311:clicked: nothing
+313:## H out-of-process frame goes back to the page's own site (now in process), then an old frame ref
+347:error: stale ref, run snapshot
+358:clicked: nothing
+
+$ grep -n -E "^## |^clicked:" r1-verifier/repro-main.txt
+2:## A page case (issue): list, link to the other site, open of the same list URL, then an old ref
+57:clicked: Cancel 8:10 AM
+60:## B replaceState: snapshot, a click that only calls history.replaceState, then an old ref
+100:clicked: Cancel 8:10 AM
+103:## C fragment: snapshot, open of the same URL plus #later (same-document), then an old ref
+143:clicked: Cancel 8:10 AM
+146:## D frame case (issue): the booking frame goes cross-site to step 2, then an old frame ref
+197:clicked: Pay $450 now
+200:## E cross-site iframe with sandbox (no allow-scripts): a ref in it, fresh snapshot, nothing navigated
+243:## E2 same-site iframe with sandbox (no allow-scripts): a ref in it, fresh snapshot
+286:## F page served with CSP sandbox (scripts disabled): a ref, fresh snapshot
+307:## G in-process frame goes to its step 2 (same site), then an old frame ref
+358:clicked: nothing
+361:## H out-of-process frame goes back to the page's own site (now in process), then an old frame ref
+412:clicked: nothing
+
+$ tail -3 r1-review/unit.txt
+......................................................................   [100%]
+718 passed in 66.90s (0:01:06)
+[exit 0]
+
+$ grep -c "^-[^-]" r1-review/tests-diff.txt
+0

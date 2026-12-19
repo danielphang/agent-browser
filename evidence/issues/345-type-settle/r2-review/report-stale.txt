@@ -1,0 +1,27 @@
+$ python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/345-type-settle | grep '^###'   (rounds with a verdict.json)
+### r1-coder — coder round 1
+### r1-verifier — verifier round 1
+### r1-review — code-reviewer round 1
+### rvf1-coder — coder (review fix wave 1) round 2
+### rvf1-verifier — verifier (re-check after review fix wave 1) round 2
+
+$ grep -n '^###\|^## \|771\|Nothing deferred\|Comment Sicko' evidence/issues/345-type-settle/REPORT.md
+3:## What changed
+11:## Why a flag
+32:## Integration
+39:## Not proven or not exercised
+50:## Deferred
+52:Nothing deferred. Three nits are in `r1-coder/verdict.json`: the tracked flakes, Comment Sicko done by hand,
+55:## Checks
+57:### r1-coder — coder round 1
+64:| full unit suite at 42908faf: 771 passed | pass | `r1-coder/unit.txt` |
+
+$ open nits in later verdicts (not in REPORT.md's Deferred)
+evidence/issues/345-type-settle/r1-verifier/verdict.json V345-1 nit abx/abx/page.py Tab.settle / SETTLE_JS (used by cli.py cmd_type under --settle); skills/browser/SKILL.md suggestion-box pattern
+evidence/issues/345-type-settle/r1-verifier/verdict.json V345-2 nit stealth-check/t_abx.py check_type_settle, ALL_CHECKS[218]
+evidence/issues/345-type-settle/r1-review/verdict.json R345-1 should-fix abx/tests/test_type.py:347-348 (SuggestCDP.shown_at = last key + 900), guarding abx/abx/cli.py:668
+evidence/issues/345-type-settle/r1-review/verdict.json R345-2 nit evidence/issues/345-type-settle/REPORT.md:52
+evidence/issues/345-type-settle/r1-review/verdict.json R345-3 nit evidence/issues/345-type-settle/INTENT.md:11
+
+$ grep -n 'prototype-default.txt' evidence/issues/345-type-settle/INTENT.md  (R345-3 still open)
+11:(`r1-coder/prototype-default.txt`). The floor comes from `nav_s=1.5`: settle never returns sooner while the URL stays

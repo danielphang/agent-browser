@@ -1,0 +1,12 @@
+# t_profiles.py on both trees. Raw runs: t_profiles-main.txt, t_profiles-branch.txt.
+$ grep -c ^PASS / ^FAIL
+t_profiles-main.txt PASS=16 FAIL=0 16/16 passed; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807 exit=0 
+t_profiles-branch.txt PASS=16 FAIL=0 16/16 passed; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130755 exit=0 
+$ diff <(check names main) <(check names branch)
+4,5c4,5
+< PASS work: Chrome on 9336 runs /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/work 
+< PASS play: Chrome on 9337 runs /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130807/play 
+---
+> PASS work: Chrome on 9336 runs /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130755/work 
+> PASS play: Chrome on 9337 runs /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/profiles-20261206-130755/play 
+diff-exit=1 (only the run-dir timestamp differs)

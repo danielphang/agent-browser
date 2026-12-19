@@ -1,0 +1,151 @@
+commit 3d9856d25700c29335b621b76a342a595bf03b04
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 09:31:24 2026 -0800
+
+    fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+    
+    After #175 a normal status ended only the landed domain's streak. An `open` that
+    redirects to another site (twitter.com -> x.com, an SSO or shortener hop) is paced on
+    the opened domain, which answered with the redirect, so its streak never ended while
+    every open redirected and its 429 waits grew to the 30-min cap. Run.act now passes its
+    kind through check_status to Pacer.response, which also pops `domain` for an `open`.
+    A click or `back` keeps the #175 rule.
+    
+    CONTRACT.md's Pacer.response row (kind argument, open clause) is a changed test line
+    for the verifier to rule; DESIGN-abx.md and DECISIONS.md state the rule and the
+    remaining residual.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 6be1468..59e5988 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1252,9 +1252,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
+   nothing, yet its streak was cleared and its next 429 waited 2 min again instead of 4 (TELLS D12: repeated early
+   retries escalate the penalty). Repro on main: 140 s then 138 s (open/back/open) and 130 s (click/back/click); on the
+   branch 276 s and 252 s (`evidence/issues/175-landed-domain-reset/r1-coder/repro-main.txt`, `repro-branch.txt`).
+-- **Residual, toward waiting longer.** An `open a.com` that redirects to b.com with 200 no longer ends a.com's
+-  streak, although a.com did answer (with the redirect, whose status abx cannot read). a.com's next 429 then waits
+-  the doubled time. This errs toward waiting too long, the direction D12 accepts; PR #83 (closed) made the same call.
++- **Residual (closed by the fix wave below).** As first written, an `open a.com` that redirected to b.com with 200 no
++  longer ended a.com's streak. This entry called that a doubled next wait; the r1 verifier showed it compounds to the
++  30-min cap and never resets (V1).
+ - **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 093d37a changes one line of
+   `abx/tests/CONTRACT.md`, the `Pacer.response` row: it adds the `landed_domain` argument the code has had since #13
+   R2-1 and states the #175 reset rule. `test_pace.py` only adds lines (`r1-coder/tests-commit.txt`).
+@@ -1273,3 +1273,22 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
+   `r1-verifier/redirect-main.txt` vs `redirect-branch.txt`) means a fix wave will likely change that clause again;
+   that round's verifier rules the change.
+ - **Undo.** Restore the old row; it would then contradict code that has been on main since #13 R2-1.
++
++## An `open` also ends the opened domain's backoff streak (2026-12-05, #175 V1, burn-down loop 4, rf1 coder)
++- **What.** On a status other than 429/503, `Pacer.response(domain, status, landed_domain, kind)` also pops `domain`'s
++  streak when `kind == "open"`; `Run.act` passes its kind through `check_status`. A click, `back` and the other acts
++  keep the r1 rule (the landed domain only).
++- **Why.** r1 verifier finding V1: `open twitter.com` redirecting to x.com is paced on twitter.com, which answered with
++  the redirect. With only x.com reset, twitter.com's streak never ended while every open redirected: seven 429/200
++  cycles waited 140, 260, 529, 1110, 1972, 2127, 1901 s (`evidence/issues/175-landed-domain-reset/r1-verifier/
++  redirect-growth.txt`; real abx 275 s against main's 139 s, `redirect-branch.txt` vs `redirect-main.txt`). After the
++  fix the same cycles, called as `open` now calls them, wait 140, 130, 132, 139, 134, 142, 138 s, as on main
++  (`rf1-coder/repro-after-open.txt`), and the #175 proof still waits 276 s and 252 s (`rf1-coder/proof-175.txt`).
++- **Residual, toward waiting longer.** A click whose request went to the paced domain and was redirected to another
++  site keeps the paced domain's streak, although that domain answered: without the Network domain abx cannot tell that
++  hop from a cross-site link. The streak ends at that domain's next landed normal status.
++- **Test lines for the rf1 verifier to rule (the coder does not rule).** The fix commit changes the `Pacer.response`
++  row of `abx/tests/CONTRACT.md` again: it adds the `kind` argument and the `open` clause. Tests commit 0b7ce24 only
++  adds lines (`test_pace.py`, `test_status.py`; `rf1-coder/test-diff.txt`).
++- **Undo.** Revert the fix commit; `test_a_normal_status_after_an_open_ends_the_opened_domains_streak` and
++  `test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]` then fail.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 3d11cca..c10648a 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -207,8 +207,9 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+ - HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
+   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
+   domain and the act's own domain, each 120 s × 2^(n−1) (n-th in a row on that domain; cap 30 min; +0–20 % jitter),
+-  never shortening a later slot, and the act prints `backoff: …` with the longer wait; any other status resets n only
+-  for the landed domain, the one that answered: `back` or a click from a 429 error page is paced on the 429 site, which
++  never shortening a later slot, and the act prints `backoff: …` with the longer wait; any other status resets n for
++  each domain that answered: the landed one, and for `open` the opened one too (it answered with the page or a
++  redirect), but not the page a `back` or a click started on: from a 429 error page that is the 429 site, which
+   answered nothing (#175) (≥ 400 prints `HTTP <status>`). Retry-After is not readable without the
+   Network domain. The status is logged as `status` in the action log. An error status with an empty body is Chrome's
+   own error page (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`,
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 8d95587..2ddc6d8 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -278,7 +278,7 @@ class Run:
+         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
+         self.point_at_site_notes()
+         await self.check_challenge()
+-        await self.check_status(doc)
++        await self.check_status(doc, kind)
+ 
+     def point_at_site_notes(self):
+         told, host = self.state.setdefault("site_notes", []), pace.domain_of(self.url)
+@@ -341,7 +341,7 @@ class Run:
+                                  f'then continue')
+             raise Fail("challenge", 3)
+ 
+-    async def check_status(self, doc_before):
++    async def check_status(self, doc_before, kind="act"):
+         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
+         may sit between them; pace.Pacer.response),
+         print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
+@@ -353,7 +353,7 @@ class Run:
+         self.status, domain = status, pace.domain_of(url) or self.domain
+         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
+             self.lines.append(f"load failed: {err}")
+-        elif wait := self.pacer.response(self.domain, status, domain):
++        elif wait := self.pacer.response(self.domain, status, domain, kind):
+             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
+         elif status >= 400:
+             self.lines.append(f"HTTP {status}")
+diff --git a/abx/abx/pace.py b/abx/abx/pace.py
+index f675e7a..fe81669 100644
+--- a/abx/abx/pace.py
++++ b/abx/abx/pace.py
+@@ -123,11 +123,12 @@ class Pacer:
+                     self._record(st, d, now)  # the act loaded a page there too
+         return gap
+ 
+-    def response(self, domain, status, landed_domain=None):
+-        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
+-        differ after a redirect, a cross-site click or `back`). 429/503: hold both (never shortening a later slot) and
+-        return the longest wait; anything else ends the backoff streak of the domain that answered, the landed one, and
+-        returns 0 (#175)."""
++    def response(self, domain, status, landed_domain=None, kind="act"):
++        """A new document came with HTTP `status` after an act of `kind` paced on `domain` that landed on
++        `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: hold both (never
++        shortening a later slot) and return the longest wait; anything else ends the backoff streak of each domain that
++        answered and returns 0: the landed one, and `domain` too when the act was an `open` of it, which answered with
++        the page or a redirect (#175)."""
+         domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
+         if not domains:
+             return 0
+@@ -136,6 +137,8 @@ class Pacer:
+             streak = st.setdefault("backoff", {})
+             if status not in BACKOFF_STATUS:
+                 streak.pop(landed_domain or domain, None)
++                if kind == "open":
++                    streak.pop(domain, None)
+                 return 0
+             for d in domains:
+                 streak[d] = n = streak.get(d, 0) + 1
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 703d288..482d269 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -34,7 +34,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act") -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for each domain that answered, `landed_domain or domain`, and `domain` too when `kind == "open"` (it answered with the page or a redirect) (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py

@@ -1,0 +1,24 @@
+$ git rev-parse --short HEAD: 3ec16de + new test only (cli.py unchanged)
+$ uv run pytest -q tests/test_challenge_count.py
+.....F                                                                   [100%]
+=================================== FAILURES ===================================
+__ test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-990/test_a_challenge_that_clears_a0')
+tab = <test_challenge_count.FakeChrome object at 0x10762af90>
+
+    def test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again(tmp_path, tab):
+        assert handed_off(command(tmp_path, "open", tab.href))
+        tab.title = "Shop"
+        assert command(tmp_path, "snapshot")[1] == 0
+        tab.title = "Just a moment..."
+        assert handed_off(command(tmp_path, "snapshot"))
+>       assert multiplier(tmp_path) == 4.0
+E       AssertionError: assert 2.0 == 4.0
+E        +  where 2.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-990/test_a_challenge_that_clears_a0'))
+
+tests/test_challenge_count.py:116: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
+1 failed, 5 passed in 5.63s
+[exit 1]

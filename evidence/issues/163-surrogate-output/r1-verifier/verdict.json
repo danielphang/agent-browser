@@ -1,0 +1,32 @@
+{
+  "stage": "issue-163-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 163", "evidence/issues/163-surrogate-output/INTENT.md",
+    "evidence/issues/163-surrogate-output/REPORT.md", "evidence/issues/163-surrogate-output/r1-coder/verdict.json",
+    "r1-coder/main-vs-branch.txt", "r1-coder/action-rows.txt", "r1-coder/roundtrip.txt",
+    "git diff eb74eca..44b6762 (abx/abx/cli.py, abx/tests/test_output.py, stealth-check/t_abx.py, stealth-check/www/cutemoji.html, skills/browser/SKILL.md, DECISIONS.md)",
+    "abx/abx/cli.py (Run.main, Run.close, on_dialog, log_row, main, every lines.append and Fail(f...) site)",
+    "abx/abx/pace.py:108", "stealth-check/t_abx.py (harness, check_cut_emoji)", "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite at HEAD 4144955: 495 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD 4144955: 105 PASS, 0 FAIL, 3 not exercised (screen lock only). The run before it (integration.txt) failed only the #34 wait-popup check, the known flake #149, which passed on main in this session (main-integration.txt line 99)", "result": "pass", "evidence": "integration-2.txt"},
+    {"name": "issue proof (Done-when): on cutemoji.html with the cut in the page text and in document.title, open, snapshot, text and click each exit 0 with line 1 ok, 4 action-log rows per page, the click lands once (probe), the cut prints as \\ud83d; the new unit test passes on the branch and fails on main with UnicodeEncodeError at cli.py:692", "result": "pass", "evidence": "integration-2.txt"},
+    {"name": "issue proof beyond the 4 commands: snapshot --find, text --max 19, wait, hover, scroll, press, screenshot and back on the cut page all exit 0, line 1 ok, one row each (12/12); main crashes 8 of the same 12 with UnicodeEncodeError and logs no row for them", "result": "pass", "evidence": "extra-paths-branch.txt"},
+    {"name": "main vs branch, same t_abx.py (origin/main 8027dd3 code + branch tests): main FAILs 104, 105 and the action-log check; the branch PASSes them; no check passes on main and fails on the branch at HEAD (integration-2.txt). Main side of the extra-path run: extra-paths-main.txt; unit red on main: unit-red-on-main.txt", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched after the tests commit b70ed0f (empty first-parent diff, no merge commits); the tests commit adds lines only (0 removed)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt, screen-state-2.txt and screen-state-main.txt show com.apple.loginwindow; integration-2.txt lists them as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {"id": "V1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:680",
+     "claim": "Pre-existing on main (same line). The bad-profile print still uses the strict encoder, so a profiles.json key holding a \\ud83d escape turns `error: unknown profile ...` (exit 2) into a traceback (exit 1). The text comes from the user's own config, not the page, so it is outside #163's Done-when. This reproduces the coder's unreproduced C1.",
+     "evidence": "profile-name-print.txt", "reproduced": true,
+     "fix": "Optional: apply the same backslashreplace encoding at line 680, or route both prints through one helper."},
+    {"id": "V2", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py (#34 wait-popup check)",
+     "claim": "The first branch run failed only the #34 wait-popup check (wait 5.6 s, no new tab seen). This is the known flake #149, already open. The same check passed on main in this session and on the branch rerun at the same HEAD. The diff changes only the final print, which runs after wait and tab adoption.",
+     "evidence": "integration.txt", "reproduced": true}
+  ],
+  "summary": "Done-when holds end to end on local pages with a throwaway Chrome on 9335. On the branch, every command on cutemoji.html (cut in the page text and in document.title) prints ok on line 1, exits 0 and logs one row, and the click lands once. That covers the issue's 4 commands (integration-2.txt checks 104/105) and 8 more the tests do not run (extra-paths-branch.txt, 12/12). On main code the same runs crash with UnicodeEncodeError and log no row (main-integration.txt, extra-paths-main.txt). Every page-derived output line (titles, AX names, text, dialog messages, url/title lines, error lines) goes through the one patched print in cli.main, and the action-log row is ASCII-escaped by json.dumps. Low surrogates, reversed pairs and dialog lines print escaped; whole emoji are unchanged (transform-edges.txt). No new automation tell: no CDP change, the unit suite (with the allowlist test) passes, and the probe-wide checks pass with cutemoji.html probed 18 times. Test changes since b70ed0f: none, and the tests commit only adds lines, so DECISIONS.md needs no ruling. The coder's claims match its raw files. For the merge step: the branch is behind origin/main 8027dd3, and `git merge-tree` shows a conflict only in DECISIONS.md, where both sides append. Two nits, both pre-existing or already tracked (V1 cli.py:680 config print, V2 flake #149)."
+}

@@ -1,0 +1,54 @@
+$ cd abx && uv run pytest -q tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak 'tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered'   # new V1 tests on pace.py/cli.py at e3c713c (no fix yet)
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_a_normal_status_after_an_open_ends_the_opened_domains_streak _______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-727/test_a_normal_status_after_an_0')
+
+    def test_a_normal_status_after_an_open_ends_the_opened_domains_streak(tmp_path):
+        """#175 V1 (r1-verifier/redirect-growth.txt): every `open twitter.com` redirects to x.com. twitter.com answered
+        too, with the redirect, so x.com's 200 ends both streaks and the next 429 waits 120-144 s again, not the doubled
+        time."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+>       ft.t += p.response("twitter.com", 429, "x.com", kind="open")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: Pacer.response() got an unexpected keyword argument 'kind'
+
+tests/test_pace.py:268: TypeError
+___ test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects] ____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-727/test_a_200_ends_the_streak_of_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1090cd940>
+kind = 'open', domain = 'twitter.test', left = {}
+
+    @pytest.mark.parametrize("kind,domain,left", [("open", "twitter.test", {}), ("act", None, {"twitter.test": 1})],
+                             ids=["open-redirects", "click-lands-elsewhere"])
+    def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, left):
+        """#175 V1 (r1-verifier/redirect-main.txt vs redirect-branch.txt): `open http://twitter.test/` redirects to x.test,
+        which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
+        page that lands on x.test got no answer from twitter.test, so its streak goes on."""
+        monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+        monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+        (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1, "x.test": 1}}))
+        cdp = ActCDP("http://twitter.test/")
+        run = run_in(tmp_path, ["snapshot"], cdp)
+        run.state = {}
+    
+        async def go():
+            cdp.href, cdp.doc = "http://x.test/", (2.0, 200)
+        asyncio.run(run.act(kind, go, domain))
+        assert run.status == 200
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
+E       AssertionError: assert {'twitter.test': 1} == {}
+E         
+E         Left contains 1 more item:
+E         {'twitter.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:209: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak
+FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]
+2 failed, 1 passed in 0.09s
+exit=1

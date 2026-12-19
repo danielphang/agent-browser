@@ -1,0 +1,241 @@
+$ evidence/issues/2-name-covering-dialog/r3-coder/edge-cases.sh /Users/dphang/dev/agent-browser-wt/issue-2/abx after shot
+# after: abx project=/Users/dphang/dev/agent-browser-wt/issue-2/abx worktree HEAD=3ff7364 dirty-abx-files=2
+
+=== modal
+$ abx open http://127.0.0.1:8773/modal.html
+ok
+url=http://127.0.0.1:8773/modal.html title=modal
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/modal.html · modal
+- heading "Modal page" [e3]
+- StaticText "running" [e5]
+- link "Book tee times" [e7] -> http://127.0.0.1:8773/modal.html#booked
+- heading "2027 Links Card" [e11]
+- StaticText "Save all year with the 2027 Links Card." [e14]
+- button "Close" [e15]
+[exit 0]
+$ abx click e7
+error: not clickable (covered by dialog "2027 Links Card" (close: e15))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022552-click.png
+[exit 1]
+--- follow the close ref e15, then retry e7
+$ abx click e15
+ok
+url=http://127.0.0.1:8773/modal.html title=modal
+[exit 0]
+$ abx click e7
+ok
+url=http://127.0.0.1:8773/modal.html#booked title=modal
+[exit 0]
+--- after: does the target's own dialog still exist?
+$ abx snapshot
+ok
+http://127.0.0.1:8773/modal.html#booked · modal
+- heading "Modal page" [e3]
+- StaticText "running" [e5]
+- link "Book tee times" [e7] -> http://127.0.0.1:8773/modal.html#booked
+[exit 0]
+
+=== sticky
+$ abx open http://127.0.0.1:8773/sticky.html
+ok
+url=http://127.0.0.1:8773/sticky.html title=sticky
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/sticky.html · sticky
+- link "Target link" [e22] -> http://127.0.0.1:8773/sticky.html#hit
+- button "Close" [e26]
+[exit 0]
+$ abx click e22
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022559-click.png
+[exit 1]
+
+=== form
+$ abx open http://127.0.0.1:8773/form.html
+ok
+url=http://127.0.0.1:8773/form.html title=form
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/form.html · form
+- link "Target link" [e32] -> http://127.0.0.1:8773/form.html#hit
+[exit 0]
+$ abx click e32
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022600-click.png
+[exit 1]
+
+=== cookie
+$ abx open http://127.0.0.1:8773/cookie.html
+ok
+url=http://127.0.0.1:8773/cookie.html title=cookie
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/cookie.html · cookie
+- link "Target link" [e39] -> http://127.0.0.1:8773/cookie.html#hit
+- StaticText "We use cookies." [e43]
+- button "Accept all" [e44]
+- button "Reject" [e46]
+[exit 0]
+$ abx click e39
+error: not clickable (covered by region "Cookie consent")
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022602-click.png
+[exit 1]
+
+=== twodialogs
+$ abx open http://127.0.0.1:8773/twodialogs.html
+ok
+url=http://127.0.0.1:8773/twodialogs.html title=two
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/twodialogs.html · two
+- link "Target link" [e52] -> http://127.0.0.1:8773/twodialogs.html#hit
+- button "Close" [e55]
+- button "Close" [e59]
+[exit 0]
+$ abx click e52
+error: not clickable (covered by dialog "Spring sale" (close: e59))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022603-click.png
+[exit 1]
+--- follow the close ref e59, then retry e52
+$ abx click e59
+ok
+url=http://127.0.0.1:8773/twodialogs.html title=two
+[exit 0]
+$ abx click e52
+ok
+url=http://127.0.0.1:8773/twodialogs.html#hit title=two
+[exit 0]
+--- after: does the target's own dialog still exist?
+$ abx snapshot
+ok
+http://127.0.0.1:8773/twodialogs.html#hit · two
+- link "Target link" [e52] -> http://127.0.0.1:8773/twodialogs.html#hit
+- button "Close" [e55]
+[exit 0]
+
+=== offscreen
+$ abx open http://127.0.0.1:8773/offscreen.html
+ok
+url=http://127.0.0.1:8773/offscreen.html title=offscreen
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/offscreen.html · offscreen
+- link "Target link" [e65] -> http://127.0.0.1:8773/offscreen.html#hit
+- button "Close" [e68]
+- button "Close" [e72]
+[exit 0]
+$ abx click e65
+error: not clickable (covered by dialog "Spring sale" (close: e72))
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022611-click.png
+[exit 1]
+--- follow the close ref e72, then retry e65
+$ abx click e72
+ok
+url=http://127.0.0.1:8773/offscreen.html title=offscreen
+[exit 0]
+$ abx click e65
+ok
+url=http://127.0.0.1:8773/offscreen.html#hit title=offscreen
+[exit 0]
+--- after: does the target's own dialog still exist?
+$ abx snapshot
+ok
+http://127.0.0.1:8773/offscreen.html#hit · offscreen
+- link "Target link" [e65] -> http://127.0.0.1:8773/offscreen.html#hit
+- button "Close" [e68]
+[exit 0]
+
+=== chatwidget
+$ abx open http://127.0.0.1:8773/chatwidget.html
+ok
+url=http://127.0.0.1:8773/chatwidget.html title=chatwidget
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/chatwidget.html · chatwidget
+- link "Target link" [e78] -> http://127.0.0.1:8773/chatwidget.html#hit
+- StaticText "Need help?" [e83]
+- button "Close" [e84]
+[exit 0]
+$ abx click e78
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022617-click.png
+[exit 1]
+
+=== indialog
+$ abx open http://127.0.0.1:8773/indialog.html
+ok
+url=http://127.0.0.1:8773/indialog.html title=indialog
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/indialog.html · indialog
+- heading "Page" [e89]
+- link "Target link" [e93] -> http://127.0.0.1:8773/indialog.html#hit
+- button "Close" [e95]
+[exit 0]
+$ abx click e93
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022619-click.png
+[exit 1]
+
+=== indialog2
+$ abx open http://127.0.0.1:8773/indialog2.html
+ok
+url=http://127.0.0.1:8773/indialog2.html title=indialog2
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/indialog2.html · indialog2
+- heading "Page" [e102]
+- link "Target link" [e106] -> http://127.0.0.1:8773/indialog2.html#hit
+- textbox "Player name" [e100]
+- button "Close" [e110]
+[exit 0]
+$ abx click e106
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022620-click.png
+[exit 1]
+
+=== iframedialog
+$ abx open http://127.0.0.1:8773/iframedialog.html
+ok
+url=http://127.0.0.1:8773/iframedialog.html title=iframedialog
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/iframedialog.html · iframedialog
+- link "Target link" [e118] -> http://127.0.0.1:8773/iframedialog.html#hit
+[exit 0]
+$ abx click e118
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022622-click.png
+[exit 1]
+
+=== zerobox
+$ abx open http://127.0.0.1:8773/zerobox.html
+ok
+url=http://127.0.0.1:8773/zerobox.html title=zerobox
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8773/zerobox.html · zerobox
+- link "Target link" [e131] -> http://127.0.0.1:8773/zerobox.html#hit
+- StaticText "Join now" [e137]
+- button "Close" [e138]
+[exit 0]
+$ abx click e131
+error: not clickable (covered by div)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c3/run-after-022547/home/runs/2026-12-04/022624-click.png
+[exit 1]
+evidence/issues/2-name-covering-dialog/r3-coder/edge-cases.sh: line 26: 74142 Terminated: 15          python3 -m http.server 8773 --bind 127.0.0.1 --directory $E/pages > /dev/null 2>&1
+done
+[script exit 0]

@@ -1,0 +1,70 @@
+{
+  "stage": "issue-175-verify",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 175 (body and comments); gh issue view 209, 340",
+    "evidence/issues/175-landed-domain-reset/INTENT.md, gates.txt, REPORT.md (status lines), r2-review/verdict.json, c2-coder/verdict.json, c2-coder/integration-summary.txt, c2-coder/e2e_after_merge.py, c2-coder/e2e_hostless.py",
+    "git show 14e4c7d 487adb4; git diff origin/main...HEAD -- abx/abx abx/tests/CONTRACT.md DESIGN-abx.md; remerge diffs of 8df2d85, 6bbc869, 7683f3f",
+    "abx/abx/cli.py (Run.act, check_status, DOC_JS), abx/abx/pace.py (domain_of, Pacer.response), origin/main cli.py doc_of",
+    "DECISIONS.md #175 entries"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at c1deefd9 (branch head, origin/main 5d0b1f8 merged), macOS: 873 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched for the fix wave since 36abbb9: tests commit 14e4c7d adds lines only; fix commit 487adb4 touches no test file; merge 6bbc869 keeps both sides of test_status.py; merge 7683f3f's remerge diff over abx/tests and t_abx.py is empty; merge 8df2d85 keeps the branch's Pacer.response row of abx/tests/CONTRACT.md over main's #186 row, ruled accepted by this verifier in DECISIONS.md ('Ruling: merge 8df2d85's Pacer.response row')",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof: the Done-when FakeTime tests and the other #175 tests (12) pass on the branch; with main 5d0b1f8's abx/abx (fresh venv, import path printed) the Done-when tests fail with 138 s and 130 s where 240-288 s is expected, and the RW1 file:// case fails with {} where {'twitter.test': 1} is expected",
+      "result": "pass",
+      "evidence": "donewhen-tests.txt"
+    },
+    {
+      "name": "RW1 fix, mutants: each mutant is a fresh copy without the copied venv, its imported cli.py printed; unmutated 106 passed; reverting the fallback line, the `domain and` in `sent`, or both, each fails test_a_page_with_no_host_ends_no_streak[file] (3 of 3 killed)",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "RW1 in real Chrome, branch: open b (429), then `abx back`, a click on the page's history.back() button, or a click on its about:blank link; each lands on about:blank, b's streak stays {'::1': 1}, and b's next 429 waits 287, 250, 258 s (240-288 expected); b's server saw exactly two document hits per path",
+      "result": "pass",
+      "evidence": "hostless-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, real abx, local pages, pacing on, run concurrently: the issue's back path keeps b's streak on both (main 270 s, branch 282 s; #275 on main); a click from b's 429 page to a then open b: main 139 s with the streak ended, branch 270 s with {'::1': 1} kept; the three hostless paths keep the streak on main (281/286/260 s) and on the branch (287/250/258 s). The branch never does worse than main.",
+      "result": "pass",
+      "evidence": "flows.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py at c1deefd9 (CDP 9335, web 8771), 4 runs of the same command: every check other than #209's two key-window checks (113 #164 V1, 114 #164 RV1) passes in all 4 runs, the seven 429 checks included; 113 failed in runs 1 and repeat 2, 114 in repeat 2, all with #209's signature (finding V4-1)",
+      "result": "pass",
+      "evidence": "integration-summary.txt"
+    },
+    {
+      "name": "focus and frontmost checks in t_abx.py (9 per run)",
+      "result": "not-exercised",
+      "evidence": "Screen locked before every run (screen-state.txt, screen-state-rep1..3.txt: com.apple.loginwindow); t_abx.py prints them NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V4-1",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py checks 113 (#164 V1) and 114 (#164 RV1), keys_in's 300 ms lead pad; issue #209",
+      "claim": "Check 113 failed in 2 of 4 runs at c1deefd9 (run 1 and repeat 2) and check 114 in 1 (repeat 2). The repeat rule gives 1 of 3, so it is not a flake. Every failure starts its key list with the previous `type`'s last keyup, issue #209's signature, which main's code also fails (7 of 10 on main dd3b3f3b, 4 of 6 on main 84774172, per #209's comments). The diff does not reach `type`: no new document loads, so check_status returns before the changed lines, and Run.act's start read is the DOC_JS read main makes in doc_of. Main does not do better, so it is not blocking for this PR.",
+      "evidence": "integration-summary.txt; FAIL lines in integration.txt and integration-rep2.txt",
+      "reproduced": true,
+      "fix": "None in this PR. #209's suggested fix: count only keys on the check's own field, or no lead pad for keys."
+    }
+  ],
+  "summary": "Narrowed re-verify of the c2 fix wave on PR #193 at c1deefd9. RW1 is fixed: a landed page at a readable URL with no host is no answer, so neither its status nor the fallback ends the paced domain's streak. The new unit test's file:// case is red on main and green on the branch, and 3 of 3 mutants of the two changed lines fail it. A first mutant pass that showed 0 of 3 killed was an observation error: the copied venv imported the unmutated tree. Rerun with fresh venvs and the import path printed. In real Chrome, the three about:blank paths keep b's streak on main as well as on the branch, because #285 treats about:blank's transferSize 0 as not sent and #275 paces `back` on the page it loads. So the fix shows up only in the unit test's file:// case, which a click from an http page cannot reach (inferred: Chrome blocks links from http pages to file:// URLs; not run). The main-vs-branch run shows no regression, and the branch beats main where a click leaves b's 429 page (270 s vs 139 s). Unit: 873 passed. The issue's Done-when holds (240-288 s on the branch, 138/130 s on main). Merge 8df2d85's CONTRACT.md resolution is ruled accepted in DECISIONS.md. This wave changes no other test line. Integration: 4 runs. Only #209's key-window checks failed, 1 of 3 repeats, and main fails them too (V4-1, nit). RW3's nits (RV2 DESIGN passage, RV3 heading and commit credit) are applied. Focus checks are not exercised (screen locked)."
+}

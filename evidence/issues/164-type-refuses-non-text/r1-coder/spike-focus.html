@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><body>
+<button id=b>B</button><a id=l href=#>L</a><input id=cb type=checkbox><input id=ro readonly value=x><input id=t>
+<input id=d type=date><textarea id=ta></textarea><div id=ce contenteditable>ce</div><div id=tab tabindex=0>t</div>
+<select id=s><option>a</option></select><input id=dis disabled><input id=sub type=submit><div id=host></div>
+<iframe id=f1 srcdoc="<body contenteditable>x</body>"></iframe><iframe id=f2 srcdoc="<body>y</body>"></iframe>
+<iframe id=f3 srcdoc="<body>z</body>"></iframe>
+<pre id=out></pre>
+<script>
+const NO_TEXT = function () {
+  if (!this.matches?.('input, textarea, select, button, a[href]') || this.matches(':read-write')) return '';
+  if (this.matches(':disabled')) return 'disabled ' + this.localName;
+  if (this.readOnly) return 'read-only ' + this.localName;
+  return this.localName === 'a' ? 'link' : this.localName === 'input' ? this.type : this.localName;
+};
+const FOCUS = doc => {
+  let el = doc.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el || el === doc.body || el === doc.documentElement) return el?.isContentEditable ? '' : 'body';
+  return NO_TEXT.call(el);
+};
+const rows = [];
+document.getElementById('host').attachShadow({mode: 'open'}).innerHTML = '<input id=sh>';
+onload = () => {
+  document.getElementById('f2').contentDocument.designMode = 'on';
+  rows.push(`initial: ${JSON.stringify(FOCUS(document))}`);
+  for (const id of ['b','l','cb','ro','t','d','ta','ce','tab','s','dis','sub']) {
+    document.activeElement?.blur?.(); document.getElementById(id).focus();
+    rows.push(`pre ${id}=${JSON.stringify(NO_TEXT.call(document.getElementById(id)))} focus-after-${id}=${JSON.stringify(FOCUS(document))} active=${document.activeElement.id || document.activeElement.localName}`);
+  }
+  document.getElementById('host').shadowRoot.getElementById('sh').focus();
+  rows.push(`shadow input focus=${JSON.stringify(FOCUS(document))}`);
+  for (const id of ['f1', 'f2', 'f3']) {
+    const d = document.getElementById(id).contentDocument; d.body.focus();
+    rows.push(`${id} body: ce=${d.body.isContentEditable} rw=${d.body.matches(':read-write')} design=${d.designMode} focus=${JSON.stringify(FOCUS(d))}`);
+  }
+  rows.push(`top focus with iframe active: active=${document.activeElement.localName} focus=${JSON.stringify(FOCUS(document))}`);
+  rows.push(`text node: ${JSON.stringify(NO_TEXT.call(document.getElementById('b').firstChild))}`);
+  document.getElementById('out').textContent = rows.join('\n');
+};
+</script>

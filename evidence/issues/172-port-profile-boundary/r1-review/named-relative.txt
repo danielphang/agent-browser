@@ -1,0 +1,6 @@
+$ cat profiles.json
+{"work": {"dir": "work-chrome", "port": 9336}}
+$ uv run --project abx python named_relative.py <home> <repoA> <repoB>
+cwd=<scratch>/repoA  ->  profile=<scratch>/repoA/work-chrome port=9336 agent=work
+cwd=<scratch>/repoB  ->  profile=<scratch>/repoB/work-chrome port=9336 agent=work
+exit=0

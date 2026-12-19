@@ -1,0 +1,13 @@
+$ uv run pytest -v -k '<#175 tests>'  # at 6df3e5105d0ba6bdb347f2bd6c69552cd58a4eb7
+tests/test_pace.py::test_normal_response_resets_backoff PASSED           [ 10%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] PASSED [ 20%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] PASSED [ 30%]
+tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak PASSED [ 40%]
+tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak PASSED [ 50%]
+tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak PASSED [ 60%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects] PASSED [ 70%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere] PASSED [ 80%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-from-its-429-page-redirects] PASSED [ 90%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page] PASSED [100%]
+============================== 10 passed in 0.08s ==============================
+exit=0

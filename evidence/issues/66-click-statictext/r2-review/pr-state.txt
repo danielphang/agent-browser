@@ -1,0 +1,42 @@
+$ git rev-parse HEAD origin/issue/66-click-statictext
+8c018b69fda08896d4c325becd887007d344f4f6
+95d691aa8d239fb577e02191b9dfd41fd1e559b8
+$ git rev-list --left-right --count HEAD...origin/issue/66-click-statictext
+19	6
+$ git log --oneline origin/main..origin/issue/66-click-statictext (what PR 89 currently shows; base is old main)
+95d691a COVER_JS: accept a text node's parentNode as its hit, so shadow-root text clicks (#66, V1-1)
+d4d54c6 tests for #66 V1-1: click text directly under a shadow root
+5ca02a5 evidence #66: r1 verify (gate pass-with-fixes: shadow-root text still refused); rule rebase test renumbering
+2a37569 evidence #66: r1 code review (gate pass, 3 nits)
+bebdb98 Click StaticText refs: treat a text node's parent as its hit, measure text via Range (#66)
+dc8686b tests for #66: click StaticText refs (label text, covered text, opacity-0 text)
+$ ls evidence/issues/66-click-statictext/REPORT.md
+ls: evidence/issues/66-click-statictext/REPORT.md: No such file or directory
+headRefOid=95d691aa8d239fb577e02191b9dfd41fd1e559b8
+--- body ---
+Closes #66
+
+## What changed
+`abx/abx/page.py`, two JS snippets, for a ref that is a text node (a `StaticText` line in the snapshot):
+- **COVER_JS**: `DOM.getNodeForLocation` never returns a text node, so the hit on the text is its parent element and the old ancestor walk never found `this` (always `covered by <parent>`). A hit exactly on the text's parent element (or shadow host) now counts; any other hit, e.g. an overlay inside the same parent, is still `covered`.
+- **STYLE_JS**: threw on a text node (`Text` has no `getBoundingClientRect`, `getComputedStyle` needs an element) and `Tab.call` drops exceptions, so the hidden check silently passed. It now measures the text with a Range and reads style/opacity from the parent element. Without this, fixing cover alone would let abx click opacity-0 text (the cover bug was masking it as `covered by span`).
+- No new CDP method. `skills/browser/SKILL.md` (click works on StaticText lines) and `TELLS.md` D9 updated.
+
+## Proof (local probe page only, evidence/issues/66-click-statictext/r1-coder/)
+| check | result | evidence |
+|---|---|---|
+| red on tests commit: label-text click `not clickable (covered by label)`; opacity-0 text refused as `covered by span` | reproduced | red.txt |
+| label text `I agree to terms` clicked: exit 0, trusted mousedown on the label, checkbox checked | pass | integration.txt |
+| covered StaticText refused `covered by div`; opacity-0 StaticText refused `hidden`; no mousedown on either | pass | integration.txt |
+| integration t_abx.py: 52 PASS, only FAILs are 3 lock-forced NOT EXERCISED focus checks; no untrusted input | pass | integration.txt |
+| focus/frontmost checks | not-exercised (screen locked) | screen-state.txt |
+| unit suite 191 passed (incl. CDP allowlist) | pass | unit.txt |
+| tests untouched since tests commit; tests commit only adds lines | pass | tests-diff.txt, tests-commit-removed-lines.txt |
+
+## Decisions made without you
+- Chrome folds a wrapping label's text into a checkbox's accessible name and drops the StaticText (red-try1-no-ref.txt), so the fixture checkbox has `aria-label=Agree` (like the existing `Name field` fixture). The unpushed tests commit was amended before the red run that counts.
+- Screen was locked: integration ran anyway; focus checks recorded not-exercised.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU

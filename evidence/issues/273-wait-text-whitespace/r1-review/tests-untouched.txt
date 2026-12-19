@@ -1,0 +1,11 @@
+$ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py | removed lines
+-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+# ruling: DECISIONS.md "Test-line ruling (r2-verifier ...)" bullet
+2250:- **Test-line ruling (r2-verifier, burn-down loop 4, 2026-12-07): accepted.** `abx/tests/test_frames.py:93`, one
+$ git show 67ce3d98 --stat
+67ce3d98 tests for #273: wait --text across a no-break space, a line break and table cells
+
+ abx/tests/test_wait_text.py   | 57 +++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        | 15 ++++++++++++
+ stealth-check/www/spaces.html | 11 +++++++++
+ 3 files changed, 83 insertions(+)

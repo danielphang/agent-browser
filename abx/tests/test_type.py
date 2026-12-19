@@ -1,0 +1,446 @@
+"""`abx type <ref> <text>` (#164): it clicks the ref and types, so it must not press a control that takes no text, and
+must not send a key when the click left focus where text cannot go (<body>, where page shortcuts listen).
+
+A fake CDP stands in for a visible, uncovered element 7. Its answers to the two questions abx asks the page are set
+per test: `refuse`, why the element itself cannot take text (asked before any input), and `focus`, where the keys
+would go after the click. Main asks neither (getattr gives None), so there the click and every key go out. Which
+elements Chrome refuses, and what it focuses, is proven in real Chrome by stealth-check/t_abx.py (#164 checks)."""
+import asyncio
+import types
+
+import pytest
+
+from abx import cli, page
+from abx.page import Tab
+
+URL = "http://127.0.0.1:8771/index.html?tag=it"
+BOX = (100.0, 200.0, 160.0, 30.0)
+
+
+class FakeCDP:
+    def __init__(self, refuse="", focus=""):
+        self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
+                        page.SCROLLER_JS: None}
+        self.answers[cli.DOC_JS] = [1.0, 200]
+        self.sent = []
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        params = params or {}
+        self.sent.append((method, params))
+        x, y, w, h = BOX
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": 1}
+        if method == "DOM.resolveNode":
+            return {"object": {"objectId": f"obj-{params['backendNodeId']}"}}
+        if method in ("Runtime.callFunctionOn", "Runtime.evaluate"):
+            js = params.get("functionDeclaration", params.get("expression"))
+            return {"result": {"value": self.answers.get(js, "")}}
+        if method == "Page.getLayoutMetrics":
+            return {"cssVisualViewport": {"clientWidth": 1000, "clientHeight": 700, "pageX": 0, "pageY": 0}}
+        if method == "DOM.getContentQuads":
+            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
+        if method == "DOM.getNodeForLocation":
+            return {"backendNodeId": 7, "frameId": "T"}
+        if method in ("Input.dispatchMouseEvent", "Input.dispatchKeyEvent"):
+            return {}
+        raise AssertionError(f"unexpected {method}")
+
+
+class PageTab(Tab):
+    async def location(self):
+        return URL, "Probe page"
+
+
+def run_type(monkeypatch, tmp_path, cdp, *argv):
+    """`abx type e7 <argv>` against `cdp`; the act is just its function (no pacing, focus restore or settle)."""
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    asyncio.run(run.cmd_type())
+
+
+def presses(cdp):
+    return [p for m, p in cdp.sent if m == "Input.dispatchMouseEvent" and p["type"] == "mousePressed"]
+
+
+def keys(cdp):
+    return [p for m, p in cdp.sent if m == "Input.dispatchKeyEvent"]
+
+
+@pytest.mark.parametrize("why", ["button", "disabled input", "read-only input", "checkbox", "link"])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_control_that_takes_no_text_is_refused_before_any_press_or_key(monkeypatch, tmp_path, why, clear):
+    cdp = FakeCDP(refuse=why)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "hello", *clear)
+    assert str(e.value) == f"cannot type into e7 ({why})"
+    assert presses(cdp) == [] and keys(cdp) == []
+
+
+@pytest.mark.parametrize("where", ["body", "checkbox", "read-only input"])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_no_key_when_the_click_leaves_focus_where_text_cannot_go(monkeypatch, tmp_path, where, clear):
+    cdp = FakeCDP(focus=where)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "hello", *clear)
+    assert str(e.value) == f"nothing typed (focus is on {where})"
+    assert len(presses(cdp)) == 1 and keys(cdp) == []
+
+
+class LateFocusCDP(FakeCDP):
+    """Focus reads `focus` for the first `reads` reads after the click, then is in the field: an icon that focuses its
+    field from a timer or after an animation (#164 V1)."""
+    def __init__(self, focus, reads):
+        super().__init__(focus=focus)
+        self.reads = reads
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (params or {}).get("functionDeclaration") == page.FOCUS_JS:
+            self.reads -= 1
+            if self.reads < 0:
+                self.answers[page.FOCUS_JS] = ""
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("focus", ["body", "button"])
+def test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key(monkeypatch, tmp_path, focus):
+    cdp = LateFocusCDP(focus, reads=3)
+    run_type(monkeypatch, tmp_path, cdp, "cats")
+    assert len(presses(cdp)) == 1
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "cats"
+    focus_reads = [i for i, (_, p) in enumerate(cdp.sent) if p.get("functionDeclaration") == page.FOCUS_JS]
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert len(focus_reads) > 3 and first_key > focus_reads[3]
+
+
+def test_field_that_takes_text_is_clicked_then_typed(monkeypatch, tmp_path):
+    cdp = FakeCDP()
+    run_type(monkeypatch, tmp_path, cdp, "Hi there")
+    assert len(presses(cdp)) == 1
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "Hi there"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+# ---- #170: append to what the field holds; keys before the text held like press's ----------------------------------
+# A third question to the page: which chord takes the caret to the end of the text the focused field already holds,
+# '' when it holds none (END_KEY_JS). Main asks no such question, so there no key goes out before the text.
+END_KEY = getattr(page, "END_KEY_JS", None)
+
+
+def end_key_cdp(answer, cls=FakeCDP):
+    cdp = cls()
+    cdp.answers[END_KEY] = answer
+    return cdp
+
+
+def before_text(sent_keys):
+    """The key events sent after the click and before the first character of the text."""
+    return sent_keys[:next(i for i, k in enumerate(sent_keys) if k.get("text"))]
+
+
+@pytest.mark.parametrize("chord, key, command", [
+    ("Meta+ArrowRight", "ArrowRight", "moveToRightEndOfLine"),  # a one-line field
+    ("Meta+ArrowDown", "ArrowDown", "moveToEndOfDocument")])  # a textarea or contenteditable
+def test_field_holding_text_gets_the_chord_to_its_end_then_the_text(monkeypatch, tmp_path, chord, key, command):
+    cdp = end_key_cdp(chord)
+    run_type(monkeypatch, tmp_path, cdp, " near me")
+    assert [(k["type"], k["key"], k["modifiers"], k.get("commands")) for k in before_text(keys(cdp))] == [
+        ("rawKeyDown", "Meta", 4, None), ("rawKeyDown", key, 4, [command]), ("keyUp", key, 4, None),
+        ("keyUp", "Meta", 0, None)]
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " near me"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert len(presses(cdp)) == 1 and first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+def test_empty_field_gets_only_the_text_keys(monkeypatch, tmp_path):
+    cdp = end_key_cdp("")
+    run_type(monkeypatch, tmp_path, cdp, "hi there")
+    assert before_text(keys(cdp)) == []
+    assert {k["key"] for k in keys(cdp)} == set("hi there")
+
+
+def test_clear_selects_all_and_deletes_without_moving_to_the_end(monkeypatch, tmp_path):
+    cdp = end_key_cdp("Meta+ArrowRight")
+    run_type(monkeypatch, tmp_path, cdp, "abc", "--clear")
+    assert [(k["type"], k["code"], k.get("commands")) for k in before_text(keys(cdp))] == [
+        ("rawKeyDown", "MetaLeft", None), ("rawKeyDown", "KeyA", ["selectAll"]), ("keyUp", "KeyA", None),
+        ("keyUp", "MetaLeft", None), ("rawKeyDown", "Backspace", None), ("keyUp", "Backspace", None)]
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "abc"
+
+
+class ClockedCDP(FakeCDP):
+    """FakeCDP on a clock that only abx's sleeps move: `keyed` holds (ms, key event) for each key Chrome got."""
+    def __init__(self):
+        super().__init__()
+        self.ms, self.keyed = 0.0, []
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "Input.dispatchKeyEvent":
+            self.keyed.append((self.ms, params))
+        return await super().send(method, params, session_id, **kw)
+
+
+def run_type_clocked(monkeypatch, tmp_path, cdp, *argv):
+    """run_type, with each sleep moving cdp's clock instead of returning at once."""
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def sleep(s):
+        cdp.ms += s * 1000
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    asyncio.run(run.cmd_type())
+
+
+@pytest.mark.parametrize("argv, answer, codes", [
+    (["--clear"], "", ["MetaLeft", "KeyA", "KeyA", "MetaLeft", "Backspace", "Backspace"]),
+    ([], "Meta+ArrowRight", ["MetaLeft", "ArrowRight", "ArrowRight", "MetaLeft"]),
+    ([], "Meta+ArrowDown", ["MetaLeft", "ArrowDown", "ArrowDown", "MetaLeft"])])
+def test_keys_before_the_text_are_held_50_to_120_ms_like_press(monkeypatch, tmp_path, argv, answer, codes):
+    """TELLS C6 and DESIGN-abx.md: a key is held 50-120 ms; `press` sends each chord key 50-120 ms after the last."""
+    cdp = end_key_cdp(answer, ClockedCDP)
+    run_type_clocked(monkeypatch, tmp_path, cdp, "xyz", *argv)
+    first = next(i for i, (_, k) in enumerate(cdp.keyed) if k.get("text"))
+    timed = cdp.keyed[:first]
+    assert [k["code"] for _, k in timed] == codes
+    gaps = [round(b - a, 6) for (a, _), (b, _) in zip(timed, timed[1:])]
+    assert all(50 <= g <= 120 for g in gaps), gaps
+
+
+# ---- #283: a date or time field's keys go to the part the click lands on ---------------------------------------------
+# Chrome draws a date or time <input>'s parts in its user-agent shadow tree: each part a role=spinbutton element with
+# its own box, separators between them, the picker button (role=button) after them, as DOM.describeNode(depth -1,
+# pierce) shows (evidence/issues/283-date-field-type/r1-coder/probe-describe.txt). A click on a part focuses it and the
+# keys fill the parts from there, so "01/15/2028" typed from the Day part sets 152028-12-01 (r1-coder/main-repro.txt).
+# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Then the press lands in its first shown
+# part, left of the 20-80% band of the input's box that a press on the whole box lands in.
+DATE_FIELD = getattr(page, "DATE_FIELD_JS", None)
+SEPARATOR = ["pseudo", "-webkit-datetime-edit-text"]
+DATE_PARTS = [(35, ["role", "spinbutton", "aria-label", "Month"], (104.0, 204.0, 24.0, 22.0)),
+              (36, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+              (37, ["role", "spinbutton", "aria-label", "Day"], (136.0, 204.0, 24.0, 22.0)),
+              (38, SEPARATOR, (160.0, 204.0, 8.0, 22.0)),
+              (39, ["role", "spinbutton", "aria-label", "Year"], (168.0, 204.0, 48.0, 22.0))]
+TIME_PARTS = [(45, ["role", "spinbutton", "aria-label", "Hours"], (104.0, 204.0, 24.0, 22.0)),
+              (46, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+              (47, ["role", "spinbutton", "aria-label", "Minutes"], (136.0, 204.0, 24.0, 22.0)),
+              (48, SEPARATOR, (160.0, 204.0, 8.0, 22.0)),
+              (49, ["role", "spinbutton", "aria-label", "AM/PM"], (168.0, 204.0, 30.0, 22.0))]
+PICKER = (40, ["role", "button", "title", "Show date picker"], (236.0, 207.0, 16.0, 16.0))
+
+
+class DateFieldCDP(FakeCDP):
+    """Element 7 (BOX) is an <input type=`kind`> with `parts` (backend id, attributes, box) and the picker button.
+    Chrome hit-tests a point to the part or picker whose box holds it, else to the input."""
+    def __init__(self, kind, parts):
+        super().__init__()
+        self.answers[DATE_FIELD] = True
+        self.kind, self.parts = kind, parts + [PICKER]
+
+    def described(self):
+        """DOM.describeNode(7, depth -1, pierce) as Chrome 158 answers it (probe-describe.txt, Tee date)."""
+        def el(n, attrs, *children):
+            return {"nodeName": "SPAN" if "spinbutton" in attrs else "DIV", "backendNodeId": n, "attributes": attrs,
+                    "children": list(children)}
+        *fields, (n, attrs, _) = self.parts
+        wrapper = el(34, ["pseudo", "-webkit-datetime-edit-fields-wrapper"], *[el(i, a) for i, a, _ in fields])
+        container = el(32, ["pseudo", "-internal-datetime-container"],
+                       el(33, ["pseudo", "-webkit-datetime-edit", "id", "date-time-edit"], wrapper), el(n, attrs))
+        return {"nodeName": "INPUT", "backendNodeId": 7, "attributes": ["type", self.kind],
+                "shadowRoots": [{"nodeName": "#document-fragment", "backendNodeId": 31, "shadowRootType": "user-agent",
+                                 "children": [container]}]}
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        params = params or {}
+        boxes = {n: box for n, _, box in self.parts}
+        if method == "DOM.describeNode":
+            self.sent.append((method, params))
+            return {"node": self.described()}
+        if method == "DOM.getContentQuads" and params["backendNodeId"] in boxes:
+            self.sent.append((method, params))
+            x, y, w, h = boxes[params["backendNodeId"]]
+            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
+        if method == "DOM.getNodeForLocation":
+            self.sent.append((method, params))
+            hit = next((n for n, (x, y, w, h) in boxes.items()
+                        if x <= params["x"] < x + w and y <= params["y"] < y + h), 7)
+            return {"backendNodeId": hit, "frameId": "T"}
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
+    cdp = DateFieldCDP(kind, parts)
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+    x, y, w, h = parts[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+    first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
+    assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
+
+
+class HiddenPartsCDP(DateFieldCDP):
+    """DateFieldCDP whose parts in `hidden` the page styled display:none (::-webkit-datetime-edit-month-field): no box,
+    and STYLE_JS calls them hidden (r1-verifier/edge/www/edge.html, Nomonth date)."""
+    def __init__(self, kind, parts, hidden):
+        super().__init__(kind, parts)
+        self.hidden = hidden
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        params = params or {}
+        if method == "DOM.getContentQuads" and params["backendNodeId"] in self.hidden:
+            self.sent.append((method, params))
+            return {"quads": []}
+        if (method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.STYLE_JS
+                and params["objectId"] in {f"obj-{n}" for n in self.hidden}):
+            self.sent.append((method, params))
+            return {"result": {"value": "hidden"}}
+        return await super().send(method, params, session_id, **kw)
+
+
+# Month hidden, so Day takes its place: left of the 20-80% band a click on the whole box lands in.
+NOMONTH_PARTS = [DATE_PARTS[0],
+                 (37, DATE_PARTS[2][1], (104.0, 204.0, 24.0, 22.0)),
+                 (38, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+                 (39, DATE_PARTS[4][1], (136.0, 204.0, 48.0, 22.0))]
+
+
+def test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part(monkeypatch, tmp_path):
+    """r1-verifier/edge/main/edge.txt: main sets 2029-01-16 from "16/2029" when the page hides the Month part."""
+    cdp = HiddenPartsCDP("date", NOMONTH_PARTS, {35})
+    run_type(monkeypatch, tmp_path, cdp, "16/2029", "--clear")
+    x, y, w, h = NOMONTH_PARTS[1][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "16/2029"
+
+
+class RebuiltPartsCDP(DateFieldCDP):
+    """DateFieldCDP whose page rebuilds the input's parts when `rebuild` runs: the same boxes under new backend ids,
+    and the old ids gone from the document. The input itself stays, so its ref is still good."""
+    def __init__(self, kind, parts):
+        super().__init__(kind, parts)
+        self.gone = set()
+
+    def rebuild(self):
+        self.gone |= {n for n, _, _ in self.parts}
+        self.parts = [(n + 100, attrs, box) for n, attrs, box in self.parts]
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "DOM.resolveNode" and params["backendNodeId"] in self.gone:
+            raise cli.CDPError("DOM.resolveNode: No node with given id found")
+        return await super().send(method, params, session_id, **kw)
+
+
+def test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part(monkeypatch, tmp_path):
+    """#313 (#283 review R3): the pacer can hold an act for seconds before its first input. A page that rebuilds the
+    field's parts in that wait leaves the agent's ref good, so `type` still presses the first part and types."""
+    cdp = RebuiltPartsCDP("date", DATE_PARTS)
+
+    async def act(self, kind, fn, domain=None):  # the pacer's wait, then the act
+        cdp.rebuild()
+        await fn()
+
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", "01/15/2028", "--clear"]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    asyncio.run(run.cmd_type())
+    x, y, w, h = DATE_PARTS[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, tmp_path):
+    cdp = DateFieldCDP("date", [])
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    x, y, w, h = BOX
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+class SpinbuttonDateFieldCDP(DateFieldCDP):
+    """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+    describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+    def described(self):
+        node = super().described()
+        node["attributes"] += ["role", "spinbutton"]
+        return node
+
+
+def test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part(monkeypatch, tmp_path):
+    """#346 r1-review R346-1, the same walk as a range's thumb: the input's own role must not stand in for a part."""
+    cdp = SpinbuttonDateFieldCDP("date", DATE_PARTS)
+    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    x, y, w, h = DATE_PARTS[0][2]
+    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+# ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
+# The page shows its suggestions 900 ms after the last key Chrome got (a debounce, then a fetch), on a clock only abx's
+# sleeps move. Main has no --settle (usage error); without it, type ends at its last key, as on main.
+class SuggestCDP(ClockedCDP):
+    """ClockedCDP whose page answers settle's poll with more text once 900 ms have passed since the last key; `polls`
+    holds the clock time of each poll."""
+    def __init__(self):
+        super().__init__()
+        self.polls = []
+
+    def shown_at(self):
+        return self.keyed[-1][0] + 900
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (params or {}).get("expression") == page.SETTLE_JS:
+            self.sent.append((method, params))
+            self.polls.append(self.ms)
+            shown = self.ms >= self.shown_at()
+            return {"result": {"value": [URL, 60 if shown else 20, "complete", 2 if shown else 1]}}
+        return await super().send(method, params, session_id, **kw)
+
+
+def run_type_settling(monkeypatch, tmp_path, cdp, *argv):
+    """run_type_clocked, with Tab.settle's clock on cdp's clock too."""
+    monkeypatch.setattr(page, "time", types.SimpleNamespace(monotonic=lambda: cdp.ms / 1000))
+    run_type_clocked(monkeypatch, tmp_path, cdp, *argv)
+
+
+def test_settle_reads_the_page_after_the_last_key_until_it_shows_the_suggestions(monkeypatch, tmp_path):
+    cdp = SuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+    assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F" and len(presses(cdp)) == 1
+    last_input = max(i for i, (m, _) in enumerate(cdp.sent) if m.startswith("Input."))
+    first_poll = next(i for i, (_, p) in enumerate(cdp.sent) if p.get("expression") == page.SETTLE_JS)
+    assert first_poll > last_input
+    assert cdp.polls[-1] >= cdp.shown_at(), (cdp.polls, cdp.shown_at())
+
+
+@pytest.mark.parametrize("after_ms", [1250, 1500])
+def test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key(monkeypatch, tmp_path, after_ms):
+    class LateSuggestCDP(SuggestCDP):
+        def shown_at(self):
+            return self.keyed[-1][0] + after_ms
+    cdp = LateSuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F", "--settle")
+    assert cdp.polls[-1] >= cdp.shown_at(), ([round(p - cdp.keyed[-1][0]) for p in cdp.polls], after_ms)
+
+
+def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, tmp_path):
+    cdp = SuggestCDP()
+    run_type_settling(monkeypatch, tmp_path, cdp, "San F")
+    assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F"
+    assert cdp.sent[-1] == ("Input.dispatchKeyEvent", cdp.keyed[-1][1]) and cdp.polls == []

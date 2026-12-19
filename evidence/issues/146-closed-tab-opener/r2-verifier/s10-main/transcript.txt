@@ -1,0 +1,68 @@
+$ ABX_AGENT=s10 abx open http://127.0.0.1:8773/chain.html?d=60
+[exit 0] [4.42s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=60 title=Chain 60
+--- stderr
+
+$ ABX_AGENT=s10 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=60 · Chain 60
+- heading "Chain 60" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Open next and close" [e17]
+- button "Close me later" [e19]
+- StaticText "clicks: 0" [e22]
+- StaticText "got: none" [e24]
+--- stderr
+
+$ ABX_AGENT=s10 abx click e13
+[exit 0] [3.53s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=61
+url=http://127.0.0.1:8773/chain.html?d=61 title=Chain 61
+--- stderr
+
+$ ABX_AGENT=s10 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=61 · Chain 61
+- heading "Chain 61" [e30]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e33]
+- textbox "Note" [e27]
+- textbox "Code" [e28]
+- button "Open next" [e38]
+- button "Close me" [e40]
+- button "Open next and close" [e42]
+- button "Close me later" [e44]
+- StaticText "clicks: 0" [e47]
+- StaticText "got: none" [e49]
+--- stderr
+
+# /json/list pages (3): [('6F909B58135ABE368C197DE97A95646B', 'http://127.0.0.1:8773/chain.html?d=61'), ('FB807DF827460D5C7AFD4D6B68462DA8', 'http://127.0.0.1:8773/chain.html?d=60'), ('DC31C3D68FE836ADDAB110A18FFFEB92', 'chrome://newtab/')]
+$ ABX_AGENT=s10 abx click e42
+[exit 0] [26.28s]
+--- stdout
+ok
+settle: timeout
+url=? (page still loading; run snapshot)
+--- stderr
+
+# /json/list pages (3): [('006D64541107C451C31F9347F9AF8BDE', 'http://127.0.0.1:8773/chain.html?d=62'), ('FB807DF827460D5C7AFD4D6B68462DA8', 'http://127.0.0.1:8773/chain.html?d=60'), ('DC31C3D68FE836ADDAB110A18FFFEB92', 'chrome://newtab/')]
+$ ABX_AGENT=s10 abx snapshot
+[exit 0] [0.29s]
+--- stdout
+ok
+about:blank · 
+--- stderr
+
+# /json/list pages (4): [('E5756319977563BC8621D569CFC42E6A', 'about:blank'), ('006D64541107C451C31F9347F9AF8BDE', 'http://127.0.0.1:8773/chain.html?d=62'), ('FB807DF827460D5C7AFD4D6B68462DA8', 'http://127.0.0.1:8773/chain.html?d=60'), ('DC31C3D68FE836ADDAB110A18FFFEB92', 'chrome://newtab/')]
+# RESULT S10: {"click": [0, 26.28, "ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "next_snap": [0, "ok", "about:blank \u00b7 "], "pages": [3, 3, 4], "d62_open": true}

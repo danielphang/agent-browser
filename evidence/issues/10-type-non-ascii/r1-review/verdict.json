@@ -1,0 +1,37 @@
+{
+  "stage": "issue-10-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 10", "gh pr diff 51 (git diff origin/main...HEAD)",
+    "abx/abx/human.py", "abx/abx/cli.py:62", "abx/abx/page.py:275-283", "abx/tests/test_human.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py", "stealth-check/www/probe.js", "skills/browser/SKILL.md", "README.md", "TELLS.md", "DECISIONS.md",
+    "evidence/issues/10-type-non-ascii/INTENT.md", "evidence/issues/10-type-non-ascii/r2-verifier/verdict.json",
+    "evidence/issues/10-type-non-ascii/r2-verifier/integration.txt", "evidence/issues/10-type-non-ascii/r2-verifier/e2e-summary.txt",
+    "evidence/issues/10-type-non-ascii/r2-verifier/unit.txt", "evidence/issues/10-type-non-ascii/r2-verifier/cdp-diff.txt",
+    "evidence/issues/10-type-non-ascii/r2-verifier/test-diff.txt", "evidence/issues/10-type-non-ascii/r1-coder/spike-exp.py",
+    "evidence/issues/10-type-non-ascii/*/run.sh"],
+  "checks": [
+    {"name": "unit suite re-run by reviewer: 131 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "production diff is human.py only (+13/-2), no CDP method added, allowlist untouched; since tests commit 593251e tests only added to", "result": "pass", "evidence": "diff-check.txt"},
+    {"name": "full code-point sweep (U+0080..U+10FFFF): only Lu (Shift) / Ll letters whose NFD starts with an ASCII letter get a physical key (244/246); everything else accepted gets code '' kc 0 - matches DECISIONS/TELLS C15/CONTRACT", "result": "pass", "evidence": "edge-sweep.txt"},
+    {"name": "evidence proves the issue's proof: integration check 'type: non-ASCII lands...' PASS with value 'José Ñoño 東京', per-char keys, input data, only trusted beforeinput/input insertText, no composition (opened raw line 19)", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "throwaway profiles/ports only (9335, 9341, 9343-9345); no 9222/~/.agent-chrome in evidence scripts", "result": "pass", "evidence": "../r2-verifier/run.sh"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "should-fix", "lens": "docs", "location": "skills/browser/SKILL.md:114-115",
+     "claim": "The shipped skill says 'Any printable text can be typed, including ... emoji' and that only 'tabs, newlines and other control characters' are refused. Invisible format characters are refused too: ZWJ emoji (family, rainbow flag), LRM in text copied from RTL pages, soft hyphen all exit 2. Safe failure (nothing typed, error names the char), but the skill an agent reads promises otherwise (also verifier nit V3, still open).",
+     "evidence": "edge-sweep.txt (section 2: '👨\\u200d👩\\u200d👧', '🏳️\\u200d🌈', '\\u200eשלום', 'co\\xadop' -> SystemExit 2)",
+     "reproduced": true,
+     "fix": "Reword: '...tabs, newlines, control and invisible format characters (zero-width joiner, so ZWJ emoji like 👨‍👩‍👧; direction marks; soft hyphen) are a usage error'. Wrap the line at 120 chars like the rest of the bullet."},
+    {"id": "R2", "severity": "nit", "lens": "docs", "location": "abx/tests/CONTRACT.md:14",
+     "claim": "The key_for_char contract row was not updated for the r2 change: Unicode space separators (U+3000, NBSP, U+202F) are accepted with code '' kc 0 although not str.isprintable(); the row says only 'Other printable char' is accepted and 'Not one printable code point -> ValueError'.",
+     "evidence": "abx/abx/human.py:64 (`or unicodedata.category(ch) == \"Zs\"`); abx/tests/test_human.py test_unicode_spaces_claim_no_key",
+     "reproduced": true,
+     "fix": "Add 'and space separators (Zs: U+3000, NBSP)' to the 'anything else' clause."},
+    {"id": "R3", "severity": "nit", "lens": "readability", "location": "TELLS.md:52",
+     "claim": "C15 row is placed between C14 and C8 (table already out of order) and its Residual cell is a long paragraph; fine as-is, but consider moving C15 after C8 so the table stays scannable.",
+     "reproduced": true}
+  ],
+  "summary": "Small, readable change: key_for_char gains 8 lines (NFD base-letter key or code ''/kc 0), no new CDP method, Input.insertText still unused, tests only added (the one replaced test is recorded in DECISIONS.md). A full code-point sweep confirms only accented Latin letters claim a physical key. Evidence (integration line 19, e2e-summary) proves 'José Ñoño 東京' lands as trusted insertText with no composition. One should-fix: SKILL.md overstates what can be typed (ZWJ emoji / LRM / soft hyphen are refused). Two doc nits."
+}

@@ -1,0 +1,54 @@
+# scratch copy of git archive HEAD 42a7f022 abx/, mutation: unready
+--- /Users/dphang/dev/agent-browser-wt/issue-235/abx/abx/cli.py	2026-12-18 17:40:42
++++ abx/cli.py	2026-12-18 18:18:03
+@@ -331,10 +331,10 @@
+         try:
+             doc = await doc_of(tab)
+             await self.ready_tab()
+-        except (Crashed, Loading):
++        except (Crashed, Loading) as e:
+             if kind != "open":
+                 raise
+-            doc, self.unready = None, True
++            doc, self.unready = None, isinstance(e, Crashed)
+         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
+         front = chrome.frontmost()
+         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
+$ uv run pytest -q -p no:cacheprovider tests/test_frames.py tests/test_slow_page.py tests/test_hung_page.py
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v235/unready/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v235/unready/abx
+Installed 7 packages in 5ms
+...............................................F........                 [100%]
+=================================== FAILURES ===================================
+_ test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way _
+
+fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10b3d0f40>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b80da50>
+
+    def test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way(fake_chrome, capsys):
+        """#235 R2-235-2: a tab Chrome holds for a pending navigation cannot be readied before `open`, so `open` readies it
+        right after Page.navigate. Unreadied, the new page starts hidden and reads a 0x0 window, a headless trait (TELLS
+        A12). The crashed tab's twin is in test_hung_page.py."""
+        tab, sent = Leaving(START, SLOW, commit_s=None, pending=True), []
+        handle = tab.handle
+    
+        def recorded(ws, msg):
+            sent.append(msg["method"])
+            return handle(ws, msg)
+        tab.handle = recorded
+        fake_chrome(tab)
+        code, out = run_abx(["open", NEXT], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+>       assert sent[sent.index("Page.navigate") + 1] == "Emulation.setFocusEmulationEnabled"
+E       AssertionError: assert 'Page.createIsolatedWorld' == 'Emulation.se...lationEnabled'
+E         
+E         - Emulation.setFocusEmulationEnabled
+E         + Page.createIsolatedWorld
+
+tests/test_slow_page.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_still_on_its_way
+1 failed, 55 passed in 40.72s
+exit 1

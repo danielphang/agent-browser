@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Leave guard</title>
+<body><h1>Leave guard</h1>
+<p>#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler;
+after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose.
+What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only).</p>
+<p><input id=draft aria-label="Draft"></p>
+<button id=arm>Arm</button>
+<script>
+localStorage.removeItem('lg');
+const ran = ev => localStorage.setItem('lg', (localStorage.getItem('lg') || '') + ev + ' ');
+addEventListener('beforeunload', e => { ran('beforeunload'); e.preventDefault(); e.returnValue = ''; });
+addEventListener('pagehide', () => ran('pagehide'));
+</script></body>

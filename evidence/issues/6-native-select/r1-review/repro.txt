@@ -1,0 +1,59 @@
+$ cd abx && uv run pytest -q -s -p no:cacheprovider ../evidence/issues/6-native-select/r1-review/repro_test.py --rootdir=.
+err: could not select 'Åland' by typing (selected: 'Choose') | clicks: 2 | keydowns: 0 | open: False
+Ferr: could not select '' by typing (selected: 'Small') | clicks: 2 | keydowns: 0
+Ferr: could not select 'Åland' by typing (selected: 'Ödland')
+F
+=================================== FAILURES ===================================
+_______________ test_non_ascii_first_char_clicks_before_refusing _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109157950>
+
+    def test_non_ascii_first_char_clicks_before_refusing(monkeypatch):
+        tab = FakeTab(["Choose", "Åland", "Austria"])
+        lines, err = run_select(monkeypatch, tab, "Åland")
+        print("err:", err, "| clicks:", len(clicks(tab)), "| keydowns:", len(key_downs(tab)), "| open:", tab.open)
+        assert err is not None
+>       assert len(clicks(tab)) == 0, f"{len(clicks(tab))} clicks sent before refusing an option abx can never type"
+E       AssertionError: 2 clicks sent before refusing an option abx can never type
+E       assert 2 == 0
+E        +  where 2 = len([('click', 4), ('click', 4)])
+E        +    where [('click', 4), ('click', 4)] = clicks(<test_select.FakeTab object at 0x1095bc590>)
+
+../evidence/issues/6-native-select/r1-review/repro_test.py:12: AssertionError
+_____________ test_empty_placeholder_option_clicks_before_refusing _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109157a80>
+
+    def test_empty_placeholder_option_clicks_before_refusing(monkeypatch):
+        tab = FakeTab(["", "Small", "Large"], selected=1)
+        lines, err = run_select(monkeypatch, tab, "")
+        print("err:", err, "| clicks:", len(clicks(tab)), "| keydowns:", len(key_downs(tab)))
+>       assert len(clicks(tab)) == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = len([('click', 4), ('click', 4)])
+E        +    where [('click', 4), ('click', 4)] = clicks(<test_select.FakeTab object at 0x1094e7890>)
+
+../evidence/issues/6-native-select/r1-review/repro_test.py:19: AssertionError
+________________ test_nothing_selected_error_names_last_option _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10956b9b0>
+
+    def test_nothing_selected_error_names_last_option(monkeypatch):
+        tab = FakeTab(["Åland", "Austria", "Ödland"], selected=-1)  # e.g. a framework set selectedIndex = -1
+        lines, err = run_select(monkeypatch, tab, "Åland")
+        print("err:", err)
+>       assert "Ödland" not in str(err), "selectedIndex -1 is read as options[-1]"
+E       AssertionError: selectedIndex -1 is read as options[-1]
+E       assert 'Ödland' not in "could not s...d: 'Ödland')"
+E         
+E         'Ödland' is contained here:
+E           elected: 'Ödland')
+E         ?           ++++++
+
+../evidence/issues/6-native-select/r1-review/repro_test.py:26: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_non_ascii_first_char_clicks_before_refusing - AssertionError: 2...
+FAILED ::test_empty_placeholder_option_clicks_before_refusing - AssertionErro...
+FAILED ::test_nothing_selected_error_names_last_option - AssertionError: sele...
+3 failed in 0.04s
+[exit 1]

@@ -1,0 +1,37 @@
+{
+  "stage": "issue-7-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 7", "evidence/issues/7-hover/INTENT.md",
+    "evidence/issues/7-hover/r1-coder/verdict.json", "evidence/issues/7-hover/r1-verifier/verdict.json",
+    "evidence/issues/7-hover/r1-verifier/fold/fold.py", "evidence/issues/7-hover/r1-verifier/fold/vfold.html",
+    "evidence/issues/7-hover/r2-coder/verdict.json", "evidence/issues/7-hover/r2-coder/fold-repro.txt",
+    "evidence/issues/7-hover/r2-coder/fold-workaround.txt", "evidence/issues/7-hover/r2-coder/v2-messages.txt",
+    "git diff origin/main...HEAD (cli.py, page.py, SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md, t_abx.py, hover.html)",
+    "abx/abx/page.py (click_node, cover, move_to, click_at)", "stealth-check/www/probe.js", "stealth-check/server.py"],
+  "checks": [
+    {"name": "unit suite re-run by verifier: 116 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched since tests commit 699715e (abx/tests, t_abx.py); code diff since then is cli.py, page.py and docs only", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py re-run: 45 PASS incl. 4 hover checks (items absent before hover; hover no press + CSS menu listed; click on Laptops lands 51 moves buttons 1; JS menu listed + Sign out click lands)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab)", "result": "not-exercised", "evidence": "screen locked during run (frontmost=com.apple.loginwindow, checked with lsappinfo before the run and at head of integration.txt); the 3 FAIL lines are these, marked NOT EXERCISED"},
+    {"name": "V1 re-check as an agent meets it: hover, click on below-fold item refused 'not clickable (hidden)', then SKILL.md recipe literally (`abx scroll down` default, snapshot, hover, snapshot, click) lands on Fold C, 3/3", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "V2 re-check: hover foo / 300,200 / E5 / e / no arg, type foo x -> exit 2 with 'expected a ref like e12'; click foo keeps ref-or-point message", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "stealth: hover on JS menu lists items; probe inputs=0, ev only mousemoves, webdriver=false, cdpEver=false, untrustedInput=false, 0 clicks", "result": "pass", "evidence": "e2e.txt"},
+    {"name": "nested flyout (CSS :hover submenu to the right): hover Catalog, hover 'More options', snapshot lists 'Deep two', click 'Deep two' -> lands only 2/5; 3/5 abx says ok (exit 0) but the press hits <p> under the closed flyout", "result": "fail", "evidence": "nested-misclick.txt"}
+  ],
+  "findings": [
+    {"id": "R2V1", "severity": "should-fix", "lens": "correctness",
+     "location": "abx/abx/page.py click_node (cover() hit test at ~line 237 runs before click_at/move_to; nothing re-checks after the move)",
+     "claim": "In a nested hover flyout, the Bezier path from 'More options' to 'Deep two' cuts the corner, leaves both the submenu parent and the flyout, so the CSS :hover flyout closes mid-path. click_node still presses at the precomputed point and reports `ok`, exit 0, while the probe shows the press landed on `p` (page content), 3/5 trials. On a real site that is a silent click on whatever lies under the menu (often a link), which the agent believes was the menu item. Pre-existing in click, but #7 and its SKILL.md recipe (hover, snapshot, click item) are what send agents through transient hover UI.",
+     "evidence": "nested-misclick.txt (probe: r2nest1/3/4 clicked 'p'; transcript: abx click exit 0 'ok'), e2e.txt B0-B4, fixture e2e/www/vnested.html, script e2e/run.py",
+     "reproduced": true,
+     "fix": "After the move and before mousePressed (and at the end of hover), run cover(backend_id, px+sx, py+sy) again (DOM.getNodeForLocation, already allowlisted, not page-visible); if the target is no longer under the pointer, do not press and raise NotClickable (e.g. 'moved away' / reuse 'hidden'), so the agent gets exit 1 instead of a wrong click. A human-like path that keeps inside the menu (horizontal-then-down for flyouts) is a larger change: filed as new issue."},
+    {"id": "R2V2", "severity": "nit", "lens": "docs",
+     "location": "skills/browser/SKILL.md:85",
+     "claim": "'Every act command (`open click type press scroll back`) ends with url=… title=…' omits `hover`, which is an act command and does print url/title (e2e/transcript.txt).",
+     "evidence": "e2e/transcript.txt", "reproduced": true,
+     "fix": "Add `hover` to that list."}
+  ],
+  "summary": "The issue #7 proof holds on local pages in a throwaway Chrome (:9335): after `abx hover`, snapshot lists CSS :hover and JS mouseenter menu items and a click on one lands (integration 45 PASS incl. 4 hover checks); hover emits only trusted mousemoves (no press), webdriver/CDP probes clean, no new CDP method. r1 findings are fixed: V1's SKILL.md recipe works when followed literally after the failure (3/3); V2 usage messages correct. Unit 116 passed; tests untouched. New defect: in a nested flyout menu the click path cuts the corner, the flyout closes, and `abx click` reports ok while pressing the page underneath (3/5) — click_node never re-hit-tests after the move. Focus checks not exercised (screen locked)."
+}

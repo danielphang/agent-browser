@@ -1,0 +1,23 @@
+$ python3 compare.py integration-red.txt integration.txt
+(integration-red.txt = t_abx.py of tests commit 3c1f1bc with origin/main 8495ad2's code; integration.txt = same t_abx.py at HEAD ef6221f with the fix)
+
+main:   /Users/dphang/dev/agent-browser-wt/issue-166/evidence/issues/166-challenge-once-per-document/r1-coder/integration-red.txt  (119 gating checks)
+branch: /Users/dphang/dev/agent-browser-wt/issue-166/evidence/issues/166-challenge-once-per-document/r1-coder/integration.txt  (119 gating checks)
+
+PASS on main, not PASS on branch (0):
+  none
+
+not PASS on main, PASS on branch (4):
+  FAIL -> PASS  type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+  FAIL -> PASS  challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times and leaves the multiplier at 1 (#166)
+  FAIL -> PASS  challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: pacing.json mult 2.0 (#166)
+  FAIL -> PASS  challenge: multiplier bumped + screenshot
+
+same non-PASS result on both (3):
+  NOT-EXERCISED  launch: frontmost app restored after launch
+  NOT-EXERCISED  focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED  focus: frontmost app restored after new-tab click
+
+in one run only (0):
+  none
+[exit 0]

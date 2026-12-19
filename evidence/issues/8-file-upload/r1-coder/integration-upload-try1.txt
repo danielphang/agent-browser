@@ -1,0 +1,23 @@
+$ uv run --project abx python stealth-check/t_upload.py --out evidence/issues/8-file-upload/r1-coder/upload-run
+PASS open upload.html — ['ok', 'url=http://127.0.0.1:8783/upload.html?tag=up1 title=Upload probe']
+PASS snapshot lists the file input, the chooser button and the decoy — {'resume': 'e8', 'pick': 'e14', 'noop': 'e17', 'honeypot': 'e20'}
+INFO snapshot: how a file input is listed — - StaticText "Resume" [e8]
+FAIL upload <input type=file>: exit 0, `uploaded: resume.txt` — ['error: not clickable (covered by label)', 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075504/home/runs/2026-12-04/075509-upload.png']
+FAIL page received the file (name, size, contents) — []
+FAIL page saw trusted click -> input -> change on the input, all isTrusted — []
+FAIL change follows a mousedown on that input — downEl=None sinceDown=Nonems act=None
+FAIL the click was a human click (>=10 moves, buttons==1) — []
+PASS probe: webdriver false, no cdpNow/cdpEver, no untrusted input, no automation globals — {'webdriver': False, 'cdpNow': False, 'cdpEver': False, 'untrustedInput': False, 'globals': []}
+INFO window focus/blur during upload (a native dialog would blur the page; intercepted, none) — [{'ty': 'vis:visible', 'wall': 1796399709269, 'hf': False, 'vis': 'visible'}, {'ty': 'focus', 'wall': 1796399709270, 'hf': True, 'vis': 'visible'}, {'ty': 'vis:hidden', 'wall': 1796399709410, 'hf': True, 'vis': 'hidden'}, {'ty': 'blur', 'wall': 1796399709411, 'hf': False, 'vis': 'hidden'}]
+INFO focus: frontmost app unchanged by upload — NOT EXERCISED: screen locked
+PASS upload via a button that opens a hidden multiple input: exit 0, both names — ['ok', 'uploaded: resume.txt, notes two.txt', 'url=http://127.0.0.1:8783/upload.html?tag=up2 title=Upload probe']
+PASS page received both files in the hidden input — [{'name': 'resume.txt', 'size': 22, 'type': 'text/plain', 'text': 'hello-from-abx resume\n'}, {'name': 'notes two.txt', 'size': 12, 'type': 'text/plain', 'text': 'second file\n'}]
+INFO button flow: the page's own input.click() is untrusted (as for a person); change trusted — [('click', 'hidden-file', False), ('input', 'hidden-file', True), ('change', 'hidden-file', True)]
+FAIL two files into a single-file input: exit 1, `takes one file` — ['error: not clickable (covered by label)']
+PASS ref that opens no chooser: exit 1, `no file chooser opened` — ['error: no file chooser opened; upload needs the file input, or the button/label that opens it']
+PASS off-screen honeypot file input refused (not clickable) — ['error: not clickable (off-screen)']
+PASS missing file: usage error exit 2 — df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075504/files/missing.pdf
+PASS refusals delivered no file to the page — []
+PASS a later click works normally — ['url=http://127.0.0.1:8783/upload.html?tag=up3 title=Upload probe']
+10/16 passed; run dir /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/upload-20261204-075504
+[exit 1]

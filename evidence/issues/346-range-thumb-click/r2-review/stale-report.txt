@@ -1,0 +1,16 @@
+$ grep -n stale lines, REPORT.md
+3:State at the end of fix wave 1 (coder, after the round 1 verifier): PR open, waiting for the round 2 verifier and
+65:- **Everything else.** At the fix-wave head the full unit suite passes, 820 tests (`rf1-coder/unit.txt`). The full
+66:  integration run on lane A gives 219 PASS, 1 FAIL, 6 not exercised, exit 1 (`rf1-coder/integration.txt`). Checks 219
+119:gate: `{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder (fix wave 1, after the round 1 verifier)", "failed_checks": ["integration t_abx.py full run at f8c89109, lane ports 9347/8780: 219 PASS, 1 FAIL (#164 RV1: latefield2's last keyup fell 37 ms inside the next command's 300 ms key-window pad, the race open issue #209 holds and the r1 verifier's 3 repeats classified as a finding, V346-2), 6 not exercised, exit 1. Not repeated: the diff touches no typing code"], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+124:| full unit suite at f8c89109: 820 passed (780 before + 40 new), test_allowlist.py among them and unchanged | pass | `rf1-coder/unit.txt` |
+131:| integration t_abx.py full run at f8c89109, lane ports 9347/8780: 219 PASS, 1 FAIL (#164 RV1: latefield2's last keyup fell 37 ms inside the next command's 300 ms key-window pad, the race open issue #209 holds and the r1 verifier's 3 repeats classified as a finding, V346-2), 6 not exercised, exit 1. Not repeated: the diff touches no typing code | fail | `rf1-coder/integration.txt` |
+
+$ grep -c "rvf1-\|r1-review\|r2-verifier" REPORT.md
+0
+
+$ gh pr view 373 --json body (lines naming counts, commits, blast radius)
+11:- Tests, added test lines only: `abx/tests/test_range_click.py` (commits `37b7043c` and `c0d1d2fc`), `t_abx.py` checks 219-221 on `stealth-check/www/rangethumb.html`, and one `probe.js` line that logs each mousedown's `isTrusted`.
+20:Every `click_node` call (`click`, `hover`, and the presses inside `type`, `select` and `upload`) runs one more function in abx's isolated world (`RANGE_JS`). Only a range input then reads its shadow tree and one more box. No new CDP method. The mouse events are as on main; on a range the path's duration follows the thumb's width.
+24:- Unit: 820 passed. The 4 thumb-point tests fail on main; 24 of the 40 cropped-thumb tests fail on the r1 code.
+25:- Integration (lane A, screen locked): 219 PASS, 1 FAIL, 6 not exercised. Checks 219-221: 25 of 25 clicks keep the value, focus the range and press inside the thumb's box. The FAIL is the #164 RV1 key-window race of open issue #209; the diff touches no typing code.

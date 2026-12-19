@@ -7,10 +7,11 @@ need it.
 ---------------------------------------------------------------------------------------------------------------------
 ## Part A — instructions for the acceptance agent
 
-You are testing a browser skill as a first-time user would. You may read **only** `skills/browser/SKILL.md`, this
-file, and the site notes SKILL.md points to under `skills/browser/sites/` (read and append). Do not open anything under `abx/`, `stealth-check/`, `evidence/` (except to
-write your own run directory, below), `DESIGN-abx.md`, `TELLS.md`, `DECISIONS.md` or `PLAN.md`. If SKILL.md doesn't tell
-you how to do something, that is a finding — write it down; don't go looking in the code.
+You are testing a browser skill as a first-time user would. You may read **only** `skills/browser/SKILL.md`, this file,
+and the site notes SKILL.md points to under `skills/browser/sites/` (read and append). Do not open anything under
+`abx/`, `stealth-check/`, `evidence/` (except to write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or
+`DECISIONS.md`. If SKILL.md doesn't tell you how to do something, that is a finding — write it down; don't go looking in
+the code.
 
 ### Task
 > Go to https://www.baylandsgolflinks.com/, find the book-a-tee-time link, and report the available tee times for

@@ -1,0 +1,9 @@
+# control: the logging proxy records the requests that main's harness code makes (urlopen and websockets connect with default proxy settings)
+$ python3 evidence/issues/307-harness-loopback-no-proxy/r1-coder/logging_proxy.py 8898 <scratch>/control.log &
+$ env -u no_proxy -u NO_PROXY http_proxy=http://127.0.0.1:8898 https_proxy=http://127.0.0.1:8898 uv run --project abx python - <<'EOF' ...
+urllib.request.urlopen(http://127.0.0.1:9350/json/list): 403 blocked by proxy
+websockets connect(ws://127.0.0.1:9350/devtools/page/X): InvalidProxyStatus proxy rejected connection: HTTP 403
+exit=0
+$ cat <scratch>/control.log
+02:05:45 51547 GET http://127.0.0.1:9350/json/list Host=127.0.0.1:9350
+02:05:45 51548 CONNECT 127.0.0.1:9350 Host=127.0.0.1:9350

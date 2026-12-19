@@ -1,0 +1,23 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier (rf1, after review fix wave 1)",
+  "inputs_read": [
+    "TELLS.md",
+    "abx/abx/cli.py",
+    "abx/abx/page.py",
+    "stealth-check/t_abx.py",
+    "evidence/issues/15-tells-status/r1-review/c14-point-click.txt",
+    "evidence/issues/15-tells-status/rf1-coder/verdict.json",
+    "evidence/issues/15-tells-status/r1-coder/check_names.py"
+  ],
+  "checks": [
+    {"name": "R1: 'clicks go by ref' clause removed from TELLS.md C14; fix commit 9c1bf54 touches only TELLS.md (1 line) outside evidence; PR changes no abx/skills/stealth-check files", "result": "pass", "evidence": "r1-fix-diff.txt"},
+    {"name": "R1: new C14 wording is true - click x,y passes the point unchanged to click_at -> Input.dispatchMouseEvent (CSS px); screenshot clip scale 1/devicePixelRatio; t_abx.py has no point click (all clicks are refs)", "result": "pass", "evidence": "c14-claim-sources.txt"},
+    {"name": "regression: unit tests (cd abx && uv run pytest -q) 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "regression: every quoted check name in TESTED rows is in t_abx.py ALL_CHECKS and PASSes in the cited integration run (29/29)", "result": "pass", "evidence": "check-names.txt"},
+    {"name": "regression: integration (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run: fix wave changed only one TELLS.md table cell; no browser behaviour, code, test or skill changed (r1-fix-diff.txt). Lane A owns integration runs."}
+  ],
+  "findings": [],
+  "summary": "R1 fixed: the false 'clicks go by ref, not screenshot coordinates' clause is gone; C14 now says click x,y takes CSS px so a screenshot point is a click point, and notes no t_abx.py check clicks a point; both statements match cli.py/page.py/t_abx.py. Unit tests 191 pass; TESTED-row check names still all map (29/29). Integration not exercised since only docs changed."
+}

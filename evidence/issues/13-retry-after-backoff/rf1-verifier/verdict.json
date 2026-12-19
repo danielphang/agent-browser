@@ -1,0 +1,28 @@
+{
+  "stage": "issue-13-verify-review-fix",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "git show b92da03 (abx/abx/cli.py check_status, abx/tests/test_status.py)",
+    "abx/abx/cli.py (act, check_status)",
+    "abx/abx/page.py (Tab.location)",
+    "abx/abx/pace.py (Pacer.after, Pacer.response)",
+    "evidence/issues/13-retry-after-backoff/r1-review/empty-url-repro.txt",
+    "evidence/issues/13-retry-after-backoff/r1-review/empty_url_repro.py",
+    "evidence/issues/13-retry-after-backoff/rf1-coder/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r3-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "RV1: reviewer's own repro re-run on b92da03 now holds busy.test ('backoff: HTTP 429 from busy.test', backoff {'busy.test': 1}); before the fix it held ''", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "RV1 tests are load-bearing: removing the location re-read fails test_429_after_unreadable_url_holds_the_site_not_empty (held ok.test); removing the 'or self.domain' fallback fails test_429_with_url_still_unreadable_holds_the_act_domain (held ''); restored code passes both", "result": "pass", "evidence": "mutation.txt"},
+    {"name": "unit regression on b92da03: 159 passed (incl. CDP allowlist test)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "fix adds no CDP call (reuses Tab.location); no forbidden method in abx/abx", "result": "pass", "evidence": "cdp-methods.txt"},
+    {"name": "integration regression on b92da03: 44 PASS incl. both '429:' checks (backoff 142 s, next open 'paced: waiting 141.9s', server saw only /first)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen locked: frontmost=com.apple.loginwindow (frontmost.txt); integration.txt FAIL lines say NOT EXERCISED; exit=1 is only these three"},
+    {"name": "RV1 in real Chrome timing (location() unreadable 5 s after an act, then a 429 status read)", "result": "not-exercised", "evidence": "cannot force the 5 s mid-navigation unreadable window on a local probe page without a new slow-load fixture; code path covered by fakes and mutation only (same limit as reviewer and coder)"}
+  ],
+  "findings": [],
+  "summary": "RV1 fixed at b92da03: check_status re-reads the location when act left url '' and falls back to the act's paced domain, so a 429 never holds domain ''. Reviewer's repro now holds busy.test; each half of the fix is pinned by its own test (mutation shows each test fails without its half). Unit 159 passed, no new CDP call, integration 44 PASS (3 focus checks not-exercised: screen locked). Real-Chrome timing of the url=? case not exercised. No new findings."
+}

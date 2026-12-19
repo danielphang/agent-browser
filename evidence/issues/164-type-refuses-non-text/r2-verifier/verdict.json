@@ -1,0 +1,92 @@
+{
+  "stage": "issue-164-verify",
+  "round": 2,
+  "role": "verifier (narrowed: fix wave rf1 findings, its own diff, regression run)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 164",
+    "evidence/issues/164-type-refuses-non-text/INTENT.md",
+    "evidence/issues/164-type-refuses-non-text/REPORT.md (rf1 diff)",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/verdict.json",
+    "evidence/issues/164-type-refuses-non-text/rf1-coder/verdict.json",
+    "evidence/issues/164-type-refuses-non-text/rf1-coder/late_focus.py",
+    "evidence/issues/164-type-refuses-non-text/rf1-coder/late-focus.html",
+    "evidence/issues/164-type-refuses-non-text/rf1-coder/main-vs-branch.txt",
+    "evidence/issues/164-type-refuses-non-text/rf1-coder/tests-diff.txt",
+    "evidence/issues/164-type-refuses-non-text/rf1-coder/timings.txt",
+    "evidence/issues/164-type-refuses-non-text/r1-verifier/hunt164.py",
+    "git diff 917b801 25ec4dc -- abx stealth-check DESIGN-abx.md DECISIONS.md skills TELLS.md",
+    "abx/abx/cli.py (cmd_type, on_ref)",
+    "abx/abx/page.py (FOCUS_JS, Tab._world, Tab._object, Tab.call)",
+    "abx/abx/cdp.py (CDPError)",
+    "stealth-check/t_abx.py (header, #164 checks 106-113)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 25ec4dc (code b13abb1): 518 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 25ec4dc: 113 PASS, 0 FAIL, 3 not exercised (screen lock only); the 6 r1 #164 checks and the 2 rf1 late-icon checks pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue Done-when: button, disabled and read-only field each exit 1 with the reason, no click, no key, read-only value 'fixed'; normal field still typed; snapshot prints (readonly); unit suite green incl. zero-key fake-CDP cases; the rf1 tests are red on the pre-fix code (2 failed, `nothing typed (focus is on body|button)`)",
+      "result": "pass",
+      "evidence": "proof.txt"
+    },
+    {
+      "name": "main (8d4086f) vs branch, same reproductions: late-focus page n=3 (branch full 21/21 in the 7 late cases, main 7/21; dead icon refused 3/3 with 0 keys, main ok with keys on <body>); r2 edges page n=3 (6 of 7 cases: branch types in full or refuses with 0 keys in every run while main prints ok without the full text every run; the 7th, focus moved off the field mid-type, is identical on both: ok, 'c' in the field, 'ats' on a button); r1 hunt page 20 cases (branch at 25ec4dc same outcome as r1 branch b8b8557 in all 20; no case better on main beyond r1's V3 select/combobox nit)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched: after the rf1 tests commit 7c23a1c the test files are unchanged; since the r1 tests commit 078441f the only test-file change is 7c23a1c with added lines only (26 test_type.py, 10 t_abx.py, 0 removed); no merge commits, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus checks (launch restore, no focus steal, restore after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and all 6 entries of screen-state-repro.txt show com.apple.loginwindow; integration.txt lists the three as NOT-EXERCISED. The fix wave touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:507-510 (cmd_type focus loop)",
+      "claim": "V1 is fixed. The loop also sleeps 50 ms after its 10th, last failed read, so every after-click refusal waits ten sleeps (0.5 s) where nine would cover the same window. Measured: a refusal after the click now takes 1.21-1.39 s (dead icon 1.27/1.37/1.39, toggle 1.21/1.26/1.29, 800 ms icon 1.31-1.34, n=3 each) vs 0.66-0.79 s in r1 (hunt cases n=1). The 0.5-0.6 s added is the ten 50 ms sleeps plus ten isolated-world callFunctionOn round trips; it is the documented cost (DECISIONS rf1 bullet), no input is sent meanwhile.",
+      "evidence": "timings.txt (parsed from edges-branch.txt, late-branch.txt, hunt-branch.txt, ../r1-verifier/hunt-branch.txt)",
+      "reproduced": true,
+      "fix": "Optional: skip the sleep after the last read (e.g. read, break if editable, sleep only while reads remain), saving 50 ms per refusal."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_type (FOCUS_JS after a click that navigates)",
+      "claim": "Carried from r1, unchanged by rf1. The wait widens the window in which a navigation can land during the focus reads; it still fails closed with the worded error, never a raw CDPError: a role=button navigating 100 ms or 300 ms after the click gives `error: stale ref, run snapshot` with 0 keys, 6/6 (main: ok, keys on page2). The wording still says the ref is stale although the click happened.",
+      "evidence": "edges-branch.txt and edges-main.txt, CASEs 'navigates 100 ms after the click' and 'navigates 300 ms after the click'; hunt-branch.txt CASE 'role=button navigates'",
+      "reproduced": true,
+      "fix": "Map a failure of the after-click FOCUS_JS read to `nothing typed (the page changed after the click; snapshot)`."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "DECISIONS.md #164; abx/abx/page.py NO_TEXT_JS reason text",
+      "claim": "Carried from r1, unchanged by rf1: native <select> and <button role=combobox> are refused where main's type-ahead selected an option; neither error names the way forward.",
+      "evidence": "hunt-main.txt and hunt-branch.txt, CASEs 'native select' and 'button role=combobox opening a listbox with type-ahead'",
+      "reproduced": true,
+      "fix": "Say `cannot type into eN (select: use abx select)`; reword the DECISIONS sentence to name the two exceptions."
+    }
+  ],
+  "summary": "Narrowed round on fix wave rf1 (7c23a1c tests, b13abb1 fix: cmd_type reads focus up to 10 times 50 ms apart). V1 is fixed on the real page: every late-focus icon (setTimeout 0/30/150, rAF, mouseup, focusable icon 30/150) types `cats` in full 3/3 on the branch, and the dead icon is still refused 3/3 with no key (late-branch.txt); the rf1 unit tests are red on the pre-fix code and green at HEAD (red-pre-fix.txt, unit.txt 518 passed); t_abx 113 PASS 0 FAIL (integration.txt). Edges of the new wait (r2-edges.html): focus at 400 ms types in full; past the wait (800 ms) a focus-keeping toggle and a delayed navigation are refused with 0 keys; an icon that removes itself still types in full. Regression run vs main 8d4086f on the late page, the edges page and the r1 20-case hunt: no case where main does better beyond r1's V3 nit (main-vs-branch.txt). No new CDP method, TELLS/allowlist untouched (stealth-and-merge-check.txt). Test files only gained lines, so no DECISIONS ruling. Open nits: R2-1 (one wasted 50 ms sleep per refusal), V2 and V3 carried unchanged. Already known: the branch still conflicts with origin/main 8d4086f in DECISIONS.md only (stealth-and-merge-check.txt). Pre-existing on main, proposed as a new issue: focus moved off the field mid-type sends the rest of the keys elsewhere and prints ok. Focus checks not exercised (screen locked)."
+}

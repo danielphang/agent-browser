@@ -1,0 +1,16 @@
+{
+  "stage": "06-coder-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["TELLS.md", "evidence/issues/15-tells-status/r1-review/c14-point-click.txt", "evidence/issues/15-tells-status/r1-review/verdict.json", "abx/abx/cli.py", "skills/browser/SKILL.md", "abx/abx/page.py"],
+  "checks": [
+    {"name": "R1: false 'clicks go by ref' clause removed from C14; replaced by '`click x,y` takes CSS px, so a screenshot point is a click point'; Test cell notes no check clicks a point", "result": "pass", "evidence": "c14-row.txt"},
+    {"name": "R1: replacement clause matches code and skill (cli.py click help, page.py screenshot docstring, SKILL.md)", "result": "pass", "evidence": "claim-sources.txt"},
+    {"name": "diff limited to the C14 row", "result": "pass", "evidence": "diff.txt"},
+    {"name": "TELLS.md check names still match t_abx.py and cited run", "result": "pass", "evidence": "check-names.txt"},
+    {"name": "unit tests (cd abx && uv run pytest -q)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "Docs-only change (TELLS.md row text); coder lane does not run integration."}
+  ],
+  "findings": [],
+  "summary": "Fixed R1: TELLS.md C14 Mitigation no longer claims clicks go by ref; it now states that `click x,y` takes CSS px so a screenshot point is a click point, and the Test cell notes no t_abx.py check clicks a point. Status stays TODO. Unit tests 191 passed."
+}

@@ -1,0 +1,59 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 14", "gh pr view 59", "git diff origin/main...HEAD (code + docs)",
+    "stealth-check/t_abx.py", "stealth-check/server.py", "skills/browser/SKILL.md", "TELLS.md", "DECISIONS.md", "abx/abx/cli.py",
+    "evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt",
+    "evidence/issues/14-nav-header-parity/r1-verifier/mutation/results.json",
+    "evidence/issues/14-nav-header-parity/r2-verifier/integration.txt",
+    "evidence/issues/14-nav-header-parity/r2-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 160 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests unchanged since tests commit ac6d5e2 (abx/tests, t_abx.py)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method: only abx change is a comment on the existing Page.navigate call", "result": "pass", "evidence": "pr-diff-code.txt"},
+    {"name": "cli.py comment 'link/address_bar drop Sec-Fetch-User' backed by raw data (v-link, v-addressbar: sec-fetch-user None)", "result": "pass", "evidence": "spot-checks.txt"},
+    {"name": "evidence matches claims: 3 nav-header gating checks PASS with raw headers in r2-verifier/integration.txt; focus checks honestly NOT EXERCISED", "result": "pass", "evidence": "spot-checks.txt"},
+    {"name": "docs updated: TELLS B8 + hdr.fetch_meta row, DECISIONS, SKILL.md open/click rule", "result": "pass", "evidence": "pr-diff-code.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "only lane A runs integration; reviewer relied on r2-verifier/integration.txt (47 PASS, 3 focus NOT EXERCISED, screen locked)"},
+    {"name": "issue proof leg (c): URL typed by hand in the agent window", "result": "not-exercised", "evidence": "needs a person at an unlocked screen; see followup-issue-search.txt (no follow-up issue exists)"}
+  ],
+  "findings": [
+    {
+      "id": "R1", "severity": "should-fix", "lens": "fit",
+      "location": "PR #59 body line 1 'Closes #14'; issue #14 Proof (c); TELLS.md:31,84; DECISIONS.md:83",
+      "claim": "Issue #14's proof names three legs; leg (c), a URL typed by hand, was never captured (the reference is the Fetch Metadata spec profile). Merging with 'Closes #14' closes the only tracker for it: no open issue covers the hand-typed capture, yet TELLS/DECISIONS say 'hand-typed capture pending'. The pending item would then point at nothing.",
+      "evidence": "followup-issue-search.txt (search returns only #14; PR body 'Closes #14')",
+      "reproduced": true,
+      "fix": "Orchestrator files the needs-user follow-up (new_issues) and the PR/REPORT/TELLS B8 cite its number; no code change."
+    },
+    {
+      "id": "R2", "severity": "nit", "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py:238",
+      "claim": "The typed-profile gate asserts only the launch open (/index.html?tag=it). The PR and docs also claim the same profile 'from an open page' (tag=stale at t_abx.py:601 is already fetched); that half is only in nav-diff.txt, so a regression limited to in-page opens would still pass. Same as r2-verifier V2.",
+      "evidence": "spot-checks.txt lines 22-26",
+      "reproduced": true,
+      "fix": "Test author (not coder): also require nav_profile(doc_request('/index.html?tag=stale')) == typed in check 46."
+    },
+    {
+      "id": "R3", "severity": "nit", "lens": "readability",
+      "location": "DECISIONS.md:78",
+      "claim": "The answered question is kept as a struck-through line above the answer. The new text already says what was open; deleting the struck line reads better (prefer deletions).",
+      "evidence": "pr-diff-code.txt (DECISIONS.md hunk)",
+      "reproduced": true,
+      "fix": "Drop the ~~...~~ line; keep the 'Tested (#14 ...)' bullet."
+    },
+    {
+      "id": "R4", "severity": "nit", "lens": "correctness",
+      "location": "stealth-check/t_abx.py:612-613",
+      "claim": "The same-tab 'Probe home' click's exit code is not checked and a missing ref falls back to 'e0'; a failed click surfaces only as mismatched={'/index.html?tag=p2link': None} after a 5 s wait, which hides the cause. The gate still fails correctly, so this is diagnosability only.",
+      "evidence": "spot-checks.txt line 27-28",
+      "reproduced": true,
+      "fix": "Include the click's exit/line1 in check 47's detail string."
+    }
+  ],
+  "summary": "Small, correct change: the abx code is untouched (one comment, backed by the verifier's transitionType mutation data); server.py logs GET headers in order; three gating t_abx checks compare open vs same-tab and target=_blank link clicks, and they pass on raw headers in the verifier's integration run. TELLS/DECISIONS/SKILL are updated consistently; no new CDP method; tests unchanged since ac6d5e2; unit suite 160 passed. One should-fix: the issue's hand-typed leg (c) is unproven and 'Closes #14' would leave the 'pending' capture with no tracking issue. Remaining items are nits."
+}

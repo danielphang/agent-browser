@@ -1,0 +1,22 @@
+# gatekeeper, after rebase onto origin/main a01f33e (#110 landed during this round; only DECISIONS.md append conflicts, both sides kept)
+$ git rev-parse HEAD origin/main
+49c32b35b78ea5d3fa8c544c0c22fb65d27647b1
+a01f33e7fd3fd083bb9de7b9817c81dcb6bb3fa9
+$ git diff 2ba1001 HEAD --stat -- . ':!evidence'   (pre-rebase head vs rebased: exactly main's #110 changes)
+ ACCEPTANCE.md                 |  2 +-
+ DECISIONS.md                  | 16 ++++++++++
+ PLAN.md                       | 72 -------------------------------------------
+ README.md                     |  2 +-
+ REPORT.md                     |  2 +-
+ TESTS.md                      |  2 +-
+ stealth-check/t_patchright.py | 10 ------
+ stealth-check/t_pr2.py        | 13 --------
+ stealth-check/t_zendriver.py  | 11 -------
+ 9 files changed, 20 insertions(+), 110 deletions(-)
+$ cd abx && uv run pytest -q
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 89%]
+.........................                                                [100%]
+241 passed in 0.91s
+[exit 0]

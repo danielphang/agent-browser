@@ -1,0 +1,13 @@
+=== page.py with the change undone: noscreen (scratch copy) ===
+$ uv run pytest -q tests/test_snapshot.py::test_long_modal_on_short_page_is_not_cut tests/test_snapshot.py::test_open_modal_first_when_closed_modal_drawer_comes_earlier tests/test_snapshot.py::test_off_screen_modal_stays_in_page_order tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+E           AssertionError: (12000, 'https://example.com/tee · Big
+E       AssertionError: https://example.com/tee · Shop
+E       AssertionError: ['https://example.com/tee · Big', '- dialog "Menu drawer" [e5000]', '  - link "Category 5001" [e5001] -> https://shop....le/c/5002', '  - link "Category 5003" [e5003] -> https://shop.example/c/5003', '- dialog "Sign up for offers" [e9000]']
+FAILED tests/test_snapshot.py::test_open_modal_first_when_closed_modal_drawer_comes_earlier
+FAILED tests/test_snapshot.py::test_off_screen_modal_stays_in_page_order - As...
+FAILED tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+3 failed, 1 passed in 0.12s
+=== page.py with the change undone: halfcap (scratch copy) ===
+$ uv run pytest -q tests/test_snapshot.py::test_long_modal_on_short_page_is_not_cut tests/test_snapshot.py::test_open_modal_first_when_closed_modal_drawer_comes_earlier tests/test_snapshot.py::test_off_screen_modal_stays_in_page_order tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+FAILED tests/test_snapshot.py::test_long_modal_on_short_page_is_not_cut - ass...
+1 failed, 3 passed in 0.06s

@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py   (HEAD 030ab4d9; merges since tests commit: 0)
+exit 0 (empty output above = no test line changed after the tests commit)
+
+$ git diff origin/main...92289a1d --numstat -- abx/tests stealth-check/t_abx.py   (the tests commit vs main: added lines only?)
+117	0	abx/tests/test_wheel_point.py
+49	0	stealth-check/t_abx.py
+$ removed (-) lines in the tests commit's test files:
+0

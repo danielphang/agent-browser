@@ -1,0 +1,44 @@
+=== main code (826c34a347df6a2669830e5e80019d23347f3b00)
+$ uv run --project <main>/abx python named_cases.py <base>
+relative dir                                 cwd=repoA  -> profile=work-chrome port=9336
+relative dir                                 cwd=repoB  -> profile=work-chrome port=9336
+relative dir, ABX_PROFILE=<home>/work-chrome cwd=repoA  -> Fail(code=2) ABX_PROFILE=<base>/home/work-chrome contradicts profile 'work' (work-chrome); unset it
+relative dir, ABX_PROFILE=<home>/work-chrome cwd=repoB  -> Fail(code=2) ABX_PROFILE=<base>/home/work-chrome contradicts profile 'work' (work-chrome); unset it
+relative dir, ABX_PROFILE=<cwd>/work-chrome  cwd=repoA  -> profile=work-chrome port=9336
+relative dir with ..                         cwd=repoA  -> profile=../shared-chrome port=9336
+absolute dir                                 cwd=repoA  -> profile=<base>/abs-chrome port=9336
+~ dir                                        cwd=repoA  -> profile=/Users/dphang/.abx-rvf1-never-created port=9336
+empty dir                                    cwd=repoA  -> profile=. port=9336
+repoA, repoB contents: [] []
+exit=0
+=== pre code (b6ffcbc)
+$ uv run --project <pre>/abx python named_cases.py <base>
+relative dir                                 cwd=repoA  -> profile=<base>/repoA/work-chrome port=9336
+relative dir                                 cwd=repoB  -> profile=<base>/repoB/work-chrome port=9336
+relative dir, ABX_PROFILE=<home>/work-chrome cwd=repoA  -> Fail(code=2) ABX_PROFILE=<base>/home/work-chrome contradicts profile 'work' (work-chrome); unset it
+relative dir, ABX_PROFILE=<home>/work-chrome cwd=repoB  -> Fail(code=2) ABX_PROFILE=<base>/home/work-chrome contradicts profile 'work' (work-chrome); unset it
+relative dir, ABX_PROFILE=<cwd>/work-chrome  cwd=repoA  -> profile=<base>/repoA/work-chrome port=9336
+relative dir with ..                         cwd=repoA  -> profile=<base>/repoA/../shared-chrome port=9336
+absolute dir                                 cwd=repoA  -> profile=<base>/abs-chrome port=9336
+~ dir                                        cwd=repoA  -> profile=/Users/dphang/.abx-rvf1-never-created port=9336
+empty dir                                    cwd=repoA  -> Fail(code=2) the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+repoA, repoB contents: [] []
+exit=0
+=== branch code (c98dada6c72a43fea170aff1eb74b47a406e54a6)
+$ uv run --project <branch>/abx python named_cases.py <base>
+relative dir                                 cwd=repoA  -> profile=<base>/home/work-chrome port=9336
+relative dir                                 cwd=repoB  -> profile=<base>/home/work-chrome port=9336
+relative dir, ABX_PROFILE=<home>/work-chrome cwd=repoA  -> profile=<base>/home/work-chrome port=9336
+relative dir, ABX_PROFILE=<home>/work-chrome cwd=repoB  -> profile=<base>/home/work-chrome port=9336
+relative dir, ABX_PROFILE=<cwd>/work-chrome  cwd=repoA  -> Fail(code=2) ABX_PROFILE=<base>/repoA/work-chrome contradicts profile 'work' (<base>/home/work-chrome); unset it
+relative dir with ..                         cwd=repoA  -> profile=<base>/home/../shared-chrome port=9336
+absolute dir                                 cwd=repoA  -> profile=<base>/abs-chrome port=9336
+~ dir                                        cwd=repoA  -> profile=/Users/dphang/.abx-rvf1-never-created port=9336
+empty dir                                    cwd=repoA  -> Fail(code=2) the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+repoA, repoB contents: [] []
+exit=0
+
+=== r1 review's own reproduction (r1-review/named_relative.py, unchanged), branch code
+cwd=<base>/repoA  ->  profile=<base>/home/work-chrome port=9336 agent=work
+cwd=<base>/repoB  ->  profile=<base>/home/work-chrome port=9336 agent=work
+exit=0

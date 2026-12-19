@@ -1,0 +1,39 @@
+$ git diff b9314fc4 -- abx/tests stealth-check/t_abx.py   (tests commit b9314fc4 .. working tree at 720a26ee)
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index e16a0edf..2d163357 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -177,6 +177,21 @@ def test_zero_length_move_is_one_point():
+         assert human.mouse_path((400, 300), (400, 300), 50, r, viewport=VIEW) == [(400, 300, 0.0)]
+ 
+ 
++def test_top_bar_bow_as_large_as_mid_screen():
++    def median_bow(row):
++        a, b = (180, row), (1080, row)
++        return statistics.median(max(perp_dev((x, y), a, b) for x, y, _ in human.mouse_path(a, b, 60, r, viewport=VIEW))
++                                 for r in rngs())
++    assert median_bow(30) >= 0.9 * median_bow(400), "near an edge the bow changes side, not size"
++
++
++def test_path_in_a_short_viewport_flattens_to_stay_inside():
++    short = (1400, 200)
++    for r in rngs():
++        for x, y, _ in human.mouse_path((50, 100), (1350, 100), 60, r, viewport=short):
++            assert 0 <= x < short[0] and 0 <= y < short[1], (x, y)
++
++
+ def test_hold_40_to_140_ms():
+     hs = [human.hold_ms(r) for r in rngs()]
+     assert all(40 <= h <= 140 for h in hs)
+--- numstat (added, removed):
+15	0	abx/tests/test_human.py
+--- removed or changed lines: 0
+
+$ git diff --numstat origin/main b9314fc4   (the tests commit itself vs main)
+3	0	abx/tests/CONTRACT.md
+38	0	abx/tests/test_human.py
+49	0	abx/tests/test_move.py
+22	0	stealth-check/t_abx.py
+7	0	stealth-check/www/probe.js
+19	0	stealth-check/www/topbar.html
+--- removed or changed lines in the tests commit: 0

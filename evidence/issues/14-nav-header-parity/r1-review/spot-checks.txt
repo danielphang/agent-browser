@@ -1,0 +1,28 @@
+$ grep nav headers / SUMMARY in r2-verifier/integration.txt
+4:FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=2455  [Chrome lifecycle: re-activate recorded app]
+33:PASS nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer) — open={'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-User': '?1', 'Upgrade-Insecure-Requests': '1', 'Referer': None} want={'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-User': '?1', 'Upgrade-Insecure-
+34:PASS nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on) — mismatched={}  [B8 beh.nav.referer_broken]
+35:PASS nav headers: open and link click send the same header names in the same order, apart from Referer — open=['host', 'connection', 'sec-ch-ua', 'sec-ch-ua-mobile', 'sec-ch-ua-platform', 'upgrade-insecure-requests', 'user-agent', 'accept', 'sec-fetch-site', 'sec-fetch-mode', 'sec-fetch-user', 'sec-fetch-dest', 'accept-encoding', 'accept-language'] clicks=[['host', 'connection', 'sec-ch-ua', 's
+36:INFO nav headers (raw): open — [["Host", "127.0.0.1:8771"], ["Connection", "keep-alive"], ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""], ["sec-ch-ua-mobile", "?0"], ["sec-ch-ua-platform", "\"macOS\""], ["Upgrade-Insecure-Requests", "1"], ["User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/
+37:INFO nav headers (raw): /page2.html?tag=p2 — [["Host", "127.0.0.1:8771"], ["Connection", "keep-alive"], ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""], ["sec-ch-ua-mobile", "?0"], ["sec-ch-ua-platform", "\"macOS\""], ["Upgrade-Insecure-Requests", "1"], ["User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like 
+38:INFO nav headers (raw): /index.html?tag=p2link — [["Host", "127.0.0.1:8771"], ["Connection", "keep-alive"], ["sec-ch-ua", "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\""], ["sec-ch-ua-mobile", "?0"], ["sec-ch-ua-platform", "\"macOS\""], ["Upgrade-Insecure-Requests", "1"], ["User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, l
+56:FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=573 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+58:FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633] chrome=2455  [DESIGN v2.2 focus restore]
+92:SUMMARY: 47 PASS, 3 FAIL, 38 INFO; exit 1
+$ sec-fetch-user per transitionType (r1-verifier/mutation/results.json)
+abx-launch {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1', 'referer': None} True
+abx-second {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1', 'referer': None} True
+abx-crossorigin {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1', 'referer': None} True
+v-typed {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1', 'referer': None} True
+v-none {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1', 'referer': None} True
+v-link {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': None, 'upgrade-insecure-requests': '1', 'referer': None} False
+v-addressbar {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': None, 'upgrade-insecure-requests': '1', 'referer': None} False
+v-referrer {'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document', 'sec-fetch-user': '?1', 'upgrade-insecure-requests': '1', 'referer': 'http://127.0.0.1:8781/index.html'} False
+$ grep -n doc_request/tag=stale/ALL_CHECKS[46] t_abx.py
+215:def doc_request(path):
+238:    opened = doc_request("/index.html?tag=it")
+239:    check(ALL_CHECKS[46], opened is not None and nav_profile(opened) == typed,
+243:    got = {p: doc_request(p) for p in clicks}
+601:    o = abx("open", BASE + "/index.html?tag=stale")
+612:    r = abx("click", ref(s5.out, "link", "Probe home") or "e0")
+613:    wait_for(lambda: doc_request("/index.html?tag=p2link"))

@@ -1,0 +1,13 @@
+$ diff <(grep -o "^\(PASS\|FAIL\) [^—]*" r1-coder/red.txt) <(grep -o "^\(PASS\|FAIL\) [^—]*" r1-coder/integration.txt)
+# red.txt = t_abx.py at tests commit c5ddbd8 with main production code; integration.txt = same tests + fix. Re-reads the coder raw runs, not a new integration run.
+20c20
+< FAIL StaticText: clicking a label's text clicks it (checkbox toggled) 
+---
+> PASS StaticText: clicking a label's text clicks it (checkbox toggled) 
+22c22
+< FAIL honeypot: opacity-0 StaticText refused 
+---
+> PASS honeypot: opacity-0 StaticText refused 
+[exit 1]
+SUMMARY: 50 PASS, 5 FAIL, 38 INFO; exit 1
+SUMMARY: 52 PASS, 3 FAIL, 38 INFO; exit 1

@@ -1,0 +1,87 @@
+# r2 verifier: the same scripts on main 826c34a (git archive origin/main) and the branch ad69c4e (git archive HEAD),
+# run one after the other in this round. Generated from repro-*/results.json, s10-*/results.json, fw-*/results.json.
+# repro_v.py / repro_v2.py: r1-verifier's scripts, unchanged. repro_fw.py: this round's probes of the rf1 line.
+
+== S1.0
+main   {"click_exit": 0, "click_s": 26.19, "click_out": ["ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "snap_exit": 0, "snap_head": ["ok", "about:blank · "], "picked": false, "notes": false, "pages": [3, 3], "back_after": [1, "error: no previous page in this tab", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085153-back.png"]}
+branch {"click_exit": 0, "click_s": 1.12, "click_out": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose.html title=Seat"], "snap_exit": 0, "snap_head": ["ok", "http://127.0.0.1:8773/selfclose.html · Seat"], "picked": true, "notes": true, "pages": [3, 2], "back_after": [0, "ok", "url=about:blank title="]}
+
+== S1.1
+main   {"click_exit": 0, "click_s": 26.14, "click_out": ["ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "snap_exit": 0, "snap_head": ["ok", "about:blank · "], "picked": false, "notes": false, "pages": [5, 5], "back_after": [1, "error: no previous page in this tab", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085229-back.png"]}
+branch {"click_exit": 0, "click_s": 1.02, "click_out": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose.html title=Seat"], "snap_exit": 0, "snap_head": ["ok", "http://127.0.0.1:8773/selfclose.html · Seat"], "picked": true, "notes": true, "pages": [4, 3], "back_after": [0, "ok", "url=about:blank title="]}
+
+== S1.2
+main   {"click_exit": 0, "click_s": 26.29, "click_out": ["ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "snap_exit": 0, "snap_head": ["ok", "about:blank · "], "picked": false, "notes": false, "pages": [7, 7], "back_after": [1, "error: no previous page in this tab", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085305-back.png"]}
+branch {"click_exit": 0, "click_s": 1.05, "click_out": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose.html title=Seat"], "snap_exit": 0, "snap_head": ["ok", "http://127.0.0.1:8773/selfclose.html · Seat"], "picked": true, "notes": true, "pages": [5, 4], "back_after": [0, "ok", "url=about:blank title="]}
+
+== S2
+main   {"click_exit": 0, "click_s": 2.36, "closed_in_click": false, "popup_gone": true, "snap_exit": 0, "snap_s": 0.34, "snap_head": ["ok", "about:blank · "], "picked": false, "pages": [8, 9], "click_in_opener": [1, "error: stale ref, run snapshot", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085318-click.png"]}
+branch {"click_exit": 0, "click_s": 2.22, "closed_in_click": false, "popup_gone": true, "snap_exit": 0, "snap_s": 0.2, "snap_head": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "http://127.0.0.1:8773/selfclose.html · Seat"], "picked": true, "pages": [5, 5], "click_in_opener": [0, "ok", "new tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose-popup.html title=Pick a seat"]}
+
+== S3
+main   {"popup_gone": true, "stale_click": [1, "error: stale ref, run snapshot", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085329-click.png"], "pages": [10, 11], "opener_clicks": [], "text_head": ["ok", ""]}
+branch {"popup_gone": true, "stale_click": [1, "error: stale ref, run snapshot", "closed tab: http://127.0.0.1:8773/chain.html?d=1", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-zin4sw6y/home/runs/2026-12-06/085637-click.png"], "pages": [7, 7], "opener_clicks": ["clicks: 1"], "text_head": ["ok", "Chain 0", ""]}
+
+== S4
+main   {"close_C": [0, 26.26, "ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "snap_after_C": ["ok", "about:blank · "], "close_B": [1, 0.27, "error: stale ref, run snapshot", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085405-click.png"], "snap_after_B": ["ok", "about:blank · "], "pages": [14, 14]}
+branch {"close_C": [0, 1.02, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=2", "url=http://127.0.0.1:8773/chain.html?d=1 title=Chain 1"], "snap_after_C": ["ok", "http://127.0.0.1:8773/chain.html?d=1 · Chain 1"], "close_B": [0, 0.98, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=1", "url=http://127.0.0.1:8773/chain.html title=Chain 0"], "snap_after_B": ["ok", "http://127.0.0.1:8773/chain.html · Chain 0"], "pages": [10, 8]}
+
+== S5
+main   {"click": [0, 26.28, "ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "next_snap": [0, "ok", "about:blank · "], "pages": [14, 15]}
+branch {"click": [1, 1.08, "error: this tab closed and no tab that opened it is open; the next command opens a new window"], "next_snap": [0, "ok", "about:blank · "], "pages": [8, 9]}
+
+== S6
+main   {"snap": [0, "ok", "about:blank · "], "note_kept": false, "pages": [16, 17]}
+branch {"snap": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=21", "http://127.0.0.1:8773/chain.html?d=20 · Chain 20"], "note_kept": true, "pages": [10, 10]}
+
+== S7
+main   {"type": [1, 6.16, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "text_head": ["ok", ""]}
+branch {"type": [1, 1.11, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/chain.html?d=31", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-zin4sw6y/home/runs/2026-12-06/085709-type.png"], "opener_got": ["got: he"], "text_head": ["ok", "Chain 30"]}
+
+== S8
+main   {"wait": [1, 17.41, "error: timeout: text 'never appears' not on the page after 12 s"], "next_snap": [0, "ok", "about:blank · "], "pages": [20, 21]}
+branch {"wait": [1, 2.59, "error: this tab closed; the next command continues in the tab that opened it (a new window if that is closed too)"], "next_snap": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=41", "http://127.0.0.1:8773/chain.html?d=40 · Chain 40"], "pages": [12, 12]}
+
+== S9
+main   {"history_back": [0, "ok", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"], "back_closes_adopted": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=51", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"]}
+branch {"history_back": [0, "ok", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"], "back_closes_adopted": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=51", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"]}
+
+== S10
+main   {"click": [0, 26.28, "ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "next_snap": [0, "ok", "about:blank · "], "pages": [3, 3, 4], "d62_open": true}
+branch {"click": [0, 2.1, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=61", "new tab: http://127.0.0.1:8773/chain.html?d=62", "url=http://127.0.0.1:8773/chain.html?d=62 title=Chain 62"], "next_snap": [0, "ok", "http://127.0.0.1:8773/chain.html?d=62 · Chain 62", "- heading \"Chain 62\" [e56]"], "pages": [3, 3, 3], "d62_open": true}
+
+== F1.0
+main   {"act": [1, 5.44, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [3, 3]}
+branch {"act": [1, 0.34, "error: the tab closed before press finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/085949-press.png"], "opener_got": ["got: enter ab"], "next_text": [0, "ok", "FW opener"], "pages": [3, 2]}
+
+== F1.1
+main   {"act": [1, 5.43, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [5, 5]}
+branch {"act": [1, 0.36, "error: the tab closed before press finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/085956-press.png"], "opener_got": ["got: enter ab"], "next_text": [0, "ok", "FW opener"], "pages": [4, 3]}
+
+== F1.2
+main   {"act": [1, 5.42, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [7, 7]}
+branch {"act": [1, 0.44, "error: the tab closed before press finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090003-press.png"], "opener_got": ["got: enter ab"], "next_text": [0, "ok", "FW opener"], "pages": [5, 4]}
+
+== F2.0
+main   {"act": [1, 5.81, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [9, 9]}
+branch {"act": [1, 0.73, "error: the tab closed before click finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090010-click.png"], "opener_got": ["got: mousedown"], "next_text": [0, "ok", "FW opener"], "pages": [6, 5]}
+
+== F2.1
+main   {"act": [1, 5.86, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [11, 11]}
+branch {"act": [1, 0.8, "error: the tab closed before click finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090016-click.png"], "opener_got": ["got: mousedown"], "next_text": [0, "ok", "FW opener"], "pages": [7, 6]}
+
+== F2.2
+main   {"act": [1, 5.74, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [13, 13]}
+branch {"act": [1, 0.8, "error: the tab closed before click finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090022-click.png"], "opener_got": ["got: mousedown"], "next_text": [0, "ok", "FW opener"], "pages": [8, 7]}
+
+== F3.0
+main   {"act": [1, 6.76, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [15, 15]}
+branch {"act": [1, 2.0, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090030-type.png"], "opener_got": ["got: hello"], "next_text": [0, "ok", "FW opener"], "pages": [9, 8]}
+
+== F3.1
+main   {"act": [1, 6.95, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [17, 17]}
+branch {"act": [1, 1.95, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090037-type.png"], "opener_got": ["got: hello"], "next_text": [0, "ok", "FW opener"], "pages": [10, 9]}
+
+== F3.2
+main   {"act": [1, 6.98, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [19, 19]}
+branch {"act": [1, 1.87, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090045-type.png"], "opener_got": ["got: hello"], "next_text": [0, "ok", "FW opener"], "pages": [11, 10]}

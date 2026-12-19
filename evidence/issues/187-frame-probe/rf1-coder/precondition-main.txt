@@ -1,0 +1,39 @@
+# main's abx: git archive origin/main 5cf7abb8 abx/ -> /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/f187/mainabx/abx; this worktree's stealth-check/www
+$ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/f187/mainabx/abx python /Users/dphang/dev/agent-browser-wt/issue-187/evidence/issues/187-frame-probe/rf1-coder/precondition.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/f187/mainabx/abx
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/f187/mainabx/abx (git HEAD (not a git checkout))
+launch: (0, 'url=http://127.0.0.1:8787/index.html?tag=launch title=probe')
+prior=http://[::1]:8788/first -> url=http://[::1]:8788/first title=Too Many Requests
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://[::1]:8788/first -> url=http://[::1]:8788/first title=Too Many Requests
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://[::1]:8788/first -> url=http://[::1]:8788/first title=Too Many Requests
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://127.0.0.1:8787/no-such-page.html -> url=http://127.0.0.1:8787/no-such-page.html title=Error response
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/no-such-page.html -> url=http://127.0.0.1:8787/no-such-page.html title=Error response
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/no-such-page.html -> url=http://127.0.0.1:8787/no-such-page.html title=Error response
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://127.0.0.1:8787/index.html?tag=prior -> url=http://127.0.0.1:8787/index.html?tag=prior title=probe
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/index.html?tag=prior -> url=http://127.0.0.1:8787/index.html?tag=prior title=probe
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://127.0.0.1:8787/index.html?tag=prior -> url=http://127.0.0.1:8787/index.html?tag=prior title=probe
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://localhost:8787/index.html?tag=prior -> url=http://localhost:8787/index.html?tag=prior title=probe
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://localhost:8787/index.html?tag=prior -> url=http://localhost:8787/index.html?tag=prior title=probe
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://localhost:8787/index.html?tag=prior -> url=http://localhost:8787/index.html?tag=prior title=probe
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://127.0.0.1:8787/frames.html?tag=prior -> url=http://127.0.0.1:8787/frames.html?tag=prior title=Frames
+  precondition=page2: exit=0 url=http://127.0.0.1:8787/frames.html?tag=frames title=Frames -> ok
+prior=http://127.0.0.1:8787/frames.html?tag=prior -> url=http://127.0.0.1:8787/frames.html?tag=prior title=Frames
+  precondition=blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+prior=http://127.0.0.1:8787/frames.html?tag=prior -> url=http://127.0.0.1:8787/frames.html?tag=prior title=Frames
+  precondition=page2+blank+page2: exit=0 url=http://127.0.0.1:8787/frame.html?name=same title=Frame -> IFRAME URL (tell)
+SUMMARY page2: tell 0/5
+SUMMARY blank+page2: tell 3/5
+SUMMARY page2+blank+page2: tell 5/5
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-187p-y9wic12u
+[exit 0]

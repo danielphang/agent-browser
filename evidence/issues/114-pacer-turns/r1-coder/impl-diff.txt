@@ -1,0 +1,51 @@
+diff --git a/abx/abx/pace.py b/abx/abx/pace.py
+index d7cc2fe..1ed7e4b 100644
+--- a/abx/abx/pace.py
++++ b/abx/abx/pace.py
+@@ -46,6 +46,7 @@ class Pacer:
+         self.path, self.clock, self.sleep = Path(state_path), clock, sleep
+         self.rng, self.env = rng or random.Random(), env
+         self.cap = None  # the cap that made the last before() wait, e.g. "20/1m"
++        self._reserved = None
+ 
+     @contextmanager
+     def _state(self):
+@@ -89,7 +90,7 @@ class Pacer:
+     def before(self, domain):
+         """Wait for this domain's next slot: its gap, and room in every capped window. The slot is reserved under the
+         lock, so agents on one domain take turns."""
+-        self.cap = None
++        self.cap = self._reserved = None
+         if pace_skipped(domain, self.env):
+             return 0
+         with self._state() as st:
+@@ -101,6 +102,7 @@ class Pacer:
+                 if len(hist) >= cap and (free := hist[-cap] + window_s(key)) > slot:
+                     slot, self.cap = free, f"{cap}/{key}"
+             st["next"][domain] = slot + sample_gap("act", self._mult(st), self.rng)
++            self._reserved = (domain, st["next"][domain])
+             self._record(st, domain, slot)
+         if slot <= now:
+             return 0
+@@ -110,14 +112,15 @@ class Pacer:
+         return slot - now
+ 
+     def after(self, kind, domain, landed_domain=None):
++        """The next slot is the gap after this act. It replaces only what this Pacer's before() reserved; a later slot
++        another agent put there meanwhile (its turn, a 429/503 hold) is kept (#108, #114)."""
+         with self._state() as st:
+             gap, now = sample_gap(kind, self._mult(st), self.rng), self.clock()
+-            st["next"][domain] = now + gap
+-            if landed_domain and landed_domain != domain:
+-                # never shorten a later slot there, e.g. a 429/503 hold (#108)
+-                st["next"][landed_domain] = max(float(st["next"].get(landed_domain, 0.0)), now + gap)
+-                if not pace_skipped(landed_domain, self.env):
+-                    self._record(st, landed_domain, now)  # the act loaded a page there too
++            for d in dict.fromkeys((domain, landed_domain or domain)):
++                slot = float(st["next"].get(d, 0.0))
++                st["next"][d] = now + gap if (d, slot) == self._reserved else max(slot, now + gap)
++                if d != domain and not pace_skipped(d, self.env):
++                    self._record(st, d, now)  # the act loaded a page there too
+         return gap
+ 
+     def response(self, domain, status, landed_domain=None):

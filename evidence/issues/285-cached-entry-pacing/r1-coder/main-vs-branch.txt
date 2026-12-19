@@ -1,0 +1,56 @@
+main-vs-branch, real abx CLI, same script (repro/e2e.py), same throwaway headless Chrome 158 setup (port 9348, servers on 8842).
+main = this worktree before the fix (abx code == origin/main 10e374c1; cli.py sha1 a20728bb6b89): repro/e2e-main.txt
+branch = HEAD a9027aa2 (cli.py sha1 cde853b2ed45): e2e-branch.txt
+
+=== repro/e2e-main.txt
+tree: /Users/dphang/dev/agent-browser-wt/issue-285 10e374c1 | abx/abx/cli.py sha1: a20728bb6b89
+# S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
+   out: backoff: HTTP 429 from ::1; the next act there waits 127s
+   pacing.json: {'next (s from now)': {'::1': 127}, 'backoff': {'::1': 1}}
+$ abx back   [exit 0, 1.1s]
+   out: backoff: HTTP 429 from ::1; the next act there waits 241s
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'::1': 241, 'x.localhost': 1}, 'backoff': {'::1': 2}}
+# S2. back from a no-store 429 to the 200 page before it (no-store 200, so only the back/forward cache can restore it without a request)
+   out: backoff: HTTP 429 from ::1; the next act there waits 137s
+   pacing.json: {'next (s from now)': {'::1': 137, 'x.localhost': -3}, 'backoff': {'::1': 1}}
+$ abx back   [exit 0, 1.1s]
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'::1': 3, 'x.localhost': -5}, 'backoff': {}}
+# S3. a click on the 429 page's own Back button (history.back()) restores the 200 page: nothing is sent
+   out: backoff: HTTP 429 from ::1; the next act there waits 143s
+   pacing.json: {'next (s from now)': {'::1': 143, 'x.localhost': -12}, 'backoff': {'::1': 1}}
+$ abx click e20   [exit 0, 2.5s]
+   server hits during click: []
+   pacing.json: {'next (s from now)': {'::1': 3, 'x.localhost': -14}, 'backoff': {}}
+# S4. a fresh empty-body 429 (Chrome's own error page, transferSize 0): must still hold ::1
+   out: backoff: HTTP 429 from ::1; the next act there waits 142s
+   server hits during open: ['/empty-ns']
+   pacing.json: {'next (s from now)': {'::1': 142, 'x.localhost': -16}, 'backoff': {'::1': 1}}
+
+=== e2e-branch.txt
+tree: /Users/dphang/dev/agent-browser-wt/issue-285 a9027aa2 | abx/abx/cli.py sha1: cde853b2ed45
+# S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
+   out: backoff: HTTP 429 from ::1; the next act there waits 142s
+   pacing.json: {'next (s from now)': {'::1': 142}, 'backoff': {'::1': 1}}
+$ abx back   [exit 0, 1.1s]
+   out: HTTP 429 (from Chrome's cache; nothing was sent)
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'::1': 3, 'x.localhost': 3}, 'backoff': {'::1': 1}}
+# S2. back from a no-store 429 to the 200 page before it (no-store 200, so only the back/forward cache can restore it without a request)
+   out: backoff: HTTP 429 from ::1; the next act there waits 122s
+   pacing.json: {'next (s from now)': {'::1': 122, 'x.localhost': -16}, 'backoff': {'::1': 1}}
+$ abx back   [exit 0, 1.1s]
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'::1': 2, 'x.localhost': -17}, 'backoff': {'::1': 1}}
+# S3. a click on the 429 page's own Back button (history.back()) restores the 200 page: nothing is sent
+   out: backoff: HTTP 429 from ::1; the next act there waits 124s
+   pacing.json: {'next (s from now)': {'::1': 124, 'x.localhost': -25}, 'backoff': {'::1': 1}}
+$ abx click e20   [exit 0, 2.7s]
+   server hits during click: []
+   pacing.json: {'next (s from now)': {'::1': 4, 'x.localhost': -27}, 'backoff': {'::1': 1}}
+# S4. a fresh empty-body 429 (Chrome's own error page, transferSize 0): must still hold ::1
+   out: backoff: HTTP 429 from ::1; the next act there waits 286s
+   server hits during open: ['/empty-ns']
+   pacing.json: {'next (s from now)': {'::1': 286, 'x.localhost': -28}, 'backoff': {'::1': 2}}
+

@@ -1,0 +1,38 @@
+$ uv run --project abx python edge.py  (script copied below)
+import collections, unicodedata as u
+from abx import human, cli
+# 1) full sweep: which non-ASCII code points get a physical key, by category/shift
+c = collections.Counter(); ex = {}
+acc = 0
+for cp in range(0x80, 0x110000):
+    ch = chr(cp)
+    try: k = human.key_for_char(ch)
+    except ValueError: continue
+    acc += 1
+    if k["code"]:
+        key = (u.category(ch), k["shift"]); c[key] += 1; ex.setdefault(key, []).append(ch)
+print("accepted non-ASCII code points:", acc)
+for k, v in c.items(): print("physical-key", k, v, "".join(ex[k][:20]))
+# 2) emoji sequences an agent would call 'emoji' (SKILL.md: 'Any printable text ... emoji')
+for s in ["👨‍👩‍👧", "🏳️‍🌈", "‎שלום", "co­op"]:
+    try:
+        cli.parser().parse_args(["type", "e3", s]); print(repr(s), "accepted")
+    except SystemExit as e:
+        print(repr(s), "SystemExit", e.code)
+--- output ---
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200d' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\u200e' is not a single printable character
+usage: abx type [-h] [--clear] ref text
+abx type: error: argument text: cannot type: '\xad' is not a single printable character
+accepted non-ASCII code points: 149546
+physical-key ('Lu', True) 244 ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕ
+physical-key ('Ll', False) 246 àáâãäåçèéêëìíîïñòóôõ
+'👨\u200d👩\u200d👧' SystemExit 2
+'🏳️\u200d🌈' SystemExit 2
+'\u200eשלום' SystemExit 2
+'co\xadop' SystemExit 2
+[exit 0]

@@ -1,0 +1,53 @@
+$ awk '/^## Gates/{exit} {print}' REPORT.md | grep -nE 'rounds pending|not rerun|next verifier|[Nn]eeds a ruling|093d37a( and 0b7ce24)? \(added lines only\)'  # prose above the Gates tables (the tables quote each round's verdict as written)
+matches exit=1 (1 = none)
+
+$ grep -nE 'rounds pending|not rerun|next verifier|[Nn]eeds a ruling|093d37a( and 0b7ce24)? \(added lines only\)' <PR #193 body, fetched with gh pr view --json body after gh pr edit>
+matches exit=1 (1 = none)
+
+$ grep -n '^### ' REPORT.md  # gate sections from report.py
+66:### r1-coder — coder round 1
+79:### r1-verifier — verifier round 1
+94:### rf1-coder — coder round 2
+109:### r2-verifier — verifier round 2
+124:### rf2-coder — coder round 3
+138:### r3-verifier — verifier round 3
+152:### r1-review — code-reviewer round 1
+167:### rvf1-coder — coder round 4
+
+$ grep -noE '(r3-verifier|rvf1-coder)/[a-z0-9*-]+\.txt' REPORT.md  # proof rows and Gates cite these (prose rows: lines < 64)
+6:rvf1-coder/tests-untouched.txt
+37:r3-verifier/e2e-main.txt
+37:r3-verifier/e2e-branch.txt
+38:rvf1-coder/donewhen-tests.txt
+39:rvf1-coder/flows.txt
+40:r3-verifier/redirect-main.txt
+40:r3-verifier/redirect-branch.txt
+41:r3-verifier/newtab-main.txt
+41:r3-verifier/newtab-branch.txt
+42:rvf1-coder/flows.txt
+43:r3-verifier/mutants.txt
+44:rvf1-coder/unit.txt
+50:r3-verifier/screen-state.txt
+58:r3-verifier/mutants.txt
+
+$ grep -nE 'r3-verifier|rvf1-coder' <PR body>
+23:- #175, real abx on a throwaway Chrome, local sites: b's second 429 after a back waits 272 s (click) / 269 s (open), against 139 s / 143 s on main b4c1679 (`r3-verifier/e2e-branch.txt`, `e2e-main.txt`). The Done-when unit tests pass (`rvf1-coder/donewhen-tests.txt`).
+24:- V1 (open redirects) and V2 (new-tab results), real abx: the third 429 waits 128 s and 137 s, against 131 s and 139 s on main, with the streak ended after the 200 (`r3-verifier/redirect-*.txt`, `newtab-*.txt`). Fake clock, seven 429/200 cycles each: identical to main (`rvf1-coder/flows.txt`).
+25:- Unit suite: 506 passed at d3a19d4 (`rvf1-coder/unit.txt`). 7 of 7 mutants of the rule are killed (`r3-verifier/mutants.txt`).
+
+$ for each cited file in the REPORT.md prose: test -f
+ok r1-review/merge-dryrun.txt
+ok r1-review/verdict.json
+ok r2-verifier/newtab-branch.txt
+ok r3-verifier/e2e-branch.txt
+ok r3-verifier/e2e-main.txt
+ok r3-verifier/mutants.txt
+ok r3-verifier/newtab-branch.txt
+ok r3-verifier/newtab-main.txt
+ok r3-verifier/redirect-branch.txt
+ok r3-verifier/redirect-main.txt
+ok r3-verifier/screen-state.txt
+ok rvf1-coder/donewhen-tests.txt
+ok rvf1-coder/flows.txt
+ok rvf1-coder/tests-untouched.txt
+ok rvf1-coder/unit.txt

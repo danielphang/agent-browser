@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>Shadow</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}</style>
+<body>
+<h1>Tee times</h1>
+<tee-results></tee-results>
+<script>
+// #167: a web component that renders its results into an open shadow root 1.5 s after loading, with a nested
+// component of its own; document.body.innerText contains none of it.
+customElements.define("tee-note", class extends HTMLElement {
+  connectedCallback() { this.attachShadow({mode: "open"}).innerHTML = "<p>Nested note ready</p>"; }
+});
+customElements.define("tee-results", class extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({mode: "open"}), style = "<style>p { color: darkgreen }</style>";
+    root.innerHTML = style + "<p>Searching tee times</p>";
+    setTimeout(() => { root.innerHTML = style + "<div><p><b>3</b> tee times found</p><tee-note></tee-note></div>"; }, 1500);
+  }
+});
+</script>
+<script src=probe.js></script>
+</body>

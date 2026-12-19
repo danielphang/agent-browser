@@ -1,0 +1,127 @@
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+1c0e2f2285ef02e19377be19c6cdb6aba6feab02
+dd3b3f3bccebba701c8c8a6e8406685c34021a37
+dd3b3f3bccebba701c8c8a6e8406685c34021a37
+$ git log --oneline --first-parent origin/main..HEAD
+1c0e2f22 evidence(#270): r1 coder runs, verdict and REPORT.md
+aad04018 docs(#270): README and DECISIONS for the unreported-check FAIL
+1d3c6aee docs(t_abx): state the unreported-check FAIL as its own docstring bullet (#270)
+6c73096d fix(t_abx): fail every ALL_CHECKS name the run never reported (#270)
+69d1b061 tests for #270
+$ git log --merges origin/main..HEAD (merge commits on the branch)
+$ git show --stat --format='%H %s' 69d1b061 -- abx/tests stealth-check/t_abx.py
+69d1b0611ef5e1ed8fbbb74e029c781e49c6f38f tests for #270
+
+ abx/tests/test_it_status.py | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+$ git show 69d1b061 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'  (removed lines in the tests commit)
+0
+$ git log -p --first-parent --no-merges 69d1b061..HEAD -- abx/tests stealth-check/t_abx.py
+commit 1d3c6aeecfc078792000231feb98380a4c341294
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 16:19:57 2026 -0800
+
+    docs(t_abx): state the unreported-check FAIL as its own docstring bullet (#270)
+    
+    Keeps the docstring change to added lines.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5676a045..a43e75f4 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -16,8 +16,9 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
+ - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
+ - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
+   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
+-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1. Each ALL_CHECKS name that no
+-  line reported (the run never reached its check) gets a FAIL line at the end, also on a locked screen.
++  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
++- Each ALL_CHECKS name that no line reported (the run never reached its check) gets a FAIL line at the end, also on a
++  locked screen.
+ - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
+ - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+ """
+
+commit 6c73096d076c73f1e13ecbc8561646d1cb62378a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 16:18:32 2026 -0800
+
+    fix(t_abx): fail every ALL_CHECKS name the run never reported (#270)
+    
+    A check_* call dropped from run_checks used to remove its checks from the
+    run with exit 0. fail_unreported() now adds a FAIL row for each ALL_CHECKS
+    name that no row carries, through a new record() that check() shares, so a
+    locked screen cannot turn it into NOT-EXERCISED. Names match exactly:
+    ALL_CHECKS[70] now reports under its own name, with --max N in the detail.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 2400ef9d..5676a045 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -16,7 +16,8 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
+ - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
+ - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
+   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
+-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
++  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1. Each ALL_CHECKS name that no
++  line reported (the run never reached its check) gets a FAIL line at the end, also on a locked screen.
+ - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
+ - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+ """
+@@ -90,9 +91,20 @@ def check(name, ok, detail="", design="", gating=True, locked_out=False):
+         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
+     else:
+         status = ("PASS" if ok else "FAIL") if gating else "INFO"
++    record(status, name, detail, design)
++    return ok
++
++
++def record(status, name, detail, design):
+     RESULTS.append((status, name, str(detail), design))
+     print(f"{status} {name} — {detail}" + (f"  [{design}]" if design else ""), flush=True)
+-    return ok
++
++
++def fail_unreported():
++    reported = {name for _, name, *_ in RESULTS}
++    for name in ALL_CHECKS:
++        if name not in reported:
++            record("FAIL", name, "not reported: nothing in the run checked it", "#270")
+ 
+ 
+ def exit_code(results):
+@@ -2543,10 +2555,10 @@ def run_checks():
+         note = next((i for i, ln in enumerate(dl) if "rest of the page is behind" in ln), -1)
+         drawer = next((i for i, ln in enumerate(dl) if '"Menu drawer"' in ln), -1)
+         books = sum('button "Book row' in ln for ln in dl)
+-        check(ALL_CHECKS[70] + f" --max {cap}",
++        check(ALL_CHECKS[70],
+               o.code == 0 and d.code == 0 and len(dl) > 2 and '- dialog "Sign up for offers"' in dl[2]
+               and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
+-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
++              f"--max {cap} open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+               f"drawer at={drawer} book rows={books} last={dl[-1] if dl else None!r}", "issue #3, #40")
+ 
+     o = abx("open", BASE + "/headlessmodal.html?tag=headlessmodal")
+@@ -2856,6 +2868,7 @@ def run_checks():
+               if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
+         check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
+               gating=False)
++    fail_unreported()
+     return exit_code(RESULTS)
+ 
+ 
+$ git diff --numstat 69d1b061 HEAD -- abx/tests stealth-check/t_abx.py
+17	3	stealth-check/t_abx.py
+$ git diff 69d1b061 HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'  (removed/changed test lines)
+-    return ok
+-        check(ALL_CHECKS[70] + f" --max {cap}",
+-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+$ git diff --stat origin/main...HEAD -- abx/abx abx/tests/test_allowlist.py TELLS.md  (abx code, allowlist, tells)
+[end; empty stat = untouched]

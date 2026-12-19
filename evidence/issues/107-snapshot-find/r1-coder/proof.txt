@@ -1,0 +1,28 @@
+$ proof: format_snapshot on a 2000-button page (tests/test_snapshot.big_fixture) and the 27-node fixture
+full outline chars: 74949
+--find 'BUTTON NUMBER 2009' chars: 67
+https://example.com/tee · Big
+- button "Button number 2009" [e3009]
+
+--- find='7:10' (all_nodes=True)
+https://example.com/tee · Tee Times
+- listbox "Times" [e100]
+  - option "7:10 AM" [e103]
+--- find='home' (all_nodes=True)
+https://example.com/tee · Tee Times
+- navigation "Main" [e35]
+  - link "Home" [e38] -> https://example.com/
+--- find='nothing here' (all_nodes=True)
+https://example.com/tee · Tee Times
+(nothing matches "nothing here")
+exit=0
+
+$ abx snapshot --help
+usage: abx snapshot [-h] [--all] [--max MAX] [--find TEXT]
+
+options:
+  -h, --help   show this help message and exit
+  --all        every named node, not just interactive ones
+  --max MAX
+  --find TEXT  only elements whose role or name has TEXT, plus their ancestors
+exit=0

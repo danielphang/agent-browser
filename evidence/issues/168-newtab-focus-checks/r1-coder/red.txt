@@ -1,0 +1,222 @@
+$ git rev-parse HEAD  # tests commit
+8c18cf05b791c4835c40de75e255ac1aa5fec101
+$ cd abx && uv run pytest -q tests/test_it_focus.py
+FFFFFFFF.                                                                [100%]
+=================================== FAILURES ===================================
+_________________ test_every_new_tab_click_is_info_not_a_steal _________________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+
+    def test_every_new_tab_click_is_info_not_a_steal(t):
+>       lines = focus_lines(t, [while_running(c) for c in NEWTABS])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_it_focus.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+chrome_front = [(10.5, 12.2), (20.5, 22.2), (25.5, 27.2)]
+cmds = [(('open', 'http://127.0.0.1:8771/index.html?tag=it'), 'ok\n', 0.0, 1.0), (('click', 'e19'), 'ok\nnew tab: http://127.....0.0.1:8771/leaveguard.html\n', 20.0, 22.5), (('back',), 'ok\n', 22.6, 23.5), (('snapshot',), 'ok\n', 24.0, 24.5), ...]
+
+    def focus_lines(t, chrome_front, cmds=RUN):
+        """Run the harness's focus checks on `cmds` and lsappinfo samples every 0.1 s: the test Chrome frontmost inside the
+        `chrome_front` intervals, the operator's app otherwise. Returns {check name: [(status, detail)]}."""
+        t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in cmds)
+        t.SAMPLES.extend((i / 10, TEST_CHROME if any(a <= i / 10 <= b for a, b in chrome_front) else OPERATOR, TEST_CHROME)
+                         for i in range(600))
+>       t.check_focus(LAUNCH[3])
+        ^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'check_focus'. Did you mean: 'check_caps'?
+
+tests/test_it_focus.py:56: AttributeError
+________________ test_a_steal_by_any_other_command_still_fails _________________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+
+    def test_a_steal_by_any_other_command_still_fails(t):
+>       lines = focus_lines(t, [while_running(c) for c in NEWTABS] + [while_running(ARM, 0.4, -0.1)])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_it_focus.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+chrome_front = [(10.5, 12.2), (20.5, 22.2), (25.5, 27.2), (28.599999999999998, 28.9)]
+cmds = [(('open', 'http://127.0.0.1:8771/index.html?tag=it'), 'ok\n', 0.0, 1.0), (('click', 'e19'), 'ok\nnew tab: http://127.....0.0.1:8771/leaveguard.html\n', 20.0, 22.5), (('back',), 'ok\n', 22.6, 23.5), (('snapshot',), 'ok\n', 24.0, 24.5), ...]
+
+    def focus_lines(t, chrome_front, cmds=RUN):
+        """Run the harness's focus checks on `cmds` and lsappinfo samples every 0.1 s: the test Chrome frontmost inside the
+        `chrome_front` intervals, the operator's app otherwise. Returns {check name: [(status, detail)]}."""
+        t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in cmds)
+        t.SAMPLES.extend((i / 10, TEST_CHROME if any(a <= i / 10 <= b for a, b in chrome_front) else OPERATOR, TEST_CHROME)
+                         for i in range(600))
+>       t.check_focus(LAUNCH[3])
+        ^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'check_focus'. Did you mean: 'check_caps'?
+
+tests/test_it_focus.py:56: AttributeError
+__________ test_chrome_left_in_front_after_any_new_tab_click_fails[0] __________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+left = 0
+
+    @pytest.mark.parametrize("left", range(3))
+    def test_chrome_left_in_front_after_any_new_tab_click_fails(t, left):
+        front = [while_running(c, after=1.2 if i == left else -0.3) for i, c in enumerate(NEWTABS)]
+>       lines = focus_lines(t, front)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_it_focus.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+chrome_front = [(10.5, 13.7), (20.5, 22.2), (25.5, 27.2)]
+cmds = [(('open', 'http://127.0.0.1:8771/index.html?tag=it'), 'ok\n', 0.0, 1.0), (('click', 'e19'), 'ok\nnew tab: http://127.....0.0.1:8771/leaveguard.html\n', 20.0, 22.5), (('back',), 'ok\n', 22.6, 23.5), (('snapshot',), 'ok\n', 24.0, 24.5), ...]
+
+    def focus_lines(t, chrome_front, cmds=RUN):
+        """Run the harness's focus checks on `cmds` and lsappinfo samples every 0.1 s: the test Chrome frontmost inside the
+        `chrome_front` intervals, the operator's app otherwise. Returns {check name: [(status, detail)]}."""
+        t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in cmds)
+        t.SAMPLES.extend((i / 10, TEST_CHROME if any(a <= i / 10 <= b for a, b in chrome_front) else OPERATOR, TEST_CHROME)
+                         for i in range(600))
+>       t.check_focus(LAUNCH[3])
+        ^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'check_focus'. Did you mean: 'check_caps'?
+
+tests/test_it_focus.py:56: AttributeError
+__________ test_chrome_left_in_front_after_any_new_tab_click_fails[1] __________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+left = 1
+
+    @pytest.mark.parametrize("left", range(3))
+    def test_chrome_left_in_front_after_any_new_tab_click_fails(t, left):
+        front = [while_running(c, after=1.2 if i == left else -0.3) for i, c in enumerate(NEWTABS)]
+>       lines = focus_lines(t, front)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_it_focus.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+chrome_front = [(10.5, 12.2), (20.5, 23.7), (25.5, 27.2)]
+cmds = [(('open', 'http://127.0.0.1:8771/index.html?tag=it'), 'ok\n', 0.0, 1.0), (('click', 'e19'), 'ok\nnew tab: http://127.....0.0.1:8771/leaveguard.html\n', 20.0, 22.5), (('back',), 'ok\n', 22.6, 23.5), (('snapshot',), 'ok\n', 24.0, 24.5), ...]
+
+    def focus_lines(t, chrome_front, cmds=RUN):
+        """Run the harness's focus checks on `cmds` and lsappinfo samples every 0.1 s: the test Chrome frontmost inside the
+        `chrome_front` intervals, the operator's app otherwise. Returns {check name: [(status, detail)]}."""
+        t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in cmds)
+        t.SAMPLES.extend((i / 10, TEST_CHROME if any(a <= i / 10 <= b for a, b in chrome_front) else OPERATOR, TEST_CHROME)
+                         for i in range(600))
+>       t.check_focus(LAUNCH[3])
+        ^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'check_focus'. Did you mean: 'check_caps'?
+
+tests/test_it_focus.py:56: AttributeError
+__________ test_chrome_left_in_front_after_any_new_tab_click_fails[2] __________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+left = 2
+
+    @pytest.mark.parametrize("left", range(3))
+    def test_chrome_left_in_front_after_any_new_tab_click_fails(t, left):
+        front = [while_running(c, after=1.2 if i == left else -0.3) for i, c in enumerate(NEWTABS)]
+>       lines = focus_lines(t, front)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_it_focus.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+chrome_front = [(10.5, 12.2), (20.5, 22.2), (25.5, 28.7)]
+cmds = [(('open', 'http://127.0.0.1:8771/index.html?tag=it'), 'ok\n', 0.0, 1.0), (('click', 'e19'), 'ok\nnew tab: http://127.....0.0.1:8771/leaveguard.html\n', 20.0, 22.5), (('back',), 'ok\n', 22.6, 23.5), (('snapshot',), 'ok\n', 24.0, 24.5), ...]
+
+    def focus_lines(t, chrome_front, cmds=RUN):
+        """Run the harness's focus checks on `cmds` and lsappinfo samples every 0.1 s: the test Chrome frontmost inside the
+        `chrome_front` intervals, the operator's app otherwise. Returns {check name: [(status, detail)]}."""
+        t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in cmds)
+        t.SAMPLES.extend((i / 10, TEST_CHROME if any(a <= i / 10 <= b for a, b in chrome_front) else OPERATOR, TEST_CHROME)
+                         for i in range(600))
+>       t.check_focus(LAUNCH[3])
+        ^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'check_focus'. Did you mean: 'check_caps'?
+
+tests/test_it_focus.py:56: AttributeError
+__________ test_front_put_back_by_the_harness_is_not_a_restore_by_abx __________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+
+    def test_front_put_back_by_the_harness_is_not_a_restore_by_abx(t):
+        """abx left Chrome in front after the leave-guard click; the harness's own restore before the next command put the
+        operator's app back, so the samples 0.7-1.0 s later look restored."""
+>       t.HARNESS_RESTORES.append(LG1[3] + 0.1)
+        ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'HARNESS_RESTORES'
+
+tests/test_it_focus.py:90: AttributeError
+________________ test_no_new_tab_click_fails_the_restored_check ________________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+
+    def test_no_new_tab_click_fails_the_restored_check(t):
+>       lines = focus_lines(t, [], cmds=[c for c in RUN if c not in NEWTABS])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_it_focus.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+chrome_front = []
+cmds = [(('open', 'http://127.0.0.1:8771/index.html?tag=it'), 'ok\n', 0.0, 1.0), (('snapshot',), 'ok\n', 12.6, 13.0), (('back..., (('snapshot',), 'ok\n', 24.0, 24.5), (('snapshot',), 'ok\n', 27.6, 28.0), (('click', 'e3'), 'ok\n', 28.2, 29.0), ...]
+
+    def focus_lines(t, chrome_front, cmds=RUN):
+        """Run the harness's focus checks on `cmds` and lsappinfo samples every 0.1 s: the test Chrome frontmost inside the
+        `chrome_front` intervals, the operator's app otherwise. Returns {check name: [(status, detail)]}."""
+        t.CMDS.extend(t.R(argv, 0, out, "", t0, t1) for argv, out, t0, t1 in cmds)
+        t.SAMPLES.extend((i / 10, TEST_CHROME if any(a <= i / 10 <= b for a, b in chrome_front) else OPERATOR, TEST_CHROME)
+                         for i in range(600))
+>       t.check_focus(LAUNCH[3])
+        ^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'check_focus'. Did you mean: 'check_caps'?
+
+tests/test_it_focus.py:56: AttributeError
+_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome] _
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-168/stealth-check/t_abx.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108a918b0>
+bundle = 'com.google.Chrome'
+
+    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
+    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
+        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
+        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
+        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
+        ran = []
+    
+        def fake_run(argv, **kw):
+            ran.append(list(argv))
+            out = {"pgrep": f"{TEST_CHROME}\n",
+                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
+            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
+    
+        monkeypatch.setattr(t.subprocess, "run", fake_run)
+        monkeypatch.setattr(t.time, "sleep", lambda s: None)
+        t.restore_front_if_chrome()
+>       assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
+E       assert [['open', '-b...ogle.Chrome']] == [['osascript'...gOtherApps)']]
+E         
+E         At index 0 diff: ['open', '-b', 'com.google.Chrome'] != ['osascript', '-l', 'JavaScript', '-e', 'ObjC.import("Cocoa"); $.NSRunningApplication.runningApplicationWithProcessIdentifier(111).activateWithOptions($.NSApplicationActivateIgnoringOtherApps)']
+E         Use -v to get more diff
+
+tests/test_it_focus.py:116: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_focus.py::test_every_new_tab_click_is_info_not_a_steal
+FAILED tests/test_it_focus.py::test_a_steal_by_any_other_command_still_fails
+FAILED tests/test_it_focus.py::test_chrome_left_in_front_after_any_new_tab_click_fails[0]
+FAILED tests/test_it_focus.py::test_chrome_left_in_front_after_any_new_tab_click_fails[1]
+FAILED tests/test_it_focus.py::test_chrome_left_in_front_after_any_new_tab_click_fails[2]
+FAILED tests/test_it_focus.py::test_front_put_back_by_the_harness_is_not_a_restore_by_abx
+FAILED tests/test_it_focus.py::test_no_new_tab_click_fails_the_restored_check
+FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome]
+8 failed, 1 passed in 0.08s
+[exit 1]

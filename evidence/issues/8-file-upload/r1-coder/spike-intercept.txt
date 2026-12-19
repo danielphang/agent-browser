@@ -1,0 +1,18 @@
+$ uv run --project abx python spike8.py abx 9341 http://127.0.0.1:8791 <throwaway profile> hello.txt
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-8/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-8/abx
+Installed 7 packages in 5ms
+EVENT Target.attachedToTarget {"sessionId": "AD7F66F5F093CE672BBCA55F0C173869", "targetInfo": {"targetId": "8482B4FECD95D3D60463C37757D1BD73", "type": "page", "title": "about:blank", "url": "about:blank", "attached": true, "canAcc
+== A: DOM.setFileInputFiles on #plain, no click
+status: chosen: hello.txt
+== B1: intercept WITHOUT Page.enable, trusted click on #plain
+intercept: {}
+fileChooserOpened events: []
+status: 
+== B2: same, via button that calls hidden input.click()
+status: 
+== B3: click a button that opens nothing
+events after noop: []
+[exit 0]

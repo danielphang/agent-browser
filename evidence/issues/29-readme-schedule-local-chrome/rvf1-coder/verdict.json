@@ -1,0 +1,23 @@
+{
+  "stage": "issue-29-review-fix-wave-1",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "README.md",
+    "skills/browser/SKILL.md",
+    "evidence/issues/29-readme-schedule-local-chrome/review2/cron-recipe-gaps.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-verifier/cron-path.txt",
+    "evidence/issues/29-readme-schedule-local-chrome/r1-verifier/headless-permissions.txt"
+  ],
+  "checks": [
+    {"name": "unit suite green on branch containing origin/main f9f4d38 (cd abx && uv run pytest -q): 241 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed (abx/tests, stealth-check/t_abx.py) vs origin/main", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: README recommends a local scheduler running claude -p, mentions /schedule only as 'Not /schedule'", "result": "pass", "evidence": "issue-proof.txt"},
+    {"name": "integration test (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "Not run per brief (lane A owns its ports); docs-only change. Screen locked (screen-state.txt: com.apple.loginwindow)."}
+  ],
+  "findings": [],
+  "summary": "RV2-S1 fixed in README.md:93-97: the cron/launchd recipe is now `cd /path/to/agent-browser && PATH=\"$HOME/.local/bin:/opt/homebrew/bin:$PATH\" claude -p \"…\" --allowedTools \"Bash(uv run --project abx abx *)\"`, with one parenthetical giving the three reasons. Grounded in headless-allowedtools.txt (cron-like env: env -i, PATH=/usr/bin:/bin): no rule -> abx call BLOCKED; rule but cron PATH -> 'command not found: uv'; recipe shape -> abx ran (usage line printed). Rule syntax 'Bash(prefix *)' is the form `claude --help` documents. Caveat: an ABX_AGENT=x prefix is not matched by the plain rule (BLOCKED); an 'ABX_AGENT=* …' rule works but claude warns it is too broad, so the README keeps the single plain rule (a scheduled check uses the default 'main' agent). Not verified: that '/browser' as a slash command works under -p, so the prompt stays '…'."
+}

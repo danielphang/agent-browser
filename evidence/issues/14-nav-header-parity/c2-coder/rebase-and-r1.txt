@@ -1,0 +1,91 @@
+# rebase of issue/14-nav-header-parity onto origin/main 9260b74 (was based on 9867a6b)
+$ git log --oneline origin/main..HEAD
+3541919 Cite #60 for the hand-typed capture in TELLS.md and DECISIONS.md (#14 R1)
+20bdb73 Verifier r4 evidence for #14: R1 half fixed (#60 filed, PR cites it; TELLS/DECISIONS citations missing, no fix wave); regression main vs branch clean; branch needs rebase (t_abx.py conflict)
+73f5ecf Gatekeeper evidence for #14: gates, REPORT; left open (R1 follow-up filed as #60, citations pending)
+eb3d0e0 Review r3 evidence for #14: code unchanged and correct; R1 hand-typed follow-up still unfiled (orchestrator-owned)
+a334d98 Verifier rf2 evidence for #14: R1 hand-typed follow-up still unfiled
+c872bb8 Review-fix r2 evidence for #14: R1 blocked on orchestrator filing the hand-typed follow-up
+9f26c8e Review r2 evidence for #14: R1 hand-typed follow-up still unfiled; nits carried
+7219087 Verifier rf1 evidence for #14: evidence paths bare for gate.py
+e438814 Verifier rf1 evidence for #14: R1 follow-up still unfiled
+363fa1e Review-fix r1 evidence for #14: hand-typed capture follow-up drafted (R1)
+9ac51c4 Review r1 evidence for #14: nav-header parity PR review
+1d22fb8 Verifier r2 evidence for #14: nav-header parity re-run and extra navigation paths
+8321877 SKILL: click links, open only the user's URL; quote the rule in DECISIONS (#14 r2)
+90f2f23 Verifier r1 evidence for #14: nav-header parity re-run and mutation check
+ed9661b Prove abx open sends typed-URL navigation headers (TELLS B8) (#14)
+4d36987 tests for #14: navigation-header parity checks (open vs link click, B8)
+
+Conflicts and resolutions:
+1. stealth-check/t_abx.py (tests commit, now 4d36987): ALL_CHECKS kept main's list and appended the 3 nav-header names (indices 99-101; the original commit used 46-48, which main now uses for A4/A11 probes). Section 9b (same-tab 'Probe home' click + nav_headers_checks) placed before main's 9a (#106 back closes adopted tab), followed by one 'abx back' so the adopted tab is back on page2.html, its first page, as 9a expects.
+2. TELLS.md (da1d1e8, c87b200): kept main's B5/B6 rows (t_abx.py test names) and the branch's B8 row; dropped the #60 citation (c87b200).
+
+$ git diff origin/main --stat -- . ':!evidence'
+ DECISIONS.md                 | 10 +++++++-
+ TELLS.md                     |  4 +--
+ abx/abx/cli.py               |  1 +
+ skills/browser/SKILL.md      |  6 ++---
+ stealth-check/server.py      |  9 +++++--
+ stealth-check/t_abx.py       | 59 ++++++++++++++++++++++++++++++++++++++++++--
+ stealth-check/www/page2.html |  1 +
+ 7 files changed, 80 insertions(+), 10 deletions(-)
+
+# R1 re-scope (this round, uncommitted at capture time)
+$ git diff -- TELLS.md DECISIONS.md
+diff --git a/DECISIONS.md b/DECISIONS.md
+index cbffd52..eb391d2 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -75,14 +75,15 @@ Each entry: decision · why · evidence. Newest last.
+ - **Honeypot guard (D9):** abx refuses to act on elements that aren't visible or aren't the hit-test target — the doc's
+   honeypot rule is a hard override to block.
+ - **Pacing gains multi-window caps and `Retry-After`** (D1, D12), and gap jitter must have CV ≥ 0.3 (the doc flags < 0.05).
+-- ~~Open, needs a test: whether `Page.navigate` sends different `Sec-Fetch-*`/`Referer` than a typed URL (B8).~~
+-  Tested (#14, 2026-12-04, Chrome 158): `abx open` (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`,
+-  `Sec-Fetch-User: ?1`, `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed
+-  URL — with the same header names and order as a link click (which adds `Referer` and `same-origin`). No code change;
+-  `open` keeps `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
+-  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. Not yet compared with a URL typed by hand (#60; needs an
+-  unlocked screen); the SKILL rule "Click links, don't `open` them … `open` only a URL the user gave you" still applies
+-  because a run of `open`s looks like a run of typed URLs.
++- **`open` sends typed-URL navigation headers (B8).** Tested (#14, 2026-12-04, Chrome 158): `abx open`
++  (`Page.navigate`, transitionType=typed) sends `Sec-Fetch-Site: none`, `Sec-Fetch-User: ?1`,
++  `Upgrade-Insecure-Requests: 1` and no `Referer` — the Fetch Metadata profile of a user-typed URL — with the same
++  header names and order as a link click (which adds `Referer` and `same-origin`). No code change; `open` keeps
++  `Page.navigate`. Guarded by the gating "nav headers" checks in `stealth-check/t_abx.py`
++  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
++  #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click
++  links, don't `open` them … `open` only a URL the user gave you" still applies because a run of `open`s looks like a
++  run of typed URLs.
+ 
+ ## Skill packaging (2026-12-03)
+ - Skill lives at `skills/browser/SKILL.md` (harness-neutral); `.claude/skills/browser` is a relative symlink to it.
+diff --git a/TELLS.md b/TELLS.md
+index 6d963b8..1b1998f 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -28,7 +28,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | B4 | Patched natives (`Function.prototype.toString` ≠ `[native code]`) | no JS injection/stealth plugins | probe `webdriverGetterNative` + more natives | PROBE |
+ | B5 | Background/unfocused tab receiving input (`visibilityState=hidden`, `hasFocus()=false` at click time) | one window per agent (its tab is genuinely foreground) + patchright focus emulation | probe `inputHidden`/`inputUnfocused`; t_abx.py "probe: no input while hidden/unfocused (B5)" | TESTED (0 hidden/unfocused inputs in all 5 layouts — but see B6) |
+ | B6 | Focus emulation side-effect: several tabs report `visible`+`hasFocus()` simultaneously (impossible for a human); detectable by a site comparing its own tabs (BroadcastChannel/localStorage) | never run 2 tabs of the same site at once (pacing: one in-flight per domain); one window per agent | cross-tab probe: two same-origin tabs report focus via BroadcastChannel | TODO (observed in harness: tab-bg & tab-front both focused; t_abx.py prints per-command focus/blur as INFO "B6 focus/blur during …", not gating) |
+-| B8 | Navigation metadata from CDP `Page.navigate` (abx `open`) may differ from a typed URL or a clicked link: `Sec-Fetch-Site/-User`, `Referer`, `Upgrade-Insecure-Requests` (`hdr.fetch_meta.impossible`, `beh.nav.referer_broken`) | prefer clicking the site's own links; `open` only for the entry URL | `t_abx.py` "nav headers" checks: server logs every GET's headers (order kept); `open` vs same-tab and target=_blank link clicks | TESTED (#14, Chrome 158): `open` sends the typed-URL profile (`Sec-Fetch-Site: none`, `-Mode: navigate`, `-Dest: document`, `-User: ?1`, `Upgrade-Insecure-Requests: 1`, no `Referer`), the same from a launch or from an open page; link clicks send `same-origin` + `Referer`; header names and order identical apart from `Referer`. A hand-typed URL was not captured (screen locked) — the reference is the Fetch Metadata spec's user-typed profile. Remaining signal is behavioural: many `open`s = many typed URLs with no Referer (`beh.nav.referer_broken`), hence the SKILL rule to click links |
++| B8 | Navigation metadata from CDP `Page.navigate` (abx `open`) may differ from a typed URL or a clicked link: `Sec-Fetch-Site/-User`, `Referer`, `Upgrade-Insecure-Requests` (`hdr.fetch_meta.impossible`, `beh.nav.referer_broken`) | prefer clicking the site's own links; `open` only for the entry URL | `t_abx.py` "nav headers" checks: server logs every GET's headers (order kept); `open` vs same-tab and target=_blank link clicks | TESTED (#14, Chrome 158): `open` sends the typed-URL profile (`Sec-Fetch-Site: none`, `-Mode: navigate`, `-Dest: document`, `-User: ?1`, `Upgrade-Insecure-Requests: 1`, no `Referer`), the same from a launch or from an open page; link clicks send `same-origin` + `Referer`; header names and order identical apart from `Referer`. A URL typed by hand was not captured; that leg is out of scope (#60, closed by triage: it needs a person at an unlocked screen and cannot change abx or the SKILL rule) — the reference is the Fetch Metadata spec's user-typed profile. Remaining signal is behavioural: many `open`s = many typed URLs with no Referer (`beh.nav.referer_broken`), hence the SKILL rule to click links |
+ | B9 | Request interception / resource blocking (`page.route`, `Fetch.enable`) → no CSS/JS/images fetched, odd timing (`beh.nav.no_assets`) | never route or block anything | server counts asset requests per page load | TODO |
+ | B10 | Side-channel HTTP to the target site from outside the browser (agent uses curl/WebFetch/requests, or `fetch()` via evaluate): tool TLS + UA, no cookies, no page before API (`tls.known_tool`, `hdr.ua.tool` = hard override ≥80, `beh.nav.api_direct`) | SKILL forbids it; abx has no raw-fetch command; evaluate is read-only DOM | review SKILL + abx command list | TODO |
+ | B13 | Iframe access (#9): attaching a CDP session to an out-of-process iframe and reading frame AX trees / `DOM.describeNode`. None of these is page-visible (no domain enabled, no script injected, no `Target.setAutoAttach`/`waitForDebuggerOnStart`, which would pause new frames); input into frames is the page's own trusted mouse/keys routed by Chrome. Residual: the mouse path is planned in the top page, so a frame sees only the moves after the pointer enters it (a person's pointer also enters from the frame's edge) | attach per command only to frames a snapshot lists; never read captcha/vendor frames | t_abx.py "frames: …" (same-origin + cross-site OOPIF on local pages): click reported `isTrusted`; probe-wide checks unchanged. Frames carry no probe yet, so moves-before-click inside a frame is not measured | TESTED locally (`evidence/issues/9-iframes/r1-coder/integration.txt`); in-frame pointer metrics UNTESTED |
+@@ -86,7 +86,7 @@ Every rule in that doc, mapped to our tells. "Intrinsic" = passes because it's r
+ | `net.asn.*`, `net.ip.prior_block`, `net.forwarded.present`, `tcp.os_mismatch` | D5, D6 | intrinsic (home IP, no VPN) |
+ | `tls.*`, `h2.*` | D6 | intrinsic (same Chrome binary as a human) |
+ | `hdr.ua.*`, `hdr.ch.*`, `hdr.accept.*`, `hdr.lang.*`, `hdr.order.*`, `hdr.h2.forbidden` | D6, A9, B7 | intrinsic if we never emulate; parity test TODO |
+-| `hdr.fetch_meta.*`, `hdr.origin.foreign` | B8, B10 | B8 TESTED (#14): `open` = typed-URL metadata, clicks = link metadata; hand-typed capture pending |
++| `hdr.fetch_meta.*`, `hdr.origin.foreign` | B8, B10 | B8 TESTED (#14): `open` = typed-URL metadata, clicks = link metadata; typed-by-hand capture out of scope (#60 closed) |
+ | `hdr.cookie.never_returned` | D14 | intrinsic |
+ | `env.webdriver` | A1 | TESTED |
+ | `env.automation.artefact` | B2 | TESTED |
+
+$ grep -n '#60\|hand-typed\|typed by hand\|typed-by-hand' TELLS.md DECISIONS.md skills/browser/SKILL.md
+TELLS.md:31:| B8 | Navigation metadata from CDP `Page.navigate` (abx `open`) may differ from a typed URL or a clicked link: `Sec-Fetch-Site/-User`, `Referer`, `Upgrade-Insecure-Requests` (`hdr.fetch_meta.impossible`, `be
+TELLS.md:89:| `hdr.fetch_meta.*`, `hdr.origin.foreign` | B8, B10 | B8 TESTED (#14): `open` = typed-URL metadata, clicks = link metadata; typed-by-hand capture out of scope (#60 closed) |
+DECISIONS.md:83:  [evidence/issues/14-nav-header-parity/r1-coder/nav-diff.txt]. A capture of the URL typed by hand is out of scope:
+DECISIONS.md:84:  #60 was closed by triage, since it needs a person at an unlocked screen and cannot change abx. The SKILL rule "Click

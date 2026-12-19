@@ -1,0 +1,15 @@
+$ git log --merges --oneline 37b7043c..HEAD
+(end merges)
+$ git diff 37b7043c HEAD --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_range_click.py | 78 +++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_type.py        | 18 ++++++++++
+ 2 files changed, 96 insertions(+)
+$ git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l   (removed or changed lines)
+0
+$ git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^\+[^+]" | wc -l   (added lines)
+96
+$ git diff b29c6ce5 HEAD -- abx/tests/test_allowlist.py | wc -l
+       0
+$ git diff b29c6ce5 HEAD --stat -- abx/abx
+ abx/abx/page.py | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)

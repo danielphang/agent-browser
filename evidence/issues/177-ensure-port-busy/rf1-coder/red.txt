@@ -1,0 +1,171 @@
+# red: new test only, chrome.py unchanged at b65eb08
+$ cd abx && uv run pytest -q tests/test_launch.py -k json_that_is_not
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": null}] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092d0510>
+capsys = <_pytest.capture.CaptureFixture object at 0x108ef8ad0>
+calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...er-check'], ['lsof', '-b', '-nP', '-t', '-iTCP:65274', '-sTCP:LISTEN'], ['ps', '-ww', '-o', 'command=', '-p', '73587']]
+body = b'{"webSocketDebuggerUrl": null}'
+
+    @pytest.mark.parametrize("body", [b'{"webSocketDebuggerUrl": null}', b'{"webSocketDebuggerUrl": ""}', b"[]", b'"x"'])
+    def test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program(tmp_path, monkeypatch, capsys, calls, body):
+        """Chrome's /json/version always carries a websocket URL; a null one made abx launch Chrome onto the held port."""
+>       test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls, 200,
+                                                                             body)
+
+tests/test_launch.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092d0510>
+capsys = <_pytest.capture.CaptureFixture object at 0x108ef8ad0>
+calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...er-check'], ['lsof', '-b', '-nP', '-t', '-iTCP:65274', '-sTCP:LISTEN'], ['ps', '-ww', '-o', 'command=', '-p', '73587']]
+status = 200, body = b'{"webSocketDebuggerUrl": null}'
+
+    @pytest.mark.parametrize("status,body", [(404, b"File not found"), (200, b"<html>someone's dev server</html>")])
+    def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls,
+                                                                             status, body):
+        """Measured in #177: with `python3 -m http.server` on the port, abx launched Chrome, failed after 15 s with
+        `RuntimeError: Chrome did not open port`, and left that Chrome on the profile for every later command to trip on."""
+        port = free_port()
+        server = serve(port, lambda n: (0, status, body))
+        try:
+            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, port, tmp_path / "profile")
+        finally:
+            stop(server)
+>       assert line.startswith(f"error: port {port} is in use by another program"), line
+E       AssertionError: error: nothing answered on port 65274 within 15 s (pid 73587: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/pytest -q tests/test_launch.py -k json_that_is_not)
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x1092e96b0>('error: port 65274 is in use by another program')
+E        +    where <built-in method startswith of str object at 0x1092e96b0> = 'error: nothing answered on port 65274 within 15 s (pid 73587: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/pytest -q tests/test_launch.py -k json_that_is_not)'.startswith
+
+tests/test_launch.py:112: AssertionError
+_ test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": ""}] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108ed02b0>
+capsys = <_pytest.capture.CaptureFixture object at 0x1092a6850>
+calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...er-check'], ['lsof', '-b', '-nP', '-t', '-iTCP:65360', '-sTCP:LISTEN'], ['ps', '-ww', '-o', 'command=', '-p', '73587']]
+body = b'{"webSocketDebuggerUrl": ""}'
+
+    @pytest.mark.parametrize("body", [b'{"webSocketDebuggerUrl": null}', b'{"webSocketDebuggerUrl": ""}', b"[]", b'"x"'])
+    def test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program(tmp_path, monkeypatch, capsys, calls, body):
+        """Chrome's /json/version always carries a websocket URL; a null one made abx launch Chrome onto the held port."""
+>       test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls, 200,
+                                                                             body)
+
+tests/test_launch.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108ed02b0>
+capsys = <_pytest.capture.CaptureFixture object at 0x1092a6850>
+calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...er-check'], ['lsof', '-b', '-nP', '-t', '-iTCP:65360', '-sTCP:LISTEN'], ['ps', '-ww', '-o', 'command=', '-p', '73587']]
+status = 200, body = b'{"webSocketDebuggerUrl": ""}'
+
+    @pytest.mark.parametrize("status,body", [(404, b"File not found"), (200, b"<html>someone's dev server</html>")])
+    def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls,
+                                                                             status, body):
+        """Measured in #177: with `python3 -m http.server` on the port, abx launched Chrome, failed after 15 s with
+        `RuntimeError: Chrome did not open port`, and left that Chrome on the profile for every later command to trip on."""
+        port = free_port()
+        server = serve(port, lambda n: (0, status, body))
+        try:
+            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, port, tmp_path / "profile")
+        finally:
+            stop(server)
+>       assert line.startswith(f"error: port {port} is in use by another program"), line
+E       AssertionError: error: nothing answered on port 65360 within 15 s (pid 73587: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/pytest -q tests/test_launch.py -k json_that_is_not)
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x1092e9230>('error: port 65360 is in use by another program')
+E        +    where <built-in method startswith of str object at 0x1092e9230> = 'error: nothing answered on port 65360 within 15 s (pid 73587: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/pytest -q tests/test_launch.py -k json_that_is_not)'.startswith
+
+tests/test_launch.py:112: AssertionError
+__ test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[[]] __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092e9a30>
+capsys = <_pytest.capture.CaptureFixture object at 0x1092a6c10>, calls = []
+body = b'[]'
+
+    @pytest.mark.parametrize("body", [b'{"webSocketDebuggerUrl": null}', b'{"webSocketDebuggerUrl": ""}', b"[]", b'"x"'])
+    def test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program(tmp_path, monkeypatch, capsys, calls, body):
+        """Chrome's /json/version always carries a websocket URL; a null one made abx launch Chrome onto the held port."""
+>       test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls, 200,
+                                                                             body)
+
+tests/test_launch.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092e9a30>
+capsys = <_pytest.capture.CaptureFixture object at 0x1092a6c10>, calls = []
+status = 200, body = b'[]'
+
+    @pytest.mark.parametrize("status,body", [(404, b"File not found"), (200, b"<html>someone's dev server</html>")])
+    def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls,
+                                                                             status, body):
+        """Measured in #177: with `python3 -m http.server` on the port, abx launched Chrome, failed after 15 s with
+        `RuntimeError: Chrome did not open port`, and left that Chrome on the profile for every later command to trip on."""
+        port = free_port()
+        server = serve(port, lambda n: (0, status, body))
+        try:
+            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, port, tmp_path / "profile")
+        finally:
+            stop(server)
+>       assert line.startswith(f"error: port {port} is in use by another program"), line
+E       AssertionError: error: TypeError: list indices must be integers or slices, not str
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x1092bf4b0>('error: port 65456 is in use by another program')
+E        +    where <built-in method startswith of str object at 0x1092bf4b0> = 'error: TypeError: list indices must be integers or slices, not str'.startswith
+
+tests/test_launch.py:112: AssertionError
+_ test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program["x"] __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092078a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x1092d1cd0>, calls = []
+body = b'"x"'
+
+    @pytest.mark.parametrize("body", [b'{"webSocketDebuggerUrl": null}', b'{"webSocketDebuggerUrl": ""}', b"[]", b'"x"'])
+    def test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program(tmp_path, monkeypatch, capsys, calls, body):
+        """Chrome's /json/version always carries a websocket URL; a null one made abx launch Chrome onto the held port."""
+>       test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls, 200,
+                                                                             body)
+
+tests/test_launch.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1273/test_json_that_is_not_chromes_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092078a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x1092d1cd0>, calls = []
+status = 200, body = b'"x"'
+
+    @pytest.mark.parametrize("status,body", [(404, b"File not found"), (200, b"<html>someone's dev server</html>")])
+    def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls,
+                                                                             status, body):
+        """Measured in #177: with `python3 -m http.server` on the port, abx launched Chrome, failed after 15 s with
+        `RuntimeError: Chrome did not open port`, and left that Chrome on the profile for every later command to trip on."""
+        port = free_port()
+        server = serve(port, lambda n: (0, status, body))
+        try:
+            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, port, tmp_path / "profile")
+        finally:
+            stop(server)
+>       assert line.startswith(f"error: port {port} is in use by another program"), line
+E       AssertionError: error: TypeError: string indices must be integers, not 'str'
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x1092bfb40>('error: port 65458 is in use by another program')
+E        +    where <built-in method startswith of str object at 0x1092bfb40> = "error: TypeError: string indices must be integers, not 'str'".startswith
+
+tests/test_launch.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": null}]
+FAILED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": ""}]
+FAILED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[[]]
+FAILED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program["x"]
+4 failed, 7 deselected in 32.35s
+exit=1

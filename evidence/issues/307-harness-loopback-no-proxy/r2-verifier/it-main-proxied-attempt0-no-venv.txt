@@ -1,0 +1,15 @@
+$ env -u no_proxy -u NO_PROXY http_proxy=http://127.0.0.1:8897 https_proxy=http://127.0.0.1:8897 HTTP_PROXY=http://127.0.0.1:8897 HTTPS_PROXY=http://127.0.0.1:8897 ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py   # tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree-r2 HEAD=git archive origin/main; started 2026-12-19 03:09:08
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree-r2/abx
+  × Failed to build `abx @
+  │ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree-r2/abx`
+  ├─▶ Failed to resolve requirements from `build-system.requires`
+  ├─▶ No solution found when resolving: `hatchling`
+  ├─▶ Request failed after 3 retries in 10.3s
+  ├─▶ Failed to fetch: `https://pypi.org/simple/hatchling/`
+  ├─▶ error sending request for url (https://pypi.org/simple/hatchling/)
+  ├─▶ client error (Connect)
+  ╰─▶ tunnel error: unsuccessful
+[exit 1] finished 2026-12-19 03:09:18
+# proxy log lines:        8

@@ -1,0 +1,24 @@
+{
+  "stage": "issue-19-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 19",
+    "abx/abx/chrome.py", "abx/abx/cli.py", "abx/abx/cdp.py", "abx/tests/test_allowlist.py", "abx/tests/test_status.py",
+    "abx/tests/test_platform.py", "abx/tests/CONTRACT.md", "stealth-check/t_abx.py", "stealth-check/server.py",
+    "README.md", "skills/browser/SKILL.md", "DESIGN-abx.md", "DECISIONS.md", "TELLS.md"],
+  "checks": [
+    {"name": "red: 25 of 26 new tests in tests/test_profiles.py fail on main (no --profile, no profile_settings/user_data_dir); the 1 passing one is the matching-env regression guard", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green (186 passed), incl. CDP allowlist (no new CDP method)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no test file changed after the tests commit b8fcc25", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "live: two named profiles side by side on throwaway Chromes 9336/9337, each agent lands in its own Chrome (ps user-data-dir, page text, separate agent state)", "result": "pass", "evidence": "live-profiles.txt"},
+    {"name": "live: stale registry entry on another profile's port prints the mismatch warning on line 2 naming both dirs; matching profiles print none", "result": "pass", "evidence": "live-profiles.txt"},
+    {"name": "live: default Chrome data dir and contradicting ABX_PORT refused with exit 2, nothing launched", "result": "pass", "evidence": "live-profiles.txt"},
+    {"name": "cli: malformed registry (list, string, bool port) and unknown name -> exit 2 with a readable error", "result": "pass", "evidence": "cli-usage-errors.txt"},
+    {"name": "integration stealth-check/t_abx.py regression run", "result": "not-exercised", "evidence": "lane rule: integration (t_abx.py) is lane A only and this coder was not told it is lane A; the unnamed-profile path is unchanged apart from the ps read, which live-profiles.txt exercises"}
+  ],
+  "findings": [
+    {"id": "C1", "severity": "nit", "lens": "correctness", "location": "abx/abx/chrome.py parse_user_data_dir", "claim": "ps prints argv joined by spaces, so a profile dir containing the substring ' --' would be cut short and give a false mismatch warning. Unit tests cover dirs with plain spaces only.", "reproduced": false},
+    {"id": "C2", "severity": "nit", "lens": "fit", "location": "stealth-check/t_profiles.py", "claim": "The live proof ran with the screen locked (frontmost com.apple.loginwindow), so window focus during the two launches was not observed; focus restore is unchanged by this issue.", "reproduced": true}
+  ],
+  "summary": "Named profiles: $ABX_HOME/profiles.json (name -> dir, port), `abx --profile NAME` or ABX_PROFILE_NAME; agent defaults to the profile name; contradicting ABX_PORT/ABX_PROFILE, bad entries and the default Chrome data dir are exit-2 usage errors before Chrome is touched; a Chrome on the port with another --user-data-dir (read with ps, no CDP) adds a warning line. Unit green, live two-profile proof 14/14 on throwaway Chromes."
+}

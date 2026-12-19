@@ -1,0 +1,39 @@
+# C14 row (branch) claims "clicks go by ref, not screenshot coordinates"
+$ grep -n C14 TELLS.md
+51:| C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale (`page.py` clip `scale: 1/devicePixelRatio`); clicks go by ref, not screenshot coordinates | t_abx.py "screenshot" checks only that a PNG is written, not its size | TODO (no size check) |
+
+$ grep -n "click a ref\|def target_arg" -A0 abx/abx/cli.py; sed -n 31,36p
+67:    sub.add_parser("click", help="click a ref (e12) or a point (300,200)").add_argument("target", type=target_arg)
+def target_arg(s):
+    if m := re.fullmatch(r"e(\d+)", s):
+        return int(m.group(1))
+    if m := re.fullmatch(r"(-?[\d.]+),(-?[\d.]+)", s):
+        return float(m.group(1)), float(m.group(2))
+    raise argparse.ArgumentTypeError(f"expected a ref like e12 or a point like 300,200, got {s!r}")
+
+$ sed -n 106,119p skills/browser/SKILL.md
+- `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
+  with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
+  image can be used directly with `abx click <x>,<y>`.
+- `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
+  `error: timeout …` (exit 1) if it never appears.
+
+Act (paced per site; the pointer moves like a hand, so each takes a moment):
+
+- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s).
+- `abx click <eN>` — click an element from the latest snapshot. Scrolls it into view with the mouse wheel if needed
+  (about 1 s per screenful — for a target many screens away, `abx scroll` there first).
+  Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`, `(off-screen)`.
+  `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
+  located from a screenshot. Points outside the visible page are refused.
+
+$ sed -n 181,186p abx/abx/page.py
+    async def screenshot(self, path):
+        """Viewport PNG in CSS pixels, so a point in the image is a point for `click x,y`."""
+        w, h, x, y = await self.viewport()
+        clip = {"x": x, "y": y, "width": w, "height": h, "scale": 1 / await self.eval("devicePixelRatio")}
+        data = (await self.send("Page.captureScreenshot", {"format": "png", "clip": clip}))["data"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+$ grep -n "point" stealth-check/t_abx.py (any gating check of a point click / screenshot size?)
+grep exit=1

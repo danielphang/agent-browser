@@ -1,0 +1,67 @@
+{
+  "stage": "issue-168-fix",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 168",
+    "evidence/issues/168-newtab-focus-checks/INTENT.md",
+    "evidence/issues/168-newtab-focus-checks/REPORT.md",
+    "evidence/issues/168-newtab-focus-checks/r1-review/verdict.json",
+    "evidence/issues/168-newtab-focus-checks/r1-review/blind-samples.txt",
+    "evidence/issues/168-newtab-focus-checks/r1-review/blind_samples.py",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/replay_unlocked.py",
+    "evidence/issues/168-newtab-focus-checks/r1-coder/flakes.txt",
+    "stealth-check/t_abx.py (monitor, restore_front_if_chrome, check_focus, run_checks launch check)",
+    "abx/abx/chrome.py (parse_front, frontmost, activate_cmd, restore_front)",
+    "abx/tests/test_it_focus.py",
+    "abx/tests/test_focus.py (GHOSTTY fixture)",
+    "DECISIONS.md (#168 sections)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: test_samples_that_never_saw_a_front_pid_fail committed alone (76c1826) and red on the unfixed harness for the finding's reason: no-steal ['PASS'] and restored ['PASS', 'PASS', 'PASS'] on samples whose front pid is always None (1 failed, 9 passed)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "R168-1 closed: the reviewer's blind_samples.py on the fixed harness gives 'FAIL focus: no focus steal ... samples=200 with a front pid=0' and 'FAIL focus: frontmost app restored after new-tab click ... [None, None, None, None]', gating FAILs: 2 (before the fix: 0, repro-before.txt)",
+      "result": "pass",
+      "evidence": "repro-after.txt"
+    },
+    {
+      "name": "each half of the fix is pinned: reverting the no-steal gate to len(SAMPLES) > 10, or the restored gate to bool(after), each fails test_samples_that_never_saw_a_front_pid_fail (1 failed, 9 passed); unmutated 10 passed",
+      "result": "pass",
+      "evidence": "mutation.txt"
+    },
+    {
+      "name": "full unit suite at 313acb1 (cd abx && uv run pytest -q): 551 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "no false FAIL on real data: the r1 verifier's replay_unlocked.py over 9 recorded UNLOCKED runs gives identical statuses before (a2c720a) and after the fix, 9/9; every real sample carries a front pid (e.g. samples=751 with a front pid=751) and every restored window holds the operator's pid",
+      "result": "pass",
+      "evidence": "replay-unlocked-compare.txt"
+    },
+    {
+      "name": "tests-untouched diff for this wave (a2c720a..313acb1, no merge commits): abx/tests/test_it_focus.py +10/-0; stealth-check/t_abx.py +4/-2 (the no-steal gate and the restored gate in check_focus) - changed harness lines, recorded in DECISIONS.md 'Harness focus checks fail on samples with no front pid' and needing this round's verifier's ruling; no abx/abx, allowlist, pyproject or TELLS.md change, so no new CDP method or tell",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at 313acb1's harness (lane A, screen locked), run 2: 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal 'samples=2335 with a front pid=2335', 3 restored lines click e23/e8/e8), exit 0; run 1 FAILed only on the #34 wait-popup check, known flake #149 (open), popup never requested (flake.txt: popup=1 in headers.jsonl 0 times)",
+      "result": "pass",
+      "evidence": "integration-run2.txt"
+    },
+    {
+      "name": "issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt and screen-state-run2.txt: frontmost com.apple.loginwindow (screen locked); left for #158 as the issue says"
+    }
+  ],
+  "findings": [],
+  "summary": "R168-1 reproduced at a2c720a (repro-before.txt: 0 gating FAILs with every sample's front pid None). Fix 313acb1 changes two conditions in check_focus and adds no code path: the no-steal gate counts samples that carry a front pid (and prints the count) instead of samples taken, and each restored-after-new-tab line needs at least one pid in its window (any(after) instead of bool(after)). Both are the existing 'the instrument has data' guards, corrected to count observations, so a blind chrome.frontmost() now FAILs the run (repro-after.txt: 2 gating FAILs). Test 76c1826 feeds pid-less samples and expects FAIL on both; it was red before the fix and each half of the fix is pinned by mutation. On 9 recorded unlocked runs every sample carries a pid and statuses are unchanged. Left alone on purpose: the launch check (one frontmost() read after abx open); a blind frontmost() blinds the monitor for the whole run, so the no-steal gate already fails that run. Unit 551 passed; integration (locked) 121 PASS / 0 FAIL / 5 not exercised on the rerun, the first run's only FAIL was flake #149. The two changed t_abx.py lines need this round's verifier's ruling in DECISIONS.md. The R168-2 nit was not in this wave's list and is untouched. No Comment Sicko pass (no subagent tool in this role); the diff adds no comments."
+}

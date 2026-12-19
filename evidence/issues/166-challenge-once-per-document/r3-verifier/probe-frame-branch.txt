@@ -1,0 +1,27 @@
+$ /Users/dphang/dev/agent-browser-wt/issue-166/evidence/issues/166-challenge-once-per-document/r2-verifier/probe-frame.py /Users/dphang/dev/agent-browser-wt/issue-166 branch-r3 stealth-check/www
+code root: /Users/dphang/dev/agent-browser-wt/issue-166 (branch-r3) git: d944f3b
+started 2026-12-05 21:11:14
+
+== S6 captcha frame inside a cross-site iframe on a paced [::1] page; snapshot, act, snapshot
+   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-xhz7eb50/S6-captcha-frame-inside-a-cross-site-ifr
+  $ abx open http://[::1]:8781/frames.html?captcha=1
+    exit=0 4.4s pacing.json mult=None
+    ok
+    url=http://[::1]:8781/frames.html?captcha=1 title=Frames
+  $ abx snapshot
+    exit=3 0.3s pacing.json mult=2.0
+    error: challenge
+    challenge: captcha (google.com/recaptcha) — ask the user to solve it in the "vf" window, then continue
+  $ abx click e8
+    exit=0 3.7s pacing.json mult=2.0
+    ok
+    url=http://[::1]:8781/frames.html?captcha=1 title=Frames
+    stderr: paced: waiting 1.2s
+  $ abx snapshot
+    exit=3 0.2s pacing.json mult=2.0
+    error: challenge
+    challenge: captcha (google.com/recaptcha) — ask the user to solve it in the "vf" window, then continue
+  RESULT S6 second snapshot exit=3 mult=2.0 (the frame check never left the page)
+
+finished 2026-12-05 21:11:26; Chrome on 9335 with /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-branch-r3-xhz7eb50/profile killed
+[exit 0]

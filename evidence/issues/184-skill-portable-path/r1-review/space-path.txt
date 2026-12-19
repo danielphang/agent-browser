@@ -1,0 +1,13 @@
+# SKILL.md:18,23 placeholders filled in literally, on a clone whose path has a space
+root=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/My Projects/agent-browser
+$ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/My Projects/agent-browser/abx abx --help    (as written: unquoted)
+error: Failed to spawn: `Projects/agent-browser/abx`
+  Caused by: No such file or directory (os error 2)
+[exit 2]
+$ uv run --project "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/My Projects/agent-browser/abx" abx --help    (quoted)
+usage: abx [-h] [--profile NAME]
+[exit 0]
+$ realpath /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/My Projects/agent-browser/.claude/skills/browser/../..    (SKILL.md:18 as written: unquoted)
+realpath: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rev184/My: No such file or directory
+realpath: Projects/agent-browser/.claude/skills/browser/../..: No such file or directory
+[exit 1]

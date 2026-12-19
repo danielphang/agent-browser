@@ -1,0 +1,29 @@
+{
+  "stage": "06-verify-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 62; gh issue view 98",
+    "evidence/issues/62-outer-zero-hidden/r1-verifier/verdict.json, outer-zero-scan.txt, scan_outer_zero.py",
+    "evidence/issues/62-outer-zero-hidden/REPORT.md",
+    "TELLS.md (A12 row, env.headless.traits coverage row)",
+    "DECISIONS.md (#62 entry)",
+    "stealth-check/www/probe.js:150-158 (post at start, kick at 150 ms, interval 1000 ms)",
+    "stealth-check/t_abx.py:186, 1225-1255 (A4 check uses latest_per_page)",
+    "screen-state.txt files next to the probe logs that contain a zero document"
+  ],
+  "checks": [
+    {"name": "V1 reproduced: verifier's scan re-run gives the same counts (116 logs, 878 documents, 31 logs / 35 documents with outer=[0,0])", "result": "pass", "evidence": "repro-scan.txt"},
+    {"name": "V1 timing and screen claims checked independently: 35 zero reads of 564 reads at t<20 ms, all at t=5-19 ms, none later; logs with a zero document: 15 locked, 3 unlocked (com.anthropic.claudefordesktop frontmost), 13 without screen-state", "result": "pass", "evidence": "repro-timing.txt"},
+    {"name": "fix: TELLS A12 (b) restated as observed repeatedly with counts, cites outer-zero-scan.txt and repro-timing.txt, notes the A4 check does not catch it; coverage row, DECISIONS #62 entry and REPORT.md match", "result": "pass", "evidence": "docs-diff.txt"},
+    {"name": "fix: #98 item 2 narrowed to the duration only (body before/after saved; edited via gh issue edit 98)", "result": "pass", "evidence": "issue-98-body-after.md"},
+    {"name": "unit suite (cd abx && uv run pytest -q): 474 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only change: diff-scope.txt lists only DECISIONS.md and TELLS.md outside evidence/, no abx/, stealth-check/ or skills/ file"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt); the r1-verifier main-vs-branch run still applies"}
+  ],
+  "findings": [],
+  "summary": "V1 reproduced and fixed (docs only). The saved probe logs show A12 form (b) in 35 of 564 reads within 20 ms of document start (t=5-19 ms), 35 documents in 31 of 116 runs, on locked and unlocked screens, each recovering by its next read. TELLS A12 (b), the env.headless.traits coverage row, the DECISIONS #62 entry and REPORT.md now say 'observed repeatedly' with those counts, cite r1-verifier/outer-zero-scan.txt and rf1-coder/repro-timing.txt, and note that t_abx.py's A4 check (latest row per page) does not catch it. #98 item 2 narrowed to the one open part: how long the [0,0] lasts within the first ~150 ms. Unit suite 474 passed; tests untouched. The verifier's proposed issue about the A4 check missing early rows is left to the gatekeeper."
+}

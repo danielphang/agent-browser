@@ -1,0 +1,17 @@
+$ sed -n 49,56p abx/tests/test_output.py
+        cli.main(["text"])
+    out = capsys.readouterr().out.splitlines()
+    assert e.value.code == 0
+    assert out[0] == "ok"
+    assert out[1].startswith("Loved the noodles ")
+    assert out[1] == "Loved the noodles \\ud83d…"
+    rows = [json.loads(ln) for f in fake_chrome.glob("runs/*/actions.jsonl") for ln in f.read_text().splitlines()]
+    assert [(r["command"], r["result"]) for r in rows] == [("text", "ok")]
+$ sed -n 600,606p stealth-check/t_abx.py
+    finally:
+        srv.shutdown()
+        st = json.loads(pacing.read_text())
+        st.pop("caps", None)  # leave ::1 to the 429 check with default caps
+        pacing.write_text(json.dumps(st))
+def check_cut_emoji():
+    """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then

@@ -1,0 +1,35 @@
+{
+  "stage": "issue-14-review-fix-recheck",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/14-nav-header-parity/rf2-coder/verdict.json",
+    "evidence/issues/14-nav-header-parity/rf1-verifier/verdict.json",
+    "TELLS.md:31,84",
+    "DECISIONS.md:83",
+    "PR #59 body"
+  ],
+  "checks": [
+    {"name": "R1: a follow-up issue tracks the hand-typed URL capture (leg c of #14). gh issue searches for hand-typed / typed by hand / hand typed / omnibox return only #14; newest issue is still #58", "result": "fail", "evidence": "r1-recheck.txt"},
+    {"name": "R1: PR #59 body cites the follow-up number. Line 26 still reads 'A follow-up was proposed.' and line 1 still 'Closes #14'", "result": "fail", "evidence": "r1-recheck.txt"},
+    {"name": "R1: TELLS.md:31, TELLS.md:84 and DECISIONS.md:83 cite the follow-up number. No #N on those lines; TELLS:84 still 'hand-typed capture pending'", "result": "fail", "evidence": "r1-recheck.txt"},
+    {"name": "no non-evidence change since r2-verifier (git diff --stat dcddab5 HEAD excluding evidence/ is empty)", "result": "pass", "evidence": "r1-recheck.txt"},
+    {"name": "regression: unit suite, 160 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "regression: integration", "result": "not-exercised", "evidence": "No code or browser behaviour changed since r2-verifier (r1-recheck.txt: empty non-evidence diff), and only lane A runs integration. The last run is r2-coder/integration.txt."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "TELLS.md:31, TELLS.md:84, DECISIONS.md:83, PR #59 body line 26",
+      "claim": "Still open after fix wave 2. This is the third round with the same state. The coder may not file issues, and nobody else has filed the drafted follow-up. Merging PR #59 with 'Closes #14' would close the only issue that tracks leg (c), the hand-typed URL capture, and leave 'hand-typed capture pending' in TELLS and DECISIONS with no tracker. The loop will not converge until the orchestrator files the issue.",
+      "evidence": "r1-recheck.txt",
+      "reproduced": true,
+      "fix": "Orchestrator files the needs-user follow-up drafted in rf1-coder/rf2-coder new_issues. Then four one-line edits: TELLS.md:31 add 'tracked in #N'; TELLS.md:84 'hand-typed capture pending (#N)'; DECISIONS.md:83 add '(#N)'; PR body line 26 'Follow-up: #N'."
+    }
+  ],
+  "summary": "R1 is not fixed. No follow-up issue exists, and the PR body, TELLS B8 and DECISIONS cite none. The state is unchanged from rf1. No code changed since r2. The 160 unit tests pass. Integration was not re-run because browser behaviour did not change. Fixing R1 needs the orchestrator to file the issue; another coder wave cannot fix it."
+}

@@ -1,0 +1,12 @@
+$ curl -s http://127.0.0.1:9335/json/version; /json/protocol | Page.close, Target.closeTarget (throwaway headless Chrome, temp profile)
+{
+   "Browser": "Chrome/158.0.8127.108",
+   "File-Path-Style": "posix",
+   "Protocol-Version": "1.3",
+   "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+   "V8-Version": "15.8.62.84",
+   "WebKit-Version": "537.36 (@5ff9b21a37fbc784561076fb23670ae4694bb605)",
+   "webSocketDebuggerUrl": "ws://127.0.0.1:9335/devtools/browser/3959f306-1227-4a09-b2a8-dc8d09aac5e4"
+}
+{"method": "Page.close", "name": "close", "description": "Tries to close page, running its beforeunload hooks, if any."}
+{"method": "Target.closeTarget", "name": "closeTarget", "description": "Closes the target. If the target is a page that gets closed too.", "parameters": [{"name": "targetId", "$ref": "TargetID"}], "returns": [{"name": "success", "description": "Always set to true. If an error occurs, the response indicates protocol error.", "deprecated": true, "type": "boolean"}]}

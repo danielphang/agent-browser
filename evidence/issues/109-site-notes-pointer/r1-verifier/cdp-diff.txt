@@ -1,0 +1,8 @@
+$ git diff origin/main -- abx/abx | grep -nE "send\(|Runtime\.|Page\.|Target\.|Input\.|Emulation\." (CDP calls added/removed by the change)
+grep-exit=1 (1 = no CDP call touched)
+$ git diff origin/main --stat
+ DESIGN-abx.md                |   4 +-
+ abx/abx/cli.py               |   9 ++++
+ abx/tests/test_site_notes.py | 110 +++++++++++++++++++++++++++++++++++++++++++
+ skills/browser/SKILL.md      |   9 ++--
+ 4 files changed, 128 insertions(+), 4 deletions(-)

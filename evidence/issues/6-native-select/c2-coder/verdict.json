@@ -1,0 +1,33 @@
+{
+  "stage": "issue-6-code",
+  "round": 4,
+  "role": "coder (fresh, burn-down loop 3 carry-over: c2-coder)",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 6 --comments", "gh issue view 49",
+    "evidence/issues/6-native-select/REPORT.md", "evidence/issues/6-native-select/gates.txt",
+    "evidence/issues/6-native-select/INTENT.md", "evidence/issues/6-native-select/r3-verifier/verdict.json",
+    "evidence/issues/6-native-select/r3-verifier/jump-repeat.sh", "evidence/issues/6-native-select/r3-verifier/jump-repeat.txt",
+    "evidence/issues/6-native-select/r3-verifier/jump.html", "evidence/issues/6-native-select/r3-verifier/edge3.html",
+    "abx/abx/cli.py", "abx/abx/page.py", "abx/tests/test_select.py", "stealth-check/t_abx.py", "stealth-check/www/probe.js",
+    "stealth-check/server.py", "skills/browser/SKILL.md", "DECISIONS.md", "TELLS.md", "README.md", "DESIGN-abx.md"],
+  "checks": [
+    {"name": "rebase onto origin/main (6551031): conflicts in t_abx.py, probe.js, README.md, TELLS.md, DECISIONS.md, DESIGN-abx.md, cli.py resolved keeping both; select tells renumbered C15/C16 -> C16/C17 (main's C15 = non-ASCII typing); select: checks moved to ALL_CHECKS[72..74]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "red: 4 of the 5 new loop-3 unit tests fail before the fix (the 5th, the V8 guard, passes before and after on purpose)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite on the rebased branch with the fix: 330 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration t_abx.py on the rebased branch: 74 PASS incl. the 3 select: checks and every check main has (main-vs-branch regression); only FAILs are the 3 focus checks marked NOT EXERCISED: screen locked", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/front-app checks (3)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) at every check; integration.txt FAIL lines say NOT EXERCISED"},
+    {"name": "visible macOS NSMenu (#49): menu over another app, type-ahead into the open menu, second click closes it", "result": "not-exercised", "evidence": "screen-state.txt: screen locked (com.apple.loginwindow) during this loop, although the brief expected it unlocked"},
+    {"name": "tests diff since the rebased tests commit 3648171: 127 added lines, 2 removed (the r2 lines already listed: no_sleep monkeypatch made model-aware, typed == 'Z' relaxed = V5, still awaiting the verifier's ruling); no test removed or skipped", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new CDP method in added abx lines (only Accessibility.getFullAXTree, allowlisted); allowlist tests pass", "result": "pass", "evidence": "allowlist.txt"},
+    {"name": "issue proof re-run on the verifier r3 pages (throwaway Chrome 9356): V8 Go -> Canada 3/3 exit 0 'selected: \"Canada\"', url=...v=ca, trusted input+change; V4 Go -> United States still 'the page changed while selecting (now ...v=gb)'; V7 Rerender -> United States 2/2 'the page replaced the dropdown while selecting', keydowns only Shift+U on the select (no stray keys to body); Rerender -> Canada (wanted option re-renders) exit 0; V9 Cobalt (display:none) refused; V10 fieldset-disabled -> 'cannot select (disabled)'; Shirt -> Medium and Color -> Cyan still selected, progFocus 0", "result": "pass", "evidence": "repro.txt"}
+  ],
+  "findings": [
+    {"id": "C2-1", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py cmd_select selected()",
+     "claim": "The V8 success after a navigation is inferred, not re-read: it assumes the navigation came from the select's change handler. A page that navigates on a keydown alone, with the first key able to select only the wanted option, would be reported as selected. Recorded in DECISIONS.md (loop 3).",
+     "evidence": "DECISIONS.md #6 loop-3 entry; abx/tests/test_select.py test_select_navigation_after_a_seen_pass_through_change_is_not_called_success (the guard for the seen pass-through case)", "reproduced": false},
+    {"id": "C2-2", "severity": "nit", "lens": "stealth", "location": "abx/abx/cli.py cmd_select (TELLS C17 b)",
+     "claim": "Color -> Cyan still passes the CSS-hidden Cobalt on the way (a trusted change to Cobalt first). Refusing a hidden target does not stop type-ahead from passing it; same class as R3-2 / C17(b).",
+     "evidence": "repro.txt (probe ed changes: color Cobalt then Cyan)", "reproduced": true}
+  ],
+  "summary": "Rebased onto origin/main and fixed the open r3 findings. V7: SELECTED_JS takes the wanted index and answers null for a select a change handler replaced without reaching it, so abx stops after that key with 'the page replaced the dropdown while selecting; run snapshot' (no keys typed into body). V8: when the read after a key fails because the document navigated, and no other option was seen selected before, and the keys sent can select only the wanted option (page.type_ahead_target), abx reports selected: plus the new url; otherwise the old 'page changed' error. Nits V9 (display:none options refused) and V10 (fieldset-disabled select says 'cannot select (disabled)') fixed in SELECT_JS. V5 (r2 test change) still needs the verifier's ruling. Unit 330 passed; integration 74 PASS, 3 focus checks not exercised; the visible NSMenu (#49) is not exercised because the screen was locked again."
+}

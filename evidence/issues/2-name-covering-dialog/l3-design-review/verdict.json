@@ -1,0 +1,23 @@
+{
+  "stage": "issue-2-design-review",
+  "round": 1,
+  "role": "design-reviewer",
+  "inputs_read": [
+    "evidence/issues/2-name-covering-dialog/design.md", "evidence/issues/2-name-covering-dialog/POSTMORTEM.md",
+    "evidence/issues/2-name-covering-dialog/gates.txt", "r1-verifier/verdict.json", "r2-verifier/verdict.json",
+    "r3-verifier/verdict.json", "l3-designer/*", "design-pages/*.html", "origin/main c0a39d4 abx/abx/page.py, abx/abx/cli.py"
+  ],
+  "checks": [
+    {"name": "negative-case matrix covers every verifier finding so far (V1-V7, F1-F3, native, PR41 misnamings)", "result": "pass", "evidence": "checks.txt"},
+    {"name": "main measured on all 25 matrix pages; design column never worse than main", "result": "pass", "evidence": "../l3-designer/matrix-main.txt"},
+    {"name": "design fits module boundaries: page.py + Tab.key in cli.py, no new CDP method", "result": "pass", "evidence": "checks.txt"}
+  ],
+  "findings": [
+    {"id": "S1", "severity": "should-fix", "lens": "feasibility", "location": "design.md section 1 inputs (spans)", "claim": "Tab.box returns page-viewport coords while spans is defined against the frame's documentElement.clientWidth/Height; mixing them breaks frame-modal. Compute spans in-frame via getBoundingClientRect on H.", "evidence": "checks.txt", "reproduced": false},
+    {"id": "S2", "severity": "should-fix", "lens": "fit", "location": "design.md section 1 Shape", "claim": "The caller is told to compute `shown` only for R3/R5 candidates, which the pure function selects; compute it for all rendered named dialogs or expose a pure candidate helper.", "evidence": "../design.md", "reproduced": false},
+    {"id": "S3", "severity": "should-fix", "lens": "feasibility", "location": "design.md section 2 residual risk", "claim": "R3 would name a non-modal dialog contained in a viewport-spanning non-backdrop veil; not a failure seen so far; add a negative page and record as residual risk.", "evidence": "../design-pages/loading.html", "reproduced": false},
+    {"id": "N1", "severity": "nit", "lens": "fit", "location": "design.md section 0", "claim": "After the reset the tests diff vs main is additions only; record the reversed PR41 expectations as a design decision, not a coder test-change ruling.", "evidence": "../design.md"},
+    {"id": "N2", "severity": "nit", "lens": "feasibility", "location": "Tab.on_screen (main)", "claim": "In an OOPIF frame on_screen compares page-coord boxes to the frame's own viewport; falls back to main's message, never worse.", "evidence": "checks.txt"}
+  ],
+  "summary": "Accepted: matrix covers every failure seen so far, every row equal to or better than main, fits module boundaries; three should-fix clarifications for the coder."
+}

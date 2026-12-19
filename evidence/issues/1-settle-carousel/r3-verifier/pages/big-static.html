@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Big static page</title>
+<body><h1>Big</h1><div id=b></div>
+<script>
+// Verifier r3: ~3 MB of static visible text (hash loop cost per poll). BIG-READY at the end.
+let h = ''; for (let k = 0; k < 40000; k++) h += '<p>Paragraph ' + k + ' lorem ipsum dolor sit amet consectetur adipiscing elit sed do</p>';
+document.getElementById('b').innerHTML = h + '<p>BIG-READY</p>';
+</script></body>

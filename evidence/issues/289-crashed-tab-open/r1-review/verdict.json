@@ -1,0 +1,71 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 289 (body; no comments)",
+    "gh pr view 328, gh pr diff 328 (code, tests, docs; evidence files by listing)",
+    "abx/abx/cli.py (Run.__init__, Run.main, Run.act, ready_tab, cmd_open, doc_of)",
+    "abx/abx/page.py (Tab.send, Tab.read, Tab.location, Tab.crashed)",
+    "abx/abx/cdp.py (send, _read_until, _on_event)",
+    "abx/tests/test_hung_page.py",
+    "abx/tests/test_allowlist.py",
+    "stealth-check/t_abx.py (check_crashed_tab, check_alert_blocks_open, ALL_CHECKS[211..213])",
+    "stealth-check/www/latealert.html",
+    "skills/browser/SKILL.md (loop step 1, exit-code table, errors list)",
+    "DESIGN-abx.md, TELLS.md A12, DECISIONS.md (#289 entry and the r1 verifier's ruling)",
+    "evidence/issues/289-crashed-tab-open/INTENT.md",
+    "evidence/issues/289-crashed-tab-open/REPORT.md",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_shot.txt, spike_shot.py",
+    "evidence/issues/289-crashed-tab-open/r1-verifier/verdict.json, integration.txt (lines 176-182 and FAIL lines), main-vs-branch.txt, tests-untouched.txt, head.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 8bf8b31e (PR head): 760 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since the tests commit aa39b890 (branch's own commits, no merges): abx/tests added lines only; stealth-check/t_abx.py check 213 changed (8 lines), ruled Accepted by the r1 verifier in DECISIONS.md ('Ruling: #289 test lines changed after the tests commit')",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R289-1",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/289-crashed-tab-open/REPORT.md:40, REPORT.md:42, REPORT.md:54; PR #328 body '## Tradeoffs' last bullet; DECISIONS.md:2916",
+      "claim": "REPORT.md and the PR body are stale against the round they now describe. REPORT.md:40 and the PR body say check 213 'awaits the r1 verifier's ruling'; the ruling exists (DECISIONS.md 'Ruling: #289 test lines changed after the tests commit', Accepted). REPORT.md:42 says a SIGKILL of the renderer was not run; r1-verifier ran it (P4) and it passed. 'Checks by round' has only r1-coder (REPORT.md:54), so the table shows the coder's gate 'fail' with C289-1 blocking and no r1-verifier round. A cold reader of the merge artifact sees an open blocking finding that is closed.",
+      "evidence": "REPORT.md:40 '- Check 213 changed after the tests commit. It awaits the r1 verifier's ruling (finding C289-1, `DECISIONS.md`).'; REPORT.md:42 'A SIGKILL of the renderer process was not run.'; r1-verifier/main-vs-branch.txt P4 rows; r1-verifier/verdict.json finding V289-1",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py (adds r1-verifier and r1-review rounds), drop the two stale 'Unproven' lines (cite r1-verifier/e2e-branch.txt P4 and the DECISIONS.md ruling instead), and update the PR body's Tradeoffs bullet to 'ruled Accepted by the r1 verifier'."
+    },
+    {
+      "id": "R289-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:240, abx/abx/cli.py:328, abx/abx/cli.py:597",
+      "claim": "`Run.crashed` (a flag: 'the act skipped ready_tab, so ready after navigating') shares its name with `Tab.crashed()` (a probe of the renderer). At cli.py:597 `if self.crashed:` reads like the probe result, but what cmd_open needs to know is that the tab is not readied. A reader has to trace back to act to learn the flag's real meaning.",
+      "evidence": "cli.py:240 'self.crashed = False  # the act found the tab's renderer gone, so it is readied after `open` navigates'; cli.py:264 'await self.tab.crashed()'; cli.py:597 'if self.crashed:  # unreadied, ...'",
+      "reproduced": true,
+      "fix": "Name the flag for what cmd_open does with it, e.g. `self.unready = True` set at cli.py:328 and `if self.unready: await self.ready_tab()` at cli.py:597."
+    },
+    {
+      "id": "R289-3",
+      "severity": "nit",
+      "lens": "correctness/cost",
+      "location": "abx/abx/cli.py:326 and abx/abx/cli.py:264",
+      "claim": "On an act that times out in a dialog-held or hung tab, Tab.crashed() runs twice: once in act (cli.py:326), which re-raises, and again in Run.main (cli.py:264), each a 1 s screenshot probe whose answer cannot have changed. That is the 1.6-2 s extra hand-off time in r1-verifier/main-vs-branch.txt (P2, P3). Recorded as a cost in DECISIONS.md, so not a defect.",
+      "evidence": "r1-verifier/main-vs-branch.txt: P2 'exit 3 15.1 s' (main) vs 'exit 3 17.1 s' (branch); P3 open 15.1 s vs 17.1 s",
+      "reproduced": true,
+      "fix": "Optional: have act remember the probe's answer (e.g. raise the crash error from act for non-open kinds) so main probes only when no act probed."
+    }
+  ],
+  "summary": "The change is correct and small, and it proves the issue's Done-when. Run.act reads the old page and readies the tab in one try. On a TimeoutError, only an `open` goes on, and only when Tab.crashed() sees Chrome refuse Page.captureScreenshot at once. That holds only for a dead renderer: spike_shot.txt shows a dialog-held or busy page timing out in a normal and a minimized window, and r1-verifier P3 covers a background tab. A dialog therefore still gets the exit-3 hand-off and is never closed by a navigation. cmd_open readies the tab right after Page.navigate on the crash path, which avoids the A12 0x0 tell (probe A4 passes, and the recovered page reads outer 1200x1546 and visible). There is no new CDP method: Page.captureScreenshot is already on the allowlist (test_allowlist.py:10). SKILL.md, DESIGN-abx.md, TELLS.md A12 and DECISIONS.md are updated, and the separate exit-1 crash error fits SKILL.md's exit table. The one test change after the tests commit (check 213) is ruled in DECISIONS.md, and abx/tests changed by added lines only (tests-untouched.txt). The unit suite passes at the PR head (unit.txt, 760 passed). Under the test-behaviour lens, the new unit tests assert exit codes, output lines and what Chrome receives (Page.navigate sent or not, focus emulation after the navigation), so they would fail if the behaviour broke. The 'next message' assertion is the closest observable stand-in for 'readied before the new document starts'. Nothing is blocking. R289-1 is should-fix: REPORT.md and the PR body still say check 213 awaits a ruling and that SIGKILL was not run. R289-2 and R289-3 are readability and cost nits."
+}

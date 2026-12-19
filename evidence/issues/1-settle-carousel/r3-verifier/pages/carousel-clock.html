@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Carousel clock page</title>
+<body><h1>Golf</h1><p id=slide>Welcome</p><p>Next tee time in <span id=c>00:12:30</span></p>
+<script>
+// Verifier r3: the issue's carousel (250 ms) plus a 1 s countdown on the same page.
+const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
+let i = 0; setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
+let s = 750; const f = n => String(n).padStart(2, '0');
+setInterval(() => { s--; document.getElementById('c').textContent = '00:' + f(Math.floor(s / 60)) + ':' + f(s % 60); }, 1000);
+</script></body>

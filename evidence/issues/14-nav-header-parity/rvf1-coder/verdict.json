@@ -1,0 +1,14 @@
+{
+  "stage": "issue-14-review-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json", "RV2-1 finding (review2)", "skills/browser/SKILL.md:25-40,180-220", "rf4-coder/verdict.json"],
+  "checks": [
+    {"name": "RV2-1 fix: SKILL.md lines 33, 190-192, 215-216 now state one consistent rule (open only a user-given URL, or a list page back could not return to); before/after grep of every `open` mention", "result": "pass", "evidence": "after-grep.txt"},
+    {"name": "unit suite (474 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched in this wave (empty diff for abx/tests and stealth-check/t_abx.py)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration", "result": "not-exercised", "evidence": "Docs-only diff (diff.txt: skills/browser/SKILL.md only), no code path changed; screen locked (screen-state.txt: com.apple.loginwindow). Last integration/regression runs: r4-verifier."}
+  ],
+  "findings": [],
+  "summary": "RV2-1 fixed by rewording, not adding a rule: SKILL.md:190 now says the list URL is the one page you may `open` that the user did not give you, and the two general statements (loop step 1 at :33, Rules at :215) name the same exception, so the skill no longer contradicts itself. Docs only; 474 unit tests pass; tests untouched."
+}

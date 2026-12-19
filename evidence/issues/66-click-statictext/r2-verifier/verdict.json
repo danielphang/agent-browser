@@ -1,0 +1,33 @@
+{
+  "stage": "issue-66-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 66 (body, no comments)",
+    "evidence/issues/66-click-statictext/INTENT.md",
+    "evidence/issues/66-click-statictext/r1-verifier/verdict.json, edge/repro_edge.py, edge/edge-branch.txt",
+    "evidence/issues/66-click-statictext/r1-review/verdict.json",
+    "evidence/issues/66-click-statictext/rf1-coder/verdict.json",
+    "git diff 5ca02a5 95d691a (fix wave: COVER_JS parentNode, t_abx.py shadow-root check, index.html #shadowtext)",
+    "git diff 0fecf9a origin/main -- abx/abx/page.py (#113, landed during this round)",
+    "git diff origin/main HEAD (rebased branch: page.py, SKILL.md, TELLS.md, t_abx.py, index.html)"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch rebased onto origin/main 209e643 (225 passed, includes the CDP allowlist test; no CDP method added)", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "integration stealth-check/t_abx.py on the rebased branch 45e4eb7: 55 PASS; the only FAILs are the 3 lock-forced 'NOT EXERCISED: screen locked' focus checks", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "issue proof (Done-when 1-3) plus V1-1: label StaticText click exit 0, trusted click on agreelbl, agree='checked'; covered StaticText refused 'covered by div', no click; opacity-0 StaticText refused 'hidden', no click; text directly under a shadow root clicked (exit 0, trusted click on shadowtext)", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "V1-1 fix, verifier edge page on the rebased branch: shadow-root text clicked; shadow-root text under an overlay in the same shadow root refused 'covered by i'; opacity-0 host refused 'hidden'; shadow text under a light-DOM overlay refused 'covered by div'; slotted and nested-shadow text clicked", "result": "pass", "evidence": "edge/edge-branch.txt"},
+    {"name": "main-vs-branch, same t_abx.py + probe page (branch stealth-check/) against main 209e643 abx code: no check passes on main and fails on the branch; the 4 #66 checks flip FAIL->PASS (main refuses every StaticText ref 'not an element')", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main-vs-branch, verifier edge page: main refuses all 6 shadow cases 'not an element'; the branch clicks only the 3 uncovered visible ones and refuses the 3 covered/hidden ones", "result": "pass", "evidence": "edge/edge-main.txt"},
+    {"name": "tests untouched since the rf1 tests commit (rebased 4d40d7e); tests vs main are additions only (t_abx.py 25/0, index.html 15/0)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click)", "result": "not-exercised", "evidence": "screen-state.txt and screen-state-main-run.txt: frontmost com.apple.loginwindow (screen locked); the diff does not touch launch or focus code"}
+  ],
+  "findings": [
+    {"id": "R2V-1", "severity": "should-fix", "lens": "docs", "location": "skills/browser/SKILL.md:122", "claim": "After the rebase onto #113, the shipped skill contradicts itself: line 119 (this PR) says `abx click` works on a StaticText line, while line 122 (from #113) says '`(not an element)` means the ref is a `StaticText`: click the link or button that contains that text instead'. With #66 a StaticText ref no longer yields 'not an element' (edge/edge-branch.txt), so line 122 is stale and steers agents away from a working click.", "evidence": "rebase.txt; skills/browser/SKILL.md lines 119 and 122 on HEAD 45e4eb7; edge/edge-branch.txt vs edge/edge-main.txt", "reproduced": true, "fix": "Delete SKILL.md line 122 (one-line deletion)."},
+    {"id": "R2V-2", "severity": "nit", "lens": "process", "location": "abx/abx/page.py:24 (STYLE_JS)", "claim": "The verifier resolved the rebase conflict in production code (main's 'not an element' guard widened to allow text nodes). It is ruled in DECISIONS.md and tested here, but no reviewer has read the resolved line yet; merge rule (2) needs a reviewer on the final diff.", "evidence": "rebase.txt; DECISIONS.md 'verifier r2 rebase ruling'", "reproduced": true, "fix": "Reviewer round reads `git diff origin/main HEAD -- abx/abx/page.py`."}
+  ],
+  "summary": "origin/main moved to 209e643 (#113 fail-closed) during this round; rebased PR #89 onto it, resolving the STYLE_JS conflict by keeping main's 'not an element' guard for every node type except element and text (ruled in DECISIONS.md; first-pass runs on the old base kept under pre-rebase-0fecf9a/). V1-1 is fixed: COVER_JS compares the hit with the text's parentNode, so text directly under a shadow root clicks (integration check and edge page), while shadow-root text under an overlay, under a light-DOM overlay, or with an opacity-0 host is still refused. Unit 225 passed; integration 55 PASS with only lock-forced focus checks failing (not-exercised). Same t_abx.py against main's code: no regression, the four #66 checks flip FAIL->PASS. Tests untouched since the tests commit; additions only vs main. One should-fix created by the rebase: SKILL.md line 122 (#113) now contradicts this PR and should be deleted."
+}

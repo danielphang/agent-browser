@@ -1,0 +1,34 @@
+# r4 verifier: real abx on throwaway Chromes, local servers only (127.0.0.1/::1, a.localhost), pacing on.
+# Scripts: ../c2-coder/e2e_after_merge.py and ../c2-coder/e2e_hostless.py, rerun unchanged by this verifier.
+# main = git archive origin/main 5d0b1f89; branch = git archive HEAD c1deefd9. The four runs ran at the same time on ports 9341-9344 / 8781-8786.
+# Expected with #175: b (::1) keeps streak {'::1': 1} after the middle act, and its second 429 waits 240-288 s.
+
+== merge-main.txt
+$ python3 scripts/e2e_after_merge.py --abx <scratch>/v4-175/tree-main/abx --cdp 9341 --pa 8781 --pb 8782 --label merge-main --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+RESULT issue-back: first 429 wait=131s; backoff after the middle act={'::1': 1}; second 429 wait=270s; ::1 held 270.3s after exit; streak kept and 240-288 s: PASS
+RESULT click-home: first 429 wait=123s; backoff after the middle act={}; second 429 wait=139s; ::1 held 139.5s after exit; streak kept and 240-288 s: FAIL
+SUMMARY merge-main: issue-back=PASS click-home=FAIL
+exit=1
+
+== merge-branch.txt
+$ python3 scripts/e2e_after_merge.py --abx <scratch>/v4-175/tree-branch/abx --cdp 9342 --pa 8783 --pb 8784 --label merge-branch --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+RESULT issue-back: first 429 wait=140s; backoff after the middle act={'::1': 1}; second 429 wait=282s; ::1 held 281.7s after exit; streak kept and 240-288 s: PASS
+RESULT click-home: first 429 wait=137s; backoff after the middle act={'::1': 1}; second 429 wait=270s; ::1 held 270.4s after exit; streak kept and 240-288 s: PASS
+SUMMARY merge-branch: issue-back=PASS click-home=PASS
+exit=0
+
+== hostless-main.txt
+$ python3 scripts/e2e_hostless.py --abx <scratch>/v4-175/tree-main/abx --cdp 9343 --pb 8785 --label hostless-main --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+RESULT abx-back: first 429 wait=143s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=281s (from ::1); ::1 held 281.1s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+RESULT click-back: first 429 wait=139s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=286s (from ::1); ::1 held 285.7s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+RESULT click-blank: first 429 wait=143s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=260s (from ::1); ::1 held 260.2s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+SUMMARY hostless-main: abx-back=PASS click-back=PASS click-blank=PASS
+exit=0
+
+== hostless-branch.txt
+$ python3 scripts/e2e_hostless.py --abx <scratch>/v4-175/tree-branch/abx --cdp 9344 --pb 8786 --label hostless-branch --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+RESULT abx-back: first 429 wait=138s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=287s (from ::1); ::1 held 286.8s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+RESULT click-back: first 429 wait=131s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=250s (from ::1); ::1 held 250.0s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+RESULT click-blank: first 429 wait=128s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=258s (from ::1); ::1 held 257.6s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+SUMMARY hostless-branch: abx-back=PASS click-back=PASS click-blank=PASS
+exit=0

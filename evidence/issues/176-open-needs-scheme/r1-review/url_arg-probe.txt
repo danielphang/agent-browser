@@ -1,0 +1,12 @@
+'https://a.test/' -> accepted 'https://a.test/'
+'about:blank' -> accepted 'about:blank'
+'file:///tmp/x.html' -> accepted 'file:///tmp/x.html'
+'data:text/html,hi' -> accepted 'data:text/html,hi'
+'view-source:https://a.test/' -> ArgumentTypeError expected a full URL like https://example.com/, got 'view-source:https://a.test/'
+'javascript:void(0)' -> ArgumentTypeError expected a full URL like https://example.com/, got 'javascript:void(0)'
+'blob:https://a.test/u' -> ArgumentTypeError expected a full URL like https://example.com/, got 'blob:https://a.test/u'
+'mailto:x@a.test' -> ArgumentTypeError expected a full URL like https://example.com/, got 'mailto:x@a.test'
+'http://[::1' -> ValueError Invalid IPv6 URL
+'https://' -> ArgumentTypeError expected a full URL like https://example.com/, got 'https://'
+'example.com' -> ArgumentTypeError expected a full URL like https://example.com/, got 'example.com'
+[exit 0]

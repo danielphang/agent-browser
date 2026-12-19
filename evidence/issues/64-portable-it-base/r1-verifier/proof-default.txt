@@ -1,0 +1,44 @@
+=== branch (581095e) ===
+$ env -u ABX_IT_BASE python3 -I resolve.py   (this session's TMPDIR)
+stealth-check/t_abx.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE=None -> SCRATCH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it
+stealth-check/t_profiles.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE=None -> SCRATCH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it
+exit=0
+$ env -u ABX_IT_BASE TMPDIR=/tmp/v64-otheruser python3 -I resolve.py   (simulated other user/session)
+stealth-check/t_abx.py: TMPDIR='/tmp/v64-otheruser' ABX_IT_BASE=None -> SCRATCH=/tmp/v64-otheruser/abx-it
+stealth-check/t_profiles.py: TMPDIR='/tmp/v64-otheruser' ABX_IT_BASE=None -> SCRATCH=/tmp/v64-otheruser/abx-it
+exit=0
+$ ABX_IT_BASE=/tmp/custom python3 -I resolve.py   (override)
+stealth-check/t_abx.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='/tmp/custom' -> SCRATCH=/tmp/custom
+stealth-check/t_profiles.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='/tmp/custom' -> SCRATCH=/tmp/custom
+exit=0
+$ ABX_IT_BASE= python3 -I resolve.py   (empty override, RV2)
+stealth-check/t_abx.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='' -> SCRATCH=.
+stealth-check/t_profiles.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='' -> SCRATCH=.
+exit=0
+=== main (a1c5edc) ===
+$ env -u ABX_IT_BASE python3 -I resolve.py   (this session's TMPDIR)
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_abx.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE=None -> SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_profiles.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE=None -> SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it
+exit=0
+$ env -u ABX_IT_BASE TMPDIR=/tmp/v64-otheruser python3 -I resolve.py   (simulated other user/session)
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_abx.py: TMPDIR='/tmp/v64-otheruser' ABX_IT_BASE=None -> SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_profiles.py: TMPDIR='/tmp/v64-otheruser' ABX_IT_BASE=None -> SCRATCH=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it
+exit=0
+$ ABX_IT_BASE=/tmp/custom python3 -I resolve.py   (override)
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_abx.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='/tmp/custom' -> SCRATCH=/tmp/custom
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_profiles.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='/tmp/custom' -> SCRATCH=/tmp/custom
+exit=0
+$ ABX_IT_BASE= python3 -I resolve.py   (empty override, RV2)
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_abx.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='' -> SCRATCH=.
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v64/main/t_profiles.py: TMPDIR='/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/' ABX_IT_BASE='' -> SCRATCH=.
+exit=0
+--- resolve.py ---
+"""Evaluate each script's real SCRATCH = ... statement (no Chrome, no server) in a fresh interpreter."""
+import ast, os, sys, tempfile
+from pathlib import Path
+for f in sys.argv[1:]:
+    tree = ast.parse(Path(f).read_text())
+    stmt = next(n for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "SCRATCH")
+    ns = {"os": os, "Path": Path, "tempfile": tempfile}
+    exec(compile(ast.Module([stmt], []), f, "exec"), ns)
+    print(f"{f}: TMPDIR={os.environ.get('TMPDIR')!r} ABX_IT_BASE={os.environ.get('ABX_IT_BASE')!r} -> SCRATCH={ns['SCRATCH']}")

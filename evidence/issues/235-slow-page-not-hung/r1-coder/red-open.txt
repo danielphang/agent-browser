@@ -1,0 +1,8 @@
+$ cd abx && uv run pytest -q tests/test_slow_page.py -k never_answers   (at 3a1281e3 + the added test, before the open fix)
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert (1, 'error: t... in a moment') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+1 failed, 7 deselected in 0.48s
+exit 

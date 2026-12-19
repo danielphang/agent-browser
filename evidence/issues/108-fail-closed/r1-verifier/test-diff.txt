@@ -1,0 +1,10 @@
+$ git diff 97ee195 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git diff origin/main 97ee195 --numstat -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+23	0	abx/tests/test_pace.py
+49	0	abx/tests/test_page.py
+
+$ removed lines (origin/main..HEAD) under abx/tests, stealth-check/t_abx.py:
+-| `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain` (also recorded as a slot there); returns gap |

@@ -1,0 +1,147 @@
+tree: /Users/dphang/dev/agent-browser-wt/issue-6  rev: 42508cc3281e116d4031643934483e3c00c45b2f
+$ abx open http://127.0.0.1:8803/jump.html?tag=jc1
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jc1 title=Jump menu
+[exit 0]
+=== V8 run 1: Go -> Canada (the wanted option navigates)
+$ abx select e3 Canada
+ok
+selected: "Canada"
+url=http://127.0.0.1:8803/jump.html?tag=jumped&v=ca title=Jump menu
+[exit 0]
+probe jc1 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=jc2
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jc2 title=Jump menu
+[exit 0]
+=== V8 run 2: Go -> Canada (the wanted option navigates)
+$ abx select e42 Canada
+ok
+selected: "Canada"
+url=http://127.0.0.1:8803/jump.html?tag=jumped&v=ca title=Jump menu
+[exit 0]
+probe jc2 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=jc3
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jc3 title=Jump menu
+[exit 0]
+=== V8 run 3: Go -> Canada (the wanted option navigates)
+$ abx select e81 Canada
+ok
+selected: "Canada"
+url=http://127.0.0.1:8803/jump.html?tag=jumped&v=ca title=Jump menu
+[exit 0]
+probe jc3 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=ju
+ok
+url=http://127.0.0.1:8803/jump.html?tag=ju title=Jump menu
+[exit 0]
+=== V4 guard: Go -> United States (United Kingdom, passed on the way, navigates)
+$ abx select e121 United States
+error: the page changed while selecting (now http://127.0.0.1:8803/jump.html?tag=jumped&v=gb); run snapshot
+[exit 1]
+probe ju fields {'go': 'gb'} keydowns [('Shift', 'go'), ('U', 'go')] changes [('input', 'go', 'gb', True), ('change', 'go', 'gb', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/jump.html?tag=jk
+ok
+url=http://127.0.0.1:8803/jump.html?tag=jk title=Jump menu
+[exit 0]
+=== new: Go -> United Kingdom (wanted option reached by the first key, shares 'U' with United States, navigates)
+$ abx select e159 United Kingdom
+error: the page changed while selecting (now http://127.0.0.1:8803/jump.html?tag=jumped&v=gb); run snapshot
+[exit 1]
+probe jk fields {'go': 'gb'} keydowns [('Shift', 'go'), ('U', 'go')] changes [('input', 'go', 'gb', True), ('change', 'go', 'gb', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=rr1
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=rr1 title=Select edges r3
+[exit 0]
+=== V7 run 1: Rerender -> United States (United Kingdom re-renders the select)
+$ abx select e202 United States
+error: the page replaced the dropdown while selecting; run snapshot
+[exit 1]
+probe rr1 fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': 'gb'} keydowns [('Shift', 'rer'), ('U', 'rer')] changes [('input', 'rer', 'gb', True), ('change', 'rer', 'gb', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=rr2
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=rr2 title=Select edges r3
+[exit 0]
+=== V7 run 2: Rerender -> United States (United Kingdom re-renders the select)
+$ abx select e275 United States
+error: the page replaced the dropdown while selecting; run snapshot
+[exit 1]
+probe rr2 fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': 'gb'} keydowns [('Shift', 'rer'), ('U', 'rer')] changes [('input', 'rer', 'gb', True), ('change', 'rer', 'gb', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=rc
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=rc title=Select edges r3
+[exit 0]
+=== V7 reached: Rerender -> Canada
+$ abx select e347 Canada
+ok
+selected: "Canada"
+url=http://127.0.0.1:8803/edge3.html?tag=rc title=Select edges r3
+[exit 0]
+probe rc fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': 'ca'} keydowns [('Shift', 'rer'), ('C', 'rer')] changes [('input', 'rer', 'ca', True), ('change', 'rer', 'ca', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge3.html?tag=ed
+ok
+url=http://127.0.0.1:8803/edge3.html?tag=ed title=Select edges r3
+[exit 0]
+=== V9: Color -> Cobalt (display:none)
+$ abx select e417 Cobalt
+error: option 'Cobalt' is disabled or hidden
+[exit 1]
+=== V10: Lock -> Two (fieldset disabled)
+$ abx select e418 Two
+error: cannot select (disabled)
+[exit 1]
+=== regression: Shirt -> Medium
+$ abx select e416 Medium
+ok
+selected: "Medium"
+url=http://127.0.0.1:8803/edge3.html?tag=ed title=Select edges r3
+[exit 0]
+=== regression: Color -> Cyan
+$ abx select e417 Cyan
+ok
+selected: "Cyan"
+url=http://127.0.0.1:8803/edge3.html?tag=ed title=Select edges r3
+[exit 0]
+=== regression: Grouped -> Spain
+$ abx select e419 Spain
+ok
+selected: "Spain"
+url=http://127.0.0.1:8803/edge3.html?tag=ed title=Select edges r3
+[exit 0]
+probe ed fields {'shirt': 'Medium', 'color': 'Cyan', 'lock': 'One', 'rer': ''} keydowns [('Shift', 'shirt'), ('M', 'shirt'), ('Shift', 'color'), ('C', 'color'), ('y', 'color'), ('Shift', 'grp'), ('S', 'grp')] changes [('input', 'shirt', 'Medium', True), ('change', 'shirt', 'Medium', True), ('input', 'color', 'Cobalt', True), ('change', 'color', 'Cobalt', True), ('input', 'color', 'Cyan', True), ('change', 'color', 'Cyan', True), ('input', 'grp', 'Spain', True), ('change', 'grp', 'Spain', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/edge4.html?tag=hot
+ok
+url=http://127.0.0.1:8803/edge4.html?tag=hot title=Select edges r4
+[exit 0]
+=== new (C2-1 assumption): Hot -> Canada (keydown handler swallows the key and navigates; nothing selected)
+$ abx select e489 Canada
+ok
+selected: "Canada"
+url=http://127.0.0.1:8803/edge4.html?tag=hotnav title=Select edges r4
+[exit 0]
+probe hot fields {'hot': '', 'later': ''} keydowns [('Shift', 'hot'), ('C', 'hot')] changes [] progFocus 0 untrustedInput None
+landed on ? fields {'hot': '', 'hotwas': 'value=""'}
+$ abx open http://127.0.0.1:8803/edge4.html?tag=al
+ok
+url=http://127.0.0.1:8803/edge4.html?tag=al title=Select edges r4
+[exit 0]
+=== new: Later -> United States (United Kingdom re-renders the select 300 ms after its change)
+$ abx select e561 United States
+error: the page replaced the dropdown while selecting; run snapshot
+[exit 1]
+probe al fields {'hot': '', 'later': 'gb'} keydowns [('Shift', 'later'), ('U', 'later'), ('n', 'later')] changes [('input', 'later', 'gb', True), ('change', 'later', 'gb', True)] progFocus 0 untrustedInput None
+$ abx open http://127.0.0.1:8803/select.html?tag=base
+ok
+url=http://127.0.0.1:8803/select.html?tag=base title=Select page
+[exit 0]
+=== issue proof: Country -> United States on select.html
+$ abx select e604 United States
+ok
+selected: "United States"
+url=http://127.0.0.1:8803/select.html?tag=base title=Select page
+[exit 0]
+probe base fields {'country': 'us'} keydowns [('Shift', 'country'), ('U', 'country'), ('n', 'country'), ('i', 'country'), ('t', 'country'), ('e', 'country'), ('d', 'country'), (' ', 'country'), ('Shift', 'country'), ('S', 'country')] changes [('input', 'country', 'gb', True), ('change', 'country', 'gb', True), ('input', 'country', 'us', True), ('change', 'country', 'us', True)] progFocus 0 untrustedInput None
+after: - combobox "Country" = "United States" (focused) [e604]
+./verify.sh: line 49: 61162 Terminated: 15          python3 $WT/stealth-check/server.py $SP/www $SP/probe.jsonl 8803
+script exit=0

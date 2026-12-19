@@ -1,0 +1,30 @@
+$ git merge-base HEAD origin/main
+b4c1679d98dbcbfde453c2a973b3060717501544
+origin/main=b4c1679
+
+$ git log -p --first-parent --no-merges origin/main..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+
+$ git log --merges origin/main..HEAD --oneline   (merge commits on branch)
+(end)
+
+$ git diff --stat cea23d8..HEAD   (fix wave 1: code commit 411d3cd + evidence ac4a97e)
+ DECISIONS.md                                       |   6 +-
+ .../rvf1-coder/before-vs-after.txt                 | 102 +++++++++++++++++++++
+ .../rvf1-coder/done-when.txt                       |  13 +++
+ .../184-skill-portable-path/rvf1-coder/fix.diff    |  39 ++++++++
+ .../184-skill-portable-path/rvf1-coder/gate.txt    |   2 +
+ .../rvf1-coder/run_setup_lines.py                  |  43 +++++++++
+ .../rvf1-coder/screen-state.txt                    |   6 ++
+ .../rvf1-coder/space-path-after.txt                |  70 ++++++++++++++
+ .../rvf1-coder/space-path-before.txt               |  29 ++++++
+ .../rvf1-coder/tests-diff.txt                      |   8 ++
+ .../184-skill-portable-path/rvf1-coder/unit.txt    |   5 +
+ .../rvf1-coder/verdict.json                        |  23 +++++
+ skills/browser/SKILL.md                            |   6 +-
+ 13 files changed, 346 insertions(+), 6 deletions(-)
+
+$ git diff --stat cea23d8..HEAD -- . ":(exclude)evidence"
+ DECISIONS.md            | 6 +++---
+ skills/browser/SKILL.md | 6 +++---
+ 2 files changed, 6 insertions(+), 6 deletions(-)

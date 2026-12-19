@@ -1,0 +1,6 @@
+$ for v in 13.1 14.2 15.0 17.4; do uv run --no-project --isolated --with "websockets==$v" python -I -c "<print version and whether asyncio connect takes proxy=>"; done
+websockets 13.1 | asyncio connect() takes proxy=: False
+websockets 14.2 | asyncio connect() takes proxy=: False
+websockets 15.0 | asyncio connect() takes proxy=: True
+websockets 17.4 | asyncio connect() takes proxy=: True
+exit=0

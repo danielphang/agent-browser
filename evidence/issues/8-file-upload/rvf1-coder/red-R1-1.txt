@@ -1,0 +1,28 @@
+$ uv run pytest -q tests/test_cdp.py   (before the fix)
+.........F...                                                            [100%]
+=================================== FAILURES ===================================
+____________________ test_event_lets_a_slow_handler_finish _____________________
+
+    def test_event_lets_a_slow_handler_finish():
+        """#8 R1-1: as send(), only waiting for Chrome counts toward event()'s timeout, so a dialog handler's human pause
+        is never cancelled mid-way (which would leave the dialog unanswered)."""
+        log = []
+    
+        async def answer(params, session_id):
+            await asyncio.sleep(0.6)
+            log.append("answered")
+    
+        async def body(c, fake):
+            c.handlers["Page.javascriptDialogOpening"] = answer
+            await c.send("Page.reload", session_id="S")
+            return await c.event("Page.fileChooserOpened", session_id="S", timeout=0.4)
+    
+>       assert run(body) == {"frameId": "F", "mode": "selectSingle", "backendNodeId": 5}
+E       AssertionError: assert None == {'frameId': 'F', 'mode': 'selectSingle', 'backendNodeId': 5}
+E        +  where None = run(<function test_event_lets_a_slow_handler_finish.<locals>.body at 0x1079eb7e0>)
+
+tests/test_cdp.py:186: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cdp.py::test_event_lets_a_slow_handler_finish - AssertionEr...
+1 failed, 12 passed in 1.44s
+[exit 1]

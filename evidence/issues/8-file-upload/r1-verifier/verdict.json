@@ -1,0 +1,135 @@
+{
+  "stage": "issue-8-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 8",
+    "git diff origin/main...HEAD (abx/abx/cdp.py, cli.py, page.py, tests, DECISIONS.md, TELLS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md, stealth-check/t_upload.py, stealth-check/www/upload.html, probe.js)",
+    "evidence/issues/8-file-upload/r1-coder/verdict.json",
+    "r1-coder/spike-intercept.txt",
+    "r1-coder/spike-probe.jsonl",
+    "r1-coder/integration-upload.txt",
+    "stealth-check/server.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite re-run: 204 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff vs tests commit 552fead: only CONTRACT.md row + one ALLOW entry (event name Page.fileChooserOpened) added, nothing removed/loosened",
+      "result": "pass",
+      "evidence": "test-diff.txt"
+    },
+    {
+      "name": "integration t_upload.py re-run on throwaway Chrome 9339: 16/16 (page receives exact name/size/contents; trusted click->input->change; button->hidden multiple input; refusals; probe cdpEver/untrusted/globals clean on the plain-input flow)",
+      "result": "pass",
+      "evidence": "integration-upload.txt"
+    },
+    {
+      "name": "screenshot after upload shows `chosen: resume.txt` and `resume.txt` in the input",
+      "result": "pass",
+      "evidence": "t_upload-run/after-upload.png"
+    },
+    {
+      "name": "V1 refused (two files into single input) then retry on same page load: chooser opens again, file lands, no dangling chooser [see extra-run.txt (CASE V1); extra/run/transcript.txt]",
+      "result": "pass",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "V2 upload twice into the same input: both land, probe clean (cdpEver false, untrustedInput false) [see extra-run.txt (CASE V2)]",
+      "result": "pass",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "V3 no-chooser refusal then real upload on same page load: no stale event, file lands [see extra-run.txt (CASE V3)]",
+      "result": "pass",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "V5 <label for> styled opener of a display:none input: file lands, mousedown on LABEL [see extra-run.txt (CASE V5, V4-8 page events)]",
+      "result": "pass",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "V6 async opener (page calls input.click() 800 ms after the click): file lands [see extra-run.txt (CASE V6, V4-8 page events)]",
+      "result": "pass",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "V7b webkitdirectory input: abx reports success but page gets trusted `cancel`, no change, no file [see extra-run.txt (CASE V7b + V4-8 page events: {ty:cancel, el:dir}); extra/run/probe.jsonl]",
+      "result": "fail",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "V9 ordinary click after the upload commands still works [see extra-run.txt (CASE V9)]",
+      "result": "pass",
+      "evidence": "extra-run.txt"
+    },
+    {
+      "name": "focus: frontmost app unchanged by upload",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost com.apple.loginwindow (integration-upload.txt INFO line)"
+    },
+    {
+      "name": "full integration stealth-check/t_abx.py (regression for CDP.send now keeping events)",
+      "result": "not-exercised",
+      "evidence": "lane rule: only lane A runs t_abx.py on 9335; this verifier is not lane A"
+    },
+    {
+      "name": "residual tells with a real native dialog (window blur/focus, user-activation consumption)",
+      "result": "not-exercised",
+      "evidence": "needs an unintercepted native file sheet on an unlocked screen; screen locked"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_upload (DOM.setFileInputFiles + `uploaded:` line)",
+      "claim": "On an <input type=file webkitdirectory>, `abx upload <ref> a.txt` exits 0 and prints `uploaded: a.txt`, but the page receives a trusted `cancel` event and no input/change and no file. abx never checks that the files landed, so the agent is told an upload happened that did not (and a directory argument is refused by file_arg, so folder inputs cannot be served at all). If it ships, an agent proceeds to submit a form with no attachment.",
+      "evidence": "extra-run.txt CASE V7b (exit 0, `uploaded: a.txt`) and CASE V4-8 page events ({ty: cancel, el: dir, tr: true}, no change for dir); page extra/upload2.html; script extra/verify8.py",
+      "reproduced": true,
+      "fix": "After DOM.setFileInputFiles, read the input's files.length in the isolated world (or check the `webkitdirectory` attribute before acting) and raise Fail('folder inputs are not supported' / 'files did not land') instead of printing `uploaded:`; document in SKILL.md."
+    },
+    {
+      "id": "V-2",
+      "severity": "nit",
+      "lens": "stealth",
+      "location": "abx/abx/cli.py cmd_upload",
+      "claim": "An input with accept=\".pdf\" accepts a .txt via abx upload (exit 0, change fires). A person's dialog greys out non-matching files, so a site that validates accept on change sees a choice a person rarely makes. Not a CDP tell; agent-side guidance or a warning line would do.",
+      "evidence": "extra-run.txt CASE V8 and V4-8 page events (el: pdf, change with a.txt)",
+      "reproduced": true
+    },
+    {
+      "id": "V-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "abx/tests/test_upload.py docstring",
+      "claim": "Docstring cites TELLS.md C14 (the tell is C16) and says the real-Chrome proof is stealth-check/t_abx.py (it is stealth-check/t_upload.py).",
+      "evidence": "git diff origin/main...HEAD -- abx/tests/test_upload.py lines 1-3"
+    },
+    {
+      "id": "V-4",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "stealth-check/t_upload.py button flow",
+      "claim": "The probe's untrustedInput is true on the button->hidden-input flow (up2) because the page's own input.click() is untrusted, as it would be for a person; t_upload.py only asserts the clean probe for the plain-input flow, so `probe clean` in the coder summary covers that flow only. Not an abx tell.",
+      "evidence": "t_upload-run/probe.jsonl (tag up2: untrustedInput true, cdpEver false; tag up1: untrustedInput false)"
+    },
+    {
+      "id": "V-5",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cdp.py CDP.send / self.events",
+      "claim": "CDP.send now keeps every event it reads in self.events for the life of the process, unbounded; only cmd_upload ever reads them. Per-command processes keep this small; trimming or only keeping events while a waiter is expected would be tidier.",
+      "evidence": "git diff origin/main...HEAD -- abx/abx/cdp.py",
+      "reproduced": false
+    }
+  ],
+  "summary": "Issue #8 behaviour is proven on local pages with a throwaway Chrome: abx upload delivers the exact file(s) to a plain input, a button-opened hidden multiple input, a label-for opener and an async opener, after a trusted human click, with cdpEver false and no automation globals; refusals and retries on the same page load work; tests untouched except additions. One should-fix: on a webkitdirectory input abx reports `uploaded:` while the page gets a trusted cancel and no file (no post-set verification). Focus/native-dialog residuals and full t_abx.py are not-exercised (screen locked; lane)."
+}

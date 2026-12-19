@@ -1,0 +1,25 @@
+$ e2e.sh before (HEAD 832209a)
+=== V2 one click opens alert, confirm, prompt (default dismiss)
+$ abx open http://127.0.0.1:8791/chain.html?tag=v2
+ok
+url=http://127.0.0.1:8791/chain.html?tag=v2 title=Chain
+[exit 0] [3.94s]
+$ abx click e7
+ok
+dialog: prompt "Name?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: confirm "Supprimer « élément » ? 😀" -> dismissed (to answer OK instead, rerun with --dialog accept)
+dialog: alert "first" -> dismissed
+url=http://127.0.0.1:8791/chain.html?tag=v2 title=Chain
+[exit 0] [6.42s]
+=== V8 link opens new tab whose page alerts on load
+$ abx open http://127.0.0.1:8791/chain.html?tag=v8
+ok
+url=http://127.0.0.1:8791/chain.html?tag=v8 title=Chain
+[exit 0] [1.13s]
+$ abx click e51
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "verify" window, then continue
+[exit 3] [17.3s]
+$ abx snapshot
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "verify" window, then continue
+[exit 3] [15.13s]
+[script exit 0]

@@ -1,0 +1,11 @@
+# branch: abx from /Users/dphang/dev/agent-browser-wt/issue-177/abx (d46cdcf)
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-177/abx python edge_probe.py json-array json-string json-null-url accept-close
+case=json-array port=63109 elapsed=0.01s open_calls=0
+  raised builtins.TypeError: list indices must be integers or slices, not str
+case=json-string port=63111 elapsed=0.00s open_calls=0
+  raised builtins.TypeError: string indices must be integers, not 'str'
+case=json-null-url port=63113 elapsed=15.18s open_calls=1
+  raised abx.chrome.Unavailable: nothing answered on port 63113 within 15 s (pid 63660: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 edge_probe.py json-array json-string json-null-url accept-close)
+case=accept-close port=63322 elapsed=15.11s open_calls=0
+  raised abx.chrome.Unavailable: nothing answered on port 63322 within 15 s (pid 63660: /Users/dphang/dev/agent-browser-wt/issue-177/abx/.venv/bin/python3 edge_probe.py json-array json-string json-null-url accept-close)
+exit=0

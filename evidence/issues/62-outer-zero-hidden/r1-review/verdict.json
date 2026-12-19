@@ -1,0 +1,87 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 62 (json: title, body, comments, labels)",
+    "gh pr view 97 (title, body, files)",
+    "gh pr diff 97",
+    "TELLS.md (A4, A10, A12, coverage table)",
+    "DECISIONS.md (#62 entry)",
+    "evidence/issues/62-outer-zero-hidden/INTENT.md",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/research/probe-log.jsonl",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/screen-state.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/unit.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/test-diff.txt",
+    "evidence/issues/62-outer-zero-hidden/r1-coder/verdict.json",
+    "evidence/issues/16-local-probes/r1-verifier/outer-integration-stale.txt",
+    "evidence/issues/16-local-probes/r1-verifier/outer-repro.txt",
+    "stealth-check/t_abx.py:665-685 (A4 check)",
+    "skills/browser/SKILL.md, README.md (grep for visibility guidance)"
+  ],
+  "checks": [
+    {"name": "unit suite on branch (cd abx && uv run pytest -q): 191 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched (git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py empty)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "diff scope: no abx/, stealth-check/ or skills/ change, so no new CDP method in abx and no allowlist change", "result": "pass", "evidence": "diff-scope.txt"},
+    {"name": "issue proof (INTENT Done-when 1+2): TELLS row exists and research.txt matches the raw probe log per document", "result": "pass", "evidence": "claims-crosscheck.txt"},
+    {"name": "issue proof (INTENT Done-when 3): occluded, unminimised window on an UNLOCKED screen", "result": "not-exercised", "evidence": "../r1-coder/screen-state.txt and screen-state.txt both com.apple.loginwindow (screen locked); every page in research.txt is hidden after the first document, so occlusion cannot be separated from the lock"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "docs-only PR: diff-scope.txt shows no abx/stealth-check/skills change; reviewer role does not run lane A"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no code change to regress (diff-scope.txt)"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "TELLS.md:20 (A12 row) and DECISIONS.md:145-150",
+      "claim": "A12 describes the tell as 'whenever the page's document was created while the page was hidden', says the integration-run [0,0] happened 'before its window is shown', says the value 'stays 0 ... until the next document', and DECISIONS gives 'keep the agent window visible while pages load' as the mitigation. The cited raw file contradicts this: in outer-integration-stale.txt the SAME document (probe pid dc9ig9iq) reports outer [0,0] with visibilityState=visible, then [1200,1546] 160 ms later, still visible. So there is a second form of the tell: a transient 0 on a visible page at first script run that recovers inside the document. The row misattributes it to hidden state, and the stated mitigation does not cover it. A future reader would wrongly conclude a visible window is safe.",
+      "evidence": "claims-crosscheck.txt (last block: outer-integration-stale.txt lines 1-2, same pid, vis visible, [0,0] then [1200,1546])",
+      "reproduced": true,
+      "fix": "Reword A12: split it into (a) hidden-at-creation documents report [0,0] for the document's life (research.txt, locked screen) and (b) a visible, freshly launched page can report [0,0] in its first ~160 ms and then the real size (outer-integration-stale.txt). Drop 'before its window is shown'. In DECISIONS, say the operational mitigation covers (a) only and (b) is open."
+    },
+    {
+      "id": "R2",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "PR #97 body line 1 ('Closes #62 (partly ...)') and DECISIONS.md:151-153",
+      "claim": "The PR closes #62 but the issue's own open question (occluded, unminimised window on an unlocked screen) is only 'proposed as a needs-user follow-up', with no issue number. Merging closes the only tracker for that question. The merge rule needs deferred items in ONE follow-up issue cited in REPORT.md and the PR body. REPORT.md does not exist yet either.",
+      "evidence": "gh pr view 97 body: 'Closes #62 (partly: the unlocked-screen occlusion question is not-exercised ...)'; DECISIONS.md:152-153 'proposed as a `needs-user` follow-up'; evidence/issues/62-outer-zero-hidden/ has no REPORT.md",
+      "reproduced": true,
+      "fix": "File the needs-user follow-up (text proposed in this review's output). Cite its number in the DECISIONS entry, the PR body and REPORT.md under Deferred, and give it the exact command: uv run --project abx python evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py <outdir>, run on an unlocked screen."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "TELLS.md:20 ('it stays 0 after the window is restored, until the next document')",
+      "claim": "'until the next document' implies a new document gets the real size back. No run shows that after a hidden document: every later document in probe-log.jsonl (8 pids after 9lqt6g2a) is hidden and [0,0], including row 15 'reload after uncovered', because the screen stayed locked.",
+      "evidence": "claims-crosscheck.txt (first block: every pid after 9lqt6g2a is hidden with outer [0,0])",
+      "reproduced": true,
+      "fix": "Say 'stays 0 for the rest of that document's life; whether a later visible document recovers is untested (screen locked)'."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py:19-24,62-70,106-108",
+      "claim": "The server and Chrome are started at module level, but the try/finally that stops them only starts at line 70. If no page target appears in 100 polls, next() at line 69 raises StopIteration and both processes keep running on ports 8782/9348. The temp profile from line 19 is never removed, even on success.",
+      "reproduced": false,
+      "fix": "Start the try right after the Popen calls. In finally, add shutil.rmtree(PROFILE, ignore_errors=True)."
+    },
+    {
+      "id": "R5",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "evidence/issues/62-outer-zero-hidden/r1-coder/research_outer.py:43-44,78-79,102,105",
+      "claim": "Page.reload returns before the new document commits, and EXPR's url (location.search) is the same before and after a reload. So a 0.05 s reload row in research.txt cannot tell the old document from the new one. Only the probe pid in probe-log.jsonl can, and research.txt does not cross-reference it.",
+      "reproduced": false,
+      "fix": "Add performance.timeOrigin (or a per-document id) to EXPR so each research.txt row names its document."
+    }
+  ],
+  "summary": "Docs-plus-research PR. No abx, test or skill change, so no new CDP method, tests are untouched and the unit suite is green (191). research.txt matches the raw probe log document by document. Two should-fix: (R1) the A12 row and the DECISIONS entry describe the tell as hidden-only and say the integration [0,0] came 'before its window is shown', but the cited raw file shows the same document reporting [0,0] while visible and then recovering 160 ms later, a second, transient form the mitigation does not cover; (R2) the PR closes #62 while the issue's open unlocked-occlusion question has no follow-up issue number, and REPORT.md is missing. Nits: 'until the next document' is unsupported (R3); the research script can leak Chrome and the server on a startup failure and never removes its temp profile (R4); 0.05 s reload rows cannot name their document (R5). The unlocked-occlusion proof is not-exercised: the screen was locked, here and in the coder's run."
+}

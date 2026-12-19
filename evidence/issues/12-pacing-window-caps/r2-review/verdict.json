@@ -1,0 +1,31 @@
+{
+  "stage": "issue-12-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 12", "git diff origin/main...HEAD (PR #57, head 7574995)",
+    "abx/abx/pace.py", "abx/abx/cli.py (Run.main, act, check_status, log_row)", "abx/tests/test_pace.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py (check_caps, ALL_CHECKS)", "skills/browser/SKILL.md", "README.md", "DESIGN-abx.md", "TELLS.md", "DECISIONS.md",
+    "r1-review/verdict.json", "rf1-verifier/verdict.json", "r1-verifier/integration.txt"],
+  "checks": [
+    {"name": "unit suite at 7574995: 187 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no new CDP method in the abx/abx diff", "result": "pass", "evidence": "no-new-cdp.txt"},
+    {"name": "evidence proves the change: r1-verifier integration lines 37-38 PASS; cap3 waited 24.21 s with cap '2/30s', server sees /cap3 30.02 s after /cap1; ALL_CHECKS[46]/[47] are the two caps checks (len 48)", "result": "pass", "evidence": "../r1-verifier/integration.txt"},
+    {"name": "property test test_default_caps_never_exceeded asserts the pacer's real reserved slots (ft.t += before() is a single advance; slots == hist, worst 5/20/120/400)", "result": "pass", "evidence": "probe_r2.txt"},
+    {"name": "R1 (round 1 should-fix) closed: SKILL.md long-wait advice covers cap waits", "result": "pass", "evidence": "../rf1-verifier/fix_diff.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "only lane A runs integration; no browser-behaviour change since the r1-verifier run (fix wave was SKILL.md only)"}
+  ],
+  "findings": [
+    {"id": "R2-1", "severity": "should-fix", "lens": "correctness", "location": "abx/abx/pace.py:56-59 (Pacer._state), invited by README.md:121 and skills/browser/SKILL.md:203-205",
+     "claim": "This PR makes pacing.json a hand-edited config file (README/SKILL.md tell the user to put \"caps\" there), but _state still treats any unparsable file as {} and rewrites it. One typo in the user's edit silently erases the caps they wrote, the 429/503 backoff holds and the cap history: the next act on a held domain goes immediately (waited 0.0 s instead of ~120 s). The issue says a cap 'never fails silently'; this fails silently and in the unsafe direction (an early retry, D12).",
+     "evidence": "probe_r2.txt section 3: 'next before(\\'example.com\\') waited 0.0s (the 429 hold was ~120-144 s)'; 'file after that act: {\"next\": {...}, \"hist\": {...}}' (caps and backoff gone)",
+     "reproduced": true,
+     "fix": "In _state, keep '' -> {} but on a non-empty file that fails json.loads raise ValueError(f\"{path}: not valid JSON ({e}); fix it or delete it to reset pacing\") without rewriting; cli.Run.main already turns it into 'error: ...' exit 1 before the act. Add a unit test (bad JSON -> ValueError, file unchanged)."},
+    {"id": "R2-2", "severity": "nit", "lens": "correctness", "location": "abx/abx/pace.py:117-118 (after -> _record -> _caps); abx/abx/cli.py:163",
+     "claim": "A bad caps entry for only the landed domain is validated in after(), which runs in act()'s finally after the act happened: the command reports 'error: ValueError: pacing.json caps ...' exit 1 for an act that succeeded, and check_challenge/check_status are skipped, so an agent may repeat the act.",
+     "evidence": "probe_r2.txt section 2: before(a.com) -> 0, then 'after(a.com, landed b.com) raised: pacing.json caps: \\'1m\\' must be a positive whole number or null, not 0'",
+     "reproduced": true,
+     "fix": "Validate the whole caps table once (every domain entry) in before(), so a bad config fails before any act; _record can then trust it."}
+  ],
+  "summary": "Round 2 review of PR #57 at 7574995. The cap logic is correct (single pass is sound since the count of slots newer than slot-w only falls as slot rises), the tests assert the real reserved slots, integration evidence shows the announced 24 s cap wait and the server-side 30 s spacing, no new CDP method, and README/SKILL.md/DESIGN/TELLS/DECISIONS/CONTRACT are updated; round-1 R1 is closed. One should-fix: by turning pacing.json into a user-edited config, the PR exposes _state's silent reset on bad JSON, which wipes the user's caps and any 429 backoff hold so the next act goes early (reproduced). One nit: a bad caps entry for a landed domain errors after the act already ran. Verifier nits V1-V4 and round-1 nits R2/R3 not repeated."
+}

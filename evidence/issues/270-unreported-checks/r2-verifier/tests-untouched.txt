@@ -1,0 +1,47 @@
+$ git log --merges --oneline 69d1b061..HEAD
+[merge commits: 0]
+
+$ git log -p --first-parent --no-merges 87276f58..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave
+commit b1216e5466ab47674439c672d4005c987a40d671
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 18:56:16 2026 -0800
+
+    test(t_abx): a reported "back: ..." row must not hide an unreported "back" (#270)
+    
+    fail_unreported() matches ALL_CHECKS names exactly, unlike the issue's suggested
+    prefix match, because back, screenshot and "delayed render: wait --text" each start
+    other ALL_CHECKS names. No test pinned that choice: the r1 verifier's prefix mutant
+    kept test_it_status.py green (V1). The new test reports every name but "back" and
+    expects exactly one new row, FAIL back. It kills the prefix mutant.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_it_status.py b/abx/tests/test_it_status.py
+index 63ab91b5..6b7a1c9b 100644
+--- a/abx/tests/test_it_status.py
++++ b/abx/tests/test_it_status.py
+@@ -120,3 +120,12 @@ def test_a_run_that_reported_every_check_gains_no_row(t):
+     before = list(t.RESULTS)
+     t.fail_unreported()
+     assert t.RESULTS == before
++
++
++def test_a_reported_name_does_not_cover_an_unreported_name_it_starts_with(t):
++    t.PRE_FRONT["bundle"] = "com.apple.Terminal"
++    report_all_but(t, {"back"})
++    assert any(n.startswith("back: ") for _, n, *_ in t.RESULTS)
++    reported = len(t.RESULTS)
++    t.fail_unreported()
++    assert [(st, n) for st, n, *_ in t.RESULTS[reported:]] == [("FAIL", "back")]
+
+$ git diff --numstat 69d1b061 HEAD -- abx/tests stealth-check/t_abx.py   # whole branch after the tests commit
+9	0	abx/tests/test_it_status.py
+17	3	stealth-check/t_abx.py
+
+removed/changed lines in the whole branch after the tests commit:
+-    return ok
+-        check(ALL_CHECKS[70] + f" --max {cap}",
+-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+
+removed/changed lines in this fix wave (87276f58..HEAD): 0

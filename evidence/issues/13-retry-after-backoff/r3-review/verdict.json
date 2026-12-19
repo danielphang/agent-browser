@@ -1,0 +1,59 @@
+{
+  "stage": "issue-13-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 13",
+    "git diff origin/main...HEAD excluding evidence/ -> pr-diff.txt (DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/cli.py, pace.py, page.py, abx/tests/CONTRACT.md, test_pace.py, test_status.py, skills/browser/SKILL.md, stealth-check/t_abx.py)",
+    "abx/abx/pace.py (whole file), abx/abx/cli.py act/check_challenge/check_status",
+    "abx/tests/test_allowlist.py",
+    "evidence/issues/13-retry-after-backoff/INTENT.md",
+    "evidence/issues/13-retry-after-backoff/r1-review/verdict.json",
+    "evidence/issues/13-retry-after-backoff/r2-review/verdict.json",
+    "evidence/issues/13-retry-after-backoff/rf2-verifier/verdict.json",
+    "evidence/issues/13-retry-after-backoff/rf2-verifier/integration.txt"
+  ],
+  "checks": [
+    {"name": "unit suite on branch head 44de01d (160 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "no baseline test changed since tests commit 184b4b5: only test_status.py, added lines only", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "no new CDP method: diff adds only Page.getNavigationHistory to abx/abx, already on the allowlist; no forbidden method", "result": "pass", "evidence": "cdp-methods.txt"},
+    {"name": "evidence proves the promise: rf2-verifier integration lines 39-40: open -> 'backoff: HTTP 429 from ::1 ... 134s', log status 429; next open still running at 6 s with 'paced: waiting 133.7s', server hits only ['/first']", "result": "pass", "evidence": "../rf2-verifier/integration.txt"},
+    {"name": "rf2-verifier integration ran on the current code: no code/doc change between f18fb39 and head", "result": "pass", "evidence": "code-since-rf2.txt"},
+    {"name": "integration test re-run", "result": "not-exercised", "evidence": "reviewer is not lane A (task rule: only lane A runs integration, one at a time); relied on rf2-verifier/integration.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R3-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/pace.py:88-95 (Pacer.response loop gives the act domain its own streak) with abx/abx/cli.py:210 (check_status passes self.domain for every act, not only open)",
+      "claim": "Since the R2-1 fix, the act's domain gets its own 429 streak even when it never answered 429. A click from a search page (search.test) to a site that answers 429 holds search.test for 2 min, and a second click from the same search page to a different 429 site doubles search.test to about 4 min, rising to 30 min, although search.test never rate-limited. The backoff line also names the landed site but prints the act domain's longer wait: on click 2, busy1.test is on its first 429 (about 130 s) but the line says 'from busy1.test ... waits 253s'. This extends RF2V-1, which was recorded as cosmetic, and shows the wrong number is also a wrong hold. The agent stalls on the wrong site, and SKILL.md says only 'the next act on that site sleeps'.",
+      "evidence": "click-holds-origin-repro.txt: click 2 'backoff: HTTP 429 from busy1.test; the next act there waits 253s', streaks {'search.test': 2, 'busy0.test': 1, 'busy1.test': 1}, search.test held 253s",
+      "reproduced": true,
+      "fix": "Keep R2-1's purpose (a retry from the act domain must not reach the 429 server early) but give only the landed domain a streak: in response, count/back off the landed domain (or the act domain when nothing is landed), then set next[act_domain] = max(next[act_domain], next[landed]) without touching the act domain's streak. That also makes the returned/printed wait the landed site's. Add a test_status case: two clicks from a.test to b.test and c.test (both 429) leave a.test with no streak and held no longer than the landed site."
+    },
+    {
+      "id": "R3-2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "abx/tests/CONTRACT.md:34 and DESIGN-abx.md:117",
+      "claim": "After R2-1 the docs no longer match the code. CONTRACT.md still gives Pacer.response as '(domain: str, status: int)', for 'a new document on domain', but pace.py:78 is 'response(self, domain, status, landed_domain=None)' and holds both domains. DESIGN-abx.md:117 says 'Pacer.response holds the landed domain', with no mention of the act's domain. A coder working from the contract would write a test against the wrong interface.",
+      "evidence": "doc-drift.txt (grep of both docs and the def line)",
+      "reproduced": true,
+      "fix": "Update both lines to match the signature and the hold rule, after R3-1 is resolved."
+    },
+    {
+      "id": "R3-3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:208-210 (status 0 with LOAD_ERROR_JS falsy or timed out falls through to pacer.response(..., 0)); abx/abx/pace.py:89-91",
+      "claim": "R2-2 is not addressed. Status 0 means 'unknown' but still ends the backoff streak, as does a LOAD_ERROR_JS read that timed out (default ''). A later real 429 then restarts at 120 s instead of doubling. This errs toward a shorter hold, but only on a domain that has already been held once.",
+      "reproduced": false,
+      "fix": "Skip pacer.response when status is 0 ('elif status and (wait := ...)')."
+    }
+  ],
+  "summary": "PR #56 delivers issue #13. The status is read from the navigation timing entry in the isolated world (no new CDP method; the only method added is Page.getNavigationHistory, which is already on the allowlist). 429/503 trigger a persisted per-domain backoff that is announced before the sleep. The Retry-After limitation is recorded in DECISIONS.md and TELLS.md D12 as partial. Unit tests: 160 green. No baseline test was changed. The rf2-verifier integration run is on the current code, and its raw output shows the next open on the 429 domain still waiting at 6 s with no second server hit. Two should-fix findings: (R3-1, reproduced with the test fakes) since R2-1, the act's own domain gets an independent 429 streak, so a search page that leads to 429 sites is held for longer and longer up to 30 min, and the printed wait can belong to the wrong site; (R3-2) CONTRACT.md and DESIGN-abx.md still describe Pacer.response before R2-1. One nit carried over (R2-2: status 0 resets the streak). Integration was not re-run because the reviewer is not lane A."
+}

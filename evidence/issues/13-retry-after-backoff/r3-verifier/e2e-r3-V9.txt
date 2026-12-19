@@ -1,0 +1,47 @@
+abx under test: /Users/dphang/dev/agent-browser-wt/issue-13  git: c37a574 Print 'load failed' when an act lands on Chrome's error page with no response (#13, round 3)
+
+=== V9 non-navigating acts on a 429 page must not re-count it ===
+
+$ ABX_HOME=hV9-1796392367 abx open http://[::1]:8799/busy?v=9   [4.1s]
+exit=0
+--- stdout
+ok
+url=http://[::1]:8799/busy?v=9 title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 137s
+--- stderr
+
+[V9 429] backoff={'::1': 1} next-now={'::1': 137.1} last row status=429 url='http://[::1]:8799/busy?v=9' domain='::1'
+
+$ ABX_HOME=hV9-1796392367 abx snapshot   [0.1s]
+exit=0
+--- stdout
+ok
+http://[::1]:8799/busy?v=9 · Too Many Requests
+- StaticText "slow down" [e6]
+- link "dead link" [e7] -> http://[::1]:59997/dead
+- link "blank dead" [e9] -> http://[::1]:59997/dead?b
+- link "nohost link" [e11] -> http://abx-verifier-nohost.invalid/x
+- textbox "query" [e4]
+--- stderr
+
+
+$ ABX_HOME=hV9-1796392367 abx type e4 x   [1.2s]
+exit=0
+--- stdout
+ok
+url=http://[::1]:8799/busy?v=9 title=Too Many Requests
+--- stderr
+
+[V9 after type] backoff={'::1': 1} next-now={'::1': 2.7} last row status=None url='http://[::1]:8799/busy?v=9' domain='::1'
+
+$ ABX_HOME=hV9-1796392367 abx scroll down   [1.7s]
+exit=0
+--- stdout
+ok
+url=http://[::1]:8799/busy?v=9 title=Too Many Requests
+--- stderr
+
+[V9 after scroll] backoff={'::1': 1} next-now={'::1': 2.4} last row status=None url='http://[::1]:8799/busy?v=9' domain='::1'
+
+=== all server hits ===
+(1796392370.553, 8799, 'GET', '/busy?v=9')

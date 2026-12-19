@@ -1,0 +1,24 @@
+### origin/main (2ce2794)
+$ git grep -n -E 't_patchright|t_pr2|t_zendriver|rt_enable|PLAN\.md' origin/main -- ':!evidence'
+origin/main:ACCEPTANCE.md:12:write your own run directory, below), `DESIGN-abx.md`, `TELLS.md`, `DECISIONS.md` or `PLAN.md`. If SKILL.md doesn't tell
+origin/main:README.md:165:DESIGN-abx.md TELLS.md DECISIONS.md PLAN.md REPORT.md ACCEPTANCE.md WORKFLOW.md
+origin/main:REPORT.md:59:6. The new profile `~/.agent-chrome` is cold: no Google account or logins yet (the warm-up step from PLAN.md).
+exit=0
+$ git ls-tree --name-only origin/main PLAN.md stealth-check/t_patchright.py stealth-check/t_pr2.py stealth-check/t_zendriver.py stealth-check/rt_enable.py
+PLAN.md
+stealth-check/rt_enable.py
+stealth-check/t_patchright.py
+stealth-check/t_pr2.py
+stealth-check/t_zendriver.py
+
+### HEAD (e7fb1ec)
+$ git grep -n -E 't_patchright|t_pr2|t_zendriver|rt_enable|PLAN\.md' HEAD -- ':!evidence'
+HEAD:DECISIONS.md:227:## Dead spike scripts and PLAN.md deleted (2026-12-04, #110)
+HEAD:DECISIONS.md:228:- Deleted `stealth-check/t_patchright.py`, `t_pr2.py`, `t_zendriver.py` (spikes importing patchright/zendriver,
+HEAD:DECISIONS.md:229:  undeclared in `abx/pyproject.toml`), `rt_enable.py` (a 7-line one-off that sends `Runtime.enable` to a hard-coded
+HEAD:DECISIONS.md:231:  none referenced outside `evidence/` — and `PLAN.md` (v4 plan
+exit=0
+$ git ls-tree --name-only HEAD PLAN.md stealth-check/t_patchright.py stealth-check/t_pr2.py stealth-check/t_zendriver.py stealth-check/rt_enable.py
+
+### inside evidence/ on main (issue says 'no reference outside evidence/')
+exit=1

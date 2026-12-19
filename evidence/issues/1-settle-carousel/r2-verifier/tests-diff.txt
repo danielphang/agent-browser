@@ -1,0 +1,15 @@
+$ git diff --name-only c354f6a HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+[exit 0] (empty = no test changed since round-2 tests commit c354f6a)
+
+$ git diff --stat 93c0a1a c354f6a -- abx/tests stealth-check/t_abx.py stealth-check/www   (round-2 tests commit: additions only?)
+ abx/tests/test_settle.py | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+17	0	abx/tests/test_settle.py
+
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www  (vs base: added,deleted)
+97	0	abx/tests/test_settle.py
+10	0	stealth-check/t_abx.py
+15	0	stealth-check/www/carousel.html
+
+$ git diff origin/main HEAD -- abx/tests/test_allowlist.py | wc -l
+       0

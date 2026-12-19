@@ -1,0 +1,45 @@
+{
+  "stage": "issue-168-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 168",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/verdict.json",
+    "evidence/issues/168-newtab-focus-checks/r1-verifier/mutation-restore-record.txt",
+    "evidence/issues/168-newtab-focus-checks/REPORT.md",
+    "stealth-check/t_abx.py (restore_front_if_chrome, abx(), check_focus)",
+    "abx/tests/test_it_focus.py"
+  ],
+  "checks": [
+    {
+      "name": "V168-1 closed: with the fix (9140894), deleting HARNESS_RESTORES.append from restore_front_if_chrome fails both cases of test_harness_gives_the_front_back_to_the_app_recorded_before_launch (2 failed, 7 passed), and so does recording on time.monotonic() instead of the wall clock check_focus compares c.t1 with; unmutated harness 9 passed. Before the fix the deletion left 9 passed (repro-mutation-before.txt)",
+      "result": "pass",
+      "evidence": "mutation-after.txt"
+    },
+    {
+      "name": "full unit suite at 9140894 (cd abx && uv run pytest -q): 550 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff for this fix wave (939014a..9140894): abx/tests/test_it_focus.py +4 lines, 0 removed or changed lines, no merge commits; no abx/abx, allowlist, pyproject or stealth-check change, so no ruling needed and no new tell possible",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py (lane A, screen locked) at 939014a, whose harness and abx code are byte-identical at 9140894 (tests-diff.txt): 121 PASS, 0 FAIL, 5 not exercised (lock only: launch restore, no-steal, 3 restored-after-new-tab lines), exit 0; INFO lines name click e23, click e8, click e8, harness restores within 1 s: 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); left for #158 as the issue says"
+    }
+  ],
+  "findings": [],
+  "summary": "V168-1 reproduced at 939014a: deleting the HARNESS_RESTORES.append line left all 9 #168 tests green. Fix 9140894 adds 4 test lines and no code: test_harness_gives_the_front_back_to_the_app_recorded_before_launch now also asserts exactly one recorded restore, taken on the wall clock between the call's start and end. The deletion mutation and a time.monotonic() mutation each now fail both parametrized cases; the unmutated harness passes. This goes one assertion past the verifier's len == 1 because check_focus uses only the record's time (c.t1 <= h <= c.t1 + 1.0), so a record on another clock would be as silent as no record. Not done: the verifier's optional 'stays empty when the test Chrome is not frontmost' case. A spurious record would make every unlocked run FAIL the restored check loudly, not pass silently, so it does not reopen the V168-1 gap. Unit 550 passed; integration 121/0/5 (locked), same as the r1 verifier's run. V168-2 (nit) was not in this wave's list and is untouched."
+}

@@ -1,0 +1,106 @@
+.......FF                                                                [100%]
+=================================== FAILURES ===================================
+___________________ test_network_failure_reports_load_failed ___________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-205/test_network_failure_reports_l0')
+
+    def test_network_failure_reports_load_failed(tmp_path):
+        """R2V1 (r2-verifier/e2e-r2.txt N2): a click onto a refused/unsafe port landed on Chrome's error page with no
+        HTTP status; the url line shows the URL it tried, so a separate line must say the load failed."""
+        run = run_in(tmp_path, ["snapshot"], LoadFailedCDP(ERROR_PAGE, "ERR_UNSAFE_PORT"))
+>       run.url = asyncio.run(run.tab.location())[0]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_status.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:150: in location
+    url, title = await self.read("[location.href, document.title]", ["", ""])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:141: in read
+    return await self.eval(expr)
+           ^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:117: in eval
+    r = await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:111: in _world
+    return await self.send(method, {**params, ctx_key: self.ctx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:102: in send
+    return await self.cdp.send(method, params, session_id=self.sid, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_status.LoadFailedCDP object at 0x109198830>
+method = 'Runtime.evaluate'
+params = {'expression': '[location.href, document.title]', 'returnByValue': True, 'contextId': 7}
+kw = {'session_id': 'S'}
+
+    async def send(self, method, params=None, **kw):
+>       if method == "Runtime.evaluate" and params["expression"] == cli.LOAD_ERROR_JS:
+                                                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'LOAD_ERROR_JS'
+
+tests/test_status.py:120: AttributeError
+________________ test_status_0_on_a_normal_page_prints_nothing _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-205/test_status_0_on_a_normal_page0')
+
+    def test_status_0_on_a_normal_page_prints_nothing(tmp_path):
+        """file:, data:, about: documents have no HTTP status either; only Chrome's error page is a failure."""
+        run = run_in(tmp_path, ["snapshot"], LoadFailedCDP("file:///tmp/x.html", False))
+        run.url = "file:///tmp/x.html"
+>       asyncio.run(run.check_status(1.0))
+
+tests/test_status.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:198: in check_status
+    doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:141: in read
+    return await self.eval(expr)
+           ^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:117: in eval
+    r = await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:111: in _world
+    return await self.send(method, {**params, ctx_key: self.ctx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:102: in send
+    return await self.cdp.send(method, params, session_id=self.sid, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_status.LoadFailedCDP object at 0x1092802d0>
+method = 'Runtime.evaluate'
+params = {'expression': "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]", 'returnByValue': True, 'contextId': 7}
+kw = {'session_id': 'S'}
+
+    async def send(self, method, params=None, **kw):
+>       if method == "Runtime.evaluate" and params["expression"] == cli.LOAD_ERROR_JS:
+                                                                    ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'abx.cli' has no attribute 'LOAD_ERROR_JS'
+
+tests/test_status.py:120: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_network_failure_reports_load_failed - Attri...
+FAILED tests/test_status.py::test_status_0_on_a_normal_page_prints_nothing - ...
+2 failed, 7 passed in 0.07s
+exit=1

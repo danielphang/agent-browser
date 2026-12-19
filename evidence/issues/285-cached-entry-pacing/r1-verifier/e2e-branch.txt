@@ -1,0 +1,71 @@
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-285/abx python /Users/dphang/dev/agent-browser-wt/issue-285/evidence/issues/285-cached-entry-pacing/r1-coder/repro/e2e.py /Users/dphang/dev/agent-browser-wt/issue-285   (branch: HEAD 5cb75b88)
+tree: /Users/dphang/dev/agent-browser-wt/issue-285 5cb75b88 | abx/abx/cli.py sha1: cde853b2ed45
+
+# S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
+$ abx open http://[::1]:8842/busy   [exit 0, 1.2s]
+   out: ok
+   out: url=http://[::1]:8842/busy title=Too Many Requests
+   out: backoff: HTTP 429 from ::1; the next act there waits 134s
+   pacing.json: {'next (s from now)': {'::1': 134}, 'backoff': {'::1': 1}}
+$ abx open http://x.localhost:8842/list   [exit 0, 1.1s]
+   out: ok
+   out: url=http://x.localhost:8842/list title=list
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx back   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8842/busy title=Too Many Requests
+   out: HTTP 429 (from Chrome's cache; nothing was sent)
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'::1': 3, 'x.localhost': 5}, 'backoff': {'::1': 1}}
+
+# S2. back from a no-store 429 to the 200 page before it (no-store 200, so only the back/forward cache can restore it without a request)
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx open http://[::1]:8842/ok-ns   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8842/ok-ns title=list
+$ abx open http://[::1]:8842/busy-ns   [exit 0, 3.6s]
+   out: ok
+   out: url=http://[::1]:8842/busy-ns title=Too Many Requests
+   out: backoff: HTTP 429 from ::1; the next act there waits 130s
+   err: paced: waiting 2.5s
+   pacing.json: {'next (s from now)': {'::1': 130, 'x.localhost': 0}, 'backoff': {'::1': 1}}
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx back   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8842/ok-ns title=list
+   server hits during back: []
+   pacing.json: {'next (s from now)': {'::1': 2, 'x.localhost': -1}, 'backoff': {'::1': 1}}
+
+# S3. a click on the 429 page's own Back button (history.back()) restores the 200 page: nothing is sent
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx open http://[::1]:8842/ok2-ns   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8842/ok2-ns title=list
+$ abx open http://[::1]:8842/busy-ns-jsback   [exit 0, 8.7s]
+   out: ok
+   out: url=http://[::1]:8842/busy-ns-jsback title=Too Many Requests
+   out: backoff: HTTP 429 from ::1; the next act there waits 140s
+   err: paced: waiting 7.5s
+   pacing.json: {'next (s from now)': {'::1': 140, 'x.localhost': -10}, 'backoff': {'::1': 1}}
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx snapshot   [exit 0, 0.1s]
+   out: ok
+   out: http://[::1]:8842/busy-ns-jsback · Too Many Requests
+   out: - StaticText "slow down" [e19]
+   out: - button "Go back" [e20]
+   Go back ref: e20
+$ abx click e20   [exit 0, 2.6s]
+   out: ok
+   out: url=http://[::1]:8842/ok2-ns title=list
+   server hits during click: []
+   pacing.json: {'next (s from now)': {'::1': 2, 'x.localhost': -13}, 'backoff': {'::1': 1}}
+
+# S4. a fresh empty-body 429 (Chrome's own error page, transferSize 0): must still hold ::1
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx open http://[::1]:8842/empty-ns   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8842/empty-ns title=[::1]
+   out: backoff: HTTP 429 from ::1; the next act there waits 287s
+   server hits during open: ['/empty-ns']
+   pacing.json: {'next (s from now)': {'::1': 287, 'x.localhost': -14}, 'backoff': {'::1': 2}}
+exit 0

@@ -1,0 +1,21 @@
+$ profiles.json=[1]; ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h abx --profile work snapshot
+error: profile 'work': cannot read /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h/profiles.json (not a JSON object of names)
+exit=2
+$ profiles.json="work"; ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h abx --profile work snapshot
+error: profile 'work': cannot read /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h/profiles.json (not a JSON object of names)
+exit=2
+$ profiles.json={"work":{"dir":"/tmp/x","port":true}}; ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h abx --profile work snapshot
+error: profile 'work' in /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h/profiles.json must look like {"dir": "<path>", "port": <number>}
+exit=2
+$ profiles.json={"play":{"dir":"/tmp/x","port":9339}}; ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h abx --profile work snapshot
+error: unknown profile 'work'; /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h/profiles.json has: play
+exit=2
+$ ABX_HOME=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/p19h abx --help | head -8
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,type,press,scroll,back,wait} ...
+
+abx: drive the agent's own visible Chrome window like a person. Line 1 of
+stdout is `ok` or `error: <reason>`. Exit codes: 0 ok, 1 error, 2 usage, 3
+challenge (hand off to the user).
+
+positional arguments:

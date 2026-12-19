@@ -1,0 +1,232 @@
+$ git log --oneline --merges b9314fc4..HEAD
+(no output = no merge commits)
+
+$ git log -p --first-parent --no-merges b9314fc4..HEAD -- abx/tests stealth-check/t_abx.py | grep -cE '^-([^-]|$)'   (removed or changed test lines)
+0
+
+$ git diff --stat b9314fc4 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_human.py | 15 ++++++++
+ abx/tests/test_move.py  | 94 +++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py  | 19 ++++++++++
+ 3 files changed, 128 insertions(+)
+
+$ git log --oneline b9314fc4..HEAD -- abx/tests stealth-check/t_abx.py
+285de1ab test: a click at rest on a page loaded under the pointer must show it arrive (#183)
+b7dba9da test: tests for #183: an edge bow keeps its size, a short viewport flattens it
+
+$ git show --stat --format='%h %s' 285de1ab
+285de1ab test: a click at rest on a page loaded under the pointer must show it arrive (#183)
+
+ abx/tests/test_move.py | 94 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 19 ++++++++++
+ 2 files changed, 113 insertions(+)
+
+$ git log -p --first-parent --no-merges b9314fc4..HEAD -- abx/tests stealth-check/t_abx.py
+commit 285de1ab83fe1be030bfd5b4af5b66e76841a4ab
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 14:42:53 2026 -0800
+
+    test: a click at rest on a page loaded under the pointer must show it arrive (#183)
+    
+    r1 verifier V1: after `click x,y`, a navigation and `click x,y` again, the
+    new document got a mousedown with no mousemove ever (TELLS C2). Adds a
+    whole-command unit test (same page: no move; new page: >=10 moves through
+    >=10 distinct pixels, then none) and the t_abx "rest:" check
+    (ALL_CHECKS[143]). Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_move.py b/abx/tests/test_move.py
+index 8d6a8d82..df36a82c 100644
+--- a/abx/tests/test_move.py
++++ b/abx/tests/test_move.py
+@@ -3,6 +3,9 @@ no document mouseleave), and a click where the pointer already rests sends no mo
+ import asyncio
+ import random
+ 
++import pytest
++
++from abx import chrome, cli, page
+ from abx.page import Tab
+ 
+ VW, VH = 1000, 700
+@@ -47,3 +50,94 @@ def test_click_where_pointer_rests_sends_no_move():
+     ev = mouse_events(cdp)
+     assert [e["type"] for e in ev] == ["mousePressed", "mouseReleased"]
+     assert all((e["x"], e["y"]) == (640.0, 500.0) for e in ev)
++
++
++# ---- whole commands: a page that loaded under the resting pointer (#183 r1 verifier V1) ------------------------------
++URL = "http://127.0.0.1:8783/topbar.html"
++
++
++class Chrome(FakeCDP):
++    """FakeCDP behind whole commands on one tab at URL, each run as cli.main runs it (Run.main, then Run.close), so the
++    agent state file carries the pointer from one command to the next. `doc` is the page's performance.timeOrigin: a
++    new value is a page that loaded since the last command."""
++
++    def __init__(self):
++        super().__init__()
++        self.doc, self.handlers = 1.0, {}
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method in ("Page.getLayoutMetrics", "Input.dispatchMouseEvent"):
++            return await super().send(method, params)
++        if method == "Target.getTargets":
++            return {"targetInfos": [{"targetId": "T", "type": "page", "url": URL}]}
++        if method == "Target.createTarget":
++            return {"targetId": "T"}
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": 7}
++        if method == "Runtime.evaluate":
++            values = {cli.DOC_JS: [self.doc, 200], "[location.href, document.title]": [URL, "topbar"],
++                      f"[document.title, {page.FRAMES_JS}]": ["topbar", []]}
++            return {"result": {"value": values.get(params["expression"])}}
++        return {}
++
++    async def attach(self, target_id):
++        return "S"
++
++    async def close(self):
++        pass
++
++
++@pytest.fixture
++def tab(monkeypatch):
++    fake = Chrome()
++
++    async def connect(url, **kw):
++        return fake
++
++    async def instant(*a, **k):
++        pass
++    monkeypatch.setattr(chrome, "ensure", lambda port, profile: "ws://fake")
++    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
++    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
++    monkeypatch.setattr(cli.CDP, "connect", connect)
++    monkeypatch.setattr(cli.Run, "settle", instant)
++    monkeypatch.setattr(page.asyncio, "sleep", instant)
++    return fake
++
++
++def pointer_input(home, fake, *argv):
++    """`abx <argv>` (must exit 0): where each mouseMoved it sent went, and where it pressed."""
++    n = len(fake.sent)
++    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PORT": "9399"})
++    run.state_path.parent.mkdir(parents=True, exist_ok=True)
++
++    async def go():
++        try:
++            return await run.main()
++        finally:
++            await run.close()
++    lines, code = asyncio.run(go())
++    assert code == 0, lines
++    ev = [p for m, p in fake.sent[n:] if m == "Input.dispatchMouseEvent"]
++    return ([(e["x"], e["y"]) for e in ev if e["type"] == "mouseMoved"],
++            [(e["x"], e["y"]) for e in ev if e["type"] == "mousePressed"])
++
++
++def test_click_where_pointer_rests_on_the_same_page_sends_no_move(tmp_path, tab):
++    moves, presses = pointer_input(tmp_path, tab, "click", "300,200")
++    assert len(moves) >= 10 and presses == [(300, 200)]
++    assert pointer_input(tmp_path, tab, "click", "300,200") == ([], [(300, 200)])
++
++
++def test_click_where_pointer_rests_on_a_page_loaded_under_it_arrives_first(tmp_path, tab):
++    """`click x,y`, a navigation, `click x,y` again (evidence/issues/183-mouse-path-viewport/r1-verifier/rest-nav-*).
++    The new page never saw the pointer, so a mousedown with no mousemove before it is a teleport (TELLS C2): the
++    pointer arrives from nearby, through distinct pixels inside the viewport. After that, this page has seen it rest."""
++    pointer_input(tmp_path, tab, "click", "300,200")
++    tab.doc = 2.0
++    assert pointer_input(tmp_path, tab, "open", URL) == ([], [])
++    moves, presses = pointer_input(tmp_path, tab, "click", "300,200")
++    assert presses == [(300, 200)] and moves[-1] == (300, 200)
++    assert len(moves) >= 10 and len({(int(x), int(y)) for x, y in moves}) >= 10, moves
++    assert all(0 <= x < VW and 0 <= y < VH for x, y in moves)
++    assert pointer_input(tmp_path, tab, "click", "300,200") == ([], [(300, 200)])
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 1fad4bb8..43284140 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -448,6 +448,8 @@ ALL_CHECKS = [
+     "strip: a position:fixed menu item inside the strip, shown past its edge, is clicked with no sideways wheel (#182)",
+     "topbar: ten clicks alternating between two links 12-32 px below the viewport's top edge all land, and the page "
+     "logs no document mouseleave and no mouseout to no element while they run (#183)",
++    "rest: `click 350,255`, then `open` a new page and `click 350,255` again: the new page sees >=10 mousemoves before "
++    "its mousedown, the first not at the click point (it never saw the pointer rest there) (#183)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -817,6 +819,21 @@ def check_topbar():
+           f"leaves={len(leaves)} first={leaves[:4]}", "#183")
+ 
+ 
++def check_rest():
++    """#183 r1 verifier V1: `click 350,255` (topbar.html's "Rest here" button), `open` the page again (a new document
++    under the resting pointer) and `click 350,255` again. The new page never saw the pointer, so it must see it arrive:
++    >=10 mousemoves before its mousedown, the first not already at the click point."""
++    rs = [abx("open", BASE + "/topbar.html?tag=rest1"), abx("click", "350,255"),
++          abx("open", BASE + "/topbar.html?tag=rest2"), abx("click", "350,255")]
++    time.sleep(1.2)
++    x = (wait_for(lambda: page_line("topbar.html", "rest2")) or {}).get("x", {})
++    clicks = x.get("clicks", [])
++    check(ALL_CHECKS[143], all(r.code == 0 for r in rs) and [c["el"] for c in clicks] == ["rest"]
++          and clicks[0]["moves"] >= 10 and x.get("firstMove") not in (None, [350, 255]),
++          f"exits={[r.code for r in rs]} mousedowns={[(c['el'], c['x'], c['y'], c['moves']) for c in clicks]} "
++          f"firstMove={x.get('firstMove')} mousemoves={x.get('mmEv')}", "#183")
++
++
+ def check_roles():
+     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
+     and two links named "View details" by aria-label whose visible text differs. The default snapshot lists each
+@@ -1643,6 +1660,8 @@ def run_checks():
+     check_strip()
+     # 10j clicks between two links along the viewport's top edge never take the pointer out of the document (#183) -----
+     check_topbar()
++    # 10k a click where the pointer rests, on a page that loaded under it, still shows the pointer arrive (#183) -------
++    check_rest()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+
+commit b7dba9da8df7bd0331ef565368598bc68b1b8815
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 13:47:22 2026 -0800
+
+    test: tests for #183: an edge bow keeps its size, a short viewport flattens it
+    
+    Two mutants survived the first tests (flip only, never flatten; flatten only,
+    never flip). These added tests catch each: a top-bar bow's median equals a
+    mid-screen one, and every path along a 1400x200 viewport stays inside.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index e16a0edf..2d163357 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -177,6 +177,21 @@ def test_zero_length_move_is_one_point():
+         assert human.mouse_path((400, 300), (400, 300), 50, r, viewport=VIEW) == [(400, 300, 0.0)]
+ 
+ 
++def test_top_bar_bow_as_large_as_mid_screen():
++    def median_bow(row):
++        a, b = (180, row), (1080, row)
++        return statistics.median(max(perp_dev((x, y), a, b) for x, y, _ in human.mouse_path(a, b, 60, r, viewport=VIEW))
++                                 for r in rngs())
++    assert median_bow(30) >= 0.9 * median_bow(400), "near an edge the bow changes side, not size"
++
++
++def test_path_in_a_short_viewport_flattens_to_stay_inside():
++    short = (1400, 200)
++    for r in rngs():
++        for x, y, _ in human.mouse_path((50, 100), (1350, 100), 60, r, viewport=short):
++            assert 0 <= x < short[0] and 0 <= y < short[1], (x, y)
++
++
+ def test_hold_40_to_140_ms():
+     hs = [human.hold_ms(r) for r in rngs()]
+     assert all(40 <= h <= 140 for h in hs)

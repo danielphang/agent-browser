@@ -1,0 +1,56 @@
+$ git diff origin/main HEAD -- abx/abx | grep -nE "^\+.*(send|post)\(\"[A-Z][a-zA-Z]+\.[a-zA-Z]+"
+[grep exit 1] (1 = no new CDP method call added)
+
+$ git diff origin/main HEAD --stat -- TELLS.md abx/tests/test_allowlist.py
+(empty = allowlist and TELLS untouched)
+
+$ grep -E "test_allowlist" r1-verifier/unit.txt || (cd abx && uv run pytest -q tests/test_allowlist.py)
+.....                                                                    [100%]
+5 passed in 0.04s
+
+$ grep -E "^(PASS|FAIL) (probe|stealth|isolated|B[0-9]|C[0-9]|tell)" r1-verifier/integration2.txt | cut -c1-150
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9335',
+PASS snapshot: header + refs + link urls — exit=0 header='http://127.0.0.1:8771/index.html?tag=it · probe' missing=[] p2url='http://127.0.0.1:8771/page2.html?ta
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 58, 'movesEv': 58, 'buttons': 1, 'button': 0, 'x': 91, 'y': 177, 'dx': -0.08,
+PASS click: mousedown buttons==1, mouseup buttons==0, hold>=30ms — buttons=1 up=0 hold=86ms  [abx click; C4]
+PASS click: act output ends with url=/title= — last line='url=http://127.0.0.1:8771/index.html?tag=it title=probe'  [Commands: act ends with url=… title=…]
+PASS type: value and keydowns == chars typed — exit=0 value='Hello World 42!' char keydowns=15 want=15  [Integration: keydowns == chars typed; C5]
+PASS type: key timing sd > 5 ms (dwell, flight) — dwell sd=20.7 flight sd=66.0 n=15/14  [abx type; C6 beh.key.uniform]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+PASS StaticText: type on a text ref is refused (not an element), no click or keys — exit=1 line1='error: not clickable (not an element)' clicks=[] keys=[]  [Iss
+PASS scroll container: inner button clicked via wheel — exit=0 line1='ok' clicks=[{'el': 'innerbtn', 'moves': 62, 'movesEv': 62, 'buttons': 1, 'button': 0, 'x':
+PASS far target: page wheel-scrolled then clicked — exit=0 line1='ok' scrollY=2379 noWheel=0 log=[]  [abx click: wheel toward target; C7/C11]
+PASS scroll command: wheel steps — exit=0 scrolled up 400px wheels 77->82  [abx scroll; C7]
+PASS new tab: act on adopted tab — snapshot header='http://127.0.0.1:8771/page2.html?tag=p2 · Page two' click exit=0 probe={'el': 'p2btn', 'moves': 25, 'movesEv
+PASS nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer) — open={'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate', 'S
+PASS nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on) — mismatched={}  [B8 beh.nav.referer_broken]
+PASS nav headers: open and link click send the same header names in the same order, apart from Referer — open=['host', 'connection', 'sec-ch-ua', 'sec-ch-ua-mob
+PASS back: no previous page in an adopted tab closes it, url= is its opener (#106) — exit=0 out='ok\nclosed tab: http://127.0.0.1:8771/page2.html?tag=p2\nurl=ht
+PASS back: click in the opener after the close lands visible and focused (#106) — snapshot header='http://127.0.0.1:8771/index.html?tag=it · probe' click exit=0
+PASS select: option chosen by trusted keys, trusted input+change — exit=0 out='ok\nselected: "France"\nurl=http://127.0.0.1:8771/select.html?tag=sel title=Selec
+PASS screenshot: PNG size == innerWidth x innerHeight (CSS px, C14) — open exit=0 screenshot exit=0 png=(1200, 1459) inner=[1200, 1459]  [abx screenshot clip sc
+PASS click x,y: point read off the screenshot lands on that button (C14) — point=(380, 210) click exit=0 line1='ok' probe={'el': 'shottarget', 'clicked': 'shott
+PASS probe control: main frame tampered -> A11 disagreement reported — exit=0 ctx={'main': {'userAgent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleW
+PASS probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported — exit=0 eval={'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe
+PASS caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 21.9s (cap 2 per 30s
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 6.58), ('/cap3', 30.01)] first->third 30.0s  [Issu
+PASS hover: click on CSS menu item lands — click exit=0 line1='ok' probe={'el': 'css-laptops', 'moves': 61, 'movesEv': 61, 'buttons': 1, 'button': 0, 'x': 95, '
+PASS hover: JS mouseenter menu listed after hover and item click lands — hover exit=0 click exit=0 line1='ok' probe=[{'el': 'js-signout', 'moves': 64, 'movesEv'
+PASS dialog: alert closed and reported — exit=0 4.1s out='ok\ndialog: alert "Alert from the probe" -> dismissed\nurl=http://127.0.0.1:8771/jsdialog.html?tag=dlg
+PASS dialog: confirm dismissed by default, text reported — exit=0 3.6s out='ok\ndialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rer
+PASS dialog: confirm --dialog accept — exit=0 3.9s out='ok\ndialog: confirm "Delete the probe item?" -> accepted\nurl=http://127.0.0.1:8771/jsdialog.html?tag=dl
+PASS dialog: prompt --dialog accept returns its default text — exit=0 3.5s out='ok\ndialog: prompt "Your name?" -> accepted\nurl=http://127.0.0.1:8771/jsdialog.
+PASS 429: open reports backoff, logs status 429, holds the domain >= 120 s — exit=0 out='ok\nurl=http://[::1]:8772/first title=Too Many Requests\nbackoff: HTTP 
+PASS 429: next act on that domain waits (announced), no early retry reaches the server — still waiting at 6 s=True stderr='paced: waiting 138.6s' server hits=['
+PASS probe: webdriver false everywhere — lines=372  [A1]
+PASS probe: no cdpNow/cdpEver — hits=0  [B1]
+PASS probe: no untrusted input —   [C1]
+PASS probe: no automation globals —   [B2]
+PASS probe: no input while hidden/unfocused (B5) — [('/index.html', 83, 0, 0), ('/page2.html', 6, 0, 0), ('/index.html', 0, 0, 0), ('/index.html', 0, 0, 0), ('/
+PASS probe: no scroll without wheel (C7/C11) — []  [C7/C11]
+PASS probe: every mousedown preceded by >=10 moves, buttons==1 — clicks=31 min moves=23 moves(events, excl. coalesced)=[58, 30, 32, 24, 31, 23, 46, 35, 62, 45, 
+PASS probe: never a mousemove at (0,0) (C10) — first moves=[[743, 539], [46, 290], None, None, None, [111, 328], None, None, None, None, [60, 157], [148, 166], 
+PASS probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent — bad=[] hw=['{"gl": "ANGLE (Apple, ANGLE Me
+PASS probe: iframe and worker agree with the main frame (A11) — pages=[('/index.html', 'it', []), ('/page2.html', 'p2', []), ('/index.html', 'stale', []), ('/in
+PASS probe: no foreign stack frames in hooked DOM APIs (B3) — pages=[('/index.html', 'it', {'hooked': 13, 'foreign': 0, 'samples': []}), ('/page2.html', 'p2', {

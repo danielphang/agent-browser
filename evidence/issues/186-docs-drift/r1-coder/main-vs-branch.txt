@@ -1,0 +1,26 @@
+# same two proofs on main's docs (origin/main 14bb58a, copied by git show) and on the branch working tree; code is identical (docs-only diff)
+
+=== main (/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-186)
+$ grep -c "950 lines\|19 CDP\|macOS runner\|bin/agent-chrome\|elementFromPoint in isolated\|non-default port\|with easing\|one in-flight" README.md DESIGN-abx.md TELLS.md
+README.md:3
+DESIGN-abx.md:0
+TELLS.md:5
+$ uv run --project abx python evidence/issues/186-docs-drift/r1-coder/check_contract.py <main>/abx/tests/CONTRACT.md | grep -v '^ok'
+FAIL  pace.Pacer.response: contract ['domain', 'status'] != code ['domain', 'status', 'landed_domain']
+FAIL  page.format_snapshot: contract ['nodes', 'url', 'title', '*', 'all_nodes', 'max_chars'] != code ['nodes', 'url', 'title', '*', 'all_nodes', 'max_chars', 'find', 'on_screen', 'frames']
+skip  cdp.CDPError: 'Exception' has no parameter list
+FAIL  chrome.pick_new_tab lone orphan: code adopts=False, contract row adopts=True
+3 failure(s)
+exit=1
+
+=== branch (/Users/dphang/dev/agent-browser-wt/issue-186)
+$ grep -c "950 lines\|19 CDP\|macOS runner\|bin/agent-chrome\|elementFromPoint in isolated\|non-default port\|with easing\|one in-flight" README.md DESIGN-abx.md TELLS.md
+README.md:0
+DESIGN-abx.md:0
+TELLS.md:0
+$ uv run --project abx python evidence/issues/186-docs-drift/r1-coder/check_contract.py <branch>/abx/tests/CONTRACT.md | grep -v '^ok'
+skip  cdp.CDPError: 'Exception' has no parameter list
+0 failure(s)
+exit=0
+
+Result: main has 8 grep hits and 3 CONTRACT failures; the branch has 0 and 0. No check passes on main and fails on the branch.

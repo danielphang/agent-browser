@@ -1,0 +1,52 @@
+{
+  "stage": "issue-307-code",
+  "round": 3,
+  "role": "coder (review fix wave rvf1, after r1 review)",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 307 (body; no comments); gh pr view 386 (title, body)",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-review/verdict.json, merge-main.txt",
+    "evidence/issues/307-harness-loopback-no-proxy/rf1-coder/verdict.json, red.sh, red.txt",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-coder/swap.py",
+    "evidence/issues/307-harness-loopback-no-proxy/r2-verifier/verdict.json, it_run.sh, refusing_proxy.py, fail-tally.txt, flake-tally.txt",
+    "DECISIONS.md (the merge conflict region: #271, #146 and #307 entries)",
+    "stealth-check/t_abx.py (check_self_close, lines 811-860)"
+  ],
+  "checks": [
+    {
+      "name": "finding RV1 reproduced on the branch, then fixed: after `git merge origin/main` (merge 1f337dd9, main ee5afb3d), test_no_harness_call_takes_the_default_proxy fails on the merge's t_abx.py with `assert ([820, 847], []) == ([], [])` (#232's two urlopen calls in check_self_close) and passes on HEAD 24fd4204, where both call DIRECT.open; r1-coder/swap.py run on origin/main's t_abx.py gives HEAD's file apart from the indent of line 821, a continuation line swap.py has no pattern for",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 24fd4204, the branch merged with origin/main ee5afb3d: 910 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof after the merge, integration run of HEAD 24fd4204's t_abx.py on lane A2 (9350/8871) behind r2-verifier/refusing_proxy.py on 8897, http_proxy/https_proxy/HTTP_PROXY/HTTPS_PROXY set, no_proxy unset: the proxy log has 0 lines; ALL_CHECKS[231] and [232] (check_self_close, which runs the two swapped calls) PASS; SUMMARY 228 PASS, 2 FAIL, 11 not exercised. The 2 FAILs are #164 V1 and #164 RV1 with the previous type's stray keyup ('u', 'e', 'latefield') and ('u', 'e', 'latefield2'), the pre-existing #209 case the r2 verifier measured on main and on the branch (r2-verifier/flake-tally.txt, finding R2-1); this wave changes no line those checks run",
+      "result": "pass",
+      "evidence": "it-branch-proxied.txt"
+    },
+    {
+      "name": "tests-untouched diff after the merge: the branch's own commits since tests commit 2b79b0a9 (git log -p --first-parent --no-merges) plus git show --remerge-diff 1f337dd9. The merge's resolution touches only DECISIONS.md, no test line. Fix commit 24fd4204 changes 3 lines of stealth-check/t_abx.py (two DIRECT.open calls and one re-indented continuation line)",
+      "result": "not-exercised",
+      "evidence": "ruling pending: the 3 changed t_abx.py lines in 24fd4204 (tests-diff.txt, lines 3-28) need the next verifier's ruling, recorded as requested in DECISIONS.md under '#307 fix wave 1 after review'; a coder does not rule its own test-file change"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before the run; it-branch-proxied.txt reports those checks NOT-EXERCISED (screen locked)"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "not run by the coder; the r2 verifier's run (r2-verifier/main-vs-branch.txt) predates the merge, and the next verifier's regression run covers this wave"
+    }
+  ],
+  "findings": [],
+  "summary": "Finding RV1 is fixed. A plain `git merge origin/main` (1f337dd9) brought in #232; only DECISIONS.md conflicted, and the resolution keeps main's entries, then the branch's. On the merge, the source-level case fails on #232's two urlopen calls (lines 820 and 847). Fix commit 24fd4204 switches both to DIRECT.open and re-indents one continuation line, and the case passes. Unit suite: 910 passed. Behind a refusing proxy, the merged harness sends the proxy nothing and both #232 checks pass; the two FAILs are the pre-existing #209 type case (R2-1). The 3 changed t_abx.py lines need the next verifier's ruling (DECISIONS.md entry added). The PR body's Tradeoffs line, counts and unit result are updated. Nits RV2 (stale REPORT.md) and RV3 (chrome_json helper) were not in this wave's brief and are untouched."
+}

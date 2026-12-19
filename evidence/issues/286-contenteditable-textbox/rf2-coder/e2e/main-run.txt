@@ -1,0 +1,75 @@
+$ python3 repro.py main /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf2-286/main/abx (origin/main f1447eba) pages e2e
+127.0.0.1 - - [08/Dec/2026 17:17:18] "GET /bigtextarea.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 17:17:18] code 404, message File not found
+127.0.0.1 - - [08/Dec/2026 17:17:18] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [08/Dec/2026 17:17:20] "GET /bigrolebox.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 17:17:21] "GET /long.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 17:17:23] "GET /rte-long.html HTTP/1.1" 200 -
+{
+ "bigtextarea.html": {
+  "lines": 6,
+  "chars": 337,
+  "truncated": false,
+  "lists button \"Publish changes\"": true,
+  "lists link \"Cancel\"": true,
+  "lists textbox \"Summary\"": true,
+  "head": [
+   "http://127.0.0.1:8846/bigtextarea.html \u00b7 bigtextarea",
+   "- heading \"Editing Article\" [e6]",
+   "- textbox \"Source\" = \"== Section 0 == Line 0 of the article source, with some words to make it look like wiki markup [[Lin\u2026\" [e3]",
+   "- textbox \"Summary\" [e4]"
+  ]
+ },
+ "bigrolebox.html": {
+  "lines": 4,
+  "chars": 240,
+  "truncated": false,
+  "lists button \"Send\"": true,
+  "head": [
+   "http://127.0.0.1:8846/bigrolebox.html \u00b7 bigrolebox",
+   "- heading \"Reply\" [e497]",
+   "- textbox \"Message Body\" = \"Quoted reply line 0: thanks for the update on the order, we will follow up with the details shortly.\u2026\" [e499]",
+   "- button \"Send\" [e800]"
+  ]
+ },
+ "long.html snapshot": [
+  "http://127.0.0.1:8846/long.html \u00b7 long",
+  "- textbox \"Notes\" = \"Paragraph one is long enough that, together with the next one, it passes the hundred character cut o\u2026\" [e804]",
+  "- textbox \"Long input\" = \"Paragraph one is long enough that, together with the next one, it passes the hundred character cut o\u2026\" [e805]",
+  "- textbox \"Long password\" = \"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2026\" [e806]",
+  "- textbox \"Role box\" = \"Paragraph one is long enough that, together with the next one, it passes the hundred character cut o\u2026\" [e814]",
+  "- StaticText \"Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value.\" [e817]",
+  "- StaticText \"The bare div ends with the word zebra.\" [e819]",
+  "- StaticText \"short text\" [e820]"
+ ],
+ "long.html --find zebra": [
+  "http://127.0.0.1:8846/long.html \u00b7 long",
+  "- StaticText \"The bare div ends with the word zebra.\" [e819]"
+ ],
+ "long.html --find walrus": [
+  "http://127.0.0.1:8846/long.html \u00b7 long",
+  "(nothing matches \"walrus\")"
+ ],
+ "long.html --find heron": [
+  "http://127.0.0.1:8846/long.html \u00b7 long",
+  "(nothing matches \"heron\")"
+ ],
+ "long.html --find otter": [
+  "http://127.0.0.1:8846/long.html \u00b7 long",
+  "(nothing matches \"otter\")"
+ ],
+ "rte-long.html snapshot": [
+  "http://127.0.0.1:8846/rte-long.html \u00b7 rte-long",
+  "- heading \"Edit post\" [e830]",
+  "- iframe \"Rich Text Area\" -> about:srcdoc",
+  "  - heading \"Opening hours\" [f1e832]",
+  "  - StaticText \"We are open Monday to Friday from nine to five, and on Saturday mornings from ten until one in the afternoon.\" [f1e835]",
+  "  - StaticText \"Closed on public holidays; the last entry is thirty minutes before closing.\" [f1e837]"
+ ],
+ "rte-long.html --find 'closed on public'": [
+  "http://127.0.0.1:8846/rte-long.html \u00b7 rte-long",
+  "- iframe \"Rich Text Area\" -> about:srcdoc",
+  "  - StaticText \"Closed on public holidays; the last entry is thirty minutes before closing.\" [f1e837]"
+ ]
+}
+exit=0
