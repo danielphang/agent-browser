@@ -3520,3 +3520,21 @@ Undo: revert 313acb1.
   keeping the branch's `Pacer.response` row over main's #186 rewording of the old row (`c2-coder/tests-untouched.txt`);
   that resolution is for this round's verifier to rule.
 - **Undo.** Revert the fix commit; `test_a_page_with_no_host_ends_no_streak[file]` then fails (`c2-coder/red.txt`).
+
+## Ruling: merge 8df2d85's `Pacer.response` row in abx/tests/CONTRACT.md (2026-12-19, #175 RW1 fix wave, burn-down loop 5, r4 verifier)
+- **What.** Merge 8df2d85 (origin/main into the branch) met a conflict in the `Pacer.response` row of
+  `abx/tests/CONTRACT.md`. Main's #186 (8d4086f) had changed the old row `(domain, status)` to document
+  `landed_domain`: 429/503 counts each of the two that is not `pace_skipped`, any other status resets both, 0 and
+  nothing recorded when both are `pace_skipped`. The resolution keeps the branch's row and drops main's. This wave's
+  other test lines are added only: tests commit 14e4c7d adds `test_a_page_with_no_host_ends_no_streak`, fix commit
+  487adb4 touches no test file, merge 6bbc869's resolution of `test_status.py` keeps both sides' tests, and merge
+  7683f3f's remerge diff over `abx/tests` and `stealth-check/t_abx.py` is empty
+  (`evidence/issues/175-landed-domain-reset/r4-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The branch's row already states everything main's row added: the `landed_domain` argument,
+  a hold on each of the two domains, and no record for a `pace_skipped` domain (0 when both are). The one clause that
+  differs, the reset, is the #175 change itself, and keeping main's "resets n for both" would state the bug this PR
+  fixes. Both intents are kept. The row describes `Pacer.response` at c1deefd: the #175 tests pass on the branch and
+  the Done-when tests fail on main 5d0b1f8 with 138 s and 130 s (`r4-verifier/donewhen-tests.txt`). Nothing is
+  loosened. The row's parenthesis still lists `back` among the acts after which the two domains differ, which #275
+  made rare (c2-coder finding C2-2, nit, left for the next ruled change of that row).
+- **Undo.** Replace the row with main's text from 8d4086f, which describes main's reset, not this branch's.
