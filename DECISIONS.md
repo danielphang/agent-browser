@@ -3908,3 +3908,22 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
   `r1-review/verdict.json`.
 - **Undo.** Close #391 and make the two edits on a branch of their own.
+
+## #140: before each open, the caps check drops the open gap, so only the cap can make an open wait (2026-12-19, #140, burn-down loop 5, r1 coder)
+- **What.** Before each of its three opens, `check_caps` in `stealth-check/t_abx.py` removes `::1` from the `next`
+  entries in `pacing.json`. The act history the cap counts and the 2/30s cap stay. Neither caps check changes its
+  conditions.
+- **Why.** Before an act, `Pacer.before` waits for the later of two times: the end of the previous act's open gap
+  (log-normal, median 5 s) and the moment the cap frees a slot. The check assumed the gaps end inside 30 s. In the
+  loop-3 mutation run for the key-location fix (#72), cap2 drew a 26 s gap. The third open then waited for its own
+  gap, logged no cap, and the check failed. The same race failed the check under a 2/20s window while it was being
+  built (#12, `evidence/issues/12-pacing-window-caps/r1-coder/integration-flaky-20s-window.txt`). With the gap at zero, only the
+  cap can make the third open wait (`evidence/issues/140-caps-check-gap/r1-coder/red.txt`).
+- **Why not the issue's suggestions.** `ABX_PACE=0` makes `Pacer.before` return before it reads caps
+  (`pace_skipped`; `abx/tests/test_pace.py::test_caps_skipped_where_pacing_is`), so the cap would never fire. A
+  2/60s cap keeps the race at lower odds, and the third open would wait 30 s longer in every run.
+- **Not a tell.** Only the harness changes. abx, its pacing and the CDP allowlist stay as they are.
+- **Test-file change.** The fix edits `stealth-check/t_abx.py` after the tests commit. One line (the three opens)
+  becomes a 5-line loop, and 3 comment lines change (the check's header comment and the `10c` section line). It
+  needs a verifier's ruling.
+- **Undo.** Revert the #140 squash commit.
