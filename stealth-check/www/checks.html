@@ -11,6 +11,8 @@
  /* #emaillbl: the sr-only toggle as Rails' check_box writes it, a hidden input (the unchecked value) first in the
     label; it is clicked through its label. #locked: a disabled sr-only toggle; a press on its label ticks nothing, so
     it is refused with nothing pressed. */
+ /* .zero (#180 RV1): a height:0;overflow:hidden box clips away what it holds. A link with that box and a sr-only
+    toggle whose label sits in one are refused as hidden, with no wheel and nothing pressed. */
  body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
  #out{height:30px;margin:0;overflow:hidden;font-size:11px}
  section{margin:0 0 12px}
@@ -31,6 +33,7 @@
  .pill{display:inline-block;padding:4px 10px;border:1px solid #888;border-radius:12px}
  .float{float:left;width:240px;padding:8px;border:1px solid #888}
  .hp{height:30px}
+ .zero{display:block;height:0;overflow:hidden}
 </style>
 <body>
 <pre id=out>running</pre>
@@ -76,6 +79,12 @@
 <section>
  <p><a id=lnkhp href="#trap" style="display:contents"><span
    style="opacity:0;display:inline-block;width:80px;height:20px">Free round</span></a></p>
+</section>
+<section>
+ <a id=lnkclip href="#clip" class=zero>Free lesson</a>
+ <div class=zero><label id=cliplbl><input type=checkbox id=clipbox class=sr-only><span class=track></span> Clipped
+   alerts</label></div>
+ <p>Shown where the clipped link and toggle would be</p>
 </section>
 <script>
  // probe fields() reports input values: expose each checkbox's and radio's checked state

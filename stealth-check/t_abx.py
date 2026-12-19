@@ -648,6 +648,8 @@ ALL_CHECKS = [
     "(#180 C1)",
     "hidden guard: a disabled sr-only toggle is refused (`not clickable (hidden)`) with nothing pressed, its label "
     "included, and nothing changed (#180, #277)",
+    "hidden guard: a height:0;overflow:hidden link and a sr-only toggle whose label sits in a height:0;overflow:hidden "
+    "box are refused (`not clickable (hidden)`), with no wheel, nothing pressed and nothing changed (#180 RV1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1864,6 +1866,13 @@ def check_hidden_guard():
     r = click("checkbox", "Locked alerts", "locked")
     check(ALL_CHECKS[239], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
           and not r["changes"] and r["value"] == "unchecked", f"locked={r}", "abx click guard D9; #180, #277")
+    w0 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    got = {"lnkclip": click("link", "Free lesson", "lnkclip"), "clipbox": click("checkbox", "Clipped alerts", "clipbox")}
+    w1 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    check(ALL_CHECKS[240], w0 is not None and w1 == w0 and got["clipbox"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                  and not r["changes"] for r in got.values()),
+          f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 RV1")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
