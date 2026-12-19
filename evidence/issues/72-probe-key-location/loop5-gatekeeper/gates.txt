@@ -1,0 +1,42 @@
+== evidence/issues/72-probe-key-location/loop3-r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-72-verify-loop3", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/loop4-gatekeeper/verdict.json
+{"gate": "fail", "stage": "issue-72-gatekeeper-loop4", "round": 1, "role": "gatekeeper", "failed_checks": ["tests-untouched diff: branch commits after tests commit 9181a7c touch no test file (empty); merge 74aaa3c's resolution keeps the loop-3-ruled ALL_CHECKS[75]; merge 05e7715's resolution changes ALL_CHECKS[75] -> ALL_CHECKS[104], not yet ruled"], "not_exercised": ["issue proof (C13 PASS / red / mutation) at this head 05e7715", "integration run and main-vs-branch regression run at 05e7715 vs origin/main b2feab3"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 20
+== evidence/issues/72-probe-key-location/loop5-r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-72-verify-loop5", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit 10
+== evidence/issues/72-probe-key-location/loop5-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-72-review-loop5", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run by the reviewer at HEAD", "focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit 10
+== evidence/issues/72-probe-key-location/r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-72-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/r1-review/verdict.json
+{"gate": "pass", "stage": "issue-72-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/r1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-72-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-72-review-loop5-round2", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run by the reviewer at HEAD", "focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit 10
+== evidence/issues/72-probe-key-location/r2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-72-verify-loop5", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["issue proof (red: unchanged probe FAILs C13)", "focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/review2/verdict.json
+{"gate": "pass", "stage": "issue-72-review-loop3", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/rf1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-72-fix-wave-loop5", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit 10
+== evidence/issues/72-probe-key-location/rvf1-coder/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-72-review-fix-wave-loop5", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["test-change ruling for merge 838bb354: its remerge-diff changes one test line, C13's check(ALL_CHECKS[217]) -> [219] (the name line only moves inside the conflict block); the branch's own commits after tests commit 9181a7c touch no test file; earlier merges are ruled", "focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 2, "nit": 0, "rejected_deviations": 0}
+exit 10
+== evidence/issues/72-probe-key-location/rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-72-review-fix-wave-verify-loop5", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 0
+== evidence/issues/72-probe-key-location/loop5-gatekeeper/verdict.json
+{"gate": "fail", "stage": "issue-72-gatekeeper-loop5", "round": 1, "role": "gatekeeper", "failed_checks": ["tests-untouched diff: the branch's own commits after tests commit 9181a7c touch no test file; merge 5e361888's remerge-diff keeps #346's three range names, puts the C13 name last and changes one test line, C13's check(ALL_CHECKS[219]) -> [222]; no verifier ruling yet"], "not_exercised": ["issue proof (C13 PASS under its own name) and integration run at 5e361888", "main-vs-branch regression run against origin/main dd3b3f3b", "focus/frontmost checks in t_abx.py"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 20

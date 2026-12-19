@@ -1,0 +1,51 @@
+$ git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+(end; empty = the branch's own commits touch no test file)
+
+$ git show --remerge-diff 5e361888 -- abx/tests stealth-check/t_abx.py
+commit 5e36188838c76d4bf664ce868bbe10415a86aac6
+Merge: fb895bfa dd3b3f3b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 16:09:50 2026 -0800
+
+    Merge origin/main (dd3b3f3b) into issue/72-probe-key-location
+    
+    Conflicts kept both intents: ALL_CHECKS keeps #346's three range names, then
+    the C13 name last; DECISIONS.md keeps main's entries, then #72's. C13's
+    check() moves from ALL_CHECKS[219] to [222] (git auto-merged it at [219],
+    which is now #346's first range check). Not yet ruled by a verifier.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 745d68bc..230524a3 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -591,16 +591,13 @@ ALL_CHECKS = [
+     "suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
+     "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
+     "during the settle (#345)",
+-<<<<<<< fb895bfa (evidence: #72 loop-5 r2 review - gate pass-with-fixes (R2R-1: main dd3b3f3b's #346 takes [219]-[221], next merge moves C13 to [222], needs a ruling))
+-    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+-=======
+     "range: `click <slider ref>` on each of rangethumb.html's five ranges (0-1000: at 0, 500 and 1000, a vertical one at "
+     "250, a 44 px custom thumb at 750) exits 0, and the next snapshot shows the value it had, with no input or change "
+     "event, 5 of 5 fresh loads (#346)",
+     "range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
+     "range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, read from "
+     "its user-agent shadow tree before the click (#346)",
+->>>>>>> dd3b3f3b (fix(click): press a native range input's thumb, so the value stays (#346) (#373))
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2854,7 +2851,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[219], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[222], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------

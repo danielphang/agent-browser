@@ -3312,3 +3312,17 @@ Undo: revert 313acb1.
   `index-check.txt` (220 names, `[217]`/`[218]` read once each by #345's checks, `[219]` once by C13, no index used
   twice); `integration.txt` and `compare.txt` (C13 PASS under its own name and both #345 names reported once each).
   Undo: revert the PR.
+
+## #72 gatekeeper, burn-down loop 5 (2026-12-18, without the user): merged main dd3b3f3b, not merged, PR stays draft
+- Merge rule step (3) merged origin/main dd3b3f3b (#346) as 5e361888. Conflicts kept both intents: `ALL_CHECKS` keeps
+  #346's three `range:` names, then the C13 name last; DECISIONS.md keeps main's entries, then #72's. git auto-merged
+  C13's call at `ALL_CHECKS[219]`, which is now #346's first range check, so the resolution moved it to `[222]`
+  (R2R-1). Unit suite 841 passed. The AST audit finds `[219]`-`[222]` each read once, and the never-read list is
+  main's own.
+- **Unruled test change, so blocking (Severity e, G5-1):** `check(ALL_CHECKS[219], ...)` -> `check(ALL_CHECKS[222], ...)`
+  is a changed test line in a conflict resolution. The gatekeeper made it, so it cannot rule on it. The same class
+  was accepted five times before. Next: one verifier round rules on it here and runs t_abx.py at this head (C13 PASS
+  under its own name, `[219]`-`[222]` each reported once, main-vs-branch). Then the gatekeeper merges at once,
+  before main moves again. The lasting fix is #374 (look checks up by name).
+- Evidence (`evidence/issues/72-probe-key-location/loop5-gatekeeper/`): `tests-diff.txt`, `index-check.txt`,
+  `rebased-tests.txt`, `gates.txt`, `verdict.json`. Undo: revert merge 5e361888.
