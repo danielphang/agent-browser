@@ -3833,3 +3833,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   GETs and a `/json/list`, and stops with a traceback after 45 checks (`r1-verifier/it-branch-proxied.txt`,
   `it-main-proxied.txt`, `main-vs-branch.txt`). Nothing is loosened.
 - **Undo.** Revert the #307 squash commit.
+
+## #307 fix wave 1 after review: #232's two `/json/list` calls go direct (2026-12-19, #307, burn-down loop 5, rvf1 coder)
+- **What.** `origin/main` (`ee5afb3d`) was merged into the branch (`1f337dd9`). It brings #232's `check_self_close`,
+  whose two `urllib.request.urlopen(.../json/list)` calls merged without a conflict and failed this branch's
+  `test_no_harness_call_takes_the_default_proxy` (reviewer finding RV1). Both calls now use `DIRECT.open`. The merge's
+  only conflict was this file, where both sides appended entries; the resolution keeps both.
+- **Test-file change.** The fix commit changes 3 lines of `stealth-check/t_abx.py` after the tests commit: the two
+  calls and the continuation line re-indented under the shorter first call. The merge's own resolution changes no test
+  line. It needs a verifier's ruling.
+- **Evidence.** `evidence/issues/307-harness-loopback-no-proxy/rvf1-coder/`.
+- **Undo.** Revert the #307 squash commit.

@@ -817,8 +817,8 @@ def check_self_close():
     opener, popup = f"{BASE}/selfclose.html", f"{BASE}/selfclose-popup.html"
 
     def page_ids():
-        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
-                                                                   timeout=5).read()) if t.get("type") == "page"}
+        return {t["id"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                        timeout=5).read()) if t.get("type") == "page"}
 
     def header(r):
         return r.out.splitlines()[1] if len(r.out.splitlines()) > 1 else ""
@@ -844,7 +844,7 @@ def check_self_close():
     abx("click", ref(n.out, "button", "Choose seat") or "e0", env=env)
     s = abx("snapshot", env=env)
     c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
-    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(DIRECT.open(
         f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
     before = page_ids()
     n = abx("snapshot", env=env)
