@@ -3772,3 +3772,19 @@ Undo: restore that line from `3d15ce5`.
   test line calls it (`test_tabs.py:76`, `run.switch_to("B")`). That change needs a ruling for one saved round trip.
 - **Not changed.** After a close, `Pacer.after` still records a slot on the opener's site as where the act landed. That
   counts one extra act there, which makes abx wait more, never less.
+
+## #146 test-change ruling: test lines changed in the merge with main (2026-12-19, burn-down loop 5, r4 verifier)
+
+Ruled by the r4 verifier (not the coder). The branch's own commits since the tests commit `3d15ce5` add test lines only,
+apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test lines in its conflict resolution
+(`git show --remerge-diff b1ef044`, in `evidence/issues/146-closed-tab-opener/r4-verifier/tests-diff.txt`).
+**Accepted**, all five:
+- `abx/tests/test_tabs.py`: the branch's fake `class Browser(FakeCDP)` is now `class NewWindowCDP(FakeCDP)`, and `step`
+  builds `NewWindowCDP(pages)`. Main added its own `class Browser` (#350) further down the same module, which would
+  replace the branch's class for the branch's tests. The class body and every assertion are unchanged. The unit suite
+  runs both sets of tests: 903 passed at `4abde45` (`r4-verifier/unit.txt`).
+- `stealth-check/t_abx.py`: `check_self_close` reports `ALL_CHECKS[231]` and `[232]` instead of `[131]` and `[132]`, and
+  its call moved after main's 12c-12k checks with the comment label 12l. Main's new checks took positions 131 onward, so
+  the branch's two check names moved to the end of the list with their text unchanged; at `4abde45`, `ALL_CHECKS[231]`
+  and `[232]` are those two names, and main's checks keep the indices they have on main. The conditions checked are
+  unchanged. Both checks pass in this round's integration run (`r4-verifier/integration-1.txt`, lines 197-198).
