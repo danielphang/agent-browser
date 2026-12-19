@@ -1,0 +1,77 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write the body of a new GitHub issue for this bug, so a coder agent can pick it up. Readers: the coder agent and the project owner. The material is the code reviewer's finding and its reproduction.
+Source: evidence/issues/350-tabs-list/r1-review/verdict.json (finding RV350-1) and repro-closed-current.txt
+
+```
+finding: RV350-1   severity: nit   lens: correctness   (code review round 1 of PR #375, issue #350; deferred at merge)
+location: abx/abx/cli.py:596-597
+claim: cmd_tabs indexes pages[self.tab.target_id] without checking that the current tab is still in the second
+  Target.getTargets answer. If the tab closes between attach's target list and cmd_tabs's (a login popup that closes
+  itself), the agent gets `error: KeyError: 'C'`, exit 1, which tells it nothing. The window is a few milliseconds
+  wide, so this is rare; it reports no false success.
+evidence: repro-closed-current.txt (fake browser whose second target list lacks the current tab C: prints
+  `error: KeyError: 'C'`, exit 1)
+reproduced: true
+fix: Raise a Fail with a plain message (for example `this tab was closed; run the command again`) when chain[0] is
+  not in pages, or fold it into the follow-up issue.
+```
+
+repro-closed-current.txt:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+</task>
+
+<draft>
+`abx tabs` fails with `error: KeyError: 'C'` and exit 1 when the current tab closes mid-command. The message tells the agent nothing about what happened or what to do next.
+
+### Cause
+
+`cmd_tabs` at `abx/abx/cli.py:596-597` indexes `pages[self.tab.target_id]` without checking that the current tab is still in the second `Target.getTargets` answer. If the tab closes between attach's target list and `cmd_tabs`'s own, the lookup raises `KeyError`. A login popup that closes itself is one way this happens.
+
+### Reproduction
+
+The script uses a fake browser whose second target list lacks the current tab `C`.
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+### Fix
+
+When `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`.
+
+### Severity
+
+Nit. The window is a few milliseconds wide, so this is rare, and it reports no false success.
+
+### Origin
+
+Finding RV350-1 (correctness) from code review round 1 of PR #375 for issue #350, deferred at merge. The finding was reproduced; the full record is in `evidence/issues/350-tabs-list/r1-review/verdict.json` and `repro-closed-current.txt`.
+</draft>
+
+<review>
+1. "`abx tabs` fails with" — added fact: the material names only the function `cmd_tabs` and never gives the CLI invocation `abx tabs`.
+2. "### Cause", "### Reproduction", "### Fix", "### Severity", "### Origin" — breaks "Use headers only when the document is long enough to need navigation": five headers on a body of about 200 words.
+3. "Nit." — breaks "Write full sentences with their articles and connectives; don't compress into fragments."
+4. "When `chain[0]` is not in `pages`" — breaks "Use one name for one thing throughout": the Cause section calls the same key `self.tab.target_id`, and the draft never says the two are the same, so the reader has to guess.
+</review>

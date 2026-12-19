@@ -42,3 +42,21 @@ A third blind test covered the six passages from rounds 1 and 2 plus three held-
 A patch that allowed "X rather than Y" for two real options was tested and dropped: it brought back bare IDs and "instead of".
 
 Until round 3, the mode list's example "Keep the inner shape." came from a test passage. It now reads "Keep the retry queue." Runs with and without that example scored the same on that passage.
+
+## Round 4 (2026-12-18): an always-on rules file
+
+`RULES.md` is a 455-word version of `SKILL.md` for the repo's `CLAUDE.md` to import into every context. It keeps the
+protect rules, the five house rules, the core voice rules (actor first, verbs in place of nouns, point first) and a
+short list of tells to cut. Its examples are new, and none comes from a bake-off passage. It sends long documents and
+rewrites to `SKILL.md`.
+
+A fourth blind test compared it with the full skill on twelve rewrite passages and four drafting tasks. `RULES.md`
+had fewer fact-gate fails (2 against 5) and fewer checker hits (2 against 10) on rewrites, at about 1,000 tokens against
+5,200. The full skill scored higher on text that passed the gate. `eval/README.md` and
+`evidence/writing-skill-bakeoff/REPORT.md` give the numbers.
+
+The skill's description now reads "Use when writing or editing prose here", in the third person.
+
+**After round 4 (untested).** Removed the stacked-verdict example from the cleft rule. It rewrote "It is right, and it
+handled every request" as "It handled every request, so keep it.", which drops the verdict; a full-skill run made the
+same cut on the owner's P4 sentence and failed the fact check.

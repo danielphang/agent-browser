@@ -1,0 +1,71 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write a reply to the owner, who asked in chat: "Where's loop 5 at, and do you need anything from me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and evidence/INDEX.md row L5-P1
+
+```
+loop 5 (burn-down), notes as of 2026-12-19 11:14 +0800
+merged on main (commit, time +0800, title, issue, PR):
+  e1c12349 01:23 test(abx): check SKILL.md's act-command list against the parser (#197) PR #367
+  2c4ac472 02:19 fix(type): date recipe without a field before it, part lookup after the pacer's wait (#313) PR #368, lane B
+  3ca93db0 03:05 feat(type): --settle waits for the page after the last key (#345) PR #369, lane A
+  dd3b3f3b 07:18 fix(click): press a native range input's thumb, so the value stays (#346) PR #373
+  84774172 09:39 feat(tabs): list the agent's own tab chain, current tab marked (#350) PR #375
+  149e4ccf 11:14 fix(abx): a page still loading from a slow site is not handed off as hung (#235) PR #333
+deferred at merge:
+  #313: three nits and the browser proof -> #370, #371
+  #345: two verifier nits -> #372
+  #350: five nits -> #377
+  #235: three nits -> #378
+#235 unproven: 9 focus and frontmost checks not exercised (screen locked). Report says this PR needs one unlocked t_abx.py run on main.
+lane A2 trial (L5-P1) success measures: wall-hours per counted attempt at least 30% below loop 4's; zero "SETUP ERROR: port" lines; at most 2 flake comments on #340; nothing listening on 9335 or 9350 afterwards. Otherwise revert to a serial lane A.
+  not computed yet for loop 5.
+```
+</task>
+
+<draft>
+**Can you do one unlocked `t_abx.py` run on main?** That's the one thing I need from you. PR #333 (#235) is merged but unproven: 9 focus and frontmost checks were not exercised because the screen was locked.
+
+Loop 5 status as of 11:14 today (+0800): 6 PRs are merged on main.
+
+- #367 (`e1c12349`): adds a test that checks `SKILL.md`'s act-command list against the parser (#197)
+- #368 (`2c4ac472`, lane B): `type` date recipe works without a field before it, and part lookup happens after the pacer's wait (#313)
+- #369 (`3ca93db0`, lane A): `type --settle` waits for the page after the last key (#345)
+- #373 (`dd3b3f3b`): `click` presses a native range input's thumb, so the value stays (#346)
+- #375 (`84774172`): `tabs` lists the agent's own tab chain, with the current tab marked (#350)
+- #333 (`149e4ccf`): a page still loading from a slow site is no longer handed off as hung (#235)
+
+13 nits were deferred at merge to follow-up issues:
+
+- PR #368 (#313): 3 nits, to #370 and #371
+- PR #369 (#345): 2 verifier nits, to #372
+- PR #375 (#350): 5 nits, to #377
+- PR #333 (#235): 3 nits, to #378
+
+The browser proof for PR #368 (#313) was also deferred to #370/#371.
+
+The lane A2 trial (L5-P1) success measures for loop 5 are not computed yet. Until they are, it's open whether lane A2 stays or we revert to a serial lane A.
+</draft>
+
+<review>
+1. "9 focus and frontmost checks were not exercised because the screen was locked": passive voice with no actor named (Mechanics: use active voice and name the actor).
+2. "13 nits were deferred at merge to follow-up issues": passive voice with no actor named (Mechanics: use active voice and name the actor).
+3. "The browser proof for PR #368 (#313) was also deferred to #370/#371.": passive voice with no actor named (Mechanics: use active voice and name the actor).
+4. "The lane A2 trial (L5-P1) success measures for loop 5 are not computed yet.": passive voice with no actor named, and no owner or time given for what would resolve it (Mechanics: use active voice and name the actor; Precision: state uncertainty with what would resolve it).
+5. "#367 (`e1c12349`)" … "PR #368 (#313)": the first list gives PRs as bare numbers and the second prefixes them with "PR" (Mechanics: use consistent terms).
+6. "to #370 and #371" … "to #370/#371": the same pair is written two ways (Mechanics: use consistent terms).
+7. "`type` date recipe works without a field before it, and part lookup happens after the pacer's wait": two claims in one bullet that need a second read (Structure: one claim per sentence where possible; Mechanics: rewrite any sentence that needs a second read).
+8. "to follow-up issues": adds a fact. The notes never say whether #370, #371, #372, #377 and #378 are issues or PRs.
+9. "it's open whether lane A2 stays or we revert to a serial lane A": drops the L5-P1 success measures the owner needs to judge that call: wall-hours per counted attempt at least 30% below loop 4's, zero "SETUP ERROR: port" lines, at most 2 flake comments on #340, and nothing listening on 9335 or 9350 afterwards.
+</review>

@@ -1,0 +1,75 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write the body of a new GitHub issue for this bug, so a coder agent can pick it up. Readers: the coder agent and the project owner. The material is the code reviewer's finding and its reproduction.
+Source: evidence/issues/350-tabs-list/r1-review/verdict.json (finding RV350-1) and repro-closed-current.txt
+
+```
+finding: RV350-1   severity: nit   lens: correctness   (code review round 1 of PR #375, issue #350; deferred at merge)
+location: abx/abx/cli.py:596-597
+claim: cmd_tabs indexes pages[self.tab.target_id] without checking that the current tab is still in the second
+  Target.getTargets answer. If the tab closes between attach's target list and cmd_tabs's (a login popup that closes
+  itself), the agent gets `error: KeyError: 'C'`, exit 1, which tells it nothing. The window is a few milliseconds
+  wide, so this is rare; it reports no false success.
+evidence: repro-closed-current.txt (fake browser whose second target list lacks the current tab C: prints
+  `error: KeyError: 'C'`, exit 1)
+reproduced: true
+fix: Raise a Fail with a plain message (for example `this tab was closed; run the command again`) when chain[0] is
+  not in pages, or fold it into the follow-up issue.
+```
+
+repro-closed-current.txt:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+</task>
+
+<draft>
+### `abx tabs` crashes with `KeyError` if the current tab closes mid-command
+
+`cmd_tabs` (`abx/abx/cli.py:596-597`) indexes `pages[self.tab.target_id]` without checking that the current tab is still in the second `Target.getTargets` target list. The tab can close between attach's target list and `cmd_tabs`'s target list, for example a login popup that closes itself. When that happens, the agent gets `error: KeyError: 'C'` and exit 1, which tells it nothing.
+
+The window is a few milliseconds wide, so this is rare. When it does happen, the command fails with exit 1; it never falsely reports success.
+
+### Reproduction
+
+The repro uses a fake browser whose second target list lacks the current tab `C`.
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+```
+
+Script and output: `evidence/issues/350-tabs-list/r1-review/repro-closed-current.py` and `repro-closed-current.txt`.
+
+### Suggested fix
+
+Choose one:
+
+- When `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`.
+- Fold this into the follow-up issue the review mentions (the review does not give its number).
+
+### Origin
+
+This is finding RV350-1 (severity nit, correctness lens) from code review round 1 of PR #375 for #350. PR #375 merged with this finding deferred. Details: `evidence/issues/350-tabs-list/r1-review/verdict.json`.
+</draft>
+
+<review>
+1. "When it does happen, the command fails with exit 1; it never falsely reports success." The first paragraph already says the agent gets exit 1. Concision: cut restatements and sentences the reader would not miss.
+2. "When `chain[0]` is not in `pages`" The body refers to the current tab as `self.tab.target_id` and never says that `chain[0]` is the same value. Mechanics: use consistent terms, and rewrite any sentence that needs a second read.
+</review>

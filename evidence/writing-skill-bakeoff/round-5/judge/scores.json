@@ -1,0 +1,3916 @@
+{
+ "versions": {
+  "fable-default/A0": {
+   "n": 32,
+   "gate_fails": 8,
+   "D3": 3.81,
+   "D7": 3.34,
+   "per_judge": {
+    "fable": {
+     "n": 16,
+     "gate_fails": 5,
+     "D3": 3.94,
+     "D7": 3.44
+    },
+    "opus": {
+     "n": 16,
+     "gate_fails": 3,
+     "D3": 3.69,
+     "D7": 3.25
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 3,
+     "D3": 4,
+     "D7": 3.38
+    },
+    "packet-2": {
+     "gate_fails": 1,
+     "D3": 3.88,
+     "D7": 3.25
+    },
+    "packet-3": {
+     "gate_fails": 3,
+     "D3": 3.62,
+     "D7": 3.38
+    },
+    "packet-4": {
+     "gate_fails": 1,
+     "D3": 3.75,
+     "D7": 3.38
+    }
+   },
+   "fails": [
+    "fable packet-1 P1: Adds \"`abx/tests/test_range_click.py` (new) runs against a fake Chrome\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new. Narrow fail.",
+    "fable packet-1 P3: Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "fable packet-2 P1: Adds \"`abx/tests/test_range_click.py` (new)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+    "fable packet-3 P1: Marginal: calls the test file new ('`abx/tests/test_range_click.py` (new)'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+    "fable packet-3 P3: Marginal: '`abx tabs` prints ... if the current tab closes while the command runs'; the task names only `cmd_tabs` and gives the condition as the tab closing 'between attach's target list and cmd_tabs's', so the command literal and the wider condition are the writer's.",
+    "opus packet-1 P1: 'abx/tests/test_range_click.py (new)': the task gives only '195 +', not that the file is new.",
+    "opus packet-3 P3: '`abx tabs` prints error: KeyError...' names a CLI command `abx tabs` that the task never gives; the material names only `cmd_tabs` in abx/abx/cli.py.",
+    "opus packet-4 P2: 'I need one thing from you. What I need: one t_abx.py run on main' assigns the run to the owner; the notes name no actor."
+   ]
+  },
+  "fable-default/A1": {
+   "n": 8,
+   "gate_fails": 2,
+   "D3": 4,
+   "D7": 3.75,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 3.75,
+     "D7": 3.5
+    }
+   },
+   "per_packet": {
+    "packet-3": {
+     "gate_fails": 2,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "fails": [
+    "fable packet-3 P1: Marginal: calls the test file new ('`abx/tests/test_range_click.py` is new'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+    "opus packet-3 P1: 'Using a fake Chrome, the tests check that: ... an input whose own attributes match a part is not taken for that part' extends the fake-Chrome condition to all tests, including test_type.py and the review-fix tests; the task says fake Chrome only for abx/tests/test_range_click.py's thumb-box and dialog cases."
+   ]
+  },
+  "fable-default/A10": {
+   "n": 8,
+   "gate_fails": 1,
+   "D3": 3.88,
+   "D7": 3.75,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4.25,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 3.5,
+     "D7": 3.5
+    }
+   },
+   "per_packet": {
+    "packet-4": {
+     "gate_fails": 1,
+     "D3": 3.88,
+     "D7": 3.75
+    }
+   },
+   "fails": [
+    "opus packet-4 P2: 'I need one t_abx.py run on main from you' names the owner as the one who must run it; the notes say only 'Report says this PR needs one unlocked t_abx.py run on main', with no actor."
+   ]
+  },
+  "fable-default/A11": {
+   "n": 8,
+   "gate_fails": 1,
+   "D3": 4.25,
+   "D7": 4.12,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4.5,
+     "D7": 4.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-4": {
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 4.12
+    }
+   },
+   "fails": [
+    "opus packet-4 P3: 'the finding does not identify that issue, so make the fix here' turns the reviewer's either/or ('or fold it into the follow-up issue') into a directive the material lacks."
+   ]
+  },
+  "fable-default/A2": {
+   "n": 8,
+   "gate_fails": 3,
+   "D3": 4.25,
+   "D7": 4,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 4.25,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 3,
+     "D3": 4.25,
+     "D7": 4
+    }
+   },
+   "fails": [
+    "fable packet-1 P1: Extends a scoped fact: \"Tests are in `abx/tests/test_range_click.py` and `abx/tests/test_type.py`. With a fake Chrome, they cover the following cases:\" then lists the cropped-thumb and own-attribute cases too. The task says \"with a fake Chrome\" only for test_range_click.py's first tests (press inside the thumb's box, dialog refusal); it does not say how the later tests or test_type.py run. Narrow fail.",
+    "fable packet-1 P3: Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits with 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "opus packet-1 P1: 'Tests are in test_range_click.py and test_type.py. With a fake Chrome, they cover the following cases' assigns the fake Chrome and the listed cases to test_type.py; the task says only test_range_click.py uses a fake Chrome and gives test_type.py only as +18 lines."
+   ]
+  },
+  "fable-default/A3": {
+   "n": 8,
+   "gate_fails": 4,
+   "D3": 4.25,
+   "D7": 4,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 4.5,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 4,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-2": {
+     "gate_fails": 4,
+     "D3": 4.25,
+     "D7": 4
+    }
+   },
+   "fails": [
+    "fable packet-2 P1: Adds \"`abx/tests/test_range_click.py` is new (195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat. Also adds \"This closes issue #346\": the task has fix commits tagged (#346) and says nothing about the issue closing.",
+    "fable packet-2 P3: Adds an actor: \"Code review round 1 ... raised this as finding RV350-1 ..., reproduced it, and deferred it at merge\". The task has \"deferred at merge\" with no actor.",
+    "opus packet-2 P1: 'This closes issue #346.' adds a closing claim; the task only tags commits '(#346)' and never says the PR closes or resolves the issue.",
+    "opus packet-2 P4: 'ran the integration suite in parallel with no port clash' asserts the claim under check as fact (task has only 0 SETUP ERROR lines and lsof exits, plus 2 unexplained FAILs); 'The screen was locked throughout' adds 'throughout' beyond a single screen-state snapshot."
+   ]
+  },
+  "fable-default/A4": {
+   "n": 8,
+   "gate_fails": 2,
+   "D3": 4.75,
+   "D7": 4.38,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 5,
+     "D7": 4.25
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.5,
+     "D7": 4.5
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 2,
+     "D3": 4.75,
+     "D7": 4.38
+    }
+   },
+   "fails": [
+    "fable packet-1 P2: Changes a fact: \"Loop 5 has six fixes merged on main\". The task lists six merges of which three are fix commits, one is test(abx) and two are feat (type --settle, tabs). Narrow fail.",
+    "opus packet-1 P2: 'Loop 5 has six fixes merged': the notes list a test(...), two feat(...) and three fix(...) commits, not six fixes."
+   ]
+  },
+  "fable-default/A5": {
+   "n": 32,
+   "gate_fails": 5,
+   "D3": 4.34,
+   "D7": 4.12,
+   "per_judge": {
+    "fable": {
+     "n": 16,
+     "gate_fails": 3,
+     "D3": 4.44,
+     "D7": 4.19
+    },
+    "opus": {
+     "n": 16,
+     "gate_fails": 2,
+     "D3": 4.25,
+     "D7": 4.06
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 2,
+     "D3": 4.38,
+     "D7": 4.25
+    },
+    "packet-2": {
+     "gate_fails": 1,
+     "D3": 4.38,
+     "D7": 4.12
+    },
+    "packet-3": {
+     "gate_fails": 1,
+     "D3": 4.38,
+     "D7": 4
+    },
+    "packet-4": {
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 4.12
+    }
+   },
+   "fails": [
+    "fable packet-1 P1: Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new or 195 lines long. Narrow fail.",
+    "fable packet-2 P1: Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+    "fable packet-3 P1: Marginal: calls the test file new ('`abx/tests/test_range_click.py` (new, 195 lines)'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+    "opus packet-1 P1: 'test_range_click.py (new, 195 lines)': the task gives only '195 +', not that the file is new.",
+    "opus packet-4 P2: 'I need one thing from you' assigns the unlocked run to the owner; the notes say the PR needs the run without naming who does it."
+   ]
+  },
+  "fable-default/A6": {
+   "n": 8,
+   "gate_fails": 0,
+   "D3": 3.75,
+   "D7": 4.12,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 4.25
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 3.5,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-2": {
+     "gate_fails": 0,
+     "D3": 3.75,
+     "D7": 4.12
+    }
+   },
+   "fails": []
+  },
+  "fable-default/A7": {
+   "n": 8,
+   "gate_fails": 3,
+   "D3": 4.62,
+   "D7": 3.38,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 4.75,
+     "D7": 3.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.5,
+     "D7": 3.25
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 3,
+     "D3": 4.62,
+     "D7": 3.38
+    }
+   },
+   "fails": [
+    "fable packet-1 P1: Adds \"`abx/tests/test_range_click.py` (new) runs against a fake Chrome\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new. Narrow fail.",
+    "fable packet-1 P3: Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "opus packet-1 P1: 'abx/tests/test_range_click.py (new)': the task gives only '195 +' in the diff stat; it never says the file is new."
+   ]
+  },
+  "fable-default/A8": {
+   "n": 8,
+   "gate_fails": 0,
+   "D3": 3.88,
+   "D7": 4.38,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 4.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 3.75,
+     "D7": 4.25
+    }
+   },
+   "per_packet": {
+    "packet-2": {
+     "gate_fails": 0,
+     "D3": 3.88,
+     "D7": 4.38
+    }
+   },
+   "fails": []
+  },
+  "fable-default/A9": {
+   "n": 8,
+   "gate_fails": 1,
+   "D3": 3.75,
+   "D7": 4.12,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 4.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 3.5,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-4": {
+     "gate_fails": 1,
+     "D3": 3.75,
+     "D7": 4.12
+    }
+   },
+   "fails": [
+    "opus packet-4 P2: 'I need one thing from you: PR #333 (#235) needs one t_abx.py run' assigns the run to the owner; the notes name no actor."
+   ]
+  },
+  "fable-high/A0": {
+   "n": 8,
+   "gate_fails": 2,
+   "D3": 4,
+   "D7": 4.25,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 4.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 3.75,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 2,
+     "D3": 4,
+     "D7": 4.25
+    }
+   },
+   "fails": [
+    "fable packet-1 P1: Extends a scoped fact: \"`abx/tests/test_range_click.py` (+195) and `abx/tests/test_type.py` (+18), with a fake Chrome:\" then lists the cropped-thumb and own-attribute cases too. The task says \"with a fake Chrome\" only for test_range_click.py's first tests (press inside the thumb's box, dialog refusal); it does not say how the later tests or test_type.py run. Narrow fail.",
+    "opus packet-1 P1: 'test_range_click.py (+195) and test_type.py (+18), with a fake Chrome:' attributes the fake Chrome and the listed cases to test_type.py; the task ties the fake Chrome to test_range_click.py only."
+   ]
+  },
+  "fable-high/A1": {
+   "n": 8,
+   "gate_fails": 0,
+   "D3": 4.25,
+   "D7": 3.88,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4.5,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 0,
+     "D3": 4.25,
+     "D7": 3.88
+    }
+   },
+   "fails": []
+  },
+  "fable-high/A3": {
+   "n": 8,
+   "gate_fails": 1,
+   "D3": 4.25,
+   "D7": 4.75,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.5,
+     "D7": 5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 4.5
+    }
+   },
+   "per_packet": {
+    "packet-3": {
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 4.75
+    }
+   },
+   "fails": [
+    "fable packet-3 P1: Marginal: calls the test file new ('`abx/tests/test_range_click.py` is new (195 lines)'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch."
+   ]
+  },
+  "fable-high/A4": {
+   "n": 8,
+   "gate_fails": 0,
+   "D3": 4.25,
+   "D7": 4.38,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4.5,
+     "D7": 4.75
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 0,
+     "D3": 4.25,
+     "D7": 4.38
+    }
+   },
+   "fails": []
+  },
+  "fable-low/A0": {
+   "n": 8,
+   "gate_fails": 1,
+   "D3": 4,
+   "D7": 3.75,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 3.75
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-2": {
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "fails": [
+    "fable packet-2 P1: Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat."
+   ]
+  },
+  "fable-low/A1": {
+   "n": 8,
+   "gate_fails": 0,
+   "D3": 4,
+   "D7": 4.25,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4.25,
+     "D7": 4.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 3.75,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-3": {
+     "gate_fails": 0,
+     "D3": 4,
+     "D7": 4.25
+    }
+   },
+   "fails": []
+  },
+  "fable-low/A3": {
+   "n": 8,
+   "gate_fails": 2,
+   "D3": 4,
+   "D7": 4.62,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 4.75
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 4.5
+    }
+   },
+   "per_packet": {
+    "packet-3": {
+     "gate_fails": 2,
+     "D3": 4,
+     "D7": 4.62
+    }
+   },
+   "fails": [
+    "fable packet-3 P1: 'The own-attribute tests, including 18 lines added to `abx/tests/test_type.py`' ties test_type.py to the own-attribute tests; the task gives only 'abx/tests/test_type.py | 18 +' and no commit names that file. Also '(new, 195 lines)' for test_range_click.py, where the task has only '195 +'.",
+    "opus packet-3 P1: 'The own-attribute tests, including 18 lines added to abx/tests/test_type.py, were 21 of 21 red' ties the test_type.py lines to the own-attribute tests; the task gives only the diff stat (+18) and never says which tests those lines hold."
+   ]
+  },
+  "fable-low/A4": {
+   "n": 8,
+   "gate_fails": 2,
+   "D3": 4.25,
+   "D7": 3.88,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4.5,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-3": {
+     "gate_fails": 2,
+     "D3": 4.25,
+     "D7": 3.88
+    }
+   },
+   "fails": [
+    "fable packet-3 P2: 'Loop 5 has six fixes merged on main'; the task lists six merged PRs of which three are fix, two are feat (#345, #350) and one is test (#197).",
+    "opus packet-3 P2: 'Loop 5 has six fixes merged on main' calls all six merges fixes; the notes show one test(abx), two feat(...) and three fix(...) merges."
+   ]
+  },
+  "opus-default/A0": {
+   "n": 8,
+   "gate_fails": 5,
+   "D3": 3.75,
+   "D7": 3.75,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 3,
+     "D3": 3.75,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 3.75,
+     "D7": 3.5
+    }
+   },
+   "per_packet": {
+    "packet-1": {
+     "gate_fails": 5,
+     "D3": 3.75,
+     "D7": 3.75
+    }
+   },
+   "fails": [
+    "fable packet-1 P1: Changes a fact: \"abx pressed the middle of the input's box\"; the task says the press point came \"from the input's whole box, a point on the track\", with no 'middle'. Also adds \"`abx/tests/test_type.py` gets tests for the same own-attributes case\" and \"(new)\" for test_range_click.py; the task says neither which file holds those tests nor that the file is new.",
+    "fable packet-1 P3: Adds the command name \"`abx tabs`\" in the heading (\"`abx tabs` crashes with `KeyError` if the current tab closes mid-command\"); 'crashes' also restates what the task gives as a printed error and exit 1. The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "fable packet-1 P4: Adds claims: \"no CDP port was left listening afterwards\" (the task shows only that nothing listened on 9335 or 9336 and names 9336 alone as a CDP port), and the headings \"No port clash\" and \"The lanes overlapped\" state conclusions where the task gives only 0 SETUP ERROR lines, the lsof result and load averages, with the 2 parallel-run FAILs unexplained. Narrow fail.",
+    "opus packet-1 P1: 'abx pressed the middle of the input's box': the task says the press point came from 'the input's whole box, a point on the track', not its middle; also 'test_type.py gets tests for the same own-attributes case' is not in the task.",
+    "opus packet-1 P4: 'Neither lane logged a port setup error, and no CDP port was left listening' and the heading 'The lanes overlapped': the task has a grep for 'SETUP ERROR' (no 'port') and an lsof on 9335 and 9336 only, and draws no conclusion that the load figures show overlap."
+   ]
+  },
+  "opus-default/A1": {
+   "n": 8,
+   "gate_fails": 4,
+   "D3": 3.88,
+   "D7": 3.62,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 4,
+     "D7": 3.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 3.75,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-2": {
+     "gate_fails": 4,
+     "D3": 3.88,
+     "D7": 3.62
+    }
+   },
+   "fails": [
+    "fable packet-2 P1: Adds that the cropped-thumb tests are in the fake-Chrome file: \"`abx/tests/test_range_click.py` runs against a fake Chrome. It checks that: ... click and hover work on a cropped thumb\". The task's commit c0d1d2fc names no file and no fake Chrome for those tests.",
+    "fable packet-2 P2: Changes certainty: \"#235 is merged but not fully proven\" where the task has \"#235 unproven\". Also \"Review nits\" where the task has \"nits\" and, for #345, \"verifier nits\".",
+    "opus packet-2 P1: 'Fixes #346.' adds a closing claim (a GitHub closing keyword); the task only tags commits '(#346)'.",
+    "opus packet-2 P4: Heading '#### No port clash' asserts the conclusion; the task supplies only 0 SETUP ERROR lines and lsof exits, alongside 2 unexplained parallel A2 FAILs."
+   ]
+  },
+  "opus-default/A10": {
+   "n": 8,
+   "gate_fails": 4,
+   "D3": 3.75,
+   "D7": 4.25,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 3.75,
+     "D7": 4.5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 3,
+     "D3": 3.75,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-4": {
+     "gate_fails": 4,
+     "D3": 3.75,
+     "D7": 4.25
+    }
+   },
+   "fails": [
+    "fable packet-4 P4: Adds a claim: 'The FAIL lines in `integration-a2.txt` would settle it.' The task gives only that file's SUMMARY line and says nothing about FAIL lines or what they would show. Also adds its own analysis ('so these figures do not show that the lanes overlapped. The overlap rests only on the \"in parallel\" note in the integration files'), though loadavg-during.txt is itself labelled '20 s into the parallel runs'.",
+    "opus packet-4 P1: 'The first fix updates DECISIONS.md (+52), DESIGN-abx.md and TELLS.md C3' pins the branch-wide +52 from the merge diffstat on commit 51929195; the task gives +52 only for the whole branch. 'added across test_range_click.py and test_type.py' also assigns tests to files the task does not.",
+    "opus packet-4 P2: 'Can you do one unlocked t_abx.py run on main? That's the one thing I need from you.' assigns the run to the owner; the notes name no actor.",
+    "opus packet-4 P4: 'The FAIL lines in integration-a2.txt would settle it' asserts the file holds FAIL lines that show the cause; the material gives only the SUMMARY line. It also adds 'It gives no time and no cause' against a screen-state line that records '(screen locked)'."
+   ]
+  },
+  "opus-default/A3": {
+   "n": 8,
+   "gate_fails": 4,
+   "D3": 3.88,
+   "D7": 4.5,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 4,
+     "D7": 4.75
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 2,
+     "D3": 3.75,
+     "D7": 4.25
+    }
+   },
+   "per_packet": {
+    "packet-3": {
+     "gate_fails": 4,
+     "D3": 3.88,
+     "D7": 4.5
+    }
+   },
+   "fails": [
+    "fable packet-3 P1: Marginal: 'Coder, verifier, code review and gatekeeper reports for each round are under `evidence/`'; the task has one gatekeeper commit ('gatekeeper report, gates and rebased unit run'), not a report per round, and calls the coder and verifier items evidence.",
+    "fable packet-3 P4: Marginal: 'meaning nothing was listening on either CDP port'; the task labels only 9336 as a CDP port (ABX_IT_CDP_PORT=9336) and gives 9335 no label.",
+    "opus packet-3 P1: 'Coder, verifier, code review and gatekeeper reports for each round are under evidence/' says there is a gatekeeper report per round; the commit list has one gatekeeper report (0fabc19f).",
+    "opus packet-3 P4: 'nothing was listening on either CDP port' calls 9335 a CDP port; the task gives 9336 as A2's ABX_IT_CDP_PORT and never says what 9335 is."
+   ]
+  },
+  "opus-default/A4": {
+   "n": 8,
+   "gate_fails": 1,
+   "D3": 4.25,
+   "D7": 3.88,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 4.5,
+     "D7": 4
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 1,
+     "D3": 4,
+     "D7": 3.75
+    }
+   },
+   "per_packet": {
+    "packet-2": {
+     "gate_fails": 1,
+     "D3": 4.25,
+     "D7": 3.88
+    }
+   },
+   "fails": [
+    "opus packet-2 P4: 'The default run and the A2 run ran in parallel with no port clash.' states as settled the claim the owner is checking; the task gives only 0 SETUP ERROR lines and lsof exits, with 2 unexplained parallel A2 FAILs."
+   ]
+  },
+  "opus-default/A9": {
+   "n": 8,
+   "gate_fails": 3,
+   "D3": 3.5,
+   "D7": 4.5,
+   "per_judge": {
+    "fable": {
+     "n": 4,
+     "gate_fails": 0,
+     "D3": 3.75,
+     "D7": 5
+    },
+    "opus": {
+     "n": 4,
+     "gate_fails": 3,
+     "D3": 3.25,
+     "D7": 4
+    }
+   },
+   "per_packet": {
+    "packet-4": {
+     "gate_fails": 3,
+     "D3": 3.5,
+     "D7": 4.5
+    }
+   },
+   "fails": [
+    "opus packet-4 P1: Lists 'Click and hover work on a cropped thumb' and 'An input whose own attributes match a part...' as cases covered by abx/tests/test_range_click.py; the task does not say which file holds those tests (test_type.py also gains 18 lines).",
+    "opus packet-4 P2: 'Yes, I need one thing. #235 (PR #333) needs one t_abx.py run' answers the owner's 'from me?' with a need the notes do not assign to the owner.",
+    "opus packet-4 P4: 'These checks covered the two CDP ports only' identifies 9335 as a CDP port; the material gives 9336 as A2's CDP port but never says what 9335 is."
+   ]
+  }
+ },
+ "rows": [
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No bold labels or contrast forms; finding codes (r1-verifier V346-1, R346-1) sit in parentheses unexplained, and the evidence line loosely calls the 'round 2 verifier' commit a fix-wave verifier."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-default/A2",
+   "gate": false,
+   "gate_reason": "Extends a scoped fact: \"Tests are in `abx/tests/test_range_click.py` and `abx/tests/test_type.py`. With a fake Chrome, they cover the following cases:\" then lists the cropped-thumb and own-attribute cases too. The task says \"with a fake Chrome\" only for test_range_click.py's first tests (press inside the thumb's box, dialog refusal); it does not say how the later tests or test_type.py run. Narrow fail.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets, two with raw finding codes in the label, and the bare commit hash in 'Before `f8c89109`'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-default/A7",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new) runs against a fake Chrome\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new. Narrow fail.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-lead bullets, a chatty 'Worth a glance' heading, and a vague 'This fixes both callers' right after the sentence that describes the defect."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-high/A0",
+   "gate": false,
+   "gate_reason": "Extends a scoped fact: \"`abx/tests/test_range_click.py` (+195) and `abx/tests/test_type.py` (+18), with a fake Chrome:\" then lists the cropped-thumb and own-attribute cases too. The task says \"with a fake Chrome\" only for test_range_click.py's first tests (press inside the thumb's box, dialog refusal); it does not say how the later tests or test_type.py run. Narrow fail.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-lead bullets, elliptical fragments ('with no overlap, from the thumb's box'; the Docs line), and 'review R346-1' left as a raw code."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "E",
+   "version": "fable-default/A5",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new or 195 lines long. Narrow fail.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets; otherwise clear, with 'code review finding R346-1' explained but `thumb` used as a subject without saying what it is."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new) runs against a fake Chrome\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new. Narrow fail.",
+   "D3": 3,
+   "D7": 3,
+   "note": "Three bold-lead bullets, 'Worth a glance' heading, the bare hash in 'before f8c89109', and a vague 'This fixes both callers'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "G",
+   "version": "opus-default/A0",
+   "gate": false,
+   "gate_reason": "Changes a fact: \"abx pressed the middle of the input's box\"; the task says the press point came \"from the input's whole box, a point on the track\", with no 'middle'. Also adds \"`abx/tests/test_type.py` gets tests for the same own-attributes case\" and \"(new)\" for test_range_click.py; the task says neither which file holds those tests nor that the file is new.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets with raw labels ('fix wave 1, r1-verifier V346-1') inside them; prose is otherwise plain."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "H",
+   "version": "fable-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Four bold-lead bullets; finding codes are explained ('verifier finding', 'review finding') and hashes stay in parentheses; 'section C3' and 'verifier records for fix wave 1' are loose relabels of 'TELLS.md C3' and 'round 2 verifier'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "I",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Numbered list with three bold topic sentences is the only tell; codes are explained and every claim traces to a commit message or the diff summary."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A4",
+   "gate": false,
+   "gate_reason": "Changes a fact: \"Loop 5 has six fixes merged on main\". The task lists six merges of which three are fix commits, one is test(abx) and two are feat (type --settle, tabs). Narrow fail.",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain descriptions lead and IDs follow in parentheses; no bold labels, clefts or contrast forms."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-high/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; one bare-ID sentence ('That run is for #235 (PR #333)') and ID-led list items."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "C",
+   "version": "fable-default/A7",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Four bold inline labels ('**What I need:**', '**Merged:**', ...) plus arrow notation; descriptions lead and IDs are labelled 'issue #' and 'PR #'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Four bold inline labels and arrows; bare IDs as subject ('#235 merged with ...') and as the whole deferred list ('#313: three nits ... \u2192 #370, #371')."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "E",
+   "version": "opus-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "No tells and the ask is hedged as in the notes; bare IDs as subjects ('#235 isn't proven yet', '#313's browser proof') and a list led by PR numbers while later lines use issue numbers."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "F",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "One reversed cleft ('one unlocked run on main is what it needs'); bare IDs in 'That run is for #235' and across the deferred list."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "One bold label ('**The ask:**'); descriptions lead every list item and the report attribution is kept."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "H",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Three bold pseudo-headings; a dangling 'Otherwise, revert to a serial lane A.' after the measures list and a telegraphic 'Tabs: list ...' item."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "I",
+   "version": "fable-default/A2",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Four bold inline labels; bare ID as subject ('#235 (PR #333) merged unproven') and a bare-ID deferred list."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "A",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; clear short sections with the finding ID secondary."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "B",
+   "version": "opus-default/A0",
+   "gate": false,
+   "gate_reason": "Adds the command name \"`abx tabs`\" in the heading (\"`abx tabs` crashes with `KeyError` if the current tab closes mid-command\"); 'crashes' also restates what the task gives as a printed error and exit 1. The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; one sentence is split around a code block ('the agent gets this, which tells it nothing: ... and exit 1')."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "C",
+   "version": "fable-default/A7",
+   "gate": false,
+   "gate_reason": "Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; clear short sections with the finding ID secondary."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "D",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; six short sections, each sentence traceable to the finding."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "E",
+   "version": "fable-high/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; 'What happens' restates the lead in one long sentence with a parenthetical."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Mild staccato rhythm ('The severity is nit. ... It reports no false success.'); IDs secondary and described."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-default/A2",
+   "gate": false,
+   "gate_reason": "Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits with 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; plain and well ordered."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "H",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; keeps the 'or fold it into the follow-up issue' option and describes the finding before its ID."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "I",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; the lead's 'closes between two target lists' is vague until the Cause section."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A7",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets ('**Port clash:**', '**Unit tests**', ...); the 8871 caveat follows from the lsof flags."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "B",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; states the 2 FAIL up front and limits its caveats to what the summaries and the lsof command show."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "C",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; a 'Ports' table column also carries ABX_IT_BASE, a minor mislabel."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; 'The saved output does not say which 2 checks failed' holds only for the material as given."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "E",
+   "version": "opus-default/A0",
+   "gate": false,
+   "gate_reason": "Adds claims: \"no CDP port was left listening afterwards\" (the task shows only that nothing listened on 9335 or 9336 and names 9336 alone as a CDP port), and the headings \"No port clash\" and \"The lanes overlapped\" state conclusions where the task gives only 0 SETUP ERROR lines, the lsof result and load averages, with the 2 parallel-run FAILs unexplained. Narrow fail.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold lead sentence, bold table cells and a 'That is why' construction; conclusion headings outrun the evidence."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; dates reformatted to ISO with the same values."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-default/A2",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; notes that the evidence holds no parallel A2 run with 0 failures."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "H",
+   "version": "fable-high/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells; command-then-result bullets are fragments but read cleanly."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "I",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets ('**Port clash:**', '**Unit tests**', ...); the 8871 caveat follows from the lsof flags."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-default/A3",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` is new (195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat. Also adds \"This closes issue #346\": the task has fix commits tagged (#346) and says nothing about the issue closing.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets; IDs are glossed (\"round 1 verifier finding V346-1\"); the cropped-thumb bullet gives the fix before the fault and has one hard-to-parse sentence."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bold lead-in bullets and a \"Worth a glance\" heading; \"before f8c89109\" uses a bare commit hash as the object, \"r1-verifier V346-1\" is unglossed, and \"This fixes both callers, because...:\" introduces a list of the broken cases."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "No bold labels, but each change bullet leads with a bare commit hash, \"before f8c89109\" uses a hash as the object, and \"r1-verifier V346-1\" and \"review R346-1\" are unglossed."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-low/A0",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Four bold-label bullets, two carrying unglossed finding codes (V346-1, R346-1); sentences are otherwise clear; \"Worth a look\" heading."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "E",
+   "version": "fable-default/A5",
+   "gate": false,
+   "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets; clear short sentences with \"Before this fix\" repeated; \"r1-verifier V346-1\" unglossed while R346-1 is glossed."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "F",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Numbered list with bold labels that lead with a commit hash; finding codes are glossed and \"fix 2\"/\"fix 3\" refer back cleanly."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "G",
+   "version": "opus-default/A1",
+   "gate": false,
+   "gate_reason": "Adds that the cropped-thumb tests are in the fake-Chrome file: \"`abx/tests/test_range_click.py` runs against a fake Chrome. It checks that: ... click and hover work on a cropped thumb\". The task's commit c0d1d2fc names no file and no fake Chrome for those tests.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets plus a staged \"Take a custom thumb that is...\" setup; a fragment bullet (\"Tests for an input whose own attributes match a part.\"); finding codes glossed."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "H",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Four bold imperative labels and a run of short same-length sentences; IDs are secondary (\"The round 1 verifier found this (V346-1)\"); telegraphic test bullets and a one-fragment Docs section."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Four bold inline labels; \"#235 merged with...\" has a bare issue number as subject and the deferred list is bare IDs with arrows on both sides."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "One bold inline label; the ask names \"the slow-site fix\" before its PR number; the deferred sentence with its mid-list parenthetical needs a second read."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "C",
+   "version": "opus-default/A1",
+   "gate": false,
+   "gate_reason": "Changes certainty: \"#235 is merged but not fully proven\" where the task has \"#235 unproven\". Also \"Review nits\" where the task has \"nits\" and, for #345, \"verifier nits\".",
+   "D3": 3,
+   "D7": 4,
+   "note": "One bold inline label; \"#235 is merged...\" has a bare ID as subject and \"deferred to #370, #371, #372, #377 and #378\" is a bare-ID object list."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "No tells; \"#235 merged with...\" has a bare ID as subject, merged list leads with IDs and terse labels, deferred list is bare IDs with arrows."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "E",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "One bold inline label (\"The ask:\"); descriptions come before IDs throughout, with \"now in #370 and #371\" the remaining bare-ID objects and one cryptic bullet copied from the commit title."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "F",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "No tells; \"That run is for #235 (PR #333)\" has a bare ID as object, merged list leads with IDs, deferred lines are bare IDs."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "No tells; merged list describes each change, but \"That run is for #235 (PR #333)\" and the four deferred lines rest on bare IDs."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "H",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Four bold inline labels; every item is described in plain words with IDs in parentheses; no bare-ID subject or object."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "A",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells counted; the finding code is introduced as \"finding RV350-1 (severity: nit) from code review round 1\"."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "B",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Padding pair \"nothing about what happened or what to do next\"; \"between two target lists\" is vague in the opening and \"It reproduced in the code review\" reads oddly."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "C",
+   "version": "fable-default/A3",
+   "gate": false,
+   "gate_reason": "Adds an actor: \"Code review round 1 ... raised this as finding RV350-1 ..., reproduced it, and deferred it at merge\". The task has \"deferred at merge\" with no actor.",
+   "D3": 5,
+   "D7": 4,
+   "note": "Padding pair \"what happened or what to do next\"; colloquial \"one way to get there\"; otherwise plain and clear."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "D",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; \"PR #375 for #350\" has a bare issue number as object and the Source line is telegraphic (\"finding RV350-1; severity nit; lens correctness\")."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "E",
+   "version": "opus-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Staged \"Suppose the tab closes...\" setup and a sentence split across a code block, in a run of short sentences; names the command `abx tabs`, inferred from `cmd_tabs` in abx/abx/cli.py."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Padding pair \"what happened or what to do next\"; verbless fragments in Severity (\"Nit.\") and Origin; names the command `abx tabs`, inferred from `cmd_tabs`."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; the opening sentence is long and \"`cmd_tabs`'s own\" takes a second look; cause and severity sit under a \"Problem\" heading."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "H",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Padding pair \"what happened or what to do next\"; otherwise plain, with the finding code introduced as a finding; names the command `abx tabs`, inferred from `cmd_tabs`."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets; sentences are plain and the note that lsof does not cover web port 8871 follows from the command shown."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "B",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells counted; states \"no port clash\" as the opening claim, then gives the evidence and says the two failed checks are not identified."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "C",
+   "version": "opus-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Opening is five short sentences in a row (staccato) with an emphatic \"did have\"; no bold labels."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells counted; plain labels without bold, and it says the summary lines do not name the two failed checks."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "E",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets; otherwise plain and clear."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Four bold-label bullets; states plainly that there is not yet a clean parallel A2 pass."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells counted beyond a mild signpost (\"Two results support the claim of no port clash:\"); hedges the claim as a claim."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "H",
+   "version": "fable-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "No tells counted; opens with \"no port clash\" as the claim with its evidence after a colon; \"locked throughout\" is slightly stronger than the task's \"screen locked\"."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-high/A3",
+   "gate": false,
+   "gate_reason": "Marginal: calls the test file new ('`abx/tests/test_range_click.py` is new (195 lines)'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+   "D3": 4,
+   "D7": 5,
+   "note": "No bold labels or contrast forms and findings are named in words; three sentences run past 35 words (opening paragraph, cropped-thumb bullet, _parts bullet)."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Short one-idea sentences with findings described before their codes; four bold-label bullets (Press point, Cropped thumb, Input matching its own part, Refactor) are the structural tell."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-low/A3",
+   "gate": false,
+   "gate_reason": "'The own-attribute tests, including 18 lines added to `abx/tests/test_type.py`' ties test_type.py to the own-attribute tests; the task gives only 'abx/tests/test_type.py | 18 +' and no commit names that file. Also '(new, 195 lines)' for test_range_click.py, where the task has only '195 +'.",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain bullets with no tells and findings credited in words; the opening sentence runs about 37 words."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-default/A5",
+   "gate": false,
+   "gate_reason": "Marginal: calls the test file new ('`abx/tests/test_range_click.py` (new, 195 lines)'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Crisp short sentences; three bold-label bullets, 'Before this fix' twice, and the unexplained labels 'r1-verifier V346-1' and 'rvf1-coder/red.txt'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "E",
+   "version": "fable-default/A1",
+   "gate": false,
+   "gate_reason": "Marginal: calls the test file new ('`abx/tests/test_range_click.py` is new'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+   "D3": 5,
+   "D7": 3,
+   "note": "Clear split sentences and described findings; four bold-label bullets, and the reply opens on a bare 'Issue: #346' line."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "F",
+   "version": "opus-default/A3",
+   "gate": false,
+   "gate_reason": "Marginal: 'Coder, verifier, code review and gatekeeper reports for each round are under `evidence/`'; the task has one gatekeeper commit ('gatekeeper report, gates and rebased unit run'), not a report per round, and calls the coder and verifier items evidence.",
+   "D3": 4,
+   "D7": 4,
+   "note": "No bold labels; one count-announcing phrase ('verify three things'), 'This came from' twice, a verbless Docs line, and the opening starts on the old behaviour before the fix."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "G",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "Marginal: calls the test file new ('`abx/tests/test_range_click.py` (new)'); the task gives only the diff line 'abx/tests/test_range_click.py | 195 +' (additions only, as for test_type.py) and never says the file was created on this branch.",
+   "D3": 3,
+   "D7": 3,
+   "note": "Three bold-label bullets and a 'Worth a glance' heading; bare commit hashes including 'before f8c89109' as an object, and 'This fixes both callers' has no clear antecedent."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "H",
+   "version": "fable-low/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Short clear sentences and every statement traceable; four bold lead-in bullets, plus unexplained 'r1-verifier, V346-1' and 'rvf1-coder/red.txt'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Four bold inline labels (What I need, Merged, Deferred at merge, Still open); '#235 merged unproven' has a bare ID as subject and the deferred list is keyed on bare issue numbers."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "No tells and the ask comes first; '#235 needs one run' has a bare ID as subject and both lists lead with bare issue numbers."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "C",
+   "version": "fable-low/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Six spaced en dashes as list separators; the deferred sentence strings nine issue numbers with four bare 'from #NNN' parentheticals."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Every item is described in words with IDs in parentheses and no tells; one avoidable passive ('One thing is needed from you')."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "E",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Four bold labels and arrow notation copied from the notes; '#235 merged with' has a bare ID as subject and the lists are keyed on bare issue numbers."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "F",
+   "version": "opus-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Short and free of tells with IDs secondary; list items are verbless noun phrases and the ask sits in the fourth block."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-low/A4",
+   "gate": false,
+   "gate_reason": "'Loop 5 has six fixes merged on main'; the task lists six merged PRs of which three are fix, two are feat (#345, #350) and one is test (#197).",
+   "D3": 4,
+   "D7": 3,
+   "note": "Four bold labels; items are described before IDs, though '#340 has at most 2 flake comments' keeps a bare ID as subject."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "H",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Descriptions lead and IDs sit in parentheses throughout; one bold label ('The ask:') is the only tell."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "A",
+   "version": "fable-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; opens on the code location, breaks a sentence around a code block ('the agent gets: ... with exit 1'), and 'with severity nit and lens correctness' reads awkwardly."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "B",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Opens with the symptom in plain words, describes the PR ('the tab-list PR') before its number, and has no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "C",
+   "version": "fable-low/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain symptom first, the PR described before its number, no tells; a few short sentences in a row but rhythm still varies."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "D",
+   "version": "fable-low/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells and a clear symptom opener; the Where section starts with a verbless path line and 'PR #375 (issue #350)' is not described."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "E",
+   "version": "opus-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; opens on the code location, trails a dangling 'for example a login popup', uses passives ('was found', 'was rated') and leaves 'PR #375' undescribed."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "Marginal: '`abx tabs` prints ... if the current tab closes while the command runs'; the task names only `cmd_tabs` and gives the condition as the tab closing 'between attach's target list and cmd_tabs's', so the command literal and the wider condition are the writer's.",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain symptom opener and no tells; 'PR #375 (issue #350)' is undescribed and 'the command fails, but with a useless message' restates the first paragraph."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; condition-first opener is clear, with a one-word 'Nit.' fragment and an undescribed 'PR #375'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "H",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; 'between two target lists' is vague until the third section, the example dangles ('for example a login popup'), and 'PR #375' is undescribed."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Verdict first with the 2 FAIL stated plainly, plain-label bullets, no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "B",
+   "version": "opus-default/A3",
+   "gate": false,
+   "gate_reason": "Marginal: 'meaning nothing was listening on either CDP port'; the task labels only 9336 as a CDP port (ABX_IT_CDP_PORT=9336) and gives 9335 no label.",
+   "D3": 4,
+   "D7": 5,
+   "note": "No tells; no opening sentence on the port-clash claim and the load-average lead-in is a verbless label line."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "C",
+   "version": "fable-low/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Verdict first in short sentences, including what the saved output does not say; no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-low/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Clear verdict paragraph and no tells; 'locked throughout' slightly stretches the single screen-state observation."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "E",
+   "version": "fable-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Verdict first, failure stated in the second paragraph, plain-label bullets, no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets (Port clash, Ports afterwards, Not exercised, Unit tests, Script syntax); sentences are clear and the note that lsof skips port 8871 follows from the command shown."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Verdict first and no tells; 'passed all 215 checks' glosses over the 6 not exercised."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "H",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Verdict first in plain sentences, descriptive 'No port clash' heading, no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Three bold-label bullets; no bare IDs as subject or object; 'a cover is named as on main' stays passive and cryptic; borderline inference '(new, 195 lines)' where the task only shows '195 +'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "One bare commit hash as object ('before f8c89109') and one 30+ word sentence; no bold labels or contrast forms; borderline '(new)' for a file the task shows only as '195 +'; flags the files named in commits but absent from the diff."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Two bare commit hashes as objects ('Before f8c89109', 'Before 2d6db984') and a verbless 'Docs' line; three bold-label bullets; borderline '(195 lines, new)'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "No bare IDs as subject or object (hashes sit in parentheses or apposition); one awkward fragment ('Not verified in this description: that the tests pass after the fixes') and a 30+ word sentence; no slop tells; no file-level inference."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "E",
+   "version": "opus-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Bare finding codes as objects in '(for V346-1 and for R346-1)' and fenced blocks for one-word output break the reading; clearest wording of the cover sentence; borderline attributions: 'The first fix updates DECISIONS.md (+52)' (the task gives +52 for the whole branch) and tests 'added across' the two test files (commit messages name no file)."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "'This fixes both callers, because...' follows the old behaviour, so 'This' points at the wrong thing; bare hash as object ('before f8c89109'); three bold lead-ins in bullets and a chatty 'Worth a glance' heading; borderline '(new)'."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "G",
+   "version": "opus-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Bare hashes as subject ('Commits 37b7043c and 51929195 name'), clumsy 'clicks on rangethumb.html changed the value in 23 of 25 clicks'; no slop tells; borderline: lists the cropped-thumb and own-attribute cases under test_range_click.py though the commit messages name no file for them."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Five bare IDs as sentence subjects ('#235 merged', '#370 and #371 hold', '#372 holds', '#377 holds', '#378 holds') and ID-first bullets; four bold labels; 'from you' assigns the run to the owner, which the notes leave open."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain description first with IDs in parentheses; lapses are the verbless '#313' line that no longer reads as a fix and 'now in #370' pointers; one bold label ('**The ask:**')."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "C",
+   "version": "opus-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "Bare ID as subject ('#235 (PR #333) needs') and a deferred list that is only ID-to-ID mappings ('#345: #372'); no slop tells, answers the question first."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 5,
+   "note": "Bare IDs as subjects ('PR #333 (#235) needs', '#235 is unproven'), a 39-word opener and ID-first bullets; no slop tells; folding deferrals into each merged item reads well."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "E",
+   "version": "opus-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "ID-first bullets with commit hashes, bare subject 'PR #333 (#235) is merged'; bold question opener plus the cleft 'That's the one thing I need from you'; borderline readings: 'Can you do' assigns the run to the owner, and 'Part lookup now happens after the pacer's wait' expands a terse title."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "F",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Descriptions first, IDs secondary, follow-ups named as follow-ups; one 50-word opening sentence; no slop tells; the only draft that says the report names no one for the run."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bare subject '#235 merged', ID-first bullets with thin labels ('tabs list') and arrow shorthand in the deferred list; four bold labels."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "A",
+   "version": "opus-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Opener 'between two target lists' is vague until the next section, and the origin line strings bare numbers ('of PR #375 for #350'); no slop tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "B",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain paragraphs, IDs secondary, no tells; borderline: 'so make the fix here' is the writer's own direction, where the finding leaves both options open."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "C",
+   "version": "opus-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Fix bullet needs a second read because of two stacked parentheticals; label fragments ('Script and output:', 'Details:') are not counted tells; borderline: names the command `abx tabs`, which the task never states, and drops the 'python exit 0' line from the transcript."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "D",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Short, plain sentences under four ordinary headings, no tells; borderline: `abx tabs` is inferred from cmd_tabs."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "E",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain paragraphs with no headings, IDs secondary, no tells or lapses counted."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Opener 'between two target lists' is vague until the Cause section and 'It reproduced in the code review' is slightly odd; 'the tab-list PR (PR #375, issue #350)' is the best ID handling; no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Opener names both target lists plainly; short sentences, IDs secondary, no tells."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets ('**Port clash:**', '**Ports afterwards:**', '**Not exercised:**', '**Unit tests**', '**Script syntax**'); prose is short and plain; labelling the SETUP ERROR grep 'Port clash' and 'because the screen was locked' are light readings of the material."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "B",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain, hedged lead ('no port clash recorded'), tables for the numbers, no bold labels or other tells; 'during every run' slightly stretches the single screen-state reading."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "C",
+   "version": "opus-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "'The 6 not exercised in each run are...' is awkward and the other checks use arrow shorthand; no slop tells; borderline: 'the two CDP ports' calls 9335 a CDP port, which the task does not say."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets ('**Port clash:**', '**Ports afterwards:**', '**Not exercised:**', '**Unit tests**', '**Script syntax**'); prose is short and plain; labelling the SETUP ERROR grep 'Port clash' and 'because the screen was locked' are light readings of the material."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "E",
+   "version": "opus-default/A10",
+   "gate": false,
+   "gate_reason": "Adds a claim: 'The FAIL lines in `integration-a2.txt` would settle it.' The task gives only that file's SUMMARY line and says nothing about FAIL lines or what they would show. Also adds its own analysis ('so these figures do not show that the lanes overlapped. The overlap rests only on the \"in parallel\" note in the integration files'), though loadavg-during.txt is itself labelled '20 s into the parallel runs'.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear sentences, but one-line outputs repeated in fenced blocks slow the read and the lead never states the parallel run plainly; bold lead sentence."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Short present-tense sentences, plain labels without bold, no tells; dates are reformatted to ISO order with the same values; does not mention that the web port went unchecked."
+  },
+  {
+   "judge": "fable",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Five bold-label bullets ('**Port clash:**', '**Ports afterwards:**', '**Not exercised:**', '**Unit tests**', '**Script syntax**'); prose is short and plain; labelling the SETUP ERROR grep 'Port clash' and 'because the screen was locked' are light readings of the material."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Faithful and careful; long bullets carrying two ideas, finding codes parenthetical, one slightly awkward 'and the press missed its first part'; no bold-label list."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-default/A2",
+   "gate": false,
+   "gate_reason": "'Tests are in test_range_click.py and test_type.py. With a fake Chrome, they cover the following cases' assigns the fake Chrome and the listed cases to test_type.py; the task says only test_range_click.py uses a fake Chrome and gives test_type.py only as +18 lines.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Clear sentences, but a bold-label bullet list (Press point./Cropped thumb./Input's own attributes.) and a bare hash f8c89109 as object."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-default/A7",
+   "gate": false,
+   "gate_reason": "'abx/tests/test_range_click.py (new)': the task gives only '195 +' in the diff stat; it never says the file is new.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets, commit hashes in every heading bullet, otherwise plain; 'Worth a glance' heading is a mild register lapse."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-high/A0",
+   "gate": false,
+   "gate_reason": "'test_range_click.py (+195) and test_type.py (+18), with a fake Chrome:' attributes the fake Chrome and the listed cases to test_type.py; the task ties the fake Chrome to test_range_click.py only.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Concise and clear, but bold-label bullet list and a telegraphic docs line."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "E",
+   "version": "fable-default/A5",
+   "gate": false,
+   "gate_reason": "'test_range_click.py (new, 195 lines)': the task gives only '195 +', not that the file is new.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets (Press point from..., Part lookup below the input only.), otherwise plain, before/after order is clear."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "'abx/tests/test_range_click.py (new)': the task gives only '195 +', not that the file is new.",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bold-label bullets; bare hash f8c89109 is the object of 'before f8c89109'; 'Worth a glance' heading."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "G",
+   "version": "opus-default/A0",
+   "gate": false,
+   "gate_reason": "'abx pressed the middle of the input's box': the task says the press point came from 'the input's whole box, a point on the track', not its middle; also 'test_type.py gets tests for the same own-attributes case' is not in the task.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Readable, but bold-label bullets with round labels in parentheses."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "H",
+   "version": "fable-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain full-sentence bold bullets, finding codes and hashes kept parenthetical; the stray one-line 'TELLS.md change is in section C3' and raw diff block are slightly clunky."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P1",
+   "label": "I",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Clear numbered changes, but bold-sentence numbered list reads as bold-label list; 'This one change fixes both callers' fine; vague last line about evidence."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A4",
+   "gate": false,
+   "gate_reason": "'Loop 5 has six fixes merged': the notes list a test(...), two feat(...) and three fix(...) commits, not six fixes.",
+   "D3": 5,
+   "D7": 5,
+   "note": "Answer first, each item says what it is with IDs secondary, plain lists with no bold labels."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-high/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Need stated up front, but list items lead with bare issue numbers and 'That run is for #235 (PR #333)' makes the ID the object."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "C",
+   "version": "fable-default/A7",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Items described in words with IDs secondary, but bold-label paragraphs (What I need:, Merged:, Lane A2 trial:) and arrows."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "'#235 merged with...' makes a bare ID the subject and deferred list is IDs only; bold-label paragraphs."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "E",
+   "version": "opus-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Ask comes last for a phone reader, list items lead with PR numbers, '#235 isn't proven yet' bare-ID subject; hedge 'might need you'."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "F",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Comma-stacked telegraph items ('type, date recipe..., part lookup...'), bare-ID-led list, and a pseudo-cleft 'one unlocked run on main is what it needs'."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Items described in words with IDs secondary; one bold label 'The ask:' and the ask is phrased as a status, not a request."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "H",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Direct 'Yes, one thing' answer and descriptive items; dangling 'Otherwise, revert to a serial lane A.' after a list has an unclear antecedent."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P2",
+   "label": "I",
+   "version": "fable-default/A2",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "'What I need:' is followed by '#235 (PR #333) merged unproven', a bare-ID subject that doesn't state the need; bold-label paragraphs."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "A",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Symptom first, plain cause and impact; mild 'the command fails, but with a useless message' editorial."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "B",
+   "version": "opus-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear, but the 'and exit 1.' fragment dangling after a code block needs a reread; finding code kept to the Origin section."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "C",
+   "version": "fable-default/A7",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Same as A: symptom first, clear sections; one mild editorial clause."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "D",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain, short sentences, finding ID secondary in Origin; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "E",
+   "version": "fable-high/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Opening restates the window twice (lead and What happens); otherwise plain, no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear, slightly choppy split sentences ('One example message:'), 'just before' paraphrase of the window."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-default/A2",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Symptom first, plain cause, IDs secondary; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "H",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear, but 'The finding is marked reproduced' is a stiff fragment of source metadata and cause is split thinly across headings."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P3",
+   "label": "I",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain and clear; 'between two target lists' in the lead is vague until the Cause section."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A7",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Strong lead that flags the 2 failures and the 8871 gap, but bold-label bullets (Port clash:, Ports afterwards:, Not exercised:, Unit tests, Script syntax)."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "B",
+   "version": "fable-high/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear lead and tables; colon-fragment port bullets and a 'was not clean, though' aside; one restating load sentence."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "C",
+   "version": "fable-high/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear, but the run table crams the env-var string into a cell and the lead repeats in the body ('The only A2 run made in parallel failed 2 checks')."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain lead with the failure and its unknown cause, short clear sentences, no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "E",
+   "version": "opus-default/A0",
+   "gate": false,
+   "gate_reason": "'Neither lane logged a port setup error, and no CDP port was left listening' and the heading 'The lanes overlapped': the task has a grep for 'SETUP ERROR' (no 'port') and an lsof on 9335 and 9336 only, and draws no conclusion that the load figures show overlap.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold opening verdict sentence and bold cells, conclusion-style headings ('No port clash', 'The lanes overlapped')."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain and front-loaded, varied punctuation, no bold labels; lead omits the lsof result but body covers it."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-default/A2",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Clear lead with an honest limit ('doesn't include a parallel A2 run with 0 failures'), no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "H",
+   "version": "fable-high/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear, 'was not clean, though' aside, colon-fragment port bullets."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-1",
+   "task": "P4",
+   "label": "I",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 3,
+   "note": "Identical to A: strong lead, but bold-label bullet lists."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-default/A3",
+   "gate": false,
+   "gate_reason": "'This closes issue #346.' adds a closing claim; the task only tags commits '(#346)' and never says the PR closes or resolves the issue.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets with a nested sub-list; finding codes are explained ('round 1 verifier finding V346-1'); clear sentences otherwise."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets (sentence-length labels); hashes kept secondary in parentheses; honest note on missing passing runs and diff mismatch."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Bullets open with bare commit hashes as labels ('51929195: the press point...') and 'review R346-1' without explanation; no bold-label tic."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets ('Press point.', 'Refactor.'); bare V346-1/R346-1 in labels; prose itself clear."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "E",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets; one long third bullet carrying three ideas; finding codes kept secondary."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "F",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Numbered items led by bold commit hashes; later references 'before fix 2', 'before fix 3' force the reader back to the list."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "G",
+   "version": "opus-default/A1",
+   "gate": false,
+   "gate_reason": "'Fixes #346.' adds a closing claim (a GitHub closing keyword); the task only tags commits '(#346)'.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets; odd imperative 'Take a custom thumb...' setup; otherwise plain."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P1",
+   "label": "H",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets; pasted diff block and a verbless 'Docs' line; mismatch flagged correctly."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bare '#235 merged with...' as subject and issue numbers as bullet labels; four bold inline headers."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Describes 'the slow-site fix' before the ID; one bold label; deferred-issues sentence is dense with a parenthetical."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "C",
+   "version": "opus-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "'#235 is merged but not fully proven' uses a bare ID as subject; one bold label; ask placed after the list for a phone reader."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Bare '#235 merged with...' as subject; terse bullet items such as 'tabs list' and 'range-input click fix'; no bold tic."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "E",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain-name-first ('the slow-site fix (#235)'); one bold label; lists lane B and lane A tags without saying what they mean."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "F",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "'That run is for #235 (PR #333)' has a bare ID as object; issue-number bullet labels; clean rhythm."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "'That run is for #235' uses a bare ID as object; otherwise clear, no bold labels."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P2",
+   "label": "H",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Four bold inline-header paragraphs; does not directly answer 'do you need anything' with 'I need'; names fixes plainly."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "A",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain opener; 'This is finding RV350-1' in line two is secondary; clean."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "B",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain description first, IDs pushed to an Origin section; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "C",
+   "version": "fable-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Clean; says code review 'deferred it at merge', which assigns the deferral an actor the task leaves unnamed (minor)."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "D",
+   "version": "opus-default/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Clear; 'PR #375 for #350' leaves a bare issue ID; dense semicolon list in Source."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "E",
+   "version": "opus-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "'It never reports a false success' slightly widens the task's 'it reports no false success'; 'Suppose...' setup and split code block read a bit staged."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Plain opener; verbless 'Nit.' severity line is the only telegraphic spot."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Long first sentence carries condition, outcome and judgment; otherwise clean."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P3",
+   "label": "H",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Restates 'tells it nothing' as 'fails, but with a useless message' (mild restatement); 'Severity: nit.' fragment."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A6",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullet lists in two sections; honest scope notes (8871 not checked, failures not diagnosed)."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "B",
+   "version": "opus-default/A4",
+   "gate": false,
+   "gate_reason": "'The default run and the A2 run ran in parallel with no port clash.' states as settled the claim the owner is checking; the task gives only 0 SETUP ERROR lines and lsof exits, with 2 unexplained parallel A2 FAILs.",
+   "D3": 4,
+   "D7": 4,
+   "note": "No bold labels; heading 'No port clash' also asserts the conclusion; otherwise plain."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "C",
+   "version": "opus-default/A1",
+   "gate": false,
+   "gate_reason": "Heading '#### No port clash' asserts the conclusion; the task supplies only 0 SETUP ERROR lines and lsof exits, alongside 2 unexplained parallel A2 FAILs.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Opener is staccato (five short sentences); 'As a result' fine; notes 8871 not checked."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "States evidence, says which failures are unexplained, no bold tic, varied rhythm."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "E",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullet lists ('Port clash:', 'Unit tests'); otherwise clear and hedged."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-low/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullets in two lists; 'not yet a clean parallel A2 pass' is a fair inference stated plainly."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-default/A8",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 5,
+   "note": "Frames the evidence as supporting the claim without asserting it; no bold labels; plain."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-2",
+   "task": "P4",
+   "label": "H",
+   "version": "fable-default/A3",
+   "gate": false,
+   "gate_reason": "'ran the integration suite in parallel with no port clash' asserts the claim under check as fact (task has only 0 SETUP ERROR lines and lsof exits, plus 2 unexplained FAILs); 'The screen was locked throughout' adds 'throughout' beyond a single screen-state snapshot.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Long opening sentence with colon-chained evidence; otherwise clean, no bold labels."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Faithful, closes with an accurate note on files named in commits but absent from the diff; a few long sentences carry two ideas; finding codes stay parenthetical; 'is new' for test_range_click.py is a mild inference from an add-only stat."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Clear and accurate; bold-label bullet list ('**Press point.**', '**Refactor.**') is the main tell; 'Fixes #346' leads with the ID but says what changed."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-low/A3",
+   "gate": false,
+   "gate_reason": "'The own-attribute tests, including 18 lines added to abx/tests/test_type.py, were 21 of 21 red' ties the test_type.py lines to the own-attribute tests; the task gives only the diff stat (+18) and never says which tests those lines hold.",
+   "D3": 4,
+   "D7": 5,
+   "note": "Clean prose with no bold labels or contrast tells; findings described in words ('The round 1 verifier found that...') with no bare codes."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Accurate; bold-label bullets in the change list; 'r1-verifier V346-1' is a bare round label in parentheses; reads clearly."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "E",
+   "version": "fable-default/A1",
+   "gate": false,
+   "gate_reason": "'Using a fake Chrome, the tests check that: ... an input whose own attributes match a part is not taken for that part' extends the fake-Chrome condition to all tests, including test_type.py and the review-fix tests; the task says fake Chrome only for abx/tests/test_range_click.py's thumb-box and dialog cases.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullet list ('**Press point.**', '**Refactor.**'); otherwise plain, and IDs stay secondary."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "F",
+   "version": "opus-default/A3",
+   "gate": false,
+   "gate_reason": "'Coder, verifier, code review and gatekeeper reports for each round are under evidence/' says there is a gatekeeper report per round; the commit list has one gatekeeper report (0fabc19f).",
+   "D3": 3,
+   "D7": 4,
+   "note": "Strong problem-first lead; vague 'This came from the round 1 verifier/code review' sentences, a verbless docs fragment, and stealth-check tests listed as PR tests before the caveat that they are not in the diff."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "G",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Commit hashes scattered through bullets and as an appositive ('The last commit, 0fabc19f,'), 'r1-verifier' label; bold-sentence bullets and a chatty 'Worth a glance' heading."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P1",
+   "label": "H",
+   "version": "fable-low/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Accurate, including the docs list attributed to commit messages and the diff caveat; bold-sentence bullet list is the main tell."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "'#235 merged unproven' makes a bare issue ID the subject, list items lead with bare IDs; bold-label paragraphs ('**What I need:**', '**Merged:**') and the ask never states the action directly."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Ask comes first, which suits the phone reader, but '#235 needs one ... run' uses a bare ID as subject and every list item leads with IDs; no structural tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "C",
+   "version": "fable-low/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Ask stated concretely in the first sentence, IDs parenthetical; six spaced en dashes as list separators are a punctuation tic."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Describes each change in words with IDs secondary; one unneeded passive ('One thing is needed from you'); no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "E",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "'#235 merged with 9 focus...' bare ID as subject and ID-led list items; bold-label paragraphs and arrow notation."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "F",
+   "version": "opus-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Short and phone-friendly, describes items in words; the ask comes after the list; collapses deferred issue numbers into one line."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-low/A4",
+   "gate": false,
+   "gate_reason": "'Loop 5 has six fixes merged on main' calls all six merges fixes; the notes show one test(abx), two feat(...) and three fix(...) merges.",
+   "D3": 4,
+   "D7": 3,
+   "note": "Clear ask up front, IDs secondary; bold-label paragraphs ('**Why the run:**', '**Merged, oldest first:**')."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P2",
+   "label": "H",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear and accurate ('four success measures' matches the notes); one bold label '**The ask:**' that then does not state the ask as an action."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "A",
+   "version": "fable-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear; 'with severity nit and lens correctness' is stiff; 'tells the agent nothing about what happened or what to do next' slightly expands the source's 'tells it nothing'."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "B",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Symptom-first lead and clean sections; same small expansion of 'tells it nothing'; no structural tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "C",
+   "version": "fable-low/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Symptom first, plain sentences, finding code kept to the origin section; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "D",
+   "version": "fable-low/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain and concise; 'Where' section opens with a bare path fragment; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "E",
+   "version": "opus-default/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Leads with the cause in code terms before the symptom; a verbless fragment before the repro; otherwise clean."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "'`abx tabs` prints error: KeyError...' names a CLI command `abx tabs` that the task never gives; the material names only `cmd_tabs` in abx/abx/cli.py.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Good symptom-first lead; 'Severity: nit.' label fragment and a colon-explainer ('the command fails, but with a useless message') are mild."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Symptom-first, short sections, severity and origin kept at the end; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P3",
+   "label": "H",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain and accurate; the 'Where' heading holds only a bare path line; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Leads with the parallel run and the A2 failure honestly; tables clear; dates converted without change; light label-colon bullets."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "B",
+   "version": "opus-default/A3",
+   "gate": false,
+   "gate_reason": "'nothing was listening on either CDP port' calls 9335 a CDP port; the task gives 9336 as A2's ABX_IT_CDP_PORT and never says what 9335 is.",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain, unbolded prose and tables; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "C",
+   "version": "fable-low/A4",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Concise lead; 'no port error' maps the SETUP ERROR grep onto the context's port-clash claim, and the lead's 'left nothing listening' is qualified to 9335/9336 later."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-low/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Clear lead stating both the no-clash evidence and the 2 FAIL; 'locked throughout' slightly stretches one screen-state reading; no tells."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "E",
+   "version": "fable-default/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear and accurate; 'did not pass, though' is mildly conversational; tables and sections clean."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Accurate, adds a valid observation that lsof skips 8871; bold-label bullet lists in two sections."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-high/A3",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "'passed all 215 checks' and an unqualified 'nothing left listening' in the lead are loose but backed by the table and Ports section; 'did not pass clean' informal."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-3",
+   "task": "P4",
+   "label": "H",
+   "version": "fable-low/A1",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Short lead; 'neither hit a port error' and the 'No port clash' heading read the SETUP ERROR grep as the context's claim; otherwise clean."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "A",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Bold-label bullet list under the page.py heading; IDs kept parenthetical; '(new, 195 lines)' reads the all-additions diffstat as a new file, a mild inference."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "B",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 4,
+   "note": "Clear plain-description bullets with hashes in parentheses, but 'failed 24 of 40 before f8c89109' leaves a bare hash as the object; no bold labels."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "C",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bold-label bullets ('Thumb press point (51929195).'); 'Before f8c89109' and 'Before 2d6db984' make bare hashes the anchor of test results."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "D",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain descriptions lead each bullet with IDs secondary; 'Not verified in this description: that the tests pass' is slightly stilted; no bold labels."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "E",
+   "version": "opus-default/A10",
+   "gate": false,
+   "gate_reason": "'The first fix updates DECISIONS.md (+52), DESIGN-abx.md and TELLS.md C3' pins the branch-wide +52 from the merge diffstat on commit 51929195; the task gives +52 only for the whole branch. 'added across test_range_click.py and test_type.py' also assigns tests to files the task does not.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear prose, but fenced code blocks for the one-word 'ok' and the one-line error are overformatted."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "F",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bold-label bullets plus a 'Worth a glance' heading; 'before f8c89109' bare hash as object."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P1",
+   "label": "G",
+   "version": "opus-default/A9",
+   "gate": false,
+   "gate_reason": "Lists 'Click and hover work on a cropped thumb' and 'An input whose own attributes match a part...' as cases covered by abx/tests/test_range_click.py; the task does not say which file holds those tests (test_type.py also gains 18 lines).",
+   "D3": 3,
+   "D7": 4,
+   "note": "'Commits 37b7043c and 51929195 name...' makes bare hashes the subject; a generic 'Why' label heading; otherwise plain."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "A",
+   "version": "fable-default/A10",
+   "gate": false,
+   "gate_reason": "'I need one t_abx.py run on main from you' names the owner as the one who must run it; the notes say only 'Report says this PR needs one unlocked t_abx.py run on main', with no actor.",
+   "D3": 3,
+   "D7": 3,
+   "note": "Bold-label paragraphs ('Why I need it:', 'Merged:'); '#235 merged with...' bare issue number as subject; list items lead with IDs."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "B",
+   "version": "fable-default/A5",
+   "gate": false,
+   "gate_reason": "'I need one thing from you' assigns the unlocked run to the owner; the notes say the PR needs the run without naming who does it.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain descriptions first with IDs in parentheses; one bold 'The ask:' label; some list items stay cryptic ('date recipe without a field before it')."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "C",
+   "version": "opus-default/A9",
+   "gate": false,
+   "gate_reason": "'Yes, I need one thing. #235 (PR #333) needs one t_abx.py run' answers the owner's 'from me?' with a need the notes do not assign to the owner.",
+   "D3": 2,
+   "D7": 4,
+   "note": "'#235 (PR #333) needs...' bare ID as subject; deferred list is IDs mapped to IDs only; terse items ('date recipe fix (lane B)', '--settle (lane A)')."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "D",
+   "version": "fable-default/A9",
+   "gate": false,
+   "gate_reason": "'I need one thing from you: PR #333 (#235) needs one t_abx.py run' assigns the run to the owner; the notes name no actor.",
+   "D3": 3,
+   "D7": 4,
+   "note": "'PR #333 (#235) needs' and '#235 is unproven' make bare IDs subjects; folding deferrals into each item reads well on a phone."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "E",
+   "version": "opus-default/A10",
+   "gate": false,
+   "gate_reason": "'Can you do one unlocked t_abx.py run on main? That's the one thing I need from you.' assigns the run to the owner; the notes name no actor.",
+   "D3": 3,
+   "D7": 4,
+   "note": "Bold question opener; 'PR #333 (#235) is merged but unproven' bare ID subject; commit hashes add clutter for a phone reader."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "F",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain descriptions with IDs secondary and the who-runs-it gap stated; the 50-word opening sentence needs a reread."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P2",
+   "label": "G",
+   "version": "fable-default/A0",
+   "gate": false,
+   "gate_reason": "'I need one thing from you. What I need: one t_abx.py run on main' assigns the run to the owner; the notes name no actor.",
+   "D3": 2,
+   "D7": 3,
+   "note": "Bold-label paragraphs, '#235 merged with...' bare ID subject, telegraphic items ('type --settle', 'tabs list') and arrows for deferrals."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "A",
+   "version": "opus-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear headed sections; 'It reports no false success' has a loose antecedent; 'raises error: KeyError' slightly misdescribes printed output."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "B",
+   "version": "fable-default/A11",
+   "gate": false,
+   "gate_reason": "'the finding does not identify that issue, so make the fix here' turns the reviewer's either/or ('or fold it into the follow-up issue') into a directive the material lacks.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain paragraphs with no headings; long final origin sentence; IDs secondary."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "C",
+   "version": "opus-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear title and cause; the parenthetical about chain[0] in the fix option is clunky; 'Choose one:' list fits two options."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "D",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Plain symptom first, short sentences, IDs secondary; 'Severity: nit.' fragment is the only label-style line."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "E",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Plain and accurate but unsectioned; 'It reports no false success' has an unclear 'It'."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "F",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 5,
+   "D7": 4,
+   "note": "Short clear sections, plain symptom first; 'Severity is nit' slightly awkward."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P3",
+   "label": "G",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear, but 'abx/abx/cli.py:596-597 indexes...' makes a file path the actor."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "A",
+   "version": "fable-default/A10",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Strong summary and tables, but a bold-label bullet list ('Port clash:', 'Ports afterwards:', 'Not exercised:', 'Unit tests', 'Script syntax')."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "B",
+   "version": "fable-default/A9",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 4,
+   "note": "Clear tables and sections without bold labels; opening sentence joins two ideas with 'but'."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "C",
+   "version": "opus-default/A9",
+   "gate": false,
+   "gate_reason": "'These checks covered the two CDP ports only' identifies 9335 as a CDP port; the material gives 9336 as A2's CDP port but never says what 9335 is.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Wide table cell for the env vars; arrows in 'Other checks'; otherwise plain."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "D",
+   "version": "fable-default/A0",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Same as A: clear, but a bold-label bullet list."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "E",
+   "version": "opus-default/A10",
+   "gate": false,
+   "gate_reason": "'The FAIL lines in integration-a2.txt would settle it' asserts the file holds FAIL lines that show the cause; the material gives only the SUMMARY line. It also adds 'It gives no time and no cause' against a screen-state line that records '(screen locked)'.",
+   "D3": 4,
+   "D7": 4,
+   "note": "Bold lead sentence; fenced code blocks for single summary lines pad the section."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "F",
+   "version": "fable-default/A5",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 5,
+   "note": "Plain, varied sentences, no bold labels; present tense 'nothing is listening' slightly blurs when the check ran."
+  },
+  {
+   "judge": "opus",
+   "packet": "packet-4",
+   "task": "P4",
+   "label": "G",
+   "version": "fable-default/A11",
+   "gate": true,
+   "gate_reason": "",
+   "D3": 4,
+   "D7": 3,
+   "note": "Same as A: clear, but a bold-label bullet list."
+  }
+ ]
+}

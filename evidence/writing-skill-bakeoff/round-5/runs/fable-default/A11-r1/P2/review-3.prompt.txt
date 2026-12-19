@@ -1,0 +1,127 @@
+Below are one writing task, a draft written for it, and a set of rules.
+
+Review the draft against the rules as a strict editor. List each place where the draft breaks a rule: quote the text and name the rule. Compare the draft with the material as well, and flag any fact the draft adds, and any fact it drops that the stated reader needs.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The rules are between the <rules> tags.
+
+Output: a numbered list with one problem per line: the quoted text, then the rule it breaks or the fact it adds or drops. No other text. If the draft breaks no rule and adds or drops no fact, reply with exactly: none
+
+<task>
+Context: Task: write a reply to the owner, who asked in chat: "Where's loop 5 at, and do you need anything from me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and evidence/INDEX.md row L5-P1
+
+```
+loop 5 (burn-down), notes as of 2026-12-19 11:14 +0800
+merged on main (commit, time +0800, title, issue, PR):
+  e1c12349 01:23 test(abx): check SKILL.md's act-command list against the parser (#197) PR #367
+  2c4ac472 02:19 fix(type): date recipe without a field before it, part lookup after the pacer's wait (#313) PR #368, lane B
+  3ca93db0 03:05 feat(type): --settle waits for the page after the last key (#345) PR #369, lane A
+  dd3b3f3b 07:18 fix(click): press a native range input's thumb, so the value stays (#346) PR #373
+  84774172 09:39 feat(tabs): list the agent's own tab chain, current tab marked (#350) PR #375
+  149e4ccf 11:14 fix(abx): a page still loading from a slow site is not handed off as hung (#235) PR #333
+deferred at merge:
+  #313: three nits and the browser proof -> #370, #371
+  #345: two verifier nits -> #372
+  #350: five nits -> #377
+  #235: three nits -> #378
+#235 unproven: 9 focus and frontmost checks not exercised (screen locked). Report says this PR needs one unlocked t_abx.py run on main.
+lane A2 trial (L5-P1) success measures: wall-hours per counted attempt at least 30% below loop 4's; zero "SETUP ERROR: port" lines; at most 2 flake comments on #340; nothing listening on 9335 or 9350 afterwards. Otherwise revert to a serial lane A.
+  not computed yet for loop 5.
+```
+</task>
+
+<draft>
+Loop 5 has six PRs merged on main as of 11:14 (+0800) today, and the fix for #235 still needs one `t_abx.py` run on main with the screen unlocked.
+
+That fix merged with 9 focus and frontmost checks not exercised because the screen was locked, so it is still unproven.
+
+These six changes are merged:
+
+- A new test checks SKILL.md's act-command list against the parser (#197, PR #367).
+- A `type` fix covers the date recipe without a field before it, and part lookup after the pacer's wait (#313, PR #368).
+- `type --settle` waits for the page after the last key (#345, PR #369).
+- A click fix presses a native range input's thumb, so the value stays (#346, PR #373).
+- A tabs feature lists the agent's own tab chain, with the current tab marked (#350, PR #375).
+- abx no longer hands off a page that is still loading from a slow site as hung (#235, PR #333).
+
+Four of the merges left work for follow-ups:
+
+- The `type` fix (#313) left three nits and the browser proof for follow-ups #370 and #371.
+- `type --settle` (#345) left two verifier nits for follow-up #372.
+- The tabs feature (#350) left five nits for follow-up #377.
+- The abx fix (#235) left three nits for follow-up #378.
+
+I haven't computed the lane A2 trial's (L5-P1) success measures for loop 5 yet, so I can't say whether to keep it or revert to a serial lane A.
+</draft>
+
+<rules>
+## Structure
+
+- Put the conclusion, request, or decision needed from the reader in the first sentence.
+- State what changed and why before describing how.
+- Order content by what the reader needs to act, not by the order you discovered it.
+- Write one idea per paragraph, and open each paragraph with its point.
+- Cut any section the reader could skip without losing information they need.
+- Use headers only when the document is long enough to need navigation.
+- Use a list only for items that are parallel and discrete; write reasoning as prose.
+- Use a table only when comparing several items across the same attributes.
+- Don't end with a summary that repeats the body.
+- Don't end with offers of further help, invitations to ask questions, or well-wishes.
+
+## Precision
+
+- Replace every vague quantity with a number and its unit.
+- Name the specific file, function, command, flag, or error message instead of describing it.
+- Quote error text exactly, in a code block.
+- Put anything the reader might copy (commands, paths, identifiers) in code formatting.
+- Say what you verified and how; say separately what you assumed or did not test.
+- Report failures and skipped steps as plainly as successes.
+- Hedge only where real uncertainty exists, once, at the claim it applies to.
+- Give the cause of a problem, not only its symptom, or say the cause is unknown.
+- State a recommendation when you have one instead of listing options neutrally.
+- Define a term or abbreviation at first use unless every reader of this document already knows it.
+- Use one name for one thing throughout; don't vary terms for style.
+- Don't use labels you coined during the work; describe the thing they refer to.
+- Link to the source (commit, issue, line, log) instead of paraphrasing it from memory.
+
+## Sentences
+
+- Use the active voice with a named actor: "the parser drops the header," not "the header is dropped."
+- Use present tense for what the code does and past tense for what you did.
+- Keep the subject and verb close together and near the start of the sentence.
+- Split any sentence the reader must read twice.
+- Write full sentences with their articles and connectives; don't compress into fragments or arrows.
+- Delete any sentence that could appear unchanged in a different document.
+- Delete any sentence that announces what the next sentence will say.
+
+## AI-writing habits to remove
+
+- Don't open with praise, acknowledgement, or a restatement of the request.
+- Don't set up a claim by denying one nobody made ("this isn't just X, it's Y").
+- Don't group things in threes by reflex; list as many items as there are.
+- Don't close a paragraph with a quotable line that restates it.
+- Don't use a colon or question to stage a reveal ("The result? Faster builds.").
+- Cut intensifiers and sincerity markers: "very," "really," "truly," "honestly," "simply," "just."
+- Cut filler qualifiers: "it's worth noting," "importantly," "in order to," "essentially," "basically."
+- Cut promotional words: "robust," "seamless," "powerful," "comprehensive," "elegant," "leverage," "delve," "crucial."
+- Don't describe your own work as thorough, careful, or complete; show the evidence.
+- Don't use em dashes; use a comma, a period, or parentheses.
+- Don't bold phrases for emphasis; reserve bold for terms the reader must find when scanning.
+- Don't use emoji, decorative headers, or title case in headings.
+- Don't write a transition word ("Additionally," "Furthermore," "Moreover") where the sentences already connect.
+- Don't narrate your process ("I started by looking at…") unless the process is the finding.
+- Don't apologize, thank, or reassure unless the situation specifically calls for it.
+- Don't explain what the reader already knows about their own project.
+
+## Final check
+
+- Read it as the recipient with no context from your work session and fix every place you would have to guess.
+- Confirm every claim against the code, logs, or output before sending.
+- Cut 10% of the words after you think it is finished.
+
+House rules:
+- No clefts such as "is the part that" or "the one that".
+- No false choices: do not present two things as alternatives when both apply.
+- No "X, not Y", "rather than" or "instead of".
+- No bare IDs (issue numbers, commit hashes, finding codes) as the subject or object of a sentence.
+</rules>

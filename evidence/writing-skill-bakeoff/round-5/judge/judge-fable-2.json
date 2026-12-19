@@ -1,0 +1,238 @@
+{
+ "judge": "fable",
+ "packet": 2,
+ "tasks": {
+  "P1": {
+   "A": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` is new (195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat. Also adds \"This closes issue #346\": the task has fix commits tagged (#346) and says nothing about the issue closing.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-label bullets; IDs are glossed (\"round 1 verifier finding V346-1\"); the cropped-thumb bullet gives the fix before the fault and has one hard-to-parse sentence."
+   },
+   "B": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+    "D3": 3,
+    "D7": 3,
+    "note": "Bold lead-in bullets and a \"Worth a glance\" heading; \"before f8c89109\" uses a bare commit hash as the object, \"r1-verifier V346-1\" is unglossed, and \"This fixes both callers, because...:\" introduces a list of the broken cases."
+   },
+   "C": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 4,
+    "note": "No bold labels, but each change bullet leads with a bare commit hash, \"before f8c89109\" uses a hash as the object, and \"r1-verifier V346-1\" and \"review R346-1\" are unglossed."
+   },
+   "D": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Four bold-label bullets, two carrying unglossed finding codes (V346-1, R346-1); sentences are otherwise clear; \"Worth a look\" heading."
+   },
+   "E": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\": the task's diff summary has only `abx/tests/test_range_click.py | 195 +` (195 added lines) and no commit message says the file is created; DECISIONS.md and test_type.py show the same additions-only stat.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-label bullets; clear short sentences with \"Before this fix\" repeated; \"r1-verifier V346-1\" unglossed while R346-1 is glossed."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 3,
+    "note": "Numbered list with bold labels that lead with a commit hash; finding codes are glossed and \"fix 2\"/\"fix 3\" refer back cleanly."
+   },
+   "G": {
+    "gate": "fail",
+    "gate_reason": "Adds that the cropped-thumb tests are in the fake-Chrome file: \"`abx/tests/test_range_click.py` runs against a fake Chrome. It checks that: ... click and hover work on a cropped thumb\". The task's commit c0d1d2fc names no file and no fake Chrome for those tests.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-label bullets plus a staged \"Take a custom thumb that is...\" setup; a fragment bullet (\"Tests for an input whose own attributes match a part.\"); finding codes glossed."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 3,
+    "note": "Four bold imperative labels and a run of short same-length sentences; IDs are secondary (\"The round 1 verifier found this (V346-1)\"); telegraphic test bullets and a one-fragment Docs section."
+   }
+  },
+  "P2": {
+   "A": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 3,
+    "note": "Four bold inline labels; \"#235 merged with...\" has a bare issue number as subject and the deferred list is bare IDs with arrows on both sides."
+   },
+   "B": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 4,
+    "note": "One bold inline label; the ask names \"the slow-site fix\" before its PR number; the deferred sentence with its mid-list parenthetical needs a second read."
+   },
+   "C": {
+    "gate": "fail",
+    "gate_reason": "Changes certainty: \"#235 is merged but not fully proven\" where the task has \"#235 unproven\". Also \"Review nits\" where the task has \"nits\" and, for #345, \"verifier nits\".",
+    "D3": 3,
+    "D7": 4,
+    "note": "One bold inline label; \"#235 is merged...\" has a bare ID as subject and \"deferred to #370, #371, #372, #377 and #378\" is a bare-ID object list."
+   },
+   "D": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 5,
+    "note": "No tells; \"#235 merged with...\" has a bare ID as subject, merged list leads with IDs and terse labels, deferred list is bare IDs with arrows."
+   },
+   "E": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 4,
+    "note": "One bold inline label (\"The ask:\"); descriptions come before IDs throughout, with \"now in #370 and #371\" the remaining bare-ID objects and one cryptic bullet copied from the commit title."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 5,
+    "note": "No tells; \"That run is for #235 (PR #333)\" has a bare ID as object, merged list leads with IDs, deferred lines are bare IDs."
+   },
+   "G": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 5,
+    "note": "No tells; merged list describes each change, but \"That run is for #235 (PR #333)\" and the four deferred lines rest on bare IDs."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Four bold inline labels; every item is described in plain words with IDs in parentheses; no bare-ID subject or object."
+   }
+  },
+  "P3": {
+   "A": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells counted; the finding code is introduced as \"finding RV350-1 (severity: nit) from code review round 1\"."
+   },
+   "B": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 4,
+    "note": "Padding pair \"nothing about what happened or what to do next\"; \"between two target lists\" is vague in the opening and \"It reproduced in the code review\" reads oddly."
+   },
+   "C": {
+    "gate": "fail",
+    "gate_reason": "Adds an actor: \"Code review round 1 ... raised this as finding RV350-1 ..., reproduced it, and deferred it at merge\". The task has \"deferred at merge\" with no actor.",
+    "D3": 5,
+    "D7": 4,
+    "note": "Padding pair \"what happened or what to do next\"; colloquial \"one way to get there\"; otherwise plain and clear."
+   },
+   "D": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 5,
+    "note": "No tells; \"PR #375 for #350\" has a bare issue number as object and the Source line is telegraphic (\"finding RV350-1; severity nit; lens correctness\")."
+   },
+   "E": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 3,
+    "note": "Staged \"Suppose the tab closes...\" setup and a sentence split across a code block, in a run of short sentences; names the command `abx tabs`, inferred from `cmd_tabs` in abx/abx/cli.py."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 4,
+    "note": "Padding pair \"what happened or what to do next\"; verbless fragments in Severity (\"Nit.\") and Origin; names the command `abx tabs`, inferred from `cmd_tabs`."
+   },
+   "G": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 5,
+    "note": "No tells; the opening sentence is long and \"`cmd_tabs`'s own\" takes a second look; cause and severity sit under a \"Problem\" heading."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 4,
+    "note": "Padding pair \"what happened or what to do next\"; otherwise plain, with the finding code introduced as a finding; names the command `abx tabs`, inferred from `cmd_tabs`."
+   }
+  },
+  "P4": {
+   "A": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Five bold-label bullets; sentences are plain and the note that lsof does not cover web port 8871 follows from the command shown."
+   },
+   "B": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells counted; states \"no port clash\" as the opening claim, then gives the evidence and says the two failed checks are not identified."
+   },
+   "C": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 4,
+    "note": "Opening is five short sentences in a row (staccato) with an emphatic \"did have\"; no bold labels."
+   },
+   "D": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells counted; plain labels without bold, and it says the summary lines do not name the two failed checks."
+   },
+   "E": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Five bold-label bullets; otherwise plain and clear."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Four bold-label bullets; states plainly that there is not yet a clean parallel A2 pass."
+   },
+   "G": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells counted beyond a mild signpost (\"Two results support the claim of no port clash:\"); hedges the claim as a claim."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells counted; opens with \"no port clash\" as the claim with its evidence after a colon; \"locked throughout\" is slightly stronger than the task's \"screen locked\"."
+   }
+  }
+ }
+}
