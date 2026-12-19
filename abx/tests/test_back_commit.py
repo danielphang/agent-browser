@@ -5,6 +5,7 @@ the previous page's server (r1-verifier/repro-iframe-*.jsonl, rf1-coder/entry-pr
 Run.attach()/cmd_back() and a real Tab on a fake Chrome and a fake clock; no Chrome needed."""
 import asyncio
 import json
+import sys
 import time
 import types
 
@@ -21,7 +22,8 @@ class Chrome:
     commits it `commit_s` later or drops it `drop_s` later ("Leave site?" answered Cancel: its history points at L
     again). Until either, L answers every read. `same_doc`: the back stays in L's document (an entry the page pushed
     with the same URL); only the history entry the page shows changes. `opaque`: both documents have an opaque origin
-    (data: URLs), where navigation.currentEntry is null (rf1-coder/entry-probe-opaque.jsonl)."""
+    (data: URLs), where navigation.currentEntry is null (rf1-coder/entry-probe-opaque.jsonl). Chrome's history lists
+    each entry with the URL the page shows there (rf1-coder/entry-probe.jsonl, samepush)."""
 
     def __init__(self, now, commit_s=None, drop_s=None, same_doc=False, opaque=False):
         self.now, self.commit_s, self.drop_s, self.same_doc, self.opaque = now, commit_s, drop_s, same_doc, opaque
@@ -64,7 +66,8 @@ class Chrome:
         if method == "Target.getTargets":
             return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.shown[0]}]}
         if method == "Page.getNavigationHistory":
-            return {"currentIndex": self.index, "entries": [{"id": 1, "url": S}, {"id": 2, "url": L}]}
+            return {"currentIndex": self.index,
+                    "entries": [{"id": 1, "url": L if self.same_doc else S}, {"id": 2, "url": L}]}
         if method == "Page.navigateToHistoryEntry":
             assert params == {"entryId": 1}
             self.index, self.taken = 0, self.now[0]
@@ -145,3 +148,27 @@ def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it
     lines, secs = back()
     assert f"url={L} title=Page L" in lines
     assert 10 <= secs < 12
+
+
+def test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed(back, monkeypatch):
+    """RV2-1: on an http page sent with Content-Security-Policy: sandbox (an opaque origin, where
+    navigation.currentEntry is null) the agent clicked a same-page link. The back returns to the page without its
+    #below in the same document: timeOrigin stays, and only the URL shows that it committed (c2-coder/repro-*.jsonl
+    rows P: main 1.1 s, the branch at e33022b 11.2 s). Here the fake's S is the page and its L the page at #below."""
+    here, url = sys.modules[__name__], L
+    monkeypatch.setattr(here, "S", url)
+    monkeypatch.setattr(here, "L", url + "#below")
+    monkeypatch.setitem(DOCS, url + "#below", DOCS[url])
+    lines, secs = back(commit_s=0, opaque=True)
+    assert f"url={url} title=Page L" in lines, lines
+    assert secs < 1.5
+
+
+def test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed(back):
+    """Once the back commits, the page answers exactly as before, and Chrome's history lists both entries with its
+    URL: an entry an opaque-origin page pushed with its own URL (navigation.currentEntry is null), or an iframe's
+    entry, when the agent clicked a link inside an iframe and the back moves only the iframe. url= is the same either
+    way (c2-coder/repro-*.jsonl rows Q and F: main 1.1 s, the branch at e33022b 11.1-11.3 s)."""
+    lines, secs = back(commit_s=0, same_doc=True, opaque=True)
+    assert f"url={L} title=Page L" in lines, lines
+    assert secs < 1.5
