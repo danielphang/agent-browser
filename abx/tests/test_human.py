@@ -502,6 +502,19 @@ def test_cli_refuses_unknown_keys(bad, capsys):
     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
+def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
+    assert human.press_key_events(ch) == human.char_key_events(ch)
+
+
 def test_clear_sequence_select_all_without_text():
     ev = human.clear_key_events()
     assert ev[0]["code"] == "MetaLeft" and ev[0]["type"] in ("keyDown", "rawKeyDown") and ev[0].get("modifiers") == 4

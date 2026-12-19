@@ -1,0 +1,41 @@
+$ uv run --project abx python evidence/issues/360-press-chords/rf1-coder/repro.py
+head 45b67164
+'Alt+a'          -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'a':KeyA:65:m1 | keyUp:'a':KeyA:65:m1 | keyUp:'Alt':AltLeft:18:m0
+                    parser exit 0 
+'Alt+e'          -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'e':KeyE:69:m1 | keyUp:'e':KeyE:69:m1 | keyUp:'Alt':AltLeft:18:m0
+                    parser exit 0 
+'Alt+Shift+a'    -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'Shift':ShiftLeft:16:m9 | rawKeyDown:'A':KeyA:65:m9 | keyUp:'A':KeyA:65:m9 | keyUp:'Shift':ShiftLeft:16:m1 | keyUp:'Alt':AltLeft:18:m0
+                    parser exit 0 
+'Meta+Alt+m'     -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Alt':AltLeft:18:m5 | rawKeyDown:'m':KeyM:77:m5 | keyUp:'m':KeyM:77:m5 | keyUp:'Alt':AltLeft:18:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+'漢'              -> keyDown:'漢'::0:m0:text='漢' | keyUp:'漢'::0:m0
+                    parser exit 0 
+'Meta+漢'         -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'漢'::0:m4 | keyUp:'漢'::0:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+'Shift+漢'        -> rawKeyDown:'Shift':ShiftLeft:16:m8 | keyDown:'漢'::0:m8:text='漢' | keyUp:'漢'::0:m8 | keyUp:'Shift':ShiftLeft:16:m0
+                    parser exit 0 
+'Control+漢'      -> rawKeyDown:'Control':ControlLeft:17:m2 | rawKeyDown:'漢'::0:m2 | keyUp:'漢'::0:m2 | keyUp:'Control':ControlLeft:17:m0
+                    parser exit 0 
+'Alt+漢'          -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'漢'::0:m1 | keyUp:'漢'::0:m1 | keyUp:'Alt':AltLeft:18:m0
+                    parser exit 0 
+'😀'              -> keyDown:'😀'::0:m0:text='😀' | keyUp:'😀'::0:m0
+                    parser exit 0 
+'Meta+😀'         -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'😀'::0:m4 | keyUp:'😀'::0:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+'\xa0'           -> keyDown:'\xa0'::0:m0:text='\xa0' | keyUp:'\xa0'::0:m0
+                    parser exit 0 
+'Meta+\xa0'      -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'\xa0'::0:m4 | keyUp:'\xa0'::0:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+'é'              -> keyDown:'é':KeyE:69:m0:text='é' | keyUp:'é':KeyE:69:m0
+                    parser exit 0 
+'Meta+é'         -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'é':KeyE:69:m4 | keyUp:'é':KeyE:69:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+'k'              -> keyDown:'k':KeyK:75:m0:text='k' | keyUp:'k':KeyK:75:m0
+                    parser exit 0 
+'Meta+k'         -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'k':KeyK:75:m4 | keyUp:'k':KeyK:75:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+'?'              -> rawKeyDown:'Shift':ShiftLeft:16:m8 | keyDown:'?':Slash:191:m8:text='?' | keyUp:'?':Slash:191:m8 | keyUp:'Shift':ShiftLeft:16:m0
+                    parser exit 0 
+'Meta+?'         -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'?':Slash:191:m12 | keyUp:'?':Slash:191:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+                    parser exit 0 
+exit 0
