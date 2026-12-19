@@ -3581,3 +3581,11 @@ Undo: revert 313acb1.
   for should-fix findings. C2-2 and RV5-2 change test-file prose, which needs a verifier's ruling; RV5-3 adds one
   test row. Each fits the next change that touches those files.
 - **Undo.** Take #382 into a fix wave, or revert the squash commit.
+
+## #271 gatekeeper: nits deferred to #383 (2026-12-19, burn-down loop 5)
+- **What.** The verifier and reviewer gates passed with three nits open. R1-STALE-REPORT is fixed by the regenerated
+  `REPORT.md`. DOCSTRING-CLAIM (the new test's docstring overstates its stand-ins) and R2-TEST-CLEANUP (its
+  `SingletonLock` setup sits outside the `try`) both change test lines, which need a verifier's ruling, so they go to
+  #383 rather than a fix round of their own.
+- **Evidence.** `evidence/issues/271-chrome-main-pid/r1-verifier/verdict.json`, `r1-review/verdict.json`, `gates.txt`.
+- **Undo.** Take #383 into a fix wave.
