@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- rvf1-verifier2 (#180 RV1): clip and clip-path ancestors that hide a zero-area link's content by shape, not by box.
+     V2 (repeat) a display:contents link in a clip-path:inset(50%) box; V3 one in a full-size position:absolute box with
+     clip:rect(0,0,0,0); V8 one in a clip-path:circle(0) box; V9 one in a card with a decorative clip-path that hides
+     nothing (inset(0 round 8px)), as a control; K a plain link. Title logs down:<id>, click:<id>, wheel:<n>, hash. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .pill{display:inline-block;padding:4px 10px;border:1px solid #888}
+ p{margin:4px 0}
+ section{margin:0 0 8px}
+</style>
+<body>
+<section><div style="clip-path:inset(50%)"><a id=v2 href="#v2" style="display:contents"><span class=pill>Free round V2</span></a></div><p>After V2, visible text</p></section>
+<section style="position:relative;height:40px"><div style="position:absolute;inset:0;clip:rect(0,0,0,0)"><a id=v3 href="#v3" style="display:contents"><span class=pill>Free round V3</span></a></div><p>After V3, visible text</p></section>
+<section><div style="clip-path:circle(0)"><a id=v8 href="#v8" style="display:contents"><span class=pill>Free round V8</span></a></div><p>After V8, visible text</p></section>
+<section><div style="clip-path:inset(0 round 8px);background:#eef;padding:6px"><a id=v9 href="#v9" style="display:contents"><span class=pill>Card link V9</span></a></div></section>
+<section><a id=k href="#k">Normal link K</a></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>

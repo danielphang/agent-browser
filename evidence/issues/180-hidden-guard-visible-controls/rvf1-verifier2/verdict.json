@@ -1,0 +1,48 @@
+{
+  "stage": "06-verify (after review fix wave 1)",
+  "round": 1,
+  "role": "verifier (burn-down loop 5, re-check of r1-review2 RV1 after rvf1-coder2)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue 180 (comments); gh issue 149, 209, 340 (state, body)",
+    "../r1-review2/verdict.json, repro.py, review.html, repro-branch.txt, repro-main.txt",
+    "../rvf1-coder2/verdict.json, repro.py, repro.html, main-vs-branch.txt",
+    "git show 8fc32885 (abx/abx/page.py TARGET_JS), git show a7450d7b (t_abx.py check 240, checks.html .zero fixtures)",
+    "DECISIONS.md 'The hidden guard skips what an overflow:hidden box clips away' and the r4-verifier merge ruling (3841-3869)",
+    "stealth-check/t_abx.py:40-75, 220-233"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 28ba8849 (code 8fc32885): 911 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: the branch's own commits since tests commit 54bf6e3 remove or change 0 test lines; this fix wave adds 9 t_abx.py lines and 9 checks.html lines only; the one merge 171aef08 was ruled by r4-verifier in DECISIONS.md; test_allowlist.py unchanged and the fix wave adds no CDP method", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "RV1 fixed for the shapes it names: r1-review2's own repro.py and review.html, rerun unchanged at HEAD (9343/8793). Free round A, B and C exit 1 `not clickable (hidden)` and the page title stays `start` (no wheel, no press), the same as origin/main ee5afb3d in the same run", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "issue proof and RV1 fixture in t_abx.py at HEAD: check 240 PASS (the height:0;overflow:hidden link and the clipped sr-only toggle refused `hidden`, wheels 3 -> 3, nothing pressed), checks 233-239 PASS, D9 honeypot checks PASS (integration.txt:132-139, 20-22)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration t_abx.py at HEAD on 9335/8771: 237 PASS, 1 FAIL, 11 not exercised. The FAIL is #34 wait-popup (open flake #149); across 3 repeats and 1 main run the only FAILs are #34 and the two #164 typing checks, all with the previous command's keyup or the late popup, as on main (flake-runs.txt). Per the flake rule these are finding RVV1-2, not a failure of this diff", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run on the reviewer's five shapes and the coder's ten shapes (same scripts, pages and ports, main = git archive of ee5afb3d): main does better on none; the clipped shapes A, B, C, L, N5 and P3 refuse `hidden` with no page event on both, and P1, P2, P4, T, D, E are clicked on the branch only", "result": "pass", "evidence": "rv1-check.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines)", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before the repros and before every integration run (screen-state-repeat1..3.txt, screen-state-main.txt); integration.txt lines 4, 197, 201, 252, 261-267."}
+  ],
+  "findings": [
+    {
+      "id": "RVV1-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity (a): main does better on the same reproduction; RV1's defect through a clip or clip-path ancestor)",
+      "location": "abx/abx/page.py TARGET_JS `through` (the clip / clip-path branch), used by `shown` for the descendant walk and the label filter",
+      "claim": "RV1 is fixed for overflow hidden or clip, but not for clip or clip-path. `through` cuts the node to a clip/clip-path ancestor's border box, and a clip shape hides content inside that box. A display:contents link in a full-size box with clip-path:inset(50%) (V2), clip-path:circle(0) (V8) or position:absolute;clip:rect(0,0,0,0) (V3) still redirects to the clipped span. abx then sends 6-8 trusted wheel events and refuses it as `covered by section`. A sr-only toggle whose label sits in a clip-path:inset(50%) box (W1) does the same through its label: 8 wheels, then `covered by section`. Main refuses all four as `hidden` with no event on the page. This is RV1's harm (wheel input aimed at an invisible honeypot, and a `covered by` message instead of `hidden`) through the clip path that RV1's fix text names.",
+      "evidence": "rv1-check.txt sections variants and variants2/variants3; raw: variants/repro-branch.txt and variants/repro-main.txt ('Free round V2'), variants/repro2-branch.txt and variants/repro2-main.txt ('Free round V2', 'V3', 'V8'), variants/repro3-branch.txt and variants/repro3-main.txt ('Clipped alerts W1'). Pages variants/variants*.html, scripts variants/repro*.py (throwaway Chrome 9345, page 8795). V2 reproduced in two separate runs (7 and 8 wheels).",
+      "reproduced": true,
+      "fix": "In `through`, let an ancestor with clip !== 'auto' or clip-path !== 'none' cut the node to nothing, so that `shown` gives false and the guard refuses the ref as `hidden`, as main does. A clip or clip-path whose shape removes nothing is the cost: a zero-area link in a card with clip-path:inset(0 round 8px) ('Card link V9', clicked on the branch now) would be refused as on main. Record that cost in DECISIONS.md. Add a display:contents link in a clip-path:inset(50%) box to checks.html and to check 240's refused set."
+    },
+    {
+      "id": "RVV1-2",
+      "severity": "nit",
+      "lens": "test harness (pre-existing on main)",
+      "location": "stealth-check/t_abx.py:220-221 (in_window 300 ms lead pad); the #34 wait-popup check",
+      "claim": "Main already has this problem. #34 wait-popup (#149) failed in 2 of 4 branch runs and passed once on main. #164 V1 (#209) failed in 2 of 4 branch runs and in the main run. #164 RV1 (fruitbtn) failed in 3 of 4 branch runs and passed once on main. Every #164 failure is #209's mechanism: the previous check's last keyup falls inside the 300 ms lead pad, and every key of the measured command lands on its own target. The diff does not touch typing or wait.",
+      "evidence": "flake-runs.txt; integration.txt, integration-repeat1.txt, integration-repeat2.txt, integration-repeat3.txt, integration-main.txt (FAIL lines); loadavg*.txt",
+      "reproduced": true,
+      "fix": "Out of scope here. Extend #209's fix (count only the check's own field's keys, or start the key window at r.t0) to the #164 RV1 fruitbtn check."
+    }
+  ],
+  "summary": "FAIL: one blocking finding. RV1 is fixed for the shapes it names. r1-review2's own repro, rerun at HEAD, refuses Free round A, B and C as `hidden` with no event on the page, as main does. Check 240 passes. Variants with overflow:clip, overflow-y:hidden only, and an absolute child that escapes the clip also refuse as on main. The rvf1-coder2 ten-shape main-vs-branch run reproduces: main does better on none of the ten. Blocking RVV1-1: the clip and clip-path part of the fix cuts a node to the ancestor's box, but a clip shape hides content inside that box. A display:contents link in a clip-path:inset(50%), clip-path:circle(0) or clip:rect(0,0,0,0) box, and a sr-only toggle whose label sits in a clip-path:inset(50%) box, still get 6-8 trusted wheel events. abx then refuses them as `covered by section`, where main refuses them as `hidden` with no input. Fix: a clip or clip-path ancestor cuts to nothing, at the cost of refusing a zero-area link in a decorative clip-path card, as main does. Unit 911 passed, tests untouched, no new CDP method. Integration at HEAD: 237 PASS. The FAILs across 4 branch runs and 1 main run are #34 (#149) and two #164 typing checks (#209's lead-pad mechanism), all pre-existing (nit RVV1-2). Focus checks are not-exercised because the screen was locked. Evidence folder is rvf1-verifier2/, because rvf1-verifier/ holds loop 4's verifier evidence."
+}

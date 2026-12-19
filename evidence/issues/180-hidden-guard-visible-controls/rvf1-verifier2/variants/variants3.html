@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- rvf1-verifier2 (#180 RV1), label route: W1 a sr-only toggle whose label sits in a clip-path:inset(50%) box; T a
+     shown sr-only toggle (control, clicked through its label on the branch); K a plain link. Title logs down:<id>,
+     click:<id>, change:<id>:<isTrusted>, wheel:<n>, hash. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);
+          white-space:nowrap;border-width:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ p{margin:4px 0}
+ section{margin:0 0 8px}
+</style>
+<body>
+<section><div style="clip-path:inset(50%)"><label id=wl><input type=checkbox id=wb class=sr-only><span class=track></span> Clipped alerts W1</label></div><p>After W1, visible text</p></section>
+<section><label id=tl><input type=checkbox id=tb class=sr-only><span class=track></span> Dark mode T</label></section>
+<section><a id=k href="#k">Normal link K</a></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('change', e => put('change:' + e.target.id + ':' + e.isTrusted), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>

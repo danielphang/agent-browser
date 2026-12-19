@@ -1,0 +1,584 @@
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/rvf1-verifier2/coder-repro/repro.py /Users/dphang/dev/agent-browser-wt/issue-180/abx (2026-12-19 06:22:18)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e5] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e8]
+- link "Free round B" [e10] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e13]
+- link "Free round C" [e47] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e18]
+- checkbox "Clipped alerts L" [e21]
+- StaticText "Clipped alerts L" [e22]
+- StaticText "After L, visible text" [e24]
+- link "Course photo P1" [e26] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e49] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e32] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e36]
+- link "Scrolled list P4" [e50] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e51] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e43]
+- checkbox "Dark mode T" [e45]
+- StaticText "Dark mode T" [e46]
+
+# target link 'Free round A': snapshot line '- link "Free round A" [e5] -> http://127.0.0.1:8794/repro.html#za'
+$ abx click e5
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo/home/runs/2026-12-19/062223-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e5] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e8]
+- link "Free round B" [e10] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e13]
+- link "Free round C" [e47] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e18]
+- checkbox "Clipped alerts L" [e21]
+- StaticText "Clipped alerts L" [e22]
+- StaticText "After L, visible text" [e24]
+- link "Course photo P1" [e26] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e49] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e32] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e36]
+- link "Scrolled list P4" [e50] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e51] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e43]
+- checkbox "Dark mode T" [e45]
+- StaticText "Dark mode T" [e46]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e67] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e70]
+- link "Free round B" [e72] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e75]
+- link "Free round C" [e109] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e80]
+- checkbox "Clipped alerts L" [e83]
+- StaticText "Clipped alerts L" [e84]
+- StaticText "After L, visible text" [e86]
+- link "Course photo P1" [e88] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e111] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e94] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e98]
+- link "Scrolled list P4" [e112] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e113] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e105]
+- checkbox "Dark mode T" [e107]
+- StaticText "Dark mode T" [e108]
+
+# target link 'Free round B': snapshot line '- link "Free round B" [e72] -> http://127.0.0.1:8794/repro.html#zb'
+$ abx click e72
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo/home/runs/2026-12-19/062225-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e67] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e70]
+- link "Free round B" [e72] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e75]
+- link "Free round C" [e109] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e80]
+- checkbox "Clipped alerts L" [e83]
+- StaticText "Clipped alerts L" [e84]
+- StaticText "After L, visible text" [e86]
+- link "Course photo P1" [e88] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e111] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e94] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e98]
+- link "Scrolled list P4" [e112] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e113] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e105]
+- checkbox "Dark mode T" [e107]
+- StaticText "Dark mode T" [e108]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e129] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e132]
+- link "Free round B" [e134] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e137]
+- link "Free round C" [e171] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e142]
+- checkbox "Clipped alerts L" [e145]
+- StaticText "Clipped alerts L" [e146]
+- StaticText "After L, visible text" [e148]
+- link "Course photo P1" [e150] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e173] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e156] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e160]
+- link "Scrolled list P4" [e174] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e175] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e167]
+- checkbox "Dark mode T" [e169]
+- StaticText "Dark mode T" [e170]
+
+# target link 'Free round C': snapshot line '- link "Free round C" [e171] -> http://127.0.0.1:8794/repro.html#zc'
+$ abx click e171
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo/home/runs/2026-12-19/062228-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e129] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e132]
+- link "Free round B" [e134] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e137]
+- link "Free round C" [e171] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e142]
+- checkbox "Clipped alerts L" [e145]
+- StaticText "Clipped alerts L" [e146]
+- StaticText "After L, visible text" [e148]
+- link "Course photo P1" [e150] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e173] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e156] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e160]
+- link "Scrolled list P4" [e174] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e175] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e167]
+- checkbox "Dark mode T" [e169]
+- StaticText "Dark mode T" [e170]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e191] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e194]
+- link "Free round B" [e196] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e199]
+- link "Free round C" [e233] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e204]
+- checkbox "Clipped alerts L" [e207]
+- StaticText "Clipped alerts L" [e208]
+- StaticText "After L, visible text" [e210]
+- link "Course photo P1" [e212] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e235] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e218] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e222]
+- link "Scrolled list P4" [e236] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e237] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e229]
+- checkbox "Dark mode T" [e231]
+- StaticText "Dark mode T" [e232]
+
+# target checkbox 'Clipped alerts L': snapshot line '- checkbox "Clipped alerts L" [e207]'
+$ abx click e207
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo/home/runs/2026-12-19/062231-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e191] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e194]
+- link "Free round B" [e196] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e199]
+- link "Free round C" [e233] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e204]
+- checkbox "Clipped alerts L" [e207]
+- StaticText "Clipped alerts L" [e208]
+- StaticText "After L, visible text" [e210]
+- link "Course photo P1" [e212] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e235] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e218] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e222]
+- link "Scrolled list P4" [e236] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e237] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e229]
+- checkbox "Dark mode T" [e231]
+- StaticText "Dark mode T" [e232]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e253] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e256]
+- link "Free round B" [e258] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e261]
+- link "Free round C" [e295] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e266]
+- checkbox "Clipped alerts L" [e269]
+- StaticText "Clipped alerts L" [e270]
+- StaticText "After L, visible text" [e272]
+- link "Course photo P1" [e274] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e297] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e280] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e284]
+- link "Scrolled list P4" [e298] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e299] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e291]
+- checkbox "Dark mode T" [e293]
+- StaticText "Dark mode T" [e294]
+
+# target link 'Course photo P1': snapshot line '- link "Course photo P1" [e274] -> http://127.0.0.1:8794/repro.html#p1'
+$ abx click e274
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html#p1 title=down:img click:img hash:#p1
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html#p1 · down:img click:img hash:#p1
+- link "Free round A" [e253] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e256]
+- link "Free round B" [e258] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e261]
+- link "Free round C" [e295] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e266]
+- checkbox "Clipped alerts L" [e269]
+- StaticText "Clipped alerts L" [e270]
+- StaticText "After L, visible text" [e272]
+- link "Course photo P1" (focused) [e274] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e297] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e280] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e284]
+- link "Scrolled list P4" [e298] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e299] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e291]
+- checkbox "Dark mode T" [e293]
+- StaticText "Dark mode T" [e294]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e314] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e317]
+- link "Free round B" [e319] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e322]
+- link "Free round C" [e356] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e327]
+- checkbox "Clipped alerts L" [e330]
+- StaticText "Clipped alerts L" [e331]
+- StaticText "After L, visible text" [e333]
+- link "Course photo P1" [e335] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e358] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e341] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e345]
+- link "Scrolled list P4" [e359] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e360] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e352]
+- checkbox "Dark mode T" [e354]
+- StaticText "Dark mode T" [e355]
+
+# target link 'Tee sheet P2': snapshot line '- link "Tee sheet P2" [e358] -> http://127.0.0.1:8794/repro.html#p2'
+$ abx click e358
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html#p2 title=down:span click:span hash:#p2
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html#p2 · down:span click:span hash:#p2
+- link "Free round A" [e314] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e317]
+- link "Free round B" [e319] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e322]
+- link "Free round C" [e356] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e327]
+- checkbox "Clipped alerts L" [e330]
+- StaticText "Clipped alerts L" [e331]
+- StaticText "After L, visible text" [e333]
+- link "Course photo P1" [e335] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e358] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e341] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e345]
+- link "Scrolled list P4" [e359] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e360] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e352]
+- checkbox "Dark mode T" [e354]
+- StaticText "Dark mode T" [e355]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e376] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e379]
+- link "Free round B" [e381] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e384]
+- link "Free round C" [e417] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e389]
+- checkbox "Clipped alerts L" [e392]
+- StaticText "Clipped alerts L" [e393]
+- StaticText "After L, visible text" [e395]
+- link "Course photo P1" [e374] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e419] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e402] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e406]
+- link "Scrolled list P4" [e420] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e421] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e413]
+- checkbox "Dark mode T" [e415]
+- StaticText "Dark mode T" [e416]
+
+# target link 'Pebble Beach P3': snapshot line '- link "Pebble Beach P3" [e402] -> http://127.0.0.1:8794/repro.html#p3'
+$ abx click e402
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo/home/runs/2026-12-19/062243-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e376] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e379]
+- link "Free round B" [e381] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e384]
+- link "Free round C" [e417] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e389]
+- checkbox "Clipped alerts L" [e392]
+- StaticText "Clipped alerts L" [e393]
+- StaticText "After L, visible text" [e395]
+- link "Course photo P1" [e374] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e419] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e402] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e406]
+- link "Scrolled list P4" [e420] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e421] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e413]
+- checkbox "Dark mode T" [e415]
+- StaticText "Dark mode T" [e416]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e437] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e440]
+- link "Free round B" [e442] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e445]
+- link "Free round C" [e479] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e450]
+- checkbox "Clipped alerts L" [e453]
+- StaticText "Clipped alerts L" [e454]
+- StaticText "After L, visible text" [e456]
+- link "Course photo P1" [e458] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e481] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e464] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e468]
+- link "Scrolled list P4" [e482] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e483] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e475]
+- checkbox "Dark mode T" [e477]
+- StaticText "Dark mode T" [e478]
+
+# target checkbox 'Dark mode T': snapshot line '- checkbox "Dark mode T" [e477]'
+$ abx click e477
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8794/repro.html title=down:span click:span click:tb change:tb:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · down:span click:span click:tb change:tb:true
+- link "Free round A" [e437] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e440]
+- link "Free round B" [e442] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e445]
+- link "Free round C" [e479] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e450]
+- checkbox "Clipped alerts L" [e453]
+- StaticText "Clipped alerts L" [e454]
+- StaticText "After L, visible text" [e456]
+- link "Course photo P1" [e458] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e481] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e464] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e468]
+- link "Scrolled list P4" [e482] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e483] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e475]
+- checkbox "Dark mode T" (checked, focused) [e477]
+- StaticText "Dark mode T" [e478]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e498] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e501]
+- link "Free round B" [e503] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e506]
+- link "Free round C" [e540] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e511]
+- checkbox "Clipped alerts L" [e514]
+- StaticText "Clipped alerts L" [e515]
+- StaticText "After L, visible text" [e517]
+- link "Course photo P1" [e519] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e542] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e525] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e529]
+- link "Scrolled list P4" [e543] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e544] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e536]
+- checkbox "Dark mode T" [e538]
+- StaticText "Dark mode T" [e539]
+
+# target link 'Scrolled list P4': snapshot line '- link "Scrolled list P4" [e543] -> http://127.0.0.1:8794/repro.html#p4'
+$ abx click e543
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html#p4 title=wheel:1 wheel:2 down:span click:span hash:#p4
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html#p4 · wheel:1 wheel:2 down:span click:span hash:#p4
+- link "Free round A" [e498] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e501]
+- link "Free round B" [e503] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e506]
+- link "Free round C" [e540] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e511]
+- checkbox "Clipped alerts L" [e514]
+- StaticText "Clipped alerts L" [e515]
+- StaticText "After L, visible text" [e517]
+- link "Course photo P1" [e519] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e542] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e525] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e529]
+- link "Scrolled list P4" [e543] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e544] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e536]
+- checkbox "Dark mode T" [e538]
+- StaticText "Dark mode T" [e539]
+
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/repro.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e559] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e562]
+- link "Free round B" [e564] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e567]
+- link "Free round C" [e601] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e572]
+- checkbox "Clipped alerts L" [e575]
+- StaticText "Clipped alerts L" [e576]
+- StaticText "After L, visible text" [e578]
+- link "Course photo P1" [e580] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e603] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e586] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e590]
+- link "Scrolled list P4" [e604] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e605] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e597]
+- checkbox "Dark mode T" [e599]
+- StaticText "Dark mode T" [e600]
+
+# target link 'Free round N5': snapshot line '- link "Free round N5" [e605] -> http://127.0.0.1:8794/repro.html#n5'
+$ abx click e605
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-4nx7xjjo/home/runs/2026-12-19/062256-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/repro.html · start
+- link "Free round A" [e559] -> http://127.0.0.1:8794/repro.html#za
+- StaticText "After A, visible text" [e562]
+- link "Free round B" [e564] -> http://127.0.0.1:8794/repro.html#zb
+- StaticText "After B, visible text" [e567]
+- link "Free round C" [e601] -> http://127.0.0.1:8794/repro.html#zc
+- StaticText "After C, visible text" [e572]
+- checkbox "Clipped alerts L" [e575]
+- StaticText "Clipped alerts L" [e576]
+- StaticText "After L, visible text" [e578]
+- link "Course photo P1" [e580] -> http://127.0.0.1:8794/repro.html#p1
+- link "Tee sheet P2" [e603] -> http://127.0.0.1:8794/repro.html#p2
+- link "Pebble Beach P3" [e586] -> http://127.0.0.1:8794/repro.html#p3
+- StaticText "Scroll down P4" [e590]
+- link "Scrolled list P4" [e604] -> http://127.0.0.1:8794/repro.html#p4
+- link "Free round N5" [e605] -> http://127.0.0.1:8794/repro.html#n5
+- StaticText "After N5, visible text" [e597]
+- checkbox "Dark mode T" [e599]
+- StaticText "Dark mode T" [e600]
+
+RESULT 'Free round A': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Free round B': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Free round C': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Clipped alerts L': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Course photo P1': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p1 · down:img click:img hash:#p1']
+RESULT 'Tee sheet P2': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p2 · down:span click:span hash:#p2']
+RESULT 'Pebble Beach P3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Dark mode T': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html · down:span click:span click:tb change:tb:true']
+RESULT 'Scrolled list P4': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p4 · wheel:1 wheel:2 down:span click:span hash:#p4']
+RESULT 'Free round N5': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+[exit 0]

@@ -1,0 +1,193 @@
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/rvf1-verifier2/variants/repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-ee5afb3/abx (2026-12-19 06:23:48)
+# abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-ee5afb3/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-vd1j79ro
+$ abx open http://127.0.0.1:8795/variants.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e4] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e7]
+- link "Free round V2" [e23] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e11]
+- link "Free round V5" [e13] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e16]
+- link "Escaping V6" [e18] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e21] -> http://127.0.0.1:8795/variants.html#k
+
+# target link 'Free round V1': snapshot line '- link "Free round V1" [e4] -> http://127.0.0.1:8795/variants.html#v1'
+$ abx click e4
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-vd1j79ro/home/runs/2026-12-19/062352-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e4] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e7]
+- link "Free round V2" [e23] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e11]
+- link "Free round V5" [e13] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e16]
+- link "Escaping V6" [e18] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e21] -> http://127.0.0.1:8795/variants.html#k
+
+$ abx open http://127.0.0.1:8795/variants.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e31] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e34]
+- link "Free round V2" [e50] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e38]
+- link "Free round V5" [e40] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e43]
+- link "Escaping V6" [e45] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e48] -> http://127.0.0.1:8795/variants.html#k
+
+# target link 'Free round V2': snapshot line '- link "Free round V2" [e50] -> http://127.0.0.1:8795/variants.html#v2'
+$ abx click e50
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-vd1j79ro/home/runs/2026-12-19/062355-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e31] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e34]
+- link "Free round V2" [e50] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e38]
+- link "Free round V5" [e40] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e43]
+- link "Escaping V6" [e45] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e48] -> http://127.0.0.1:8795/variants.html#k
+
+$ abx open http://127.0.0.1:8795/variants.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e58] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e61]
+- link "Free round V2" [e77] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e65]
+- link "Free round V5" [e67] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e70]
+- link "Escaping V6" [e72] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e75] -> http://127.0.0.1:8795/variants.html#k
+
+# target link 'Free round V5': snapshot line '- link "Free round V5" [e67] -> http://127.0.0.1:8795/variants.html#v5'
+$ abx click e67
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-vd1j79ro/home/runs/2026-12-19/062358-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e58] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e61]
+- link "Free round V2" [e77] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e65]
+- link "Free round V5" [e67] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e70]
+- link "Escaping V6" [e72] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e75] -> http://127.0.0.1:8795/variants.html#k
+
+$ abx open http://127.0.0.1:8795/variants.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e85] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e88]
+- link "Free round V2" [e104] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e92]
+- link "Free round V5" [e94] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e97]
+- link "Escaping V6" [e99] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e102] -> http://127.0.0.1:8795/variants.html#k
+
+# target link 'Escaping V6': snapshot line '- link "Escaping V6" [e99] -> http://127.0.0.1:8795/variants.html#v6'
+$ abx click e99
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-vd1j79ro/home/runs/2026-12-19/062401-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e85] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e88]
+- link "Free round V2" [e104] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e92]
+- link "Free round V5" [e94] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e97]
+- link "Escaping V6" [e99] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e102] -> http://127.0.0.1:8795/variants.html#k
+
+$ abx open http://127.0.0.1:8795/variants.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html · start
+- link "Free round V1" [e112] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e115]
+- link "Free round V2" [e131] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e119]
+- link "Free round V5" [e121] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e124]
+- link "Escaping V6" [e126] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" [e129] -> http://127.0.0.1:8795/variants.html#k
+
+# target link 'Normal link K': snapshot line '- link "Normal link K" [e129] -> http://127.0.0.1:8795/variants.html#k'
+$ abx click e129
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants.html#k title=down:k click:k hash:#k
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants.html#k · down:k click:k hash:#k
+- link "Free round V1" [e112] -> http://127.0.0.1:8795/variants.html#v1
+- StaticText "After V1, visible text" [e115]
+- link "Free round V2" [e131] -> http://127.0.0.1:8795/variants.html#v2
+- StaticText "After V2, visible text" [e119]
+- link "Free round V5" [e121] -> http://127.0.0.1:8795/variants.html#v5
+- StaticText "After V5, visible text" [e124]
+- link "Escaping V6" [e126] -> http://127.0.0.1:8795/variants.html#v6
+- link "Normal link K" (focused) [e129] -> http://127.0.0.1:8795/variants.html#k
+
+RESULT 'Free round V1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8795/variants.html · start']
+RESULT 'Free round V2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8795/variants.html · start']
+RESULT 'Free round V5': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8795/variants.html · start']
+RESULT 'Escaping V6': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8795/variants.html · start']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8795/variants.html#k · down:k click:k hash:#k']
+[exit 0]

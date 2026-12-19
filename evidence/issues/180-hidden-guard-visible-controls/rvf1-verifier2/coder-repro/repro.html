@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- rvf1-coder2 (#180 RV1): content an overflow:hidden box clips away. A-C are r1-review2's links; L is a sr-only
+     toggle whose label sits in a height:0;overflow:hidden box. P1-P2 and T are shapes #180 clicks, as controls; P3 is a
+     link with overflow:hidden on itself (inline, so it clips nothing). P4 is a display:contents link 200px down a 60px
+     scroller inside a 60px overflow:hidden box (an app shell); N5 is one inside a scroller inside a height:0;overflow:hidden
+     box. The title logs what the page saw: down:<id>
+     per mousedown, click:<id>, change:<id>:<isTrusted>, wheel:<n>, hash:<fragment>. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .pill{display:inline-block;padding:4px 10px;border:1px solid #888}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);
+          white-space:nowrap;border-width:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ .float{float:left;width:240px;padding:8px;border:1px solid #888}
+ p{margin:4px 0}
+ section{margin:0 0 8px;overflow:hidden}
+</style>
+<body>
+<section><a id=za href="#za" style="display:block;height:0;overflow:hidden">Free round A</a><p>After A, visible text</p></section>
+<section><a id=zb href="#zb" style="display:inline-block;width:0;height:0;overflow:hidden"><span class=pill>Free round B</span></a><p>After B, visible text</p></section>
+<section><div style="height:0;overflow:hidden"><a id=zc href="#zc" style="display:contents"><span class=pill>Free round C</span></a></div><p>After C, visible text</p></section>
+<section><div style="height:0;overflow:hidden"><label id=ll><input type=checkbox id=lb class=sr-only><span class=track></span> Clipped alerts L</label></div><p>After L, visible text</p></section>
+<section><a id=p1 href="#p1"><img alt="Course photo P1" width=120 height=40 style="float:left" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Crect width='120' height='40' fill='%2390c090'/%3E%3C/svg%3E"></a></section>
+<section><div style="overflow-x:hidden"><a id=p2 href="#p2" style="display:contents"><span class=pill>Tee sheet P2</span></a></div></section>
+<section><a id=p3 href="#p3" style="overflow:hidden"><span class=float>Pebble Beach P3</span></a></section>
+<section style="height:60px"><div style="height:60px;overflow:auto"><div style="height:200px">Scroll down P4</div><a id=p4 href="#p4" style="display:contents"><span class=pill>Scrolled list P4</span></a></div></section>
+<section><div style="height:0;overflow:hidden"><div style="height:60px;overflow:auto"><a id=n5 href="#n5" style="display:contents"><span class=pill>Free round N5</span></a></div></div><p>After N5, visible text</p></section>
+<section><label id=tl><input type=checkbox id=tb class=sr-only><span class=track></span> Dark mode T</label></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('change', e => put('change:' + e.target.id + ':' + e.isTrusted), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>

@@ -1,0 +1,106 @@
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/rvf1-verifier2/variants/repro3.py /Users/dphang/dev/agent-browser-wt/issue-180/abx (2026-12-19 06:49:03)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-w9i8gc16
+$ abx open http://127.0.0.1:8795/variants3.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants3.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants3.html · start
+- checkbox "Clipped alerts W1" [e4]
+- StaticText "Clipped alerts W1" [e5]
+- StaticText "After W1, visible text" [e7]
+- checkbox "Dark mode T" [e9]
+- StaticText "Dark mode T" [e10]
+- link "Normal link K" [e12] -> http://127.0.0.1:8795/variants3.html#k
+
+# target checkbox 'Clipped alerts W1': snapshot line '- checkbox "Clipped alerts W1" [e4]'
+$ abx click e4
+[exit 1]
+error: not clickable (covered by section)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v2-w9i8gc16/home/runs/2026-12-19/064909-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants3.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7 wheel:8
+- checkbox "Clipped alerts W1" [e4]
+- StaticText "Clipped alerts W1" [e5]
+- StaticText "After W1, visible text" [e7]
+- checkbox "Dark mode T" [e9]
+- StaticText "Dark mode T" [e10]
+- link "Normal link K" [e12] -> http://127.0.0.1:8795/variants3.html#k
+
+$ abx open http://127.0.0.1:8795/variants3.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants3.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants3.html · start
+- checkbox "Clipped alerts W1" [e23]
+- StaticText "Clipped alerts W1" [e24]
+- StaticText "After W1, visible text" [e26]
+- checkbox "Dark mode T" [e28]
+- StaticText "Dark mode T" [e29]
+- link "Normal link K" [e31] -> http://127.0.0.1:8795/variants3.html#k
+
+# target checkbox 'Dark mode T': snapshot line '- checkbox "Dark mode T" [e28]'
+$ abx click e28
+[exit 0]
+ok
+clicked its label
+url=http://127.0.0.1:8795/variants3.html title=down:span click:span click:tb change:tb:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants3.html · down:span click:span click:tb change:tb:true
+- checkbox "Clipped alerts W1" [e23]
+- StaticText "Clipped alerts W1" [e24]
+- StaticText "After W1, visible text" [e26]
+- checkbox "Dark mode T" (checked, focused) [e28]
+- StaticText "Dark mode T" [e29]
+- link "Normal link K" [e31] -> http://127.0.0.1:8795/variants3.html#k
+
+$ abx open http://127.0.0.1:8795/variants3.html
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants3.html title=start
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants3.html · start
+- checkbox "Clipped alerts W1" [e42]
+- StaticText "Clipped alerts W1" [e43]
+- StaticText "After W1, visible text" [e45]
+- checkbox "Dark mode T" [e47]
+- StaticText "Dark mode T" [e48]
+- link "Normal link K" [e50] -> http://127.0.0.1:8795/variants3.html#k
+
+# target link 'Normal link K': snapshot line '- link "Normal link K" [e50] -> http://127.0.0.1:8795/variants3.html#k'
+$ abx click e50
+[exit 0]
+ok
+url=http://127.0.0.1:8795/variants3.html#k title=down:k click:k hash:#k
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8795/variants3.html#k · down:k click:k hash:#k
+- checkbox "Clipped alerts W1" [e42]
+- StaticText "Clipped alerts W1" [e43]
+- StaticText "After W1, visible text" [e45]
+- checkbox "Dark mode T" [e47]
+- StaticText "Dark mode T" [e48]
+- link "Normal link K" (focused) [e50] -> http://127.0.0.1:8795/variants3.html#k
+
+RESULT 'Clipped alerts W1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8795/variants3.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7 wheel:8']
+RESULT 'Dark mode T': exit=0 line1=['ok'] page=['http://127.0.0.1:8795/variants3.html · down:span click:span click:tb change:tb:true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8795/variants3.html#k · down:k click:k hash:#k']
+[exit 0]

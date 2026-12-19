@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- rvf1-verifier2 (#180 RV1): variants of the clipped zero-area link beyond r1-review2's A-C. V1 overflow:clip; V2 a
+     display:contents link in a clip-path:inset(50%) box; V5 overflow-y:hidden only (x computes to auto); V6 a
+     height:0;overflow:hidden link whose absolute child escapes the clip (the coder's nit RVF1-C1, read from code only);
+     K a plain link, as a control. The title logs what the page saw: down:<id>, click:<id>, wheel:<n>, hash:<fragment>. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .pill{display:inline-block;padding:4px 10px;border:1px solid #888}
+ p{margin:4px 0}
+ section{margin:0 0 8px}
+</style>
+<body>
+<section><a id=v1 href="#v1" style="display:block;height:0;overflow:clip">Free round V1</a><p>After V1, visible text</p></section>
+<section><div style="clip-path:inset(50%)"><a id=v2 href="#v2" style="display:contents"><span class=pill>Free round V2</span></a></div><p>After V2, visible text</p></section>
+<section><a id=v5 href="#v5" style="display:block;height:0;overflow-y:hidden">Free round V5</a><p>After V5, visible text</p></section>
+<section style="height:40px"><a id=v6 href="#v6" style="display:block;height:0;overflow:hidden"><span class=pill style="position:absolute">Escaping V6</span></a></section>
+<section><a id=k href="#k">Normal link K</a></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>

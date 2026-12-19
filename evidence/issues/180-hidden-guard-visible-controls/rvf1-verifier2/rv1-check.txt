@@ -1,0 +1,105 @@
+# generated from the raw repro files below; branch = worktree abx at HEAD 28ba8849 (code 8fc32885), main = git archive of origin/main ee5afb3d
+
+## r1-review2 repro.py/review.html (RV1's own reproduction)
+   branch: repro-branch.txt
+   main:   repro-main.txt
+Free round A
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Free round B
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Free round C
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Tee times D
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:zd click:zd hash:#zd
+Trap E
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:te click:te change:te:true
+
+## rvf1-coder2 repro.py/repro.html (ten shapes)
+   branch: coder-repro/repro-branch.txt
+   main:   coder-repro/repro-main.txt
+Free round A
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Free round B
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Free round C
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Clipped alerts L
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Course photo P1
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:img click:img hash:#p1
+Tee sheet P2
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:span click:span hash:#p2
+Pebble Beach P3
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Dark mode T
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:span click:span click:tb change:tb:true
+Scrolled list P4
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: wheel:1 wheel:2 down:span click:span hash:#p4
+Free round N5
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+
+## variants (overflow:clip, overflow-y only, escaping abs child, clip-path wrapper)
+   branch: variants/repro-branch.txt
+   main:   variants/repro-main.txt
+Free round V1
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Free round V2
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (covered by section)' page saw: wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7
+Free round V5
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Escaping V6
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (hidden)' page saw: start
+Normal link K
+  main    exit 0 'ok' page saw: down:k click:k hash:#k
+  branch  exit 0 'ok' page saw: down:k click:k hash:#k
+
+## variants2 (clip and clip-path wrappers)
+   branch: variants/repro2-branch.txt
+   main:   variants/repro2-main.txt
+Free round V2
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (covered by section)' page saw: wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7 wheel:8
+Free round V3
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (covered by section)' page saw: wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7
+Free round V8
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (covered by section)' page saw: wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6
+Card link V9
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:span click:span hash:#v9
+Normal link K
+  main    exit 0 'ok' page saw: down:k click:k hash:#k
+  branch  exit 0 'ok' page saw: down:k click:k hash:#k
+
+## variants3 (label route, clip-path wrapper)
+   branch: variants/repro3-branch.txt
+   main:   variants/repro3-main.txt
+Clipped alerts W1
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 1 'error: not clickable (covered by section)' page saw: wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7 wheel:8
+Dark mode T
+  main    exit 1 'error: not clickable (hidden)' page saw: start
+  branch  exit 0 'ok' page saw: down:span click:span click:tb change:tb:true
+Normal link K
+  main    exit 0 'ok' page saw: down:k click:k hash:#k
+  branch  exit 0 'ok' page saw: down:k click:k hash:#k
