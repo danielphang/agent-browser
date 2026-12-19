@@ -3336,7 +3336,7 @@ Undo: revert 313acb1.
   (`evidence/issues/235-slow-page-not-hung/g5-gatekeeper/spot-check.txt`). Undo: close #378 and fix the nits here.
 - **Undo.** Revert the #235 squash commit.
 
-## A normal status ends only the landed domain's backoff streak (2026-12-05, #175, burn-down loop 4, r1 coder)
+## A normal status ends only the landed domain's backoff streak (2026-12-05, #175, burn-down loop 4, r1 coder; superseded by the V1 and V2 fix waves below)
 - **What.** `Pacer.response(domain, status, landed_domain)` popped the 429/503 streak of both domains on any other
   status. It now pops only `landed_domain or domain`, the domain whose server answered. Which domains a 429/503 holds
   and escalates is unchanged (both, #13 R2-1).
@@ -3438,7 +3438,7 @@ Undo: revert 313acb1.
   `test_a_200_ends_the_streak_of_each_domain_that_answered`: the parametrize gains a `start` column, the
   `click-lands-elsewhere` case now expects `{}` where it expected `{"twitter.test": 1}`, two cases are added
   (`open-from-its-429-page-redirects` → `{}`, `act-from-its-429-page` → `{"twitter.test": 1}`), `ActCDP` gets the start
-  page's status, and the docstring states the new rule. Fix commit d0a573a changes the `Pacer.response` row of
+  page's status, and the docstring states the new rule. The same commit changes the `Pacer.response` row of
   `abx/tests/CONTRACT.md` (`start_status` argument and reset clause). `test_pace.py` only adds lines; `t_abx.py` is
   untouched; the branch has no merge commits. Net against tests commit 093d37a the CONTRACT.md row is still the only
   removed line (`evidence/issues/175-landed-domain-reset/r3-verifier/tests-untouched.txt`).
@@ -3452,3 +3452,28 @@ Undo: revert 313acb1.
   site's streak ended, as on main (139 s); V1's redirect waits 128 s, main 131 s (`r3-verifier/e2e-*.txt`,
   `newtab-*.txt`, `redirect-*.txt`). Nothing is loosened.
 - **Undo.** Revert 09e6919 and d0a573a together; reverting the fix alone leaves the new tests red (`rf2-coder/red.txt`).
+
+## A page at a URL with no host ends no backoff streak (2026-12-19, #175 RW1, burn-down loop 5, c2 coder)
+- **What.** `Run.check_status` falls back to the paced domain only when the landed URL cannot be read. A page at a
+  readable URL with no host (about:blank, a file:// page) now counts as one no site sent, beside #285's cached and
+  restored documents: `Pacer.response` is not called, so it holds nothing and ends no streak. Before, `domain_of(url)
+  or self.domain` gave that page to the paced domain, and the reset popped its streak.
+- **Why.** Review round 2 finding RW1: a click on b's 429 page that lands on a hostless page ended b's streak, so its
+  next 429 waited 2 min again. The reviewer assumed such pages read status 0. Chrome says otherwise
+  (`evidence/issues/175-landed-domain-reset/c2-coder/probe-status0.txt`): about:blank reads status 0 and transferSize
+  0, which #285 (merged from main) already treats as not sent, and a file:// page reads status 200 with a
+  transferSize, which the fallback still gave to the paced domain. Real abx on main and on the branch before the fix
+  already keeps the streak for `abx back` to about:blank (#275 paces `back` on the page it loads), a click on the 429
+  page's own Back button and a click on its link to about:blank (`c2-coder/hostless-e2e-main.txt`,
+  `hostless-e2e-before.txt`). The fix makes the rule depend on the URL, not on a transferSize that happens to be 0.
+  A status-0 rule was tried first and dropped: it misses file:// pages.
+- **After the merge with #275.** `back` is now paced on the page it loads, so for a `back` the start page's status
+  describes the site it leaves. `Pacer.response` then keeps the paced domain's streak when a `back` from a 429/503
+  page lands, through a redirect of the entry it loads, on a third site, although that domain answered with the
+  redirect. That errs toward waiting longer (TELLS D12) and needs a redirecting history entry on a domain with a
+  streak; left as is.
+- **Test lines.** Tests commit 14e4c7d adds lines only (`test_a_page_with_no_host_ends_no_streak`). The merge
+  8df2d85, made by the loop-4 gatekeeper and pushed in this wave, resolved a conflict in `abx/tests/CONTRACT.md` by
+  keeping the branch's `Pacer.response` row over main's #186 rewording of the old row (`c2-coder/tests-untouched.txt`);
+  that resolution is for this round's verifier to rule.
+- **Undo.** Revert the fix commit; `test_a_page_with_no_host_ends_no_streak[file]` then fails (`c2-coder/red.txt`).

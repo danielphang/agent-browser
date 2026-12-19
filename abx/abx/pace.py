@@ -137,12 +137,12 @@ class Pacer:
 
     def response(self, domain, status, landed_domain=None, kind="act", start_status=0):
         """A new document came with HTTP `status` after an act of `kind` paced on `domain` that started on a page with
-        HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect, a cross-site
-        click or `back`). 429/503: hold both (never shortening a later slot) and return the longest wait. Anything else
-        returns 0 and ends the backoff streak of `landed_domain or domain`, and of `domain` too unless the act was a
-        `back` or click from a page `domain` gave no normal answer on (`start_status` 0, 429 or 503), so `domain` has
-        answered nothing since (#175). An `open` asked `domain`, and a link on a page it answered may lead through its
-        redirect, as a 429 hold of it assumes (#175 V1, V2)."""
+        HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect or a cross-site
+        click). 429/503: hold both (never shortening a later slot) and return the longest wait. Anything else returns 0
+        and ends the backoff streak of `landed_domain or domain`, and of `domain` too unless an act other than `open`
+        started on a page with no normal answer (`start_status` 0, 429 or 503), such as a click on `domain`'s own 429
+        page, which asked `domain` nothing (#175). An `open` asked `domain`, and a link on a page it answered may lead
+        through its redirect, as a 429 hold of it assumes (#175 V1, V2)."""
         domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
         if not domains:
             return 0

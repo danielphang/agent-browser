@@ -450,19 +450,19 @@ class Run:
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
         may sit between them; pace.Pacer.response),
         print any other error status, or that the load failed with no response (Tab.location shows the URL tried).
-        A document the site did not send for this act is no answer from it (#285): one from Chrome's cache, or one the
-        back/forward cache restored. A restore reads older than the document the act left; as that order spans two
-        renderer processes, the document's own clock confirms it began before this command. Holds and streaks stay as
-        they were."""
+        A document the site did not send for this act is no answer from it (#285): one at a URL with no host
+        (about:blank, a file:// page; #175), one from Chrome's cache, or one the back/forward cache restored. A restore
+        reads older than the document the act left; as that order spans two renderer processes, the document's own
+        clock confirms it began before this command. Holds and streaks stay as they were."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         # act's url read may have timed out mid-load ("url=?"); never hold domain ""
         url = self.url or (await self.tab.location())[0]
-        self.status, domain = status, pace.domain_of(url) or self.domain
+        self.status, domain = status, pace.domain_of(url) if url else self.domain
         restored = (doc_before is not None and doc < doc_before
                     and await self.tab.read(AGE_JS, 0) > 1000 * (time.monotonic() - self.started))
-        sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0
+        sent = domain and not restored and await self.tab.read(TRANSFER_JS, None) != 0
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
         elif sent and (wait := self.pacer.response(self.domain, status, domain, kind, start_status)):
