@@ -3397,3 +3397,17 @@ Undo: revert 313acb1.
 - **Test lines.** After the tests commit 82eb6233, `stealth-check/t_abx.py` changes one existing line, the `pgrep`
   pattern above. It needs the r1 verifier's ruling.
 - **Undo.** Revert the #271 squash commit.
+
+## #271 r1 verifier: test-change ruling (2026-12-18, burn-down loop 5)
+- **What changed after the tests commit 82eb6233.** One line of `stealth-check/t_abx.py`: the `pgrep` pattern in
+  `chrome_main_pid()`, from `MacOS/Google Chrome .*--user-data-dir=<profile>` to
+  `MacOS/Google Chrome --.*user-data-dir=<profile>`. The branch has no merge commits, and the tests commit adds 25
+  lines to `abx/tests/test_it_focus.py` and removes none
+  (`evidence/issues/271-chrome-main-pid/r1-verifier/tests-untouched.txt`).
+- **Ruling.** Accepted. The line is the fix itself, and no check's pass condition changes: "launch: exact Chrome
+  flags" still needs exactly the five launch flags, and the focus checks still compare the front app with the pid
+  this function returns. On a real throwaway Chrome the new pattern matches only the browser process, which is also
+  the CDP listener and the SingletonLock pid. With a stand-in renderer on a lower pid, main's function returns the
+  stand-in and its flags check fails, and the branch's returns the browser and passes
+  (`r1-verifier/repro-main-vs-branch.txt`).
+- **Undo.** Revert the #271 squash commit.

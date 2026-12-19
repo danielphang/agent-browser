@@ -1,0 +1,27 @@
+$ ABX_IT_CDP_PORT=9351 ABX_IT_BASE=$TMPDIR/abx-it-a2-271v uv run --project abx python evidence/issues/271-chrome-main-pid/r1-verifier/repro_helper_lower_pid.py main=<scratch>/main-tree/stealth-check/t_abx.py branch=stealth-check/t_abx.py   (main = origin/main 5d0b1f89, branch = HEAD 244fbc45)
+== phase 1: real Chrome on p1, every process carrying its profile
+  pid 12463 (browser)              old=Y new=Y binary='Google Chrome'
+  pid 12474 --type=gpu-process     old=Y new=- binary='Google Chrome Helper (Aperitif)'
+  pid 12475 --type=utility         old=Y new=- binary='Google Chrome Helper (Aperitif)'
+  pid 12478 --type=utility         old=Y new=- binary='Google Chrome Helper (Aperitif)'
+  pid 12482 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12484 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12486 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12488 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12491 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12495 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12496 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12689 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  pid 12691 --type=renderer        old=Y new=- binary='Google Chrome Helper (Aperitif Renderer)'
+  CDP listener=12463 SingletonLock pid=12463 new-pattern=[12463]
+left running on p1: []
+  copied renderer 12482: binary='/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/159.0.8154.112/Helpers/Google Chrome Helper (Aperitif Renderer).app/Contents/MacOS/Google Chrome Helper (Aperitif Renderer)'
+== phase 2: stand-in renderer first, then real Chrome on p2
+  stand-in pid 13512: /Users/dphang/dev/agent-browser-wt/issue-271/abx/.venv/bin/python3 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-271v/repro-20261218-214437/tmpups_...
+  browser: CDP listener=13543 SingletonLock pid=13543; stand-in pid 13512 < browser pid
+  old pattern matches 14 processes, new pattern [13543]
+  [main] chrome_main_pid()=13512 (stand-in) -> 'launch: exact Chrome flags' FAIL; --type= flags ['--type=renderer']; 18 flags
+  [branch] chrome_main_pid()=13543 (browser) -> 'launch: exact Chrome flags' PASS; --type= flags []; 5 flags
+left running on p2: []
+RESULT a module returned a non-browser pid
+exit=1
