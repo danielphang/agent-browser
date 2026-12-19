@@ -16,8 +16,9 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 - Every abx command is `uv run --project abx abx ...`; its argv, exit code, stdout, stderr go to transcript.txt.
 - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
-  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1. Each ALL_CHECKS name that no
-  line reported (the run never reached its check) gets a FAIL line at the end, also on a locked screen.
+  Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
+- Each ALL_CHECKS name that no line reported (the run never reached its check) gets a FAIL line at the end, also on a
+  locked screen.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
 - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
 """
