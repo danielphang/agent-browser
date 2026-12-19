@@ -1,0 +1,23 @@
+Branch harness (HEAD 191692a1) copied to a scratch tree, one edit each, then the branch's tests/test_it_caps.py.
+=== mutation: behaviour break: cap loosened to 3/30s (the third open no longer capped) -> expect fail
+    replace: st["caps"] = {"::1": {"30s": 2}}
+    with:    st["caps"] = {"::1": {"30s": 3}}
+FAIL caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 0, None)]  [Issue #12; TELLS D1]
+FAIL caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.0), ('/cap3', 2.0)] first->third 2.0s  [Issue #12; TELLS D1]
+FAIL caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 0, None)]  [Issue #12; TELLS D1]
+FAIL caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.0), ('/cap3', 2.0)] first->third 2.0s  [Issue #12; TELLS D1]
+2 failed, 1 passed in 0.16s
+exit=1
+=== mutation: internals only: set next[::1]=0 instead of popping it -> expect pass
+    replace: st.get("next", {}).pop("::1", None)
+    with:    st.setdefault("next", {})["::1"] = 0
+3 passed in 0.16s
+exit=0
+=== mutation: revert the fix only (keep the loop) -> expect the 26 s case to fail
+    replace:             st.get("next", {}).pop("::1", None)
+
+    with:    
+FAIL caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 26.0s' log=[('cap1', 0, None), ('cap2', 26.0, None), ('cap3', 26.0, None)]  [Issue #12; TELLS D1]
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 27.0), ('/cap3', 54.0)] first->third 54.0s  [Issue #12; TELLS D1]
+1 failed, 2 passed in 0.07s
+exit=1
