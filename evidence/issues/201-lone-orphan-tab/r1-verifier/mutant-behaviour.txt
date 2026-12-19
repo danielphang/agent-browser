@@ -1,0 +1,29 @@
+# trees: git archive origin/main (main, main-m2) or git archive HEAD=e121dde6 (branch-m1, branch-m2) into scratchpad, then python3 mutate.py <tree> m1|m2
+== main
+chrome.py = main/abx/abx/chrome.py
+lone orphan N1 -> None
+own tab on first command (before=[]) -> None
+two orphans -> None
+our child + orphan -> C
+exit: 0
+== main-m2
+chrome.py = main-m2/abx/abx/chrome.py
+lone orphan N1 -> N1
+own tab on first command (before=[]) -> None
+two orphans -> None
+our child + orphan -> C
+exit: 0
+== branch-m1
+chrome.py = branch-m1/abx/abx/chrome.py
+lone orphan N1 -> N1
+own tab on first command (before=[]) -> A
+two orphans -> None
+our child + orphan -> C
+exit: 0
+== branch-m2
+chrome.py = branch-m2/abx/abx/chrome.py
+lone orphan N1 -> N1
+own tab on first command (before=[]) -> None
+two orphans -> None
+our child + orphan -> C
+exit: 0

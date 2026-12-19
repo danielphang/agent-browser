@@ -1,0 +1,55 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves: minimize-reader-load, test-behavior-not-implementation (lenses only)",
+    "gh issue view 235 --comments; gh pr view 333",
+    "git diff origin/main...HEAD (DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_hung_page.py, abx/tests/test_slow_page.py, skills/browser/SKILL.md, stealth-check/t_abx.py)",
+    "abx/abx/cdp.py (send, _read_until, event), abx/abx/page.py (Tab.send, read, location, settle, screenshot), abx/abx/cli.py (doc_of, Fail, Run.main, error_shot, act, ready_tab, cmd_wait, cmd_open)",
+    "../REPORT.md", "../r1-coder/verdict.json", "../r1-verifier/verdict.json", "../r1-review/verdict.json", "../rvf1-coder/verdict.json",
+    "../rvf1-verifier/verdict.json", "../rvf1-verifier/integration.txt (lines 179-187, 906)", "../rvf1-verifier/probe-count.txt", "../rvf1-verifier/screen-state.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 3cd7f6f9 (up to date with origin/main ec78c30a, no merge needed): 774 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched: b6c6578e~1..HEAD adds 344 test lines and removes or changes none; no merge commits; merge base is origin/main", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when) and widening at the code of HEAD: rvf1-verifier's integration run at 3fb6848a, whose code equals HEAD (empty diff), has checks 216-219 PASS (click to a 17 s page exit 0; back to it exit 0 with url=/slow17 and two server GETs; open past 30 s exit 1 still loading then wait exit 0; open leaves a never-answering site) and the alert hand-off check PASS, 219 PASS 0 FAIL", "result": "pass", "evidence": "head-equivalence.txt"},
+    {"name": "no CDP method off the allowlist: the only method name the diff adds in abx/abx is Page.captureScreenshot, already on main's allowlist; test_allowlist.py and TELLS.md unchanged", "result": "pass", "evidence": "head-equivalence.txt"},
+    {"name": "focus and frontmost checks of the integration run (5)", "result": "not-exercised", "evidence": "reviewer ran no integration run (one lane at a time); the run read here recorded them NOT-EXERCISED with the screen locked (../rvf1-verifier/screen-state.txt: com.apple.loginwindow)"}
+  ],
+  "findings": [
+    {
+      "id": "R2-235-1",
+      "severity": "should-fix",
+      "lens": "test-behavior",
+      "location": "abx/abx/page.py:540",
+      "claim": "The recorded decision 'only a call on the page's session can be Loading' (DECISIONS.md #235 entry; DESIGN-abx.md) is pinned by no committed test. Replacing `why = Loading if self.sid == self.top.sid else TimeoutError` with `why = Loading` keeps all 774 unit tests green. If it regresses, a call on an out-of-process iframe's session that a busy frame holds while the top page draws becomes Loading: Tab.read swallows it, so `wait`/`snapshot` treat a hung frame as a loading page instead of main's exit-3 hand-off. The verifier proved the rule only with an uncommitted stub (rvf1-verifier/probe-per-call.txt).",
+      "evidence": "mutation-oopif.txt",
+      "reproduced": true,
+      "fix": "Add a unit test (added lines only) that drives Tab.send on a frame Tab whose sid differs from its top's: the frame's call never answers, the top's Page.captureScreenshot answers; assert a plain TimeoutError that is not Loading, and that the command exits 3 `page not responding`."
+    },
+    {
+      "id": "R2-235-2",
+      "severity": "should-fix",
+      "lens": "test-behavior",
+      "location": "abx/abx/cli.py:334",
+      "claim": "Readying a still-loading tab right after Page.navigate (DECISIONS.md #235 'open leaves a tab that is still loading'; DESIGN-abx.md: without it the new page starts hidden, its window 0x0, TELLS A12) is pinned by no test for the Loading case. Changing the handler to `doc, self.unready = None, isinstance(e, Crashed)`, so a loading tab is never readied, keeps all 774 unit tests green. test_open_leaves_a_page_whose_site_never_answers (abx/tests/test_slow_page.py:200) and integration check 219 assert only exit 0 and the url= line. The crashed case has this guard (test_hung_page.py:132), and the loading case has none.",
+      "evidence": "mutation-unready.txt",
+      "reproduced": true,
+      "fix": "Add a twin of test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating for the Leaving fake in test_slow_page.py: record the methods the fake receives, then assert that Emulation.setFocusEmulationEnabled is the call right after Page.navigate."
+    },
+    {
+      "id": "R2-235-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/235-slow-page-not-hung/REPORT.md:44",
+      "claim": "REPORT.md is stale against the head. Its proof line says 'Integration at a9b7c62f', which is before fix wave b9757c43. The PR body already cites the b9757c43 run. Its Verdicts section (line 60) has only r1-coder, with no r1-verifier, r1-review, rvf1-coder or rvf1-verifier table. 'Open nits' (line 55) lists C235-1 and C235-2 but not V235-1 or R235-2.",
+      "evidence": "REPORT.md lines 44, 55, 60 (grep in this review); rvf1-verifier/integration.txt holds the head-code run",
+      "fix": "Regenerate the tables with scripts/report.py and point the proof line at rvf1-verifier/integration.txt (3fb6848a)."
+    }
+  ],
+  "summary": "Correct, readable and smaller in shape. Tab.send now judges a timed-out call once and carries the verdict as the exception type (Loading, Crashed, or a plain TimeoutError). Tab.crashed is gone, and Run.main and act only read the type. Docs (SKILL.md, DESIGN-abx.md, DECISIONS.md) match the behaviour. No new CDP method. Done-when is proven at the head's code: rvf1-verifier's integration run at 3fb6848a has the same code as HEAD, back exits 0 with url=/slow17 and the server saw two GETs, and the alert hand-off still exits 3. Unit suite: 774 pass at HEAD. Tests untouched (0 removed lines). No blocking finding. Two should-fix test gaps, both reproduced by mutation. The out-of-process-frame 'never Loading' rule and the readying of a loading tab after `open`'s Page.navigate (a tell guard, TELLS A12) are recorded decisions, but a mutation that breaks either one keeps the suite green. One nit: REPORT.md is stale against the fix-wave head."
+}

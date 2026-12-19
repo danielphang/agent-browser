@@ -1,0 +1,64 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (narrowed re-check after review fix wave 1; folder rvf1-verifier)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 313 (body, no comments)",
+    "gh pr view 368 (title, body, head 4ecef701)",
+    "evidence/issues/313-date-recipe-nits/r1-review/findings.txt",
+    "evidence/issues/313-date-recipe-nits/rvf1-coder/{verdict.json,r1-closure.txt}",
+    "evidence/issues/313-date-recipe-nits/REPORT.md (fix-wave diff)",
+    "evidence/issues/283-date-field-type/rvf1-coder/picker2.txt lines 170-216, picker2.py lines 1-40",
+    "skills/browser/SKILL.md lines 30-75",
+    "git show 985b726f (SKILL.md + DECISIONS.md diff)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on branch HEAD 4ecef701 (cd abx && uv run pytest -q): 771 passed, exit 0; origin/main e1c12349 fetched this round is still the branch base",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched since tests commit 8f8d785d: no merge commits, git diff and first-parent no-merges log on abx/tests + stealth-check/t_abx.py both empty; the tests commit's 3 changed comment lines keep their r1 verifier ruling (DECISIONS.md line 3118). The fix wave changed no test line, so nothing new to rule.",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "fix wave's own diff (4a1c4d65..4ecef701): SKILL.md 2 lines, DECISIONS.md and evidence only; no abx/, stealth-check/, TELLS.md or allowlist change, so no new CDP method or tell; the branch's only code change vs main stays abx/abx/cli.py 2+/2-",
+      "result": "pass",
+      "evidence": "fix-wave-diff.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "Not re-run: no abx/ file changed since 4a1c4d65 (fix-wave-diff.txt) and origin/main is still e1c12349, the base r2-verifier/main-vs-branch.txt and the r1 review compared against. The fix wave is SKILL.md/DECISIONS.md text."
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "Kickoff: unit tests only, lane A owns the integration ports. The fix wave changes no code."
+    },
+    {
+      "name": "issue's proof for RV1 in a browser: a new run of the shipped recipe on edge.html and trip.html",
+      "result": "not-exercised",
+      "evidence": "Kickoff: no Chrome in this lane. The text now names only the scope #283 ran (picker2.txt lines 177-197: abx open, snapshot, Tab, no click), checked in r1-check.txt section 2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "N1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:64-65",
+      "claim": "R1 is fixed as suggested. Residue for the follow-up list: an agent that already clicked something on the page (no text field before the covered date) still gets no route, and REPORT.md 'Unproven' names only 'a page reached by a link' as unrun, not 'after a click on the page'. Not a regression: the rf1 text gave that agent no allowed route either.",
+      "evidence": "r1-check.txt sections 4 and 6",
+      "reproduced": true,
+      "fix": "In the proposed lane A/A2 follow-up (trip.html Return), also measure a bare Tab after a click on non-interactive page text, and add 'after a click on the page' to REPORT.md Unproven."
+    }
+  ],
+  "summary": "R1 fixed. The Date fields bullet no longer names `abx open` (count 0): it says 'press `Tab` the same way before you click anything on the page (tested only on a page just opened)' (SKILL.md:64-65). That is the condition, not the command; the parenthetical matches the only measured run (#283 picker2.txt 177-197: open, snapshot, Tab, no click); the branch adds or removes no `abx open` line and loop rule 1 is unchanged, so nothing tells an agent to open the page again. PR body and DECISIONS.md carry the same wording; REPORT.md records the link-reached case as unrun. Regression: 771 passed at 4ecef701, tests untouched since 8f8d785d, fix wave touches no code, test, tell or allowlist. One nit (N1) for the follow-up list: an agent that already clicked on the page still has no stated route, as before the fix."
+}

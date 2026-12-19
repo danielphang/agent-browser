@@ -1,0 +1,12 @@
+# Status of each non-'not reported' FAIL check in every verifier run (lane A2, CDP 9350, web 8871, screen locked).
+# Source: it-<run>/results.json; load average at start/end: loadavg-<run>.txt / loadavg-<run>-end.txt
+# The #270 diff changes only t_abx.py's reporting (no abx code; the three checks' conditions are untouched).
+#164 V1: branch=FAIL  main=FAIL  scratch-branch=FAIL  scratch-main=PASS  branch-repeat1=PASS  branch-repeat2=PASS  branch-repeat3=FAIL
+#164 RV1: branch=FAIL  main=PASS  scratch-branch=PASS  scratch-main=PASS  branch-repeat1=PASS  branch-repeat2=PASS  branch-repeat3=PASS
+#34 wait: branch=FAIL  main=PASS  scratch-branch=PASS  scratch-main=PASS  branch-repeat1=PASS  branch-repeat2=PASS  branch-repeat3=PASS
+
+Flake rule (SKILL.md Gates): branch run 1 FAILed all three; the same command was repeated 3 times.
+#164 RV1: 0 of 3 repeats FAIL -> flake, comment on #340.
+#34 wait: 0 of 3 repeats FAIL -> flake, comment on #340 (tracked in #149).
+#164 V1: 1 of 3 repeats FAIL (repeat3) -> a finding; main FAILs it too (it-main), stray keyup from the previous
+  field in its key window ('u','e','latefield'), the mechanism open issue #209 describes. Pre-existing on main.

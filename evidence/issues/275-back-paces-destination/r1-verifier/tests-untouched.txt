@@ -1,0 +1,26 @@
+$ git log -p --first-parent --no-merges 9b1e7a94b0a798fbd94f5654215993b190c031f3..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git show --stat 9b1e7a94b0a798fbd94f5654215993b190c031f3 -- abx/tests stealth-check/t_abx.py
+commit 9b1e7a94b0a798fbd94f5654215993b190c031f3
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 00:09:48 2026 -0800
+
+    tests for #275
+    
+    Two cli.main tests on a fake Chrome: `back` out of a site held for an hour
+    loads the free page at once and keeps the hold; `back` into that site is
+    refused, names it and sends no history navigation. t_abx.py check 177:
+    during the [::1] 429 hold, `back` from a 127.0.0.1 page into it is refused
+    (ABX_MAX_WAIT=5) and the server sees no second /first. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/test_paced_refusal.py | 68 +++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py          | 14 +++++++++
+ 2 files changed, 82 insertions(+)
+$ git diff origin/main..9b1e7a94b0a798fbd94f5654215993b190c031f3 --numstat -- abx/tests stealth-check/t_abx.py  (added, removed)
+68	0	abx/tests/test_paced_refusal.py
+14	0	stealth-check/t_abx.py
+$ git log --merges 9b1e7a94b0a798fbd94f5654215993b190c031f3..HEAD
+(no merge commits above = none)

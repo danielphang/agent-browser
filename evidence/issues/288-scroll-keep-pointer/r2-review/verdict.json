@@ -1,0 +1,61 @@
+{
+  "stage": "issue-288-review",
+  "round": 2,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 288 (body, Done when; no comments)",
+    "gh pr view 325 (body, commits, head 8e682fe8), git diff origin/main...HEAD for abx/abx, abx/tests, stealth-check/t_abx.py, stealth-check/www/panes.html, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md",
+    "abx/abx/cli.py:277-330 (close, attach, act: mouse, mouse_doc, new_doc), 370-380 (switch_to), 604-614 (cmd_hover), 709-719 (cmd_scroll)",
+    "abx/abx/page.py:99-129 (SCROLL_BOX_JS, SCROLLER_JS, OFF_PANE_JS), 505-520 (Tab), 645-668 (move_to, wheel), 756-822 (hover_node, click_node), 829-843 (hit_at, off_pane), 895-935 (_wheel_toward)",
+    "abx/tests/CONTRACT.md:10",
+    "evidence/issues/288-scroll-keep-pointer: INTENT.md, REPORT.md, r1-review/verdict.json, rvf1-verifier/verdict.json, r3-verifier/integration.txt, r3-verifier/regression-main-vs-branch.txt, r3-verifier/screen-state.txt, r1-verifier/integration-main.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 8e682fe8 (cd abx && uv run pytest -q): 756 passed, exit 0, test_allowlist.py included",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py removes or changes 0 lines and adds 91; the tests commit cd129630 removes 0; no merge commits; origin/main 9ca14741 is an ancestor of HEAD. No CDP method string appears in the abx/abx diff and test_allowlist.py is unchanged. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when) and main-vs-branch regression, from the r3 verifier's raw files: HEAD differs from the verified d60740b6 only in skills/browser/SKILL.md prose (abx/ and stealth-check/ identical); panes.html check PASS on the branch (list 1500, rows 40, mapwheels 0, 3 of 3) and FAIL on main's code; `scroll command: wheel steps` PASS; 0 gating checks PASS on main and not on the branch",
+      "result": "pass",
+      "evidence": "evidence-spotcheck.txt"
+    },
+    {
+      "name": "integration run (t_abx.py) by this reviewer",
+      "result": "not-exercised",
+      "evidence": "the reviewer holds no integration lane, and no code, test or page changed since the r3 verifier's run at d60740b6 (evidence-spotcheck.txt; ../r3-verifier/integration.txt: 210 PASS, 0 FAIL, 5 not exercised, screen locked)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-288-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #325 body, Verification (lines 27-28, 31 of pr-body.txt)",
+      "claim": "The PR body links REPORT.md at d60740b6, which predates the review fix wave (bbd5824a, the SKILL.md iframe exception) and REPORT.md's rvf1 rows, and its Verification cites unit and integration at 860ad92a with no line for the review round. A reader following the link sees a report that does not mention R288-1. No behaviour is affected.",
+      "evidence": "pr-body.txt: `[REPORT.md](https://github.com/danielphang/agent-browser/blob/d60740b6/evidence/issues/288-scroll-keep-pointer/REPORT.md)`; headRefOid 8e682fe8; REPORT.md:16 at HEAD records the rvf1 fix",
+      "reproduced": true,
+      "fix": "When the gatekeeper edits the body for merge, point the link at the final head (or the branch) and add one Verification line: review r1 pass-with-fixes, R288-1 fixed in bbd5824a, unit 756 passed at 8e682fe8."
+    },
+    {
+      "id": "R2-288-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "abx/tests/CONTRACT.md:10",
+      "claim": "Pre-existing on main: CONTRACT.md calls `initial_pointer` the 'pointer origin when none is saved', while `scroll` also uses it as its mid-page wheel point whenever a pointer is saved but the hovered point is not kept (cli.py:714-716). The issue cited this line as a doc mismatch; DESIGN-abx.md is now right, this line is not. It sits under abx/tests, so an edit needs a verifier ruling.",
+      "evidence": "CONTRACT.md:10 `pointer origin when none is saved`; cli.py:716 `await self.tab.move_to(*human.initial_pointer(...))` runs with tab.mouse set",
+      "reproduced": true,
+      "fix": "Fold into the #288 follow-up issue: 'pointer origin when none is saved, and the point `scroll` moves to when it does not wheel where `hover` left the pointer'."
+    }
+  ],
+  "summary": "Pass. The final diff is correct, small and readable. `hover` saves `\"hovered\"`; `scroll` keeps that point only when the document has seen the pointer (new_doc false), `\"mouse\"` still equals it (derived by equality, so any later move, which click_node always makes at a fresh random point, ends it), and OFF_PANE_JS finds a scroll pane around the hit node with no focused number field in it; every other scroll is main's path unchanged. Tab switches and page loads fall back via new_doc. No new CDP method (off_pane reuses hit_at and Runtime.callFunctionOn) and no new input event type; a wheel with no move after a hover is what a person does, recorded in TELLS.md C7, so no new tell. Docs (DESIGN-abx.md, SKILL.md both places incl. the iframe exception from R288-1, help text, TELLS.md, DECISIONS.md) match the code. Tests: the unit cases drive whole commands and assert the wheel points a page would see; the t_abx.py checks assert list scrollTop, rows, map wheels and the field value, all observable. Evidence proves the Done-when: panes.html check FAIL on main's code, PASS 3 of 3 at code identical to HEAD, plain-scroll check PASS, 0 regressions against main; unit 756 passed at HEAD; tests after cd129630 only add lines. Two nits (stale PR-body link; pre-existing CONTRACT.md wording). Still open for the follow-up from earlier rounds: R288-2 (Hoverable fake answers OFF_PANE_JS with None) and RVF288-1 (cross-site iframe inside a main-frame pane keeps the hovered point). Proposed new issue, as in r1: the issue's 'inner panel' symptom (a plain scroll on a long page soaks into a large inner overflow panel) is outside this PR's Done-when and has no issue (dedup searched)."
+}

@@ -1,0 +1,7 @@
+$ git log -p --first-parent --no-merges 54030360..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log --merges --oneline 54030360..HEAD | wc -l
+       0
+$ git diff origin/main 54030360 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+HEAD=749e96b1eeb552b63033e422a3972574b4d39070

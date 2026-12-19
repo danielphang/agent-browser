@@ -1,0 +1,74 @@
+{
+  "stage": "issue-283-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 283 (body; no comments); gh pr view 310; gh pr diff 310 (code, docs and tests; evidence files sampled)",
+    "abx/abx/cli.py cmd_type, on_ref, click_ref, act; abx/abx/page.py STYLE_JS, DATE_FIELD_JS, _spinbuttons, Tab.hidden, Tab.first_part, Tab.click_node, hit_at (includeUserAgentShadowDOM); abx/abx/pace.py Pacer.before",
+    "abx/tests/test_type.py (new #283 cases), abx/tests/test_allowlist.py, stealth-check/t_abx.py check_date_field, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md B13, DECISIONS.md #283 entries",
+    "evidence: REPORT.md; r1-coder/main-repro.txt, probe-describe.txt; r1-verifier/verdict.json, main-vs-branch.txt, edge/www/edge.html; rf1-coder/verdict.json, integration.txt, main-vs-branch.txt; r2-verifier/verdict.json, gate.txt, integration.txt, main-vs-branch.txt, edge/branch/edge.txt, edge/main/edge.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at f57081f1 (cd abx && uv run pytest -q): 724 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 1cdfdd9a HEAD on abx/tests + t_abx.py adds 43 lines, removes or changes none; no merge commits; per commit, b18d4c88 changes 2 lines 880e3fe8 added after the tests commit, ruled accepted in DECISIONS.md by the r2 verifier", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (opened the raw file): t_abx.py check 190 sets 5/5 dates from the Date ref with --clear, each ok; check 191 the Month part ref sets the full date with and without --clear; 191 PASS 0 FAIL at 8044f652, and HEAD differs from 8044f652 outside evidence only in DECISIONS.md (code-since-verified.txt)", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "main vs branch (opened the raw file): issue repro main 3/5 right with each wrong run printing ok, branch 5/5; 15 edge cases x 3 loads, no case where main is right more often than the branch", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (launch restore, no steal, new-tab restore)", "result": "not-exercised", "evidence": "reviewer ran no integration run; every integration run on this branch had the screen locked (../r2-verifier/screen-state-integration.txt: com.apple.loginwindow). The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:57-61",
+      "claim": "This PR changes what `type` says on a date field whose page stretches the calendar button over the whole box (a common recipe: ::-webkit-calendar-picker-indicator absolutely positioned at 100% x 100%, opacity 0). Main pressed the box, typed nothing and printed `ok`. The branch now refuses `not clickable (covered by button \"Show date picker Show date picker\")` with no close ref. That refusal is the honest outcome, but the only SKILL text for a `covered by` error (SKILL.md:52-56) says it is usually a popup or banner to close, so an agent following the skill looks for something to close and never reaches the date. The date-field bullet does not mention this case.",
+      "evidence": "../r2-verifier/edge/branch/edge.txt:62-64 (`abx type e2 02/16/2029 --clear` -> exit 1, `error: not clickable (covered by button \"Show date picker Show date picker\")`); main on the same page: ../r1-verifier/main-vs-branch.txt:12 (`ok`, value unchanged); page ../r1-verifier/edge/www/edge.html:5-7,12",
+      "reproduced": true,
+      "fix": "Add one sentence to the Date fields bullet: `not clickable (covered by button \"Show date picker …\")` means the page laid its calendar button over the field; click that button and pick the date in the calendar."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "abx/tests/test_allowlist.py:20; TELLS.md B13",
+      "claim": "r1 verifier V2, still open at HEAD: the allowlist comment names only #9 (an <iframe>'s frameId) as the reason for DOM.describeNode, and the date-field use is recorded under B13 'Iframe access'. A reader asking why abx reads a date input's subtree finds the answer only under iframes (DESIGN-abx.md:29 was updated; these two were not, or only inside the iframe row).",
+      "evidence": "test_allowlist.py:20 `ALLOW |= {\"DOM.describeNode\"}  # #9: an <iframe> element's frameId ...`",
+      "reproduced": true,
+      "fix": "Append `; #283: a date or time input's parts (depth -1, pierce)` to the allowlist comment. Adding a comment changes no test line."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:599-602",
+      "claim": "cmd_type looks the part up before `act` and clicks it inside `go()`, after the pacer's wait (Pacer.before can sleep for the domain's gap). Before this PR the click target was resolved inside go() by click_ref. A page that re-renders in that wait leaves a part id that STYLE_JS calls detached, which on_ref reports as `stale ref, run snapshot` though the agent's ref may still be good. Also `node` next to `ref.node` (both backend ids, used for different calls a line apart) costs the reader a second look. Assumption, not reproduced.",
+      "evidence": "cli.py:599 `node = await self.on_ref(el.first_part(ref.node))` outside go(); cli.py:302-305 act() runs pacer.before before fn()",
+      "reproduced": false,
+      "fix": "Move the first_part line to the top of go() and name it `part`; errors still map through on_ref."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_type.py:225-227,247,305-306",
+      "claim": "The new fakes recognise the date-field question by the identity of page.DATE_FIELD_JS and the hidden part by page.STYLE_JS plus the fake's `obj-<n>` object ids. A refactor that keeps the behaviour (detect the field from DOM.describeNode's attributes, or fold the check into NO_TEXT_JS) fails these tests. This follows the file's existing FakeCDP convention (answers keyed by NO_TEXT_JS/FOCUS_JS), so it is a nit. The block comment at :225-226 narrates the PR (`Main asks none and presses 20-80% across ...`), which reads wrong once this is main.",
+      "evidence": "test_type.py:227 `DATE_FIELD = getattr(page, \"DATE_FIELD_JS\", None)`; :247 `self.answers[DATE_FIELD] = True`; :225 `Main asks none ...`",
+      "reproduced": true,
+      "fix": "Reword :225-226 to state the contract (the press lands in the first shown part) without `Main`. A comment change in a test file is not a test-line change, but if the orchestrator treats it as one, leave it."
+    },
+    {
+      "id": "R5",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/283-date-field-type/REPORT.md",
+      "claim": "REPORT.md's checks section stops at rf1-coder: the r2 verifier round (gate pass, V1 fixed, the test-line ruling in DECISIONS.md) is not in it, and the PR body links it as the checks table.",
+      "evidence": "REPORT.md has sections r1-coder, r1-verifier, rf1-coder only",
+      "reproduced": true,
+      "fix": "Rerun scripts/report.py on the folder after this review and before the merge."
+    }
+  ],
+  "summary": "The fix is small, correct for the issue, and proven: `type` on a date or time input presses its first shown part (first role=spinbutton in the UA shadow tree that STYLE_JS does not call hidden), else the box. Hit-testing already includes UA shadow DOM, so the guarded click works on the part. No new CDP method (DOM.describeNode allowlisted since #9; DESIGN, TELLS, DECISIONS updated). Done-when holds in the raw files: t_abx.py checks 190/191 PASS (5/5 dates), main fails the same repro (3/5 right, each wrong run `ok`), no edge case where main beats the branch. Unit 724 passed at HEAD (run here). Test lines changed after the tests commit are ruled in DECISIONS.md. One should-fix: SKILL.md's date bullet does not cover the new `covered by button \"Show date picker\"` refusal on a stretched-picker field, and the only covered-by guidance points agents at closing a popup. Four nits: allowlist comment (V2 still open), part lookup outside act's go(), test fakes keyed on JS constants plus a stale `Main` comment, REPORT.md missing the r2 verifier round. Nothing blocking."
+}

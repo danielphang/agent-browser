@@ -1,0 +1,12 @@
+=== mutant: replace 'streak.pop(landed_domain or domain, None)' with 'streak.pop(domain, None)'
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak
+2 failed, 74 passed in 0.48s
+=== mutant: replace 'streak.pop(landed_domain or domain, None)' with 'pass'
+FAILED tests/test_pace.py::test_normal_response_resets_backoff - AssertionErr...
+FAILED tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak
+2 failed, 74 passed in 0.49s
+=== mutant: replace 'streak.pop(landed_domain or domain, None)' with '[streak.pop(d, None) for d in domains]'
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+2 failed, 74 passed in 0.45s

@@ -1,0 +1,56 @@
+$ cd abx && uv run pytest -q   (branch issue/274-required-invalid-states, tests only, page.py as on main ce6ca774)
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 52%]
+........................................................................ [ 62%]
+........................................................................ [ 72%]
+........................................................................ [ 83%]
+..................FF.................................................... [ 93%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+_________________ test_required_and_invalid_fields_are_marked __________________
+
+    def test_required_and_invalid_fields_are_marked():
+        """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
+        Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
+        "false"; a required checkbox carries only `invalid`. A spelling mark is not a refusal."""
+        name = n(2, "textbox", "Name", 3, parent=1)
+        name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
+        agree = n(3, "checkbox", "I agree", 4, parent=1)
+        agree["properties"] = [prop("invalid", "token", "true")]
+        phone = n(4, "textbox", "Phone", 5, parent=1)
+        phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
+        notes = n(5, "textbox", "Notes", 6, parent=1)
+        notes["properties"] = [prop("invalid", "token", "spelling")]
+        out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4, 5]), name, agree, phone, notes], URL, TITLE)
+>       assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
+                                  '- textbox "Phone" [e5]', '- textbox "Notes" [e6]']
+E       assert ['- textbox "..."Notes" [e6]'] == ['- textbox "..."Notes" [e6]']
+E         
+E         At index 0 diff: '- textbox "Name" [e3]' != '- textbox "Name" (required) [e3]'
+E         Use -v to get more diff
+
+tests/test_snapshot.py:600: AssertionError
+________________ test_required_and_invalid_come_before_focused _________________
+
+    def test_required_and_invalid_come_before_focused():
+        node = n(2, "textbox", "Email", 3, parent=1)
+        node["value"] = {"type": "string", "value": "abc"}
+        node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("invalid", "token", "true"),
+                              prop("required", "boolean", True)]
+        out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
+>       assert lines(out)[1] == '- textbox "Email" = "abc" (required, invalid, focused) [e3]'
+E       assert '- textbox "E...focused) [e3]' == '- textbox "E...focused) [e3]'
+E         
+E         - - textbox "Email" = "abc" (required, invalid, focused) [e3]
+E         ?                            -------------------
+E         + - textbox "Email" = "abc" (focused) [e3]
+
+tests/test_snapshot.py:610: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_required_and_invalid_fields_are_marked - ...
+FAILED tests/test_snapshot.py::test_required_and_invalid_come_before_focused
+2 failed, 689 passed in 58.06s
+exit 1

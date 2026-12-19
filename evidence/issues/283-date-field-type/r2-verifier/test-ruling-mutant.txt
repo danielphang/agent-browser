@@ -1,0 +1,56 @@
+# Ruling evidence for b18d4c88's two changed test lines. Mutant B (fix wave's first_part replaced by: click the box when the first part is hidden):
+    async def first_part(self, backend_id):
+        """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
+        Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
+        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        first = next(_spinbuttons(node), backend_id)
+        return backend_id if await self.hidden(first) else first
+
+    async def hover_node(self, backend_id):
+=== test file: test_type_880e3fe8.py (880e3fe8 version), 20 runs of the hidden-first-part test
+1 failed, 31 deselected in 0.10s
+1 passed, 31 deselected in 0.08s
+1 failed, 31 deselected in 0.09s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.04s
+1 passed, 31 deselected in 0.03s
+1 passed, 31 deselected in 0.02s
+1 failed, 31 deselected in 0.03s
+1 passed, 31 deselected in 0.02s
+1 failed, 31 deselected in 0.03s
+1 passed, 31 deselected in 0.02s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.04s
+failed runs: 15/20
+=== test file: test_type.py (HEAD b18d4c88), 20 runs of the hidden-first-part test
+1 failed, 31 deselected in 0.05s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.04s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+1 failed, 31 deselected in 0.03s
+failed runs: 20/20

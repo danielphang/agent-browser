@@ -1,0 +1,16 @@
+$ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/panes.html   (empty = no test line changed after the tests commit)
+exit=0
+
+$ git diff 9ca14741 cd129630 --numstat -- abx/tests stealth-check/t_abx.py stealth-check/www   (tests commit vs base: added / removed lines)
+82	0	abx/tests/test_move.py
+22	0	stealth-check/t_abx.py
+30	0	stealth-check/www/panes.html
+$ removed lines (^-) in the tests commit:
+grep exit=1 (1 = none)
+
+$ git log --oneline 9ca14741..HEAD
+5e2df86e docs(scroll): #288 decisions, r1 coder evidence and report
+087721ca fix(scroll): wheel where hover left the pointer, so a pane hovered first scrolls (#288)
+cd129630 test(scroll): tests for #288
+$ git log --oneline 9ca14741..HEAD -- abx/abx
+087721ca fix(scroll): wheel where hover left the pointer, so a pane hovered first scrolls (#288)

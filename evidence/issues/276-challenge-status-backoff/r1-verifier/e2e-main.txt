@@ -1,0 +1,84 @@
+tree /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v276-main: branch HEAD 6c6a04c4 with abx/abx/cli.py from origin/main eace4515
+$ python3 evidence/issues/276-challenge-status-backoff/r1-verifier/repro_e2e.py <main-code tree>
+tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v276-main chrome port=9341 scratch=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-h455iz35
+
+=== a: abx open http://[::1]:8791/blk429  (429, 'Just a moment...')
+$ abx open http://[::1]:8791/blk429
+[exit 3] [4.1s]
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "va" window, then continue
+url=http://[::1]:8791/blk429 title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-h455iz35/home-a/runs/2026-12-08/023246-open.png
+  pacing.json backoff=None mult=2.0 ::1 held 4s after exit
+  actions.jsonl (command, status, result)=[('open', None, 'error: challenge')]
+
+=== a2: next act on ::1 in the same ABX_HOME (ABX_MAX_WAIT=30): abx open http://[::1]:8791/ok
+$ abx open http://[::1]:8791/ok
+[exit 0] [5.2s]
+ok
+url=http://[::1]:8791/ok title=fine
+[stderr] paced: waiting 4.1s
+  pacing.json backoff={} mult=2.0 ::1 held 21s after exit
+  actions.jsonl (command, status, result)=[('open', None, 'error: challenge'), ('open', 200, 'ok')]
+
+=== b: abx open http://[::1]:8791/blk503  (503, 'Just a moment...')
+$ abx open http://[::1]:8791/blk503
+[exit 3] [1.3s]
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "vb" window, then continue
+url=http://[::1]:8791/blk503 title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-h455iz35/home-b/runs/2026-12-08/023252-open.png
+  pacing.json backoff=None mult=2.0 ::1 held 6s after exit
+  actions.jsonl (command, status, result)=[('open', None, 'error: challenge')]
+
+=== c: abx open http://[::1]:8791/blk403  (403, 'Just a moment...')
+$ abx open http://[::1]:8791/blk403
+[exit 3] [1.3s]
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "vc" window, then continue
+url=http://[::1]:8791/blk403 title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-h455iz35/home-c/runs/2026-12-08/023254-open.png
+  pacing.json backoff=None mult=2.0 ::1 held 3s after exit
+  actions.jsonl (command, status, result)=[('open', None, 'error: challenge')]
+
+=== d: abx open http://[::1]:8791/cf429  (429, 'Access denied | shop.test used Cloudflare to restrict access')
+$ abx open http://[::1]:8791/cf429
+[exit 3] [1.3s]
+error: challenge
+challenge: block page (Access denied | shop.test used Cloudflare to restrict access) — ask the user to solve it in the "vd" window, then continue
+url=http://[::1]:8791/cf429 title=Access denied | shop.test used Cloudflare to restrict access
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-h455iz35/home-d/runs/2026-12-08/023255-open.png
+  pacing.json backoff=None mult=2.0 ::1 held 5s after exit
+  actions.jsonl (command, status, result)=[('open', None, 'error: challenge')]
+
+=== e: abx open http://[::1]:8791/tmr429  (429, 'Too Many Requests')
+$ abx open http://[::1]:8791/tmr429
+[exit 0] [1.2s]
+ok
+url=http://[::1]:8791/tmr429 title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 124s
+  pacing.json backoff={'::1': 1} mult=None ::1 held 124s after exit
+  actions.jsonl (command, status, result)=[('open', 429, 'ok')]
+
+=== f: click from a 200 page on 127.0.0.1 (never paced) to the [::1] 429 block page (landed domain ::1)
+$ abx open http://127.0.0.1:8792/ok
+[exit 0] [1.2s]
+ok
+url=http://127.0.0.1:8792/ok title=fine
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8792/ok · fine
+- StaticText "local page /ok" [e4]
+- link "to the block page" [e5] -> http://[::1]:8791/blk429
+$ abx click e5
+[exit 3] [2.6s]
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+url=http://[::1]:8791/blk429 title=Just a moment...
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-h455iz35/home-f/runs/2026-12-08/023300-click.png
+  pacing.json backoff=None mult=2.0 ::1 held 4s after exit
+  actions.jsonl (command, status, result)=[('open', 200, 'ok'), ('snapshot', None, 'ok'), ('click', None, 'error: challenge')]
+
+killed test Chrome pids ['66701']
+[exit 0]

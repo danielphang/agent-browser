@@ -1,0 +1,79 @@
+{
+  "stage": "issue-175-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 175 (json)",
+    "gh pr view 193 (body)",
+    "git diff 8027dd3..c072d48 -- . ':!evidence' (DECISIONS.md, DESIGN-abx.md, abx/abx/cli.py, abx/abx/pace.py, abx/tests/CONTRACT.md, abx/tests/test_pace.py, abx/tests/test_status.py)",
+    "abx/abx/pace.py:1-160",
+    "abx/abx/cli.py:240-370 and every self.act caller (475-622)",
+    "skills/browser/SKILL.md:84-92, TELLS.md D12",
+    "evidence/issues/175-landed-domain-reset/REPORT.md",
+    "evidence/issues/175-landed-domain-reset/r3-verifier/ (verdict.json, head.txt, donewhen-tests.txt, e2e-branch.txt, e2e-main.txt, newtab-branch.txt, redirect-branch.txt)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at PR head c072d48 (code at d0a573a), re-run by the reviewer: 506 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 093d37a: no merge commits; t_abx.py untouched; net against the base only the CONTRACT.md Pacer.response row is removed, and every changed test line has a ruling in DECISIONS.md (1263, 1296, 1343)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when proof: the FakeTime Done-when tests and test_normal_response_resets_backoff pass at 6df3e51 (r3-verifier/donewhen-tests.txt, 10 passed); real abx b's second 429 after back waits 269 s on the branch vs 143 s on main (r3-verifier/e2e-branch.txt vs e2e-main.txt), opened and confirmed by the reviewer",
+      "result": "pass",
+      "evidence": "../r3-verifier/e2e-branch.txt"
+    },
+    {
+      "name": "no CDP method added or removed by the diff; test_allowlist.py and TELLS.md untouched",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports) and limits this role to unit tests. Pacing skips localhost/127.0.0.1, so the probe cannot reach Pacer.response; the diff adds no CDP call and touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/175-landed-domain-reset/REPORT.md:3-4,21,28,37-43; PR #193 body lines 10, 26, 28",
+      "claim": "REPORT.md and the PR body describe the state before verifier round 3. REPORT.md says 're-verify and reviewer rounds pending', marks the real-abx row 'not rerun at rf2', lists the real-abx reruns as unproven ('the next verifier owns them') and the test lines as 'Needs a ruling', and has no r3-verifier gate section, although r3-verifier reran them (269 s/272 s vs main 143 s/139 s; V2 137 s vs main 139 s) and ruled the lines (DECISIONS.md:1343). The PR body repeats the same stale 'Not exercised' and 'Needs a ruling' lines and says 093d37a has added lines only, but it changes the CONTRACT.md Pacer.response row. A user reading the PR or REPORT.md would think the rf2 fix is unproven end to end.",
+      "evidence": "stale-report.txt (grep of REPORT.md at c072d48 and of the PR body)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py (adds the r3-verifier and r1-review sections), point the real-abx row at r3-verifier/e2e-*.txt, newtab-*.txt, redirect-*.txt, drop the stale unproven/needs-ruling bullets, and update the PR body's Verification to match."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "DESIGN-abx.md:210-214",
+      "claim": "The reset rule is split around an unrelated sentence ('Before the act it reads the start page's status with the same timing read'), and the '(>= 400 prints `HTTP <status>`)' parenthetical that used to qualify 'any other status' now trails the `open` clause, so it reads as if it were about an open's reset.",
+      "evidence": "DESIGN-abx.md:210-214: 'any other status resets n for both, except that a `back` or a click ... leaves that domain's n: it answered nothing since (#175). Before the act it reads the start page's status with the same timing read; an `open` always resets the opened domain, which answered with the page or a redirect (≥ 400 prints `HTTP <status>`).'",
+      "reproduced": true,
+      "fix": "'any other status (>= 400 prints `HTTP <status>`) resets n for both, except that a `back` or click from the act's own domain's 429/503 page, or one with no status (read before the act with the same timing read), leaves that domain's n; an `open` always resets the opened domain (#175).'"
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "DECISIONS.md:1246-1248, 1348",
+      "claim": "The first #175 entry's heading and 'What' ('ends only the landed domain's backoff streak'; 'It now pops only `landed_domain or domain`') state a rule two fix waves replaced; a cold reader scanning headings gets the wrong rule. The r3 ruling says 'Fix commit d0a573a changes the Pacer.response row of abx/tests/CONTRACT.md', but d0a573a does not touch abx/tests; tests commit 09e6919 changed that row.",
+      "evidence": "git show --stat d0a573a 09e6919: d0a573a touches DECISIONS.md, DESIGN-abx.md, cli.py, pace.py; 09e6919 touches abx/tests/CONTRACT.md, test_pace.py, test_status.py (tests-untouched.txt: git log 093d37a..HEAD -- abx/tests lists 09e6919, 3d9856d, 0b7ce24)",
+      "reproduced": true,
+      "fix": "Append '(superseded by the V1 and V2 fix waves below)' to the 1246 heading; change 'Fix commit d0a573a' to 'Tests commit 09e6919' at 1348."
+    }
+  ],
+  "summary": "Reviewed the whole diff of PR #193 at c072d48 (code at d0a573a) against #175. The rule in Pacer.response is correct and small: a non-429/503 status ends the landed domain's streak, and the paced domain's unless a back or click left that domain's error page (start_status 0/429/503); open always ends it. Traced every act caller (open passes kind 'open', all others 'act'), the start-status read (second element of the existing DOC_JS read, no new CDP call), new-tab adoption (start status comes from the old tab, which is what V2 needs), and the cross-origin redirect case (r3-verifier/redirect-branch.txt shows Chrome still reports 429 after r.localhost -> [::1], so a 0 start status there is not a concern). Done-when holds: unit suite 506 passed (unit.txt), Done-when tests pass, real abx 269 s/272 s vs main 143 s/139 s; main does better on no reproduction in the evidence. Tests assert observable waits and persisted streaks through Pacer.response and Run.act, not internals. Docs: DESIGN-abx.md, CONTRACT.md, DECISIONS.md updated; SKILL.md's 'doubling up to 30 min' already matches, so no SKILL change is needed. No blocking findings. One should-fix: REPORT.md and the PR body are stale (pre-r3). Two nits on wording. Note for the gatekeeper: merging origin/main (b4c1679) conflicts only in DECISIONS.md, both sides appending (merge-dryrun.txt)."
+}

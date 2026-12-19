@@ -1,0 +1,85 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 287 (body; no comments)",
+  "gh issue view 244, gh issue view 259",
+  "the issue's scratch repros: scan-human-l4/repro-*.txt and www/*.html, wheel/repro.py",
+  "abx/abx/page.py",
+  "abx/abx/cli.py (cmd_click, cmd_type, pointer state)",
+  "abx/abx/human.py",
+  "abx/tests/test_sticky_click.py, test_strip_click.py, test_allowlist.py, test_it_coverage.py",
+  "stealth-check/t_abx.py, stealth-check/www/sticky.html, strip.html, probe.js",
+  "DESIGN-abx.md, TELLS.md, DECISIONS.md, skills/browser/SKILL.md"
+ ],
+ "checks": [
+  {
+   "name": "tests red before the fix: tests commit 92289a1d on main's page.py: the 3 behaviour tests in test_wheel_point.py fail with NotClickable('off-screen') (pane, focused field, map); the keep-the-pointer guard passes on main as intended; 740 others pass",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "Done-when 'on main the same checks fail': full t_abx.py at the tests commit 92289a1d (main's code): exactly the 4 new checks 199-202 FAIL (grid scrollTop 1022, nav 941 with 1 of 3 runs passing only once the nav hit its end, guests 12 -> 1 or 2, zoom 11 -> 0), 198 PASS, 5 not exercised",
+   "result": "pass",
+   "evidence": "integration-red.txt"
+  },
+  {
+   "name": "reproduction on main, real CLI on a throwaway headless Chrome 158 (1200x800): 12 of 12 far acts `off-screen` (grid=499, nav=499, guests 12 -> 6, zoom 11 -> 5)",
+   "result": "pass",
+   "evidence": "repro-main.txt"
+  },
+  {
+   "name": "full unit suite at the fix commit 3c1bbd51: 743 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (unit, Done-when): test_wheel_point.py at 3c1bbd51, a fake page whose wheel scrolls a side pane under the resting pointer: the click lands; also the focused number field and the map that eats a wheel; 4 passed",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof (integration, Done-when, t_abx checks 199-202 at 3c1bbd51): grid.html, sidenav.html, longform.html, map.html, 3 of 3 runs each: the far click/type exits 0 in one command, the page scrolled, grid=0, nav=0, guests=12 name=Ana; map zoom stayed 11 in 3 of 3",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "full integration run at 3c1bbd51: 202 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit: `git diff 92289a1d -- abx/tests stealth-check/t_abx.py` is empty",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "main vs branch regression: same t_abx.py, both full runs: 205 gating checks, 4 differ (the #287 checks, FAIL on main, PASS on the branch), 0 PASS on main but not on the branch; the headless repro is 12 of 12 ok on the branch (repro-branch.txt) vs 0 of 12 on main",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); 5 checks reported NOT-EXERCISED in integration-red.txt and integration.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C287-1",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "issue #287 Done-when; abx/abx/page.py Tab._wheel_toward",
+   "claim": "The Done-when names three pages and also says the map's zoom stays unchanged. A map that is not focused shows nothing that says it takes the wheel (its listener is visible only through DOMDebugger.getEventListeners, off the allowlist), so the fix makes the click land (one more try from another node) but cannot promise the zoom: it stays 11 in 3 of 3 integration runs, and moves one burst (11 -> 5 or 6) in a headless 1200x800 window where the middle row is over the map. Recorded in DECISIONS.md '#287'.",
+   "evidence": "integration.txt (check 202 detail, zoom 11 x3); repro-branch.txt (map runs, zoom 6, 6, 5)",
+   "reproduced": true,
+   "fix": "None in scope. A later issue could prefer rows on the target's side, or decide on listener inspection as a stealth decision."
+  }
+ ],
+ "summary": "Root cause: Tab._wheel_toward kept a resting pointer anywhere in the wheel area, or picked a random point, without asking where a wheel there goes. Fix (abx/abx/page.py, fix commit 3c1bbd51): Tab._wheel_point hit-tests each candidate (DOM.getNodeForLocation) and runs WHEEL_JS on the node; a point is used only when the node is in the page's own document, outside the focused element (open shadow roots crossed), and its scroll container (itself included: SCROLLER_JS gains an `own` flag) is the one to move. Candidates: the resting pointer, then near the target's column (x within 12 px, never the click's x) on rows 0.5, 0.7, 0.3, 0.9, 0.1 (+-0.05). With none, main's choice stands (frames are not judged). click_node tries once more from a point off the node the pointer rests on after a wheel that moved nothing, before `off-screen`; the sideways strip path is unchanged. No new CDP method (DOM.getNodeForLocation, DOM.resolveNode, Runtime.callFunctionOn are allowlisted), no new input event type, no page-visible script: no new tell. Deviations from the issue's proposal, recorded in DECISIONS.md: the retry follows any stalled wheel, not only one at a kept pointer (needed for map.html); any focused element counts; the wheel point is jittered. Docs: DESIGN-abx.md (click paragraph), TELLS.md (C11 test list), DECISIONS.md. SKILL.md/README.md unchanged: the agent-facing contract ('scrolls it into view with the mouse wheel') holds, now without the false off-screen. Comment Sicko (no-comments) was not spawned: this session has no Agent tool; the diff adds no inline comments, only the codebase's contract comments on the two guard scripts and docstrings."
+}

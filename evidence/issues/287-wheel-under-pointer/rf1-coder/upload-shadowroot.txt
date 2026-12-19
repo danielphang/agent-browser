@@ -1,0 +1,23 @@
+# t_abx check 171 (upload: a label's text ref under a foreign transparent file input) failed at 1f216743 with a TypeError; reproduced here with the real CLI, headless Chrome 158 (up8.sh: open upload.html, snapshot, upload the 'Cover letter' StaticText ref)
+$ up8.sh <1f216743 abx: the fix-wave commit> fix 6
+run 1 ref=e58: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 2 ref=e140: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 3 ref=e222: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 4 ref=e304: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 5 ref=e386: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 6 ref=e468: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+$ up8.sh <origin/main debea4a4 abx> main 3
+run 1 ref=e58: error: not clickable (covered by #document-fragment)
+run 2 ref=e144: error: not clickable (covered by #document-fragment)
+run 3 ref=e231: error: not clickable (covered by #document-fragment)
+$ up8.sh <r1 HEAD 8aca9a50 abx> r1 3
+run 1 ref=e58: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 2 ref=e140: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+run 3 ref=e222: error: CDPError: TypeError: Failed to execute 'getComputedStyle' on 'Window': parameter 1 is not of type 'Element'.
+$ up8.sh <working tree: 1f216743 + SCROLLER_JS starts at the node only when it is an Element> fixed 6
+run 1 ref=e58: error: not clickable (covered by #document-fragment)
+run 2 ref=e145: error: not clickable (covered by #document-fragment)
+run 3 ref=e231: error: not clickable (covered by #document-fragment)
+run 4 ref=e317: error: not clickable (covered by #document-fragment)
+run 5 ref=e403: error: not clickable (covered by #document-fragment)
+run 6 ref=e490: error: not clickable (covered by #document-fragment)

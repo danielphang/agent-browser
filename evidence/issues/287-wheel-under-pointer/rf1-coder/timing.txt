@@ -1,0 +1,9 @@
+# far.html (no inner scroller; Go 300vh down): the common far click, main vs r1 (8aca9a50) vs this wave (4cc60df5),
+# interleaved one run at a time, a fresh headless Chrome 158 each, 1440x900 (timing.sh). far_seconds = the far click's wall
+# time, uv start-up included. What limits it: about 20 wheel steps 30-90 ms apart, a 0.3 s settle per burst and the
+# pointer's moves; the wave adds one DOM.getContentQuads per step (about 1 ms, latency.txt) and up to 2 more hit tests
+# per candidate. The earlier n=3 gap (5.41-5.86 s against main's 4.79-5.59 s) compared runs from different sessions.
+$ ./timing.sh; summary of timing.jsonl
+main   n=8 ok=8 median=5.51s mean=5.40s min=4.69 max=5.71 sd=0.32  [4.69, 5.21, 5.44, 5.51, 5.52, 5.55, 5.56, 5.71]
+before n=8 ok=8 median=5.44s mean=5.46s min=5.18 max=5.70 sd=0.19  [5.18, 5.29, 5.35, 5.42, 5.45, 5.58, 5.68, 5.7]
+fix    n=8 ok=8 median=5.54s mean=5.51s min=5.28 max=5.61 sd=0.10  [5.28, 5.47, 5.48, 5.54, 5.54, 5.58, 5.58, 5.61]

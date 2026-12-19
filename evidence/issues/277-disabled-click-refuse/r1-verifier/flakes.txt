@@ -1,0 +1,14 @@
+# FAILs in integration.txt (run 1, 03:08-03:17, ran while repro-main/branch drove a second throwaway Chrome on 9339):
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+
+# Same check in run 2 (integration-run2.txt, nothing else running):
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'lat
+
+# The same FAIL on main (abx at origin/main), from earlier evidence; tracked as open issue #209 (key window catches the previous command's last keyup):
+166-challenge-once-per-document/r2-verifier/integration-main.txt
+187-frame-probe/r2-verifier/main-abx-integration.txt
+187-frame-probe/rf1-coder/main-abx-integration.txt
+275-back-paces-destination/r1-verifier/integration-main.txt
+276-challenge-status-backoff/r1-verifier/integration-main.txt
+
+$ gh issue list --state all --search 'keyup flake' -> #209 OPEN

@@ -1,0 +1,599 @@
+$ git archive 6bf2a45f (tests commit: main's abx code + the #350 tests) | tar -x -C <scratch>/red; cd <scratch>/red/abx
+$ PYTHONPATH=. <worktree abx/.venv>/bin/python -m pytest -q -p no:cacheprovider   (uv's venv for this project; the export has none)
+abx imported from <scratch>/red/abx/abx/cli.py
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+........................................................................ [ 51%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 85%]
+.........................................................FFFFF.......... [ 93%]
+......................................................                   [100%]
+=================================== FAILURES ===================================
+_ test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep] _
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['tabs'], namespace = Namespace(profile=None, command=None)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2556: in _get_values
+    self._check_value(action, value[0])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _SubParsersAction(option_strings=[], dest='command', nargs='A...', const=None, default=None, type=None, choices={'snap...e.HelpFormatter'>, conflict_handler='error', add_help=True)}, required=True, help=None, metavar=None, deprecated=False)
+value = 'tabs'
+
+    def _check_value(self, action, value):
+        # converted value must be one of the choices (if specified)
+        choices = action.choices
+        if choices is not None:
+            if isinstance(choices, str):
+                choices = iter(choices)
+            if value not in choices:
+                args = {'value': str(value),
+                        'choices': ', '.join(map(str, action.choices))}
+                msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+>               raise ArgumentError(action, msg % args)
+E               argparse.ArgumentError: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2606: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tabs = <function tabs.<locals>.run_tabs at 0x107720e00>, current = 'C'
+closed = []
+want = ['- http://x/R · Title R', '  - http://x/B · Title B', '    - http://x/C · Title C (current)']
+
+    @pytest.mark.parametrize("current, closed, want", [
+        ("C", [], ["- http://x/R · Title R", "  - http://x/B · Title B", "    - http://x/C · Title C (current)"]),
+        ("B", ["C"], ["- http://x/R · Title R", "  - http://x/B · Title B (current)"]),
+        ("R", ["B", "C"], ["- http://x/R · Title R (current)"]),
+    ], ids=["three deep", "after back closed the third", "the agent window alone"])
+    def test_tabs_lists_the_chain_root_first_with_the_current_tab_marked(tabs, current, closed, want):
+>       lines, code, _ = tabs([t for t in CHAIN if t["targetId"] not in closed], current)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tabs.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_tabs.py:123: in run_tabs
+    run = cli.Run(cli.parser().parse_args(["tabs"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", **env})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+_ test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third] _
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['tabs'], namespace = Namespace(profile=None, command=None)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2556: in _get_values
+    self._check_value(action, value[0])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _SubParsersAction(option_strings=[], dest='command', nargs='A...', const=None, default=None, type=None, choices={'snap...e.HelpFormatter'>, conflict_handler='error', add_help=True)}, required=True, help=None, metavar=None, deprecated=False)
+value = 'tabs'
+
+    def _check_value(self, action, value):
+        # converted value must be one of the choices (if specified)
+        choices = action.choices
+        if choices is not None:
+            if isinstance(choices, str):
+                choices = iter(choices)
+            if value not in choices:
+                args = {'value': str(value),
+                        'choices': ', '.join(map(str, action.choices))}
+                msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+>               raise ArgumentError(action, msg % args)
+E               argparse.ArgumentError: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2606: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tabs = <function tabs.<locals>.run_tabs at 0x1077232e0>, current = 'B'
+closed = ['C']
+want = ['- http://x/R · Title R', '  - http://x/B · Title B (current)']
+
+    @pytest.mark.parametrize("current, closed, want", [
+        ("C", [], ["- http://x/R · Title R", "  - http://x/B · Title B", "    - http://x/C · Title C (current)"]),
+        ("B", ["C"], ["- http://x/R · Title R", "  - http://x/B · Title B (current)"]),
+        ("R", ["B", "C"], ["- http://x/R · Title R (current)"]),
+    ], ids=["three deep", "after back closed the third", "the agent window alone"])
+    def test_tabs_lists_the_chain_root_first_with_the_current_tab_marked(tabs, current, closed, want):
+>       lines, code, _ = tabs([t for t in CHAIN if t["targetId"] not in closed], current)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tabs.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_tabs.py:123: in run_tabs
+    run = cli.Run(cli.parser().parse_args(["tabs"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", **env})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+_ test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone] _
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['tabs'], namespace = Namespace(profile=None, command=None)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2556: in _get_values
+    self._check_value(action, value[0])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _SubParsersAction(option_strings=[], dest='command', nargs='A...', const=None, default=None, type=None, choices={'snap...e.HelpFormatter'>, conflict_handler='error', add_help=True)}, required=True, help=None, metavar=None, deprecated=False)
+value = 'tabs'
+
+    def _check_value(self, action, value):
+        # converted value must be one of the choices (if specified)
+        choices = action.choices
+        if choices is not None:
+            if isinstance(choices, str):
+                choices = iter(choices)
+            if value not in choices:
+                args = {'value': str(value),
+                        'choices': ', '.join(map(str, action.choices))}
+                msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+>               raise ArgumentError(action, msg % args)
+E               argparse.ArgumentError: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2606: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tabs = <function tabs.<locals>.run_tabs at 0x107722340>, current = 'R'
+closed = ['B', 'C'], want = ['- http://x/R · Title R (current)']
+
+    @pytest.mark.parametrize("current, closed, want", [
+        ("C", [], ["- http://x/R · Title R", "  - http://x/B · Title B", "    - http://x/C · Title C (current)"]),
+        ("B", ["C"], ["- http://x/R · Title R", "  - http://x/B · Title B (current)"]),
+        ("R", ["B", "C"], ["- http://x/R · Title R (current)"]),
+    ], ids=["three deep", "after back closed the third", "the agent window alone"])
+    def test_tabs_lists_the_chain_root_first_with_the_current_tab_marked(tabs, current, closed, want):
+>       lines, code, _ = tabs([t for t in CHAIN if t["targetId"] not in closed], current)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tabs.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_tabs.py:123: in run_tabs
+    run = cli.Run(cli.parser().parse_args(["tabs"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", **env})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+______ test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other _______
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['tabs'], namespace = Namespace(profile=None, command=None)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2556: in _get_values
+    self._check_value(action, value[0])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _SubParsersAction(option_strings=[], dest='command', nargs='A...', const=None, default=None, type=None, choices={'snap...e.HelpFormatter'>, conflict_handler='error', add_help=True)}, required=True, help=None, metavar=None, deprecated=False)
+value = 'tabs'
+
+    def _check_value(self, action, value):
+        # converted value must be one of the choices (if specified)
+        choices = action.choices
+        if choices is not None:
+            if isinstance(choices, str):
+                choices = iter(choices)
+            if value not in choices:
+                args = {'value': str(value),
+                        'choices': ', '.join(map(str, action.choices))}
+                msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+>               raise ArgumentError(action, msg % args)
+E               argparse.ArgumentError: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2606: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tabs = <function tabs.<locals>.run_tabs at 0x107621f80>
+
+    def test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other(tabs):
+        """A results list L opened three hotels; the agent is in H2, which opened P (abx did not adopt it). H1a was opened by
+        H1, a tab off the chain, and U by nobody: neither is listed."""
+        pages = [titled("L"), titled("H1", opener="L"), titled("H1a", opener="H1"), titled("H2", opener="L"),
+                 titled("H3", opener="L"), titled("U"), titled("P", opener="H2")]
+>       lines, code, _ = tabs(pages, "H2")
+                         ^^^^^^^^^^^^^^^^^
+
+tests/test_tabs.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_tabs.py:123: in run_tabs
+    run = cli.Run(cli.parser().parse_args(["tabs"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", **env})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+_____________ test_tabs_is_not_paced_and_sends_nothing_to_any_page _____________
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+args = ['tabs'], namespace = Namespace(profile=None, command=None)
+intermixed = False
+
+    def _parse_known_args2(self, args, namespace, intermixed):
+        if args is None:
+            # args default to the system args
+            args = _sys.argv[1:]
+        else:
+            # make sure that args are mutable
+            args = list(args)
+    
+        # default Namespace built from parser defaults
+        if namespace is None:
+            namespace = Namespace()
+    
+        # add any action defaults that aren't present
+        for action in self._actions:
+            if action.dest is not SUPPRESS:
+                if not hasattr(namespace, action.dest):
+                    if action.default is not SUPPRESS:
+                        setattr(namespace, action.dest, action.default)
+    
+        # add any parser defaults that aren't present
+        for dest in self._defaults:
+            if not hasattr(namespace, dest):
+                setattr(namespace, dest, self._defaults[dest])
+    
+        # parse the arguments and exit if there are any errors
+        if self.exit_on_error:
+            try:
+>               namespace, args = self._parse_known_args(args, namespace, intermixed)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1965: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2220: in _parse_known_args
+    stop_index = consume_positionals(start_index)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2172: in consume_positionals
+    take_action(action, args)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2026: in take_action
+    argument_values = self._get_values(action, argument_strings)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2556: in _get_values
+    self._check_value(action, value[0])
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+action = _SubParsersAction(option_strings=[], dest='command', nargs='A...', const=None, default=None, type=None, choices={'snap...e.HelpFormatter'>, conflict_handler='error', add_help=True)}, required=True, help=None, metavar=None, deprecated=False)
+value = 'tabs'
+
+    def _check_value(self, action, value):
+        # converted value must be one of the choices (if specified)
+        choices = action.choices
+        if choices is not None:
+            if isinstance(choices, str):
+                choices = iter(choices)
+            if value not in choices:
+                args = {'value': str(value),
+                        'choices': ', '.join(map(str, action.choices))}
+                msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+>               raise ArgumentError(action, msg % args)
+E               argparse.ArgumentError: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2606: ArgumentError
+
+During handling of the above exception, another exception occurred:
+
+tabs = <function tabs.<locals>.run_tabs at 0x107622480>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2358/test_tabs_is_not_paced_and_sen0')
+
+    def test_tabs_is_not_paced_and_sends_nothing_to_any_page(tabs, tmp_path):
+        """The current site is held for an hour and no pacing wait is allowed (an act there would refuse): `tabs` still
+        answers, leaves pacing.json as it was, and sends Chrome nothing but the target list and the session attach every
+        command makes."""
+        held = json.dumps({"next": {"x": time.time() + 3600}})
+        (tmp_path / "pacing.json").write_text(held)
+>       lines, code, browser = tabs(CHAIN, "C", ABX_MAX_WAIT="0")
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tabs.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_tabs.py:123: in run_tabs
+    run = cli.Run(cli.parser().parse_args(["tabs"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", **env})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1926: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1936: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:1967: in _parse_known_args2
+    self.error(str(err))
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2686: in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ArgumentParser(prog='abx', usage=None, description="abx: drive the agent's own visible Chrome window like a person. Li...ge (hand off to the user).", formatter_class=<class 'argparse.HelpFormatter'>, conflict_handler='error', add_help=True)
+status = 2
+message = "abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)\n"
+
+    def exit(self, status=0, message=None):
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+=========================== short test summary info ============================
+FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep]
+FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third]
+FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone]
+FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+FAILED tests/test_tabs.py::test_tabs_is_not_paced_and_sends_nothing_to_any_page
+5 failed, 841 passed in 74.13s (0:01:14)
+pytest exit 1

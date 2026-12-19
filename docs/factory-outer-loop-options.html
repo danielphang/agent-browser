@@ -1,0 +1,491 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Outer Loop Options and Recommendation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (72ch) that widens to 1080px for diagrams, tables and card grids. Top-down first, bottom-up second. */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --sunk: #e9eeec;
+  --fg: #16201d;
+  --muted: #55625e;
+  --line: #d3dbd8;
+  --accent: #0d6b87;      /* the agent / machine side */
+  --accent-soft: #d8eaf0;
+  --hand: #b5641a;        /* the human-like input side */
+  --hand-soft: #f6e6d6;
+  --ok: #2f7d4a; --ok-soft: #dcefe2;
+  --warn: #9a6a00; --warn-soft: #f6ecd0;
+  --bad: #a43a32; --bad-soft: #f5dedb;
+  --term-bg: #13201c; --term-fg: #d7e6e0; --term-dim: #86a199; --term-acc: #7cc7de;
+  --f-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+.prose { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.2rem; color: var(--fg); max-width: 60ch; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+/* header */
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding-block: 12px; }
+header.top .brand { font-family: var(--f-mono); font-weight: 500; font-size: 0.9rem; }
+header.top nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.86rem; }
+header.top nav a { color: var(--muted); text-decoration: none; }
+header.top nav a:hover { color: var(--accent); }
+
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px 32px; }
+.hero .copy { display: grid; gap: 18px; min-width: 0; }
+.hero svg { width: 100%; height: auto; display: block; }
+@media (max-width: 820px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 32px 16px; } }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.stat b { font-family: var(--f-display); font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+
+section { padding-block: 44px 8px; }
+section > .wrap { display: grid; gap: 20px; }
+.part { padding-block: 56px 0; }
+.part .wrap { border-top: 2px solid var(--fg); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.part .wrap span { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.figure svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.figure figcaption, .caption { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+svg text { font-family: var(--f-body); }
+svg .t { fill: var(--fg); font-size: 13px; }
+svg .tb { fill: var(--fg); font-size: 14px; font-weight: 600; font-family: var(--f-display); }
+svg .tm { fill: var(--muted); font-size: 11.5px; }
+svg .tmono { fill: var(--muted); font-size: 11px; font-family: var(--f-mono); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .box-hand { fill: var(--hand-soft); stroke: var(--hand); stroke-width: 1.4; }
+svg .box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+svg .box-bad { fill: none; stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .box-sunk { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .edge-acc { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+svg .edge-hand { stroke: var(--hand); stroke-width: 1.6; fill: none; }
+svg .edge-bad { stroke: var(--bad); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
+svg .ah { fill: var(--muted); }
+svg .ah-acc { fill: var(--accent); }
+svg .ah-hand { fill: var(--hand); }
+svg .ah-bad { fill: var(--bad); }
+svg .lbl-acc { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+svg .lbl-hand { fill: var(--hand); font-size: 11.5px; font-weight: 600; }
+svg .lbl-bad { fill: var(--bad); font-size: 11.5px; font-weight: 600; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h3 { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.93rem; }
+.card .proof { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.card .proof code { font-size: 0.95em; }
+
+.chip { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; white-space: nowrap; font-weight: 500; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+.chip.hand { background: var(--hand-soft); color: var(--hand); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+
+.term { background: var(--term-bg); color: var(--term-fg); font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.55; border-radius: 10px; padding: 16px 18px; overflow-x: auto; white-space: pre; margin: 0; }
+.term .c { color: var(--term-acc); }
+.term .d { color: var(--term-dim); }
+
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; }
+.shot img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.shot .cap { padding: 10px 14px; font-size: 0.84rem; color: var(--muted); }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+
+.never { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.never div { border: 1px dashed var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; background: var(--surface); }
+.never div b { color: var(--bad); font-weight: 600; display: block; font-size: 0.8rem; font-family: var(--f-mono); }
+
+.tellbar { display: grid; gap: 10px; }
+.tellrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 0.88rem; }
+.tellrow .bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--sunk); }
+.tellrow .bar i { display: block; height: 100%; }
+.tellrow .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+@media (max-width: 560px) { .tellrow { grid-template-columns: 1fr 34px; } .tellrow .bar { grid-column: 1 / -1; grid-row: 2; } }
+
+.growth { display: grid; gap: 10px; }
+.growth .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.88rem; }
+.growth .track { position: relative; height: 26px; }
+.growth .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; min-width: 44px; }
+
+.callout { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.93rem; }
+.callout.acc { border-left-color: var(--accent); background: var(--accent-soft); }
+dl.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 0.93rem; }
+dl.gloss dt { font-family: var(--f-mono); font-size: 0.85rem; font-weight: 500; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { margin-bottom: 6px; } }
+footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .pdot { animation: pop 0.5s ease-out both; }
+}
+@keyframes pop { from { opacity: 0.25; } to { opacity: 1; } }
+</style>
+<style>
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: 0; }
+.step .k { font-family: var(--f-display); font-size: 1.4rem; font-weight: 600; color: var(--accent); line-height: 1.1; }
+.step h3 { margin-bottom: 4px; }
+.step p { font-size: 0.93rem; }
+.step .meta { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+.decide { display: grid; gap: 12px; }
+.decide .q { background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 14px 16px; display: grid; gap: 6px; }
+.decide .q b { font-family: var(--f-display); font-size: 1.02rem; }
+.decide .q .rec { font-size: 0.9rem; }
+.decide .q .rec::before { content: "Recommendation: "; font-weight: 600; color: var(--accent); }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .vs, .grid3, .grid2 { grid-template-columns: 1fr; } }
+td.s { text-align: center; font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: 0.82rem; }
+td.s5 { background: var(--ok-soft); color: var(--ok); }
+td.s4 { background: color-mix(in srgb, var(--ok-soft) 55%, transparent); }
+td.s2 { background: color-mix(in srgb, var(--bad-soft) 55%, transparent); }
+td.s1 { background: var(--bad-soft); color: var(--bad); }
+tr.win td { font-weight: 600; border-top: 2px solid var(--accent); }
+tr.dq td { color: var(--muted); }
+.layer h3 small { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+.layer .pick { border-left: 3px solid var(--accent); padding-left: 10px; font-size: 0.93rem; }
+.layer .drop { font-size: 0.85rem; color: var(--muted); }
+.src { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">agent-browser / factory</div>
+    <nav aria-label="Sections">
+      <a href="#facts">Facts</a>
+      <a href="#options">Options</a>
+      <a href="#scores">Scores</a>
+      <a href="#layers">Layers</a>
+      <a href="#design">Design</a>
+      <a href="#review">Review</a>
+      <a href="#path">Path</a>
+      <a href="#decide">Decisions</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap" style="grid-template-columns:1fr">
+    <div class="copy">
+      <div class="eyebrow">Design review · outer loop · before loop 5 · 14 Dec 2026</div>
+      <h1>18 options, one recommendation: shifts over derived state</h1>
+      <p class="lede">You start short orchestrator sessions yourself, each doing one batch. They work out what to do next from GitHub, the branches and the evidence files, never from a conversation. The record holds only what cannot be worked out: the charter you set and what each batch cost. A headless runner waits until three smoke tests pass.</p>
+      <p class="muted small">Sources: Fable's original proposal (<a href="factory-proposal.html">factory proposal</a>), two independent proposers (Fable 5.2 and Opus 5.5) who did not see it, my own list written before reading theirs, and a docs check of the Claude Code pages. I checked the code claims against <code>burn-down.js</code>, <code>t_abx.py</code>, <code>INDEX.md</code> and the loop 4 run record.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>18</b><span>designs scored, 5 of them deliberately weak</span></div>
+      <div class="stat"><b>3 of 3</b><span>independent sources found the same two script bugs</span></div>
+      <div class="stat"><b>10 min</b><span>how long <code>claude -p</code> waits for a running workflow by default before it exits</span></div>
+      <div class="stat"><b>0</b><span>runners that survive a weekly limit. Only a budget check avoids it</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="facts">
+  <div class="wrap">
+    <h2>What the docs settled</h2>
+    <p class="prose">Several designs depended on Claude Code behaviour that the first proposal had marked unverified. These facts decided the ranking, so they come first. Sources are pages on code.claude.com/docs.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Fact</th><th>What it changes</th><th>Page</th></tr></thead>
+        <tbody>
+          <tr><td>In an interactive session, a workflow that hits a usage limit <b>pauses and continues</b> after the reset, if the reset is within 24 h (at most 3 times). In <code>claude -p</code>, the Agent SDK and background sessions it does <b>not</b> pause. The agent fails.</td><td>An interactive shift you start yourself survives a 5-hour limit, and a headless runner does not. Interactive shifts are the stronger runner here, not a stopgap.</td><td class="src">workflows, interactive-mode</td></tr>
+          <tr><td>A weekly limit that resets more than 24 h later fails the agent in every mode.</td><td>No runner choice fixes loop 4's failure. It takes a budget check before each batch, plus honest "interrupted" results.</td><td class="src">workflows</td></tr>
+          <tr><td><code>claude -p</code> waits for background workflows for <b>10 minutes</b> by default, then exits. <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code> removes the cap.</td><td>A headless ticker running an 8-issue batch would have been cut off. It must set this variable, and a multi-hour run is still untested.</td><td class="src">headless</td></tr>
+          <tr><td><code>/skill-name</code> works in <code>-p</code>. <code>disable-model-invocation</code> only stops Claude from invoking the skill on its own.</td><td><code>claude -p "/factory shift"</code> should work (inferred from two statements; still smoke-test it).</td><td class="src">headless, skills</td></tr>
+          <tr><td>After compaction, the <b>project-root CLAUDE.md</b> is reloaded, and SessionStart hooks matching <code>compact</code> run again, with their stdout added as context. AGENTS.md is not listed in the compaction table. PostCompact cannot add context.</td><td>The SessionStart hook is the documented re-injection path. A pointer in AGENTS.md alone may not survive compaction.</td><td class="src">context-window, hooks</td></tr>
+          <tr><td>The Python Agent SDK emits <code>RateLimitEvent</code> with <code>utilization</code> and <code>resets_at</code>. The statusline input carries <code>rate_limits</code>. The <code>-p</code> JSON output has no documented limit field.</td><td>A budget check is feasible in an interactive session (statusline) or an SDK runner. A <code>-p</code> runner is blind to the budget.</td><td class="src">agent-sdk/python, statusline, headless</td></tr>
+          <tr><td><code>claude --bg</code> sessions survive closing the terminal but not a reboot. <code>claude attach</code> and <code>claude logs</code> show them. They do not pause on limits.</td><td>A background session is a weaker version of the interactive shift, not a better runner.</td><td class="src">agent-view</td></tr>
+          <tr><td>Workflow <code>resumeFromRunId</code> works only in the same session, including after <code>claude --resume</code> of that session. A fresh session starts the workflow over.</td><td>Recovery must re-plan from durable state. Resume is a same-session bonus.</td><td class="src">workflows</td></tr>
+          <tr><td>The compaction threshold is configurable (<code>autoCompactWindow</code>). Opus and Fable run a 1M window, with auto-compaction near 400K.</td><td>Delaying compaction is possible, but it treats the symptom and leaves crash and limit exposure unchanged.</td><td class="src">model-config</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Still not documented: the exit code or JSON field that <code>-p</code> reports on a limit, whether the Agent SDK runs on a subscriber login, and whether a multi-hour workflow completes inside one <code>-p</code> process.</p>
+  </div>
+</section>
+
+<section id="options">
+  <div class="wrap">
+    <h2>Every option, including the weak ones</h2>
+    <p class="prose">Merged and deduplicated from the four sources. Each row keeps the one idea worth stealing even when the design loses. F = Fable proposer, O = Opus proposer, P = the first proposal, M = mine.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Design</th><th>From</th><th>Verdict</th><th>Idea worth stealing</th><th>Where it breaks</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Status quo plus the bug fixes</td><td>M</td><td><span class="chip bad">baseline</span></td><td>The fixes themselves (below)</td><td>Every crash, compaction and limit failure stays</td></tr>
+          <tr><td>2</td><td>Same long session plus a decisions file reloaded by a hook</td><td>F1 O1 M</td><td><span class="chip warn">stopgap</span></td><td>A decisions-owed list reloaded at every session start</td><td>The session is still the single point of failure; a 100 h call still reports "completed"</td></tr>
+          <tr><td>3</td><td>Bigger context, compaction later or off</td><td>M</td><td><span class="chip bad">reject</span></td><td>none</td><td>Delays the symptom; crash and limit exposure unchanged</td></tr>
+          <tr><td>4</td><td>Stop hook that keeps one session running forever</td><td>M</td><td><span class="chip bad">reject</span></td><td>none</td><td>Docs override a Stop hook after 8 blocks; it maximises context growth</td></tr>
+          <tr><td>5</td><td>One session per issue, resumed forever</td><td>F2 O7</td><td><span class="chip bad">disqualified</span></td><td>Issue number as the idempotency key for everything</td><td>Breaks the fresh-agent rule the inner loop depends on; 141 sessions, no portfolio view</td></tr>
+          <tr><td>6</td><td>Agent hierarchy: PM → lane leads → roles</td><td>F7</td><td><span class="chip bad">reject</span></td><td>Rebalancing work between lanes at run time</td><td>Today's design with more relays; loop 2 already failed on relayed authority</td></tr>
+          <tr><td>7</td><td>Two tiers: portfolio PM session plus disposable loop managers</td><td>O8</td><td><span class="chip acc">steal idea</span></td><td>The conversation you talk in never holds long work</td><td>Three prompt layers to keep consistent; charters drift from GitHub</td></tr>
+          <tr><td>8</td><td>Short shifts over a GitHub loop-record issue</td><td>P</td><td><span class="chip ok">base</span></td><td>outcome.json pushed before merge; planner table; idempotency rules</td><td>Five event kinds where two are enough; owed decisions kept in hand-offs</td></tr>
+          <tr><td>9</td><td>Shifts over repo files (STATE.md on main)</td><td>F3</td><td><span class="chip warn">lose</span></td><td>Ledger rows written per issue, not by a wrap-up agent</td><td>Every state update needs a PR to main; uncommitted state is lost</td></tr>
+          <tr><td>10</td><td>Each loop is a pull request</td><td>O3</td><td><span class="chip acc">steal idea</span></td><td>A loop is done only when its ledger merges</td><td>Many small decisions are clumsy as review threads; still needs a driver</td></tr>
+          <tr><td>11</td><td>Derived state, like a build graph: next step = missing or failing file</td><td>F9</td><td><span class="chip ok">core</span></td><td>"Done" means the file exists and passes <code>gate.py</code>, never that an agent said so</td><td>Merges, labels and filing are side effects that need a GitHub lookup; scans have no target file</td></tr>
+          <tr><td>12</td><td>Append-only event log on a branch</td><td>O9</td><td><span class="chip warn">lose</span></td><td>Ledger built from events, not from a final agent</td><td>A second worktree for little gain over an issue's comments</td></tr>
+          <tr><td>13</td><td>launchd ticker running <code>claude -p</code></td><td>F4 O4</td><td><span class="chip warn">later</span></td><td>Record every launched session id so resume works from outside</td><td>No pause on limits, blind to budget, 10-minute wait cap, permission refusals with no one watching</td></tr>
+          <tr><td>14</td><td>Background session runner (<code>claude --bg</code>)</td><td>M</td><td><span class="chip bad">reject</span></td><td><code>claude attach</code> to watch a shift</td><td>No limit pause, dies on reboot; nothing over an interactive shift</td></tr>
+          <tr><td>15</td><td>Self-hosted GitHub Actions runner on the Mac</td><td>F8</td><td><span class="chip bad">reject</span></td><td>Your comment is the resume trigger</td><td>A new always-on service; unclear minutes billing; may not reach the GUI session's Chrome</td></tr>
+          <tr><td>16</td><td>Agent SDK supervisor program (uv, Python)</td><td>F5 O5</td><td><span class="chip warn">later</span></td><td>Outcome type has <code>died</code> and <code>paused-limit</code>; port leases instead of lanes</td><td>Rewrites the part that works (5–14 days); subscriber login for the SDK unverified</td></tr>
+          <tr><td>17</td><td>SQLite scheduler daemon with dashboard</td><td>F6 O6</td><td><span class="chip bad">reject</span></td><td>Refuse to start work the remaining budget cannot finish</td><td>A second source of truth next to GitHub; weeks to build, then upkeep</td></tr>
+          <tr><td>18</td><td>Shifts only while the owner is at the Mac</td><td>O10</td><td><span class="chip acc">steal idea</span></td><td>Interactive sessions get the limit pause; run focus-touching issues unlocked</td><td>Throughput is tied to your hours</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Policy add-ons <span class="chip hand">apply to any runner</span></h3>
+      <ul>
+        <li><b>Charter chosen by you</b> (P, F, O): you rank the loop's 10–15 issues; the cap is spent on your order, not the filer's.</li>
+        <li><b>Intake gate</b> (O2): the filer may file at most as many issues as the last batch merged; the rest get a <code>parked</code> label.</li>
+        <li><b>Budget reserve</b> (F10, O6): refuse a batch the remaining weekly budget cannot finish, and keep the close-out budget in reserve.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="scores">
+  <div class="wrap">
+    <h2>Scores</h2>
+    <p class="prose">1 to 5 per criterion, my judgment from the facts above. The weights reflect what failed in loops 1–4. Crash and compaction, limits and your leverage weigh 3. Your time, build cost, checkpoints and reliance on untested behaviour weigh 2. Raw throughput weighs 1, because lane balance is a product fix any design can take. The maximum is 90.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Design</th><th class="num">Crash / compaction ×3</th><th class="num">Limits ×3</th><th class="num">Owner leverage ×3</th><th class="num">Owner time ×2</th><th class="num">Build cost ×2</th><th class="num">Checkpoints ×2</th><th class="num">Untested risk ×2</th><th class="num">Throughput ×1</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          <tr class="win"><td>★</td><td>Synthesis: shifts over derived state</td><td class="s s5">5</td><td class="s s5">5</td><td class="s s5">5</td><td class="s">3</td><td class="s">3</td><td class="s s5">5</td><td class="s s4">4</td><td class="s s4">4</td><td class="num">79</td></tr>
+          <tr><td>18</td><td>Owner-present shifts</td><td class="s">3</td><td class="s s5">5</td><td class="s s5">5</td><td class="s s1">1</td><td class="s s5">5</td><td class="s s5">5</td><td class="s s5">5</td><td class="s s2">2</td><td class="num">73</td></tr>
+          <tr><td>8</td><td>Shifts over a loop-record issue (P)</td><td class="s s5">5</td><td class="s s4">4</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s s4">4</td><td class="s s4">4</td><td class="s">3</td><td class="num">70</td></tr>
+          <tr><td>11</td><td>Derived state</td><td class="s s5">5</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s">3</td><td class="s s4">4</td><td class="s s5">5</td><td class="s">3</td><td class="num">69</td></tr>
+          <tr><td>10</td><td>Loop as a PR</td><td class="s s4">4</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s s4">4</td><td class="s s4">4</td><td class="s s5">5</td><td class="s">3</td><td class="num">68</td></tr>
+          <tr><td>16</td><td>Agent SDK supervisor</td><td class="s s5">5</td><td class="s s5">5</td><td class="s">3</td><td class="s s5">5</td><td class="s s1">1</td><td class="s s4">4</td><td class="s s2">2</td><td class="s s5">5</td><td class="num">68</td></tr>
+          <tr><td>12</td><td>Event log on a branch</td><td class="s s4">4</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s">3</td><td class="s s4">4</td><td class="s s5">5</td><td class="s">3</td><td class="num">66</td></tr>
+          <tr><td>9</td><td>Shifts over STATE.md</td><td class="s">3</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s">3</td><td class="s s4">4</td><td class="s s5">5</td><td class="s">3</td><td class="num">63</td></tr>
+          <tr><td>17</td><td>SQLite daemon</td><td class="s s4">4</td><td class="s s4">4</td><td class="s s2">2</td><td class="s s5">5</td><td class="s s1">1</td><td class="s s4">4</td><td class="s">3</td><td class="s s4">4</td><td class="num">60</td></tr>
+          <tr><td>15</td><td>Self-hosted Actions runner</td><td class="s s4">4</td><td class="s s2">2</td><td class="s s4">4</td><td class="s s5">5</td><td class="s">3</td><td class="s s4">4</td><td class="s s1">1</td><td class="s">3</td><td class="num">59</td></tr>
+          <tr><td>7</td><td>Two-tier PM + loop managers</td><td class="s">3</td><td class="s">3</td><td class="s s4">4</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s s2">2</td><td class="s">3</td><td class="num">57</td></tr>
+          <tr><td>13</td><td>launchd + <code>claude -p</code></td><td class="s s4">4</td><td class="s s2">2</td><td class="s">3</td><td class="s s5">5</td><td class="s">3</td><td class="s">3</td><td class="s s2">2</td><td class="s s4">4</td><td class="num">57</td></tr>
+          <tr><td>14</td><td>Background session runner</td><td class="s">3</td><td class="s s2">2</td><td class="s">3</td><td class="s s4">4</td><td class="s s4">4</td><td class="s">3</td><td class="s">3</td><td class="s">3</td><td class="num">55</td></tr>
+          <tr><td>2</td><td>Long session + notes</td><td class="s s2">2</td><td class="s s2">2</td><td class="s s2">2</td><td class="s s4">4</td><td class="s s5">5</td><td class="s s1">1</td><td class="s s5">5</td><td class="s s2">2</td><td class="num">50</td></tr>
+          <tr class="dq"><td>5</td><td>Session per issue (disqualified)</td><td class="s">3</td><td class="s">3</td><td class="s s1">1</td><td class="s">3</td><td class="s s4">4</td><td class="s s2">2</td><td class="s">3</td><td class="s">3</td><td class="num">48</td></tr>
+          <tr><td>1</td><td>Status quo + fixes</td><td class="s s1">1</td><td class="s s2">2</td><td class="s s1">1</td><td class="s s5">5</td><td class="s s5">5</td><td class="s s1">1</td><td class="s s5">5</td><td class="s s2">2</td><td class="num">46</td></tr>
+          <tr><td>3</td><td>Bigger context</td><td class="s s1">1</td><td class="s s1">1</td><td class="s s1">1</td><td class="s s5">5</td><td class="s s5">5</td><td class="s s1">1</td><td class="s s4">4</td><td class="s s2">2</td><td class="num">41</td></tr>
+          <tr><td>6</td><td>Agent hierarchy</td><td class="s s1">1</td><td class="s s1">1</td><td class="s s2">2</td><td class="s s4">4</td><td class="s">3</td><td class="s s2">2</td><td class="s">3</td><td class="s">3</td><td class="num">39</td></tr>
+          <tr><td>4</td><td>Immortal session via Stop hook</td><td class="s s1">1</td><td class="s s1">1</td><td class="s s1">1</td><td class="s s5">5</td><td class="s s4">4</td><td class="s s1">1</td><td class="s s2">2</td><td class="s s2">2</td><td class="num">35</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>What the ranking says</h3>
+        <ul>
+          <li>The top five all keep state outside the conversation. The bottom five all keep it inside. That is the whole decision.</li>
+          <li>Owner-present shifts score high on everything except your time. The synthesis is that design plus a durable record, so a missed shift costs nothing.</li>
+          <li>Headless runners lose points on limits. Docs say they fail where an interactive session would pause.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sensitivity</h3>
+        <ul>
+          <li>Raise "owner time" to ×5 and the SDK supervisor (#16) moves to second, behind only the synthesis. That is why it is the stage-2 runner, not a rejected one.</li>
+          <li>Raise "build cost" to ×4 and the long session with notes (#2) still ends in the lower half. It is a one-day stopgap at most.</li>
+          <li>Neither change lifts a conversation-held design (#1–4) above any durable-record design (#8–12).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="layers">
+  <div class="wrap">
+    <h2>Three separate choices, not one</h2>
+    <p class="prose">Every design above is a bundle of three independent choices. Choosing each one on its own merits gives the synthesis.</p>
+    <div class="grid3">
+      <div class="card layer">
+        <h3>Record <small>where state lives</small></h3>
+        <p class="pick">Derived from GitHub, the branches and the evidence files. A <code>factory-run</code> issue holds only what cannot be derived: your charter and each batch's run id, cost and stop reason.</p>
+        <p class="drop">Not chosen: the conversation (#1–4); STATE.md on main (#9), which needs a PR per update; SQLite (#17), a second source of truth; a branch event log (#12), which adds a worktree for nothing.</p>
+      </div>
+      <div class="card layer">
+        <h3>Runner <small>who starts each shift</small></h3>
+        <p class="pick">You, by typing <code>/factory shift</code> in a new interactive session. It survives 5-hour limits, and you see refusals. Stage 2, once proven: an SDK runner or launchd with <code>-p</code>.</p>
+        <p class="drop">Not chosen yet: <code>-p</code> ticker (#13), which has no limit pause and a 10-minute wait cap. Rejected: <code>--bg</code> (#14), Actions (#15), daemon (#17), hierarchy (#6).</p>
+      </div>
+      <div class="card layer">
+        <h3>Policy <small>what work, how much</small></h3>
+        <p class="pick">You rank 10–15 issues per loop. Scans are off for loop 5, then run behind an intake gate. A budget check reserves close-out before each batch.</p>
+        <p class="drop">Not chosen: filer-ordered work, which took 136 issues in and merged 40, and unlimited scans.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="design">
+  <div class="wrap">
+    <h2>The recommended design</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Piece</th><th>What it is</th><th>Taken from</th></tr></thead>
+        <tbody>
+          <tr><td>Inner pipeline</td><td>Unchanged: coder → verifier → reviewer → gatekeeper, fresh agents, <code>verdict.json</code>, <code>gate.py</code></td><td>all sources agree</td></tr>
+          <tr><td><code>factory.py plan</code> / <code>status</code></td><td>Pure function of GitHub, branches and evidence. It works out each issue's next step (new, carry, verify, ready, high, skip) and the decisions owed. No writes.</td><td>#11, P's planner table</td></tr>
+          <tr><td><code>outcome.json</code></td><td>Written by the gatekeeper with the head SHA, pushed <b>before</b> <code>gh pr merge</code>. A missing or stale file means the attempt was interrupted.</td><td>P</td></tr>
+          <tr><td>Loop record</td><td>One <code>factory-run</code> issue. The body is the charter: ranked issues, cap, batch size, budget reserve, scans on or off. The comments are two event kinds, <code>batch-launched</code> and <code>batch-result</code> (run id, attempts, tokens, hours, status, <code>not_before</code>). Everything else is derived.</td><td>P, cut from five event kinds to two</td></tr>
+          <tr><td>Ledger</td><td><code>ledger.py</code> generates <code>INDEX.md</code> rows from <code>outcome.json</code>. The ledger PR says <code>Closes #&lt;loop issue&gt;</code>, so a loop is done only when its ledger merges. No wrap-up agent.</td><td>P, #10, #9</td></tr>
+          <tr><td>Your inbox</td><td>Every decision owed is a <code>needs-user</code> issue, or a PR comment with that label, with numbered options. You answer by comment, from a phone if you like. The planner lists open ones at every boot.</td><td>O2</td></tr>
+          <tr><td><code>/factory</code> skill</td><td><code>status</code> (read-only; safe in any session, including one you chat in) · <code>shift</code> (lock, reconcile, one batch or one loop step, post the event, stop) · <code>new-loop</code></td><td>P, #7</td></tr>
+          <tr><td>Honest results</td><td>Any null from a required agent marks the issue <code>interrupted</code>. Two nulls in a row halt the batch. The batch status comes from the script, never from "completed".</td><td>all three sources</td></tr>
+          <tr><td>Budget check</td><td>A statusline command copies <code>rate_limits</code> to a local file. A shift refuses a batch when the remaining weekly budget, less a close-out reserve, cannot cover it. Measure the cost per attempt on batch 1 before trusting the rule.</td><td>F10, O6, docs</td></tr>
+          <tr><td>SessionStart hook</td><td><code>startup|resume|compact</code> runs <code>factory.py status --brief</code>. This is the documented way to put state back after compaction.</td><td>P, docs correction</td></tr>
+          <tr><td>Integration slots</td><td>Product PRs: read the CDP port from an env var, key <code>ALL_CHECKS</code> by name, take a port from a small lock pool. Lanes go away.</td><td>O5 port leases, P step 7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre class="term"><span class="d"># a shift, start to finish (you type the first line in a new session)</span>
+<span class="c">/factory shift</span>
+lock ok · loop issue #350 (loop 5) · charter: 12 issues, cap 12, batch 6, reserve 15%
+reconcile: last batch wf_…  result posted · 0 orphans · main d2ab187 clean
+inbox: 2 decisions owed (#193 test ruling, #344 parked intake)
+plan: 6 attempts → #175 carry, #189 carry, #146 verify, #111 new, #104 new, #165 high
+budget: 41% weekly used, batch forecast 9%, reserve 15% → go
+<span class="d">… one Workflow call, 6 attempts, each pushes outcome.json …</span>
+batch-result posted: 4 merged, 1 left-open (next: fix-wave), 1 interrupted
+handoff: next shift = 1 more batch (6 left) · unlock · stop</pre>
+    <p class="muted small">Illustrative output. The issue and loop numbers are placeholders.</p>
+  </div>
+</section>
+
+<section id="review">
+  <div class="wrap">
+    <h2>Review of the first proposal</h2>
+    <div class="vs">
+      <div class="card">
+        <h3>Holds up <span class="chip ok">keep</span></h3>
+        <ul>
+          <li>The verdict: inside right, outside wrong. All three independent sources reached it.</li>
+          <li>Its measurements: lanes 45 vs 6, the 103 h call, the false "completed", the capped bug at <code>burn-down.js:127</code>. I re-checked them; the run record shows 39 merged, 12 left-open, 1 merge-refused and 1 blocked.</li>
+          <li><code>outcome.json</code> before merge, the planner table, the idempotency rules, deleting the wrap-up agent, batches bounded by count.</li>
+          <li>Rejecting agent teams, cloud routines, <code>/loop</code> and a daemon. The docs check supports each one.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Change <span class="chip warn">revise</span></h3>
+        <ul>
+          <li><b>The runner.</b> It treated the headless runner as the goal and interactive shifts as the start. The docs reverse that for limits: interactive pauses, headless fails. It also missed the 10-minute <code>-p</code> wait cap.</li>
+          <li><b>Less record.</b> Five event kinds become two. Phase and shift-start can be derived from artifacts that exist.</li>
+          <li><b>Owed decisions</b> move from <code>handoff.open_decisions</code> to inbox issues. One home, which you can read.</li>
+          <li><b>Done means merged.</b> The ledger PR closes the loop issue.</li>
+          <li><b>Budget and intake</b> move from optional extras to charter fields.</li>
+          <li><b>Correction:</b> it said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md, so the hook carries that job.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Fix regardless of design</th><th>Where</th><th>Found by</th></tr></thead>
+        <tbody>
+          <tr><td><code>capped</code> ignores the reviewer loop's cap, so 5 PRs stayed open instead of merging with a follow-up</td><td><code>burn-down.js:127</code>, <code>:140</code></td><td>P, O, F</td></tr>
+          <tr><td>A dead filer reads as "nothing new to file; stopping"</td><td><code>burn-down.js:311-313</code></td><td>P, O, F</td></tr>
+          <tr><td>All ledger rows come from one final agent; loops 2 and 4 have no section in <code>INDEX.md</code></td><td><code>burn-down.js:325-334</code></td><td>P, O, F</td></tr>
+          <tr><td>The integration port is a literal, so only one integration run at a time</td><td><code>stealth-check/t_abx.py:44</code></td><td>P, O, F</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="path">
+  <div class="wrap">
+    <h2>Path, each step with its proof</h2>
+    <div>
+      <div class="step"><div class="k">0</div><div><h3>Close loop 4 from its record</h3><p>Generate its ledger rows from the run record. File each owed decision (#193 ruling and the rest) as an inbox item. Give each of the 13 open PRs a next step.</p><p class="meta">Proof: INDEX.md has a loop 4 section, and no owed decision exists only in this conversation.</p></div></div>
+      <div class="step"><div class="k">1</div><div><h3>Script fixes and a slim result</h3><p>Fix <code>capped</code>. A null means interrupted, and two nulls halt the batch. Return about 1 KB.</p><p class="meta">Proof: a 1-issue smoke batch; skip two agents by hand and the batch returns <code>interrupted</code> and starts nothing new.</p></div></div>
+      <div class="step"><div class="k">2</div><div><h3><code>outcome.json</code> + <code>ledger.py</code>, delete the wrap-up agent</h3><p class="meta">Proof: running <code>ledger.py</code> twice gives an identical file; kill a batch mid-issue and the merged issues still have rows.</p></div></div>
+      <div class="step"><div class="k">3</div><div><h3><code>factory.py</code>, the loop issue, <code>/factory</code>, the SessionStart hook</h3><p>The hook edits <code>.claude/settings.json</code>, so it goes through review like any other change.</p><p class="meta">Proof, the crash drill: start a batch, kill the session, open a fresh one, run <code>/factory status</code>. Its plan must match what you would derive from GitHub by hand.</p></div></div>
+      <div class="step"><div class="k">4</div><div><h3>Loop 5 as shifts</h3><p>You rank the issues, scans are off, batches of 6, budget check on.</p><p class="meta">Proof: loop 5 finishes as several shifts, none of them compacts, and the ledger PR closes the loop issue.</p></div></div>
+      <div class="step"><div class="k">5</div><div><h3>Integration slots (product PRs through the normal pipeline)</h3><p class="meta">Proof: two integration runs overlap in the next run record without collisions. First test whether two throwaway Chromes disturb the focus checks.</p></div></div>
+      <div class="step"><div class="k">6</div><div><h3>Optional: a headless runner</h3><p>Only after three smoke tests: <code>/factory</code> runs under <code>-p</code>; a multi-hour batch completes with <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code>; and a known limit stop is detected. Prefer the SDK runner if it accepts your subscriber login, because it sees <code>RateLimitEvent</code>.</p><p class="meta">Proof: one overnight batch with no human present, and an honest <code>batch-result</code> either way.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What to revisit as it grows</h2>
+    <div class="grid2">
+      <div class="card"><ul>
+        <li><b>A second machine:</b> the local lockfile becomes a lease on the loop issue.</li>
+        <li><b>Headless hours outweigh your time:</b> build the SDK runner (#16). The planner and record carry over unchanged.</li>
+      </ul></div>
+      <div class="card"><ul>
+        <li><b>The backlog keeps growing after the intake gate:</b> that is a product-direction question for you, not a factory setting.</li>
+        <li><b>A product measure:</b> run the same naive-agent tasks at the start and end of each loop, so the factory is judged on abx and not on its merge count.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="wrap">
+    <h2>Decisions for you</h2>
+    <div class="decide">
+      <div class="q"><b>1. Adopt "shifts over derived state" and build steps 0–3 as small PRs?</b><span class="rec">Yes. Each step is useful on its own and has its own proof, and steps 0–3 remove every crash and compaction failure seen so far.</span></div>
+      <div class="q"><b>2. Who starts shifts for loop 5: you, or a headless runner built now?</b><span class="rec">You, by typing <code>/factory shift</code>. It survives 5-hour limits, costs nothing to build, and a missed shift loses nothing. Build the headless runner after loop 5, once the smoke tests pass.</span></div>
+      <div class="q"><b>3. Does loop 5 work your ranked list of 10–15 issues with scans off?</b><span class="rec">Yes. 141 issues are open, and 97 of them were filed by the factory during loop 4.</span></div>
+    </div>
+  </div>
+</section>
+

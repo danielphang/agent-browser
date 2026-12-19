@@ -1,0 +1,80 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave rvf1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation; no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 287 (body, no comments); gh pr view 322",
+    "evidence/issues/287-wheel-under-pointer/INTENT.md, REPORT.md, r1-review/{verdict.json,busytell.txt,tellrepro.py,www-extra/busytell.html}, r1-verifier/verdict.json, rf1-coder/{verdict.json,latency.txt,timing.txt,repro.py,table.py}, r2-verifier/{verdict.json,compare_it.py,integration.txt}",
+    "abx/abx/page.py (Tab.wheel, move_to, box, click_node and its moved(), _wheel_toward, _wheel_point, _wheel_across), abx/abx/human.py scroll_steps, abx/abx/cli.py cmd_scroll, abx/tests/test_wheel_point.py, stealth-check/t_abx.py (in_window, keys_in, checks 112-114)",
+    "DECISIONS.md (#287, #287 fix wave), TELLS.md C7/C11, DESIGN-abx.md click section",
+    "gh issue view 209"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 9625e1e4 (working tree = HEAD for abx/): 749 passed, exit 0; test_wheel_point.py 10 passed in 30 of 30 repeats",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "new test red before the fix: test_no_wheel_step_reaches_the_page_just_after_one_of_its_long_tasks_ends fails at a01bd311 (14 steps within 8 ms after a task ends) and on main debea4a4 (4: the first step of each burst); the other 9 pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "the gap only after the read (step, read, gap) fails the new test 10 of 10 on the first step of each burst, so the gap goes before each step",
+      "result": "pass",
+      "evidence": "mutant-gap-after-read.txt"
+    },
+    {
+      "name": "main vs branch on the finding's reproduction (reviewer's tellrepro.py and busytell.html unchanged, 4 runs each interleaved): branch 0 of 20-22 steps within 8 ms after a long task, 18-22 inside one; main 3 and 11-15; r1 HEAD before 17-18 and 0 (busytell-head-before.txt); every far click lands on both",
+      "result": "pass",
+      "evidence": "busytell-after.txt"
+    },
+    {
+      "name": "main vs branch, idle far click: far.html interleaved n=8, 1440x900: median 5.78 s fix vs 5.57 s main vs 5.54 s r1 HEAD, 24 of 24 land (with the 40 ms re-read, 6.37 s vs 5.42 s, n=4: timing-poll40.jsonl)",
+      "result": "pass",
+      "evidence": "timing.txt"
+    },
+    {
+      "name": "integration t_abx.py at 9625e1e4 (lane A, screen locked): 205 PASS, 1 FAIL, 5 not exercised. The FAIL is check 114 (#164 RV1) with open #209's signature: its keys start with check 113's last keyup ('u','e','latefield2') caught by the 300 ms lead pad, and the combobox got its one click and its keys (Banana); it passed in the rf1 and r2 runs. Checks 199-206 (#287, the issue's proof) all PASS; no other check main passes fails",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks in t_abx.py",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost com.apple.loginwindow before the run (screen-state.txt); 5 checks NOT-EXERCISED in integration.txt"
+    },
+    {
+      "name": "t_abx comparison: main (r1-coder/it-red) vs this run and r2's: the only check PASS on main and not here is the #209-signature check; the 8 #287 checks go FAIL or new to PASS",
+      "result": "pass",
+      "evidence": "compare-it.txt"
+    },
+    {
+      "name": "tests untouched since the r1 tests commit 92289a1d: 114 added lines, 0 removed or changed (7015f5e2 and a79dacff only); no merges, so no ruling is due",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no new automation tell from the change: no CDP method name and no input event type on a changed line of a79dacff..9625e1e4; test_allowlist.py 5 passed",
+      "result": "pass",
+      "evidence": "tells.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C287-RVF1-1",
+      "severity": "nit",
+      "lens": "performance",
+      "location": "abx/abx/page.py Tab.wheel and click_node.moved",
+      "claim": "Two costs of the per-step box read stay. On an idle page each step now also waits for the box to move after it (11-14 ms, re-read every 16 ms): far.html's far click is about 0.2 s slower than main's (median 5.78 s vs 5.57 s, n=8). On a page busy 400 ms of every 450 the far click takes one step per long task, 18.45-21.15 s against main's 15.3-17.1 s, every click landing (r2's nit V287-R2-1, unchanged in kind).",
+      "evidence": "timing.txt; busytell-after.txt",
+      "reproduced": true,
+      "fix": "None needed for merge."
+    }
+  ],
+  "summary": "Review fix wave for R287-R1-1 (blocking: wheel steps paced to the page's long tasks). Cause: Tab.wheel sent each step the moment the box read after the previous step answered, and Chrome answers that read only between the page's tasks. Fix (9625e1e4, two lines moved and one poll constant): each step waits its 30-90 ms gap before it goes out, which also covers the first step of each burst (paced to the page on main too); the box is re-read every 16 ms instead of 40, because the read now comes right after the step, before the box moves (with 40 ms the idle far click cost 0.95 s more). On the reviewer's own reproduction the branch now has 0 of about 20 steps just after a long task, 18-22 inside one (main 3 and 11-15). New unit test with a busy fake page: red at a01bd311 and on main, green in 30 of 30 repeats; the gap-after-read variant fails it. Unit 749 passed. t_abx at 9625e1e4: 205 PASS, 1 FAIL (#209-signature flake in check 114), 5 not exercised (screen locked); checks 199-206 PASS. Test lines only added. Not fixed, pre-existing: a click's press still goes out right after the re-check read the page held (busypress.txt), proposed as a follow-up issue."
+}

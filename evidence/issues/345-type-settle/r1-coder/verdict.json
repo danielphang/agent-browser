@@ -1,0 +1,123 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 345 (body, no comments); gh issue view 340, 209, 149 (flake trackers)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments; cursor-team-kit deslop/SKILL.md",
+    "abx/abx/cli.py (whole file)",
+    "abx/abx/page.py (SETTLE_JS, Tab.__init__, _world, eval, read, settle, move_to, keys, type_text)",
+    "abx/abx/human.py key_timings; abx/abx/chrome.py frontmost, user_data_dir, restore_front",
+    "abx/tests/test_type.py (whole file), test_settle.py, test_it_coverage.py, test_it_scripts.py (head)",
+    "stealth-check/t_abx.py (header, check, abx, keys_in, clicks_in, ref, ALL_CHECKS, check_date_field, check_wait_popup, the #164 V1/RV1 checks, run_checks), server.py, www/select.html, www/waitpopup.html, www/probe.js (event log, post)",
+    "skills/browser/SKILL.md (loop, page patterns, act output, type entry); README.md command table; DESIGN-abx.md (settle, type, press); DECISIONS.md (#233-#290 entries)",
+    "evidence/issues/290-download-report (INTENT.md, r1-coder/verdict.json, repro/e2e.py)",
+    "abx/tests/test_settle.py run_settle (the fake-clock driver slow-list.py copies)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the fix: tests commit 39bb134d on main's abx code (41c5f953): the --settle test fails because main has no way to settle after typing (`unrecognized arguments: --settle`, exit 2); the no-flag test passes, as on main; 770 others pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite at 42908faf: 771 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit: with a fake Chrome on a fake clock, `type e7 \"San F\" --settle` reads the page only after its last key event and returns only after the page shows its suggestions; without --settle nothing reaches Chrome after the last key. Mutations: no settle (fails), settle giving up at 0.6 s (fails), settle without the flag (the no-flag test fails, with 16 older tests whose fakes do not answer the poll)",
+      "result": "pass",
+      "evidence": "mutation.txt"
+    },
+    {
+      "name": "issue proof, integration: checks 217 and 218, `abx type <ref> \"San F\" --settle` then `abx snapshot` at once lists the three options, and the page saw one mousedown and the keydowns of `San F`: 3 of 3 fresh loads in each of 4 runs (12 of 12)",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "issue proof, measured: 10 runs per field, main `type` vs branch `type --settle`: median whole `type` +1.31 s (combobox) and +1.32 s (plain); last key to end +1.52 s and +1.52 s; the always-settle prototype gave +1.72/+1.65 s and +1.57/+1.55 s. Over 1 s, so the flag form ships",
+      "result": "pass",
+      "evidence": "measure/settle-flag.txt"
+    },
+    {
+      "name": "issue proof, no input during the settle: the probe on typesettle.html logged the keydowns `San F`, five trusted input events and one mousedown per load, no hidden or unfocused input, no programmatic focus; probe-wide checks A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11, B3 pass in run 1",
+      "result": "pass",
+      "evidence": "settle-probe.txt"
+    },
+    {
+      "name": "issue proof, docs: SKILL.md's `type` entry and a new suggestion-box pattern say `--settle` waits for the page to settle, and that a list slower than about 1.5 s can still be missing; README and DESIGN-abx.md name the flag; DECISIONS.md records the measurement and the outcome",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "main-vs-branch regression run (measure/settle-flag): main and branch both exit 0 in 20 of 20 `type`s, keydowns `San F` and one press in every run; main's snapshot right after `type` lists 0 of 10 suggestions, the branch's after `type --settle` 10 of 10; main does better on nothing",
+      "result": "pass",
+      "evidence": "measure/settle-flag.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A, screen locked, repeat 1 at 42908faf: 217 PASS, 0 FAIL, 6 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration-2.txt"
+    },
+    {
+      "name": "integration flakes: runs 1, 3 and 4 each failed one check outside this diff: 113 (0 of 3 repeats fail; #209), 63 (#149), 114 (#209). Each is a tracked flake that also fails on main",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 39bb134d -- abx/tests stealth-check/t_abx.py` is empty; the tests commit removes 0 lines; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "allowlist: no CDP method added (settle's reads use the allowlisted Runtime.evaluate and Page.createIsolatedWorld); test_allowlist.py passes in the full suite",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and screen-state-2/3/4.txt show com.apple.loginwindow; integration*.txt list 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C345-1",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py keys_in (pad_ms=300), checks 113 and 114; check_wait_popup (check 63)",
+      "claim": "Three tracked flakes each failed once across this PR's four integration runs: checks 113 and 114, whose 300 ms key-window pad caught the previous `type`'s keyup (292 ms and 269 ms before the command's start), and check 63, whose popup opens at 4 s inside a ~5 s user-activation window. They fail on main too. Comments go on #209 and #149; no new issue.",
+      "evidence": "flakes.txt, flake-113.txt",
+      "reproduced": true
+    },
+    {
+      "id": "C345-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments and cursor-team-kit's deslop were applied by hand. The code change adds no comment; the fixture's one comment was deleted before the tests commit; the tests follow test_type.py's section-header and docstring style."
+    },
+    {
+      "id": "C345-3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.settle (nav_s=1.5), as `type --settle` uses it",
+      "claim": "`type --settle` misses a list that first shows more than 1.5 s after the settle starts: settle returns once the page has stayed the same for two polls past nav_s, as it does for `press`. SKILL.md now says to snapshot again a moment later. Waiting for the list itself (a listbox or aria-expanded) would be a different design; not proposed as an issue.",
+      "evidence": "slow-list.txt",
+      "reproduced": true
+    }
+  ],
+  "deviations": [
+    {
+      "design_ref": "issue #345 Change: `type` settles after the last key like `press`",
+      "what": "The settle ships behind `type --settle`; plain `type` returns at its last key as on main",
+      "assessment": "accepted",
+      "reason": "The issue's own decision rule: over 1 s median added time per `type` on the fixture, the flag form ships. Measured +1.31 to +1.72 s (whole type) and +1.52 to +1.57 s (last key to end), both fields. Recorded in DECISIONS.md."
+    }
+  ],
+  "summary": "Measured first: a prototype that always settled after typing added +1.72 s (combobox) and +1.65 s (plain field) to the median `type` on the new fixture, over the issue's 1 s rule, so `type --settle` ships and plain `type` stays as on main. Fix: the flag plus `if self.args.settle: await self.settle(nav_s=1.5)` in cmd_type (+4 lines, cli.py). Tests first (39bb134d, added lines only): two unit tests in test_type.py (red on main), t_abx.py checks 217/218 and stealth-check/www/typesettle.html. Proof: 771 unit tests pass; checks 217/218 pass 12 of 12 fresh loads over 4 integration runs; main's snapshot after `type` lists 0 of 10 suggestions, the branch's after `type --settle` 10 of 10; the settle sends no input. Docs: SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md. Integration runs 1, 3 and 4 each failed one tracked flake (#209, #149) outside the diff; repeat 1 passed clean."
+}

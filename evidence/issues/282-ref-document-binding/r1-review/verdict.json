@@ -1,0 +1,54 @@
+{
+  "stage": "issue-282-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 282 (body, Done-when; no comments); gh pr view 308 (title, body)",
+    "git diff origin/main...HEAD, whole (r1-review/reviewed-diff.txt): abx/abx/cli.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/rows.html, booking.html, step.html, abx/tests/test_stale_ref.py, test_frames.py, test_select.py, test_snapshot.py, test_type.py",
+    "abx/abx/cli.py act, check_ref, frame_tab, ref_tab, on_ref, read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait, cmd_click/hover/type/select/upload; abx/abx/page.py Tab._world/eval/read/location; abx/abx/pace.py Pacer.before; TELLS.md B13, B14",
+    "evidence/issues/282-ref-document-binding/REPORT.md, r1-coder/red.txt, r1-verifier/verdict.json, gate.txt, head.txt, integration.txt (#282 lines, SUMMARY), repro-main.txt, repro-branch.txt (cases A-H), vrepro.py, unit.txt, screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 22e5e755 (cd abx && uv run pytest -q): 718 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges 1b72c51b..HEAD -- abx/tests stealth-check/t_abx.py shows only added lines (5d1719ff, +14 in test_stale_ref.py), no merge commits; the 7 lines the tests commit changed are ruled in DECISIONS.md (`Ruling: #282 test lines changed`)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof + main-vs-branch (opened the raw files): main presses `Cancel 8:10 AM` for the old `Cancel 9:20 AM` ref and step 2's `Pay $450 now` for step 1's `Help`; branch refuses both with `clicked: nothing` and the replaceState/#fragment refs click their own button; unit red on main for the issue's reason (r1-coder/red.txt: ('None', 39, [... 'Cancel 8:10 AM']) != ('stale ref, run snapshot', 0, []))",
+      "result": "pass",
+      "evidence": "../r1-verifier/repro-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py, verifier's run at c1d925c3 (code identical at HEAD: only DECISIONS.md and evidence changed since): 189 PASS, 0 FAIL; checks 187-189 PASS",
+      "result": "pass",
+      "evidence": "../r1-verifier/integration.txt"
+    },
+    {
+      "name": "focus checks (frontmost restored after launch, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "../r1-verifier/screen-state.txt: com.apple.loginwindow (screen locked) at both runs; the diff touches no launch or focus code. Not rerun by the reviewer (code unchanged since: code-since-verifier.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "nit",
+      "lens": "readability (test behaviour, reader load)",
+      "location": "abx/tests/test_frames.py:214, abx/tests/test_select.py:141, abx/tests/test_type.py:64, abx/tests/test_type.py:201",
+      "claim": "The hand-built snapshot states keep `\"url\": ...` next to the new `\"doc\": 1.0`. After this PR nothing reads `snapshot.url` (cli.py:423-425 reads targetId and doc only; cmd_snapshot no longer writes it, cli.py:515), so a reader of these fixtures is told the guard still keys on the URL. The verifier kept them on purpose so the fixtures also pass on main's code; that reason ends at merge.",
+      "evidence": "reviewed-diff.txt (test_frames.py STATE, test_select.py run_select, test_type.py run_type/run_type_clocked hunks); cli.py:515 `{\"targetId\": self.tab.target_id, \"doc\": doc}`",
+      "reproduced": true,
+      "fix": "Optional, in a later wave with a verifier ruling (it changes test lines): drop the dead `url` key from those four states. Not worth a round on its own."
+    }
+  ],
+  "summary": "PR #308 at 22e5e755 is correct and meets #282's Done-when. The fix is small and readable: two helpers (`doc_of`, `shows`), the URL compare and the saved `url` deleted, `check_ref` and `frame_tab` refuse a ref whose page or out-of-process frame now reads another `performance.timeOrigin`, read before each AX tree so a load in between makes refs stale, never wrong. In-process frames are left unbound for a sound reason (the parent's process never reuses a backend id; verifier cases G and H show those refs refused). No new CDP method (identity read is the existing isolated-world Runtime.evaluate; test_allowlist unchanged), no new tell. Docs updated where behaviour changed (SKILL.md step 4 and errors line, DESIGN-abx.md:17,126,135-141, DECISIONS.md). Tests assert what Chrome receives (input count, what the press landed on), killed by the issue's bug on main for the right reason. Unit 718 passed at HEAD (reviewer run). The verifier's three nits (V1 vendor-frame eval window, V2 mutant label, V3 one-try identity read) stand and are not repeated. One more nit (RV1, dead `url` in test fixtures). Pre-existing on main, proposed as a new issue: the page check of a ref act runs before the pacing wait. No blocking or should-fix finding."
+}

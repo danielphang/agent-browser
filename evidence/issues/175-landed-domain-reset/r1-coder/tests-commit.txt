@@ -1,0 +1,58 @@
+$ git show 093d37a  # tests commit
+commit 093d37ae7a6405152bf93be9ec279d899cac520c
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 09:08:49 2026 -0800
+
+    tests for #175: a normal status on another domain keeps a 429'd domain's streak
+    
+    Two FakeTime tests in test_pace.py: b.com's 429 streak survives a 200 that a.com answered
+    (open-b.com and click-on-a.com-lands-on-b.com cases), and the landed domain's own streak
+    still ends on its 200. CONTRACT.md's Pacer.response row states the landed_domain argument
+    and the #175 reset rule.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 82a2f49..703d288 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -34,7 +34,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-| `Pacer.response` | `(domain: str, status: int) -> float` | issue #13: HTTP status of a new document on `domain`. 429/503: n = consecutive count for the domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns wait. Other status: resets n, returns 0. 0 and nothing recorded when `pace_skipped` |
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py
+diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
+index bf0db1f..b180dde 100644
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+@@ -240,6 +240,25 @@ def test_normal_response_resets_backoff(tmp_path):
+     assert 120 <= p.response("example.com", 429) <= 144
+ 
+ 
++@pytest.mark.parametrize("paced_on", ["b.com", "a.com"], ids=["open-b.com", "click-on-a.com-lands-on-b.com"])
++def test_a_normal_status_on_another_domain_keeps_the_streak(tmp_path, paced_on):
++    """#175: b.com answers 429, then `back` to a.com is paced on b.com (its error page) and lands on a.com with 200.
++    Only a.com answered, so b.com's streak goes on and its next 429 waits the doubled 240-288 s, not 120 s again."""
++    ft = FakeTime()
++    p = mk(tmp_path, ft)
++    ft.t += p.response(paced_on, 429, "b.com")
++    assert p.response("b.com", 200, "a.com") == 0
++    assert 240 <= p.response(paced_on, 429, "b.com") <= 288
++
++
++def test_a_normal_status_ends_the_landed_domains_streak(tmp_path):
++    ft = FakeTime()
++    p = mk(tmp_path, ft)
++    ft.t += p.response("a.com", 429)
++    assert p.response("b.com", 200, "a.com") == 0
++    assert 120 <= p.response("a.com", 429) <= 144
++
++
+ def test_backoff_is_per_domain_and_persisted(tmp_path):
+     ft = FakeTime()
+     p = mk(tmp_path, ft)

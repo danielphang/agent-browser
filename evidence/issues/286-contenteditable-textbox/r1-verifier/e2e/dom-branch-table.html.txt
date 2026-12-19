@@ -1,0 +1,143 @@
+$ abx open http://127.0.0.1:8839/table.html
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+$ abx snapshot
+exit 0
+ok
+http://127.0.0.1:8839/table.html · tables
+- textbox "" = "cell one" [e4]
+- textbox "T2" = "cell two" [e8]
+- textbox "" = "para three cell three" [e30]
+- textbox "D4" = "para four cell four" [e18]
+- textbox "" = "island nested five" [e31]
+  - textbox "" = "nested five" [e3]
+- textbox "D6" = "island nested six" [e27]
+  - textbox "" = "nested six" [e40]
+
+## DOM before
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table></div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table></div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested five</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e4 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e4 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table></div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table></div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested five</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e8 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e8 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table></div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table></div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested five</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e30 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e30 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table>Q</div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table></div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested five</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e18 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e18 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table>Q</div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table>Q</div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested five</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e31 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e31 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table>Q</div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table>Q</div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested fiveQ</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e3 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e3 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table>Q</div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table>Q</div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested fiveQQ</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e27 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e27 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table>Q</div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table>Q</div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested fiveQQ</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested six</div></div></div>
+
+$ abx type e40 Q
+exit 0
+ok
+url=http://127.0.0.1:8839/table.html title=tables
+
+## DOM after type e40 Q
+t1: <table id="t1" contenteditable=""><tbody><tr><td>cell one</td></tr></tbody></table>
+t2: <table id="t2" contenteditable="" role="textbox" aria-label="T2"><tbody><tr><td>cell two</td></tr></tbody></table>
+d3: <div id="d3" contenteditable=""><p>para three</p><table><tbody><tr><td>cell three</td></tr></tbody></table>Q</div>
+d4: <div id="d4" contenteditable="" role="textbox" aria-label="D4"><p>para four</p><table><tbody><tr><td>cell four</td></tr></tbody></table>Q</div>
+d5: <div id="d5" contenteditable=""><div contenteditable="false">island <div contenteditable="true">nested fiveQQ</div></div></div>
+d6: <div id="d6" contenteditable="" role="textbox" aria-label="D6"><div contenteditable="false">island <div contenteditable="true">nested sixQ</div></div></div>
+
+$ abx snapshot
+exit 0
+ok
+http://127.0.0.1:8839/table.html · tables
+- textbox "" = "cell one" [e4]
+- textbox "T2" = "cell two" [e8]
+- textbox "" = "para three cell three Q" [e30]
+- textbox "D4" = "para four cell four Q" [e18]
+- textbox "" = "island nested fiveQQ" [e31]
+  - textbox "" = "nested fiveQQ" [e3]
+- textbox "D6" = "island nested sixQ" [e27]
+  - textbox "" = "nested sixQ" (focused) [e40]
+

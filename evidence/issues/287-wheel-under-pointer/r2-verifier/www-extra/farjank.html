@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>farjank</title>
+<style>
+ /* verifier r2 #287: far.html with a non-passive wheel listener on window that busy-waits 350 ms per wheel event, so each step's scroll lands late (a janky page). Regression probe for the per-step box read. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ #gap{height:300vh}
+</style>
+<body>
+<p id=st>page=0 clicked=none</p>
+<button id=near>Near</button>
+<div id=gap></div>
+<button id=go>Go</button>
+<div style="height:60vh"></div>
+<script>
+ let clicked = 'none';
+ const show = () => st.textContent = `page=${Math.round(scrollY)} clicked=${clicked}`;
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clicked = b.id; show(); } });
+ addEventListener('scroll', show);
+ addEventListener('wheel', () => { const t = performance.now(); while (performance.now() - t < 350); }, {passive: false});
+</script>
+<script src=probe.js></script>
+</body>

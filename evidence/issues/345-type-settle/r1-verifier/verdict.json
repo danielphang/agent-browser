@@ -1,0 +1,90 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (verifier), references/verdict.schema.json",
+    "gh issue view 345 (body; no comments); gh pr view 369",
+    "git diff 41c5f953..4810fecc (code, docs, tests, fixture); abx/abx/cli.py cmd_type, cmd_press, Run.settle, act; abx/abx/page.py Tab.settle, SETTLE_JS",
+    "stealth-check/www/typesettle.html, probe.js (event log, B3 hooks, post/kick), server.py; t_abx.py check_type_settle, keys_in, clicks_in",
+    "skills/browser/SKILL.md (suggestion-box pattern, type entry, settle lines)",
+    "r1-coder: verdict.json, REPORT.md, red.txt, mutation.txt, flakes.txt, settle-probe.txt, integration-2.txt, slow-list.txt, measure/measure.py, measure/settle-flag.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 4810fecc: 771 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit: the branch's test_type.py on main's abx (41c5f953) fails the --settle test (`unrecognized arguments: --settle`), 33 others pass; a verifier mutation that settles before the keys fails it too",
+      "result": "pass",
+      "evidence": "red-on-main.txt"
+    },
+    {
+      "name": "integration t_abx.py at 4810fecc, lane A (CDP 9335, web 8771), screen locked: 217 PASS, 0 FAIL, 6 not exercised, exit 0; checks 217 and 218 list the three suggestions with keydowns `San F` and one mousedown in 3 of 3 fresh loads; probe-wide A1/B1/C1/B2/B3/B5 pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, main vs branch on typesettle.html (own script, one throwaway Chrome on 9341, web 8781, 5 runs each): main's `type` then `snapshot` at once lists 0 of 3 suggestions in 5/5 and all 3 in a snapshot 1.5 s later 5/5; the branch's `type --settle` then `snapshot` at once lists all 3 in 5/5; `type \"San Fr\" --clear --settle` then lists only San Francisco 5/5",
+      "result": "pass",
+      "evidence": "repro/summary.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: the branch's plain `type` behaves as main's (exit 0 5/5, character keydowns `San F` 5/5, one mousedown 5/5, nothing listed at once 5/5, stdout `ok`/url/title only, last keyup to end median 327 ms vs main 293 ms); main does better on nothing",
+      "result": "pass",
+      "evidence": "repro/summary.txt"
+    },
+    {
+      "name": "issue proof, no input during the settle: in all 15 `type`s (main, branch plain, branch --settle) the probe logged no key, click, input or pointer-leave event and no mousemove, wheel or scroll after the last keyup; B3 foreign callers 0; untrustedInput false. The one focus-log entry after the last keyup is `vis:hidden` about 11 ms before the abx process ended, on main and branch alike",
+      "result": "pass",
+      "evidence": "repro/rows.jsonl"
+    },
+    {
+      "name": "issue proof, added time measured independently: last keyup to end of command, median 1798 ms for `type --settle` vs 293 ms (main) and 327 ms (branch plain), about +1.5 s, bounded by settle's nav_s=1.5 floor plus its 0.3 s poll; whole `type` median 3.83 s vs 2.63 s. Over 1 s, so the flag form the issue prescribes is the right outcome",
+      "result": "pass",
+      "evidence": "repro/summary.txt"
+    },
+    {
+      "name": "tests-untouched: no merges after the tests commit 39bb134d; `git log -p --first-parent --no-merges 39bb134d..HEAD -- abx/tests stealth-check/t_abx.py` is empty; 0 removed or changed test lines vs the merge base, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "branch merged with current origin/main 2c4ac472 in a scratch clone (DECISIONS.md append conflict resolved keeping both; cmd_type auto-merges with #368): unit suite 773 passed",
+      "result": "pass",
+      "evidence": "merged-main-unit.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and screen-state-repro.txt show com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED lines. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V345-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.settle / SETTLE_JS (used by cli.py cmd_type under --settle); skills/browser/SKILL.md suggestion-box pattern",
+      "claim": "Settle reads only the top document's body.innerText, so for a field inside an iframe or a list rendered in a shadow root `type --settle` cannot see the list appear; it becomes a fixed 1.5 s wait (nav_s), not 'until the page stops changing' as SKILL.md says. `press` has the same limit, and a list shown within 1.5 s is still caught. Not reproduced on a page; read from the code.",
+      "evidence": "page.py SETTLE_JS: `return [location.href, document.body ? t.length : -1, document.readyState, h]` over `document.body.innerText`; Run.settle uses self.tab (top frame)",
+      "reproduced": false,
+      "fix": "None needed for this issue; a follow-up could settle on the ref's frame. At most one clause in SKILL.md."
+    },
+    {
+      "id": "V345-2",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py check_type_settle, ALL_CHECKS[218]",
+      "claim": "Check 218's name says the page saw 'no other input during the settle', but it checks only character keydowns and mousedowns inside the command's window; a mousemove, wheel or scroll during the settle would pass it (the probe-wide C7/C10 checks would catch only some of these). The verifier's repro checked mousemove, wheel, scroll and every timestamped event after the last keyup and found none.",
+      "evidence": "t_abx.py check_type_settle: `all(r[\"keys\"] == \"San F\" and r[\"presses\"] == 1 for r in runs)`; repro/rows.jsonl counts_change_after_last_keyup all zero",
+      "reproduced": true,
+      "fix": "Optional: also compare the probe's mmEv/wheels before and after the settle in check 218."
+    }
+  ],
+  "summary": "Re-ran everything at 4810fecc. Unit 771 passed. The branch's type tests fail on main with `unrecognized arguments: --settle`. A verifier mutation that settles before the keys also fails them. A full t_abx.py run in lane A with the screen locked gave 217 PASS, 0 FAIL and exit 0, with checks 217 and 218 passing 3 of 3 loads. An independent main-vs-branch script ran 5 runs per scenario on one throwaway Chrome. main's snapshot right after `type` listed 0 of 3 suggestions every time, and listed all 3 when taken 1.5 s later, so the fixture works and main loses only on timing. The branch's `type --settle` listed all 3 at once 5/5. With `--clear --settle` it listed only San Francisco 5/5. Plain `type` on the branch matches main. In all 15 types the page saw no input, mousemove, wheel or scroll after the last keyup, and B3 stayed at 0. The added time is +1.5 s from last key to end, bounded by settle's nav_s floor. That is over the issue's 1 s rule, so the flag form is correct. No test line was removed or changed, so nothing needs a ruling. Two nits, nothing blocking or should-fix. Main moved to 2c4ac472 (#368, which touches cmd_type) during this round. In a scratch clone, merging it conflicts only in DECISIONS.md, where both sides appended. With that resolved, cmd_type merges cleanly and the unit suite passes (773). The gatekeeper still has to do that merge on the branch. My first repro script had observer bugs (modifier keydowns counted, b3 read at the wrong level, a final probe row that included the next command's pointer path). Its output is kept in repro-v1-observer-bugs/ and was superseded by repro/."
+}

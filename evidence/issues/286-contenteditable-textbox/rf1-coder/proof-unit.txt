@@ -1,0 +1,27 @@
+$ cd abx && uv run pytest tests/test_snapshot.py -v -k 'editor or editing_host or holding_more or focusable_element_inside or find'   # at 4e5fb688
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-286/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-286/abx
+configfile: pyproject.toml
+collecting ... collected 64 items / 48 deselected / 16 selected
+
+tests/test_snapshot.py::test_find_keeps_matches_with_ancestors_and_header PASSED [  6%]
+tests/test_snapshot.py::test_find_is_case_insensitive_on_name_and_role PASSED [ 12%]
+tests/test_snapshot.py::test_find_lines_are_identical_to_full_outline_lines PASSED [ 18%]
+tests/test_snapshot.py::test_find_does_not_match_refs_or_urls PASSED     [ 25%]
+tests/test_snapshot.py::test_find_no_match_says_so PASSED                [ 31%]
+tests/test_snapshot.py::test_find_respects_all_mode PASSED               [ 37%]
+tests/test_snapshot.py::test_find_reaches_past_the_default_cap PASSED    [ 43%]
+tests/test_snapshot.py::test_find_output_still_capped PASSED             [ 50%]
+tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state PASSED [ 56%]
+tests/test_snapshot.py::test_find_keeps_the_moved_block_and_note PASSED  [ 62%]
+tests/test_snapshot.py::test_find_keeps_value_and_state PASSED           [ 68%]
+tests/test_snapshot.py::test_an_editor_with_no_aria_role_is_a_textbox PASSED [ 75%]
+tests/test_snapshot.py::test_only_the_editing_host_is_a_textbox PASSED   [ 81%]
+tests/test_snapshot.py::test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines PASSED [ 87%]
+tests/test_snapshot.py::test_a_focusable_element_inside_an_editor_is_part_of_it PASSED [ 93%]
+tests/test_snapshot.py::test_find_reads_a_value PASSED                   [100%]
+
+====================== 16 passed, 48 deselected in 0.10s =======================
+exit 0

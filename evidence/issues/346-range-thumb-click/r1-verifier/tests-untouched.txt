@@ -1,0 +1,11 @@
+$ git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py  (branch changes to tests after the tests commit; empty = none)
+[exit 0, 0 lines]
+$ git log --merges --oneline origin/main..HEAD  (merge commits on the branch)
+[0 merges]
+$ git show 37b7043c --numstat -- abx/tests stealth-check/t_abx.py
+117	0	abx/tests/test_range_click.py
+79	0	stealth-check/t_abx.py
+$ git show 37b7043c -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (removed lines in the tests commit)
+0
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"  (removed/changed test lines vs main)
+[0 removed lines]

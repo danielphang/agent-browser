@@ -1,0 +1,23 @@
+$ cd abx && uv run pytest tests/test_pace.py tests/test_status.py -v -k 'test_normal_response_resets_backoff or test_a_normal_status or test_a_200_ends or test_a_page_with_no_host'   (HEAD 487adb4d)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-175/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-175/abx
+configfile: pyproject.toml
+collecting ... collected 106 items / 94 deselected / 12 selected
+
+tests/test_pace.py::test_normal_response_resets_backoff PASSED           [  8%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] PASSED [ 16%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] PASSED [ 25%]
+tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak PASSED [ 33%]
+tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak PASSED [ 41%]
+tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak PASSED [ 50%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects] PASSED [ 58%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere] PASSED [ 66%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-from-its-429-page-redirects] PASSED [ 75%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page] PASSED [ 83%]
+tests/test_status.py::test_a_page_with_no_host_ends_no_streak[about-blank] PASSED [ 91%]
+tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] PASSED [100%]
+
+====================== 12 passed, 94 deselected in 0.13s =======================
+exit=0

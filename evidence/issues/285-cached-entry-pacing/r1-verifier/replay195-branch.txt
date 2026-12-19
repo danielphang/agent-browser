@@ -1,0 +1,13 @@
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-285/abx python /Users/dphang/dev/agent-browser-wt/issue-285/evidence/issues/285-cached-entry-pacing/r1-coder/repro/replay195-cacheable.py /Users/dphang/dev/agent-browser-wt/issue-285   (branch; cli.py sha1 cde853b2ed45; headed throwaway Chrome launched by abx, port 9349)
+$ abx open http://[::1]:8843/busy [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 124s
+$ abx open http://127.0.0.1:8844/step.html [exit 0] ok | url=http://127.0.0.1:8844/step.html title=step
+$ abx back [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | HTTP 429 (from Chrome's cache; nothing was sent)
+   hits so far ['/busy']
+$ abx open http://[::1]:8843/ok [exit 0] ok | url=http://[::1]:8843/ok title=ok
+$ abx open http://[::1]:8843/busy-ns [exit 0] ok | url=http://[::1]:8843/busy-ns title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 136s
+$ abx back [exit 0] ok | url=http://[::1]:8843/ok title=ok
+   server hits during back []
+   notRestoredReasons of the document  loaded: null
+$ abx text [exit 0] ok | restored from the back/forward cache
+   backoff: {'::1': 1}
+exit 0

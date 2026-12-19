@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>range edges 2</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif} p{margin:24px 4px}
+.big{appearance:none;width:400px;height:12px;margin:1px 0;background:#ccc;border-radius:6px}
+.big::-webkit-slider-thumb{appearance:none;width:44px;height:44px;border-radius:50%;background:#36c}
+#clipbox{overflow:hidden;height:14px;width:420px}
+#strip{overflow-x:auto;overflow-y:hidden;width:300px;border:1px solid #999}
+#wide{width:1200px}
+#ticks{width:400px}
+</style>
+<body>
+<h1>Range edges 2</h1>
+<p>A 44 px thumb on a 12 px range, inside a 14 px box with overflow:hidden that crops the thumb:</p>
+<div id=clipbox><input type=range class=big id=clip min=0 max=1000 value=600 aria-label="Clipped"></div>
+<p>A 1200 px range in a 300 px strip that scrolls sideways, thumb at the far end:</p>
+<div id=strip><input type=range id=wide min=0 max=1000 value=1000 aria-label="Wide"></div>
+<p>A range with tick marks from a datalist:</p>
+<p><input type=range id=ticks min=0 max=1000 step=100 value=300 list=marks aria-label="Ticks">
+<datalist id=marks><option value=0><option value=250><option value=500><option value=750><option value=1000></datalist></p>
+<p>A range in a same-origin iframe:</p>
+<iframe src="edge2-frame.html" style="width:460px;height:70px;border:1px solid #999"></iframe>
+</body>

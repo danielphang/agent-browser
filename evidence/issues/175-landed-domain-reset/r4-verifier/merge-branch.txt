@@ -1,0 +1,99 @@
+$ python3 scripts/e2e_after_merge.py --abx <scratch>/v4-175/tree-branch/abx --cdp 9342 --pa 8783 --pb 8784 --label merge-branch --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+=============== scenario issue-back (merge-branch) ===============
+$ abx open http://a.localhost:8783/   [took=4.3s exit=0]
+--- stdout
+ok
+url=http://a.localhost:8783/ title=A
+--- stderr
+
+--- pacing.json backoff={} next-minus-t1={'a.localhost': 2.3}
+
+$ abx snapshot   [took=0.2s exit=0]
+--- stdout
+ok
+http://a.localhost:8783/ · A
+- StaticText "site a" [e4]
+- link "to b" [e5] -> http://[::1]:8784/busy
+--- stderr
+
+--- pacing.json backoff={} next-minus-t1={'a.localhost': 2.2}
+
+$ abx click e5   [took=5.0s exit=0]
+--- stdout
+ok
+url=http://[::1]:8784/busy title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 140s
+--- stderr
+paced: waiting 2.1s
+--- pacing.json backoff={'a.localhost': 1, '::1': 1} next-minus-t1={'a.localhost': 138.3, '::1': 139.8}
+
+$ abx back   [took=139.3s exit=0]
+--- stdout
+ok
+url=http://a.localhost:8783/ title=A
+--- stderr
+paced: waiting 138.1s (backoff after HTTP 429/503 on a.localhost)
+--- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': 4.2, '::1': 0.5}
+
+$ abx snapshot   [took=0.1s exit=0]
+--- stdout
+ok
+http://a.localhost:8783/ · A
+- StaticText "site a" [e3]
+- link "to b" [e4] -> http://[::1]:8784/busy
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': 4.1, '::1': 0.4}
+
+$ abx click e4   [took=6.1s exit=0]
+--- stdout
+ok
+url=http://[::1]:8784/busy title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 282s
+--- stderr
+paced: waiting 4.0s
+--- pacing.json backoff={'::1': 2, 'a.localhost': 1} next-minus-t1={'a.localhost': 134.9, '::1': 281.7}
+
+RESULT issue-back: first 429 wait=140s; backoff after the middle act={'::1': 1}; second 429 wait=282s; ::1 held 281.7s after exit; streak kept and 240-288 s: PASS
+
+=============== scenario click-home (merge-branch) ===============
+$ abx open http://[::1]:8784/busy   [took=3.7s exit=0]
+--- stdout
+ok
+url=http://[::1]:8784/busy title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 137s
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 136.6}
+
+$ abx snapshot   [took=0.1s exit=0]
+--- stdout
+ok
+http://[::1]:8784/busy · Too Many Requests
+- StaticText "slow down" [e4]
+- link "Home" [e5] -> http://a.localhost:8783/
+--- stderr
+
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 136.4}
+
+$ abx click e5   [took=139.1s exit=0]
+--- stdout
+ok
+url=http://a.localhost:8783/ title=A
+--- stderr
+paced: waiting 136.3s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 2.5, 'a.localhost': 2.5}
+
+$ abx open http://[::1]:8784/busy   [took=3.5s exit=0]
+--- stdout
+ok
+url=http://[::1]:8784/busy title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 270s
+--- stderr
+paced: waiting 2.4s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 2} next-minus-t1={'::1': 270.4, 'a.localhost': -1.0}
+
+RESULT click-home: first 429 wait=137s; backoff after the middle act={'::1': 1}; second 429 wait=270s; ::1 held 270.4s after exit; streak kept and 240-288 s: PASS
+
+SUMMARY merge-branch: issue-back=PASS click-home=PASS
+exit=0

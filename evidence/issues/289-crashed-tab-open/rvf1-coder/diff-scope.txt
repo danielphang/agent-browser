@@ -1,0 +1,47 @@
+$ git diff --stat 29549565 -- . ":(exclude)evidence"   (working tree vs r1-verifier head, outside evidence/)
+ DECISIONS.md | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+[exit 0]
+
+$ git diff --stat 29549565   (working tree vs r1-verifier head, everything tracked)
+ DECISIONS.md                                       |    17 +
+ evidence/issues/289-crashed-tab-open/REPORT.md     |    12 +-
+ .../issues/289-crashed-tab-open/r1-review/gate.txt |     2 +
+ .../issues/289-crashed-tab-open/r1-review/head.txt |     1 +
+ .../r1-review/tests-untouched.txt                  |   100 +
+ .../issues/289-crashed-tab-open/r1-review/unit.txt |    14 +
+ .../289-crashed-tab-open/r1-review/verdict.json    |    71 +
+ .../r1-verifier/e2e-branch.txt                     |    71 +
+ .../289-crashed-tab-open/r1-verifier/e2e-main.txt  |    60 +
+ .../289-crashed-tab-open/r1-verifier/flakes.txt    |    78 +
+ .../289-crashed-tab-open/r1-verifier/gate.txt      |     1 +
+ .../289-crashed-tab-open/r1-verifier/head.txt      |     1 +
+ .../r1-verifier/integration.txt                    |   886 ++
+ .../r1-verifier/it/focus-samples.json              |     1 +
+ .../r1-verifier/it/headers.jsonl                   |   132 +
+ .../r1-verifier/it/probe-abx.jsonl.gz              |   Bin 0 -> 296252 bytes
+ .../r1-verifier/it/results.json                    |  5288 +++++++
+ .../r1-verifier/it/transcript.txt                  | 13717 +++++++++++++++++++
+ .../r1-verifier/main-vs-branch.txt                 |    30 +
+ .../r1-verifier/red-on-main.txt                    |    28 +
+ .../r1-verifier/repro/e2e-main-try1.txt            |    74 +
+ .../r1-verifier/repro/v_e2e.py                     |   200 +
+ .../r1-verifier/screen-state.txt                   |    14 +
+ .../r1-verifier/tests-untouched.txt                |    85 +
+ .../289-crashed-tab-open/r1-verifier/unit.txt      |    14 +
+ .../289-crashed-tab-open/r1-verifier/verdict.json  |    98 +
+ 26 files changed, 20989 insertions(+), 6 deletions(-)
+[exit 0]
+
+$ git diff --stat 29549565 -- abx stealth-check skills   (code, tests, harness and shipped skill vs r1-verifier head; empty = identical)
+[exit 0]
+
+$ git diff 29549565 -- DECISIONS.md | head -8   (the one non-evidence change: the r1 verifier ruling, appended in 8bf8b31e)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index d9151e97..201b6425 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -2918,3 +2918,20 @@ Undo: revert 313acb1.
+   page answered and `open` rightly loaded (`integration-1.txt`). The check now raises the alert during `abx wait`, which
+   leaves it up and exits 3 (`repro/spike_late_wait.txt`); every earlier condition stays and `w.code == 3` is added.
+ - **Undo.** Revert the #289 squash commit.

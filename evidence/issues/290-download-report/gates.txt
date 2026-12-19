@@ -1,0 +1,18 @@
+== r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore)"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+== r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["issue Done-when 2 (integration checks 214/215) and the main-vs-branch run: not rerun by the reviewer (not the integration lane); read the verifier's raw files instead: integration.txt lines 181-182 PASS with one GET and one 26-byte file each, 215 PASS 0 FAIL; paths.txt/paths-tail.txt show main better on no step"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== r1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== r2-review/verdict.json
+{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["issue Done-when 2 (integration checks for click and open of statement.csv) and the main-vs-branch run: not rerun by the reviewer; nothing under abx/, stealth-check/ or skills/ changed since 29e81b30 (only DECISIONS.md, TELLS.md). Read the raw lines instead: ../r1-verifier/integration.txt:181-182 PASS (download line, exit 0, GETs=1, one 26-byte file, ~/Downloads [] -> []), :891 215 PASS 0 FAIL; ../r1-coder/main-vs-branch.txt main better on no step"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-fix-wave", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify-after-review-fix-wave", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py and main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0

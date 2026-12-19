@@ -1,0 +1,53 @@
+$ uv run --project abx python evidence/issues/276-challenge-status-backoff/r1-coder/proof_fake.py   (HEAD 116d2c25)
+abx source: /Users/dphang/dev/agent-browser-wt/issue-276/abx/abx/cli.py
+
+--- HTTP 429, title 'Too Many Requests'
+exit=0
+stdout:
+  ok
+  url=https://shop.test/ title=Too Many Requests
+  backoff: HTTP 429 from shop.test; the next act there waits 129s
+pacing.json backoff={'shop.test': 1} mult=None next slot on shop.test 129s after exit
+actions.jsonl status=[429]
+
+--- HTTP 429, title 'Just a moment...'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Just a moment...) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Just a moment...
+  backoff: HTTP 429 from shop.test; the next act there waits 125s
+pacing.json backoff={'shop.test': 1} mult=2.0 next slot on shop.test 125s after exit
+actions.jsonl status=[429]
+
+--- HTTP 429, title 'Access denied | shop.test used Cloudflare to restrict access'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Access denied | shop.test used Cloudflare to restrict access) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Access denied | shop.test used Cloudflare to restrict access
+  backoff: HTTP 429 from shop.test; the next act there waits 122s
+pacing.json backoff={'shop.test': 1} mult=2.0 next slot on shop.test 122s after exit
+actions.jsonl status=[429]
+
+--- HTTP 503, title 'Just a moment...'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Just a moment...) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Just a moment...
+  backoff: HTTP 503 from shop.test; the next act there waits 126s
+pacing.json backoff={'shop.test': 1} mult=2.0 next slot on shop.test 126s after exit
+actions.jsonl status=[503]
+
+--- HTTP 403, title 'Just a moment...'
+exit=3
+stdout:
+  error: challenge
+  challenge: block page (Just a moment...) — ask the user to solve it in the "main" window, then continue
+  url=https://shop.test/ title=Just a moment...
+  HTTP 403
+pacing.json backoff={} mult=2.0 next slot on shop.test 4s after exit
+actions.jsonl status=[403]
+
+[exit 0]

@@ -1,0 +1,38 @@
+# scratch copy of the worktree's abx/ (merge 483e43fe + the two new tests, uncommitted) with the r2-review mutation oopif:
+#   abx/page.py Tab.send: - why = Loading if self.sid == self.top.sid else TimeoutError   + why = Loading
+552:                why = Loading
+$ uv run pytest -q -p no:cacheprovider tests/test_frames.py tests/test_slow_page.py -k "stops_answering or focus_emulation_on_right_after_navigating_away"
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-235/oopif
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-235/oopif
+Installed 7 packages in 6ms
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107352fd0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2385/test_a_frame_that_stops_answer0')
+
+    def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading(monkeypatch, tmp_path):
+        """#235 R2-235-1: the page's screenshot says nothing about an out-of-process frame's renderer, so a frame that
+        stops answering is a hung frame: the exit-3 hand-off, never `the page is still loading`, which an agent waits out."""
+        fake = HeldFrame()
+    
+        async def connect(url, **kw):
+            return fake
+        monkeypatch.setattr(cli.chrome, "ensure", lambda port, profile: "ws://fake")
+        monkeypatch.setattr(cli.CDP, "connect", connect)
+        (tmp_path / "agents").mkdir()
+        (tmp_path / "agents" / "it.json").write_text(json.dumps({"targetId": "T"}))
+        run = cli.Run(cli.parser().parse_args(["text"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", "ABX_AGENT": "it"})
+        lines, code = asyncio.run(run.main())
+>       assert code == 3, lines
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert 1 == 3
+
+tests/test_frames.py:636: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading
+1 failed, 1 passed, 46 deselected in 1.66s
+exit 1

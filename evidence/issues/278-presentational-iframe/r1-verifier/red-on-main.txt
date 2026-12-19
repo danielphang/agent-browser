@@ -1,0 +1,43 @@
+# main 424462d6 code + branch abx/tests/test_frames.py (tests commit 6a48fc9b version)
+$ uv run pytest -q tests/test_frames.py
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v278/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v278/main/abx
+Installed 7 packages in 6ms
+.....................................F                                   [100%]
+=================================== FAILURES ===================================
+___________ test_presentational_iframe_is_listed_read_and_waited_on ____________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1649/test_presentational_iframe_is_0')
+
+    def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
+        """Chrome gives <iframe role="presentation"> and role="none" the AX role IframePresentational, with no name
+        (evidence/issues/278-presentational-iframe/r1-coder/ax-roles.txt): snapshot, text and wait --text see inside it."""
+        fake = FakeChrome()
+        fake.texts, fake.frames["S"][None] = dict(TEXTS), [*MAIN[:2], n(3, "IframePresentational", "", 14), MAIN[3]]
+        line = f'- iframe "" -> {SAME_URL}'
+        out = snapshot(tmp_path, fake)[2]
+>       assert ref_of(out, "button", "same frame button").group(4) == "f1e9" and line in out.split("\n"), out
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_frames.py:597: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+out = 'http://127.0.0.1:8771/frames.html · Frames\n- button "Top button" [e7]\n- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=cross\n  - button "cross frame button" [f1e3]\n  - textbox "cross frame field" [f1e7]'
+role = 'button', name = 'same frame button'
+
+    def ref_of(out, role, name):
+        hits = [m for m in map(LINE.match, out.split("\n")) if m and m.group(2) == role and m.group(3) == name]
+>       assert len(hits) == 1, (role, name, out)
+E       AssertionError: ('button', 'same frame button', 'http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E         - iframe "Cro.../localhost:8771/frame.html?name=cross
+E           - button "cross frame button" [f1e3]
+E           - textbox "cross frame field" [f1e7]')
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_frames.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_presentational_iframe_is_listed_read_and_waited_on
+1 failed, 37 passed in 21.06s
+exit=1

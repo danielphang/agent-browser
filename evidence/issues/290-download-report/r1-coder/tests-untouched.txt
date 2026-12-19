@@ -1,0 +1,36 @@
+$ git diff 540303604595af3622993dfe498760d3f8247ac2 -- abx/tests stealth-check/t_abx.py   (HEAD 29e81b30)
+exit=0 (empty diff = tests untouched after the tests commit)
+
+$ git log -p --first-parent --no-merges 540303604595af3622993dfe498760d3f8247ac2..HEAD -- abx/tests stealth-check/t_abx.py | wc -l   (no merge commits on the branch)
+       0
+
+$ git diff --stat origin/main 540303604595af3622993dfe498760d3f8247ac2   (the tests commit itself)
+ abx/tests/test_allowlist.py     |   3 +
+ abx/tests/test_download.py      | 149 ++++++++++++++++++++++++++++++++++++++++
+ stealth-check/server.py         |   3 +
+ stealth-check/t_abx.py          |  50 ++++++++++++++
+ stealth-check/www/dl.html       |   8 +++
+ stealth-check/www/statement.csv |   2 +
+ 6 files changed, 215 insertions(+)
+
+$ git diff origin/main 540303604595af3622993dfe498760d3f8247ac2 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed lines in the tests commit)
+0
+
+# fixture changed after the tests commit (not a test path; recorded in DECISIONS.md):
+$ git diff 540303604595af3622993dfe498760d3f8247ac2 -- stealth-check/server.py stealth-check/www
+diff --git a/stealth-check/server.py b/stealth-check/server.py
+index fba453d8..4f4f3c3f 100644
+--- a/stealth-check/server.py
++++ b/stealth-check/server.py
+@@ -7,8 +7,9 @@ class H(http.server.SimpleHTTPRequestHandler):
+         if HDRLOG:  # request headers in the order sent (TELLS B8: open vs link click vs typed URL)
+             open(HDRLOG,'a').write(json.dumps({'wall':int(time.time()*1000),'path':s.path,'headers':list(s.headers.items())})+'\n')
+         super().do_GET()
+-    def end_headers(s):  # #290: a .csv is a file to save (an attachment), as a bank statement is
+-        if s.path.split('?')[0].endswith('.csv'): s.send_header('Content-Disposition','attachment')
++    def end_headers(s):  # #290: a .csv is a file to save, never from Chrome's cache, as a bank statement is
++        if s.path.split('?')[0].endswith('.csv'):
++            s.send_header('Content-Disposition','attachment'); s.send_header('Cache-Control','no-store')
+         super().end_headers()
+     def do_POST(s):
+         n=int(s.headers.get('content-length',0)); b=s.rfile.read(n)

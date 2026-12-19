@@ -1,0 +1,43 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 277",
+    "abx/abx/page.py (STYLE_JS, BLOCKED_JS, SELECT_JS, NO_TEXT_JS, Tab.call, hidden, blocked, hover_node, click_node)",
+    "abx/abx/cli.py (on_ref, click_ref, cmd_click, cmd_hover, cmd_type, cmd_select, cmd_upload, act)",
+    "abx/tests/test_click_guard.py, test_it_coverage.py, test_it_scripts.py, CONTRACT.md",
+    "stealth-check/t_abx.py (harness, ALL_CHECKS, clicks_in, page_line, check_required, check_roles, #164 checks, run_checks order)",
+    "stealth-check/www/probe.js, fields.html, required.html",
+    "skills/browser/SKILL.md (click, hover, type, upload, patterns)",
+    "DESIGN-abx.md (abx click guard, hover)",
+    "evidence/issues/274-required-invalid-states (INTENT.md, r1-coder/verdict.json, REPORT.md: conventions)",
+    "gh pr view 297 (PR body convention)"
+  ],
+  "checks": [
+    {"name": "tests red before the fix: tests commit dc8d7b1a with main's page.py, test_disabled_element_is_refused_before_any_pointer_input fails with DID NOT RAISE NotClickable, 697 others pass (the hover case passes on main: it guards against over-refusing)", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite on the branch (698 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (unit): an element matching :disabled is refused with `disabled` and no Input.dispatchMouseEvent; hover_node on it sends mouseMoved and no mousePressed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 2db5e7ea: 181 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (integration checks 179-181, integration.txt lines 114-116): on www/disabled.html click on the disabled button, the disabled checkbox and the button in a disabled fieldset each exit 1 `error: not clickable (disabled)` with mousemoves 0 -> 0 and no mousedown; hover on the disabled button exits 0 `ok` with mousemoves 0 -> 33; the aria-disabled link click exits 0 with url=.../page2.html?tag=ariadis", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (same page, same script, main vs branch): main b846c647 prints ok (exit 0) for all three disabled clicks with the probe's cumulative mousemoves at 45, 95, 124 and no mousedown; the branch exits 1 `not clickable (disabled)` with 0 moves; hover and the aria-disabled link behave the same on both", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "tests-untouched: git diff dc8d7b1a -- abx/tests stealth-check/t_abx.py is empty; the tests commit only adds lines (30 + 36 added, 0 removed)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-2.txt show com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "left to the verifier. The coder ran the full integration on the branch only; repro-main.txt vs repro-branch.txt compares the issue page only."}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/page.py DISABLED_JS; cli.py cmd_click point path",
+      "claim": "Two press paths stay unchecked, by the issue's scope: `click <x>,<y>` (a point, no element to test) and a StaticText ref inside a disabled control (a text node has no `matches`, so DISABLED_JS returns ''). The snapshot hides a control's own name text (_repeats), so such a ref is rarely listed. Not reproduced; recorded so a reader does not assume full coverage.",
+      "reproduced": false
+    }
+  ],
+  "summary": "click_node now refuses a press on an element matching :disabled before any pointer input, with NotClickable(\"disabled\"), printed as `error: not clickable (disabled)` (exit 1). One clause in the first guard plus a one-line DISABLED_JS run through Runtime.callFunctionOn (already on the allowlist), so no new CDP method and no new tell. Hover (press=False) skips it; aria-disabled is not checked. Upload clicks through the same guard. SKILL.md lists (disabled) with what to do and says hover reaches a disabled control; DESIGN-abx.md lists the refusal. Tests first (dc8d7b1a, additions only): two test_click_guard.py cases and t_abx checks 179-181 on the new www/disabled.html. Unit 698 passed; t_abx 181 PASS, 0 FAIL, 5 not exercised (screen locked). Main vs branch on the issue page: main prints ok with moves and no mousedown, the branch refuses with no input. Housekeeping: it/probe-abx.jsonl gzipped (lossless). Comment Sicko (no-comments) was not spawned: this agent has no subagent tool; the diff adds no code comment, only docstring sentences and one t_abx section label in the file's existing style."
+}

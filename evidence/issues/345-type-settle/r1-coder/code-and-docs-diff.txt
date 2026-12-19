@@ -1,0 +1,96 @@
+$ git diff --cached 41c5f953 -- abx/abx   (the code change: no CDP method added; settle's reads already use the allowlisted Runtime.evaluate and Page.createIsolatedWorld)
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 56dc43d3..b49a2e5e 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -138,6 +138,8 @@ def parser():
+     s.add_argument("ref", type=ref_arg)
+     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
+     s.add_argument("--clear", action="store_true", help="select all and delete first")
++    s.add_argument("--settle", action="store_true", help="then wait for the page to settle (1.5 s or more), so the "
++                                                         "next snapshot shows the suggestions it lists")
+     s = sub.add_parser("select", help="choose an option of a dropdown (<select>) by its text", parents=[act])
+     s.add_argument("ref", type=ref_arg)
+     s.add_argument("option")
+@@ -662,6 +664,8 @@ class Run:
+             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+                 await self.tab.keys(human.press_key_events(chord))
+             await self.tab.type_text(self.args.text)
++            if self.args.settle:
++                await self.settle(nav_s=1.5)
+         await self.act("act", go)
+ 
+     async def cmd_select(self):
+
+$ git diff --cached 41c5f953 -- skills/browser/SKILL.md README.md DESIGN-abx.md   (the docs as committed with this evidence)
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 6ce73bc7..e2f10c4c 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -256,7 +256,7 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   no press; the pointer position is saved as for a click, and as `"hovered"` for `scroll` (#288). Then settle (a
+   hover menu that renders late is in the page before the command returns). Refusals reuse the click wording
+   (`not clickable (…)`).
+-- `abx type <eN> "<text>" [--clear]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
++- `abx type <eN> "<text>" [--clear] [--settle]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
+   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
+   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the
+   field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first shown
+@@ -278,7 +278,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
+   TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
+   `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
+-  error (exit 2).
++  error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
++  shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
++  about 1.5 s per `type` (DECISIONS.md, #345).
+ - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
+   Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
+   chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
+diff --git a/README.md b/README.md
+index ca98cd76..89105813 100644
+--- a/README.md
++++ b/README.md
+@@ -134,7 +134,7 @@ says so instead of working around it. Open work is tracked in
+ | | |
+ |---|---|
+ | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text "<s>" [--timeout S]` |
+-| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
++| act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+ | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
+ | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
+ | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`), or, past `ABX_MAX_WAIT`, fail at once with `error: paced: next act on <site> allowed in …s (…); not waiting` and nothing used. Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index e6c143e3..9d535920 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -54,6 +54,11 @@ Common page patterns:
+   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
+   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
+   `covered by …` error is usually a popup or banner to close, not something to scroll away.
++- **Suggestion boxes** (a "Where to?" or search box that lists matches as you type): `abx type <ref> "San F"
++  --settle`, then `abx snapshot`. With `--settle`, `type` waits after the last key until the page stops changing
++  (1.5 s or more), so the snapshot lists the suggestions (`option` lines under a `listbox`). Plain `type` returns at
++  its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
++  than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
+ - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+@@ -214,7 +219,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   hovered) and leave it there, no click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see
+   its items, then `click` one.
+   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
+-- `abx type <eN> "<text>" [--clear]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
++- `abx type <eN> "<text>" [--clear] [--settle]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
+   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
+   `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
+   `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
+@@ -228,6 +233,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   zero-width joiners (joined emoji such as 👨‍👩‍👧 or 🏳️‍🌈), direction marks (U+200E/U+200F, often in text copied
+   from right-to-left pages) and soft hyphens (U+00AD). Remove them from the text first.
+   Typing does not submit: follow with `abx press Enter` or click the submit button.
++  `--settle` waits for the page to settle after the last key, as `press` does (1.5 s or more, at most 10 s), so the
++  next `snapshot` shows what the page lists or says a moment after typing: suggestions, a validation message.
+ - `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
+   lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
+   Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close

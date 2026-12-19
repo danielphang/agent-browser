@@ -1,0 +1,6 @@
+$ python3 -I conditional_checks.py stealth-check/t_abx.py   # branch head; prints each ALL_CHECKS-named check() under an if/else
+[exit 0] (no lines above: no ALL_CHECKS-named check() sits under an if/else)
+$ python3 -I conditional_checks.py <synthetic file with checks under if and else>   # scanner sanity
+f:3 ALL_CHECKS[3]  under: if x
+f:5 ALL_CHECKS[4]  under: else-of x
+[exit 0]

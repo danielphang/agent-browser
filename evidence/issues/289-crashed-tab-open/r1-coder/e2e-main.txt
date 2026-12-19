@@ -1,0 +1,24 @@
+$ uv run --project abx python evidence/issues/289-crashed-tab-open/r1-coder/repro/e2e.py <main tree: git archive a154b241 abx skills>
+tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree chrome port=9556 www=/Users/dphang/dev/agent-browser-wt/issue-289/stealth-check/www
+[i289] $ abx open http://127.0.0.1:8899/page2.html?tag=before   [exit 0, 1.2s]
+   out: ok
+   out: url=http://127.0.0.1:8899/page2.html?tag=before title=Page two
+-- (harness) Page.crash sent to the agent tab 3582E41043D68BE1EBD5FC8E6F537873 on http://127.0.0.1:8899/page2.html?tag=before
+[i289] $ abx snapshot   [exit 3, 15.1s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289" window, then continue
+[i289] $ abx open http://127.0.0.1:8899/index.html?tag=after   [exit 3, 15.1s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289" window, then continue
+[i289] $ abx snapshot   [exit 3, 15.1s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289" window, then continue
+-- server got /index.html?tag=after: False; tab now http://127.0.0.1:8899/page2.html?tag=before
+[i289d] $ abx open http://127.0.0.1:8899/latealert.html   [exit 0, 1.2s]
+   out: ok
+   out: url=http://127.0.0.1:8899/latealert.html title=Late alert
+[i289d] $ abx wait --text never on this page --timeout 8   [exit 3, 18.5s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289d" window, then continue
+-- after the wait: title='Late alert'
+[i289d] $ abx open http://127.0.0.1:8899/page2.html?tag=pastalert   [exit 3, 15.1s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289d" window, then continue
+-- tab after: url=http://127.0.0.1:8899/latealert.html title='Late alert' (title stays 'Late alert' while the alert is up); server got /page2.html?tag=pastalert: False
+-- actions.jsonl: [('open', 'ok', 1.113), ('snapshot', 'error: page not responding (JS dialog op', 15.013), ('open', 'error: page not responding (JS dialog op', 15.009), ('snapshot', 'error: page not responding (JS dialog op', 15.012), ('open', 'ok', 1.103), ('wait', 'error: page not responding (JS dialog op', 18.416), ('open', 'error: page not responding (JS dialog op', 15.015)]
+[exit 0]

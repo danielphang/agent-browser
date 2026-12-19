@@ -1,0 +1,102 @@
+######## old = main (origin/main f1447eba) page.py, new = fix 4e5fb688 page.py
+$ find.py <main page.py> <fix page.py> r1-verifier/edges/ax_rte-long.html.json 'closed on public'
+--find 'closed on public' old:
+  - iframe "Rich Text Area" -> about:srcdoc
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+--find 'closed on public' new:
+  - iframe "Rich Text Area" -> about:srcdoc
+    - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
+      - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+$ find.py <main page.py> <fix page.py> r1-verifier/edges/ax_bodyce.html.json walrus
+--find 'walrus' old:
+  - StaticText "Second paragraph mentions the word walrus." [e8]
+--find 'walrus' new:
+  - textbox "" = "Article title First paragraph of an article that the agent wants to read in full, well past the hund…" [e16]
+    - StaticText "Second paragraph mentions the word walrus." [e8]
+$ find.py <main page.py> <fix page.py> r1-verifier/edges/ax_edges.html.json zebra 'tab child'
+--find 'zebra' old:
+  - StaticText "Paragraph two ends with the word zebra." [e8]
+--find 'zebra' new:
+  - textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …" [e42]
+    - StaticText "Paragraph two ends with the word zebra." [e8]
+--find 'tab child' old:
+  - StaticText "tab child" [e18]
+--find 'tab child' new:
+  - textbox "" = "tab child" [e44]
+$ find.py <main page.py> <fix page.py> rf1-coder/caps/ax_long.html.json zebra walrus heron
+--find 'zebra' old:
+  - StaticText "The bare div ends with the word zebra." [e17]
+--find 'zebra' new:
+  - textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e19]
+    - StaticText "The bare div ends with the word zebra." [e17]
+--find 'walrus' old:
+  (nothing matches "walrus")
+--find 'walrus' new:
+  - textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e2]
+    - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The textarea ends with the word walrus." [e7]
+--find 'heron' old:
+  (nothing matches "heron")
+--find 'heron' new:
+  - textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e12]
+    - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The role box ends with the word heron." [e13]
+$ find.py <main page.py> <fix page.py> r1-coder/ax_fields_286.json 'has text' 'san jose'
+--find 'has text' old:
+  - StaticText "has text" [e98]
+--find 'has text' new:
+  - textbox "" = "has text" [e109]
+--find 'san jose' old:
+  (nothing matches "san jose")
+--find 'san jose' new:
+  - combobox "City" = "San Jose" [e7]
+######## old = r1 (branch r1 983357b6) page.py, new = fix 4e5fb688 page.py
+$ find.py <r1 page.py> <fix page.py> r1-verifier/edges/ax_rte-long.html.json 'closed on public'
+--find 'closed on public' old:
+  (nothing matches "closed on public")
+--find 'closed on public' new:
+  - iframe "Rich Text Area" -> about:srcdoc
+    - textbox "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]
+      - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+$ find.py <r1 page.py> <fix page.py> r1-verifier/edges/ax_bodyce.html.json walrus
+--find 'walrus' old:
+  (nothing matches "walrus")
+--find 'walrus' new:
+  - textbox "" = "Article title First paragraph of an article that the agent wants to read in full, well past the hund…" [e16]
+    - StaticText "Second paragraph mentions the word walrus." [e8]
+$ find.py <r1 page.py> <fix page.py> r1-verifier/edges/ax_edges.html.json zebra 'tab child'
+--find 'zebra' old:
+  (nothing matches "zebra")
+--find 'zebra' new:
+  - textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut. …" [e42]
+    - StaticText "Paragraph two ends with the word zebra." [e8]
+--find 'tab child' old:
+  - textbox "" = "tab child" [e44]
+    - textbox "" [e65]
+      - StaticText "tab child" [e18]
+--find 'tab child' new:
+  - textbox "" = "tab child" [e44]
+$ find.py <r1 page.py> <fix page.py> rf1-coder/caps/ax_long.html.json zebra walrus heron
+--find 'zebra' old:
+  (nothing matches "zebra")
+--find 'zebra' new:
+  - textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e19]
+    - StaticText "The bare div ends with the word zebra." [e17]
+--find 'walrus' old:
+  (nothing matches "walrus")
+--find 'walrus' new:
+  - textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e2]
+    - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The textarea ends with the word walrus." [e7]
+--find 'heron' old:
+  (nothing matches "heron")
+--find 'heron' new:
+  - textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e12]
+    - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The role box ends with the word heron." [e13]
+$ find.py <r1 page.py> <fix page.py> r1-coder/ax_fields_286.json 'has text' 'san jose'
+--find 'has text' old:
+  (nothing matches "has text")
+--find 'has text' new:
+  - textbox "" = "has text" [e109]
+--find 'san jose' old:
+  (nothing matches "san jose")
+--find 'san jose' new:
+  - combobox "City" = "San Jose" [e7]
+exit 0

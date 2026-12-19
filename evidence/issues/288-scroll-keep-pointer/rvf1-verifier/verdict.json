@@ -1,0 +1,55 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1; folder rvf1-verifier)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 288 (title, body)",
+    "commit bbd5824a (the fix wave): skills/browser/SKILL.md diff, rvf1-coder/verdict.json, rvf1-coder/frame-case.txt, rvf1-coder/code-unchanged.txt",
+    "skills/browser/SKILL.md:74-78, 171-176, 246-250; abx/abx/page.py:101-129, 830-843 (SCROLL_BOX_JS, OFF_PANE_JS, hit_at, off_pane); abx/abx/cli.py:709-719 cmd_scroll; abx/tests/test_move.py:228-245",
+    "rf1-coder/repro-after.txt cases H and X, rf1-coder/repro.sh:13-16",
+    "DECISIONS.md:2801-2814 (#288 rf1 frame decision)"
+  ],
+  "checks": [
+    {
+      "name": "R288-1 fixed: both SKILL.md places now state that hover-then-scroll does not apply inside an iframe (line 77-78 in the lazy-list recipe, with 'say the list may be incomplete'; line 249 in the `abx scroll` entry). The ref form cited, `f2e5`, is the iframe ref form SKILL.md:174 documents. The claim matches page.py:843 (a hit in another frame returns 'frame', pointer moved mid-page), the unit case [frame], and rf1-coder/repro-after.txt cases H and X: 12 of 12 hovers in a same-origin or cross-site frame gave kept=False",
+      "result": "pass",
+      "evidence": "doc-check.txt"
+    },
+    {
+      "name": "full unit suite at HEAD bbd5824a: 756 passed, exit 0 (test_allowlist.py included)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "frame case and CDP allowlist rerun: test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page|focused|frame] and test_allowlist.py, 8 passed",
+      "result": "pass",
+      "evidence": "frame-case.txt"
+    },
+    {
+      "name": "tests untouched: since tests commit cd129630 the branch's own commits add 121 test lines and remove or change 0; no merge commits; this fix wave changes nothing under abx/tests or stealth-check",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (t_abx.py), the issue's Done-when proof and the main-vs-branch regression run at this head",
+      "result": "not-exercised",
+      "evidence": "no browser behaviour changed: git diff d60740b6 HEAD outside evidence/ is skills/browser/SKILL.md prose only, and empty without it (code-unchanged.txt). The r3 verifier ran all three on d60740b6, identical code, tests and pages (../r3-verifier/). origin/main 9ca14741 is an ancestor of HEAD, so no merge was needed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RVF288-1",
+      "severity": "nit",
+      "lens": "docs accuracy",
+      "location": "skills/browser/SKILL.md:249; abx/abx/page.py:842-843",
+      "claim": "SKILL.md:249 now says scroll wheels mid-page when the hovered item is inside an iframe. For a cross-site (out-of-process) frame the main frame's hit test returns the <iframe> element itself (rf1-coder/repro.sh:16), so off_pane judges that element with OFF_PANE_JS in main. If that <iframe> sits inside a main-frame pane that scrolls, SCROLL_BOX_JS finds the pane, off_pane returns '' and scroll keeps the hovered point, wheeling over the frame. The doc then describes the wrong wheel point, but only in the harmless direction (the wheel lands on the list the agent hovered), and the recipe's 'say the list may be incomplete' still holds. Read from the code, not reproduced; frames.html in cases X has no pane around its iframe.",
+      "evidence": "page.py:101-108 SCROLL_BOX_JS walks up from the node; page.py:843 returns 'frame' only when the hit's frameId differs; rf1-coder/repro.sh:16 'the page's hit test finds the <iframe>'",
+      "reproduced": false,
+      "fix": "None needed for #288. If it matters later, word SKILL.md:249 as 'or the item is inside an iframe, it may wheel mid-page', or treat a hit on an <iframe> element as 'frame' in off_pane."
+    }
+  ],
+  "summary": "R288-1 is fixed. Commit bbd5824a adds the iframe exception in both places the reviewer named. The lazy-list recipe (SKILL.md:77-78) says hover-then-scroll does not work for a list inside an iframe and tells the agent to say the list may be incomplete. The `abx scroll` entry (SKILL.md:249) lists the iframe case next to the focused-number-field case. Both claims match page.py:843, the [frame] unit case and 12 of 12 frame hovers in rf1-coder/repro-after.txt with kept=False. The coder wrote 'item' instead of the reviewer's 'pane'. That is more accurate, because off_pane judges the hovered point, not the pane. Regression: unit 756 passed at HEAD, the allowlist passes, and no test lines were removed or changed. The wave changed only SKILL.md prose, so the integration run, the Done-when proof and the main-vs-branch run were not rerun (not-exercised; the r3 verifier ran them on identical code). One new nit for the follow-up list, RVF288-1, found by reading the code and not reproduced: a cross-site iframe inside a main-frame scrolling pane would keep the hovered point. That is harmless."
+}

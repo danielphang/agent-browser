@@ -1,0 +1,20 @@
+# M4 (reviewer): _world reads Page.getFrameTree before every page world call (never-prerendered pages would send it too).
+# Copy: git archive 5c49690b abx stealth-check/www into a scratch dir; mutation diff vs HEAD:abx/abx/page.py:
+538a539,540
+>         if not self.parent:  # MUTATION M4: always read the main frame id first
+>             self.frame_id = (await self.send("Page.getFrameTree"))["frameTree"]["frame"]["id"]
+
+$ uv run pytest -q tests/test_prerender.py tests/test_allowlist.py
+..........                                                               [100%]
+10 passed in 0.08s
+exit=0
+
+$ uv run pytest -q tests/test_challenge_count.py tests/test_stale_ref.py   (other fakes answer no Page.getFrameTree)
+FAILED tests/test_stale_ref.py::test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document
+FAILED tests/test_stale_ref.py::test_refs_are_refused_while_the_page_identity_cannot_be_read
+21 failed in 0.45s
+exit=1
+
+$ uv run pytest -q   (whole suite; stealth-check/t_abx.py not in the copy, so test_it_status errors are setup, not this mutation)
+182 failed, 566 passed, 21 errors in 37.73s
+exit=1

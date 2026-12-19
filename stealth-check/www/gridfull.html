@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>gridfull</title>
+<style>
+ /* Issue #287 (verifier finding V287-1): a data grid that fills the viewport edge to edge (100vh, full width, no
+    margin), so no point on screen wheels the page; `Export all` is below it. abx must say `off-screen` after at most
+    one wheel over the grid, as main does, not wheel it again from another point of it. #st (below the grid) shows the
+    grid's scrollTop, the page's scrollY, the last button clicked and the viewport's height. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #grid{height:100vh;overflow:auto}
+ #grid button{display:block;width:100%;height:30px}
+ #st{margin:8px 16px;height:24px}
+ #tail{height:100vh}
+</style>
+<body>
+<div id=grid></div>
+<p id=st>grid=0 page=0 clicked=none vh=0</p>
+<div id=tail>Totals</div>
+<button id=export>Export all</button>
+<div style="height:60vh"></div>
+<script>
+ for (let i = 1; i <= 200; i++) grid.insertAdjacentHTML('beforeend', `<button id=r${i}>Row ${i}</button>`);
+ let clicked = 'none';
+ const show = () => st.textContent = `grid=${Math.round(grid.scrollTop)} page=${Math.round(scrollY)} clicked=${clicked} vh=${innerHeight}`;
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clicked = b.id; show(); } });
+ grid.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+ show();
+</script>
+<script src=probe.js></script>
+</body>
