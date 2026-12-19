@@ -1,0 +1,30 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 346 --comments (printed nothing in this session); INTENT.md as the Done-when; gh pr view 373",
+    "r1-verifier/verdict.json, r1-verifier/edge/edge2.py, r1-verifier/regress/summarize.py, r1-verifier/regress/*-range-check.txt",
+    "rf1-coder/verdict.json, rf1-coder/edge/edge_run.py, rf1-coder/repro/after-fix.txt, rf1-coder/repro/main.txt",
+    "r1-coder/run_range_check.py",
+    "git diff e6eaaee4 f8c89109 (abx/abx/page.py _overlap and click_node, DECISIONS.md, DESIGN-abx.md, TELLS.md C3); git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py (test_range_click.py ClippedRangeCDP and the 40 seeded tests)",
+    "abx/abx/page.py click_node, thumb (branch HEAD 9f1b76a5)"
+  ],
+  "checks": [
+    {"name": "full unit suite at 9f1b76a5: 820 passed, exit 0 (test_allowlist.py among them, unchanged)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 56 lines to test_range_click.py and removes or changes 0; no merge commits on the branch; the tests commit itself removes 0 lines. Nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "V346-1 re-check (the fix wave's finding), r1-verifier's own edge2.py on edge2.html, 10 fresh loads: branch click Clipped 10 of 10 exit 0 with the value kept and the range focused, hover Clipped 10 of 10; 0 `covered by body` lines. Before the fix it failed 4-6 of 10 (rf1-coder/repro/before-fix.txt), so 0 of 20 is well outside that rate", "result": "pass", "evidence": "regress/edge2-branch.txt"},
+    {"name": "issue proof, integration: t_abx.py checks 219-221 pass at 9f1b76a5: 25 of 25 clicks on rangethumb.html keep the value with no input or change event, leave the range (focused), and are one trusted mousedown inside the thumb box; the 5 presses on the 44 px Budget thumb land 18-24 px below its top, inside the 12 px input's band (16-28 px)", "result": "pass", "evidence": "regress/range-summary.txt"},
+    {"name": "main-vs-branch regression run, rangethumb.html (r1-coder/run_range_check.py, same branch harness, ports 9345/8785): main changed the value in 22 of 25 clicks with 3 of 25 presses inside the thumb (checks 219 and 221 FAIL, exit 1); branch 0 of 25 changed, 25 of 25 inside (3 PASS, exit 0)", "result": "pass", "evidence": "regress/range-summary.txt"},
+    {"name": "main-vs-branch regression run, edge2.html (cropped thumb, 1200 px range in a sideways strip, datalist ticks, range in an iframe; click and hover, 10 loads each): branch 80 of 80 exit 0 with every value kept; main 80 of 80 exit 0 but its clicks changed the value in 33 of 40 (kept 1, 0, 4, 2 of 10); hover equal (10 of 10 on both). Main does better on none", "result": "pass", "evidence": "regress/main-vs-branch.txt"},
+    {"name": "main-vs-branch regression run, r1 coder's edge.html (display:none, zero-width thumb, RTL, both thumbs of a dual price slider; click and hover, 3 loads each): branch 24 of 30 exit 0 with every value kept, display:none refused `hidden` 6 of 6; main refuses display:none the same, changes the value on zero-width and RTL clicks 6 of 6, and refuses both price thumbs `covered by div` 12 of 12 (click and hover). Main does better on none", "result": "pass", "evidence": "regress/main-vs-branch.txt"},
+    {"name": "integration t_abx.py full run at 9f1b76a5, lane ports 9344/8784, load avg 3.04 at start: 220 PASS, 0 FAIL, 6 not exercised, exit 0 (the #209 key-window race did not fire this run)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "stealth: no CDP method added by the fix wave (one more DOM.getContentQuads box read, allowlisted, only on a range); probe-wide checks in the full run pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) and the #233 prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The fix wave touches no launch, focus or prerender code"}
+  ],
+  "findings": [],
+  "summary": "V346-1 is fixed. With the press point taken from the thumb's box intersected with the input's box, the cropped 44 px thumb on edge2.html clicks and hovers 10 of 10 with the value kept (before the fix it failed `covered by body` in 4-6 of 10). The issue's Done-when holds at 9f1b76a5: on rangethumb.html, 25 of 25 clicks keep the value, focus the range and press once inside the thumb, where main changed the value 22 of 25. Main beats the branch on no reproduction: rangethumb, edge2 (main changed 33 of 40 clicks, the branch 0) or edge.html. Unit tests: 820 passed. The fix wave adds test lines only, so nothing needs a ruling. Integration: 220 PASS, 0 FAIL, 6 not exercised (screen locked). Fix-wave diff: `_overlap` is 5 lines; the wheel loop's moved-box bookkeeping is back on the input's box, as on main; and DECISIONS.md, DESIGN-abx.md and TELLS.md C3 match the code. No new findings."
+}

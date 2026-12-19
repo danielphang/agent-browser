@@ -1,0 +1,6 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -E "^\+.*(send|post)\(\"[A-Z][A-Za-z]+\.[a-zA-Z]+"   (CDP methods on added lines)
+exit=1 (1 = no CDP method on any added line)
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py
+(empty = allowlist unchanged)
+$ grep -n "getLayoutMetrics" abx/tests/test_allowlist.py
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",

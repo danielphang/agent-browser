@@ -1,0 +1,583 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Writing Skill Bake-off, Round 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (72ch) that widens to 1080px for diagrams, tables and card grids. Top-down first, bottom-up second. */
+:root {
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --sunk: #e9eeec;
+  --fg: #16201d;
+  --muted: #55625e;
+  --line: #d3dbd8;
+  --accent: #0d6b87;      /* the agent / machine side */
+  --accent-soft: #d8eaf0;
+  --hand: #b5641a;        /* the human-like input side */
+  --hand-soft: #f6e6d6;
+  --ok: #2f7d4a; --ok-soft: #dcefe2;
+  --warn: #9a6a00; --warn-soft: #f6ecd0;
+  --bad: #a43a32; --bad-soft: #f5dedb;
+  --term-bg: #13201c; --term-fg: #d7e6e0; --term-dim: #86a199; --term-acc: #7cc7de;
+  --f-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1614; --surface: #16201d; --sunk: #1c2824; --fg: #e3ebe8; --muted: #9aaba6; --line: #2c3a36;
+  --accent: #6cc0dc; --accent-soft: #173640; --hand: #e3a160; --hand-soft: #3b2a1b;
+  --ok: #7cc893; --ok-soft: #1b3324; --warn: #e0be62; --warn-soft: #3a3118; --bad: #ec8c83; --bad-soft: #3d1f1c;
+  --term-bg: #0a110f; --term-fg: #d7e6e0; --term-dim: #7d968f; --term-acc: #7cc7de; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0; }
+.prose { max-width: 72ch; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.12rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+code { background: var(--sunk); padding: 0.08em 0.35em; border-radius: 4px; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.2rem; color: var(--fg); max-width: 60ch; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+
+/* header */
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding-block: 12px; }
+header.top .brand { font-family: var(--f-mono); font-weight: 500; font-size: 0.9rem; }
+header.top nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.86rem; }
+header.top nav a { color: var(--muted); text-decoration: none; }
+header.top nav a:hover { color: var(--accent); }
+
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center; padding-block: 48px 32px; }
+.hero .copy { display: grid; gap: 18px; min-width: 0; }
+.hero svg { width: 100%; height: auto; display: block; }
+@media (max-width: 820px) { .hero .wrap { grid-template-columns: 1fr; padding-block: 32px 16px; } }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.stat b { font-family: var(--f-display); font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 0.84rem; color: var(--muted); line-height: 1.35; }
+
+section { padding-block: 44px 8px; }
+section > .wrap { display: grid; gap: 20px; }
+.part { padding-block: 56px 0; }
+.part .wrap { border-top: 2px solid var(--fg); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+.part .wrap span { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.figure svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.figure figcaption, .caption { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+svg text { font-family: var(--f-body); }
+svg .t { fill: var(--fg); font-size: 13px; }
+svg .tb { fill: var(--fg); font-size: 14px; font-weight: 600; font-family: var(--f-display); }
+svg .tm { fill: var(--muted); font-size: 11.5px; }
+svg .tmono { fill: var(--muted); font-size: 11px; font-family: var(--f-mono); }
+svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+svg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg .box-hand { fill: var(--hand-soft); stroke: var(--hand); stroke-width: 1.4; }
+svg .box-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+svg .box-bad { fill: none; stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .box-sunk { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .edge-acc { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+svg .edge-hand { stroke: var(--hand); stroke-width: 1.6; fill: none; }
+svg .edge-bad { stroke: var(--bad); stroke-width: 1.4; fill: none; stroke-dasharray: 4 4; }
+svg .ah { fill: var(--muted); }
+svg .ah-acc { fill: var(--accent); }
+svg .ah-hand { fill: var(--hand); }
+svg .ah-bad { fill: var(--bad); }
+svg .lbl-acc { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+svg .lbl-hand { fill: var(--hand); font-size: 11.5px; font-weight: 600; }
+svg .lbl-bad { fill: var(--bad); font-size: 11.5px; font-weight: 600; }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h3 { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: 0.93rem; }
+.card .proof { font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.card .proof code { font-size: 0.95em; }
+
+.chip { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; white-space: nowrap; font-weight: 500; }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+.chip.hand { background: var(--hand-soft); color: var(--hand); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+
+.term { background: var(--term-bg); color: var(--term-fg); font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.55; border-radius: 10px; padding: 16px 18px; overflow-x: auto; white-space: pre; margin: 0; }
+.term .c { color: var(--term-acc); }
+.term .d { color: var(--term-dim); }
+
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid; }
+.shot img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); }
+.shot .cap { padding: 10px 14px; font-size: 0.84rem; color: var(--muted); }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+
+.never { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.never div { border: 1px dashed var(--bad); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; background: var(--surface); }
+.never div b { color: var(--bad); font-weight: 600; display: block; font-size: 0.8rem; font-family: var(--f-mono); }
+
+.tellbar { display: grid; gap: 10px; }
+.tellrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 0.88rem; }
+.tellrow .bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--sunk); }
+.tellrow .bar i { display: block; height: 100%; }
+.tellrow .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: var(--sw); }
+@media (max-width: 560px) { .tellrow { grid-template-columns: 1fr 34px; } .tellrow .bar { grid-column: 1 / -1; grid-row: 2; } }
+
+.growth { display: grid; gap: 10px; }
+.growth .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 0.88rem; }
+.growth .track { position: relative; height: 26px; }
+.growth .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: var(--surface); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; min-width: 44px; }
+
+.callout { border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.93rem; }
+.callout.acc { border-left-color: var(--accent); background: var(--accent-soft); }
+dl.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 0.93rem; }
+dl.gloss dt { font-family: var(--f-mono); font-size: 0.85rem; font-weight: 500; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { margin-bottom: 6px; } }
+footer { padding-block: 48px 64px; color: var(--muted); font-size: 0.84rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .pdot { animation: pop 0.5s ease-out both; }
+}
+@keyframes pop { from { opacity: 0.25; } to { opacity: 1; } }
+</style>
+
+<style>
+.bars { display: grid; gap: 8px; }
+.bars .row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 0.9rem; }
+.bars .track { height: 22px; background: var(--sunk); border-radius: 4px; overflow: hidden; }
+.bars .fill { height: 100%; background: var(--line); }
+.bars .row.win .fill { background: var(--accent); }
+.bars .row.prev .fill { background: var(--hand); opacity: 0.55; }
+.bars .row.base .fill { background: var(--hand-soft); border-right: 2px solid var(--hand); }
+.bars .row.dq .fill { background: var(--bad-soft); }
+.bars .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 560px) { .bars .row { grid-template-columns: 1fr 48px; } .bars .track { grid-column: 1 / -1; grid-row: 2; } }
+.cmp { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.cmp header { display: grid; gap: 6px; }
+.cmp .id { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); letter-spacing: 0.06em; }
+.cmp .scores { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.cmp .scores b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.cmp .scores .win b { color: var(--accent); }
+.cmp .why { margin: 0; font-size: 0.9rem; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+.col { border-radius: 8px; padding: 14px 16px; font-size: 0.92rem; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.col p, .col ul, .col ol { margin: 0; }
+.col ul, .col ol { padding-left: 1.2em; display: grid; gap: 4px; }
+.col pre { margin: 0; font-size: 0.8rem; overflow-x: auto; }
+.col .h { font-family: var(--f-display); font-weight: 600; }
+.col.ctl { background: var(--sunk); }
+.col.hum { background: var(--accent-soft); }
+.col .lab { font-family: var(--f-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.col.hum .lab { color: var(--accent); }
+.col .notes { border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.8rem; color: var(--muted); display: grid; gap: 4px; }
+details summary { cursor: pointer; font-size: 0.85rem; color: var(--muted); }
+details .orig { margin-top: 8px; font-size: 0.9rem; border-left: 3px solid var(--hand); padding-left: 12px; display: grid; gap: 8px; }
+details .orig p, details .orig ul, details .orig ol, details .orig pre { margin: 0; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">agent-browser / writing skill, round 3</div>
+    <nav aria-label="Sections">
+      <a href="#rules">Your rules</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#before-after">Before and after</a>
+      <a href="#getting">What you get</a>
+      <a href="#caveats">Caveats</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap" style="grid-template-columns:1fr">
+    <div class="copy">
+      <div class="eyebrow">Bake-off report, round 3 · 18 Dec 2026</div>
+      <h1>Your house rules cut the Claude habits and raised the score</h1>
+      <p class="lede">You named five habits that no skill fixed. We added a rule for each to <b>crisp-writing</b> and a checker that counts them. Then we tested the skill blind on the six earlier passages and on three held-out passages from agent merge reports. It beat the round-2 skill and humanizer, and it did best on the held-out passages. The update is in the writing-skill PR (#343).</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>96.2 / 94.3</b><span>house-rule skill, two runs, against 93.3 for the round-2 skill and 92.0 for humanizer</span></div>
+      <div class="stat"><b>21 → 1</b><span>flagged habits in the nine source passages, then in the better house-rule run (the other run: 2)</span></div>
+      <div class="stat"><b>97.3</b><span>house-rule score on the held-out merge-report passages, against 92.0 for the round-2 skill</span></div>
+      <div class="stat"><b>9 / 18</b><span>best-version picks that went to the house-rule runs</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="rules">
+  <div class="wrap">
+    <h2>The five rules you asked for</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Habit</th><th>Example</th><th>The rule now in the skill</th></tr></thead>
+        <tbody>
+          <tr><td>Cleft</td><td>"It is right, and it is the part that produced the 40 merges."</td><td>State it directly: "X produced Y". Merge a verdict stacked on its evidence.</td></tr>
+          <tr><td>"Not X but Y"</td><td>"deferred to #256, not sent to another fix wave"</td><td>Covers "X, not Y", "rather than" and "instead of". State X alone. If the negative half carries a fact, give it its own positive sentence.</td></tr>
+          <tr><td>False choice</td><td>"Use the cache instead of the database" (both are read)</td><td>Say how the two relate: order, scope or condition.</td></tr>
+          <tr><td>Name before description</td><td>"rf2 withdrew rf1's choice…"</td><td>Open with what the thing is or does in everyday words. Names and codes come after.</td></tr>
+          <tr><td>Bare ID as subject or object</td><td>"R106-3 was fixed", "deferred to #321"</td><td>Say what it is, then give the ID in parentheses. Deleting every ID must leave the sentence readable. Copy each ID exactly.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">The same rules went into the judges' rubric, inside the existing dimensions for front-loading, clarity and AI tells. The weights are unchanged. A new script, <code>check.py</code>, counts candidates for the first two habits and for bare IDs. It flags candidates. A reader decides which stay.</p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>How we tested</h2>
+    <figure class="figure" style="margin:0">
+      <svg viewBox="0 0 960 190" role="img" aria-label="Round 3: four rewrites judged blind with the original; the judges' notes led to a patch; two patched rewrites joined, and two new judges scored all seven versions on a new shuffle">
+        <defs>
+          <marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker>
+        </defs>
+        <rect x="10" y="40" width="170" height="90" rx="8" class="box-acc"/>
+        <text x="95" y="68" text-anchor="middle" class="tb">4 rewrites</text>
+        <text x="95" y="88" text-anchor="middle" class="tm">house rules ×2,</text>
+        <text x="95" y="104" text-anchor="middle" class="tm">round-2 skill, humanizer</text>
+        <text x="95" y="120" text-anchor="middle" class="tm">9 passages each</text>
+        <rect x="215" y="40" width="160" height="90" rx="8" class="box-hand"/>
+        <text x="295" y="68" text-anchor="middle" class="tb">First judging</text>
+        <text x="295" y="88" text-anchor="middle" class="tm">5 versions, blind</text>
+        <text x="295" y="104" text-anchor="middle" class="tm">1 fact-check fail</text>
+        <text x="295" y="120" text-anchor="middle" class="tm">notes on rhythm, lists</text>
+        <rect x="410" y="40" width="160" height="90" rx="8" class="box"/>
+        <text x="490" y="68" text-anchor="middle" class="tb">Patch</text>
+        <text x="490" y="88" text-anchor="middle" class="tm">4 lines added</text>
+        <text x="490" y="104" text-anchor="middle" class="tm">leaked example removed</text>
+        <text x="490" y="120" text-anchor="middle" class="tm">2 patched rewrites</text>
+        <rect x="605" y="40" width="160" height="90" rx="8" class="box-hand"/>
+        <text x="685" y="68" text-anchor="middle" class="tb">Second judging</text>
+        <text x="685" y="88" text-anchor="middle" class="tm">all 7 versions</text>
+        <text x="685" y="104" text-anchor="middle" class="tm">new judges,</text>
+        <text x="685" y="120" text-anchor="middle" class="tm">new shuffle</text>
+        <rect x="800" y="40" width="150" height="90" rx="8" class="box"/>
+        <text x="875" y="68" text-anchor="middle" class="tb">Decision</text>
+        <text x="875" y="88" text-anchor="middle" class="tm">house rules win;</text>
+        <text x="875" y="104" text-anchor="middle" class="tm">patch dropped,</text>
+        <text x="875" y="120" text-anchor="middle" class="tm">one line kept</text>
+        <path d="M180 85 H213" class="edge" marker-end="url(#p3)"/>
+        <path d="M375 85 H408" class="edge" marker-end="url(#p3)"/>
+        <path d="M570 85 H603" class="edge" marker-end="url(#p3)"/>
+        <path d="M765 85 H798" class="edge" marker-end="url(#p3)"/>
+        <text x="480" y="165" text-anchor="middle" class="tmono">6 earlier passages + 3 held-out passages from agent merge reports · original included every time</text>
+        <text x="480" y="22" text-anchor="middle" class="tm">each step a separate agent; judges never saw which skill wrote what</text>
+      </svg>
+      <figcaption>The second judging scored every version on one scale. All scores below come from it unless a line says otherwise.</figcaption>
+    </figure>
+    <div class="grid2">
+      <div class="card">
+        <h3>The held-out passages</h3>
+        <ul>
+          <li>The status paragraph of the pacing-limit merge report: commit hashes, round labels and finding codes as subjects.</li>
+          <li>The deferred list of the close-tab merge report: each item led by a finding code.</li>
+          <li>The decisions list of the contenteditable merge report: "renamed, not only generic", "rf2 withdrew rf1's choice".</li>
+        </ul>
+        <p class="proof">None of them shaped the rules. Agents wrote all three, and they hold 18 of the 21 flagged habits in the test set.</p>
+      </div>
+      <div class="card">
+        <h3>What the first judging found</h3>
+        <ul>
+          <li>The rules worked on the checker: the flagged habits nearly disappeared.</li>
+          <li>One run failed a fact check. Asked to describe IDs in words, it expanded "r2" to "round 2" and added "The next command should go to the opener", which the source only implies.</li>
+          <li>Both judges marked down two-item lists, runs of short sentences, and an awkward rewrite of a real two-option comparison.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <div class="card">
+      <h3>Mean rubric score, both judges, nine passages (second judging)</h3>
+      <div class="bars">
+        <div class="row win"><span>house rules, run A</span><div class="track"><div class="fill" style="width:96.2%"></div></div><span class="v">96.2</span></div>
+        <div class="row"><span>patched, run A</span><div class="track"><div class="fill" style="width:94.8%"></div></div><span class="v">94.8</span></div>
+        <div class="row"><span>patched, run B</span><div class="track"><div class="fill" style="width:94.4%"></div></div><span class="v">94.4</span></div>
+        <div class="row win"><span>house rules, run B</span><div class="track"><div class="fill" style="width:94.3%"></div></div><span class="v">94.3</span></div>
+        <div class="row prev"><span>round-2 skill</span><div class="track"><div class="fill" style="width:93.3%"></div></div><span class="v">93.3</span></div>
+        <div class="row prev"><span>humanizer</span><div class="track"><div class="fill" style="width:92.0%"></div></div><span class="v">92.0</span></div>
+        <div class="row base"><span>original, untouched</span><div class="track"><div class="fill" style="width:84.4%"></div></div><span class="v">84.4</span></div>
+      </div>
+      <div class="legend"><span style="--sw:var(--accent)">house rules (installed)</span><span style="--sw:var(--line)">patched (dropped)</span><span style="--sw:var(--hand)">earlier skills</span><span style="--sw:var(--hand-soft)">original</span><span>bars drawn from 0 to 100</span></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Version</th><th class="num">Mean</th><th class="num">Earlier passages</th><th class="num">Held-out passages</th><th class="num">Best picks (of 18)</th><th class="num">Worst passage</th><th class="num">Flagged habits</th></tr></thead>
+        <tbody>
+          <tr><td><b>house rules, run A</b></td><td class="num"><b>96.2</b></td><td class="num"><b>95.7</b></td><td class="num"><b>97.3</b></td><td class="num">5</td><td class="num"><b>93.0</b></td><td class="num"><b>1</b></td></tr>
+          <tr><td><b>house rules, run B</b></td><td class="num">94.3</td><td class="num">93.8</td><td class="num">95.5</td><td class="num">4</td><td class="num">87.0</td><td class="num">2</td></tr>
+          <tr><td>patched, run A</td><td class="num">94.8</td><td class="num">93.9</td><td class="num">96.5</td><td class="num">5</td><td class="num">88.5</td><td class="num">4</td></tr>
+          <tr><td>patched, run B</td><td class="num">94.4</td><td class="num"><b>96.2</b></td><td class="num">90.8</td><td class="num">3</td><td class="num">87.5</td><td class="num">10</td></tr>
+          <tr><td>round-2 skill</td><td class="num">93.3</td><td class="num">93.9</td><td class="num">92.0</td><td class="num">1</td><td class="num">88.0</td><td class="num">9</td></tr>
+          <tr><td>humanizer</td><td class="num">92.0</td><td class="num">91.2</td><td class="num">93.7</td><td class="num">0</td><td class="num">84.0</td><td class="num">9</td></tr>
+          <tr><td>original, untouched</td><td class="num">84.4</td><td class="num">85.0</td><td class="num">83.2</td><td class="num">0</td><td class="num">76.5</td><td class="num">21</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Flagged habits across the nine passages (lower is better)</h3>
+      <div class="bars">
+        <div class="row base"><span>original</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">21</span></div>
+        <div class="row prev"><span>humanizer</span><div class="track"><div class="fill" style="width:42.9%"></div></div><span class="v">9</span></div>
+        <div class="row prev"><span>round-2 skill</span><div class="track"><div class="fill" style="width:42.9%"></div></div><span class="v">9</span></div>
+        <div class="row"><span>patched, runs A / B</span><div class="track"><div class="fill" style="width:33.3%"></div></div><span class="v">4 / 10</span></div>
+        <div class="row win"><span>house rules, runs A / B</span><div class="track"><div class="fill" style="width:7.1%"></div></div><span class="v">1 / 2</span></div>
+      </div>
+      <div class="legend"><span>counted by <code>check.py</code>: clefts, "not X" forms ("X, not Y", "rather than", "instead of") and bare IDs; the patched bar shows the mean of its two runs</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Why the patch was dropped</h3>
+        <ul>
+          <li>It let the writer keep "X rather than Y" when two real options are compared. The writer then also kept "instead of" and bare IDs elsewhere: one patched run had 10 flagged habits, including "deferred to #256" and "filed as #145".</li>
+          <li>It scored no higher than the unpatched rules: 94.8 and 94.4, against 96.2 and 94.3.</li>
+          <li>One line survives: "copy each ID exactly, and don't infer what it means". It guards against the fact-check failure, and the patched runs passed every check with it.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What the judges rewarded</h3>
+        <ul>
+          <li>Both judges, independently: the best versions described each finding in plain words and put the ID in parentheses after it. The worst kept bare IDs as subjects.</li>
+          <li>The verdict or action came first in each item.</li>
+          <li>Lists held three or more parallel items. Two-item lists and runs of short, flat sentences lost points.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="before-after">
+  <div class="wrap">
+    <h2>Before and after: the round-2 skill against the house rules</h2>
+    <p class="prose">Five passages, including your example and all three held-out passages. The same model wrote both columns from the same brief. Scores are the mean of the two judges in the second judging. "Flagged" counts the checker's hits. The right column shows house-rule run A, the higher-scoring run, and each header also gives run B's score. The last comparison is a passage where the round-2 skill scored higher.</p>
+<article class="cmp">
+  <header><span class="id">Comparison 1 of 5</span><h3>Factory proposal: the answer in five lines (your example sentence)</h3>
+  <div class="scores"><span>original <b>76.5</b> · 2 flagged</span><span class="">round-2 skill <b>95.5</b> · 0 flagged</span><span class="win">house rules <b>96.5</b> · 0 flagged</span><span>house rules, other run <b>97.0</b></span></div>
+  <p class="why">Your example. &quot;Is the part that&quot; is gone and each item opens with the decision, but the first item still stacks &quot;It is right, and it produced the 40 merges.&quot; An example for that pattern was added after the test.</p></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Round-2 skill (in the PR before today)</div><ol>
+<li>Keep the inner shape, the path each issue takes: issue → coder → verifier rounds → reviewer rounds → gatekeeper, with raw evidence, a mechanical gate and an independent learning reviewer. This shape is right, and the 40 merges came from it.</li>
+<li>Yes, move to ephemeral orchestrators. The outer shape is wrong. One long conversation alone holds the loop state, and one Workflow call covers a whole loop, with all bookkeeping at the end.</li>
+<li>Run the loop as <b>stateless shifts over a durable ledger</b>. Each orchestrator session lives for one batch. It boots from a skill, rebuilds its picture from GitHub plus per-issue files, and writes a handoff before it stops.</li>
+<li>After a crash, <b>re-plan from durable state</b>. Don't recover with Workflow resume; keep resume only as a same-session optimisation.</li>
+<li>The biggest throughput fact nobody has acted on: in loop 4, the "two lanes" were one serial queue. Lane A ran 307 agents for 101.2 agent-hours. Lane B ran 39 agents and went idle at hour 5.3 of 103. The single queue is why the run was long enough to meet a weekly limit.</li>
+</ol>
+      <div class="notes"><p><b>Opus judge:</b> Adds the gloss &#x27;the path each issue takes&#x27;, which the source does not state.</p><p><b>Fable judge:</b> Action-first and keeps the explicit &#x27;don&#x27;t recover with Workflow resume&#x27;; &#x27;the path each issue takes&#x27; is an added gloss.</p></div></div>
+    <div class="col hum"><div class="lab">House rules</div><ol>
+<li>Keep the inner shape: the issue → coder → verifier rounds → reviewer rounds → gatekeeper chain, with raw evidence, a mechanical gate and an independent learning reviewer. It is right, and it produced the 40 merges.</li>
+<li>Yes, move to ephemeral orchestrators. The outer shape is wrong. One long conversation alone holds loop state, and one Workflow call runs a whole loop, with all bookkeeping at the end.</li>
+<li>Run <b>stateless shifts over a durable ledger</b>. Each orchestrator session lives for one batch. It boots from a skill, rebuilds its picture from GitHub plus per-issue files, and writes a handoff before it stops.</li>
+<li>To recover from a crash, <b>re-plan from durable state</b>. Keep Workflow resume only as a same-session optimisation.</li>
+<li>Nobody has acted on the biggest throughput fact: in loop 4, the "two lanes" were one serial queue. One lane (A) ran 307 agents for 101.2 agent-hours. The other lane (B) ran 39 agents and went idle at hour 5.3 of 103. The serial queue made the run long enough to meet a weekly limit.</li>
+</ol>
+      <div class="notes"><p><b>Opus judge:</b> Decision-first items, cleft removed, lane labels explained.</p><p><b>Fable judge:</b> Recommendations lead each item; &#x27;One lane (A)... The other lane (B)&#x27; is clumsy and item 5 is choppy.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><ol>
+<li>The inner shape (issue → coder → verifier rounds → reviewer rounds → gatekeeper, raw evidence, mechanical gate, independent learning reviewer) is right and is the part that produced the 40 merges. Keep it.</li>
+<li>The outer shape is wrong: one long conversation is the only holder of loop state, and one Workflow call is the unit of a whole loop with all bookkeeping at the end. Yes, move to ephemeral orchestrators.</li>
+<li>The pattern is <b>stateless shifts over a durable ledger</b>: an orchestrator session lives for one batch, boots from a skill, rebuilds its picture from GitHub plus per-issue files, and writes a handoff before it stops.</li>
+<li>Crash recovery is <b>re-plan from durable state</b>, not Workflow resume. Resume stays as a same-session optimisation only.</li>
+<li>The biggest throughput fact nobody has acted on: in loop 4, lane A ran 307 agents for 101.2 agent-hours and lane B ran 39 agents and went idle at hour 5.3 of 103. The "two lanes" were one serial queue. That is why the run was long enough to meet a weekly limit.</li>
+</ol></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 2 of 5</span><h3>Held out: status paragraph of the pacing-limit merge report</h3>
+  <div class="scores"><span>original <b>81.0</b> · 4 flagged</span><span class="">round-2 skill <b>90.5</b> · 3 flagged</span><span class="win">house rules <b>98.0</b> · 1 flagged</span><span>house rules, other run <b>91.0</b></span></div>
+  <p class="why">Each ID gets a word in front of it (&quot;commit 46bd009&quot;, &quot;issue #256&quot;), and &quot;deferred to #256 …, not sent to another fix wave&quot; becomes two plain sentences.</p></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Round-2 skill (in the PR before today)</div><p>Status at merge: <b>merged under the "at the cap" branch of the merge rule.</b> The head was 46bd009, the merge of origin/main 53960da. No blocking finding and no failed check is open.</p>
+<ul>
+<li>The last verifier round (round 3, rvf1) passed.</li>
+<li>The last review round (r2) passed with fixes. It found 0 blocking issues, one should-fix (RR1) and two nits (RR2, RR3).</li>
+</ul>
+<p>The review loop used both of its reviewer rounds. So the should-fix and the open nits are deferred to #256 (see "Deferred") instead of going to another fix wave. The nit that this report lacked the last two rounds (RR3) is closed: the Gates section below is a fresh <code>report.py</code> run.</p>
+      <div class="notes"><p><b>Opus judge:</b> &#x27;blocking issues&#x27; swaps the term &#x27;findings&#x27; and collides with GitHub issues; &#x27;#256&#x27; bare.</p><p><b>Fable judge:</b> Two-item list is not list-shaped, &#x27;blocking issues&#x27; swaps the term &#x27;finding&#x27;, #256 bare.</p></div></div>
+    <div class="col hum"><div class="lab">House rules</div><p>The change <b>merged under the "at the cap" branch of the merge rule.</b> No blocking finding and no failed check is open. At merge, the head was commit 46bd009, the merge of origin/main at 53960da.</p>
+<p>The last verifier round (round 3, rvf1) passed. The last review round (r2) passed with fixes: 0 blocking, one should-fix (RR1) and two nits (RR2, RR3). The review loop had used both of its reviewer rounds. So the should-fix and the open nits are deferred to issue #256 (see "Deferred"). They were not sent to another fix wave.</p>
+<p>The nit that this report lacked the last two rounds (RR3) is closed: the Gates section below comes from a fresh <code>report.py</code> run.</p>
+      <div class="notes"><p><b>Opus judge:</b> &#x27;issue #256&#x27; satisfies the ID rule; short-sentence run with &#x27;So&#x27; opener.</p><p><b>Fable judge:</b> Verdict and open-findings line first, IDs secondary, &#x27;issue #256&#x27; described.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p>Status at merge (head 46bd009, the merge of origin/main 53960da): <b>merged under the "at the cap" branch of the merge rule.</b> No blocking finding and no failed check is open. The last verifier round (rvf1, round 3) passed, and the last review round (r2) passed with fixes: 0 blocking, one should-fix (RR1) and two nits (RR2, RR3). The review loop used both of its reviewer rounds, so RR1 and the open nits are deferred to #256 (see "Deferred"), not sent to another fix wave. RR3 (this report lacked the last two rounds) is closed: the Gates section below is a fresh <code>report.py</code> run.</p></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 3 of 5</span><h3>Held out: deferred list of the close-tab merge report</h3>
+  <div class="scores"><span>original <b>83.5</b> · 9 flagged</span><span class="">round-2 skill <b>95.0</b> · 2 flagged</span><span class="win">house rules <b>95.5</b> · 0 flagged</span><span>house rules, other run <b>98.5</b></span></div>
+  <p class="why">Each deferred finding opens with what is wrong, and the finding codes trail in parentheses. The round-2 skill kept &quot;Nit:&quot; labels and IDs in trailing parentheses after each sentence.</p></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Round-2 skill (in the PR before today)</div><p class="h">Deferred</p>
+<p>Deferred to follow-up issue <b>#146</b> (Follow-up to #106):</p>
+<ul>
+<li>After the user picks "Leave", or after a slow close, the agent's state still names the closed tab. The next command then opens a fresh agent window instead of the opener. (verifier r2 / C106-rf1-1)</li>
+<li>Nit: <code>cmd_back</code> reads history before the pacer wait. (R106-1)</li>
+<li>Nit: <code>test_back_close.py</code> still has leftover visibility scaffolding. (R106-2)</li>
+</ul>
+<p>The stale DECISIONS.md heading (R106-3) was fixed before merge.</p>
+<p>Also filed: <code>back</code> in the agent window lands on <code>about:blank</code> (#145). The behaviour is pre-existing, and this PR did not change it.</p>
+      <div class="notes"><p><b>Opus judge:</b> ID parentheticals dangle after the period; &#x27;Deferred to&#x27; repeats the heading.</p><p><b>Fable judge:</b> Plain description first, IDs trailing, nested parenthetical unpacked; parenthetical after the full stop is slightly odd.</p></div></div>
+    <div class="col hum"><div class="lab">House rules</div><p class="h">Deferred</p>
+<p>These findings moved to a follow-up issue (#146, "Follow-up to #106"):</p>
+<ul>
+<li>After the user picks "Leave", or after a slow close, the agent's state still names the closed tab. The next command should go to the opener, but it opens a fresh agent window (verifier round 2, C106-rf1-1).</li>
+<li><code>cmd_back</code> reads history before the pacer wait (nit, R106-1).</li>
+<li>Leftover visibility scaffolding remains in <code>test_back_close.py</code> (nit, R106-2).</li>
+</ul>
+<p>A stale heading in <code>DECISIONS.md</code> (R106-3) was fixed before merge.</p>
+<p>Also filed separately (#145): <code>back</code> in the agent window lands on <code>about:blank</code>. That behaviour is pre-existing, and this PR did not change it.</p>
+      <div class="notes"><p><b>Opus judge:</b> &#x27;should go to the opener, but&#x27; unpacks &#x27;instead of&#x27; with extra words; otherwise clean.</p><p><b>Fable judge:</b> Reads well; &#x27;should go to the opener&#x27; and &#x27;verifier round 2&#x27; expand the source wording.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p class="h">Deferred</p>
+<p>Follow-up issue <b>#146</b> (Follow-up to #106):</p>
+<ul>
+<li>verifier r2 / C106-rf1-1: after the user picks "Leave" (or a slow close) the agent's state still names the closed tab, so the next command opens a fresh agent window instead of the opener;</li>
+<li>R106-1 (nit): <code>cmd_back</code> reads history before the pacer wait;</li>
+<li>R106-2 (nit): leftover visibility scaffolding in <code>test_back_close.py</code>.</li>
+</ul>
+<p>R106-3 (stale DECISIONS.md heading) was fixed before merge. Also filed: #145 (<code>back</code> in the agent window lands on <code>about:blank</code>; pre-existing, not changed by this PR).</p></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 4 of 5</span><h3>Held out: decisions list of the contenteditable merge report</h3>
+  <div class="scores"><span>original <b>85.0</b> · 5 flagged</span><span class="">round-2 skill <b>90.5</b> · 3 flagged</span><span class="win">house rules <b>98.5</b> · 0 flagged</span><span>house rules, other run <b>97.0</b></span></div>
+  <p class="why">&quot;Renamed, not only generic&quot; becomes a positive statement (&quot;generic and all others&quot;), and the withdrawn choice is described in words, with the round labels in parentheses.</p></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Round-2 skill (in the PR before today)</div><p>Recorded in <code>DECISIONS.md</code> ("An editing host with no control role is a textbox line"):</p>
+<ul>
+<li>The rename covers any role that is not a control, not only <code>generic</code>. A contenteditable heading now shows as <code>textbox</code> under the same ref.</li>
+<li>In a designMode document, the root is left out, so that editor gets one line: its body's.</li>
+<li>A focusable node counts as part of an editor when the control it is listed under is editable. The node's AX parent is not used, because Chrome ignores some wrappers inside editors.</li>
+<li><code>--find</code> also matches a line's value. The extra match only adds hits.</li>
+<li>A long textarea, input or role=textbox editor renders as on main. The choice to list its text, made in rf1, was withdrawn in rf2.</li>
+<li>The gatekeeper deferred the three review nits to #321 instead of giving them a fix wave, because none changes behaviour.</li>
+</ul>
+      <div class="notes"><p><b>Opus judge:</b> Outcome-first item 5, but rf1/rf2 and &#x27;#321&#x27; remain bare.</p><p><b>Fable judge:</b> Outcome-first textarea bullet is good; keeps &#x27;not only&#x27;, and rf1, rf2 and #321 stay bare.</p></div></div>
+    <div class="col hum"><div class="lab">House rules</div><p>Recorded in <code>DECISIONS.md</code> ("An editing host with no control role is a textbox line"):</p>
+<ul>
+<li>Every role that is not a control is renamed, <code>generic</code> and all others. A contenteditable heading now shows as <code>textbox</code> under the same ref.</li>
+<li>The root of a designMode document is left out, so that editor gets one line: its body's.</li>
+<li>A focusable node counts as part of an editor when the control it is listed under is editable. The node's AX parent is not used, because Chrome ignores some wrappers inside editors.</li>
+<li><code>--find</code> also matches a line's value. The extra matching only adds hits.</li>
+<li>A long textarea, input or role=textbox editor renders as on main. An earlier choice to list its text (rf1) was withdrawn later (rf2).</li>
+<li>The gatekeeper deferred the three review nits to issue #321, because none changes behaviour. The nits got no fix wave.</li>
+</ul>
+      <div class="notes"><p><b>Opus judge:</b> &#x27;issue #321&#x27; and &#x27;earlier choice (rf1)&#x27; meet the ID rule; splitting off &#x27;The nits got no fix wave&#x27; loosens the causal link.</p><p><b>Fable judge:</b> Outcome first in each bullet, every ID secondary, pronouns resolved, same length as source.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p>Recorded in <code>DECISIONS.md</code> ("An editing host with no control role is a textbox line"):</p>
+<ul>
+<li>Any role that is not a control is renamed, not only <code>generic</code>. A contenteditable heading now shows as <code>textbox</code> under the same ref.</li>
+<li>A designMode document's root is left out, so that editor gets one line, its body's.</li>
+<li>A focusable node counts as part of an editor when the control it is listed under is editable. Its AX parent is not used, because Chrome ignores some wrappers inside editors.</li>
+<li><code>--find</code> also matches a line's value. This only adds hits.</li>
+<li>rf2 withdrew rf1's choice to list the text of a long textarea, input or role=textbox editor. Those render as on main.</li>
+<li>Gatekeeper: the three review nits were deferred to #321 rather than given a fix wave, because none changes behaviour.</li>
+</ul></div></details>
+</article>
+<article class="cmp">
+  <header><span class="id">Comparison 5 of 5</span><h3>Factory proposal: where state lives</h3>
+  <div class="scores"><span>original <b>83.0</b> · 1 flagged</span><span class="win">round-2 skill <b>95.0</b> · 1 flagged</span><span class="">house rules <b>93.0</b> · 0 flagged</span><span>house rules, other run <b>87.0</b></span></div>
+  <p class="why">A real choice between two options, and the one loss. The house-rule version states the decision and its reasons, then adds &quot;A file in the repo was the other candidate.&quot; The round-2 skill kept &quot;rather than&quot;, the plain way to compare two real options, and scored slightly higher. The dropped patch tried to allow exactly this.</p></header>
+  <div class="pair">
+    <div class="col ctl"><div class="lab">Round-2 skill (in the PR before today)</div><p>Rule: <b>GitHub and git are the record. Local disk and conversations are caches.</b> A boot never needs a conversation, a scratchpad, or a session directory to be correct. It may use them to be faster.</p>
+<p>The loop record is a GitHub issue instead of a file in the repo:</p>
+<ul>
+<li>A file on <code>main</code> needs a PR per update and a clean main checkout. A direct push to main is outside what the skill authorises.</li>
+<li>A file on local disk is what just failed.</li>
+<li><code>gh issue comment</code> and <code>gh issue view</code> are already in <code>.claude/settings.json</code>'s allow list.</li>
+<li>The log is append-only, so there is nothing to merge.</li>
+<li>The owner can read it from a phone.</li>
+</ul>
+<p>If you prefer everything in git, the alternative is a <code>factory-state</code> branch with one JSON file, updated by plain pushes only. It costs a second worktree and buys little.</p>
+      <div class="notes"><p><b>Opus judge:</b> Five-reason list fits the content; last bullet&#x27;s &#x27;it&#x27; is loose.</p><p><b>Fable judge:</b> Five-reason list scans well, though it mixes reasons against a file with reasons for an issue.</p></div></div>
+    <div class="col hum"><div class="lab">House rules</div><p>Rule: <b>GitHub and git are the record. Local disk and conversations are caches.</b> A boot never needs a conversation, a scratchpad, or a session directory to be correct. It may use them to be faster.</p>
+<p>The loop record is a GitHub issue. <code>gh issue comment</code> and <code>gh issue view</code> are already in <code>.claude/settings.json</code>'s allow list. The log is append-only, so there is nothing to merge. The owner can read it from a phone.</p>
+<p>A file in the repo was the other candidate. A file on <code>main</code> needs a PR per update and a clean main checkout, and a direct push to main is outside what the skill authorises. A file on local disk just failed.</p>
+<p>If you prefer everything in git, the alternative is a <code>factory-state</code> branch with one JSON file and plain pushes only. It costs a second worktree and gains little.</p>
+      <div class="notes"><p><b>Opus judge:</b> States the decision, then reasons for it, then the rejected option; &#x27;the other candidate&#x27; is a slight framing addition.</p><p><b>Fable judge:</b> States the choice first, but breaks the reasons into a run of short flat sentences.</p></div></div>
+  </div>
+  <details><summary>Original passage</summary><div class="orig"><p>Rule: <b>GitHub and git are the record. Local disk and conversations are caches.</b> A boot never needs a conversation, a scratchpad, or a session directory to be correct; it may use them to be faster.</p>
+<p>Why a GitHub issue for the loop record rather than a file in the repo: a file on <code>main</code> needs a PR per update and a clean main checkout, and a direct push to main is outside what the skill authorises. A file on local disk is what just failed. <code>gh issue comment</code> and <code>gh issue view</code> are already in <code>.claude/settings.json</code>'s allow list, the log is append-only so there is nothing to merge, and the owner can read it from a phone. Alternative if you prefer everything in git: a <code>factory-state</code> branch with one JSON file, plain pushes only. It costs a second worktree and buys little.</p></div></details>
+</article>
+  </div>
+</section>
+
+<section id="getting">
+  <div class="wrap">
+    <h2>What you are getting</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>The skill, about 2,400 words</h3>
+        <ul>
+          <li>The round-2 skill, plus two voice rules (a plain description first, IDs kept secondary) and three slop entries (clefts, every "not X" form, false choices).</li>
+          <li>A final check that searches the rewrite for "not", "instead of", "rather than", "the part that" and bare IDs.</li>
+          <li>Three lines added after the test, so untested: "copy each ID exactly", an example for a verdict stacked on its evidence, and the pointer to <code>check.py</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>In the writing-skill PR (#343)</h3>
+        <ul>
+          <li><code>dev-skills/crisp-writing/SKILL.md</code> and <code>check.py</code>. Run <code>python3 dev-skills/crisp-writing/check.py FILE.md</code> on any prose file.</li>
+          <li><code>SOURCE.md</code> lists every change by round, including the untested lines.</li>
+          <li><code>evidence/writing-skill-bakeoff/round-3/</code>: passages, rubric, every rewrite, both judgings, keys, scripts, and the exact skill text each run used.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="caveats">
+  <div class="wrap">
+    <h2>Caveats</h2>
+    <div class="card">
+      <ul>
+        <li><b>Your example sentence is only partly fixed.</b> The house-rule runs wrote "It is right, and it produced the 40 merges." The cleft is gone; the stacked verdict remains. The skill now has an example for that pattern, added after the test.</li>
+        <li><b>A leak, now removed.</b> From round 2 until this round, the skill's mode list used "Keep the inner shape." as an example, and that phrase names the subject of a test passage. The patched runs used a neutral example and scored 98.5 and 96.5 on that passage, against 96.5 and 97.0 with the leak, so the leak did not decide the result. It may have helped crisp-writing on that passage in round 2.</li>
+        <li><b>Fact-check calls on borderline cases are noisy.</b> The run that failed in the first judging passed in the second, so treat any single gate verdict with care.</li>
+        <li><b>The gaps between rewrites are small.</b> Two runs of the same skill differed by up to 1.9 points. The checker counts and the held-out scores are the clearer signals.</li>
+        <li><b>The checker is approximate.</b> It is a set of regular expressions. It misses some IDs (for example, lane names) and flags some legitimate uses of "instead of".</li>
+        <li>Claude models wrote the sources, the rewrites and the scores. The skill is guidance, and the reviewer step in the build workflow is the only check.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Raw evidence: <code>evidence/writing-skill-bakeoff/round-3/</code> in the repo. Earlier rounds: the round-1 and round-2 bake-off pages.</div>
+</footer>

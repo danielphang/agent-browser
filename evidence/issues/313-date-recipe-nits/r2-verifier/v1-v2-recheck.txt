@@ -1,0 +1,83 @@
+# V1/V2 re-check: each route the rf1 SKILL.md text names, read from #283 raw files (not from rf1-coder/repro.txt)
+
+## Route A: click the text field before the covered date, then Tab (rvf1-verifier recheck, rvf1-coder recipe)
+$ grep -n "SET-AS-WANTED\|^ROW" evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt
+110:ROW {"page": "trip.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+219:ROW {"page": "trip.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+328:ROW {"page": "trip.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+439:ROW {"page": "stretch.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+550:ROW {"page": "stretch.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+661:ROW {"page": "stretch.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+670:SET-AS-WANTED 6/6
+$ sed -n 95,101p evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt   # (focused) marker on the date part
+  - spinbutton "Month Month" = "5" [e33]
+  - StaticText "/" [e13]
+  - spinbutton "Day Day" = "12" [e35]
+  - StaticText "/" [e15]
+  - spinbutton "Year Year" = "2029" (focused) [e37]
+  - button "Show date picker Show date picker" [e24]
+- StaticText "Return" [e17]
+$ sed -n 40,48p evidence/issues/283-date-field-type/rvf1-coder/recipe.py   # the Tab runs: start from the textbox before the date
+    for run in range(3):
+        print(f"\n### run {run + 1}: from the field before, Tab", flush=True)
+        name, field, button, notes = refs()
+        abx("type", field, "02/16/2029", "--clear")
+        abx("click", button)
+        abx("type", name, "Ada")
+        for k in ["Tab"] + ARROWS:
+            abx("press", k)
+        results.append(("Tab", value()))
+$ grep -n "^RESULTS" evidence/issues/283-date-field-type/rvf1-coder/recipe.txt
+830:RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]
+$ cat evidence/issues/283-date-field-type/rvf1-coder/screen-state-recipe.txt
+bundleID="com.apple.loginwindow"
+
+
+## Route B (replaces Shift+Tab, V1): no text field before the date -> bare Tab right after abx open (edge.html, Stretch date is the first input and the page has no text input)
+$ grep -c "<input" evidence/issues/283-date-field-type/r1-verifier/edge/www/edge.html; grep -n "<input" evidence/issues/283-date-field-type/r1-verifier/edge/www/edge.html | grep -v "type=\(date\|month\|week\|datetime-local\)" | wc -l   # inputs; non-date-like inputs
+6
+0
+$ grep -n "<a \|<button\|<select\|tabindex" evidence/issues/283-date-field-type/r1-verifier/edge/www/edge.html   # other focusables before the date (none = empty)
+[end]
+$ grep -n "### keyboard: Tab into the field from the page" evidence/issues/283-date-field-type/rvf1-coder/picker2.txt
+177:### keyboard: Tab into the field from the page, ArrowUp on Month, Tab, ArrowUp on Day
+$ sed -n 177,215p evidence/issues/283-date-field-type/rvf1-coder/picker2.txt | grep -E "^\$ abx|Stretch date|VALUE"
+$ abx open http://127.0.0.1:8792/edge.html
+$ abx snapshot --all --find Stretch date
+- Date "Stretch date" = "2027-01-02" [e244]
+$ abx press Tab
+$ abx press ArrowUp
+$ abx press Tab
+$ abx press ArrowUp
+$ abx snapshot --all --find Stretch date
+- Date "Stretch date" = "2027-02-03" [e244]
+VALUE 2027-02-03
+# 2027-01-02 -> 2027-02-03: Month +1 then Day +1, so the first Tab after open landed on Month (1 run). screen at the time:
+$ cat evidence/issues/283-date-field-type/rvf1-coder/screen-state-picker2.txt
+bundleID="com.apple.loginwindow"
+
+
+## The dropped Shift+Tab route (V1): it ran in #283 and missed 3 of 3
+$ sed -n 49,55p evidence/issues/283-date-field-type/rvf1-coder/recipe.py
+    for run in range(3):
+        print(f"\n### run {run + 1}: from the field after, Shift+Tab lands on Year (the last part)", flush=True)
+        name, field, button, notes = refs()
+        abx("type", notes, "x")
+        for k in ["Shift+Tab", "ArrowUp", "ArrowUp", "Shift+Tab"] + ["ArrowUp"] * 14 + ["Shift+Tab", "ArrowUp"]:
+            abx("press", k)
+        results.append(("Shift+Tab", value()))
+$ sed -n 830p evidence/issues/283-date-field-type/rvf1-coder/recipe.txt
+RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]
+
+## V2: the text no longer admits a checkbox, radio, button or select as the start
+$ grep -c "click the nearest field before it that" skills/browser/SKILL.md; grep -c "nearest text field (a \`textbox\` line) before it" skills/browser/SKILL.md
+0
+1
+$ grep -c "Shift+Tab" skills/browser/SKILL.md; git show origin/main:skills/browser/SKILL.md | grep -c "Shift+Tab"
+1
+1
+
+## Not run anywhere: trip.html Return (a covered date right after another covered date)
+$ grep -rln "\"Return\"\|, \"Return\"" evidence/issues/283-date-field-type --include=*.py --include=*.txt
+evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt
+[exit 0]

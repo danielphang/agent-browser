@@ -211,3 +211,86 @@ def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatc
     asyncio.run(run.act(kind, go, domain))
     assert run.status == 200
     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
+
+
+class EntryCDP(FakeCDP):
+    """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
+    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
+    own age, performance.now(): ms since its navigation began, on its renderer's monotonic clock
+    (rf1-coder/repro/age.txt)."""
+
+    def __init__(self, href, doc, transfer, age=0):
+        super().__init__(href, doc=doc)
+        self.transfer = transfer
+        self.age = age
+
+    async def send(self, method, params=None, **kw):
+        expr = (params or {}).get("expression", "")
+        if method == "Runtime.evaluate" and "performance.now()" in expr:
+            self.sent.append(method)
+            return {"result": {"value": self.age}}
+        if method == "Runtime.evaluate" and expr != cli.DOC_JS and "transferSize" in expr:
+            self.sent.append(method)
+            return {"result": {"value": self.transfer}}
+        return await super().send(method, params, **kw)
+
+
+def held_once(tmp_path):
+    """pacing.json after one 429 from busy.test: held (its next slot far ahead), streak 1."""
+    st = {"next": {"busy.test": 4e9}, "backoff": {"busy.test": 1}}
+    (tmp_path / "pacing.json").write_text(json.dumps(st))
+    return st
+
+
+def test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold(tmp_path):
+    """#285: `back` to a 429 page with no cache header is shown from Chrome's cache (entry type back_forward,
+    transferSize 0, no request: repro/entries.txt A). The site was not asked, so its hold and streak stay as they were,
+    and no `backoff:` line says it answered again."""
+    before = held_once(tmp_path)
+    run = run_in(tmp_path, ["back"], EntryCDP("http://busy.test/x", doc=(2.0, 429), transfer=0))
+    run.url, run.domain = "http://busy.test/x", "busy.test"
+    asyncio.run(run.check_status(1.0))
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+    assert run.status == 429
+    assert run.lines == ["HTTP 429 (from Chrome's cache; nothing was sent)"]
+
+
+def test_back_to_a_429_page_fetched_again_doubles_the_streak(tmp_path):
+    """#285: a no-store 429 page is fetched again on `back` (transferSize 324, one request: repro/entries.txt B): the
+    site did answer 429 again."""
+    held_once(tmp_path)
+    run = run_in(tmp_path, ["back"], EntryCDP("http://busy.test/x", doc=(2.0, 429), transfer=324))
+    run.url, run.domain = "http://busy.test/x", "busy.test"
+    asyncio.run(run.check_status(1.0))
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+    assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+
+
+@pytest.mark.parametrize("argv", [["back"], ["click", "e1"]])
+def test_a_page_restored_from_the_back_forward_cache_keeps_the_streak(tmp_path, argv):
+    """#285: going back from a 429 page to the 200 page before it, by `back` or by the page's own Back button
+    (history.back()), restores that page from Chrome's back/forward cache: the same document as before, older than the
+    one the act left, with its first load's `navigate` entry (status 200, transferSize 324) and no request
+    (repro/entries.txt C, D). The site sent no 200, so the streak stays and the next 429 waits twice as long."""
+    before = held_once(tmp_path)
+    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324, age=60_000))
+    run.url, run.domain = "http://busy.test/list", "busy.test"
+    asyncio.run(run.check_status(1.0))
+    st = json.loads((tmp_path / "pacing.json").read_text())
+    assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+    assert run.status == 200 and run.lines == []
+
+
+def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp_path):
+    """V285-1: each renderer process fixes its wall-clock offset once, so the performance.timeOrigin values of two
+    processes disagree by however far the wall clock moved against the monotonic clock between their starts (NTP slew,
+    or a machine sleep: evidence/issues/285-cached-entry-pacing/rf1-coder/repro/skew-short.txt). A 429 fetched into an
+    older process can then read older than the page the act left. On its own clock it began during the act (age 0), so
+    the site did answer 429 and is held again."""
+    held_once(tmp_path)
+    run = run_in(tmp_path, ["click", "e1"], EntryCDP("http://busy.test/x", doc=(1.0, 429), transfer=324, age=0))
+    run.url, run.domain = "http://busy.test/x", "busy.test"
+    asyncio.run(run.check_status(2.0))
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+    assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)

@@ -1,0 +1,465 @@
+# check 113 repeats, main 84774172 (git archive in scratch) vs branch ebd4eadb, interleaved: main, branch, main
+$ (cd main tree) uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-235/evidence/issues/235-slow-page-not-hung/c2-coder/flake113/repro.py /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-flake113-main-a 3
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-84774172/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-84774172/abx
+Installed 7 packages in 6ms
+--- repeat 1 of 3; load { 4.07 4.84 4.49 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [4.14s] [t0=1797646233.012]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.13s] [t0=1797646237.156]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e14]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+
+$ abx type e74 late  [exit 0] [2.09s] [t0=1797646237.283]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e75 late  [exit 0] [1.93s] [t0=1797646239.374]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 305 ms (window lead pad 300 ms)
+repeat 1: PASS
+
+--- repeat 2 of 3; load { 4.42 4.89 4.51 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [1.16s] [t0=1797646241.306]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.13s] [t0=1797646242.463]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e98]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e100]
+- button "Click me" [e101]
+- textbox "type here" [e88]
+- StaticText "Name field" [e106]
+- textbox "Name field" [e89]
+- link "Open page two" [e109] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e112] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e90]
+- button "Covered button" [e115]
+- StaticText "overlay" [e117]
+- checkbox "Agree" [e95]
+- StaticText "I agree to terms" [e119]
+- StaticText "Covered text" [e120]
+- StaticText "Free gift" [e121]
+- StaticText "Shadow root text" [e122]
+- textbox "Disabled field" (disabled) [e91]
+- textbox "Readonly field" = "fixed" (readonly) [e92]
+- button "Span button" [e158]
+- button "Div button" [e159]
+- button "Late icon" [e160]
+- textbox "Late field" [e93]
+- button "Late tab icon" [e161]
+- textbox "Late tab field" [e94]
+- combobox "Fruit picker" = "Fruit" [e133]
+- button "Load more" [e136]
+- StaticText "Scrollable box" [e141]
+- button "Inner button" [e142]
+- button "Far button" [e144]
+
+$ abx type e160 late  [exit 0] [1.96s] [t0=1797646242.593]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e161 late  [exit 0] [2.00s] [t0=1797646244.554]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('d', 'e', 'latefield'), ('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 192 ms (window lead pad 300 ms)
+repeat 2: FAIL
+
+--- repeat 3 of 3; load { 4.14 4.83 4.49 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [1.13s] [t0=1797646246.563]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.12s] [t0=1797646247.696]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e184]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e186]
+- button "Click me" [e187]
+- textbox "type here" [e174]
+- StaticText "Name field" [e192]
+- textbox "Name field" [e175]
+- link "Open page two" [e195] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e198] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e176]
+- button "Covered button" [e201]
+- StaticText "overlay" [e203]
+- checkbox "Agree" [e181]
+- StaticText "I agree to terms" [e205]
+- StaticText "Covered text" [e206]
+- StaticText "Free gift" [e207]
+- StaticText "Shadow root text" [e208]
+- textbox "Disabled field" (disabled) [e177]
+- textbox "Readonly field" = "fixed" (readonly) [e178]
+- button "Span button" [e244]
+- button "Div button" [e245]
+- button "Late icon" [e246]
+- textbox "Late field" [e179]
+- button "Late tab icon" [e247]
+- textbox "Late tab field" [e180]
+- combobox "Fruit picker" = "Fruit" [e219]
+- button "Load more" [e222]
+- StaticText "Scrollable box" [e227]
+- button "Inner button" [e228]
+- button "Far button" [e230]
+
+$ abx type e246 late  [exit 0] [2.48s] [t0=1797646247.818]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e247 late  [exit 0] [2.03s] [t0=1797646250.295]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 393 ms (window lead pad 300 ms)
+repeat 3: PASS
+
+RESULT: 1 of 3 failed
+exit 0
+$ (cd branch tree) uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-235/evidence/issues/235-slow-page-not-hung/c2-coder/flake113/repro.py /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-flake113-235-b 3
+--- repeat 1 of 3; load { 3.97 4.78 4.48 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [3.84s] [t0=1797646254.469]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.12s] [t0=1797646258.313]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e14]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+
+$ abx type e74 late  [exit 0] [2.20s] [t0=1797646258.436]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e75 late  [exit 0] [1.94s] [t0=1797646260.636]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 316 ms (window lead pad 300 ms)
+repeat 1: PASS
+
+--- repeat 2 of 3; load { 3.59 4.67 4.44 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [1.14s] [t0=1797646262.577]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.12s] [t0=1797646263.716]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e98]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e100]
+- button "Click me" [e101]
+- textbox "type here" [e88]
+- StaticText "Name field" [e106]
+- textbox "Name field" [e89]
+- link "Open page two" [e109] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e112] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e90]
+- button "Covered button" [e115]
+- StaticText "overlay" [e117]
+- checkbox "Agree" [e95]
+- StaticText "I agree to terms" [e119]
+- StaticText "Covered text" [e120]
+- StaticText "Free gift" [e121]
+- StaticText "Shadow root text" [e122]
+- textbox "Disabled field" (disabled) [e91]
+- textbox "Readonly field" = "fixed" (readonly) [e92]
+- button "Span button" [e158]
+- button "Div button" [e159]
+- button "Late icon" [e160]
+- textbox "Late field" [e93]
+- button "Late tab icon" [e161]
+- textbox "Late tab field" [e94]
+- combobox "Fruit picker" = "Fruit" [e133]
+- button "Load more" [e136]
+- StaticText "Scrollable box" [e141]
+- button "Inner button" [e142]
+- button "Far button" [e144]
+
+$ abx type e160 late  [exit 0] [1.98s] [t0=1797646263.839]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e161 late  [exit 0] [1.89s] [t0=1797646265.824]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 331 ms (window lead pad 300 ms)
+repeat 2: PASS
+
+--- repeat 3 of 3; load { 3.54 4.64 4.43 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [1.12s] [t0=1797646267.721]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.14s] [t0=1797646268.844]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e184]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e186]
+- button "Click me" [e187]
+- textbox "type here" [e174]
+- StaticText "Name field" [e192]
+- textbox "Name field" [e175]
+- link "Open page two" [e195] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e198] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e176]
+- button "Covered button" [e201]
+- StaticText "overlay" [e203]
+- checkbox "Agree" [e181]
+- StaticText "I agree to terms" [e205]
+- StaticText "Covered text" [e206]
+- StaticText "Free gift" [e207]
+- StaticText "Shadow root text" [e208]
+- textbox "Disabled field" (disabled) [e177]
+- textbox "Readonly field" = "fixed" (readonly) [e178]
+- button "Span button" [e244]
+- button "Div button" [e245]
+- button "Late icon" [e246]
+- textbox "Late field" [e179]
+- button "Late tab icon" [e247]
+- textbox "Late tab field" [e180]
+- combobox "Fruit picker" = "Fruit" [e219]
+- button "Load more" [e222]
+- StaticText "Scrollable box" [e227]
+- button "Inner button" [e228]
+- button "Far button" [e230]
+
+$ abx type e246 late  [exit 0] [2.13s] [t0=1797646268.982]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e247 late  [exit 0] [2.68s] [t0=1797646271.109]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 235 ms (window lead pad 300 ms)
+repeat 3: FAIL
+
+RESULT: 1 of 3 failed
+exit 0
+$ (cd main tree) uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-235/evidence/issues/235-slow-page-not-hung/c2-coder/flake113/repro.py /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-flake113-main-c 3
+--- repeat 1 of 3; load { 3.50 4.62 4.42 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [3.81s] [t0=1797646275.918]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.12s] [t0=1797646279.726]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e12]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e14]
+- button "Click me" [e15]
+- textbox "type here" [e3]
+- StaticText "Name field" [e20]
+- textbox "Name field" [e4]
+- link "Open page two" [e23] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e26] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e5]
+- button "Covered button" [e29]
+- StaticText "overlay" [e31]
+- checkbox "Agree" [e10]
+- StaticText "I agree to terms" [e33]
+- StaticText "Covered text" [e34]
+- StaticText "Free gift" [e35]
+- StaticText "Shadow root text" [e36]
+- textbox "Disabled field" (disabled) [e6]
+- textbox "Readonly field" = "fixed" (readonly) [e7]
+- button "Span button" [e72]
+- button "Div button" [e73]
+- button "Late icon" [e74]
+- textbox "Late field" [e8]
+- button "Late tab icon" [e75]
+- textbox "Late tab field" [e9]
+- combobox "Fruit picker" = "Fruit" [e47]
+- button "Load more" [e50]
+- StaticText "Scrollable box" [e55]
+- button "Inner button" [e56]
+- button "Far button" [e58]
+
+$ abx type e74 late  [exit 0] [3.01s] [t0=1797646279.850]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e75 late  [exit 0] [1.85s] [t0=1797646282.858]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 242 ms (window lead pad 300 ms)
+repeat 1: FAIL
+
+--- repeat 2 of 3; load { 3.74 4.63 4.43 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [1.15s] [t0=1797646284.716]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.13s] [t0=1797646285.863]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e98]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e100]
+- button "Click me" [e101]
+- textbox "type here" [e88]
+- StaticText "Name field" [e106]
+- textbox "Name field" [e89]
+- link "Open page two" [e109] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e112] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e90]
+- button "Covered button" [e115]
+- StaticText "overlay" [e117]
+- checkbox "Agree" [e95]
+- StaticText "I agree to terms" [e119]
+- StaticText "Covered text" [e120]
+- StaticText "Free gift" [e121]
+- StaticText "Shadow root text" [e122]
+- textbox "Disabled field" (disabled) [e91]
+- textbox "Readonly field" = "fixed" (readonly) [e92]
+- button "Span button" [e158]
+- button "Div button" [e159]
+- button "Late icon" [e160]
+- textbox "Late field" [e93]
+- button "Late tab icon" [e161]
+- textbox "Late tab field" [e94]
+- combobox "Fruit picker" = "Fruit" [e133]
+- button "Load more" [e136]
+- StaticText "Scrollable box" [e141]
+- button "Inner button" [e142]
+- button "Far button" [e144]
+
+$ abx type e160 late  [exit 0] [2.25s] [t0=1797646285.988]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e161 late  [exit 0] [2.02s] [t0=1797646288.239]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 256 ms (window lead pad 300 ms)
+repeat 2: FAIL
+
+--- repeat 3 of 3; load { 3.44 4.55 4.40 }
+$ abx open http://127.0.0.1:8795/index.html?tag=it  [exit 0] [1.12s] [t0=1797646290.267]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx snapshot  [exit 0] [0.12s] [t0=1797646291.384]
+ok
+http://127.0.0.1:8795/index.html?tag=it · probe
+- heading "Probe page" [e184]
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e186]
+- button "Click me" [e187]
+- textbox "type here" [e174]
+- StaticText "Name field" [e192]
+- textbox "Name field" [e175]
+- link "Open page two" [e195] -> http://127.0.0.1:8795/page2.html?tag=p2
+- link "Special offers" [e198] -> http://127.0.0.1:8795/trap.html
+- textbox "Email confirm" [e176]
+- button "Covered button" [e201]
+- StaticText "overlay" [e203]
+- checkbox "Agree" [e181]
+- StaticText "I agree to terms" [e205]
+- StaticText "Covered text" [e206]
+- StaticText "Free gift" [e207]
+- StaticText "Shadow root text" [e208]
+- textbox "Disabled field" (disabled) [e177]
+- textbox "Readonly field" = "fixed" (readonly) [e178]
+- button "Span button" [e244]
+- button "Div button" [e245]
+- button "Late icon" [e246]
+- textbox "Late field" [e179]
+- button "Late tab icon" [e247]
+- textbox "Late tab field" [e180]
+- combobox "Fruit picker" = "Fruit" [e219]
+- button "Load more" [e222]
+- StaticText "Scrollable box" [e227]
+- button "Inner button" [e228]
+- button "Far button" [e230]
+
+$ abx type e246 late  [exit 0] [2.18s] [t0=1797646291.508]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+$ abx type e247 late  [exit 0] [1.98s] [t0=1797646293.691]
+ok
+url=http://127.0.0.1:8795/index.html?tag=it title=probe
+
+keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]
+first type's last keyup to second type's start: 243 ms (window lead pad 300 ms)
+repeat 3: FAIL
+
+RESULT: 3 of 3 failed
+exit 0

@@ -1,0 +1,22 @@
+[branch] never: open a page whose site does not answer within the run (agent never)
+$ abx open http://127.0.0.1:8896/never
+[exit 1] [33.03s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] never: wait 5 s for text while it is still loading (how long past its timeout?) (agent never)
+$ abx wait --text x --timeout 5
+[exit 1] [15.22s]
+--- stdout
+error: timeout: text 'x' not on the page after 5 s
+--- stderr
+
+[branch] never: open another page while it is still loading (can the agent leave?) (agent never)
+$ abx open http://127.0.0.1:8896/start
+[exit 0] [31.41s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/start title=/start
+--- stderr
+

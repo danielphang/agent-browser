@@ -1,6 +1,7 @@
 """#177: abx launches Chrome only when nothing listens on the port. A local server stands in for whatever holds the
 port. subprocess.run records every command abx runs and fakes the launch (`open`) and the front-app tools, so no
 Chrome starts; lsof and ps run for real."""
+import asyncio
 import itertools
 import json
 import os
@@ -9,12 +10,15 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 from contextlib import suppress
+from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from websockets.sync.server import serve as serve_websocket
 
-from abx import chrome, cli
+from abx import cdp, chrome, cli
 
 REAL_RUN = subprocess.run
 
@@ -238,3 +242,55 @@ def test_a_chrome_still_starting_is_launched_once(tmp_path, calls):
         for server in started:
             stop(server)
     assert len(launches(calls)) == 1
+
+
+@pytest.fixture(params=["closed", "refusing"])
+def proxied_chrome(request, monkeypatch):
+    """#281: a fake Chrome serving /json/version and a CDP websocket on one loopback port, with http_proxy and
+    https_proxy naming a closed port or a proxy that refuses every request, and no no_proxy. Yields (port, ws URL).
+    urlopen keeps the opener of its first call, with that call's proxies, for the life of the process; each abx
+    command is a new process, so none is kept from an earlier test, nor left for a later one."""
+    urllib.request.install_opener(None)
+    proxy_port = free_port()
+    proxy = serve(proxy_port, lambda n: (0, 403, b"blocked by proxy")) if request.param == "refusing" else None
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    for name in ("http_proxy", "https_proxy"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{proxy_port}")
+
+    def version(connection, req):
+        if req.path == "/json/version":
+            return connection.respond(HTTPStatus.OK, devtools(port)[0].decode())
+
+    def answer(ws):
+        for raw in ws:
+            ws.send(json.dumps({"id": json.loads(raw)["id"], "result": {"targetInfos": []}}))
+
+    with serve_websocket(answer, "127.0.0.1", 0, process_request=version) as server:
+        port = server.socket.getsockname()[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        yield port, devtools(port)[1]
+    urllib.request.install_opener(None)
+    if proxy:
+        stop(proxy)
+
+
+def test_a_proxy_in_the_environment_does_not_hide_a_running_chrome(proxied_chrome, calls):
+    """Measured in #281 on main: a refusing proxy made a healthy Chrome read as `port N is in use by another program`;
+    a closed one read as nothing listening, so abx launched a second Chrome and failed after 15 s."""
+    port, ws = proxied_chrome
+    calls.on_open = lambda: pytest.fail("abx launched Chrome while one answers on the port")
+    assert chrome.ensure(port, "/no/such/profile") == ws
+
+
+def test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket(proxied_chrome):
+    """Measured in #281 on main: websockets' connect sent `CONNECT 127.0.0.1:<port>` to the proxy and failed."""
+    _, ws = proxied_chrome
+
+    async def get_targets():
+        browser = await cdp.CDP.connect(ws, timeout=2)
+        try:
+            return await browser.send("Target.getTargets")
+        finally:
+            await browser.close()
+    assert asyncio.run(get_targets()) == {"targetInfos": []}

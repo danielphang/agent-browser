@@ -1,0 +1,12 @@
+probe test appended to a scratch copy of abx/tests/test_paced_refusal.py at HEAD 5787421; the PR's tree is not edited
+    """REVIEW PROBE (r2-review, not in the PR): with ABX_MAX_WAIT unset, a 530 s hold is slept and a 560 s hold is
+    refused, so the default sits under the 600 s tool timeout and above every ordinary gap."""
+    set_hold, sent = held_site
+=== branch as is (MAX_WAIT_S = 540)
+7 passed in 0.09s
+=== mutation MAX_WAIT_S = 0
+E       assert (0 == 1)
+1 failed, 6 passed in 0.09s
+=== mutation MAX_WAIT_S = 3000
+E       assert (1 == 1 and False)
+1 failed, 6 passed in 0.09s

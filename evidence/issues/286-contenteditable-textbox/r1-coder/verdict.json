@@ -1,0 +1,80 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 286",
+  "abx/abx/page.py",
+  "abx/abx/cli.py",
+  "abx/tests/test_snapshot.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/fields.html",
+  "skills/browser/SKILL.md",
+  "DESIGN-abx.md",
+  "DECISIONS.md"
+ ],
+ "checks": [
+  {
+   "name": "tests red before the fix: tests commit b0b017f0 with main's page.py: the 2 new test_snapshot.py cases fail on the missing textbox lines (the capture renders `- StaticText \"has text\" [e98]` and no editor line; a <p contenteditable> renders as StaticText); 733 pass",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "reproduction on main's format_snapshot over a real Chrome 158 capture of the new fields.html: default snapshot has no line for the bare div, the Quill editor or the iframe (its `- iframe` line dropped); --all shows the iframe body only as `generic`",
+   "result": "pass",
+   "evidence": "main-repro.txt"
+  },
+  {
+   "name": "full unit suite with the fix (aea3658b): 735 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "issue proof (unit, Done-when): test_an_editor_with_no_aria_role_is_a_textbox and test_only_the_editing_host_is_a_textbox pass at aea3658b, with the existing real-capture tests (ax_fields, ax_roles, ax_dates)",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof (integration, Done-when, t_abx checks 197 and 198, run 2 at aea3658b): fields.html's bare div, Quill editor and iframe body each get a textbox line, the iframe one under its `- iframe` line; `type` into each exits 0 with ok and the next snapshot shows `has text hello`, `hello`, `hello` on the same refs, 3 of 3 runs",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "full integration run 2 at aea3658b: 198 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit: `git diff b0b017f0 -- abx/tests stealth-check/t_abx.py` is empty",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "main vs branch regression: format_snapshot of every captured fixture in abx/tests (ax_dates, ax_fields, ax_roles), default and --all, is identical on main and the branch; only ax_editors.json differs, by the 3 editor lines",
+   "result": "pass",
+   "evidence": "render-diff-main-vs-branch.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); 5 checks reported NOT-EXERCISED in integration.txt and integration-2.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C286-1",
+   "severity": "nit",
+   "lens": "test flake (pre-existing)",
+   "location": "stealth-check/t_abx.py keys_in / #164 RV1 check",
+   "claim": "Integration run 1 (same code, exit 1: 197 PASS, 1 FAIL; checks 197 and 198 passed) failed only the #164 RV1 type-ahead check: its key window (300 ms lead pad) caught the previous command's last keyup in latefield2. Same mechanism as open #209 (filed for the #164 V1 check), and the same FAIL line on main. Not touched by this change; run 2 passed it.",
+   "evidence": "integration.txt line 37; evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt; evidence/issues/174-sticky-bar-click/r1-coder/flakes.txt",
+   "reproduced": true,
+   "fix": "Covered by #209's suggested fix (count only keys on the check's own element, or drop the lead pad for keys)."
+  }
+ ],
+ "summary": "format_snapshot.walk prints a node whose AX properties carry both `editable` and `focusable` as `textbox` when its role is not a control and it is not the document (+9 lines in abx/abx/page.py). That pair marks exactly the editing host in Chrome 158 (ax-editable-nodes.txt, ax_shapes.json). No new CDP method, the type path is unchanged. Unit and integration proofs pass; existing fixture outputs are byte-identical. Deviation from the issue's proposal, recorded in DECISIONS.md: any non-control role is renamed, not only `generic` (a <p contenteditable> and a named <section contenteditable> had no line either), and a designMode document root is left out so its body is the one line. Comment Sicko (no-comments) was not spawned: this session has no Agent tool; the diff adds no comments, one docstring."
+}

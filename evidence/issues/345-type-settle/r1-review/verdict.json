@@ -1,0 +1,70 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 345 (body, Done-when)",
+    "gh pr view 369 / gh pr diff 369 (non-evidence files in full; evidence spot-checked)",
+    "abx/abx/cli.py (cmd_type, cmd_press, Run.settle)",
+    "abx/abx/page.py (Tab.settle, Tab.read)",
+    "abx/tests/test_type.py (ClockedCDP, run_type_clocked, the two #345 tests)",
+    "stealth-check/t_abx.py (check_type_settle, ALL_CHECKS[217..218])",
+    "stealth-check/www/typesettle.html",
+    "skills/browser/SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md (#345 entries)",
+    "evidence/issues/345-type-settle/REPORT.md, INTENT.md",
+    "evidence/issues/345-type-settle/r1-coder/verdict.json, red.txt, mutation.txt, slow-list.txt, tests-untouched.txt, integration-2.txt, screen-state-2.txt",
+    "evidence/issues/345-type-settle/r1-coder/measure/settle-flag.txt, settle-flag/tails.txt",
+    "evidence/issues/345-type-settle/r1-verifier/verdict.json, integration.txt, screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch merged with current origin/main 2c4ac472 (which includes #368, touching cmd_type, and #367, checking SKILL.md's act list against the parser): 773 passed; cmd_type keeps the settle after type_text",
+      "result": "pass",
+      "evidence": "merged-unit.txt"
+    },
+    {
+      "name": "tests-untouched: no branch commit after the tests commit 39bb134d touches abx/tests or stealth-check/t_abx.py; the tests commit only adds lines; no merges",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof, Done-when as built: unit test red on main (r1-coder/red.txt), checks 217/218 PASS with exit 0 in r1-coder/integration-2.txt and r1-verifier/integration.txt, main's snapshot after type 0/10 vs branch 10/10 and medians +1.31/+1.32 s (r1-coder/measure/settle-flag.txt), keydowns 'San F' and one press in every run; raw files opened and they say what REPORT.md claims",
+      "result": "pass",
+      "evidence": "../r1-coder/measure/settle-flag.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R345-1",
+      "severity": "should-fix",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_type.py:347-348 (SuggestCDP.shown_at = last key + 900), guarding abx/abx/cli.py:668",
+      "claim": "The unit test cannot tell `settle(nav_s=1.5)` from a settle that returns too early. Its list shows 900 ms after the last key, which lands on settle's third 300 ms poll, so the change resets the calm count and settle runs on regardless of nav_s. Mutating cli.py:668 to `await self.settle()` (nav_s 0) or `settle(nav_s=0.6)` keeps all 34 test_type.py tests green. The 1.5 s floor is the behaviour SKILL.md promises ('1.5 s or more') and what makes the 900 ms fixture pass in Chrome. Without the floor, settle returns at about 0.9 s, racing the list. Only the timing-sensitive integration check 217 would notice, and as a flake. A probe with the list at 1250 ms after the last key passes on the shipped code and fails on both mutations.",
+      "evidence": "navs-probe.txt (probe test test_zz_probe345.py, run in a scratch clone at fb8d2ed6 with bytecode caching off)",
+      "reproduced": true,
+      "fix": "Add, as added lines only (no change to the existing test), a case where the list shows between 0.9 and 1.5 s after the last key, e.g. 1250 ms, asserting the last poll comes at or after it. Parametrize a new test or subclass SuggestCDP, as in test_zz_probe345.py. It passes on the shipped code and fails with nav_s 0 or 0.6."
+    },
+    {
+      "id": "R345-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "evidence/issues/345-type-settle/REPORT.md:52",
+      "claim": "'Comment Sicko done by hand' is a pstack-internal agent name that a cold reader of REPORT.md cannot decode. The coder's nit C345-2 means the no-comments pass was applied by hand because no subagent tool was available.",
+      "evidence": "REPORT.md:52; r1-coder/verdict.json finding C345-2",
+      "reproduced": true,
+      "fix": "Say 'the no-comments review was done by hand (no subagent tool in that session)'."
+    },
+    {
+      "id": "R345-3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/345-type-settle/INTENT.md:11",
+      "claim": "INTENT.md cites `r1-coder/prototype-default.txt`. The file is at `r1-coder/measure/prototype-default.txt`, as DECISIONS.md and REPORT.md cite it.",
+      "evidence": "intent-path.txt",
+      "reproduced": true,
+      "fix": "Point it at r1-coder/measure/prototype-default.txt."
+    }
+  ],
+  "summary": "The code change is the smallest one that meets the issue: a --settle flag and `if self.args.settle: await self.settle(nav_s=1.5)` in cmd_type (cli.py:667-668), the same call press makes. The flag form follows the issue's own 1 s rule. The measurement backs it (+1.31/+1.32 s median per type, +1.52 s last key to end). Docs are updated in SKILL.md (a pattern and the type entry), README, DESIGN-abx.md and DECISIONS.md. There is no new CDP method and no test line removed or changed. The branch merges with current main (#368 touches cmd_type, #367 checks SKILL.md against the parser), and the merged unit suite passes 773. One should-fix: the unit test's 900 ms list lines up with settle's poll grid, so it passes with nav_s dropped to 0 or 0.6 (reproduced). An added test with the list at ~1250 ms pins the 1.5 s floor. Two nits on evidence prose and paths. The verifier's nits V345-1 and V345-2 are not repeated. Nothing blocking."
+}

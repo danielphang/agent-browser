@@ -1,0 +1,83 @@
+{
+ "stage": "06-verify",
+ "round": 3,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 286",
+  "evidence/issues/286-contenteditable-textbox/INTENT.md",
+  "evidence/issues/286-contenteditable-textbox/r2-verifier/verdict.json, e2e.py, e2e_rolebox.py, render_fixtures.py, pages/",
+  "evidence/issues/286-contenteditable-textbox/rf2-coder/verdict.json",
+  "git diff 7b6a8406 2ed498a8 (fix wave rf2: DECISIONS.md, DESIGN-abx.md, abx/abx/page.py _repeats, abx/tests/test_snapshot.py, skills/browser/SKILL.md)",
+  "abx/abx/page.py (INTERACTIVE, _extra, _repeats, _editing_host, format_snapshot walk); origin/main f1447eba _repeats",
+  "skills/browser/SKILL.md lines 150-165"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at c8fd593e (code = 2ed498a8): 739 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests untouched: the three commits after tests commit b0b017f0 that touch abx/tests or t_abx.py (e19dc592, 32f80877, 7d2192db) add 92 lines and remove or change none; no merges in the branch; so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue proof, Done-when 1+2, real abx CLI on the branch (throwaway Chrome 9397, local fields.html): the bare div, Quill editor and iframe body get textbox lines e110, e138, f1e141; `type <ref> ' hello'` exits 0 ok on each; the next snapshot shows 'has text hello', 'hello', 'hello'. Main: no editor line, typing at the StaticText ref e99 exits 1 'not clickable (not an element)'",
+   "result": "pass",
+   "evidence": "e2e/branch-summary.json"
+  },
+  {
+   "name": "issue proof, Done-when 1+2, t_abx #286 checks (lines 151-152): 3 textbox lines and type lands, 3 of 3 runs, in both integration runs",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: the #286 unit cases (r1, rf1, rf2) and every --find and value case pass (20 passed)",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: fixtures ax_dates, ax_fields, ax_roles render identically with origin/main's and the branch's page.py, default and --all; only ax_editors differs, by the three editor lines",
+   "result": "pass",
+   "evidence": "render-fixtures.txt"
+  },
+  {
+   "name": "full integration at c8fd593e, run 2: 198 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked), exit 0. Run 1 (integration.txt): 197 PASS, 1 FAIL on the #34 popup-during-wait check only, the open flake #149 that main shows with the same line (origin/main evidence/issues/188-upload-in-t-abx/r1-verifier/integration-main.txt:146); this PR changes only snapshot formatting and a --find help string, not wait or tab adoption",
+   "result": "pass",
+   "evidence": "integration-2.txt"
+  },
+  {
+   "name": "R2V1 re-check and main-vs-branch regression run (same pages, same scripts as r2): bigtextarea.html 5 lines / 343 chars with Summary, Publish changes and Cancel on both; bigrolebox.html 3 lines / 236 chars with Send on both; rte-long, long and edges --find reach the long role-less editors' text on both; walrus/heron/otter and 'san jose' found by value only on the branch; nested.html V2 holds (one indented textbox, the editable heading's). 17 of 17 rows OK, none worse than main",
+   "result": "pass",
+   "evidence": "e2e/regression-main-vs-branch.txt"
+  },
+  {
+   "name": "no new automation tell: the fix wave adds or removes no CDP call (grep of its abx/abx diff finds none); test_allowlist.py passes",
+   "result": "pass",
+   "evidence": "tells-allowlist.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked (frontmost com.apple.loginwindow in screen-state.txt, screen-state-integration.txt, screen-state-integration-2.txt, screen-state-e2e.txt); 5 checks reported NOT-EXERCISED in integration.txt and integration-2.txt (lines 4, 210, 215-217)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R3V-N1",
+   "severity": "nit",
+   "lens": "pre-existing flake",
+   "location": "stealth-check/t_abx.py #34 check (wait --text popup adoption)",
+   "claim": "Integration run 1 at c8fd593e failed only the #34 check (the popup was not seen as a new tab). This is open flake #149, and main shows the same FAIL line. The code is not touched by this PR, and run 2 at the same head passed it.",
+   "evidence": "integration.txt (FAIL wait ... #34); integration-2.txt SUMMARY 198 PASS 0 FAIL",
+   "reproduced": true,
+   "fix": "#149 (open); nothing for this PR."
+  }
+ ],
+ "summary": "Narrowed round 3 on the rf2 fix wave. R2V1 is fixed: _repeats keeps main's rule for any control Chrome gives a control role, so a long textarea or role=textbox editor lists only its cut value. bigtextarea.html and bigrolebox.html now match main exactly (5 lines/343 chars, 3 lines/236 chars, Publish changes and Send listed). The long role-less editors still keep their text lines, and --find reaches them as on main. The fix wave's diff changes no CDP call and only adds test lines (92 added since b0b017f0, none removed, no merges), so no ruling is needed. Its docs (DECISIONS.md, DESIGN-abx.md, SKILL.md) match the behaviour. Done-when holds end to end: the real CLI and t_abx 151/152 show three textbox lines, type lands in each, and the value shows next. Unit 739 pass, the three old fixtures render identically to main, and the main-vs-branch regression run has 17 of 17 rows no worse than main. Integration run 2 is 198 PASS, 0 FAIL; run 1's only FAIL is the known #34 flake (#149) that main shows too. Focus checks were not exercised because the screen was locked."
+}

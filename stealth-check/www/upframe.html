@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>Upload frame</title>
+<style>body{font-family:-apple-system,sans-serif;margin:8px} iframe{width:440px;height:60px;border:1px solid #888}</style>
+<body>
+<input id=f type=file>
+<script>
+// #161: a file input inside an iframe. Its click/input/change events reach the probe row as `up`, as on upload.html.
+// ?nest=1 adds a same-site child frame with its own file input.
+const q = new URLSearchParams(location.search), f = document.getElementById("f");
+f.setAttribute("aria-label", (q.get("name") || "frame") + " frame file");
+window.UP = [];
+["click", "input", "change"].forEach(ty => f.addEventListener(ty, ev =>
+  UP.push({ty, tr: ev.isTrusted, wall: Date.now(), files: [...f.files].map(x => x.name)})));
+if (q.get("nest")) document.body.insertAdjacentHTML("beforeend",
+  '<iframe title="Nested frame" src="upframe.html?name=nested&tag=upf-nested"></iframe>');
+</script>
+<script src=probe.js></script>
+</body>

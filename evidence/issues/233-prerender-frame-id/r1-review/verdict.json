@@ -1,0 +1,45 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (as review lenses)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 233 --comments; gh pr view 337; gh pr diff 337",
+    "git diff origin/main...HEAD (ec78c30a..5c49690b) excluding evidence: DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/page.py, abx/tests/test_allowlist.py, abx/tests/test_prerender.py, stealth-check/t_abx.py, stealth-check/www/prerender*.html (saved as diff.txt)",
+    "abx/abx/page.py (Tab.__init__, ax_tree, _world, resolve/call, hit_at, off_pane, hit_cover, _wheel_point, click path around line 800-850)",
+    "abx/abx/cli.py (act, check_ref, frame_tab, ref_tab, on_ref, read_frames, cmd_scroll)",
+    "evidence INTENT.md (tier-high design note), r1-coder/mutation.txt, r1-verifier/verdict.json, r1-verifier/main-vs-branch.txt, r1-verifier/repro/e2e-branch.txt (CDP calls per command, Sec-Purpose log, Chrome's error text)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch at 5c49690b (cd abx && uv run pytest -q): 769 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R233-1",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_prerender.py:141-145",
+      "claim": "The control test is named for frame ids (`keeps_its_target_id_as_frame_id`) but asserts only the text output, which the existing suite already covers. TELLS B16 and the PR state that a page never prerendered sends nothing extra (no Page.getFrameTree). This file does not pin that: mutation M4 (read Page.getFrameTree before every page world call) passes test_prerender.py and test_allowlist.py, 10 of 10. The whole suite still catches M4, but only incidentally: other files' fakes do not answer Page.getFrameTree (182 failed), and the verifier's real-Chrome control counted 0 sends in 13 commands. So this is not a gap in the suite, only in this test.",
+      "evidence": "mutation-m4.txt",
+      "reproduced": true,
+      "fix": "Have the fake record the methods it is sent. Assert `Page.getFrameTree` is not among them for the control, and name the test for that (e.g. test_a_page_never_prerendered_sends_no_frame_tree_read). This is an added-lines test change and needs no ruling."
+    },
+    {
+      "id": "R233-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #337 body, ## Scope",
+      "claim": "The body says `abx/abx/page.py only (+19 -10)`. git diff --numstat origin/main...HEAD gives 20 added, 10 removed.",
+      "evidence": "diff.txt (page.py hunks); git diff --numstat origin/main...HEAD -- abx/abx/page.py -> 20 10",
+      "reproduced": true,
+      "fix": "Say +20 -10 when the gatekeeper rewrites the body."
+    }
+  ],
+  "summary": "No blocking or should-fix findings. Correctness: Tab.frame_id starts as the target id. Only the page's own refusal ('No frame for given id found', matching Chrome 158's text in r1-verifier/repro/e2e-branch.txt:256) leads to a Page.getFrameTree re-read and one retry. An iframe's refusal and any other error raise as on main, so on_ref's stale-ref mapping is unchanged (M3 covers this). Every hit-test comparison runs after the act's location() call has gone through _world: act() calls tab.location() before fn (cli.py:321), and resolve/call go through _world. So frame_id is current before hit_at/off_pane/hit_cover/_wheel_point compare against it, including the scroll path (cli.py:743). A new command builds a new Tab, so a `back` to the target id needs no extra handling. The ax_tree change does not change behaviour (for an in-process iframe frame_id == target_id). Stealth: Page.getFrameTree is allowlisted and recorded (DECISIONS #233, TELLS B16). The real-Chrome trace shows exactly one refused createIsolatedWorld plus one getFrameTree per command after activation, and none on a page never prerendered. Main sends 27-146 refused calls per command there. Probe flags are unchanged. Done-when: the unit tests with a fake whose frame id differs from the target id fail 4 on main and pass on the branch. The t_abx.py check 216 exists. With the screen locked it is not exercised (verifier V233-2, already open). The headless main-vs-branch run on a confirmed prerender (Sec-Purpose: prefetch;prerender, 'prerendered: true, activated') proves text, snapshot url header and acts in real Chrome, and main does better on no step. Tier-high design note (INTENT.md), reviewed here: accepted. Re-reading on refusal rather than once per command is required by the activating click (test_the_click_that_shows_a_prerendered_page_reports_that_page). The AX-root alternative was rightly rejected (TELLS B14). Docs: DESIGN-abx.md's frameId invariant was corrected, and no SKILL.md/README change is needed because no command's interface changed. Reader load: one new field with one writer (_world), small and local. The duplicated createIsolatedWorld line in _world is clearer than a loop. Test change c77505d6 was ruled by the r1 verifier in DECISIONS.md. The t_abx.py header nit (V233-1) is still open and not repeated here. Two nits: R233-1 (the control test does not pin 'no getFrameTree on a never-prerendered page'; reproduced by mutation M4) and R233-2 (PR body line count)."
+}

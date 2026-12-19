@@ -1,0 +1,6 @@
+$ cd abx && uv run python ../evidence/issues/274-required-invalid-states/rvf1-verifier/mutate.py   (HEAD acfbd773)
+unmutated: test PASSED
+mutant 1, required/invalid dropped from STATES (expect FAILED): test FAILED
+mutant 2, invalid "false" counts as set (expect FAILED): test FAILED
+mutant 3, any token but "false" counts as set, e.g. "spelling" (caught only by the removed Notes node): test PASSED
+exit 0

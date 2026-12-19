@@ -1,0 +1,32 @@
+# grep over integration.txt (run 1) and integration-run2.txt (run 2), both at 5810c526, screen locked for both
+
+== integration.txt
+604:SUMMARY: 191 PASS, 2 FAIL, 5 not exercised, 402 INFO; exit 1
+605:exit=1
+36:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latef
+37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u
+155:PASS back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1) — exit=0 out='ok\nclosed tab: http://127.0.0.1:8771/leaveguard.html\nurl=http://127.0.0.1:8771/tabs.html title=Tabs' guard t
+156:PASS back: a tab kept open by "Leave site?" is handed to the user (exit 3), not reported closed (#106 V106-1) — exit=3 out='error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "lg" window, then 
+159:PASS back: in the agent's own window, a "Leave site?" that going back raises is handed to the user (exit 3, no `ok`) and the tab stays on the page (#284) — exit=3 out=' user whether to leave (changes made there may not be save
+160:PASS open: in the agent's own window, a "Leave site?" that the open raises is handed to the user (exit 3, no `ok`) and the tab stays on the page (#284) — exit=3 out=' user whether to leave (changes made there may not be saved)
+
+== integration-run2.txt
+604:SUMMARY: 192 PASS, 1 FAIL, 5 not exercised, 402 INFO; exit 1
+605:exit=1
+153:FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.1s) new tab=False; wait exit=0 (5.6s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8771/waitpopup.html
+155:PASS back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1) — exit=0 out='ok\nclosed tab: http://127.0.0.1:8771/leaveguard.html\nurl=http://127.0.0.1:8771/tabs.html title=Tabs' guard t
+156:PASS back: a tab kept open by "Leave site?" is handed to the user (exit 3), not reported closed (#106 V106-1) — exit=3 out='error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "lg" window, then 
+159:PASS back: in the agent's own window, a "Leave site?" that going back raises is handed to the user (exit 3, no `ok`) and the tab stays on the page (#284) — exit=3 out=' user whether to leave (changes made there may not be save
+160:PASS open: in the agent's own window, a "Leave site?" that the open raises is handed to the user (exit 3, no `ok`) and the tab stays on the page (#284) — exit=3 out=' user whether to leave (changes made there may not be saved)
+
+== each run-1 FAIL in run 2, each run-2 FAIL in run 1 (grep -Hn, file:line)
+integration.txt:36:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 
+integration-run2.txt:36:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (
+integration.txt:37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#
+integration-run2.txt:37:PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit
+integration.txt:153:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.1s)
+integration-run2.txt:153:FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (
+
+== open flake issues (gh issue list --state all --limit 200, at Tue Dec  8 12:31:58 PST 2026)
+#209 OPEN t_abx.py: #164 V1 check 'a focusable icon that focuses its field 100 ms after the click' is flaky: its key window catches the previous command's last keyup
+#149 OPEN t_abx.py: #34 check 'tab the page opened during wait --text is adopted by the next command' is flaky

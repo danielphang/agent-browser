@@ -1,0 +1,10 @@
+$ git diff 983357b6..HEAD -- abx/abx | grep -nE "^[+-].*(\.send\(|\"[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+\")"  (CDP calls added/removed by the fix wave; expect none)
+grep exit=1 (1 = no match)
+
+$ git diff --stat 983357b6..HEAD -- abx/abx
+ abx/abx/cli.py  |  3 ++-
+ abx/abx/page.py | 45 +++++++++++++++++++++++++++------------------
+ 2 files changed, 29 insertions(+), 19 deletions(-)
+
+.....                                                                    [100%]
+5 passed in 0.04s

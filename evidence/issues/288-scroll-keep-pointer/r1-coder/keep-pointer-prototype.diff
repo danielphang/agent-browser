@@ -1,0 +1,80 @@
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 8978c3c2..3babde24 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -265,7 +265,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+   PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink ignores a Cmd
+   chord; Enter and Space carry `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no text (no
+   `keypress`).
+-- `abx scroll <down|up> [px]` → wheel steps at the pointer (moved into the page first with the Bezier path).
++- `abx scroll <down|up> [px]` → wheel steps where the pointer rests (the last click or hover), so a list in its own
++  pane that was hovered is what scrolls (#288). The pointer moves first (Bezier path) only to a random point in the
++  central half of the viewport when no position is saved or the saved one is outside the viewport, and on a
++  document that loaded under it, to its resting point from 20–40 px away (as a click, #183).
+ - Every pointer movement uses the Bezier path from the saved position and saves the final position.
+ - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle. With no previous page (#106): if
+   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
+diff --git a/TELLS.md b/TELLS.md
+index 108f214d..9b817427 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -47,7 +47,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | C4 | Zero mousedown→mouseup time | 40–140 ms hold | log down→up Δt; t_abx.py "click: mousedown buttons==1, mouseup buttons==0, hold>=30ms" | TESTED |
+ | C5 | Text inserted with no key events (`fill`/`insertText`) | `keyboard.type` per key | probe keydown count vs chars; t_abx.py "type: value and keydowns == chars typed" | TESTED (fill=0 keys, type=5) |
+ | C6 | Uniform keystroke timing — both flight (between keys) and dwell (down→up); rule fires at sd < 5 ms (`beh.key.uniform`). Playwright `keyboard.type` sends down/up back-to-back | own loop: `keyboard.down`, 50–120 ms dwell, `up`, log-normal flight, occasional pauses; chord keys (`press`, `type --clear`, `type`'s chord to a field's end) go out 50–120 ms apart (#170: `--clear` was 15–45 ms) | log dwell + flight Δt sd; t_abx.py "type: key timing sd > 5 ms (dwell, flight)"; unit `test_type.py::test_keys_before_the_text_are_held_50_to_120_ms_like_press` (#170) | TESTED |
+-| C7 | Instant `scrollTo` jumps | mouse-wheel steps of 80–120 px, 30–90 ms apart (uniform, no easing). A strip that scrolls sideways gets the same steps as deltaX with deltaY 0, the pointer over the strip (#182). Residual, unmeasured: a person's sideways input (a trackpad swipe, Shift+wheel) may carry momentum or some deltaY, which abx does not imitate; whether a detector scores that is unknown | log wheel events vs scroll jumps; t_abx.py "scroll command: wheel steps", "strip: `Dec 8` … / `Dec 25` … saw wheel input on x only (#182)", "probe: no scroll without wheel (C7/C11)" | TESTED |
++| C7 | Instant `scrollTo` jumps | mouse-wheel steps of 80–120 px, 30–90 ms apart (uniform, no easing). A strip that scrolls sideways gets the same steps as deltaX with deltaY 0, the pointer over the strip (#182). `scroll` wheels where the pointer rests, with no move on a document that has seen it there; it moves first only with no saved point or one outside the viewport, and on a document that loaded under it arrives from 20-40 px away, as a click does (C2, #288). Residual, unmeasured: a person's sideways input (a trackpad swipe, Shift+wheel) may carry momentum or some deltaY, which abx does not imitate; whether a detector scores that is unknown | log wheel events vs scroll jumps; t_abx.py "scroll command: wheel steps", "scroll: `hover` on a result in a list in its own pane … scrolls that list … the map beside it sees no wheel" (#288), "strip: `Dec 8` … / `Dec 25` … saw wheel input on x only (#182)", "probe: no scroll without wheel (C7/C11)" | TESTED |
+ | C9 | Mouse-move timing: Playwright `mouse.move(steps=n)` sends a straight line with **no delay** between steps [SOURCE: patchright coreBundle `Mouse.move`] → burst of moves, constant speed (`speed_sd`, `sample_interval_sd_ms`) | own move loop: 8–16 ms jittered intervals, Fitts-like total duration, ease-in/out velocity | probe logs move intervals, speed sd, straight-segment ratio — not yet: t_abx.py counts moves only. Unit tests `test_human.py::test_path_intervals_8_to_16_ms_and_at_least_10_moves`, `…duration_within_formula_25pct`, `…eases_in_and_out` | TODO (unit only) |
+ | C10 | Mouse position resets to (0,0) on every reconnect [SOURCE: `Mouse` ctor `_x = 0`] → since abx reconnects per command, every path would start at the top-left corner | persist last pointer position per agent in `~/.abx`; dispatch `Input.dispatchMouseEvent` ourselves from that point | probe logs first mousemove of each command; t_abx.py "probe: never a mousemove at (0,0) (C10)" (every abx command is a new process) | TESTED |
+ | C11 | Programmatic scroll before click: `locator.click/hover/fill` call `DOM.scrollIntoViewIfNeeded` / `scrollIntoView` [SOURCE] → scroll with no wheel (`wheel_vs_programmatic_ratio`) | never use locator actions; resolve ref → box, wheel-scroll into view, mouse-click at coordinates | probe counts scrolls not preceded by wheel; t_abx.py "scroll container: inner button clicked via wheel", "far target: page wheel-scrolled then clicked", "sticky: a row under the sticky header … / fixed footer … is clicked after abx's own wheel (#174)", "strip: `Dec 8` / `Dec 25` / `Dec 3` … is clicked after abx wheels the strip sideways (#182)", "wheel: … `Export all` / `Next page: Install` / `Show all stores` is clicked in one command", "wheel: `type` 12 into a number field, then `type` Ana …", "wheel: … skipmain.html / grid90.html / map.html?tall / gridfull.html" (#287: the wheel goes from a point where the hit test finds the page's own content, not a scroll box, a fixed sidebar or the focused field the pointer rests on; a burst stops at a step that did not move the target, so a map that zooms on the wheel gets one step. Chrome answers the box read after a step only between the page's tasks, so each step waits its 30-90 ms gap after that read, never going out the moment it answers: on a page busy 400 ms of every 450, 0 of about 20 steps arrive within 8 ms after a long task ends, against 15-19 when they did and main's 3, `evidence/issues/287-wheel-under-pointer/rvf1-coder/busytell-after.txt`. On an idle page the read waits for the box to move, 11-14 ms, re-read every 16 ms: far.html's far click 5.78 s against main's 5.57 s, `rvf1-coder/timing.txt`), "probe: no scroll without wheel (C7/C11)" | TESTED |
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index d018399e..4004d0d2 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -142,7 +142,8 @@ def parser():
+     s.add_argument("ref", type=ref_arg)
+     s.add_argument("option")
+     sub.add_parser("press", help="press a key, e.g. Enter, Tab, Shift+Tab", parents=[act]).add_argument("key", type=checked(human.press_key_events))
+-    s = sub.add_parser("scroll", help="wheel-scroll the page", parents=[act])
++    s = sub.add_parser("scroll", parents=[act],
++                       help="wheel-scroll where the pointer rests (the page, or the pane last clicked or hovered)")
+     s.add_argument("direction", choices=["down", "up"])
+     s.add_argument("px", nargs="?", type=int, default=600)
+     s = sub.add_parser("upload", help="click a file input (or the button/label that opens the file chooser) and "
+@@ -706,7 +707,11 @@ class Run:
+ 
+     async def cmd_scroll(self):
+         async def go():
+-            await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
++            w, h = (await self.tab.viewport())[:2]
++            x, y = self.tab.mouse or (-1, -1)
++            if not (0 <= x < w and 0 <= y < h):
++                x, y = human.initial_pointer(w, h, self.tab.rng)
++            await self.tab.move_to(x, y)
+             await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
+             await asyncio.sleep(0.3)
+         await self.act("act", go)
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index b3826246..7f144124 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -72,7 +72,8 @@ Common page patterns:
+   clicked): hover the menu again (each level of a nested menu), `snapshot`, and click again. If `hover` on an item
+   of a nested menu says `not clickable (hidden)`, its parent menu closed on the way: hover the parent again first.
+ - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
+-  again, and repeat until the number of results stops changing.
++  again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
++  a mail-style list), `abx hover` one of its rows first: `scroll` wheels where the pointer rests.
+ 
+ Example (illustrative refs):
+ ```
+@@ -240,7 +241,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
+   `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field
+   use the Meta chords above (with `Shift+` to select).
+-- `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
++- `abx scroll <down|up> [px]` — wheel-scroll (default 600 px) where the pointer rests, over what you last clicked
++  or hovered: the page, or the scrolling pane that element is in. E.g. `abx scroll down 20000` to reach the
+   bottom of a long page quickly. Not needed for targets a few screens away — `click` scrolls by itself.
+ - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
+   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then

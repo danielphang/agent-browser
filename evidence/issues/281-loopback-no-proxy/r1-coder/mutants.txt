@@ -1,0 +1,16 @@
+# mutant: abx/abx/chrome.py restored to origin/main, the other file keeps the fix (HEAD 566143ef)
+$ cd abx && uv run pytest -q tests/test_launch.py -k proxy --tb=line
+E   Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 50396 is in use by another program (pid 98904: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line); free it or use another port
+2 failed, 2 passed, 13 deselected in 1.06s
+exit=1
+
+# mutant: abx/abx/cdp.py restored to origin/main, the other file keeps the fix (HEAD 566143ef)
+$ cd abx && uv run pytest -q tests/test_launch.py -k proxy --tb=line
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 50410)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 50410)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+2 failed, 2 passed, 13 deselected in 1.06s
+exit=1
+
+# after: git status --porcelain abx/abx -> ''

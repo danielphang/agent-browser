@@ -1,0 +1,8 @@
+$ cd abx && uv run pytest -q   # working tree: a79dacff + Tab.wheel gap before each step + box re-read every 16 ms
+........................................................................ [ 96%]
+.............................                                            [100%]
+749 passed in 68.24s (0:01:08)
+exit=0
+$ git rev-parse --short HEAD; for i in 1..30: uv run pytest -q tests/test_wheel_point.py   # repeats: the rng is fresh each run
+9625e1e4
+  30 10 passed

@@ -1,0 +1,74 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder (fix wave after verify r1; folder rf1-coder)",
+ "model": "opus",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 288 (body; no comments)",
+  "gh pr view 325",
+  "evidence/issues/288-scroll-keep-pointer/INTENT.md, REPORT.md, r1-verifier/{verdict.json, vrepro.sh, vup.sh, vrepro-branch.txt, vrepro-main.txt, regression-main-vs-branch.txt, compare.py}",
+  "git diff 9ca14741 862c8680 (cli.py, test_move.py, t_abx.py, panes.html, DESIGN-abx.md, TELLS.md, DECISIONS.md, SKILL.md)",
+  "abx/abx/page.py (SCROLLER_JS, WHEEL_JS, Tab.__init__/_world/_object/call, move_to, wheel, hit_at, hit_cover, _wheel_toward, _wheel_point)",
+  "abx/abx/cli.py (close, attach, act, frame_tab, ref_tab, on_ref, cmd_hover, cmd_scroll)",
+  "abx/tests/test_move.py, test_wheel_point.py; stealth-check/t_abx.py (check, ref, check_wheel_point, check_scroll_pane, run_checks)",
+  "stealth-check/www/longform.html, frames.html, frame.html, panes.html",
+  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect, principle leaves (laziness protocol, subtract before you add, fix root causes, test behavior not implementation), no-comments"
+ ],
+ "checks": [
+  {
+   "name": "tests red before the fix: test_move.py with the new parametrized case (page, focused, frame) on the r1 code 862c8680: those 3 fail on `assert moves` (scroll sent no mouseMoved, it wheeled where the hover left the pointer), 8 pass",
+   "result": "pass",
+   "evidence": "red-unit.txt"
+  },
+  {
+   "name": "full unit suite with the fix (code as committed in eb635041): 756 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "full unit suite at 85779abf (the docs commit: abx/abx differs from eb635041 only by OFF_PANE_JS's comment): 756 passed",
+   "result": "pass",
+   "evidence": "unit-head.txt"
+  },
+  {
+   "name": "full integration run at eb635041 (screen locked): 209 PASS, 0 FAIL, 5 not exercised (the focus/frontmost checks), exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof (Done-when) at eb635041: t_abx panes.html check, `hover <Result 3>` then `scroll down 1500`, 3 of 3 fresh loads: list 1500, rows 40, zoom 10, map 0 wheels; `scroll command: wheel steps` passes",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "V288-1 fixed, integration at eb635041: longform.html `type 12`, `hover` Guests or the heading above it, `scroll down 600`: 12 kept and page 600 in 6 of 6; panefield.html `type 12` into Guests in the pane, `hover` Result 3, scroll: 12 kept 3 of 3; `type x` into Search outside the pane, same hover and scroll: list 600, map 0 wheels 3 of 3",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression, integration: of 212 gating checks in both runs (main 9ca14741 code from the r1 verifier, branch eb635041), none passes on main and not on the branch; the pane check fails on main and passes here; the 2 checks added in this wave pass",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "main-vs-branch, headless Chrome 158 1200x800, repro.sh cases A, E, G, P1, P2, P3, H, X, 3 runs each: the branch keeps 12 wherever main does (E, G, P1, P2), scrolls the pane where main zooms the map (A list 1500 against 0; P3 list 600, map 0 against list 0, map 7), and in an iframe takes main's mid-page move (H, X)",
+   "result": "pass",
+   "evidence": "repro-after.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit cd129630: `git log -p --first-parent --no-merges cd129630..eb635041 -- abx/tests stealth-check/t_abx.py stealth-check/www`: 0 removed or changed lines, 93 added (0159e996), so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "focus/frontmost checks (launch restore, no focus steal, restore after new-tab click x3)",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost com.apple.loginwindow (screen-state.txt); t_abx.py reports them NOT-EXERCISED. The change touches no launch or focus code"
+  }
+ ],
+ "findings": [],
+ "summary": "V288-1 reproduced on the r1 code (repro-before.txt case E: 12 became 6/5/6, page 0, exit 0, 3 of 3). A first fix that moved off only when the hovered node was inside the focused element fixed E but not its pattern: the wheel carried the focused field under the pointer from the heading above it (G, 1 of 3) and from a result above it in a pane (P1, 2 of 3), where main kept 12 (repro-firstfix.txt, repro-main.txt). Final fix eb635041 (tests first in 0159e996, additions only): `scroll` keeps the hovered point only when OFF_PANE_JS says a wheel there scrolls a container of the page (SCROLL_BOX_JS, split out of SCROLLER_JS) that does not hold the focused element; a page-level point, a pane holding the focus, or an iframe point takes main's mid-page move. Unit 756 passed; integration 209 PASS, 0 FAIL, 5 not exercised (locked screen); the Done-when pane check and both new checks pass 3 of 3; no gating check regresses against main. No new CDP method or input event type. Residual, unmeasured: a pane at its end chains the wheel to the page."
+}

@@ -1,0 +1,30 @@
+$ git diff -- skills/browser/SKILL.md
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 8655c21f..63dead21 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -74,6 +74,8 @@ Common page patterns:
+ - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
+   again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
+   a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
++  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
++  stops changing there, say the list may be incomplete.
+ 
+ Example (illustrative refs):
+ ```
+@@ -244,8 +246,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
+   bottom of a long page quickly. Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own,
+   it wheels over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
+-  or the page changes. If a number field inside that pane has focus, it wheels mid-page as usual. Not needed for
+-  targets a few screens away — `click` scrolls by itself.
++  or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels
++  mid-page as usual. Not needed for targets a few screens away — `click` scrolls by itself.
+ - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
+   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
+   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
+exit=0
+
+$ git diff --stat
+ skills/browser/SKILL.md | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)

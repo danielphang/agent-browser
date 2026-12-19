@@ -1,0 +1,33 @@
+=== M1 no re-read of the main frame id in _world (re-raise every CDPError)
+--- mutation: replace
+            if self.parent or "No frame for given id" not in str(e):
+                raise
+--- with
+            raise
+--- uv run pytest -q tests/test_prerender.py tests/test_frames.py tests/test_stale_ref.py -> exit 1
+FAILED tests/test_prerender.py::test_text_reads_the_page_chrome_showed_from_a_prerender
+FAILED tests/test_prerender.py::test_snapshot_heads_with_the_shown_pages_url_and_title
+FAILED tests/test_prerender.py::test_click_on_a_ref_of_the_shown_page_presses_it
+FAILED tests/test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page
+4 failed, 50 passed in 20.86s
+
+=== M2 hit_cover compares the hit's frame with the target id again
+--- mutation: replace
+        if frame != self.frame_id:
+            f = self
+--- with
+        if frame != self.target_id:
+            f = self
+--- uv run pytest -q tests/test_prerender.py tests/test_frames.py tests/test_stale_ref.py -> exit 1
+FAILED tests/test_prerender.py::test_click_on_a_ref_of_the_shown_page_presses_it
+1 failed, 53 passed in 20.62s
+
+=== M3 the iframe path also re-reads the page's main frame id (self.parent check dropped)
+--- mutation: replace
+            if self.parent or "No frame for given id" not in str(e):--- with
+            if "No frame for given id" not in str(e):--- uv run pytest -q tests/test_prerender.py tests/test_frames.py tests/test_stale_ref.py -> exit 1
+FAILED tests/test_frames.py::test_ref_into_missing_frame_is_stale[ref1-gone1]
+1 failed, 53 passed in 20.95s
+
+=== restored (fix as committed) -> exit 0
+54 passed in 21.27s

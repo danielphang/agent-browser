@@ -1,0 +1,43 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 235 --comments", "gh pr view 333 (title, body, files)",
+    "git diff origin/main...HEAD -- abx/abx skills DESIGN-abx.md DECISIONS.md stealth-check/t_abx.py",
+    "abx/tests/test_slow_page.py", "abx/abx/cdp.py", "abx/abx/cli.py (Run.main, act, ready_tab, cmd_wait, cmd_open, cmd_back, cmd_snapshot, doc_of)",
+    "abx/abx/page.py (Loading, Tab.send, Tab.read, Tab.location, Tab.why_silent)",
+    "evidence/issues/235-slow-page-not-hung/REPORT.md", "r1-verifier/verdict.json", "r1-verifier/vrepro-run.txt",
+    "r1-verifier/integration.txt (checks 213, 216-219, SUMMARY)", "r1-verifier/issue-proof-unit.txt", "r1-verifier/screen-state.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at PR head 205e9777: 772 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py has no removed test line; no merge commits on the branch", "result": "pass", "evidence": "../r1-verifier/tests-diff.txt"},
+    {"name": "issue Done-when (back to a 17 s page exits 0 with url=/slow17 and settle: timeout; t_abx check passes; dialog still exit 3; #185's test passes), read from the verifier's raw files", "result": "pass", "evidence": "../r1-verifier/integration.txt"},
+    {"name": "integration run at this head", "result": "not-exercised", "evidence": "reviewer role runs no integration (one lane at a time); the verifier's run at 9453e6b2 (219 PASS, 0 FAIL) covers the same code: 205e9777 adds evidence only"}
+  ],
+  "findings": [
+    {
+      "id": "R235-1",
+      "severity": "should-fix",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:528-531, abx/abx/cli.py:331-332, abx/abx/cli.py:269-270, DECISIONS.md:3048",
+      "claim": "One timed-out call on the page's session is judged up to three times: Tab.send probes and decides, then act probes again for `open`, then Run.main probes again. A reader asking 'where does the loading/held/crashed verdict come from' must trace three sites that re-ask the same question, and each re-ask costs a 1 s screenshot on the exit-3 path. On `open` of a dialog-held page the branch sends 3 probes where main sent 2, so DECISIONS.md:3048 ('now sent twice') undercounts.",
+      "evidence": "probe-count.txt: `open` with a dialog-held page, exit 3, screenshot probes=3; `snapshot` dialog-held, probes=2 (one held call). Driven by probe_count.py on the PR's own fake Chrome (abx/tests/test_slow_page.py).",
+      "reproduced": true,
+      "fix": "Decide once at the boundary. For a page-session call Tab.send already has the verdict, so let the exception carry it (Loading as now, plus e.g. a Crashed(TimeoutError); a plain TimeoutError from the page session means held). act then catches (Loading, Crashed) for `open` and calls no probe; Run.main maps Crashed to the crash message and needs why_silent only for a timeout from an out-of-process frame's session. Correct DECISIONS.md:3048 to whatever count remains."
+    },
+    {
+      "id": "R235-2",
+      "severity": "nit",
+      "lens": "correctness (cost)",
+      "location": "abx/abx/cli.py:329-330 (act: doc_of then ready_tab), abx/abx/cli.py:562-563 (cmd_snapshot: doc_of then getFullAXTree), abx/abx/cli.py:38-40 (doc_of rides out Loading)",
+      "claim": "In a tab still loading, doc_of's read swallows the Loading and the very next page-session call is held again, so a command pays two 15 s call timeouts: `open` of another page to leave a never-answering site takes 31.4 s, and `snapshot` exits 1 'still loading' only after two held calls. SKILL.md tells the agent to `abx open` to leave but not that it takes about 30 s (it does say so for a crashed tab, SKILL.md:291).",
+      "evidence": "r1-verifier/integration.txt line 186: `open /after exit=0 (31.4s)`; REPORT.md table: open another page while a site never answers, branch 31.4 s; probe-count.txt: `snapshot` dialog=False, exit 1, probes=2 (one per held call).",
+      "reproduced": true,
+      "fix": "Either let doc_of raise Loading (act and snapshot then stop after one held call, act's existing `except TimeoutError` already handles it for `open`), or add 'leaving takes about 30 s' to the SKILL.md errors entry."
+    }
+  ],
+  "summary": "The change does what #235 asks and the evidence proves it. In the verifier's raw run on the branch, `back` to a 17 s page exits 0 in 17.2 s with `settle: timeout` and url=/slow17, and the server saw /slow17 twice. Main exits 3 there. Integration check 217 passes the same way, and the dialog and busy-loop controls still exit 3 on both trees. #185's test passes. No CDP method is added: Page.captureScreenshot is already allowlisted, and test_allowlist.py and TELLS.md are unchanged. No test line is removed. Docs follow the behaviour (SKILL.md errors/open/wait/url=?, DESIGN-abx.md, DECISIONS.md). The new unit tests drive cli.main against a fake Chrome and assert exit codes, output lines and wall time, so they test behaviour, not internals. Nothing is blocking. One should-fix, R235-1: the loading/held/crashed verdict is computed up to three times per timed-out call (3 probes on a dialog-held `open`, main 2), and DECISIONS.md undercounts it. One nit, R235-2: in a still-loading tab, doc_of rides out a Loading and the next call is held again, so leaving costs 31 s. The verifier's V235-1 (snapshot stores doc=None after riding out a hold) stands and is not repeated here."
+}

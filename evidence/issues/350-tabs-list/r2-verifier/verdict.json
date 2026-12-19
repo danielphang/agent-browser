@@ -1,0 +1,88 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md (Verifier)",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 350 --comments (printed nothing in this session; INTENT.md holds the Done-when)",
+  "evidence/issues/350-tabs-list/INTENT.md",
+  "evidence/issues/350-tabs-list/r1-verifier/verdict.json, repro.py, main-vs-branch-repro.txt",
+  "evidence/issues/350-tabs-list/rf1-coder/verdict.json, repro-s4.py, repro-s4.txt",
+  "git show 11327f3f (the fix wave: DECISIONS.md, DESIGN-abx.md, INTENT.md)",
+  "abx/abx/cli.py cmd_tabs, cmd_back, close_to_opener",
+  "stealth-check/t_abx.py (env vars, --out)",
+  "PR #375 title, draft state, body"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 32344542: 846 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests-untouched: the tests commit 6bf2a45f removes 0 lines (numstat 89/0, 66/0); git diff 6bf2a45f HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits on the branch; the fix wave 11327f3f touches no test file. No removed or changed test line, so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "integration t_abx.py at 32344542, lane A (CDP 9335, web 8771), screen locked, load { 2.78 2.82 3.09 }: 223 PASS, 0 FAIL, 9 not exercised, exit 0",
+   "result": "pass",
+   "evidence": "it-branch/integration.txt"
+  },
+  {
+   "name": "issue proof, integration (Done-when 1, 2, 3 minus focus): check 'tabs' lines 188-190 PASS: three lines root first with tabs3.html (current); two after one back with tabs2.html (current); the /json/new tab open during both listings and in neither; probe on tabs3.html [inputs, mousemoves, wheels, keys] [0,0,0,0] before and after",
+   "result": "pass",
+   "evidence": "it-branch/integration.txt"
+  },
+  {
+   "name": "issue proof, verifier's own end-to-end run (repro.py, throwaway Chrome 9342, web 8782, pages from stealth-check/www only): S1 the Done-when chain prints three lines then two after back, the /json/new tab never listed",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "fix wave claim V350-1 (DESIGN-abx.md, DECISIONS.md (e)): closing a tab in between does not cut the chain. S4: one middle tab closed, Chrome reports C's openerId as A; `abx tabs` lists A then C (current); `back` closes C into A. S4b: two tabs in between closed one after the other, D's openerId becomes A after each step; `abx tabs` lists A then D; `back` lands in A. S4c: the chain's top closed, `abx tabs` lists B then C; `back` lands in B; the next `back` says 'no previous page in this tab' (exit 1), matching 'up to the topmost tab still open'",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "main-vs-branch, same reproduction: origin/main dd3b3f3b vs branch 32344542, 39 calls and claim lines each; only the 9 `abx tabs` calls differ (exit 2 'invalid choice' on main); every other abx call and every Chrome openerId claim is the same",
+   "result": "pass",
+   "evidence": "main-vs-branch-repro.txt"
+  },
+  {
+   "name": "main-vs-branch, integration: the branch fails no check at this head, so main passes nothing the branch fails; abx/ and stealth-check/ are identical between the r1-verified code commit 108be077 and HEAD",
+   "result": "pass",
+   "evidence": "main-vs-branch-it.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: the frontmost app does not change during `abx tabs` (integration check at line 191) and the other focus checks",
+   "result": "not-exercised",
+   "evidence": "screen locked: it-branch/screen-state.txt and repro-screen-state.txt show com.apple.loginwindow; integration.txt lists 9 NOT-EXERCISED, each with 'screen locked'; the tabs check's data shows the frontmost pid 633 before and during both `abx tabs`, never the test Chrome 69780"
+  }
+ ],
+ "findings": [
+  {
+   "id": "RV2-1",
+   "severity": "nit",
+   "lens": "fix wave diff, readability",
+   "location": "DESIGN-abx.md:148 (`abx tabs` entry, line added by 11327f3f)",
+   "claim": "The reworded entry leaves one 198-character line; the lines around it wrap at 117 or fewer. Cosmetic only; the text is correct (S4, S4b, S4c).",
+   "evidence": "awk length over DESIGN-abx.md lines 140-156 (198 on the line starting 'closed tab's opener as the `openerId`'); git show 11327f3f -- DESIGN-abx.md",
+   "reproduced": true,
+   "fix": "Rewrap the paragraph at the file's width."
+  },
+  {
+   "id": "RV2-2",
+   "severity": "nit",
+   "lens": "open from r1",
+   "location": "skills/browser/SKILL.md `abx tabs`; abx/abx/cli.py cmd_tabs marker",
+   "claim": "The fix wave addressed only V350-1. The r1 nits V350-2 (sibling order is Target.getTargets order, not opening order, and SKILL.md is silent) and V350-3 (a page title ending in '(current)' reads as the current tab) are still open. Both are nits and go to the follow-up issue.",
+   "evidence": "../r1-verifier/repro-branch.txt sections S2 and S6; git show 11327f3f touches neither file",
+   "reproduced": true,
+   "fix": "One SKILL.md clause on sibling order; optionally move the marker where the title cannot reach."
+  }
+ ],
+ "summary": "Narrowed round 2 at 32344542. The fix wave (11327f3f, docs only: DECISIONS.md, DESIGN-abx.md, INTENT.md) fixes V350-1: real Chrome 159 bears out the new text. With one tab in between closed, two closed one after the other, or the chain's top closed, Chrome re-parents openerId to the nearest open ancestor; `abx tabs` lists the remaining chain and `back` climbs it (repro-branch.txt S4, S4b, S4c). Unit 846 passed. Integration at this head: 223 PASS, 0 FAIL, 9 not exercised (screen locked). Tests untouched since the tests commit, so no ruling is needed. Main-vs-branch on the same reproduction: only `abx tabs` differs (exit 2 on main); every other call and every openerId observation is the same. No new CDP method or tell; the code has not changed since r1. Two nits: one over-long DESIGN line from the fix wave, and the r1 nits V350-2/V350-3 still open for the follow-up. Done-when 3 (frontmost app) is not exercised because the screen is locked."
+}

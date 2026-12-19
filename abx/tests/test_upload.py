@@ -1,6 +1,6 @@
 """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
 with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C18). Fakes stand in for Chrome; the
-real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
+real-Chrome proof is stealth-check/t_abx.py "upload: ..." on www/upload.html and www/upframes.html (#188)."""
 import asyncio
 
 import pytest

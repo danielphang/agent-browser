@@ -1,0 +1,45 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves: minimize-reader-load, test-behavior-not-implementation (as review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 235 (body and comments)", "gh pr view 333 (title, body, commits)",
+    "git diff origin/main...HEAD (84774172...7a8bdf61) -- abx/abx DESIGN-abx.md skills TELLS.md DECISIONS.md abx/tests stealth-check/t_abx.py",
+    "abx/abx/page.py Loading/Crashed (509-515), Tab.send (540-557), Tab.read (598-609), location (611-618), settle (655-675)",
+    "abx/abx/cdp.py CDP.send, _read_until, event (32-72)",
+    "abx/abx/cli.py doc_of (38-40), Run.main (247-281), act (323-353), ready_tab (374-377), settle (416-422), cmd_wait (613-636), cmd_open (638-652)",
+    "git show --remerge-diff 483e43fe -- abx/tests stealth-check/t_abx.py",
+    "../gates.txt", "../REPORT.md", "../r4-verifier/verdict.json", "../r4-verifier/integration.txt (lines 1-3, 183-197)", "../r4-verifier/main-vs-branch.txt", "../r4-verifier/hung-page-185.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 7a8bdf61 (origin/main 84774172 already merged as 483e43fe): 858 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "tests untouched: the branch's own commits b6c6578e..HEAD add 149 test lines after the tests commit and remove or change none; the merge 483e43fe's resolution changes only #235's own ALL_CHECKS indexes 216..219 -> 226..229 and the 12i -> 12k comment, ruled accepted in DECISIONS.md (#235 entry, r4 verifier); git diff origin/main...HEAD removes 0 test lines", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP method off the allowlist: the only CDP method on + lines of the abx/abx diff is Page.captureScreenshot, already on test_allowlist.py; test_allowlist.py and TELLS.md equal main's; HEAD differs from the r4-verified 42a7f022 only in DECISIONS.md and evidence", "result": "pass", "evidence": "cdp-methods.txt"},
+    {"name": "integration run and issue proof at this head, run by this reviewer", "result": "not-exercised", "evidence": "reviewer round, not run here: abx/ and stealth-check/ at HEAD equal 42a7f022 (cdp-methods.txt, last block), where ../r4-verifier/integration.txt shows 227 PASS 0 FAIL with the Done-when lines 194-197 and the dialog hand-off line 185 passing; opened and confirmed"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-235-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/235-slow-page-not-hung/REPORT.md:51 and :70; PR #333 body, Verification",
+      "claim": "REPORT.md and the PR body describe the c2 head, not this one. REPORT.md:70 still lists 'The c2 verifier must rule on the four renumbered check() lines' as open, and :51 reports integration 226 PASS 1 FAIL, while the r4 verifier ruled on the merge's five changed t_abx.py lines (DECISIONS.md #235 entry) and measured 227 PASS 0 FAIL at the same code (../r4-verifier/verdict.json). The PR body says 'The c2 verifier must rule on those four lines'. A cold reader sees an open test-change ruling that is closed.",
+      "evidence": "REPORT.md:70 '- The c2 verifier must rule on the four renumbered `check()` lines.'; ../r4-verifier/verdict.json checks[1], checks[4]",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate REPORT.md tables with report.py (adds r4-verifier and this round), drop the open item, and refresh the PR body's Verification lines."
+    },
+    {
+      "id": "RV2-235-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:551",
+      "claim": "The judgment screenshot is a full-viewport PNG with a 1 s budget. If encoding a large headful window took longer than 1 s, a loading page would be judged held and get main's exit-3 hand-off instead of 'still loading'. That is no worse than main, and every integration run so far answered in time; not reproduced.",
+      "reproduced": false,
+      "fix": "Only if it shows up: ask for a cheaper capture (e.g. a tiny clip) for the judgment, measured before and after."
+    }
+  ],
+  "summary": "Round-1 review of PR #333 (#235) at 7a8bdf61, whole diff against origin/main 84774172. No blocking and no should-fix finding. Correctness: Tab.send judges a timed-out call once with one top-session screenshot and raises Loading/Crashed/TimeoutError; Loading is only possible on the page's own session (page.py:552); Tab.read rides Loading out within its wait, so settle, location and doc_of degrade to their existing 'unreadable' defaults; Run.main maps the subclasses before plain TimeoutError (cli.py:269-276), and act lets only open go on past Crashed/Loading (cli.py:334-337), readying the tab after Page.navigate. A dialog-held page still gets exit 3 (unit tests and ../r4-verifier/integration.txt line 185). Deletions: Tab.crashed and its duplicate probes are gone; no stale references remain. Docs: SKILL.md (url=? wording, wait, open, the new error line), DESIGN-abx.md and DECISIONS.md match the code's messages and exit codes; README has no exit-code text to update. Tests (behaviour lens): the new tests drive cli.main against a fake Chrome over a real websocket and assert exit codes, output lines, what Chrome receives (screenshot count, call after Page.navigate) and wall time; each was shown red under a mutation or before its fix. No new CDP method; tests untouched apart from the ruled merge renumbering. Evidence: the Done-when lines in ../r4-verifier/integration.txt (back exit 0 in 17.2 s with url=/slow17, server saw it twice) and main-vs-branch.txt (main fails exactly #235's four checks, passes nothing the branch fails) say what the verdicts claim. Two nits: stale REPORT.md/PR body (gatekeeper), and an unreproduced 1 s screenshot budget concern."
+}

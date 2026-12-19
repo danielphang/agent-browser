@@ -1,0 +1,7 @@
+$ git diff --numstat b0b017f0 HEAD -- abx/tests stealth-check/t_abx.py
+71	0	abx/tests/test_snapshot.py
+$ git diff b0b017f0 HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed or changed test lines
+0
+$ git log --oneline b0b017f0..HEAD -- abx/tests stealth-check/t_abx.py
+32f80877 test(snapshot): --find reads a line's value, where a short editor's text now is (#286)
+e19dc592 test(snapshot): an editor over 100 chars keeps its text, a focusable child is part of its editor (#286)

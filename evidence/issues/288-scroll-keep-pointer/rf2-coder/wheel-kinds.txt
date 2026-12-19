@@ -1,0 +1,29 @@
+# headless Chrome Google Chrome 158.0.8127.108  on 9397, Wed Dec  9 03:05:49 PST 2026: for each kind, focus it (or not), mouseMoved to it, one mouseWheel deltaY=100 over it; stepped = its value changed, scrolled = the pane's scrollTop changed
+$ uv run --project abx python wheel-kinds.py 9397 http://127.0.0.1:8847/kinds.html   (wheel-kinds.html served as kinds.html)
+number  focused=True  before=['12', 0, 'number'] after=['11', 0, 'number'] stepped=True scrolled=False
+number  focused=False before=['12', 0, ''] after=['12', 100, ''] stepped=False scrolled=True
+date    focused=True  before=['2026-12-09', 0, 'date'] after=['2026-12-09', 100, 'date'] stepped=False scrolled=True
+date    focused=False before=['2026-12-09', 0, ''] after=['2026-12-09', 100, ''] stepped=False scrolled=True
+time    focused=True  before=['10:30', 60, 'time'] after=['10:30', 160, 'time'] stepped=False scrolled=True
+time    focused=False before=['10:30', 60, ''] after=['10:30', 160, ''] stepped=False scrolled=True
+dtl     focused=True  before=['2026-12-09T10:30', 140, 'dtl'] after=['2026-12-09T10:30', 240, 'dtl'] stepped=False scrolled=True
+dtl     focused=False before=['2026-12-09T10:30', 140, ''] after=['2026-12-09T10:30', 240, ''] stepped=False scrolled=True
+month   focused=True  before=['2026-12', 220, 'month'] after=['2026-12', 320, 'month'] stepped=False scrolled=True
+month   focused=False before=['2026-12', 220, ''] after=['2026-12', 320, ''] stepped=False scrolled=True
+week    focused=True  before=['2026-W50', 300, 'week'] after=['2026-W50', 400, 'week'] stepped=False scrolled=True
+week    focused=False before=['2026-W50', 300, ''] after=['2026-W50', 400, ''] stepped=False scrolled=True
+range   focused=True  before=['50', 382, 'range'] after=['50', 482, 'range'] stepped=False scrolled=True
+range   focused=False before=['50', 382, ''] after=['50', 482, ''] stepped=False scrolled=True
+select  focused=True  before=['b', 464, 'select'] after=['b', 564, 'select'] stepped=False scrolled=True
+select  focused=False before=['b', 464, ''] after=['b', 564, ''] stepped=False scrolled=True
+button  focused=True  before=['', 544, 'button'] after=['', 644, 'button'] stepped=False scrolled=True
+button  focused=False before=['', 544, ''] after=['', 644, ''] stepped=False scrolled=True
+link    focused=True  before=[None, 624, 'link'] after=[None, 724, 'link'] stepped=False scrolled=True
+link    focused=False before=[None, 624, ''] after=[None, 724, ''] stepped=False scrolled=True
+text    focused=True  before=['hello', 704, 'text'] after=['hello', 804, 'text'] stepped=False scrolled=True
+text    focused=False before=['hello', 704, ''] after=['hello', 804, ''] stepped=False scrolled=True
+div     focused=True  before=[None, 784, 'div'] after=[None, 884, 'div'] stepped=False scrolled=True
+div     focused=False before=[None, 784, ''] after=[None, 884, ''] stepped=False scrolled=True
+ta      focused=True  before=['t', 864, 'ta'] after=['t', 964, 'ta'] stepped=False scrolled=True
+ta      focused=False before=['t', 864, ''] after=['t', 964, ''] stepped=False scrolled=True
+exit=0

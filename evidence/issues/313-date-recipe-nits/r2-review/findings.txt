@@ -1,0 +1,79 @@
+HEAD 1d9db76d90357a8bd71bf348ad99c58d4d9b2038
+
+== RR1: abx/tests/test_type.py:225-226 (r1 review R2, still open)
+     1	# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Then the press lands in its first shown
+     2	# part, left of the 20-80% band of the input's box that a press on the whole box lands in.
+-- human.py click_point (the 20-80% band the comment describes; no test asserts the 'left of' claim):
+69:def click_point(box, rng):
+70-    x, y, w, h = box
+71-    return x + w * rng.uniform(0.2, 0.8), y + h * rng.uniform(0.2, 0.8)
+
+== RR2: new test repeats run_type's setup (abx/tests/test_type.py:345-361 vs 53-65)
+-- run_type:
+def run_type(monkeypatch, tmp_path, cdp, *argv):
+    """`abx type e7 <argv>` against `cdp`; the act is just its function (no pacing, focus restore or settle)."""
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", *argv]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    asyncio.run(run.cmd_type())
+-- new test:
+def test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part(monkeypatch, tmp_path):
+    """#313 (#283 review R3): the pacer can hold an act for seconds before its first input. A page that rebuilds the
+    field's parts in that wait leaves the agent's ref good, so `type` still presses the first part and types."""
+    cdp = RebuiltPartsCDP("date", DATE_PARTS)
+
+    async def act(self, kind, fn, domain=None):  # the pacer's wait, then the act
+        cdp.rebuild()
+        await fn()
+
+    async def no_sleep(_):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", act)
+    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", "01/15/2028", "--clear"]), {"ABX_HOME": str(tmp_path)})
+    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    asyncio.run(run.cmd_type())
+
+== Code change reviewed: abx/abx/cli.py:650-653
+    async def cmd_type(self):
+        await self.check_ref()
+        ref = self.args.ref
+        el = await self.ref_tab(ref)
+        if why := await self.on_ref(el.call(ref.node, NO_TEXT_JS)):
+            raise Fail(f"cannot type into {ref} ({why})")
+
+        async def go():
+            part = await self.on_ref(el.first_part(ref.node))
+            await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
+            for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
+                if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
+                    break
+                await asyncio.sleep(0.05)
+            if where:
+                raise Fail(f"nothing typed (focus is on {where})")
+            if self.args.clear:
+                await self.tab.keys(human.clear_key_events())
+            elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+                await self.tab.keys(human.press_key_events(chord))
+            await self.tab.type_text(self.args.text)
+        await self.act("act", go)
+
+== SKILL.md Date fields bullet (57-67) cited evidence spot-checks
+-- #283 recheck.txt 95-101 (snapshot --all marks a part (focused)):
+  - spinbutton "Month Month" = "5" [e33]
+  - StaticText "/" [e13]
+  - spinbutton "Day Day" = "12" [e35]
+  - StaticText "/" [e15]
+  - spinbutton "Year Year" = "2029" (focused) [e37]
+  - button "Show date picker Show date picker" [e24]
+- StaticText "Return" [e17]
+-- #283 recipe.txt 830 (Shift+Tab 3 of 3 wrong):
+RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]

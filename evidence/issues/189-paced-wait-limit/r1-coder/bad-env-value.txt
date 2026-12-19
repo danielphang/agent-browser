@@ -1,0 +1,23 @@
+$ uv run python bad_env.py <tmp ABX_HOME>   (HEAD cfd8f4b; script below)
+"""Bad ABX_PORT / ABX_MAX_WAIT values: what does `abx snapshot` print? chrome.ensure is replaced so no Chrome starts."""
+import os, sys, traceback
+from abx import chrome, cli
+def no_chrome(*a):
+    raise SystemExit("chrome.ensure reached (Run() accepted the env)")
+chrome.ensure = no_chrome
+for name, value in (("ABX_PORT", "abc"), ("ABX_MAX_WAIT", "abc")):
+    os.environ.update({"ABX_HOME": sys.argv[1], name: value})
+    print(f"--- {name}={value} abx snapshot")
+    try:
+        cli.main(["snapshot"])
+    except SystemExit as e:
+        print(f"SystemExit({e.code!r})")
+    except Exception:
+        print("uncaught, last line of traceback:", traceback.format_exc().strip().splitlines()[-1])
+    del os.environ[name]
+--- output
+--- ABX_PORT=abc abx snapshot
+uncaught, last line of traceback: ValueError: invalid literal for int() with base 10: 'abc'
+--- ABX_MAX_WAIT=abc abx snapshot
+uncaught, last line of traceback: ValueError: could not convert string to float: 'abc'
+exit=0

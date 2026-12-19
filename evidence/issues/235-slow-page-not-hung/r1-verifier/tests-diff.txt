@@ -1,0 +1,18 @@
+$ git log --format="%h %s" origin/main..HEAD -- abx/tests stealth-check/t_abx.py
+8a0ecce0 test(#235): open leaves a page whose site never answers
+23c6eab0 test(#235): wait on a page still on its way ends within one held read of its timeout
+b6c6578e test(#235): tests for #235: a page Chrome holds for a pending navigation is not handed off
+
+$ git diff --numstat b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py   (all test changes since main; tests commit b6c6578e)
+206	0	abx/tests/test_slow_page.py
+123	0	stealth-check/t_abx.py
+
+$ git diff b6c6578e..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l   (removed or changed test lines after the tests commit)
+0
+
+$ git log --merges origin/main..HEAD (merge commits: none means no remerge-diff needed)
+       0
+
+$ git diff --numstat b6c6578e..HEAD -- abx/tests stealth-check/t_abx.py
+36	0	abx/tests/test_slow_page.py
+44	0	stealth-check/t_abx.py

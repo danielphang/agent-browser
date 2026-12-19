@@ -1,0 +1,102 @@
+abx project /Users/dphang/dev/agent-browser-wt/issue-233/abx; Google Chrome 158.0.8127.108
+$ abx open http://127.0.0.1:56657/prerender.html
+ok
+url=http://127.0.0.1:56657/prerender.html title=Prerender start
+[exit 0 after 1.2 s]
+$ abx snapshot
+ok
+http://127.0.0.1:56657/prerender.html · Prerender start
+- heading "Find a flight" [e4]
+- button "Search" [e6]
+[exit 0 after 0.1 s]
+$ abx click e6
+ok
+url=http://127.0.0.1:56657/prerender.html title=Prerender start
+[exit 0 after 2.6 s]
+(harness sleeps 8 s: the page goes to the results 4 s after the click, while no abx command runs)
+$ abx snapshot
+ok
+http://127.0.0.1:56657/prerender-list.html · Prerender results
+- heading "Results" [e11]
+- link "First result" [e14] -> http://127.0.0.1:56657/prerender-detail.html
+- link "Second result" [e17] -> http://127.0.0.1:56657/page2.html?tag=prerender-other
+[exit 0 after 0.1 s]
+$ abx click e14
+ok
+url=http://127.0.0.1:56657/prerender-detail.html title=Prerender detail
+[exit 0 after 2.2 s]
+$ abx text
+ok
+Flight AB 123
+
+prerendered: true, activated
+
+Departs 08:15
+Arrives 11:40
+Fare 210 EUR
+Save
+[exit 0 after 0.1 s]
+$ abx snapshot
+ok
+http://127.0.0.1:56657/prerender-detail.html · Prerender detail
+- heading "Flight AB 123" [e2]
+- StaticText "prerendered: true, activated" [e5]
+- StaticText "Departs 08:15" [e8]
+- StaticText "Arrives 11:40" [e10]
+- StaticText "Fare 210 EUR" [e12]
+- button "Save" [e13]
+[exit 0 after 0.1 s]
+$ abx click e13
+ok
+url=http://127.0.0.1:56657/prerender-detail.html title=Prerender detail
+[exit 0 after 2.4 s]
+$ abx text
+ok
+Flight AB 123
+
+prerendered: true, activated
+
+Departs 08:15
+Arrives 11:40
+Fare 210 EUR
+Saved (trusted)
+[exit 0 after 0.1 s]
+$ abx open http://127.0.0.1:56657/page2.html?tag=after-prerender
+ok
+url=http://127.0.0.1:56657/page2.html?tag=after-prerender title=Page two
+[exit 0 after 1.1 s]
+$ abx text
+ok
+Page two
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
+
+Opened from the probe page with target=_blank rel=noopener.
+
+Page two button
+
+Probe home (same-tab link, for the B8 header check)
+[exit 0 after 0.1 s]
+--- target id vs main frame id (test code, raw CDP):
+  target id     : F25275073D699C7FB87732879BA6871F
+  main frame id : EA4F7BAEC8E8109F0CCAC731BC255D84  url http://127.0.0.1:56657/page2.html?tag=after-prerender
+  createIsolatedWorld(frameId=target id) -> CDPError Page.createIsolatedWorld: No frame for given id found
+  createIsolatedWorld(frameId=main frame id) -> {'executionContextId': 9}
+--- server GETs:
+  /prerender.html
+  /favicon.ico
+  /prerender-list.html
+  /prerender-detail.html  (Sec-Purpose: prefetch;prerender)
+  /page2.html?tag=after-prerender
+  /probe.js
+--- action log:
+  open         1.12s 'ok'                                     url='http://127.0.0.1:56657/prerender.html' domain='127.0.0.1'
+  snapshot     0.01s 'ok'                                     url='http://127.0.0.1:56657/prerender.html' domain='127.0.0.1'
+  click        2.56s 'ok'                                     url='http://127.0.0.1:56657/prerender.html' domain='127.0.0.1'
+  snapshot     0.01s 'ok'                                     url='http://127.0.0.1:56657/prerender-list.html' domain='127.0.0.1'
+  click        2.16s 'ok'                                     url='http://127.0.0.1:56657/prerender-detail.html' domain='127.0.0.1'
+  text         0.01s 'ok'                                     url='http://127.0.0.1:56657/prerender-detail.html' domain='127.0.0.1'
+  snapshot     0.01s 'ok'                                     url='http://127.0.0.1:56657/prerender-detail.html' domain='127.0.0.1'
+  click        2.30s 'ok'                                     url='http://127.0.0.1:56657/prerender-detail.html' domain='127.0.0.1'
+  text         0.01s 'ok'                                     url='http://127.0.0.1:56657/prerender-detail.html' domain='127.0.0.1'
+  open         1.01s 'ok'                                     url='http://127.0.0.1:56657/page2.html?tag=after-prerender' domain='127.0.0.1'
+  text         0.01s 'ok'                                     url='http://127.0.0.1:56657/page2.html?tag=after-prerender' domain='127.0.0.1'

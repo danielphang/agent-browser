@@ -1,0 +1,84 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 290 (JSON: body, no comments)",
+    "git diff origin/main...HEAD (code, docs, tests, fixtures)",
+    "abx/abx/cdp.py (whole)",
+    "abx/abx/cli.py (act, report_downloads, cmd_open, adopt_new_tab, settle)",
+    "abx/abx/page.py (Tab.settle)",
+    "evidence/issues/290-download-report/r1-coder/verdict.json, main-vs-branch.txt, repro/e2e.py",
+    "REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 1e40293a: 764 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 1e40293a, screen locked: 215 PASS, 0 FAIL, 5 not exercised (focus checks), exit 0; dl.html probe rows: webdriver false, no cdpNow/cdpEver, no untrusted input, no globals (dl-probe.txt)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue Done-when 1: unit test with a fake download event prints `download: statement.csv (completed)` on click and open, open exits 0; mutations: dropping the isDownload condition fails the open case, dropping report_downloads fails both (mutations.txt)",
+      "result": "pass",
+      "evidence": "proof-unit.txt"
+    },
+    {
+      "name": "issue Done-when 2: integration checks 214/215 (lines 181-182): click and open each print `download: statement.csv (completed)`, exit 0, one GET, one new 26-byte file in the run's download folder, ~/Downloads unchanged; headers.jsonl has exactly 2 /statement.csv GETs",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: no change to abx/tests or t_abx.py after tests commit 54030360, no merges, tests commit removes 0 lines; server.py fixture change ruled in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on own throwaway Chrome (repro/paths.py, V1-V8; the run stopped at V9 on a repro ref-regex bug, rerun in paths-tail.txt): branch adds a correct download line on V1-V3 and V5-V8; on V4 (late download) both match; main does better on no step; ~/Downloads unchanged on both",
+      "result": "pass",
+      "evidence": "repro/paths.txt"
+    },
+    {
+      "name": "main-vs-branch tail rerun (V1, V9 iframe link, V10 open in a fresh tab, V11 open answered after 25 s, V12 plain link)",
+      "result": "pass",
+      "evidence": "repro/paths-tail.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lines 4, 227, 232-234 NOT-EXERCISED. The diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V290-1",
+      "severity": "nit",
+      "lens": "correctness (pre-existing)",
+      "location": "abx/abx/cli.py act / page.py settle",
+      "claim": "Main has this too. If the server answers a clicked attachment after more than 15 s, the click exits 3 with `page not responding` and no file. Chrome then saves the file during the next command, which prints no download line. The agent is told to ask the user about a hung page while the download is still on its way. Main and the branch behave the same.",
+      "evidence": "repro/paths.txt V4a/V4b.1 (main and branch: exit 3 after 16.0 s; 'slow (2).csv' appears during the next hover, which prints no download line)",
+      "reproduced": true,
+      "fix": "Proposed as a new issue; out of #290's scope"
+    },
+    {
+      "id": "V290-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md download line",
+      "claim": "When a page script starts two downloads, Chrome saves only the first. The second waits on Chrome's 'download multiple files' prompt in the agent window. The branch reports exactly the saved file, which is correct, but SKILL.md does not say that a second file may be waiting on the user. Main says nothing about either file.",
+      "evidence": "repro/paths.txt V8 (main and branch: one GET, only a.csv saved; branch prints `download: a.csv (completed)`)",
+      "reproduced": true,
+      "fix": "Optional: one SKILL.md clause, for example 'a page that saves several files may be held by Chrome's multiple-downloads prompt: ask the user to allow it'"
+    }
+  ],
+  "summary": "Proof holds end to end at 1e40293a. I ran the unit suite (764 pass), the integration test (215 PASS, 0 FAIL, 5 focus checks not exercised on a locked screen), and checks 214/215, which saw one GET and one 26-byte file per command and none in ~/Downloads. A main-vs-branch run of 12 scenarios (attachment, slow 8/14/25 s, interrupted, trickling past 15 s, <a download>, two-file script, iframe link, open in a fresh tab, late download, plain link) found main better on no step. The branch reports `(canceled)` for an interrupted file and `(inProgress)` after a 15 s wait, as SKILL.md says. No CDP command was added. The probe on dl.html shows no tell. Mutations show the unit tests guard both code paths. The fixture change after the tests commit (server.py no-store) is ruled in DECISIONS.md. Two nits, both also on main."
+}

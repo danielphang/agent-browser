@@ -1,0 +1,190 @@
+# tree=/Users/dphang/dev/agent-browser-wt/issue-350 head=c5f32e66 cdp=9340 web=8780 run=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-350v-issue-350-1797639545
+# frontmost at start: [ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+
+## S1 Done-when: target=_blank chain tabs.html -> tabs2.html -> tabs3.html, a /json/new tab, tabs, back, tabs
+$ ABX_AGENT=v abx open http://127.0.0.1:8780/tabs.html   [exit 0, 3.7s]
+ok
+url=http://127.0.0.1:8780/tabs.html title=Tabs
+
+$ ABX_AGENT=v abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8780/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8780/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8780/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=v abx click e13   [exit 0, 3.3s]
+ok
+new tab: http://127.0.0.1:8780/tabs2.html
+url=http://127.0.0.1:8780/tabs2.html title=Tab two
+
+$ ABX_AGENT=v abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8780/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8780/tabs3.html
+
+$ ABX_AGENT=v abx click e7   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8780/tabs3.html
+url=http://127.0.0.1:8780/tabs3.html title=Tab three
+
+# page targets now: [('C2D806A9C091A49B10517758EB4DC647', 'http://127.0.0.1:8780/tabs.html?tag=foreign'), ('1A75AC3AB2842901F03C9127C214464F', 'http://127.0.0.1:8780/tabs2.html'), ('B43573A38CB8ACF0FC699AAB3B5C108F', 'http://127.0.0.1:8780/tabs3.html'), ('768DC8E9F4E1E47DAD51660F97368303', 'http://127.0.0.1:8780/tabs.html'), ('B904970DB3E023B3240A9D60C8EDEF6D', 'chrome://newtab/')]
+$ ABX_AGENT=v abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/tabs.html · Tabs
+  - http://127.0.0.1:8780/tabs2.html · Tab two
+    - http://127.0.0.1:8780/tabs3.html · Tab three (current)
+
+# frontmost before/after tabs: '[ NULL ]  ASN:0x0-0x1001: (in front) \n    bundleID="com.apple.loginwindow"\n    bundle path=[ NULL ] \n    executable path=[ NULL ] \n !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none' / '[ NULL ]  ASN:0x0-0x1001: (in front) \n    bundleID="com.apple.loginwindow"\n    bundle path=[ NULL ] \n    executable path=[ NULL ] \n !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none'
+$ ABX_AGENT=v abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8780/tabs3.html
+url=http://127.0.0.1:8780/tabs2.html title=Tab two
+
+$ ABX_AGENT=v abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/tabs.html · Tabs
+  - http://127.0.0.1:8780/tabs2.html · Tab two (current)
+
+# page targets now: [('C2D806A9C091A49B10517758EB4DC647', 'http://127.0.0.1:8780/tabs.html?tag=foreign'), ('1A75AC3AB2842901F03C9127C214464F', 'http://127.0.0.1:8780/tabs2.html'), ('768DC8E9F4E1E47DAD51660F97368303', 'http://127.0.0.1:8780/tabs.html'), ('B904970DB3E023B3240A9D60C8EDEF6D', 'chrome://newtab/')]
+
+## S2 siblings: list page L (root, current) window.opens three results 1, 2, 3 (harness CDP, user gesture)
+$ ABX_AGENT=w abx open http://127.0.0.1:8780/v-list.html   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8780/v-list.html title=V list
+
+# Target.getTargets order (page targets, url, openerId):
+#   http://127.0.0.1:8780/v-list.html  opener=None
+#   http://127.0.0.1:8780/v-h.html?n=1  opener=L
+#   chrome://newtab/  opener=None
+#   http://127.0.0.1:8780/tabs2.html  opener=768DC8E9F4E1E47DAD51660F97368303
+#   http://127.0.0.1:8780/v-h.html?n=3  opener=L
+#   http://127.0.0.1:8780/v-h.html?n=2  opener=L
+#   http://127.0.0.1:8780/tabs.html?tag=foreign  opener=None
+#   http://127.0.0.1:8780/tabs.html  opener=None
+$ ABX_AGENT=w abx tabs   [exit 0, 0.1s]
+ok
+new tab: http://127.0.0.1:8780/v-h.html?n=1
+- http://127.0.0.1:8780/v-list.html · V list
+  - http://127.0.0.1:8780/v-h.html?n=1 · V hotel 1 (current)
+  - http://127.0.0.1:8780/v-h.html?n=3 · V hotel 3
+  - http://127.0.0.1:8780/v-h.html?n=2 · V hotel 2
+
+# agent w state targetId after tabs: F3B243BE7B3D6B9384DB298C0FFA9D03 (L=46A4B078AA82CDCE74307096C0A6499F)
+$ ABX_AGENT=w abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8780/v-h.html?n=1
+url=http://127.0.0.1:8780/v-list.html title=V list
+
+$ ABX_AGENT=w abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/v-list.html · V list (current)
+  - http://127.0.0.1:8780/v-h.html?n=3 · V hotel 3
+  - http://127.0.0.1:8780/v-h.html?n=2 · V hotel 2
+
+
+## S3 another agent o: own window tabs.html -> tabs2.html; v's and o's listings
+$ ABX_AGENT=o abx open http://127.0.0.1:8780/tabs.html   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8780/tabs.html title=Tabs
+
+$ ABX_AGENT=o abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8780/tabs.html · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8780/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8780/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=o abx click e13   [exit 0, 3.5s]
+ok
+new tab: http://127.0.0.1:8780/tabs2.html
+url=http://127.0.0.1:8780/tabs2.html title=Tab two
+
+$ ABX_AGENT=v abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/tabs.html · Tabs
+  - http://127.0.0.1:8780/tabs2.html · Tab two (current)
+
+$ ABX_AGENT=o abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/tabs.html · Tabs
+  - http://127.0.0.1:8780/tabs2.html · Tab two (current)
+
+
+## S4 a closed middle tab: agent m tabs.html -> tabs2.html -> tabs3.html, the harness closes tabs2, then tabs, back
+$ ABX_AGENT=m abx open http://127.0.0.1:8780/tabs.html?tag=m   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8780/tabs.html?tag=m title=Tabs
+
+$ ABX_AGENT=m abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8780/tabs.html?tag=m · Tabs
+- heading "Tabs" [e3]
+- StaticText "#106: opens a page that asks before it is left, in a new tab, and shows which of its handlers ran." [e6]
+- link "Open leave guard" [e8] -> http://127.0.0.1:8780/leaveguard.html
+- StaticText "#350: the first tab of a chain, each opened in a new tab: tabs2.html, then tabs3.html." [e11]
+- link "Open tab two" [e13] -> http://127.0.0.1:8780/tabs2.html
+- StaticText "leave guard ran: nothing" [e16]
+
+$ ABX_AGENT=m abx click e13   [exit 0, 3.5s]
+ok
+new tab: http://127.0.0.1:8780/tabs2.html
+url=http://127.0.0.1:8780/tabs2.html title=Tab two
+
+$ ABX_AGENT=m abx snapshot   [exit 0, 0.1s]
+ok
+http://127.0.0.1:8780/tabs2.html · Tab two
+- heading "Tab two" [e2]
+- StaticText "#350: the second tab of the chain tabs.html starts." [e5]
+- link "Open tab three" [e7] -> http://127.0.0.1:8780/tabs3.html
+
+$ ABX_AGENT=m abx click e7   [exit 0, 3.1s]
+ok
+new tab: http://127.0.0.1:8780/tabs3.html
+url=http://127.0.0.1:8780/tabs3.html title=Tab three
+
+# harness closes the middle tab 3A8F434645A14DAB969923657F64D9AF: Target is closing
+$ ABX_AGENT=m abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/tabs.html?tag=m · Tabs
+  - http://127.0.0.1:8780/tabs3.html · Tab three (current)
+
+$ ABX_AGENT=m abx back   [exit 0, 0.2s]
+ok
+closed tab: http://127.0.0.1:8780/tabs3.html
+url=http://127.0.0.1:8780/tabs.html?tag=m title=Tabs
+
+$ ABX_AGENT=m abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/tabs.html?tag=m · Tabs (current)
+
+
+## S5 a fresh agent with no window yet: tabs
+$ ABX_AGENT=fresh abx tabs   [exit 0, 0.2s]
+ok
+- about:blank · about:blank (current)
+
+# page targets before/after: 10 / 11
+
+## S6 a title with a newline and the marker text in it
+$ ABX_AGENT=t abx open http://127.0.0.1:8780/v-title.html   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8780/v-title.html title=line one line two (current)
+
+$ ABX_AGENT=t abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/v-title.html · line one line two (current) (current)
+
+# done

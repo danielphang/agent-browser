@@ -1,0 +1,36 @@
+# $ gh pr view 325 --json body,headRefOid
+# headRefOid=8e682fe873936b5df36ac2c5aa9a00156c2dcd08
+Closes #288
+
+## Why
+`abx scroll` moved the pointer to a random mid-viewport point before every wheel. So a results list in its own side pane never scrolled, even right after `hover` on one of its rows, and the map beside it zoomed instead. On main, 0 of 3 runs scroll the list.
+
+## What changed
+- `hover` saves the point where it left the pointer (agent state `"hovered"`). `scroll` wheels there with no move while the pointer still rests there on the same document, and only when a wheel there scrolls a pane that holds no focused number field (`OFF_PANE_JS`, `Tab.off_pane`). Every other scroll keeps main's mid-page point.
+- `abx/abx/cli.py` (`cmd_hover`, `cmd_scroll`), `abx/abx/page.py` (`SCROLL_BOX_JS` split out of `SCROLLER_JS`, `OFF_PANE_JS`, `Tab.off_pane`). Docs: `DESIGN-abx.md`, `skills/browser/SKILL.md`, `TELLS.md` C7, help text, `DECISIONS.md`.
+- Tests: `abx/tests/test_move.py` (7 cases), four t_abx.py checks, pages `panes.html` and `panefield.html`.
+
+## Scope
+Only `scroll`'s choice of wheel point. No new CDP method or input event type. Click/hover/type wheel paths (#287), iframe chaining (#244) and end-of-list reporting (#104) are unchanged.
+
+## Tradeoffs
+Decisions made without you (`DECISIONS.md`, "#288", "#288 rf1", "#288 rf2"):
+- Not the issue's proposed fix (wheel wherever the pointer rests). It did worse than main: a click in a scrolling sidebar, then `scroll`, moved the sidebar; `type 12` into a number field, then `scroll`, stepped it to 5 or 6 while abx printed `ok`.
+- rf1 (V288-1): the hovered point is kept only over a pane, never over the page's own content, since a page wheel can carry a focused number field under the pointer. A point in an iframe gets main's mid-page wheel.
+- rf2 (V288-2): only a focused number field in the pane turns it off. rf1 counted any focused element, so a result clicked first (Chrome focuses it) made hover-then-scroll zoom the map. In Chrome 158 only a number field steps on a wheel; date, time, range, select, button, link, text and textarea do not. Residual, unmeasured: a page script that takes the wheel only while its own control has focus.
+- A page loaded since the hover counts as no hover. Residual, unmeasured: a pane at its end chains the wheel to the page.
+
+## Blast Radius
+`scroll` right after `hover` on an item of a scrolling pane now wheels over that item, so it scrolls the pane. All other scrolls send exactly what main sends.
+
+## Verification
+- Unit: 756 passed at 860ad92a.
+- Integration at 860ad92a: 210 PASS, 0 FAIL, 5 not exercised (focus checks, screen locked). The pane check passes 3 of 3 (list 1500, map 0 wheels), and so do both V288-1 checks (the field keeps 12). The new V288-2 check fails at the tests commit cb350365 (list 0, map 15-16 wheels, 3 of 3) and passes with the fix (list 1500, map 0 wheels, 3 of 3).
+- Main vs branch: of 212 gating checks run on both, none passes on main and fails here. Headless, every case equals or beats main.
+
+Evidence, decisions and the full checks table: [REPORT.md](https://github.com/danielphang/agent-browser/blob/d60740b6/evidence/issues/288-scroll-keep-pointer/REPORT.md).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+

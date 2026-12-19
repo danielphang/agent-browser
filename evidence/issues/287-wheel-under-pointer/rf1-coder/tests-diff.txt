@@ -1,0 +1,7 @@
+$ git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---)" | cut -c1 | sort | uniq -c   (HEAD 4cc60df5; the branch has no merges)
+  81 +
+removed or changed test lines: 0
+$ git log --oneline 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py
+7015f5e2 tests for #287 fix wave rf1
+$ git log --merges --oneline origin/main..HEAD
+(none)

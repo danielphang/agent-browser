@@ -1,0 +1,13 @@
+# tests-untouched at gatekeeper, tests commit 4f572f5c, HEAD adf63fa3
+$ git log --merges --oneline 4f572f5c..HEAD
+(end; empty = no merge commits, so no --remerge-diff needed)
+$ git log --first-parent --no-merges --format="%h %s" 4f572f5c..HEAD -- abx/tests stealth-check/t_abx.py
+619fbfaa test(snapshot): drop the invalid "spelling" node Chrome never sends (#274)
+4283f3c7 docs(snapshot): spelling and grammar print invalid; contract lists required, invalid (#274)
+$ git diff --numstat 4f572f5c HEAD -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+3	5	abx/tests/test_snapshot.py
+$ grep -n "#274" DECISIONS.md (rulings)
+2235:## Test-change ruling: abx/tests/CONTRACT.md:50 in #274 (2026-12-07, burn-down loop 4, r2 verifier)
+2247:### #274 rvf1 verifier ruling on the RV2 test change (2026-12-07, burn-down loop 4)
+Result: two commits change test lines: 4283f3c7 (ruled, DECISIONS.md r2 verifier) and 619fbfaa (ruled, DECISIONS.md rvf1 verifier). No unruled test change.

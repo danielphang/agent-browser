@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>grid90</title>
+<style>
+ /* Issue #287 (verifier finding V287-3): grid.html with a grid 88vh tall across the width: every row 0.1..0.9 of the
+    viewport in the target's column is over the grid; the page shows only above, below and beside it. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:0 16px;height:20px;font-size:12px}
+ #grid{height:88vh;overflow:auto;margin:1vh 16px;border:1px solid #999}
+ #grid button{display:block;height:30px}
+ #tail{height:150vh}
+</style>
+<body>
+<p id=st>grid=0 page=0 clicked=none</p>
+<div id=grid></div>
+<div id=tail>Totals</div>
+<button id=export>Export all</button>
+<div style="height:60vh"></div>
+<script>
+ for (let i = 1; i <= 200; i++) grid.insertAdjacentHTML('beforeend', `<button id=r${i}>Row ${i}</button>`);
+ let clicked = 'none';
+ const show = () => st.textContent = `grid=${Math.round(grid.scrollTop)} page=${Math.round(scrollY)} clicked=${clicked}`;
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clicked = b.id; show(); } });
+ grid.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

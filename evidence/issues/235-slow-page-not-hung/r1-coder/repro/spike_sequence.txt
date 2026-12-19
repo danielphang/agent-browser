@@ -1,0 +1,29 @@
+$ uv run --project abx python evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_sequence.py
+chrome=Chrome/158.0.8127.108
+=== settle-like: 4 reads
+  Page.createIsolatedWorld: 2.009s TIMEOUT; then screenshot 0.067s answered
+  Page.createIsolatedWorld: 2.002s TIMEOUT; then screenshot 0.065s answered
+  Page.createIsolatedWorld: 2.008s TIMEOUT; then screenshot 0.085s answered
+  Page.createIsolatedWorld: 2.008s TIMEOUT; then screenshot 0.071s answered
+  (8.3s into the 25 s navigation)
+=== act started while loading: read, then ready_tab
+  Page.createIsolatedWorld: 2.004s TIMEOUT; then screenshot 0.071s answered
+  Emulation.setFocusEmulationEnabled: 2.008s TIMEOUT; then screenshot 0.072s answered
+  Page.enable: 2.002s TIMEOUT; then screenshot 0.086s answered
+  (6.3s into the 25 s navigation)
+=== snapshot while loading: read, then AX
+  Page.createIsolatedWorld: 2.006s TIMEOUT; then screenshot 0.071s answered
+  Accessibility.getFullAXTree: 2.005s TIMEOUT; then screenshot 0.074s answered
+  (4.2s into the 25 s navigation)
+=== ready_tab alone
+  Emulation.setFocusEmulationEnabled: 2.008s TIMEOUT; then screenshot 0.070s answered
+  Page.enable: 2.001s TIMEOUT; then screenshot 0.079s answered
+  (4.2s into the 25 s navigation)
+=== two fall-through calls posted together, then a read
+  posted ['Emulation.setFocusEmulationEnabled', 'Page.enable', 'Page.createIsolatedWorld']; 2 s later screenshot 0.075s answered
+  (2.1s into the 25 s navigation)
+=== mouse after a held read
+  Page.createIsolatedWorld: 2.004s TIMEOUT; then screenshot 0.078s answered
+  Input.dispatchMouseEvent: 0.001s answered; then screenshot 0.061s answered
+  (2.2s into the 25 s navigation)
+exit 0

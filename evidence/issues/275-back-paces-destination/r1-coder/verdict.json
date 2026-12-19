@@ -1,0 +1,38 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 275",
+    "gh issue view 78 (closed: cross-site click 429 holds the source site)",
+    "abx/abx/cli.py (Run.act, check_status, cmd_open, cmd_back, close_to_opener, Run.main, attach, log_row, main)",
+    "abx/abx/pace.py",
+    "abx/abx/page.py (Tab.read, location, settle, challenge, SETTLE_JS, detect_challenge)",
+    "abx/abx/cdp.py (attach)",
+    "abx/tests/test_paced_refusal.py, test_open_url.py, test_back_close.py, test_output.py, test_it_coverage.py",
+    "abx/tests/CONTRACT.md (Pacer.before)",
+    "stealth-check/t_abx.py (header, check, abx runner, ALL_CHECKS, check_429, check_caps, check_challenge_once, run_checks order)",
+    "DESIGN-abx.md (Pacing)",
+    "skills/browser/SKILL.md (loop, pacing and 429 paragraph)",
+    "README.md (command table)",
+    "TELLS.md (D12)",
+    "evidence/issues/274-required-invalid-states (INTENT, r1-coder verdict, REPORT: convention)"
+  ],
+  "checks": [
+    {"name": "tests red before the fix: tests commit 9b1e7a94 with main's cli.py; both new tests fail for the bug itself: (a) back out of example.com prints `error: paced: next act on example.com allowed in 3600s` (paced on the page it leaves), (b) back into held example.com exits 0 (navigated into the hold); 691 others pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite at HEAD f16916b8: 693 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof (unit a): `back` from example.com, held 1 h, to example.org exits 0 with `ok` and `url=https://example.org/ title=Page`, sends Page.navigateToHistoryEntry, never sleeps (Pacer.sleep raises), keeps example.com's next slot and backoff streak 5", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "issue proof (unit b): `back` into example.com, held 1 h (over the default ABX_MAX_WAIT 540 s), exits 1 with `error: paced: next act on example.com allowed in 3600s (backoff after HTTP 429/503); not waiting`, sends no Page.navigateToHistoryEntry, pacing.json byte-identical", "result": "pass", "evidence": "proof-unit.txt"},
+    {"name": "integration t_abx.py at f16916b8: 177 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (integration, check 177): during the [::1] 429 hold, `abx open` 127.0.0.1/index.html then `abx back` (pacing on, ABX_MAX_WAIT=5) exits 1 with `error: paced: next act on ::1 allowed in 136s (backoff after HTTP 429/503); not waiting`; the 429 server's hits stay ['/first']", "result": "pass", "evidence": "it/transcript.txt"},
+    {"name": "tests-untouched: git diff 9b1e7a94 -- abx/tests stealth-check/t_abx.py is empty; the tests commit itself adds 82 lines and removes none", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."},
+    {"name": "main-vs-branch regression run (integration check 177 on main)", "result": "not-exercised", "evidence": "left to the verifier; the coder ran the branch only. Main's unit behaviour is in red.txt."}
+  ],
+  "findings": [],
+  "summary": "cmd_back already read the history entry it loads but called act() with no domain, so it paced on the page it leaves. It now passes pace.domain_of(prev['url']), as cmd_open passes its URL's domain (abx/abx/cli.py cmd_back, 3 lines changed). So `back` out of a held site loads the free page at once and leaves the hold alone; `back` into a held site waits or, past ABX_MAX_WAIT, is refused with nothing sent; and a 429 met on the way back holds only the site loaded, not the one left. DESIGN-abx.md Pacing names the rule; SKILL.md gets one sentence on it (an agent's natural move after a 429 is `back`). No new CDP method, no new tell, gap kind unchanged. Tests first (9b1e7a94, added lines only): two cli.main tests on a fake Chrome in test_paced_refusal.py and t_abx check 177 inside check_429 while the 429 server is up. Proposed follow-up (not filed): a link click that lands on another site has the same root."
+}

@@ -1,0 +1,18 @@
+$ uv run python evidence/issues/189-paced-wait-limit/r1-verifier/bad_max_wait.py <wt>/abx   (branch after the fix, working tree on 5d0adff)
+--- ABX_MAX_WAIT=10m abx snapshot: exit=2
+stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '10m'
+stderr (fake-Chrome lines dropped): (none)
+traceback: False | CDP methods sent: 0
+--- ABX_MAX_WAIT=10m abx scroll down: exit=2
+stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not '10m'
+stderr (fake-Chrome lines dropped): (none)
+traceback: False | CDP methods sent: 0
+--- ABX_MAX_WAIT=abc abx snapshot: exit=2
+stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not 'abc'
+stderr (fake-Chrome lines dropped): (none)
+traceback: False | CDP methods sent: 0
+--- ABX_MAX_WAIT=abc abx scroll down: exit=2
+stdout line 1: error: ABX_MAX_WAIT must be a number of seconds, 0 or more, not 'abc'
+stderr (fake-Chrome lines dropped): (none)
+traceback: False | CDP methods sent: 0
+exit=0

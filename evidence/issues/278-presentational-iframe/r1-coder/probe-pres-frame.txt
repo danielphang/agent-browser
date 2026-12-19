@@ -1,0 +1,19 @@
+$ python3 pres_rows.py integration/probe-abx.jsonl.gz   (script below)
+pid uv20phyg page /frame.html rows 7
+ clicks [('b', 6, 1, 1796730658474)]
+  {'webdriver': False, 'untrustedInput': False, 'cdpEver': False, 'cdpNow': False, 'inputHidden': 0, 'inputUnfocused': 0, 'globals': []} b3 {'hooked': 13, 'foreign': 0, 'samples': []}
+exit=0
+# --- pres_rows.py ---
+"""The probe rows frame.html posted for the #278 click: rows of /frame.html with a click inside `abx click f3e134`'s
+window (transcript t0=1796730657.948, next command t0=1796730660.197)."""
+import gzip, json, sys
+rows = [json.loads(l) for l in gzip.open(sys.argv[1], "rt") if l.strip()]
+lo, hi = 1796730657948, 1796730660197
+pids = {r["pid"] for r in rows if r.get("page") == "/frame.html"
+        and any(lo <= (c.get("wall") or 0) <= hi for c in r.get("x", {}).get("clicks", []))}
+for pid in sorted(pids):
+    last = [r for r in rows if r.get("pid") == pid][-1]
+    print("pid", pid, "page", last["page"], "rows", sum(r.get("pid") == pid for r in rows))
+    print(" clicks", [(c.get("clicked"), c.get("moves"), c.get("buttons"), c.get("wall")) for c in last["x"]["clicks"]])
+    print(" ", {k: last.get(k) for k in ("webdriver", "untrustedInput", "cdpEver", "cdpNow", "inputHidden",
+                                          "inputUnfocused", "globals")}, "b3", last.get("b3"))

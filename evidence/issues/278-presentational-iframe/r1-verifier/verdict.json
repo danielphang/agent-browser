@@ -1,0 +1,79 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 278",
+    "git show 6a48fc9b dde7c719 (abx/tests/test_frames.py, stealth-check/t_abx.py, stealth-check/www/frames.html, abx/abx/cli.py, DESIGN-abx.md)",
+    "abx/abx/cli.py (read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait)",
+    "abx/abx/page.py (iframe_line, format_snapshot, FRAMES_SEEN_JS, FRAMES_JS, VENDORS)",
+    "abx/abx/chrome.py (launch, ensure)",
+    "stealth-check/www/frame.html, frames.html; stealth-check/server.py usage",
+    "skills/browser/SKILL.md (iframe lines)",
+    "evidence/issues/278-presentational-iframe/INTENT.md, REPORT.md, r1-coder/verdict.json, repro-main.txt, repro-branch.txt, ax-roles.txt, flakes.txt, probe-pres-frame.txt, tests-untouched.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch at f910f893: 699 passed, exit 0 (includes test_allowlist: no CDP method off the allowlist)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): the new test_presentational_iframe_is_listed_read_and_waited_on fails on main's code (ref_of finds no 'same frame button' under the IframePresentational node, 1 failed / 37 passed) and passes on the branch (unit.txt)",
+      "result": "pass",
+      "evidence": "red-on-main.txt"
+    },
+    {
+      "name": "integration t_abx.py on the branch at f910f893 (screen locked): 185 PASS, 0 FAIL, 5 not exercised (focus only), exit 0",
+      "result": "pass",
+      "evidence": "integration-branch.txt"
+    },
+    {
+      "name": "issue proof (integration): the four #278 checks on frames.html's role=presentation iframe pass: wait --text 'pres frame button' exit 0 in 0.1 s; snapshot lists `- iframe \"\" -> .../frame.html?name=pres` with button [f3e134]; text prints it under that line and not in the page's text; click f3e134 exit 0 and the next snapshot shows 'pres clicked trusted=true' (integration-branch.txt lines 133-136; integration-branch/transcript.txt lines 2854-2945)",
+      "result": "pass",
+      "evidence": "integration-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, full t_abx.py: main 424462d6 181 PASS / 0 FAIL / 5 not exercised; branch 185 PASS / 0 FAIL / 5 not exercised. No check that passes on main fails on the branch; the only new checks are the four #278 ones; +6 INFO lines are B6 for the 6 extra commands; no frame document sets a tell flag in either run (8 vs 14 frame documents)",
+      "result": "pass",
+      "evidence": "main-vs-branch-integration.txt"
+    },
+    {
+      "name": "main-vs-branch, the issue's reproduction and the paths the tests miss (headless Chrome 158, local pages): iframes with role=presentation and role=none, same-origin, cross-site (OOPIF), nested two deep, and added 1.5 s late. On main every one is invisible: wait --text exits 1, snapshot/text omit it, no ref to click or type. On the branch every one has wait/click/type/wait exit 0 with 'clicked trusted=true' and 'typed hello', and its output equals the no-role iframe's once refs and tags are blanked. Vendor-URL presentational frames stay unlisted (challenge exit 3 as for a plain iframe) and display:none ones stay unlisted, on both sides",
+      "result": "pass",
+      "evidence": "edge-summary.txt"
+    },
+    {
+      "name": "no new automation tell on the paths beyond the tests: probe rows from the 42 frame documents and 32 top pages of both edge runs set no webdriver/cdpEver/cdpNow/legacyEver/untrustedInput/globals/B3-foreign flag; no new CDP method in the diff (one AX-role condition in read_frames)",
+      "result": "pass",
+      "evidence": "edge-tells.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 6a48fc9b..HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits; the tests commit only adds lines there (14 + 30, 0 removed), so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) in both integration runs",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and screen-state-main-run.txt show com.apple.loginwindow; integration-branch.txt and integration-main.txt list the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py check_presentational_frame; abx/tests/test_frames.py test_presentational_iframe_is_listed_read_and_waited_on",
+      "claim": "The automated checks cover only a same-origin role=presentation iframe. role=none, a cross-site (out-of-process) presentational iframe, a nested one and a late one work on the branch (edge-summary.txt) but no test guards them. Low risk: read_frames' role test does not depend on origin or depth, and Chrome maps role=none to the same AX role (r1-coder/ax-roles.txt).",
+      "evidence": "edge-summary.txt, edge-branch.txt",
+      "reproduced": true,
+      "fix": "Optional: make frames.html's cross-site iframe or a second added one role=none so the existing #9 OOPIF checks also run through IframePresentational."
+    }
+  ],
+  "summary": "The Done-when holds end to end. On branch f910f893, snapshot lists frames.html's role=presentation iframe with f-refs, text prints its text under its `- iframe` line, wait --text finds it, and click lands in the frame as a trusted click. The four #278 t_abx checks pass, and the new unit case is red on main's code and green on the branch. Main-vs-branch, full t_abx.py: main has 181 PASS and 0 FAIL, the branch has 185 PASS and 0 FAIL, no check regressed, and the only added checks are the four for #278. On paths the tests miss (role=none, cross-site OOPIF, nested, late-added; each on main vs branch, headless Chrome 158, local pages), main cannot see any of them and the branch gives the same output as for a plain iframe, click and type included. Vendor-URL and display:none presentational frames stay unlisted, as plain ones do. Probe logs show no tell flag in any frame document or top page, and the diff adds no CDP method. No test line was removed or changed, so no ruling was needed. Focus checks were not exercised because the screen was locked. One nit, V1: the extra paths have no automated test. The coder's flaky #164 V1/RV1 FAILs did not appear in either of these runs. The coder's proposed issue (iframes with other ARIA roles, <object>/<embed>) is carried in new_issues for the gatekeeper; no duplicate was found."
+}

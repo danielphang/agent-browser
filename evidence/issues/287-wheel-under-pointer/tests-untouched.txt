@@ -1,0 +1,10 @@
+$ git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py  (HEAD 387412d8)
+added: 114 removed-or-changed: 0
+$ git log --merges --oneline origin/main..HEAD
+(no output = no merge commits, so no --remerge-diff ruling is due)
+$ git show --stat 92289a1d -- abx/tests stealth-check/t_abx.py
+92289a1d tests for #287
+
+ abx/tests/test_wheel_point.py | 117 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        |  49 ++++++++++++++++++
+ 2 files changed, 166 insertions(+)

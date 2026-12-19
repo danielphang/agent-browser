@@ -1,0 +1,52 @@
+=== mutant fixed: first_part body
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        for part in _spinbuttons(node):
+            if not await self.hidden(part):
+                return part
+        return backend_id
+
+6 passed, 26 deselected in 0.18s
+6 passed, 26 deselected in 0.04s
+6 passed, 26 deselected in 0.04s
+6 passed, 26 deselected in 0.03s
+6 passed, 26 deselected in 0.04s
+=== mutant A-pre-fix: first_part body
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        return next(_spinbuttons(node), backend_id)
+
+    async def hover_node(self, backend_id):
+1 failed, 5 passed, 26 deselected in 0.07s
+1 failed, 5 passed, 26 deselected in 0.07s
+1 failed, 5 passed, 26 deselected in 0.07s
+1 failed, 5 passed, 26 deselected in 0.07s
+1 failed, 5 passed, 26 deselected in 0.06s
+=== mutant B-box-when-first-hidden: first_part body
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        first = next(_spinbuttons(node), backend_id)
+        return backend_id if await self.hidden(first) else first
+
+    async def hover_node(self, backend_id):
+1 failed, 5 passed, 26 deselected in 0.05s
+1 failed, 5 passed, 26 deselected in 0.04s
+1 failed, 5 passed, 26 deselected in 0.04s
+1 failed, 5 passed, 26 deselected in 0.05s
+1 failed, 5 passed, 26 deselected in 0.04s
+=== mutant C-no-filter-last-shown: first_part body
+        if not await self.call(backend_id, DATE_FIELD_JS):
+            return backend_id
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        shown = [p for p in _spinbuttons(node) if not await self.hidden(p)]
+        return shown[-1] if shown else backend_id
+
+    async def hover_node(self, backend_id):
+5 failed, 1 passed, 26 deselected in 0.06s
+5 failed, 1 passed, 26 deselected in 0.06s
+5 failed, 1 passed, 26 deselected in 0.06s
+5 failed, 1 passed, 26 deselected in 0.07s
+5 failed, 1 passed, 26 deselected in 0.06s

@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>farsnap</title>
+<style>
+ /* verifier r2 #287: far.html as a page with scroll-snap-type y mandatory and 100vh sections; `Go` in the fourth. Regression probe for a wheel step a snap may undo. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ html{scroll-snap-type:y mandatory} section{height:100vh;scroll-snap-align:start}
+</style>
+<body>
+<section><p id=st>page=0 clicked=none</p>
+<button id=near>Near</button>
+</section><section></section><section></section><section><button id=go>Go</button></section>
+<script>
+ let clicked = 'none';
+ const show = () => st.textContent = `page=${Math.round(scrollY)} clicked=${clicked}`;
+ addEventListener('click', e => { const b = e.target.closest('button'); if (b) { clicked = b.id; show(); } });
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

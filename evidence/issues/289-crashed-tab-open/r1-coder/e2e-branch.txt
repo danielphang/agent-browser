@@ -1,0 +1,28 @@
+$ uv run --project abx python evidence/issues/289-crashed-tab-open/r1-coder/repro/e2e.py .   # branch d0450977
+tree=. chrome port=9556 www=/Users/dphang/dev/agent-browser-wt/issue-289/stealth-check/www
+[i289] $ abx open http://127.0.0.1:8899/page2.html?tag=before   [exit 0, 1.2s]
+   out: ok
+   out: url=http://127.0.0.1:8899/page2.html?tag=before title=Page two
+-- (harness) Page.crash sent to the agent tab 37B36709DD2C96AF0E43B282E5C1B6DF on http://127.0.0.1:8899/page2.html?tag=before
+[i289] $ abx snapshot   [exit 1, 15.1s]
+   out: error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again
+[i289] $ abx open http://127.0.0.1:8899/index.html?tag=after   [exit 0, 16.2s]
+   out: ok
+   out: url=http://127.0.0.1:8899/index.html?tag=after title=probe
+[i289] $ abx snapshot   [exit 0, 0.1s]
+   out: ok
+   out: http://127.0.0.1:8899/index.html?tag=after · probe
+   out: - heading "Probe page" [e11]
+   out: - StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e13]
+-- server got /index.html?tag=after: True; tab now http://127.0.0.1:8899/index.html?tag=after
+[i289d] $ abx open http://127.0.0.1:8899/latealert.html   [exit 0, 1.2s]
+   out: ok
+   out: url=http://127.0.0.1:8899/latealert.html title=Late alert
+[i289d] $ abx wait --text never on this page --timeout 8   [exit 3, 19.8s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289d" window, then continue
+-- after the wait: title='Late alert'
+[i289d] $ abx open http://127.0.0.1:8899/page2.html?tag=pastalert   [exit 3, 17.1s]
+   out: error: page not responding (JS dialog open, or page hung) — ask the user to check the "i289d" window, then continue
+-- tab after: url=http://127.0.0.1:8899/latealert.html title='Late alert' (title stays 'Late alert' while the alert is up); server got /page2.html?tag=pastalert: False
+-- actions.jsonl: [('open', 'ok', 1.114), ('snapshot', 'error: the tab crashed ("Aw, Snap!") — r', 15.012), ('open', 'ok', 16.085), ('snapshot', 'ok', 0.01), ('open', 'ok', 1.111), ('wait', 'error: page not responding (JS dialog op', 19.701), ('open', 'error: page not responding (JS dialog op', 17.011)]
+[exit 0]

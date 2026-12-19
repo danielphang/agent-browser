@@ -1,0 +1,10 @@
+$ git log -p --first-parent --no-merges 35f8ac9a..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty output above = no test line changed after the tests commit)
+$ git show --stat 35f8ac9a -- abx/tests stealth-check/t_abx.py
+35f8ac9aa3f699376f1f85760d442ec7615ff1c9 tests for #284: a "Leave site?" on back (history) or open hands off with exit 3, never ok
+
+ abx/tests/test_leave_site.py | 122 +++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py       |  26 +++++++++
+ 2 files changed, 148 insertions(+)
+$ git show 35f8ac9a -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
