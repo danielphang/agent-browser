@@ -1,11 +1,9 @@
 ---
 name: crisp-writing
 description: |
-  Write or rewrite technical prose so it is clear on the first read and free of AI tells. Rewrites
-  sentence voicing (actor, verb, tense, order), not only word choice. Use for docs, READMEs, SKILL.md
-  text, reports, PR descriptions, issue bodies and commit messages, and when reviewing prose for
-  AI tells: not-X-but-Y contrasts, staged openers, forced triads, dash chains, inflated claims,
-  stock AI words, bold-label lists or filler.
+  The writing standard for prose in this repo: clear on the first read, faithful to its sources, and free
+  of AI-writing habits. Use it whenever you write or edit prose here: docs, READMEs, skill text, reports,
+  PR descriptions, issue bodies, commit messages, artifacts, and replies to the owner.
 license: MIT AND CC-BY-3.0 (see LICENSE)
 ---
 
