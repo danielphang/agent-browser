@@ -388,7 +388,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   domain, set `next_allowed` for that domain too.
   Before an act command: sleep until `next_allowed[domain]`, and reserve the next turn there (`slot + gap`) under
   the lock, so agents on one domain take turns.
-  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
+  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, floored at
+  `FLOOR_S` = 1 s, × multiplier. So no two acts on one domain start less than 1 s apart, whatever the agent's think time.
   It replaces only the turn this command's `before` reserved; a later slot found there (another agent's turn, a
   429/503 hold, on the paced or the landed domain) is never shortened (#108, #114).
 - Per-window caps (D1, #12): every reserved act slot is recorded per domain (`hist`; an act that lands on another

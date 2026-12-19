@@ -97,6 +97,14 @@ Each entry: decision · why · evidence. Newest last.
 - abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
   patchright's focus emulation, programmatic scroll, (0,0) mouse origin and zero-delay moves (C9–C11).
 
+## Pacing floor (2026-12-04, #17)
+- Gaps between acts on one domain are floored at 1 s (`pace.FLOOR_S`, × challenge multiplier). Why: acceptance r1
+  check 11 could only be graded on `waited_s` > 0, which a slow-thinking agent never triggers; "no two acts closer than
+  the floor" is gradable from `actions.jsonl` and is now something abx guarantees (unclamped σ 0.4 put ~1 % of act gaps
+  under 1 s). Possible tell: a point mass at 1 s in gap timing (D1 `beh.timing.regular`); it only catches the ~1 % of
+  draws below 1 s, so CV stays ≈ 0.4. Back-to-back waits are proven in `stealth-check/t_abx.py` on `pace.localhost`
+  (abx skips pacing only for exactly `localhost`/`127.0.0.1`).
+
 ## Scheduled runs (D8) are handled by skill guidance (2026-12-03, #18)
 - `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
   changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
@@ -3972,6 +3980,35 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/364-pdf-viewer-spike/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Close #397 and make the edits on a branch of their own.
+
+## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
+- **What.** After tests commit 8ad7668c, the branch changes test lines in two places
+  (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
+  `abx/tests/CONTRACT.md` to add "at least `FLOOR_S` (1.0)". It also adds `abx/tests/test_it_check_ids.py`, which only
+  adds lines. (2) The merge of `origin/main` 7d09915b (f8b91d6c) resolves `stealth-check/t_abx.py` with three changed
+  lines in the pacing section. The two check calls move from `ALL_CHECKS[43]`/`[44]` to `[233]`/`[234]`, the section
+  comment changes from `11b` to `11a`, and the stderr assertion changes from `"paced: waited"` to `"paced: waiting"`.
+  In `abx/tests/test_pace.py` the same merge moves the branch's floor tests below main's tests with no line changed
+  (19 lines removed, the same 19 added).
+- **Ruling: accepted.** No check loses a condition. The CONTRACT row now states the floor that `pace.sample_gap`
+  applies. The new indices point at the two pacing names this branch appends at the end of `ALL_CHECKS`, and main's
+  own checks hold indices 43 and 44; `test_it_check_ids.py` fails when two call sites share one index
+  (`r4-verifier/check-ids-mutation.txt`). The stderr string follows main: main's #13 moved the announcement into
+  `Pacer.before`, which prints `paced: waiting {s}s` before it sleeps and only when it waits, and no `paced: waited`
+  string is left in `abx/abx` at 7d09915b. Kept as it was, the assertion could never pass. The pacing checks pass at
+  the branch head (`r4-verifier/integration.txt`).
+- **Undo.** Revert the #17 squash commit.
+
+## #17 gatekeeper: merged below the loop cap with six review nits deferred to #398 (2026-12-19, burn-down loop 5)
+- **What.** PR #44 merges with nits V2 (check 11 says "acts"), R1 (`ts` taken before the lock), R2-2 (TELLS.md D1 row
+  lacks the floor), R3 (stale "last" comment in `t_abx.py`, main has it too), R3-2 (`test_it_check_ids.py` docstring
+  tells history) and R3-3 (the "Pacing floor" entry is out of date order) left open in #398. Nits R3-1 (PR body
+  wording on waits) and V5-1 (footer mid-REPORT.md) are fixed in the PR body and `REPORT.md`.
+- **Why.** The merge rule holds: no verdict has a blocking finding or a failed check, the r2 reviewer read the final
+  diff, and the unit suite passes 919 after merging `origin/main` 68cbe694. A nit gets no fix wave.
+- **Evidence.** `evidence/issues/17-pacing-check/gates.txt`, `loop5-gatekeeper/spot-check.txt`,
+  `loop5-gatekeeper/rebased-tests.txt`, `loop5-gatekeeper/tests-diff-merge.txt`, `r2-review/verdict.json`.
+- **Undo.** Close #398 and make the edits on a branch of their own.
 
 ## #363: the settings fixture's div switch draws its knob with a child element (2026-12-19, #363, burn-down loop 5, r1 coder)
 - **What.** `stealth-check/www/settings.html` has three switches: a checkbox input with `role=switch`, a button with

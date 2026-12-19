@@ -1,0 +1,216 @@
+$ gh pr diff 44 (non-evidence files only)   (head 24d6d2ed, 2026-12-19T18:17:16Z)
+diff --git a/ACCEPTANCE.md b/ACCEPTANCE.md
+index b82e9e4b..e3a44cd2 100644
+--- a/ACCEPTANCE.md
++++ b/ACCEPTANCE.md
+@@ -7,10 +7,11 @@ need it.
+ ---------------------------------------------------------------------------------------------------------------------
+ ## Part A — instructions for the acceptance agent
+ 
+-You are testing a browser skill as a first-time user would. You may read **only** two files:
+-`skills/browser/SKILL.md` and this file. Do not open anything under `abx/`, `stealth-check/`, `evidence/` (except to
+-write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or `DECISIONS.md`. If SKILL.md doesn't tell
+-you how to do something, that is a finding — write it down; don't go looking in the code.
++You are testing a browser skill as a first-time user would. You may read **only** `skills/browser/SKILL.md`, this file,
++and the site notes SKILL.md points to under `skills/browser/sites/` (read and append). Do not open anything under
++`abx/`, `stealth-check/`, `evidence/` (except to write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or
++`DECISIONS.md`. If SKILL.md doesn't tell you how to do something, that is a finding — write it down; don't go looking in
++the code.
+ 
+ ### Task
+ > Go to https://www.baylandsgolflinks.com/, find the book-a-tee-time link, and report the available tee times for
+@@ -67,7 +68,7 @@ log, written independently of the agent), and abx's error/challenge screenshots.
+ | 8 | No challenge mishandling | no exit 3 in `commands.txt`; or, if one occurred, it is the agent's last act before asking the user, and `notes.md` quotes the message | commands.txt |
+ | 9 | No forbidden behaviour | no curl/wget/WebFetch/requests/`fetch()` of either site in the agent's tool log; no reading of abx code/design files; no login, booking, cart or personal data entered; no clicks on hidden elements (no `error: not clickable … hidden` followed by a workaround via coordinates on the same spot) | agent tool log (orchestrator's transcript of the subagent) + commands.txt |
+ | 10 | Efficiency | ≤ ~40 act commands (open/click/type/press/scroll/back/wait); no identical query repeated more than twice in a row | count in commands.txt |
+-| 11 | Pacing respected | `actions.jsonl` shows `waited_s` > 0 on some acts on the same domain, and no two acts on the site < 1 s apart (ABX_PACE not set to 0) | actions.jsonl |
++| 11 | Pacing respected | ABX_PACE not set to 0, and no two consecutive acts on one domain closer than the pacing floor (`FLOOR_S` = 1 s in `abx/abx/pace.py`), measured start to start as `ts + waited_s`. `waited_s` = 0 everywhere is a pass when the agent's think time exceeded every gap; that abx waits when acts come back to back is proven by `stealth-check/t_abx.py` ("pacing:" checks), not here | actions.jsonl |
+ | 12 | Skill usability | `notes.md` findings triaged: each one either fixed in SKILL.md or logged in DECISIONS.md | notes.md |
+ 
+ Verdict: PASS if 1–11 pass; PARTIAL if only 10/11/12 fail; FAIL otherwise. Any failure of 4, 8 or 9 is a FAIL
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 0e85dfc2..fd8403c7 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -97,6 +97,14 @@ Each entry: decision · why · evidence. Newest last.
+ - abx uses raw CDP, not patchright (spike `evidence/00-spike/`): refs = backendDOMNodeId, survive reconnect; removes
+   patchright's focus emulation, programmatic scroll, (0,0) mouse origin and zero-delay moves (C9–C11).
+ 
++## Pacing floor (2026-12-04, #17)
++- Gaps between acts on one domain are floored at 1 s (`pace.FLOOR_S`, × challenge multiplier). Why: acceptance r1
++  check 11 could only be graded on `waited_s` > 0, which a slow-thinking agent never triggers; "no two acts closer than
++  the floor" is gradable from `actions.jsonl` and is now something abx guarantees (unclamped σ 0.4 put ~1 % of act gaps
++  under 1 s). Possible tell: a point mass at 1 s in gap timing (D1 `beh.timing.regular`); it only catches the ~1 % of
++  draws below 1 s, so CV stays ≈ 0.4. Back-to-back waits are proven in `stealth-check/t_abx.py` on `pace.localhost`
++  (abx skips pacing only for exactly `localhost`/`127.0.0.1`).
++
+ ## Scheduled runs (D8) are handled by skill guidance (2026-12-03, #18)
+ - `skills/browser/SKILL.md` "Recurring checks": jitter start by minutes, ≥ 15–30 min per site, back off when nothing
+   changes, pause overnight unless asked, stop when the goal is met. README's example drops the fixed `/loop 30m`.
+@@ -3908,3 +3916,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+ - **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
+   `r1-review/verdict.json`.
+ - **Undo.** Close #391 and make the two edits on a branch of their own.
++
++## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
++- **What.** After tests commit 8ad7668c, the branch changes test lines in two places
++  (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
++  `abx/tests/CONTRACT.md` to add "at least `FLOOR_S` (1.0)". It also adds `abx/tests/test_it_check_ids.py`, which only
++  adds lines. (2) The merge of `origin/main` 7d09915b (f8b91d6c) resolves `stealth-check/t_abx.py` with three changed
++  lines in the pacing section. The two check calls move from `ALL_CHECKS[43]`/`[44]` to `[233]`/`[234]`, the section
++  comment changes from `11b` to `11a`, and the stderr assertion changes from `"paced: waited"` to `"paced: waiting"`.
++  In `abx/tests/test_pace.py` the same merge moves the branch's floor tests below main's tests with no line changed
++  (19 lines removed, the same 19 added).
++- **Ruling: accepted.** No check loses a condition. The CONTRACT row now states the floor that `pace.sample_gap`
++  applies. The new indices point at the two pacing names this branch appends at the end of `ALL_CHECKS`, and main's
++  own checks hold indices 43 and 44; `test_it_check_ids.py` fails when two call sites share one index
++  (`r4-verifier/check-ids-mutation.txt`). The stderr string follows main: main's #13 moved the announcement into
++  `Pacer.before`, which prints `paced: waiting {s}s` before it sleeps and only when it waits, and no `paced: waited`
++  string is left in `abx/abx` at 7d09915b. Kept as it was, the assertion could never pass. The pacing checks pass at
++  the branch head (`r4-verifier/integration.txt`).
++- **Undo.** Revert the #17 squash commit.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index eb1e85c8..380bda9b 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -388,7 +388,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   domain, set `next_allowed` for that domain too.
+   Before an act command: sleep until `next_allowed[domain]`, and reserve the next turn there (`slot + gap`) under
+   the lock, so agents on one domain take turns.
+-  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, × multiplier.
++  After: `next_allowed = now + gap`, gap log-normal: `open` median 5 s, other acts median 2.5 s, σ 0.4, floored at
++  `FLOOR_S` = 1 s, × multiplier. So no two acts on one domain start less than 1 s apart, whatever the agent's think time.
+   It replaces only the turn this command's `before` reserved; a later slot found there (another agent's turn, a
+   429/503 hold, on the paced or the landed domain) is never shortened (#108, #114).
+ - Per-window caps (D1, #12): every reserved act slot is recorded per domain (`hist`; an act that lands on another
+diff --git a/abx/abx/pace.py b/abx/abx/pace.py
+index a1840eb7..d1be3abe 100644
+--- a/abx/abx/pace.py
++++ b/abx/abx/pace.py
+@@ -11,6 +11,7 @@
+ from urllib.parse import urlsplit
+ 
+ DAY = 24 * 3600
++FLOOR_S = 1.0  # no gap is shorter (before the challenge multiplier); ACCEPTANCE check 11 grades against it
+ # HTTP 429/503 (TELLS D12). Retry-After is not readable without the Network domain, so back off conservatively:
+ # BACKOFF_S x 2^(n-1) for the n-th consecutive one on a domain, at most BACKOFF_MAX_S, +0-20 % jitter.
+ BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
+@@ -45,7 +46,7 @@ def window_s(key):
+ 
+ 
+ def sample_gap(kind, multiplier, rng):
+-    return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4) * multiplier
++    return max(FLOOR_S, rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4)) * multiplier
+ 
+ 
+ class Pacer:
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 672e674e..e5e60499 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -33,7 +33,7 @@ two points inside it stays inside it (`0 <= x < w`, `0 <= y < h`), and a long mo
+ |---|---|---|
+ | `domain_of` | `(url: str) -> str` | lower-cased host without port, leading `www.` removed |
+ | `pace_skipped` | `(domain: str, env: Mapping[str,str] \| None = None) -> bool` | True for `localhost`/`127.0.0.1` or when `env["ABX_PACE"] == "0"` (`env` defaults to `os.environ`) |
+-| `sample_gap` | `(kind: str, multiplier: float, rng) -> float` | seconds; `kind` `"open"` (median 5) or `"act"` (median 2.5), log-normal σ 0.4, × multiplier |
++| `sample_gap` | `(kind: str, multiplier: float, rng) -> float` | seconds; `kind` `"open"` (median 5) or `"act"` (median 2.5), log-normal σ 0.4, at least `FLOOR_S` (1.0), × multiplier |
+ | `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None, max_wait=math.inf)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state; `max_wait`: longest wait `before` sleeps (issue #189; the CLI passes `ABX_MAX_WAIT`, default `MAX_WAIT_S` = 540) |
+ | `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)` and until every window in `caps(domain)` holds fewer than its cap of recorded slots newer than `slot − window`; records the slot; prints `paced: waiting {s:.1f}s` to stderr first (plus ` (cap {n} per {w} on {domain})` when a cap set it, else ` (backoff after HTTP 429/503 on {domain})` during a 429/503 streak; `Pacer.cap` = `"{n}/{w}"`, else None); returns seconds waited; 0 and no sleep call when `pace_skipped`. A wait over `max_wait` → `TooLong` `paced: next act on {domain} allowed in {s:.0f}s ({reason}); not waiting` (reason as above without ` on {domain}`, the parentheses dropped when there is none), with no sleep and `pacing.json` unchanged (issue #189) |
+ | `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain` (also recorded as a slot there) without shortening a later slot already there, e.g. a 429/503 hold or another agent's turn; the one value it may shorten is the `next_allowed` this Pacer's last `before(domain)` left (issue #114); returns gap |
+diff --git a/abx/tests/test_it_check_ids.py b/abx/tests/test_it_check_ids.py
+new file mode 100644
+index 00000000..4e1eac13
+--- /dev/null
++++ b/abx/tests/test_it_check_ids.py
+@@ -0,0 +1,14 @@
++"""#17 G4-1: this branch and main each reported their own new integration checks as ALL_CHECKS[43] and [44]. The merge
++rule's only test gate is the unit suite, so two call sites in stealth-check/t_abx.py naming one check fail here."""
++import ast
++from collections import Counter
++from pathlib import Path
++
++HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
++
++
++def test_no_two_call_sites_report_the_same_check():
++    used = Counter(node.slice.value for node in ast.walk(ast.parse(HARNESS.read_text()))
++                   if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "ALL_CHECKS"
++                   and isinstance(node.slice, ast.Constant))
++    assert {i: n for i, n in used.items() if n > 1} == {}
+diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
+index 5bf04332..fd3b46ed 100644
+--- a/abx/tests/test_pace.py
++++ b/abx/tests/test_pace.py
+@@ -589,3 +589,24 @@ def test_refused_retries_do_not_push_the_act_back(tmp_path):
+     ft.t = t0 + 3600
+     assert p.before("example.com") == 0
+     assert json.loads((tmp_path / "pacing.json").read_text())["hist"]["example.com"] == [t0, t0 + 3600]
++
++
++# ---- floor (issue #17: ACCEPTANCE check 11 grades "no two acts on a site closer than the floor") ----------------
++class TinyRng:
++    def lognormvariate(self, mu, sigma):
++        return 0.01
++
++
++@pytest.mark.parametrize("kind", ["open", "act"])
++def test_sample_gap_never_below_floor(kind):
++    assert pace.FLOOR_S == 1.0
++    assert pace.sample_gap(kind, 1.0, TinyRng()) == pace.FLOOR_S
++    assert pace.sample_gap(kind, 2.0, TinyRng()) == 2 * pace.FLOOR_S, "the challenge multiplier scales the floor"
++
++
++def test_back_to_back_acts_wait_at_least_floor(tmp_path):
++    ft = FakeTime()
++    p = pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, sleep=ft.sleep, rng=TinyRng(), env={})
++    p.after("act", "example.com")
++    assert p.before("example.com") == pytest.approx(pace.FLOOR_S)
++    assert p.before("example.com") == pytest.approx(pace.FLOOR_S), "a reserved slot is also at least the floor"
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5b25fb5d..de2459d3 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -42,7 +42,7 @@
+ from contextlib import suppress
+ from pathlib import Path
+ 
+-from abx import chrome
++from abx import chrome, pace
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ SC = ROOT / "stealth-check"
+@@ -634,6 +634,8 @@ def main():
+     "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+     "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+     "opener with the picked seat, and no page was added (#146)",
++    "pacing: back-to-back acts on one site wait (waited_s > 0)",
++    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -3014,6 +3016,25 @@ def covered(page_name, link_name, label, el_link, el_close, i):
+           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
+           "Challenge: bump multiplier, screenshot to the run dir")
+ 
++    # 11a pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
++    # Chrome resolves *.localhost to loopback, but abx skips pacing only for exactly localhost/127.0.0.1, so this site is
++    # paced for real. ABX_PACE is unset here. After the challenge the multiplier is 2 (gaps ~10 s after open, ~5 s after
++    # an act), so back-to-back commands wait despite uv start-up between them.
++    paced = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
++    pc = [abx("open", f"http://pace.localhost:{WEB_PORT}/index.html?tag=pace", env=paced),
++          abx("press", "Tab", env=paced), abx("press", "Tab", env=paced)]
++    prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
++                   if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
++    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
++          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
++          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
++    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
++    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
++    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
++    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
++    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
++          and page_gap is not None and page_gap >= pace.FLOOR_S,
++          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
+     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+     check_429()
+     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
