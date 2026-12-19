@@ -4,6 +4,7 @@ for every frame's beforeunload (a cross-site iframe's can hold it for seconds wh
 the previous page's server (r1-verifier/repro-iframe-*.jsonl, rf1-coder/entry-probe.jsonl). Drives the real
 Run.attach()/cmd_back() and a real Tab on a fake Chrome and a fake clock; no Chrome needed."""
 import asyncio
+import itertools
 import json
 import sys
 import time
@@ -186,3 +187,40 @@ def test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_i
     lines, secs = back(commit_s=1.5)
     assert f"url={L} title=Page S" in lines, lines
     assert 1.5 <= secs < 3.0
+
+
+def test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left(back, monkeypatch):
+    """RV3-1: the page being left is a carousel, so settle stops on it with "cycling". The back commits 3 s later to a
+    calm page. A note about the page left, printed beside the url= of the page gone back to, sends the agent to wait
+    for content that page never lacked (r3-review/carousel-branch.txt)."""
+    slides = itertools.cycle([7, 8])
+
+    class Carousel(Chrome):
+        def value(self, expr):
+            if expr == page.SETTLE_JS and self.shown[0] == L:
+                h = next(slides)
+                return [L, 500 + h, "complete", h]
+            return super().value(expr)
+    monkeypatch.setattr(sys.modules[__name__], "Chrome", Carousel)
+    lines, secs = back(commit_s=3.0)
+    assert f"url={S} title=Page S" in lines, lines
+    assert not any(line.startswith("settle:") for line in lines), lines
+
+
+def test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back(back, monkeypatch):
+    """RV3-2: the page being left never calms, so settle stops at its own 10 s limit, and the back neither commits nor
+    drops. The 10 s bound counts from the back, so back ends there with one timeout note, as main does
+    (r3-review/never-calm.txt: main 10.3 s and one 'settle: timeout'; the branch at 51d0b06 20.6 s and two)."""
+    polls = itertools.count(500)
+
+    class NeverCalm(Chrome):
+        def value(self, expr):
+            if expr == page.SETTLE_JS:
+                n = next(polls)
+                return [L, n, "complete", n]
+            return super().value(expr)
+    monkeypatch.setattr(sys.modules[__name__], "Chrome", NeverCalm)
+    lines, secs = back()
+    assert f"url={L} title=Page L" in lines, lines
+    assert lines.count("settle: timeout") == 1, lines
+    assert 10 <= secs < 11

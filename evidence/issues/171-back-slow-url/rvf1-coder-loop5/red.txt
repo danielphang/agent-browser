@@ -1,0 +1,62 @@
+# red: the two new tests at HEAD f53456bb (abx code = 51d0b06), before the fix
+$ cd abx && uv run pytest -q tests/test_back_commit.py
+...........FF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left _
+
+back = <function back.<locals>.run at 0x10775e160>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1077142c0>
+
+    def test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left(back, monkeypatch):
+        """RV3-1: the page being left is a carousel, so settle stops on it with "cycling". The back commits 3 s later to a
+        calm page. A note about the page left, printed beside the url= of the page gone back to, sends the agent to wait
+        for content that page never lacked (r3-review/carousel-branch.txt)."""
+        slides = itertools.cycle([7, 8])
+    
+        class Carousel(Chrome):
+            def value(self, expr):
+                if expr == page.SETTLE_JS and self.shown[0] == L:
+                    h = next(slides)
+                    return [L, 500 + h, "complete", h]
+                return super().value(expr)
+        monkeypatch.setattr(sys.modules[__name__], "Chrome", Carousel)
+        lines, secs = back(commit_s=3.0)
+        assert f"url={S} title=Page S" in lines, lines
+>       assert not any(line.startswith("settle:") for line in lines), lines
+E       AssertionError: ['settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"', 'url=http://x/s title=Page S']
+E       assert not True
+E        +  where True = any(<generator object test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left.<locals>.<genexpr> at 0x107715490>)
+
+tests/test_back_commit.py:207: AssertionError
+______ test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back ______
+
+back = <function back.<locals>.run at 0x10775cfe0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107739310>
+
+    def test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back(back, monkeypatch):
+        """RV3-2: the page being left never calms, so settle stops at its own 10 s limit, and the back neither commits nor
+        drops. The 10 s bound counts from the back, so back ends there with one timeout note, as main does
+        (r3-review/never-calm.txt: main 10.3 s and one 'settle: timeout'; the branch at 51d0b06 20.6 s and two)."""
+        polls = itertools.count(500)
+    
+        class NeverCalm(Chrome):
+            def value(self, expr):
+                if expr == page.SETTLE_JS:
+                    n = next(polls)
+                    return [L, n, "complete", n]
+                return super().value(expr)
+        monkeypatch.setattr(sys.modules[__name__], "Chrome", NeverCalm)
+        lines, secs = back()
+        assert f"url={L} title=Page L" in lines, lines
+>       assert lines.count("settle: timeout") == 1, lines
+E       AssertionError: ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L']
+E       assert 2 == 1
+E        +  where 2 = <built-in method count of list object at 0x107769640>('settle: timeout')
+E        +    where <built-in method count of list object at 0x107769640> = ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L'].count
+
+tests/test_back_commit.py:225: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left
+FAILED tests/test_back_commit.py::test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back
+2 failed, 11 passed in 0.06s
+exit=1
