@@ -1,0 +1,94 @@
+{
+  "stage": "issue-17-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "model": "opus",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 17 --comments",
+    "gh pr diff 44 (pr-diff-full.txt; code part in pr-diff-code.txt)",
+    "abx/abx/pace.py",
+    "abx/abx/cli.py:330-370,651-676,897-934",
+    "abx/tests/test_pace.py",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py:215-245,3006-3054",
+    "ACCEPTANCE.md",
+    "DESIGN-abx.md:385-395",
+    "DECISIONS.md:100-106,3920-3936",
+    "TELLS.md:70",
+    "evidence/issues/17-pacing-check/REPORT.md",
+    "evidence/issues/17-pacing-check/r1-review/verdict.json",
+    "evidence/issues/17-pacing-check/r1-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r1-verifier/grade_check11.py",
+    "evidence/issues/17-pacing-check/r1-verifier/check11-regrade.txt",
+    "evidence/issues/17-pacing-check/r1-verifier/acceptance-r1-actions.jsonl",
+    "evidence/issues/17-pacing-check/r1-verifier/integration-actions.jsonl",
+    "evidence/issues/17-pacing-check/loop4-gatekeeper/verdict.json",
+    "evidence/issues/17-pacing-check/c2-coder/verdict.json",
+    "evidence/issues/17-pacing-check/r4-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r4-verifier/integration.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/pace-transcript.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/main-vs-branch.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/floor-repro-branch.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/floor-repro-main.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/screen-state.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/loadavg.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at branch head a9178688: 916 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "unit suite on a trial merge of origin/main 3e1bed13 (git merge-tree; only DECISIONS.md conflicts, both sides append): 919 passed",
+      "result": "pass",
+      "evidence": "trial-merge-pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 8ad7668c (first-parent log plus remerge-diff of f8b91d6c): the changed lines are exactly the four the r4 verifier ruled accepted in DECISIONS.md:3920-3936; everything else is added or moved unchanged",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof re-read from the r4 verifier's raw run at 3455b326 (head a9178688 differs only in evidence and the DECISIONS.md ruling): presses on pace.localhost waited 7.77 s and 7.87 s, start gaps 8.948 s and 9.806 s >= FLOOR_S, ALL_CHECKS[233]/[234] are the two pacing names (integration.txt lines 136-137; index check in code-refs.txt)",
+      "result": "pass",
+      "evidence": "../r4-verifier/integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run re-read: 0 shared checks main passes and the branch fails",
+      "result": "pass",
+      "evidence": "../r4-verifier/main-vs-branch.txt"
+    },
+    {
+      "name": "integration re-run by reviewer",
+      "result": "not-exercised",
+      "evidence": "reviewer role reads the diff; the r4 verifier ran t_abx.py at 3455b326 and the head adds no code since (git diff 3455b326 HEAD touches only evidence/ and DECISIONS.md)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/17-pacing-check/REPORT.md:55-60; PR #44 body, Verification bullet 3",
+      "claim": "REPORT.md's Unproven section says the loop-5 test-line changes 'have no ruling yet' and that there is 'No main-vs-branch regression run in loop 5'. Both are false at this head: the r4 verifier ruled the four lines accepted in DECISIONS.md:3920-3936 and ran main 7d09915b vs the branch (r4-verifier/main-vs-branch.txt: 0 shared checks main passes and the branch fails). The proof table has no r4-verifier rows (gate pass, tests-diff ruling, main-vs-branch, floor_repro main 1.10 % under 1 s vs branch 0). The PR body still says 'Needs a verifier ruling in DECISIONS.md'. A cold reader of the report or the PR would hold the merge for work that is done.",
+      "evidence": "code-refs.txt (REPORT.md:53-61, DECISIONS.md:3920-3936, r4-verifier/main-vs-branch.txt, PR body bullet)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py, drop the two stale Unproven bullets, add r4-verifier rows (tests-diff.txt ruling, main-vs-branch.txt, floor-repro-*.txt, integration.txt lines 136-137), and change the PR body's Verification bullet to cite the ruling in DECISIONS.md. Evidence and prose only; no code or test line."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "TELLS.md:70 (D1 row)",
+      "claim": "DECISIONS.md:100-106 names a possible D1 tell from the floor (a point mass at FLOOR_S x multiplier in gap timing), but the D1 row in TELLS.md, the tells registry, still describes the mitigation as 'log-normal gaps, CV >= 0.3' with no floor.",
+      "evidence": "code-refs.txt (TELLS.md:70, DECISIONS.md:100-106)",
+      "reproduced": true,
+      "fix": "Append to the D1 Status cell: 'gaps floored at 1 s x multiplier (#17; ~1 % of act draws clamped, CV ~0.415; DECISIONS.md Pacing floor)'."
+    }
+  ],
+  "summary": "Re-review of PR #44 at a9178688 after the loop-5 merge with main. The code change is still one line (pace.sample_gap floors the log-normal draw at FLOOR_S = 1.0 before the challenge multiplier), and it does what #17 asks: unit tests drive Pacer through after/before and the multiplier, the paced t_abx.py section on pace.localhost passes at the merged head, and main vs branch shows 1.10 % of act gaps under 1 s on main and none on the branch. No new CDP method, no focus or launch code. The merge kept both sides; ALL_CHECKS[233]/[234] are the two pacing names; test_it_check_ids.py is a short AST lint that fails on the loop-4 collision. The tests-untouched diff matches the r4 ruling exactly. Unit suite 916 passed at the head and 919 on a trial merge with the newer origin/main 3e1bed13 (DECISIONS.md is the only conflict: both sides append). One should-fix: REPORT.md and the PR body still call the ruling and the main-vs-branch run missing (R2-1). One nit: TELLS.md D1 does not mention the floor (R2-2). Earlier nits V2 and R1 (check 11's 'acts' includes the unpaced `wait`; `ts` is taken before connect) stay open as deferred in REPORT.md; the logs support keeping them nits: the only sub-second acts in acceptance r1 and the integration log are refusals, and successful acts run 1.8 s or more. R3 is moot after the merge (11a's own comment states its dependency); main's '# 11 challenge (last: ...)' comment at t_abx.py:3006 is stale on main itself, since 11b-11d already ran after it there."
+}

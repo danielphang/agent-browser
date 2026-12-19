@@ -42,7 +42,7 @@ import urllib.request
 from contextlib import suppress
 from pathlib import Path
 
-from abx import chrome
+from abx import chrome, pace
 
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
@@ -634,6 +634,8 @@ ALL_CHECKS = [
     "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
     "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
     "opener with the picked seat, and no page was added (#146)",
+    "pacing: back-to-back acts on one site wait (waited_s > 0)",
+    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3019,6 +3021,25 @@ def run_checks():
           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
           "Challenge: bump multiplier, screenshot to the run dir")
 
+    # 11a pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
+    # Chrome resolves *.localhost to loopback, but abx skips pacing only for exactly localhost/127.0.0.1, so this site is
+    # paced for real. ABX_PACE is unset here. After the challenge the multiplier is 2 (gaps ~10 s after open, ~5 s after
+    # an act), so back-to-back commands wait despite uv start-up between them.
+    paced = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+    pc = [abx("open", f"http://pace.localhost:{WEB_PORT}/index.html?tag=pace", env=paced),
+          abx("press", "Tab", env=paced), abx("press", "Tab", env=paced)]
+    prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
+                   if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
+    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
+          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
+    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
+    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
+    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
+    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
+    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+          and page_gap is not None and page_gap >= pace.FLOOR_S,
+          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
     check_429()
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------

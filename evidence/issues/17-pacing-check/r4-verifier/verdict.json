@@ -1,0 +1,61 @@
+{
+  "stage": "issue-17-verify",
+  "round": 4,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 17 --comments",
+    "evidence/issues/17-pacing-check/loop4-gatekeeper/verdict.json",
+    "evidence/issues/17-pacing-check/c2-coder/verdict.json",
+    "evidence/issues/17-pacing-check/c2-coder/tests-diff.txt",
+    "evidence/issues/17-pacing-check/c2-coder/integration.txt",
+    "evidence/issues/17-pacing-check/r1-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r1-review/verdict.json",
+    "git diff 7d09915b 3455b326 -- abx/abx ACCEPTANCE.md DESIGN-abx.md DECISIONS.md",
+    "abx/abx/pace.py",
+    "abx/tests/test_it_check_ids.py",
+    "stealth-check/t_abx.py (section 11a, ALL_CHECKS)",
+    "DECISIONS.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at branch head 3455b326: 916 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration at branch head 3455b326 (lane ports 9335/8771): 232 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus/frontmost checks (launch restore, focus steal, new-tab restore, tabs frontmost, prerender)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt frontmost=com.apple.loginwindow; integration.txt lines 4, 191, 195, 246, 255-261"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 8ad7668c (first-parent log plus remerge-diff of f8b91d6c): changed lines in t_abx.py (indices 43/44 -> 233/234, comment 11b -> 11a, `paced: waited` -> `paced: waiting`) and the CONTRACT.md sample_gap row, ruled accepted in DECISIONS.md by this verifier; test_pace.py floor tests only moved (19 identical lines) (ruling sources: paced-string.txt, check-ids-mutation.txt)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof end to end: back-to-back acts on pace.localhost wait (press waited_s 7.77 and 7.87 s, `paced: waiting 7.8s`/`7.9s` on stderr) and start no closer than FLOOR_S 1.0 (log start gaps 8.948 and 9.806 s, page keydown gap 9.806 s); checks ALL_CHECKS[233]/[234] PASS (integration.txt lines 136-137; raw rows pace-actions.jsonl, stderr pace-transcript.txt)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, same reproduction on main 7d09915b and the branch: one low draw (0.4 s) gives a 0.400 s back-to-back wait on main and 1.000 s on the branch; 200k seeded act gaps: main 2206 under 1 s (1.10 %, min 0.331 s), branch 0 (min 1.000 s) (main side: floor-repro-main.txt; script floor_repro.py)",
+      "result": "pass",
+      "evidence": "floor-repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: t_abx.py on main 7d09915b (the main merged into the branch) vs the branch, same lane ports: 0 shared checks main passes and the branch fails; main 229 PASS 1 FAIL, branch 232 PASS 0 FAIL (raw runs integration-main.txt and integration.txt, script compare_runs.py, main-run state loadavg-main.txt and screen-state-main.txt)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "Narrowed round on the loop-5 fix wave for gatekeeper finding G4-1 (merge with main). G4-1 holds as fixed: the merge f8b91d6c keeps both sides, the pacing checks sit at ALL_CHECKS[233]/[234] after main's 233 names, section 11a runs after the challenge section and before check_wait_popup, the assertion matches main's `paced: waiting`, and both pacing checks pass at the head. The new test_it_check_ids.py fails on the loop-4 collision (mutation 233 -> 43 gives {43: 2}) and passes on the head (check-ids-mutation.txt). Nits V1/R2 (pace.py path, Part A wrap) are fixed in ACCEPTANCE.md. The four changed test lines are ruled accepted in DECISIONS.md. Regression: no shared check does better on main. Main's one FAIL is the #34 wait-popup check, a known flake tracked in #149 (main already has it; the branch passed it). The branch merges cleanly with current origin/main 3e1bed13 and that trial tree's unit suite passes 919 (trial-merge-main-tests.txt). Nits V2, R1 and R3 stay open from round 1. No new findings."
+}
