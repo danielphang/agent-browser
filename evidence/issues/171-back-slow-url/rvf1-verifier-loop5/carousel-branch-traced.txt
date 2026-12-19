@@ -1,0 +1,125 @@
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch-traced); Chrome CDP 9344, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1v-171-branch-traced-ojtft1gk
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=1
+[exit 0] [6.04s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.47s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back  (via settle_trace.py)
+[exit 0] [6.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
+--- stderr
+TRACE settle returned None at 0.98s
+TRACE settle returned None at 5.99s
+
+RESULT run 1: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test'; cycling line = False
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=2
+[exit 0] [3.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.75s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back  (via settle_trace.py)
+[exit 0] [6.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
+--- stderr
+TRACE settle returned 'settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"' at 1.28s
+TRACE settle returned None at 6.00s
+
+RESULT run 2: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test'; cycling line = False
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=3
+[exit 0] [3.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.47s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back  (via settle_trace.py)
+[exit 0] [6.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test
+--- stderr
+TRACE settle returned 'settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"' at 1.88s
+TRACE settle returned None at 6.00s
+
+RESULT run 3: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test'; cycling line = False
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=4
+[exit 0] [3.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=4 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.47s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back  (via settle_trace.py)
+[exit 0] [6.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=4 title=Back test
+--- stderr
+TRACE settle returned None at 0.98s
+TRACE settle returned None at 6.00s
+
+RESULT run 4: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=4 title=Back test'; cycling line = False
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=5
+[exit 0] [3.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=5 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.76s]
+--- stdout
+ok
+settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back  (via settle_trace.py)
+[exit 0] [6.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=5 title=Back test
+--- stderr
+TRACE settle returned None at 0.98s
+TRACE settle returned None at 6.02s
+
+RESULT run 5: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=5 title=Back test'; cycling line = False

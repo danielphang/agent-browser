@@ -1,0 +1,19 @@
+# branch HEAD bf3fd794 (abx code = 20b3d15); reviewer harness r3-review/repro_never_calm.py unchanged
+$ cd abx && PYTHONPATH=tests uv run pytest -q -s -p no:cacheprovider ../evidence/issues/171-back-slow-url/r3-review/repro_never_calm.py
+
+RESULT abx=/Users/dphang/dev/agent-browser-wt/issue-171/abx/abx/cli.py lines=['settle: timeout', 'url=http://x/l title=Page L'] secs=10.29
+.
+RESULT abx=/Users/dphang/dev/agent-browser-wt/issue-171/abx/abx/cli.py lines=['url=http://x/s title=Page S'] secs=3.97
+.
+2 passed in 0.03s
+exit=0
+
+# main 7b34b0c6 (git archive abx into scratch; same fake from the branch's tests)
+$ cd abx && PYTHONPATH=<scratch>/main/abx:tests uv run pytest -q -s -p no:cacheprovider ../evidence/issues/171-back-slow-url/r3-review/repro_never_calm.py
+
+RESULT abx=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v171/main/abx/abx/cli.py lines=['settle: timeout', 'url=http://x/l title=Page L'] secs=10.28
+.
+RESULT abx=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v171/main/abx/abx/cli.py lines=['settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"', 'url=http://x/l title=Page L'] secs=1.22
+.
+2 passed in 0.14s
+exit=0
