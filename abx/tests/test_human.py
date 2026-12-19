@@ -502,6 +502,15 @@ def test_cli_refuses_unknown_keys(bad, capsys):
     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
+                                  "Meta+Meta+ArrowUp"])
+def test_cli_refuses_a_repeated_modifier(spec, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
 def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
     from abx import cli
