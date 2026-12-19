@@ -1,7 +1,8 @@
 # #360 `abx press`: printable characters, Delete and chords; eight browser shortcuts refused
 
 Written by the round 1 coder at `43bb79e9` (code and docs) plus the evidence commit. The fix wave 1 coder added the
-fixes for the r1 verifier's two should-fix findings: tests at `19a19582`, code and docs at `8144e654`.
+fixes for the r1 verifier's two should-fix findings: tests at `19a19582`, code and docs at `8144e654`. The review
+fix wave 1 coder made `press` refuse a chord that repeats a modifier: test at `94f747b6`, code and docs at `9af4ec9b`.
 
 ## What changed
 
@@ -33,6 +34,10 @@ refuses eight browser shortcuts as a usage error before anything is sent.
 - TELLS C19 records a residual (fix wave 1, finding RV1-1): with Option a Mac types another character (Option+a
   types `å`), where abx sends the key's own character as `key` (`Alt+a` sends `a`) and no text. The `key` a Mac
   reports for Option and Cmd+Shift character chords is unmeasured (#224).
+- A chord that names a modifier twice is refused (review fix wave 1, finding RR1-1). `Meta+Meta+T` exits 2 with
+  `unknown key`; before, it got past `_RESERVED` and sent Cmd+T. `Meta+Meta+ArrowUp` and `Shift+Shift+Tab`, which
+  `origin/main` sent as two keydowns of the modifier with no keyup between them, exit 2 as well. `DESIGN-abx.md`
+  names the refusal.
 
 ## Proof
 
@@ -63,6 +68,13 @@ refuses eight browser shortcuts as a usage error before anything is sent.
   the same events as before (`rf1-coder/old-keys-same.txt`, `rf1-coder/edge-cases.txt`). The full run in lane A2
   at `8144e654` gives 237 PASS, 0 FAIL and 11 not exercised, and checks 237 to 239 pass
   (`rf1-coder/integration.txt`, lines 177-179).
+- **Review fix wave 1.** At the tests commit `94f747b6` the five repeated-modifier cases fail with
+  `DID NOT RAISE SystemExit` (`rvf1-coder/red.txt`). With the fix the unit suite passes 999 (`rvf1-coder/unit.txt`).
+  `Meta+Meta+T`, `Meta+Meta+,`, `Shift+Meta+Shift+T` and `Shift+Shift+k` exit 2 with `unknown key`; before the fix
+  each went out, `Meta+Meta+T` as Cmd+T (`rvf1-coder/repro-after.txt`, `rvf1-coder/repro-before.txt`). The 845
+  specs main accepts with distinct modifiers and the 94 lone printable ASCII characters send the same events as
+  before (`rvf1-coder/old-keys-same.txt`, `rvf1-coder/edge-cases.txt`). The full run in lane A2 at `9af4ec9b` gives
+  237 PASS, 0 FAIL and 11 not exercised, and checks 237 to 239 pass (`rvf1-coder/integration.txt`, lines 177-179).
 
 ## Decisions made without you
 
@@ -80,6 +92,8 @@ Recorded in `DECISIONS.md` under "#360: how `press` reads a character chord, and
 - `Alt` with a character keeps sending the key's own character, and TELLS C19 records the Mac difference as a
   residual (fix wave 1, `DECISIONS.md` "#360 fix wave 1"). Refusing it would contradict the issue and turn three
   cases of the tests commit red (`Alt+a`, `Alt+B`, `Alt+t`; `rf1-coder/alt-character-tests.txt`).
+- A repeated modifier is `unknown key`, also for the named keys `origin/main` accepted with one
+  (`DECISIONS.md` "#360 review fix wave 1"). `SKILL.md` keeps its wording: any other key name is `unknown key`.
 
 ## Unproven or not exercised
 
@@ -89,12 +103,13 @@ Recorded in `DECISIONS.md` under "#360: how `press` reads a character chord, and
   so it is a flake by the workflow's rule, reported on #340. Load average was 4.68 at the run's start and 7.29
   at its end (`r1-coder/loadavg.txt`).
 
-- The screen was locked for every run (`r1-coder/screen-state.txt`, `rf1-coder/screen-state.txt`), so the focus checks of the full run are
+- The screen was locked for every run (`r1-coder/screen-state.txt`, `rf1-coder/screen-state.txt`,
+  `rvf1-coder/screen-state.txt`), so the focus checks of the full run are
   not-exercised, and the chord measurements ran with the test Chrome in the background.
 - Which editing commands Chrome on a Mac sends with `Delete` and the new character chords, and which `key` it reports
   for an Option or Cmd+Shift character chord, needs a real keyboard (#224).
-- Comment Sicko (the no-comments step) did not run in round 1 or fix wave 1: neither session had a subagent tool.
-  The comments in the diff were reviewed by hand; fix wave 1 adds none.
+- Comment Sicko (the no-comments step) did not run in round 1, fix wave 1 or review fix wave 1: no session had a
+  subagent tool. The comments in the diff were reviewed by hand; neither fix wave adds one.
 
 ## Checks
 ### r1-coder — coder round 1
@@ -156,3 +171,46 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | issue proof at 8144e654: checks 237-239 pass on shortcuts.html (key, code, keyCode of k, ?, /, Meta+k, Delete, Control+Shift+T; / focuses search, Meta+k opens the palette, Delete removes the row; the eight reserved chords and Foo exit 2 and send nothing) | pass | `rf1-coder/integration.txt` |
 | main-vs-branch regression run: the 845 specs main accepts send the same events at 8144e654 as on origin/main d5b01e16 | pass | `rf1-coder/old-keys-same.txt` |
 | main-vs-branch regression run: 845 old specs identical (verifier's script) and each of the 94 lone printable ASCII characters sends what type's char_key_events sends | pass | `rf1-coder/edge-cases.txt` |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "05-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks: screen locked, frontmost com.apple.loginwindow"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at cb540527: 994 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871) at cb540527, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; #360 checks pass (lines 177-179) | pass | `r2-verifier/integration.txt` |
+| integration focus/frontmost checks: screen locked, frontmost com.apple.loginwindow | not-exercised | screen-state.txt shows com.apple.loginwindow; integration.txt lines 4, 200, 251, 260-266 are lock-forced NOT-EXERCISED; the fix wave touches no launch or focus code |
+| tests-untouched diff 33361a38..HEAD (no merge commit): the only changed test line is c460f8c4, already ruled in DECISIONS.md by the r1 verifier; the fix wave (19a19582) adds 13 lines and removes none | pass | `r2-verifier/tests-untouched.txt` |
+| issue proof at cb540527 on shortcuts.html: k, ?, /, Meta+k, Delete, Control+Shift+T show the expected key, code and keyCode, trusted; ? in Shift; keypress only for k; with focus on body / focuses search, ? opens help, Meta+k opens the palette dialog, Delete removes the row; Meta+b and Meta+i bold and italicise; the eight reserved chords, Meta+t, Shift+Meta+T and Foo exit 2 and the page records no keydown | pass | `r2-verifier/repro-branch.txt` |
+| RV1-2 fixed on the page: Meta+漢, Shift+漢, Control+😀 and Alt+NBSP each exit 2 'unknown key' and the page records no keydown; Meta+k right after reaches the page; a lone 漢 still goes out (keydown 漢, code '', keyCode 0, as type sends it) | pass | `r2-verifier/repro-branch.txt` |
+| main-vs-branch regression run, same repro.py and fixture: main (d5b01e16) exits 2 'unknown key' on every new key, changes nothing on the page and fails Meta+b/Meta+i; the branch passes every step; main does better on no step | pass | `r2-verifier/repro-main.txt` |
+| main-vs-branch event equality at cb540527: 845 specs main accepts give identical events; 94 lone printable ASCII characters equal type's char_key_events | pass | `r2-verifier/edge-cases.txt` |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 08ed3c5b (branch head; no code change since the r2 verifier's cb540527): 994 passed | pass | `r1-review/unit.txt` |
+| tests-untouched diff 33361a38..HEAD, first-parent, no merges: the only removed or changed test line is c460f8c4's pair, ruled accepted by the r1 verifier in DECISIONS.md; 19a19582 adds lines only; 0 merge commits; no code, test or doc change after cb540527 | pass | `r1-review/tests-untouched.txt` |
+
+Findings:
+- **RR1-1** (should-fix) A repeated modifier gets a refused browser shortcut past _RESERVED. The chord name is built from `mods` as written, so `Meta+Meta+T` becomes `Meta+Meta+KeyT`, which is not in _RESERVED: `abx press Meta+Meta+T` parses (exit 0) and sends MetaLeft down twice, then KeyT with modifiers 4, which is Cmd+T on the wire. `Meta+Meta+,` and `Shift+Meta+Shift+T` go out the same way. The issue says the eight chords are refused with nothing sent; this spelling sends one. The page also sees two MetaLeft keydowns with no keyup between them, which no keyboard sends; main already sends that shape for named keys (`Meta+Meta+ArrowUp`), so that half predates this PR. Not blocking: a caller has to write the duplicate, and r1-coder/chord-reach.txt measured that raw CDP Cmd+T leaves the tab list alone. — repeated-modifier.txt (Meta+T raises; Meta+Meta+T, Meta+Meta+t, Shift+Meta+Shift+T, Meta+Meta+, are SENT; cli.parser accepts Meta+Meta+T)
+
+### rvf1-coder — coder (review fix wave 1, after review r1) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (review fix wave 1, after review r1)", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks and the prerender check (11): screen locked, frontmost com.apple.loginwindow"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| red first for RR1-1: at tests commit 94f747b6 (human.py unchanged) the 5 cases of test_cli_refuses_a_repeated_modifier (Meta+Meta+T, Meta+Meta+,, Shift+Meta+Shift+T, Shift+Shift+k, Meta+Meta+ArrowUp) fail with DID NOT RAISE SystemExit | pass | `rvf1-coder/red.txt` |
+| full unit suite with the fix (committed as 9af4ec9b; code identical): 999 passed (994 before plus the 5 new cases), exit 0 | pass | `rvf1-coder/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871) at 9af4ec9b, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; the #360 checks pass (integration.txt lines 177-179) | pass | `rvf1-coder/integration.txt` |
+| integration focus/frontmost checks and the prerender check (11): screen locked, frontmost com.apple.loginwindow | not-exercised | screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED lines; this fix wave touches no launch, focus or prerender code |
+| tests-untouched diff 33361a38..9af4ec9b: no merge commit; the fix wave's tests commit 94f747b6 adds 9 lines to test_human.py and removes or changes none; the only changed test line is still c460f8c4, ruled accepted by the r1 verifier in DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
+| issue proof at 9af4ec9b: checks 237-239 pass on shortcuts.html (key, code, keyCode of k, ?, /, Meta+k, Delete, Control+Shift+T; / focuses search, Meta+k opens the palette, Delete removes the row; the eight reserved chords and Foo exit 2 and send nothing) | pass | `rvf1-coder/integration.txt` |
+| main-vs-branch regression run: the 845 specs main accepts with distinct modifiers send the same events with the fix as on origin/main d5b01e16 | pass | `rvf1-coder/old-keys-same.txt` |
+| main-vs-branch regression run (r1 verifier's script): 845 old specs identical, Meta+Meta+k and Shift+Shift+k now unknown key, each of the 94 lone printable ASCII characters sends what type's char_key_events sends | pass | `rvf1-coder/edge-cases.txt` |
+| RR1-1 repro after the fix: Meta+Meta+T, Meta+Meta+t, Meta+Meta+,, Shift+Meta+Shift+T, Shift+Shift+k exit 2 'unknown key' like main; Meta+T still 'browser shortcut'; Meta+k, Meta+Shift+k, Shift+Tab, Meta+ArrowUp, ? send the same events as before the fix (before: repro-before.txt) | pass | `rvf1-coder/repro-after.txt` |

@@ -1,0 +1,55 @@
+$ uv run --project abx python evidence/issues/360-press-chords/rvf1-coder/repro.py  (from the worktree root; fix uncommitted in the worktree)
+head 94f747b6 main d5b01e16
+'Meta+T'
+  main:   ValueError: unknown key 'Meta+T'
+  branch: ValueError: Meta+T is a browser shortcut; abx does not send it
+  branch parser exit 2 abx press: error: argument key: Meta+T is a browser shortcut; abx does not send it
+'Meta+Meta+T'
+  main:   ValueError: unknown key 'Meta+Meta+T'
+  branch: ValueError: unknown key 'Meta+Meta+T'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Meta+Meta+T'
+'Meta+Meta+t'
+  main:   ValueError: unknown key 'Meta+Meta+t'
+  branch: ValueError: unknown key 'Meta+Meta+t'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Meta+Meta+t'
+'Meta+Meta+,'
+  main:   ValueError: unknown key 'Meta+Meta+,'
+  branch: ValueError: unknown key 'Meta+Meta+,'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Meta+Meta+,'
+'Shift+Meta+Shift+T'
+  main:   ValueError: unknown key 'Shift+Meta+Shift+T'
+  branch: ValueError: unknown key 'Shift+Meta+Shift+T'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Shift+Meta+Shift+T'
+'Shift+Shift+k'
+  main:   ValueError: unknown key 'Shift+Shift+k'
+  branch: ValueError: unknown key 'Shift+Shift+k'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Shift+Shift+k'
+'Meta+Meta+ArrowUp'
+  main:   rawKeyDown:'Meta':MetaLeft:m4 | rawKeyDown:'Meta':MetaLeft:m4 | rawKeyDown:'ArrowUp':ArrowUp:m4 | keyUp:'ArrowUp':ArrowUp:m4 | keyUp:'Meta':MetaLeft:m0 | keyUp:'Meta':MetaLeft:m0
+  branch: ValueError: unknown key 'Meta+Meta+ArrowUp'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Meta+Meta+ArrowUp'
+'Shift+Shift+Tab'
+  main:   rawKeyDown:'Shift':ShiftLeft:m8 | rawKeyDown:'Shift':ShiftLeft:m8 | rawKeyDown:'Tab':Tab:m8 | keyUp:'Tab':Tab:m8 | keyUp:'Shift':ShiftLeft:m0 | keyUp:'Shift':ShiftLeft:m0
+  branch: ValueError: unknown key 'Shift+Shift+Tab'
+  branch parser exit 2 abx press: error: argument key: unknown key 'Shift+Shift+Tab'
+'Meta+k'
+  main:   ValueError: unknown key 'Meta+k'
+  branch: rawKeyDown:'Meta':MetaLeft:m4 | rawKeyDown:'k':KeyK:m4 | keyUp:'k':KeyK:m4 | keyUp:'Meta':MetaLeft:m0
+  branch parser exit 0 
+'Meta+Shift+k'
+  main:   ValueError: unknown key 'Meta+Shift+k'
+  branch: rawKeyDown:'Meta':MetaLeft:m4 | rawKeyDown:'Shift':ShiftLeft:m12 | rawKeyDown:'K':KeyK:m12 | keyUp:'K':KeyK:m12 | keyUp:'Shift':ShiftLeft:m4 | keyUp:'Meta':MetaLeft:m0
+  branch parser exit 0 
+'Shift+Tab'
+  main:   rawKeyDown:'Shift':ShiftLeft:m8 | rawKeyDown:'Tab':Tab:m8 | keyUp:'Tab':Tab:m8 | keyUp:'Shift':ShiftLeft:m0
+  branch: rawKeyDown:'Shift':ShiftLeft:m8 | rawKeyDown:'Tab':Tab:m8 | keyUp:'Tab':Tab:m8 | keyUp:'Shift':ShiftLeft:m0
+  branch parser exit 0 
+'Meta+ArrowUp'
+  main:   rawKeyDown:'Meta':MetaLeft:m4 | rawKeyDown:'ArrowUp':ArrowUp:m4 | keyUp:'ArrowUp':ArrowUp:m4 | keyUp:'Meta':MetaLeft:m0
+  branch: rawKeyDown:'Meta':MetaLeft:m4 | rawKeyDown:'ArrowUp':ArrowUp:m4 | keyUp:'ArrowUp':ArrowUp:m4 | keyUp:'Meta':MetaLeft:m0
+  branch parser exit 0 
+'?'
+  main:   ValueError: unknown key '?'
+  branch: rawKeyDown:'Shift':ShiftLeft:m8 | keyDown:'?':Slash:m8:text='?' | keyUp:'?':Slash:m8 | keyUp:'Shift':ShiftLeft:m0
+  branch parser exit 0 
+exit 0

@@ -330,8 +330,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   added after the written modifiers when the character needs Shift; with Shift in the chord the key reports its
   shifted character (`Shift+/` is `?`), and after Meta, Control or Alt a letter names its key, lowercase unless Shift
   is in the chord (`Meta+K` is Cmd+K). A repeated modifier (`Meta+Meta+T`), and a modifier on a character
-  `key_for_char` puts on no key (code "", such as `Meta+漢`), are `unknown key`. The chord's name, its modifiers in Shift, Control, Alt, Meta order then the
-  main key's `code` (`Meta+KeyA`), keys both tables below. Eight chords in `human._RESERVED` (Meta+T, Meta+W, Meta+L,
+  `key_for_char` puts on no key (code "", such as `Meta+漢`), are `unknown key`. The chord's name, its modifiers in
+  Shift, Control, Alt, Meta order then the main key's `code` (`Meta+KeyA`), keys both tables below. Eight chords in `human._RESERVED` (Meta+T, Meta+W, Meta+L,
   Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+comma) are refused as a usage error (exit 2) before anything is sent.
   As Chrome on a Mac sends a chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands
   macOS binds to it (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home,

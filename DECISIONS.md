@@ -4100,3 +4100,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** (1) Delete the two lines after `key_for_char` in `press_key_events`. (2) To refuse `Alt` with a
   character instead, raise `unknown key` when `"Alt" in mods` on the character branch, and have a verifier rule on
   the three test cases above.
+
+## #360 review fix wave 1: `press` refuses a chord that repeats a modifier (2026-12-19, #360, burn-down loop 5, rvf1 coder)
+- **What.** `human.press_key_events` raises `unknown key` when a chord names a modifier twice. `Meta+Meta+T`,
+  `Shift+Shift+k` and `Meta+Meta+ArrowUp` exit 2 and send nothing. On `origin/main`, `Meta+Meta+ArrowUp` and
+  `Shift+Shift+Tab` sent the modifier's keydown twice with no keyup between them.
+- **Why.** The code review found that `Meta+Meta+T` got past `human._RESERVED` and went out as Cmd+T (finding RR1-1;
+  `evidence/issues/360-press-chords/r1-review/repeated-modifier.txt`). The chord's name kept the modifiers as
+  written (`Meta+Meta+KeyT`), and that name is in neither table. The reviewer proposed this one-condition fix.
+- **Evidence.** `evidence/issues/360-press-chords/rvf1-coder/repro-before.txt`, `repro-after.txt`, `red.txt`,
+  `unit.txt`, `old-keys-same.txt`.
+- **Undo.** Drop `len(set(mods)) < len(mods) or` from the first check in `press_key_events`, and delete
+  `test_cli_refuses_a_repeated_modifier`.
