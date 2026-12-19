@@ -213,6 +213,45 @@ def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatc
     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
 
 
+class HostlessCDP(ActCDP):
+    """Chrome's reads on a page with no host (c2-coder/probe-status0.txt): it is not Chrome's error page, and its
+    navigation entry has a transferSize. about:blank reads status 0 and transferSize 0, a file:// page 200 and its
+    size."""
+
+    def __init__(self, href, doc, transfer):
+        super().__init__(href, doc)
+        self.transfer = transfer
+
+    async def send(self, method, params=None, **kw):
+        expr = (params or {}).get("expression")
+        if expr == cli.LOAD_ERROR_JS:
+            return {"result": {"value": False}}
+        if expr == cli.TRANSFER_JS:
+            return {"result": {"value": self.transfer}}
+        return await super().send(method, params, **kw)
+
+
+@pytest.mark.parametrize("landing,doc,transfer", [
+    ("about:blank", (2.0, 0), 0), ("file:///tmp/x.html", (2.0, 200), 334),
+], ids=["about-blank", "file"])
+def test_a_page_with_no_host_ends_no_streak(tmp_path, monkeypatch, landing, doc, transfer):
+    """#175 RW1 (r2-review/hostless-back-branch.txt): a click on twitter.test's 429 page, such as its own Back button,
+    lands on a page with no host. No site sent that page, so twitter.test's streak goes on and its next 429 waits twice
+    as long."""
+    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+    (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1}}))
+    cdp = HostlessCDP("http://twitter.test/", (1.0, 429), transfer)
+    run = run_in(tmp_path, ["snapshot"], cdp)
+    run.state = {}
+
+    async def go():
+        cdp.href, cdp.doc = landing, doc
+    asyncio.run(run.act("act", go))
+    assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"twitter.test": 1}
+
+
 class EntryCDP(FakeCDP):
     """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
     and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
