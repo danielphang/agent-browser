@@ -1,0 +1,38 @@
+{"judge": "opus", "packet": 1, "tasks": {
+"P1": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Accurate and readable, but the change list is a bold-label bullet list; 'new' on test_range_click.py is a mild inference from the all-plus diffstat."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Plain-sentence bullets without bold labels; 'Worth knowing' heading is slightly chatty; IDs kept parenthetical."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullet list plus a meta line about 'the material for this description', which reads as writer residue."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear prose framing of the two follow-up bugs; one cropped-thumb sentence runs ~35 words with chained clauses."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Nested bold-label bullets chop the explanation into fragments, an overcorrected staccato layout."},
+"F": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullet list including 'Refactor:' label; otherwise faithful and clear."},
+"G": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "Commit hashes sprinkled through, one as a bare object ('failed 24 of 40 before f8c89109'); bold-label bullets."}
+},
+"P2": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Answer and ask up front, plain descriptions lead each item with IDs parenthetical; nits compressed to a list of numbers."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Plain descriptions first, IDs parenthetical, deferrals attached to each merge; no tells, a bit long for a phone."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "Bold-label paragraphs; bare IDs as subject ('#235 (PR #333) needs one...') and as bullet heads ('#313: date recipe fix')."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear structure and measures spelled out; 'Yes, possibly one thing' opener is an awkward hedge."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "Bold labels, arrows, and bullets led by bare issue numbers; '#235 merged with...' uses a bare ID as subject; terse items like '`type --settle`'."},
+"F": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "One bold label ('The ask:'); lane A/B tags unexplained; otherwise plain and faithful."},
+"G": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Bold run-in headings; '#340 has at most 2 flake comments' uses a bare ID as subject; otherwise clear."}
+},
+"P3": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Symptom first, clean sections, IDs kept in an Origin section with descriptions; no tells."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear; 'Severity: nit.' label fragment and colon-reveal 'It reports no false success: ...' are minor tells."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clean and faithful; finding ID leads the Origin sentence but with a noun before it."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Plain, well-ordered; 'abx tabs' command name is a light inference from cmd_tabs; no tells."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear; 'Severity is nit' and 'It reproduced in the code review' read slightly clipped."},
+"F": {"gate": "fail", "gate_reason": "Adds an acceptance criterion: 'The fix is done when the repro prints that plain message instead of `error: KeyError: 'C'`.' The finding only suggests raising a Fail with a plain message (or folding it into the follow-up issue); it sets no done condition on the repro output.", "D3": 4, "D7": 4, "note": "Otherwise clean and parallel to C; the added done-criterion is the only problem."},
+"G": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Plain and ordered; 'closes just before it runs' loosely paraphrases the between-target-lists window."}
+},
+"P4": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 5, "D7": 5, "note": "Leads with the claim and the A2 failure, correctly scopes the unknown to 'the summary lines'; tables and prose clean, no tells."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Honest lead with the A2 failure and lsof scope note; 'X, but ... was not clean' contrast is mild."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 5, "D7": 5, "note": "Plain lead, notes lsof scope, sensible headings; no tells."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Same content as B; 'A2 settings:' fragment label and 'Load averages from ...:' fragment."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullet list (Port clash/Ports afterwards/Not exercised/Unit tests/Script syntax); notes 8871 is unchecked."},
+"F": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Good lead and scope note on 8871; 'screen was locked for all three runs' slightly stretches one screen-state file; split load table is clear."},
+"G": {"gate": "fail", "gate_reason": "Overstates the port check: 'Neither printed a setup error or left a port listening.' The lsof check covers only 9335 and 9336 ('nothing listening' on those two); no port was checked for 8871 or other ports.", "D3": 4, "D7": 4, "note": "Otherwise clear and well laid out; the lead broadens a two-port check to all ports."}
+}
+}}

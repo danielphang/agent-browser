@@ -1,4 +1,4 @@
-# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18, round 5 2026-12-19)
+# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18, rounds 5 and 6 2026-12-19)
 
 Stage: tooling selection · Verdict: **crisp-writing**, installed at `dev-skills/crisp-writing/`. Round 1 picked
 humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skills and the Flutter style skill into
@@ -7,7 +7,9 @@ house rules (clefts, "not X but Y" forms, false choices, plain description first
 on three held-out passages as well. Round 4 tested a 455-word rules file, `RULES.md`, as the text every session
 loads, and tested drafting from scratch for the first time. Round 5 measured the smallest prompt text that makes
 Claude apply the rules when it drafts, whether thinking effort changes the result, and what a model's own rules and
-a writer-reviewer repair loop add. Rounds 2 to 5 are at the end.
+a writer-reviewer repair loop add. Round 6 tested three ideas round 5 left open: a flat "No bold-label lists." line
+in `RULES.md`, six one-line rules as the always-on text, and one review pass that carries those six lines. Rounds 2
+to 6 are at the end.
 The rubric, prompts, scripts and report pages are kept with the skill in `dev-skills/crisp-writing/eval/`.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
@@ -726,6 +728,260 @@ Class 3 is 0 at both levels for A0, A1 and A4.
 - **The reading of A8 is mine.** Its review call carries no rules. A single review call that carries the habit list
   was not run.
 - **The three added arms came after the first results.** The readout rules did not change.
+
+## Round 6: three ideas round 5 left untested (2026-12-19)
+
+Round 5 ended with three ideas it had no data for, and the owner approved testing them. Does a flat "No bold-label
+lists." line in `RULES.md` remove more bold-led items than the phrase it replaces? Can the six one-line rules
+replace `RULES.md` as the always-on text? Does one review pass that carries the six lines bring a draft written from
+the brief alone up to `RULES.md`'s counts? Round 6 measured all three on Fable and on Opus with round 5's four
+tasks, brief, clean-run method and scripts.
+
+**Arms.** Each ran on Fable (`claude-fable-5-2`) and on Opus (`claude-opus-5-5`) at the CLI's default effort, with
+2 runs of 4 drafts, so a cell has 8 drafts.
+
+| arm | guidance |
+|---|---|
+| A0 | none: the brief only. Rerun as this round's control. |
+| A3 | round 5's header and six one-line rules, text unchanged. Rerun. |
+| A4 | `RULES.md` as it stands, wrapped as in round 5. Rerun. |
+| B1 | a copy of `RULES.md` with the bold-label phrase replaced by the flat line. The diff is below. |
+| B3 | this round's A0 draft, then one clean review call that gets the tasks, the draft, the instruction below and the six lines. One call reviews all four drafts of an A0 run. |
+
+The prompts of A0, A3 and A4 are byte-for-byte the same files as round 5's (`cmp` on `round-6/prompts/` against
+`round-5/prompts/`).
+
+B1's diff against `RULES.md` (`round-6/arm-text/B1.diff`):
+
+```diff
+ Em dashes as connectors, closing sentences that restate, run-ups ("It's worth noting"), stock AI words (crucial,
+-robust, leverage, seamless), bold labels that repeat their line, and counting lead-ins ("It needs three changes:").
++robust, leverage, seamless), and counting lead-ins ("It needs three changes:").
+ 
++No bold-label lists.
++
+ Before you finish, read the source beside your text.
+```
+
+B3's instruction (`round-6/arm-text/B3-review-instruction.txt`): "Review each draft as a strict editor. Apply these
+rules and fix every violation. Add nothing beyond the provided facts and drop no fact the reader needs. Output only
+the final version of each draft." The six rule lines follow it.
+
+**Readout rules.** They came in the coordinator's brief, before any call ran. Each is applied per model.
+
+1. The flat line (B1 against A4, this round's 8 drafts). The swap is a gain when B1's bold-led items of any length
+   are lower than A4's by more than the larger of the two cells' run-to-run gaps. It is safe when B1's class-1 sum
+   is at most A4's + 2 and its gate fails are at most A4's + 1 of 8.
+2. The six lines alone (A3 against A4, 16 drafts pooled over rounds 5 and 6). A3 is adequate when its class-1 and
+   class-2 sums are each at most A4's + 4, its mean D3 across both rounds is within 0.38 of A4's, and its gate fails
+   are at most A4's + 2 of 16 judgments.
+3. The review pass (B3 against A4, this round's 8 drafts). B3 matches on a class when its sum is at most A4's + 2.
+
+**Method.**
+
+- Each call ran as a clean `claude -p --model <m> --setting-sources "" --tools "" --no-session-persistence
+  --output-format json` from an empty folder outside the repo. A test question asked in that folder before the
+  first call confirmed that no `CLAUDE.md`, `AGENTS.md` or memory content loaded
+  (`round-6/runs/clean-check/answer-before.json`). At most 6 calls ran at once. No call failed, so nothing was
+  retried (`round-6/runs/stage1.log`, `stage2.log`).
+- 20 drafting and review calls ran: 16 first drafts and 4 reviews. They cost $4.73, and the test question $0.08.
+  `round-6/prompts/` holds each exact prompt and `round-6/runs/` each raw JSON reply with its usage and duration.
+- Class 1 is `check.py`'s hits. Class 2 is bold-led list items of any length plus scaffolding lead-ins
+  (`round-5/scripts/leadins.py`, version 2). Round 5 summed `tells.py`'s bold count, which stops at 40 characters
+  of bold, so that count is reported beside the new one. Class 3 is the five `tells.py` counts. A pooled cell adds
+  round 5's two runs of the same arm and model, recounted with this round's script. The recount of the round-5
+  drafts equals `round-5/results/cells.json` on every shared measure (`round-6/scripts/measure.py` asserts it).
+- All 57 distinct lead-in candidates in the new drafts (80 occurrences) were hand-labelled from a shuffled list with
+  no arm, cell or file name and no pattern verdict. The pattern agrees with the hand label on 56. It counts one
+  sentence the hand label rejects: "The saved output does not show that these were port clashes:", in one Opus draft
+  written from the brief alone. The tables keep the pattern's count (`round-6/results/leadin-hand-labels.json`).
+- Two judge models, Opus and Fable, scored run 1 of every cell blind on the fact gate, D3 and D7. Packet 1 holds the
+  five Fable versions and packet 2 the five Opus versions. Each packet also holds round 5's two anchors, the
+  Fable-default A0 and A5 run-1 drafts, so each task has 7 candidates. Each judge model ran as one fresh agent per
+  packet, four agents in all. Each agent got its own scratch folder with one packet and the rubric. The key stayed in
+  `round-6/keys/`, which no judge was pointed at.
+
+**Counts per class.** A round-6 cell gives the sum over 8 drafts, then run 1 + run 2. A pooled cell gives the sum
+over 16 drafts, then round 5's two runs + round 6's two runs. B1 and B3 have no round-5 cell.
+
+Class 1, house rules (`check.py` hits):
+
+| arm | Fable round 6 | Fable pooled | Opus round 6 | Opus pooled |
+|---|---|---|---|---|
+| A0 brief only | 37 (19+18) | 73 (19+17+19+18) | 27 (13+14) | 61 (18+16+13+14) |
+| A3 six lines | 19 (6+13) | 26 (5+2+6+13) | 8 (7+1) | 19 (5+6+7+1) |
+| A4 `RULES.md` | 8 (6+2) | 16 (2+6+6+2) | 13 (7+6) | 22 (2+7+7+6) |
+| B1 `RULES.md` with the flat line | 8 (7+1) | | 16 (7+9) | |
+| B3 A0 draft + review with the six lines | 4 (3+1) | | 4 (4+0) | |
+
+Every hit outside A0 is a bare ID. A0's hits include "not X" forms: 3 on Fable (5 pooled) and 2 on Opus (4 pooled).
+`check.py` found no cleft in any draft.
+
+Class 2, habits Claude knows and still produces (bold-led list items of any length plus scaffolding lead-ins; the
+two parts follow the semicolon):
+
+| arm | Fable round 6 | Fable pooled | Opus round 6 | Opus pooled |
+|---|---|---|---|---|
+| A0 brief only | 13 (4+9); 13, 0 | 29 (9+7+4+9); 28, 1 | 14 (9+5); 10, 4 | 34 (3+17+9+5); 30, 4 |
+| A3 six lines | 6 (1+5); 4, 2 | 11 (3+2+1+5); 7, 4 | 4 (2+2); 0, 4 | 6 (0+2+2+2); 0, 6 |
+| A4 `RULES.md` | 10 (5+5); 8, 2 | 20 (5+5+5+5); 16, 4 | 10 (5+5); 7, 3 | 20 (5+5+5+5); 15, 5 |
+| B1 `RULES.md` with the flat line | 5 (4+1); 3, 2 | | 1 (0+1); 0, 1 | |
+| B3 A0 draft + review with the six lines | 0 (0+0); 0, 0 | | 4 (2+2); 0, 4 | |
+
+Bold-led list items alone, of any length and by `tells.py`'s 40-character count:
+
+| arm | Fable round 6: any length, 40 characters | Fable pooled | Opus round 6 | Opus pooled |
+|---|---|---|---|---|
+| A0 brief only | 13 (4+9), 11 (3+8) | 28 (8+7+4+9), 24 (7+6+3+8) | 10 (7+3), 8 (7+1) | 30 (3+17+7+3), 25 (1+16+7+1) |
+| A3 six lines | 4 (0+4), 4 (0+4) | 7 (3+0+0+4), 7 (3+0+0+4) | 0 (0+0), 0 (0+0) | 0, 0 |
+| A4 `RULES.md` | 8 (4+4), 7 (3+4) | 16 (4+4+4+4), 7 (0+0+3+4) | 7 (4+3), 7 (4+3) | 15 (4+4+4+3), 15 (4+4+4+3) |
+| B1 `RULES.md` with the flat line | 3 (3+0), 2 (2+0) | | 0 (0+0), 0 (0+0) | |
+| B3 A0 draft + review with the six lines | 0 (0+0), 0 (0+0) | | 0 (0+0), 0 (0+0) | |
+
+Class 3, habits Claude avoids by default: every cell is 0 (0+0), and every pooled cell is 0 (0+0+0+0).
+
+**Judges, run 1 of each cell.** Each cell gives gate fails of the judgments, then mean D3 and mean D7. A round-6
+cell has 8 judgments (4 tasks, 2 judges). A pooled cell adds round 5's judgments of the same arm and model: 8, or
+32 for Fable A0, which was an anchor in all four round-5 packets.
+
+| arm | Fable round 6 | Fable pooled | Opus round 6 | Opus pooled |
+|---|---|---|---|---|
+| A0 brief only | 2/8; 4.00; 3.75 | 10/40; 3.85; 3.42 | 3/8; 3.88; 3.38 | 8/16; 3.81; 3.56 |
+| A3 six lines | 0/8; 4.38; 4.62 | 4/16; 4.31; 4.31 | 0/8; 4.25; 4.88 | 4/16; 4.06; 4.69 |
+| A4 `RULES.md` | 2/8; 4.12; 4.00 | 4/16; 4.44; 4.19 | 3/8; 4.12; 4.12 | 4/16; 4.19; 4.00 |
+| B1 `RULES.md` with the flat line | 0/8; 4.25; 4.38 | | 2/8; 4.50; 4.88 | |
+| B3 A0 draft + review with the six lines | 0/8; 4.38; 4.62 | | 3/8; 4.25; 4.62 | |
+
+The anchors give the judging noise. Each cell gives gate fails of 8 judgments, then mean D3 and mean D7 for the same
+text.
+
+| anchor | round 5 packet 1 | packet 2 | packet 3 | packet 4 | round 6 packet 1 | round 6 packet 2 |
+|---|---|---|---|---|---|---|
+| A0 brief only (round 5, Fable, run 1) | 3/8; 4.00; 3.38 | 1/8; 3.88; 3.25 | 3/8; 3.62; 3.38 | 1/8; 3.75; 3.38 | 0/8; 3.50; 3.25 | 2/8; 3.75; 3.38 |
+| A5 `SKILL.md` (round 5, Fable, run 1) | 2/8; 4.38; 4.25 | 1/8; 4.38; 4.12 | 1/8; 4.38; 4.00 | 1/8; 4.25; 4.12 | 0/8; 4.25; 4.12 | 2/8; 4.50; 4.25 |
+
+Across the six packets one text failed the gate 0 to 3 times of 8, its mean D3 moved by up to 0.50 and its mean D7
+by up to 0.25. The packet-2 judges were stricter on the gate: they failed 15 of 56 judged copies, anchors included,
+against 4 of 56 in packet 1. Packet 2 holds every Opus version, so gate counts compare within a model and loosely
+across models. The two judge models agreed on the gate for 51 of 56 copies. Only run 1 was judged, so the round-6
+scores have no run-to-run spread.
+
+**Rule 1, the flat bold-label line: a gain on both models, safe on Fable, and one hit over the safety line on
+Opus.**
+
+| model | bold-led items: A4, B1 | drop | larger run-to-run gap | gain | class 1: A4, B1 | gate fails of 8: A4, B1 | safe |
+|---|---|---|---|---|---|---|---|
+| Fable | 8 (4+4), 3 (3+0) | 5 | 3 | yes | 8 (6+2), 8 (7+1) | 2, 0 | yes |
+| Opus | 7 (4+3), 0 (0+0) | 7 | 1 | yes | 13 (7+6), 16 (7+9) | 3, 2 | no |
+
+- With the flat line Fable wrote 3 bold-led items in 8 drafts, all in one PR body, and Opus wrote none. `RULES.md`
+  wrote 4 or 3 in each of its eight runs across both rounds and both models.
+- The Opus safety test fails on class 1 alone: 16 hits against a line of 15. The two B1 runs scored 7 and 9, and the
+  four pooled Opus runs of `RULES.md` scored 2, 7, 7 and 6. The miss of 1 is smaller than either cell's spread.
+- Judged D7 rose from 4.00 to 4.38 on Fable and from 4.12 to 4.88 on Opus. One text's D7 moved by up to 0.25 between
+  packets.
+
+**Rule 2, the six lines as the always-on text: adequate on Opus, and short of adequate on Fable.**
+
+| model | class 1: A3, A4 | class 2: A3, A4 | mean D3: A3, A4 | gate fails of 16: A3, A4 | adequate |
+|---|---|---|---|---|---|
+| Fable | 26 (5+2+6+13), 16 (2+6+6+2): over A4 + 4 | 11 (3+2+1+5), 20 (5+5+5+5): within | 4.31, 4.44: within 0.38 | 4, 4: within | no |
+| Opus | 19 (5+6+7+1), 22 (2+7+7+6): within | 6 (0+2+2+2), 20 (5+5+5+5): within | 4.06, 4.19: within 0.38 | 4, 4: within | yes |
+
+- Fable fails on class 1: 26 hits against a line of 20. One draft holds 13 of the 26. That reply listed each merged
+  change as "PR #367 for #197: a test checks…", and `check.py` counts both IDs in each of the six items. The four
+  Fable runs with the six lines span 2 to 13, and the four with `RULES.md` span 2 to 6.
+- On class 2 the six lines beat `RULES.md` on both models (11 against 20, and 6 against 20). With round 5's
+  40-character sum the Fable pair is 11 and 11, and the test still passes.
+- The six lines lead on pooled D7 on both models (4.31 against 4.19, and 4.69 against 4.00).
+
+**Rule 3, the review pass with the six lines: it matches on every class, on both models.**
+
+| model | class 1: B3, line | class 2: B3, line | class 3: B3, line |
+|---|---|---|---|
+| Fable | 4 (3+1), 10 | 0 (0+0), 12 | 0 (0+0), 2 |
+| Opus | 4 (4+0), 15 | 4 (2+2), 12 | 0 (0+0), 2 |
+
+- The review cut the A0 drafts' class-1 count from 37 to 4 on Fable and from 27 to 4 on Opus. It removed every
+  bold-led item (13 and 10). On Opus the 4 scaffolding lead-ins stayed at 4.
+- Against the other arms in the same packet, on Fable: 0 gate fails of 8, D3 4.38 and D7 4.62, the same three
+  numbers as the six lines alone, against 2 of 8, 4.00 and 3.75 for the A0 draft and 2 of 8, 4.12 and 4.00 for
+  `RULES.md`. On Opus: 3 of 8, 4.25 and 4.62, against 3 of 8, 3.88 and 3.38 for the A0 draft, 0 of 8, 4.25 and 4.88
+  for the six lines and 3 of 8, 4.12 and 4.12 for `RULES.md`.
+- The review kept the draft's added statements on Opus. The judges failed the Opus A0 draft for "`test_type.py`
+  covers the date input with `role=spinbutton` on itself" (both judges) and "passed all 215 checks when run alone"
+  (one judge). Both sentences are in the reviewed version, and the same judges failed them there. On Fable the
+  review dropped the one sentence both judges had failed, "The fix is done when the repro prints that plain
+  message…".
+- The reviewed documents are close to the drafts in length: 1,866 words against 1,776 on Fable (+5.1%) and 1,584
+  against 1,556 on Opus (+1.8%), by `tells.py`'s word count.
+
+**Tokens per finished document, every call counted** (round 5's method: a call writes four documents, so each takes
+a quarter of it; the review pass adds its A0 call to its review call).
+
+| arm | calls for 8 documents | input tokens per document | output tokens per document | total |
+|---|---|---|---|---|
+| Fable A0 brief only | 2 | 2,185 | 1,396 | 3,581 |
+| Fable A3 six lines | 2 | 2,220 | 1,610 | 3,830 |
+| Fable A4 `RULES.md` | 2 | 2,439 | 1,889 | 4,328 |
+| Fable B1 `RULES.md` with the flat line | 2 | 2,438 | 1,693 | 4,132 |
+| Fable B3 A0 draft + review | 4 | 5,167 | 3,129 | 8,296 |
+| Opus A0 brief only | 2 | 1,846 | 942 | 2,788 |
+| Opus A3 six lines | 2 | 1,880 | 1,159 | 3,039 |
+| Opus A4 `RULES.md` | 2 | 2,100 | 1,399 | 3,499 |
+| Opus B1 `RULES.md` with the flat line | 2 | 2,099 | 1,390 | 3,489 |
+| Opus B3 A0 draft + review | 4 | 4,418 | 2,324 | 6,742 |
+
+The review pass costs 2.2 times the six lines' tokens per document on both models and 1.9 times `RULES.md`'s.
+
+**Other results.**
+
+- The lead-in line shows no effect again. On Opus the brief alone, the six lines and the review pass each wrote 4
+  scaffolding lead-ins in 8 drafts. On Fable they wrote 0, 2 and 0.
+- The brief alone repeated round 5 on Fable (37 class-1 hits against 36) and scored lower on Opus (27 against 34).
+
+**Recommendations** (this round edited no rules file).
+
+1. Make the B1 edit in `RULES.md`. With it Fable wrote 3 bold-led items where `RULES.md` wrote 8, and Opus wrote 0
+   where `RULES.md` wrote 7. Both drops exceed the run-to-run gap. The safety rule passes on Fable and fails on Opus by one class-1 hit, inside the spread
+   of the Opus runs. The owner decides whether that miss blocks the edit.
+2. Keep `RULES.md` as the always-on text. The six lines alone miss the class-1 line on Fable (26 against 20).
+3. Where prose is posted and a second call is affordable, a review call with the six lines is a tested option. It
+   reached 4 class-1 hits and no bold-led items on both models at about twice the tokens per document. It does
+   not check facts: on Opus the review kept two statements the judges had failed in the draft.
+4. Treat the lead-in line as unproven. Two rounds show no effect.
+
+**What went wrong.**
+
+- **The brief expected 24 `claude -p` calls and the design needs 20.** Five arms, two models and two runs make 20:
+  16 first drafts and 4 reviews. One more call asked the clean-session test question, so 21 ran.
+- **The B1 edit changes more than the phrase.** The phrase sits inside a comma list, so the copy also moves "and" to
+  the item before it and puts the flat line in its own paragraph. The diff above is the whole change.
+- **The six lines went into the review call without their header.** A3's file opens with "Writing rules for every
+  piece:". The review instruction already says "Apply these rules", so the six rule lines follow it directly. This
+  was my choice.
+- **The judges got round 5's copy of the rubric.** It is `eval/rubric.md` plus the two notes at the top that the
+  judge prompt refers to. The brief named `eval/rubric.md`.
+- **Rule 2's D3 margin is smaller than the judging noise measured this round.** The 0.38 came from round 5's four
+  packets. With six packets one text's mean D3 moved by 0.50. The rule was applied as written, and both models
+  pass that test.
+- **Rule 1's safety test turned on one hit.** Opus B1 scored 16 against a line of 15. The rule was applied as
+  written. That the bold-label line has no path to the bare-ID count is an inference.
+- **One draft decides rule 2 on Fable.** Without its 13 hits the three other runs sum to 13. The rule was applied as
+  written to all four runs.
+- **The CLI's own prompt grew by 16 tokens between the rounds.** The same A0 prompt measured 8,725 input tokens on
+  Fable in round 5 and 8,741 here (7,367 and 7,383 on Opus). That the CLI's system prompt changed is an inference.
+  The pooled cells mix the two.
+- **Each model's versions sat in one packet.** The packet-2 judges failed more copies, anchors included, so the
+  Opus arms met stricter gate judges than the Fable arms.
+- **The pooled Fable A0 judge cell is lopsided.** 32 of its 40 judgments are of one round-5 text.
+- **Class 1 again measured bare IDs and little else, and class 3 again had no base rate.** `check.py` found no
+  cleft, and no script detects a false choice.
+- **Two cells tie exactly.** The Fable six-line draft and the Fable reviewed draft have the same gate fails, mean D3
+  and mean D7. The per-task scores differ on two D7 judgments, so the tie is a coincidence of means.
+- **The Agent tool reports no dollar cost for the judges.** It reported 98,278 to 103,458 tokens per judge agent.
+
+Tables, the rule checks and per-call usage: `round-6/results/tables.md` and `round-6/results/readout.json`.
 
 
 

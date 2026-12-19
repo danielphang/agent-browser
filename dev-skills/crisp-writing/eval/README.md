@@ -1,6 +1,6 @@
 # crisp-writing eval
 
-This folder records how the repo's writing skill was chosen and built, and how to test it again. It covers five
+This folder records how the repo's writing skill was chosen and built, and how to test it again. It covers six
 blind test rounds run from 2026-12-17 to 2026-12-19, the decision after each one, and the tools that produced the
 numbers. The raw run data (every rewrite, every judge score, the answer keys) lives in
 [`evidence/writing-skill-bakeoff/`](../../../evidence/writing-skill-bakeoff/REPORT.md).
@@ -144,6 +144,37 @@ testing a flat "No bold-label lists" line in it, giving any review pass the hous
 posted prose, leaving effort at the default, and adopting neither the model's own rules nor the repair loop. Raw
 data: `evidence/writing-skill-bakeoff/round-5/`.
 
+### Round 6: three ideas round 5 left untested (2026-12-19)
+
+**Why.** Round 5 recommended a flat "No bold-label lists." line in `../RULES.md` and a review pass that carries the
+house rules, and it found six one-line rules as good as `RULES.md` on the house rules at default effort. None of
+the three had a direct test.
+
+**Method.** Round 5's four tasks, brief and clean `claude -p` runs, on Fable and on Opus at default effort, 2 runs
+of 4 drafts per cell. Five arms: the brief alone (A0), the six lines (A3), `RULES.md` (A4), `RULES.md` with the
+bold-label phrase replaced by the flat line (B1), and the A0 draft followed by one review call that carries the six
+lines (B3). Class 2 now counts bold-led list items of any length. Counts are also pooled with round 5's runs of A0,
+A3 and A4 (16 drafts). Two judge models scored run 1 of each cell blind, in one packet per writer model, with round
+5's two anchors in each. Three readout rules came with the brief.
+
+**Result.**
+
+- **Flat bold-label line.** Bold-led items fell from 8 to 3 on Fable and from 7 to 0 on Opus, more than the
+  run-to-run gaps of 3 and 1. The safety rule passes on Fable (class 1: 8 against 8; gate fails 0 against 2 of 8).
+  It fails on Opus by one hit (class 1: 16 against a line of 15; gate fails 2 against 3 of 8).
+- **Six lines as the always-on text.** Adequate on Opus and short of adequate on Fable, where the pooled class-1
+  sum is 26 against a line of 20. One Fable draft holds 13 of the 26.
+- **Review pass with the six lines.** It matches `RULES.md` on every class on both models: class 1 ended at 4 and 4
+  against 8 and 13, with no bold-led items. It costs about twice the tokens per document. On Opus it kept two
+  statements the judges had failed in the draft.
+- **Judging noise.** Across six packets the same anchor text failed the gate 0 to 3 times of 8, and its mean D3
+  moved by up to 0.50.
+
+**Decision.** No rules file changed in this round. The round recommends making the B1 edit in `RULES.md`, with the
+Opus miss of one hit left to the owner, keeping `RULES.md` as the always-on text, and using the review call with
+the six lines where prose is posted and a second call is affordable. Raw data:
+`evidence/writing-skill-bakeoff/round-6/`.
+
 ## Decisions at a glance
 
 | Decision | Why | Evidence |
@@ -162,6 +193,7 @@ data: `evidence/writing-skill-bakeoff/round-5/`.
 | Show judges every line the writers saw | Round 4's packet hid the `Source:` line and caused 8 gate fails | round 5 |
 | Put two anchor versions in every judge packet | The same text failed the gate 1 to 3 times of 8 across packets | round 5 |
 | Report counts per rule class, with both runs | A total hides that one class needs rules and another needs none | round 5 |
+| Count bold-led list items of any length | `tells.py` stops at 40 characters of bold and missed 9 of 16 `RULES.md` items on Fable | round 6 |
 
 ## What we learned
 
@@ -206,6 +238,7 @@ data: `evidence/writing-skill-bakeoff/round-5/`.
 | `report/round-{1,2,3}.html` | The three report pages, standalone (fonts load from Google Fonts) |
 | `report/head.html`, `report/round-3/` | The parts `build_report.py` assembles |
 | `evidence/writing-skill-bakeoff/round-5/scripts/` | The drafting-test scripts: prompt builder, clean runner, `extra_arms.py` (model-written rules and the repair loop), `leadins.py` (scaffolding lead-ins), the fixed `tells.py`, `blind.py` with anchors, `measure.py`, `tables.py` and `loops_report.py` |
+| `evidence/writing-skill-bakeoff/round-6/scripts/` | Round 6's copies: `measure.py` with the any-length bold count and pooling over two rounds, `tables.py` with the three readout rules, `leadin_candidates.py` for the blind hand check |
 
 ## How to run an eval
 
@@ -270,8 +303,9 @@ cmp /tmp/round-3.html report/round-3.html && echo identical
   fixes both. Both copies count a bold label only up to 40 characters, so longer bold lead-ins go uncounted.
 - Round 5's tasks drew no clefts and no script detects a false choice, so drafting has no measure for those two
   house rules yet.
-- Round 5's recommendations are untested: a flat "No bold-label lists" line in `RULES.md`, and a single review
-  pass that carries the house rules.
+- Round 6 tested round 5's flat "No bold-label lists." line and a single review pass with the six lines. The
+  `RULES.md` edit is recommended and not yet made.
+- The "No lead-in sentences that announce what follows" line showed no effect in rounds 5 and 6.
 - Gate strictness varied by judge agent in round 5: one Opus judge failed 11 of 28 drafts where the Fable judge
   failed 1.
 - The full skill has not been run on Sonnet.
