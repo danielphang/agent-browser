@@ -329,12 +329,12 @@ class Run:
         self.waited = self.pacer.before(self.domain)
         tab = self.tab
         try:
-            doc = await doc_of(tab)
+            doc, start_status = await tab.read(DOC_JS, [None, 0], 0)
             await self.ready_tab()
         except (Crashed, Loading):
             if kind != "open":
                 raise
-            doc, self.unready = None, True
+            doc, start_status, self.unready = None, 0, True
         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
         front = chrome.frontmost()
         before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
@@ -350,7 +350,7 @@ class Run:
                 self.state["mouse_doc"] = doc
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         self.point_at_site_notes()
-        await self.check_status(doc)
+        await self.check_status(doc, kind, start_status)
         await self.check_challenge()
 
     async def on_download(self, d, session_id):
@@ -446,26 +446,26 @@ class Run:
                     del self.state["challenge_doc"]
                     break
 
-    async def check_status(self, doc_before):
+    async def check_status(self, doc_before, kind="act", start_status=0):
         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
         may sit between them; pace.Pacer.response),
         print any other error status, or that the load failed with no response (Tab.location shows the URL tried).
-        A document the site did not send for this act is no answer from it (#285): one from Chrome's cache, or one the
-        back/forward cache restored. A restore reads older than the document the act left; as that order spans two
-        renderer processes, the document's own clock confirms it began before this command. Holds and streaks stay as
-        they were."""
+        A document the site did not send for this act is no answer from it (#285): one at a URL with no host
+        (about:blank, a file:// page; #175), one from Chrome's cache, or one the back/forward cache restored. A restore
+        reads older than the document the act left; as that order spans two renderer processes, the document's own
+        clock confirms it began before this command. Holds and streaks stay as they were."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         # act's url read may have timed out mid-load ("url=?"); never hold domain ""
         url = self.url or (await self.tab.location())[0]
-        self.status, domain = status, pace.domain_of(url) or self.domain
+        self.status, domain = status, pace.domain_of(url) if url else self.domain
         restored = (doc_before is not None and doc < doc_before
                     and await self.tab.read(AGE_JS, 0) > 1000 * (time.monotonic() - self.started))
-        sent = not restored and await self.tab.read(TRANSFER_JS, None) != 0
+        sent = domain and not restored and await self.tab.read(TRANSFER_JS, None) != 0
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
             self.lines.append(f"load failed: {err}")
-        elif sent and (wait := self.pacer.response(self.domain, status, domain)):
+        elif sent and (wait := self.pacer.response(self.domain, status, domain, kind, start_status)):
             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
         elif status >= 400:
             self.lines.append(f"HTTP {status}" + ("" if sent else " (from Chrome's cache; nothing was sent)"))

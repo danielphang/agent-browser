@@ -1,0 +1,42 @@
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-175/evidence/issues/175-landed-domain-reset/c2-coder/probe_status0.py --abx abx --cdp 9344 --pb 8784 --scratch <scratch>/runs   (HEAD 1e09e543; DOC_JS and TRANSFER_JS are the same on origin/main)
+=== link-blank
+$ abx open http://[::1]:8784/link-blank   exit=0
+ok
+url=http://[::1]:8784/link-blank title=Too Many Requests
+HTTP 429
+$ abx snapshot   exit=0
+ok
+http://[::1]:8784/link-blank · Too Many Requests
+- link "Leave" [e3] -> about:blank
+$ abx click e3   exit=0
+ok
+url=about:blank title=
+    DOC_JS       = [1797650920344.9, 0]
+    TRANSFER_JS  = 0
+    nav entries  = 1
+    href         = "about:blank"
+=== history-back
+$ abx open http://[::1]:8784/history-back   exit=0
+ok
+url=http://[::1]:8784/history-back title=Too Many Requests
+HTTP 429
+$ abx snapshot   exit=0
+ok
+http://[::1]:8784/history-back · Too Many Requests
+- button "Go back" [e3]
+$ abx click e3   exit=0
+ok
+url=about:blank title=
+    DOC_JS       = [1797650930218.2, 0]
+    TRANSFER_JS  = 0
+    nav entries  = 1
+    href         = "about:blank"
+=== file
+$ abx open file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-175/runs/probe-file/x.html   exit=0
+ok
+url=file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-175/runs/probe-file/x.html title=x
+    DOC_JS       = [1797650937648.7, 200]
+    TRANSFER_JS  = 334
+    nav entries  = 1
+    href         = "file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c2-175/runs/probe-file/x.html"
+exit=0

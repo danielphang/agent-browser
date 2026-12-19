@@ -1,0 +1,16 @@
+$ python3 -I rf2-coder/flows.py <origin/main b4c1679>/abx
+abx at /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r3/main/abx; Pacer.response takes ['domain', 'status', 'landed_domain']
+issue_175_open: second 429 waits 138 s (240-288 expected): FAIL
+issue_175_click: second 429 waits 130 s (240-288 expected): FAIL
+v1_open_redirects: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {}
+v2_new_tab_results: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+exit=0
+
+$ python3 -I rf2-coder/flows.py <branch 6df3e51>/abx
+abx at /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r3/branch/abx; Pacer.response takes ['domain', 'status', 'landed_domain', 'kind', 'start_status']
+issue_175_open: second 429 waits 276 s (240-288 expected): PASS
+issue_175_click: second 429 waits 252 s (240-288 expected): PASS
+v1_open_redirects: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {}
+v2_new_tab_results: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+exit=0
+

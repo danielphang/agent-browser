@@ -1,0 +1,30 @@
+$ python3 e2e_redirect.py --abx abx --cdp 9353 --pa 8795 --pb 8797 --label branch-redirect  # at 549f55e
+$ abx open http://r.localhost:8795/   [t0=1796491235.327 t1=1796491239.632 took=4.3s exit=0]
+--- stdout
+ok
+url=http://[::1]:8797/go title=B 429
+backoff: HTTP 429 from ::1; the next act there waits 140s
+--- stderr
+
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 132.4, '::1': 139.8}
+
+$ abx open http://r.localhost:8795/   [t0=1796491239.633 t1=1796491373.412 took=133.8s exit=0]
+--- stdout
+ok
+url=http://[::1]:8797/go title=B 200
+--- stderr
+paced: waiting 132.2s
+--- pacing.json backoff={'r.localhost': 1} next-minus-t1={'r.localhost': 8.7, '::1': 8.7}
+
+$ abx open http://r.localhost:8795/   [t0=1796491373.413 t1=1796491383.439 took=10.0s exit=0]
+--- stdout
+ok
+url=http://[::1]:8797/go title=B 429
+backoff: HTTP 429 from ::1; the next act there waits 275s
+--- stderr
+paced: waiting 8.5s
+--- pacing.json backoff={'r.localhost': 2, '::1': 1} next-minus-t1={'r.localhost': 274.5, '::1': 131.2}
+
+b-server document hits: [(1796491238.306, '/go', 429), (1796491372.086, '/go', 200), (1796491382.119, '/go', 429)]
+SUMMARY branch-redirect: 429 waits=[140, None, 275]; streak after={'r.localhost': 2, '::1': 1}; third act's 429 (first after a 200) waits 120-144 s: FAIL
+exit=1

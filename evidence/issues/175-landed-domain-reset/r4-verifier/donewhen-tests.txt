@@ -1,0 +1,43 @@
+## branch HEAD c1deefd9acb7ab82d5eea04d4bae81d1fd33a0cc: cd abx && uv run pytest -v -k 'normal_status or normal_response_resets or each_domain_that_answered or no_host_ends_no_streak' tests/test_pace.py tests/test_status.py
+tests/test_pace.py::test_normal_response_resets_backoff PASSED           [  8%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] PASSED [ 16%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] PASSED [ 25%]
+tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak PASSED [ 33%]
+tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak PASSED [ 41%]
+tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak PASSED [ 50%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects] PASSED [ 58%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere] PASSED [ 66%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-from-its-429-page-redirects] PASSED [ 75%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page] PASSED [ 83%]
+tests/test_status.py::test_a_page_with_no_host_ends_no_streak[about-blank] PASSED [ 91%]
+tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] PASSED [100%]
+====================== 12 passed, 94 deselected in 0.07s =======================
+
+## main 5d0b1f89f8b96d95a4da540df6983309138bdc48 abx/abx (git archive, fresh venv) with the branch's test_pace.py and test_status.py: same selection
+imports <scratch>/v4-175/mwt/abx/abx/cli.py <scratch>/v4-175/mwt/abx/abx/pace.py
+tests/test_pace.py::test_normal_response_resets_backoff PASSED           [  8%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] FAILED [ 16%]
+tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] FAILED [ 25%]
+tests/test_pace.py::test_a_normal_status_ends_the_landed_domains_streak PASSED [ 33%]
+tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak FAILED [ 41%]
+tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak FAILED [ 50%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects] PASSED [ 58%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere] PASSED [ 66%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-from-its-429-page-redirects] PASSED [ 75%]
+tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page] FAILED [ 83%]
+tests/test_status.py::test_a_page_with_no_host_ends_no_streak[about-blank] PASSED [ 91%]
+tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] FAILED [100%]
+E       AssertionError: assert 240 <= 138.19090567056725
+E       AssertionError: assert 240 <= 130.0937179399403
+E       TypeError: Pacer.response() got an unexpected keyword argument 'kind'
+E       TypeError: Pacer.response() got an unexpected keyword argument 'start_status'
+E       AssertionError: assert {} == {'twitter.test': 1}
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+E       AssertionError: assert {} == {'twitter.test': 1}
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak
+FAILED tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak
+FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page]
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+================== 6 failed, 6 passed, 94 deselected in 0.12s ==================
