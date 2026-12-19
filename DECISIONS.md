@@ -3856,3 +3856,10 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   pass (`rvf1-verifier/it-branch-noproxy.txt`). Behind a refusing proxy, the proxy receives nothing and both checks pass
   (`rvf1-coder/it-branch-proxied.txt`). Nothing is loosened.
 - **Undo.** Revert the #307 squash commit.
+
+## #307 gatekeeper: the stale-report finding is fixed by the gatekeeper's report (2026-12-19, #307, burn-down loop 5, gatekeeper)
+- **What.** The r2 reviewer's one should-fix finding (R2-1) says `REPORT.md` was stale. The gatekeeper rewrote
+  `evidence/issues/307-harness-loopback-no-proxy/REPORT.md` at the head and merged without a further coder round.
+- **Why.** The finding names only the report, which the gatekeeper writes before every merge. The same reviewer found
+  the code correct and every test change ruled (`r2-review/verdict.json`).
+- **Undo.** Revert the #307 squash commit, or reopen the finding as a new issue.
