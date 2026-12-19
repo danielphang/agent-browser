@@ -4009,3 +4009,32 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/17-pacing-check/gates.txt`, `loop5-gatekeeper/spot-check.txt`,
   `loop5-gatekeeper/rebased-tests.txt`, `loop5-gatekeeper/tests-diff-merge.txt`, `r2-review/verdict.json`.
 - **Undo.** Close #398 and make the edits on a branch of their own.
+
+## #363: the settings fixture's div switch draws its knob with a child element (2026-12-19, #363, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/settings.html` has three switches: a checkbox input with `role=switch`, a button with
+  `role=switch` and `aria-checked`, and a styled `<div role=switch>`. The div draws its knob with a child `<span>`.
+  A first draft drew the knob with `::after`. On that draft, `abx click` on the div switch exited 1 with
+  `error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in 2 of 6 fresh loads,
+  whenever the random click point fell on the knob. An open bug reports this error (#124): a hit on a CSS
+  pseudo-element throws in `COVER_JS`.
+- **Why.** The issue asks for no abx code, and its fixture names only "a styled `<div role=switch>`". A fix for the
+  pseudo-element hit changes the click guard, which the workflow rates tier high, and it sits next to an open
+  honeypot gap (#125). The settings checks stay gating and pass with the child-element knob.
+- **Evidence.** `evidence/issues/363-settings-saved-message/r1-coder/after-knob/` (`settings-after.html`, the
+  `::after` draft; `after-knob.txt`, the 6 loads).
+- **Undo.** Once the pseudo-element bug (#124) is fixed, draw the knob with `.toggle::after` again
+  (`after-knob/settings-after.html` has the CSS) and rerun t_abx.py.
+
+## Ruling: the #363 merge with main changes two test lines (2026-12-19, #363, burn-down loop 5, r2 verifier)
+- **What.** The branch's own commits after tests commit 25ff6544 change no test line. The merge of `origin/main`
+  7b34b0c6 (62d3fe72) resolves the `ALL_CHECKS` conflict in `stealth-check/t_abx.py` by keeping both sides' entries,
+  main's two pacing checks first, and changes two lines in `check_settings`: `check(ALL_CHECKS[233], …)` becomes
+  `[235]` and `check(ALL_CHECKS[234], …)` becomes `[236]`. The conditions in both checks are unchanged
+  (`evidence/issues/363-settings-saved-message/r2-verifier/tests-untouched.txt`). Against `origin/main`, the branch
+  removes no line of `t_abx.py`.
+- **Ruling: accepted.** Main's #44 reports its pacing checks as 233 and 234. Without the renumbering, two call sites
+  report each of 233 and 234, and `test_it_check_ids.py` fails with `assert {233: 2, 234: 2} == {}`
+  (`rf1-coder/red-check-ids.txt`). After it, 233 and 234 point at the pacing names, 235 and 236 at the settings
+  names, each used once (`r2-verifier/check-ids.txt`). The unit suite passes 919 and both pairs pass in the full
+  `t_abx.py` run at 503c3243 (`r2-verifier/unit.txt`, `r2-verifier/integration.txt` lines 136-137 and 175-176).
+- **Undo.** Revert the #363 squash commit.
