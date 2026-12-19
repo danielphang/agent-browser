@@ -83,3 +83,40 @@ def test_unlocked_summary_reports_zero_not_exercised(t):
     rc = t.exit_code(t.RESULTS)
     assert rc == 0
     assert t.summary(t.RESULTS, rc) == "SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0"
+
+
+def report_all_but(t, skipped):
+    for name in t.ALL_CHECKS:
+        if name not in skipped:
+            t.check(name, True)
+
+
+def test_checks_the_run_never_reported_fail_it_by_name(t, capsys):
+    t.PRE_FRONT["bundle"] = "com.apple.Terminal"
+    skipped = set(t.ALL_CHECKS[219:222]) | {t.ALL_CHECKS[3]}
+    report_all_but(t, skipped)
+    capsys.readouterr()
+    t.fail_unreported()
+    rows = [(st, n) for st, n, *_ in t.RESULTS if n in skipped]
+    assert sorted(rows) == sorted(("FAIL", n) for n in skipped)
+    out = capsys.readouterr().out.splitlines()
+    assert sorted(line.split(" — ")[0] for line in out) == sorted(f"FAIL {n}" for n in skipped)
+    assert t.exit_code(t.RESULTS) == 1
+
+
+def test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen(t):
+    t.PRE_FRONT["bundle"] = LOCKED
+    report_all_but(t, {FOCUS, FRONTMOST})
+    t.fail_unreported()
+    rows = sorted((st, n) for st, n, *_ in t.RESULTS if n in (FOCUS, FRONTMOST))
+    assert rows == [("FAIL", FOCUS), ("FAIL", FRONTMOST)]
+    assert t.exit_code(t.RESULTS) == 1
+
+
+def test_a_run_that_reported_every_check_gains_no_row(t):
+    t.PRE_FRONT["bundle"] = LOCKED
+    report_all_but(t, {OTHER})
+    t.check(OTHER, False)
+    before = list(t.RESULTS)
+    t.fail_unreported()
+    assert t.RESULTS == before
