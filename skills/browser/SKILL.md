@@ -320,8 +320,9 @@ these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no
 (your next command starts in a new, blank agent window), `error: the tab closed before <command> finished: …` with
 `closed tab: <url>` (the tab closed while abx was still typing, moving the pointer or clicking — you are in the tab that
 opened it; part of the action may not have happened: snapshot and check before going on), `error: this tab closed; …`
-(it closed while abx was reading it, e.g. during `wait` or `snapshot`; your next command starts with
-`closed tab: <url>` in the tab that opened it),
+(it closed while abx was reading it, e.g. during `wait` or `snapshot`, or after an act sent its action: the action may
+have happened, so snapshot to check before you repeat it; your next command starts with `closed tab: <url>` in the tab
+that opened it),
 `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again` (a heavy page can crash the tab;
 `abx open` the URL from your last `url=` line, then snapshot. In a crashed tab each command takes about 15 s.),
 `error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment` (a slow site: an

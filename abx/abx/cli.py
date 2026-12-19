@@ -330,7 +330,8 @@ class Run:
 
     # ---- shared act machinery -------------------------------------------------------------------------------------
     async def act(self, kind, fn, domain=None):
-        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503, then for a
+        """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a 429/503 in its tab or
+        one it opened (never in an opener its tab closed back to: that page came before the act, #146), then for a
         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183).
         In a crashed tab ("Aw, Snap!", #289), or one Chrome holds while a slow site's page is on its way (#235), nothing
         in the page answers, but the browser still navigates it, so `open` goes on there without the old page. A tab
@@ -366,7 +367,8 @@ class Run:
                 self.state["mouse_doc"] = doc
         self.lines.append(f"url={self.url} title={title}" if self.url else "url=? (page still loading; run snapshot)")
         self.point_at_site_notes()
-        await self.check_status(doc, kind, start_status)
+        if self.tab.target_id == tab.target_id or self.tab.target_id not in {t["targetId"] for t in before}:
+            await self.check_status(doc, kind, start_status)
         await self.check_challenge()
 
     async def on_download(self, d, session_id):

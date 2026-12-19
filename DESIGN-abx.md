@@ -105,10 +105,11 @@ dir adds a `warning:` line (`Run.check_profile`).
   `CDPError`) for that code on the page's own session; an out-of-process frame's session going away stays a
   `CDPError`. `TabClosed` skips `Tab.read`'s ride-out-a-navigation retry and `settle`'s loop. Caught in
   `Run.settle` (the action was sent and its page closed the tab, or the user did while it settled, here or in a
-  tab it adopted): `closed tab: <url>`, switch to `opener`, then the act ends as usual (`url=` of the opener,
-  challenge and status checks there). Caught in `act` from the action before its settle (V146-1: `type` mid-text, a
-  pointer move the user cut short): the same switch, then exit 1 `error: the tab closed before <command> finished:
-  …`, since abx cannot tell how much reached the page. No open opener → `error: this tab closed and no tab that
+  tab it adopted): `closed tab: <url>`, switch to `opener`, then the act ends as usual (`url=` of the opener, and
+  the challenge check there). The HTTP status check runs only when the act ends in its own tab or one it opened: an
+  opener that existed before the act holds a page the act did not load (R2-1). Caught in `act` from the action before
+  its settle (V146-1: `type` mid-text, a pointer move the user cut short): the same switch, then exit 1 `error: the tab
+  closed before <command> finished: …`, since abx cannot tell how much reached the page. No open opener → `error: this tab closed and no tab that
   opened it is open; …`, and the next command opens a new window. Anywhere else (a read command such as `wait`, or
   an act's reads before its action or after its settle) → exit 1 `error: this tab closed; the next command continues
   in the tab that opened it …` (V146-2), and the next command does.
