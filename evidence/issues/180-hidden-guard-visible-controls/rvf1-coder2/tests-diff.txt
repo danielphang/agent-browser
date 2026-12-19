@@ -1,0 +1,329 @@
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py   (the branch's own commits since the tests commit)
+commit a7450d7b47d632fe4b84f69e360a64833d2e0bc0
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 05:46:35 2026 -0800
+
+    test(abx): a link or label an overflow:hidden box clips away is refused as hidden (#180 RV1)
+    
+    checks.html gets a height:0;overflow:hidden link and a sr-only toggle whose
+    label sits in a height:0;overflow:hidden box. New check 240: both are refused
+    as `not clickable (hidden)` with no wheel, nothing pressed and nothing changed.
+    Before the fix both are refused as `covered by section` after abx wheels the
+    page (evidence/issues/180-hidden-guard-visible-controls/rvf1-coder2/red-checks-before.txt).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 44247e34..70cba2ce 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -648,6 +648,8 @@ ALL_CHECKS = [
+     "(#180 C1)",
+     "hidden guard: a disabled sr-only toggle is refused (`not clickable (hidden)`) with nothing pressed, its label "
+     "included, and nothing changed (#180, #277)",
++    "hidden guard: a height:0;overflow:hidden link and a sr-only toggle whose label sits in a height:0;overflow:hidden "
++    "box are refused (`not clickable (hidden)`), with no wheel, nothing pressed and nothing changed (#180 RV1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1864,6 +1866,13 @@ def check_hidden_guard():
+     r = click("checkbox", "Locked alerts", "locked")
+     check(ALL_CHECKS[239], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+           and not r["changes"] and r["value"] == "unchecked", f"locked={r}", "abx click guard D9; #180, #277")
++    w0 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
++    got = {"lnkclip": click("link", "Free lesson", "lnkclip"), "clipbox": click("checkbox", "Clipped alerts", "clipbox")}
++    w1 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
++    check(ALL_CHECKS[240], w0 is not None and w1 == w0 and got["clipbox"]["value"] == "unchecked"
++          and all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
++                  and not r["changes"] for r in got.values()),
++          f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 RV1")
+ 
+ 
+ FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+
+commit 6d1b902da20d1499b5e5cba2e6548b59f6ca8b3d
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 03:03:54 2026 -0800
+
+    test(abx): a Rails-written sr-only toggle is clicked through its label; a disabled one is refused (#180 C1)
+    
+    checks.html gains the sr-only toggle as Rails' check_box writes it (a hidden input
+    holding the unchecked value comes first in the label) and a disabled sr-only toggle.
+    t_abx.py checks 238 and 239 (added lines only): the first is clicked through its
+    label and ticked, the second is refused as `hidden` with no press on its label, as
+    on main. Red before the fix on the same shapes: c2-coder/repro-merged-before.txt.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 00bbd49e..44247e34 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -643,6 +643,11 @@ ALL_CHECKS = [
+     "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
+     "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
+     "pressed or changed (#180 V2)",
++    "hidden guard: a sr-only toggle whose label also holds Rails' hidden input (the unchecked value) is clicked through "
++    "its label (`clicked its label`); the page logs the press on the label, a trusted change and the box ticked "
++    "(#180 C1)",
++    "hidden guard: a disabled sr-only toggle is refused (`not clickable (hidden)`) with nothing pressed, its label "
++    "included, and nothing changed (#180, #277)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1854,6 +1859,11 @@ def check_hidden_guard():
+           and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
+           and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
++    r = click("checkbox", "Email alerts", "email")
++    check(ALL_CHECKS[238], ticked(r, "email", "emaillbl"), f"email={r}", "abx click guard D9; #180 C1")
++    r = click("checkbox", "Locked alerts", "locked")
++    check(ALL_CHECKS[239], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
++          and not r["changes"] and r["value"] == "unchecked", f"locked={r}", "abx click guard D9; #180, #277")
+ 
+ 
+ FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+
+commit 5956b9e3f40649fb864914e217ba811978c3de6d
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 05:55:07 2026 -0800
+
+    test(abx): an opacity:0 checkbox beside shown text it does not overlap stays refused (#180 R1)
+    
+    STYLE_JS lets a see-through checkbox through only when something shown in its parent
+    is drawn under it by at least 4x4. No fixture pinned that overlap test: the only
+    negative, #hpcheck, has an empty parent, so dropping the test passed every check.
+    checks.html gains #hpbeside (opacity:0, no label, a text span beside it) and check
+    140 asserts it is refused with nothing pressed. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 160b8d75..4c4708da 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -817,6 +817,7 @@ def check_hidden_guard():
+                                for el, r in got.items()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+     got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
++           "hpbeside": click("checkbox", "Send me offers", "hpbeside"),
+            "terms": click("checkbox", "I agree to the terms", "terms")}
+     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+
+commit 73f2f4f7aaa71244e2160df43dd2903890f8045f
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 04:36:24 2026 -0800
+
+    test(abx): guard what a click presses for a ref, record the opacity label route (#180 rf1)
+    
+    r1-verifier V2: nothing tested a redirected node that fails the guard. A
+    mutant that pressed the label or the empty-box content with no guard passed
+    all 662 unit tests and t_abx checks 137-140. checks.html gains a sr-only
+    checkbox whose label is under an overlay and a display:contents link whose
+    only box is opacity:0; t_abx check 141 asserts both are refused with nothing
+    pressed (added lines only).
+    
+    r1-verifier V1: an opacity:0 checkbox over nothing with a shown label is
+    pressed through that label. DECISIONS.md (#180 Cost), REPORT.md, design.md
+    now say so; TELLS D9 lists check 141.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 857ef841..160b8d75 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -445,6 +445,9 @@ ALL_CHECKS = [
+     "a block around a float) are clicked by their own ref and followed (#180)",
+     "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
+     "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
++    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
++    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
++    "pressed or changed (#180 V2)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -818,6 +821,11 @@ def check_hidden_guard():
+     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
++    got = {"cov": click("checkbox", "Covered toggle", "cov"), "lnkhp": click("link", "Free round", "lnkhp")}
++    check(ALL_CHECKS[141], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
++          and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
++          and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
++          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
+ 
+ 
+ FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+
+commit 1cd129ba40a56804289618f6f2fbc3762c44aa25
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 03:56:53 2026 -0800
+
+    fix(abx): click presses what a person sees for see-through, label-drawn and empty-box controls (#180)
+    
+    Before the guard, the page names the node a person presses for a ref
+    (TARGET_JS) and that node takes the whole guard: a checkbox or radio
+    that is hidden, clipped or pointer-events:none is pressed on its first
+    shown label holding no other control (click prints `clicked its
+    label`); an element whose own box has no area is pressed on its first
+    descendant box of at least 4x4. A checkbox or radio over a shown box its
+    parent draws ignores its own opacity, and Tab.box takes the first quad
+    of at least 4x4 (an inline label's first quad was its 1x1 hidden input).
+    D9 tradeoff recorded in DECISIONS.md and TELLS.md.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_click_target.py b/abx/tests/test_click_target.py
+index c026815e..b0747c2c 100644
+--- a/abx/tests/test_click_target.py
++++ b/abx/tests/test_click_target.py
+@@ -103,3 +103,22 @@ def test_click_says_when_it_pressed_the_label(monkeypatch, target, lines):
+     asyncio.run(run.cmd_click())
+     assert run.lines == lines
+     assert len(presses(run.cdp)) == 1 and inside(presses(run.cdp)[0], target or 5)
++
++
++class InlineLabelCDP(FakeCDP):
++    """Node 9 is an inline <label> as Chrome reports it: its quads are its pieces in order, and the first is its 1x1
++    visually hidden input (checks.html's sr-only toggle, measured: evidence/issues/180-*/r1-coder/quads.txt)."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method == "DOM.getContentQuads" and params["backendNodeId"] == 9:
++            self.sent.append((method, params))
++            return {"quads": [[11, 143, 12, 143, 12, 144, 11, 144], [12, 144, 56, 144, 56, 168, 12, 168],
++                              [56, 146, 133, 146, 133, 163, 56, 163]]}
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_an_inline_label_is_pressed_on_its_first_piece_a_person_could_press():
++    cdp = InlineLabelCDP(9)
++    assert asyncio.run(Tab(cdp, "T", "S").click_node(5))
++    (x, y), = presses(cdp)
++    assert 12 <= x <= 56 and 144 <= y <= 168
+
+$ git show --remerge-diff 171aef0 -- abx/tests stealth-check/t_abx.py   (the one merge with main; ruled by r4-verifier in DECISIONS.md)
+commit 171aef08d2f30dac4c5978cae88f21da877f8c7f
+Merge: 14eaf2b2 ee5afb3d
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 03:03:22 2026 -0800
+
+    Merge origin/main into issue/180-hidden-guard-visible-controls
+    
+    Conflicts, both sides kept:
+    - abx/abx/page.py click_node: main's docstring and guard (#182, #277, #287, #346) with
+      the branch's TARGET_JS redirect before it.
+    - DESIGN-abx.md click guard paragraph: the branch's TARGET_JS sentences, then main's
+      sideways-strip sentences (#182).
+    - DECISIONS.md: main's appended entries, then the branch's #180 entry.
+    - stealth-check/t_abx.py: main's ALL_CHECKS entries keep their indices; the branch's
+      five #180 checks move to the end (137-141 -> 233-237) and check_hidden_guard
+      follows, renumbered; its call runs after main's 10r as 10s.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 0ffcd0fd..00bbd49e 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -464,19 +464,6 @@ ALL_CHECKS = [
+     "checked, expanded) (#178)",
+     "snapshot: links named by aria-label keep their visible text on a line under them (#178)",
+     "snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
+-<<<<<<< 14eaf2b2 (evidence for #180: r3 gatekeeper (gates, test diff, spot-check, verdict, REPORT.md regenerated))
+-    "hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by "
+-    "their own ref; the page logs the press on them, a trusted change and the box ticked (#180)",
+-    "hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label "
+-    "(`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)",
+-    "hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, "
+-    "a block around a float) are clicked by their own ref and followed (#180)",
+-    "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
+-    "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
+-    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
+-    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
+-    "pressed or changed (#180 V2)",
+-=======
+     "strip: `Dec 8`, past the right edge of a 700 px overflow-x:auto strip inside the viewport, is clicked after abx "
+     "wheels the strip sideways: the page shows `picked 8` and saw wheel input on x only (#182)",
+     "strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: the page shows `picked 25` and "
+@@ -645,7 +632,17 @@ ALL_CHECKS = [
+     "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+     "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+     "opener with the picked seat, and no page was added (#146)",
+->>>>>>> ee5afb3d (fix(abx): a tab that closes continues in its opener (#146) (#232))
++    "hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by "
++    "their own ref; the page logs the press on them, a trusted change and the box ticked (#180)",
++    "hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label "
++    "(`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)",
++    "hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, "
++    "a block around a float) are clicked by their own ref and followed (#180)",
++    "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
++    "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
++    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
++    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
++    "pressed or changed (#180 V2)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1837,23 +1834,23 @@ def check_hidden_guard():
+     boxes = {"twilight": ("checkbox", "Twilight rate", "twilight"), "row3": ("checkbox", "Select row 3", "row3"),
+              "dark": ("checkbox", "Dark mode", "darklbl"), "p2": ("radio", "2 players", "p2lbl")}
+     got = {el: click(role, name, el) for el, (role, name, _) in boxes.items()}
+-    for i, els in [(137, ["twilight", "row3"]), (138, ["dark", "p2"])]:
++    for i, els in [(233, ["twilight", "row3"]), (234, ["dark", "p2"])]:
+         check(ALL_CHECKS[i], o.code == 0 and all(ticked(got[el], el, boxes[el][2]) for el in els),
+               f"open exit={o.code} " + " ".join(f"{el}={got[el]}" for el in els), "abx click guard D9; #180")
+     links = {"lnkimg": ("Course photo", "#img"), "lnkabs": ("Book tee times", "#abs"),
+              "lnkcontents": ("Tee sheet", "#contents"), "lnkblock": ("Pebble Beach, 18 holes", "#block")}
+     got = {el: click("link", name, el) for el, (name, _) in links.items()}
+-    check(ALL_CHECKS[139], all(r["exit"] == 0 and r["downs"] == [el] and r["url"].endswith(links[el][1])
++    check(ALL_CHECKS[235], all(r["exit"] == 0 and r["downs"] == [el] and r["url"].endswith(links[el][1])
+                                for el, r in got.items()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+     got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
+            "hpbeside": click("checkbox", "Send me offers", "hpbeside"),
+            "terms": click("checkbox", "I agree to the terms", "terms")}
+-    check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
++    check(ALL_CHECKS[236], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+     got = {"cov": click("checkbox", "Covered toggle", "cov"), "lnkhp": click("link", "Free round", "lnkhp")}
+-    check(ALL_CHECKS[141], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
++    check(ALL_CHECKS[237], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
+           and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
+           and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
+@@ -3037,10 +3034,6 @@ def run_checks():
+     check_sticky()
+     # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
+     check_roles()
+-<<<<<<< 14eaf2b2 (evidence for #180: r3 gatekeeper (gates, test diff, spot-check, verdict, REPORT.md regenerated))
+-    # 10i see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
+-    check_hidden_guard()
+-=======
+     # 10i an item scrolled out of a strip that scrolls sideways (#182) ---------------------------------------------------
+     check_strip()
+     # 10j clicks between two links along the viewport's top edge never take the pointer out of the document (#183) -----
+@@ -3061,7 +3054,8 @@ def run_checks():
+     check_scroll_focused_field()
+     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
+     check_scroll_after_click()
+->>>>>>> ee5afb3d (fix(abx): a tab that closes continues in its opener (#146) (#232))
++    # 10s see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
++    check_hidden_guard()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+
+$ git diff 57886c0a HEAD --numstat -- abx/tests stealth-check/t_abx.py   (this fix wave: added, removed)
+9	0	stealth-check/t_abx.py
+$ git diff 57886c0a HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed test lines in this fix wave)
+0

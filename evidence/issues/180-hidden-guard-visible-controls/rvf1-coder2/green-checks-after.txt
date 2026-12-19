@@ -1,0 +1,171 @@
+$ python3 repro.py <worktree abx with the RV1 fix> checks <worktree stealth-check/www>  (2026-12-19 05:52:38)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-c536u_ll
+$ abx open http://127.0.0.1:8794/checks.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/checks.html title=checks
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e5]
+- checkbox "Twilight rate" [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- checkbox "Email alerts" [e20]
+- StaticText "Email alerts" [e21]
+- radio "1 player" (checked) [e23]
+- radio "2 players" [e25]
+- radio "3 players" [e27]
+- link "Course photo" [e30] -> http://127.0.0.1:8794/checks.html#img
+- link "Book tee times" [e32] -> http://127.0.0.1:8794/checks.html#abs
+- link "Tee sheet" [e69] -> http://127.0.0.1:8794/checks.html#contents
+- link "Pebble Beach, 18 holes" [e36] -> http://127.0.0.1:8794/checks.html#block
+- checkbox "Keep me posted" [e39]
+- checkbox "Send me offers" [e40]
+- StaticText "Send me offers" [e41]
+- checkbox "I agree to the terms" [e42]
+- StaticText "I agree to the" [e43]
+- link "terms" [e44] -> http://127.0.0.1:8794/checks.html#terms
+- checkbox "Locked alerts" (disabled) [e46]
+- StaticText "Locked alerts" [e47]
+- checkbox "Covered toggle" [e49]
+- StaticText "Covered toggle" [e50]
+- link "Free round" [e73] -> http://127.0.0.1:8794/checks.html#trap
+- link "Free lesson" [e55] -> http://127.0.0.1:8794/checks.html#clip
+- checkbox "Clipped alerts" [e58]
+- StaticText "Clipped alerts" [e59]
+- StaticText "Shown where the clipped link and toggle would be" [e61]
+
+# target link 'Free lesson': snapshot line '- link "Free lesson" [e55] -> http://127.0.0.1:8794/checks.html#clip'
+$ abx click e55
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-c536u_ll/home/runs/2026-12-19/055243-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e100]
+- checkbox "Twilight rate" [e7]
+- StaticText "Twilight rate" [e9]
+- checkbox "Select row 3" [e13]
+- StaticText "Row 3: 7:40 AM" [e16]
+- checkbox "Dark mode" [e18]
+- StaticText "Dark mode" [e19]
+- checkbox "Email alerts" [e20]
+- StaticText "Email alerts" [e21]
+- radio "1 player" (checked) [e23]
+- radio "2 players" [e25]
+- radio "3 players" [e27]
+- link "Course photo" [e30] -> http://127.0.0.1:8794/checks.html#img
+- link "Book tee times" [e32] -> http://127.0.0.1:8794/checks.html#abs
+- link "Tee sheet" [e69] -> http://127.0.0.1:8794/checks.html#contents
+- link "Pebble Beach, 18 holes" [e36] -> http://127.0.0.1:8794/checks.html#block
+- checkbox "Keep me posted" [e39]
+- checkbox "Send me offers" [e40]
+- StaticText "Send me offers" [e41]
+- checkbox "I agree to the terms" [e42]
+- StaticText "I agree to the" [e43]
+- link "terms" [e44] -> http://127.0.0.1:8794/checks.html#terms
+- checkbox "Locked alerts" (disabled) [e46]
+- StaticText "Locked alerts" [e47]
+- checkbox "Covered toggle" [e49]
+- StaticText "Covered toggle" [e50]
+- link "Free round" [e73] -> http://127.0.0.1:8794/checks.html#trap
+- link "Free lesson" [e55] -> http://127.0.0.1:8794/checks.html#clip
+- checkbox "Clipped alerts" [e58]
+- StaticText "Clipped alerts" [e59]
+- StaticText "Shown where the clipped link and toggle would be" [e61]
+
+$ abx open http://127.0.0.1:8794/checks.html
+[exit 0]
+ok
+url=http://127.0.0.1:8794/checks.html title=checks
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e104]
+- checkbox "Twilight rate" [e106]
+- StaticText "Twilight rate" [e108]
+- checkbox "Select row 3" [e112]
+- StaticText "Row 3: 7:40 AM" [e115]
+- checkbox "Dark mode" [e117]
+- StaticText "Dark mode" [e118]
+- checkbox "Email alerts" [e119]
+- StaticText "Email alerts" [e120]
+- radio "1 player" (checked) [e122]
+- radio "2 players" [e124]
+- radio "3 players" [e126]
+- link "Course photo" [e129] -> http://127.0.0.1:8794/checks.html#img
+- link "Book tee times" [e131] -> http://127.0.0.1:8794/checks.html#abs
+- link "Tee sheet" [e168] -> http://127.0.0.1:8794/checks.html#contents
+- link "Pebble Beach, 18 holes" [e135] -> http://127.0.0.1:8794/checks.html#block
+- checkbox "Keep me posted" [e138]
+- checkbox "Send me offers" [e139]
+- StaticText "Send me offers" [e140]
+- checkbox "I agree to the terms" [e141]
+- StaticText "I agree to the" [e142]
+- link "terms" [e143] -> http://127.0.0.1:8794/checks.html#terms
+- checkbox "Locked alerts" (disabled) [e145]
+- StaticText "Locked alerts" [e146]
+- checkbox "Covered toggle" [e148]
+- StaticText "Covered toggle" [e149]
+- link "Free round" [e172] -> http://127.0.0.1:8794/checks.html#trap
+- link "Free lesson" [e154] -> http://127.0.0.1:8794/checks.html#clip
+- checkbox "Clipped alerts" [e157]
+- StaticText "Clipped alerts" [e158]
+- StaticText "Shown where the clipped link and toggle would be" [e160]
+
+# target checkbox 'Clipped alerts': snapshot line '- checkbox "Clipped alerts" [e157]'
+$ abx click e157
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-c536u_ll/home/runs/2026-12-19/055246-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8794/checks.html · checks
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e199]
+- checkbox "Twilight rate" [e106]
+- StaticText "Twilight rate" [e108]
+- checkbox "Select row 3" [e112]
+- StaticText "Row 3: 7:40 AM" [e115]
+- checkbox "Dark mode" [e117]
+- StaticText "Dark mode" [e118]
+- checkbox "Email alerts" [e119]
+- StaticText "Email alerts" [e120]
+- radio "1 player" (checked) [e122]
+- radio "2 players" [e124]
+- radio "3 players" [e126]
+- link "Course photo" [e129] -> http://127.0.0.1:8794/checks.html#img
+- link "Book tee times" [e131] -> http://127.0.0.1:8794/checks.html#abs
+- link "Tee sheet" [e168] -> http://127.0.0.1:8794/checks.html#contents
+- link "Pebble Beach, 18 holes" [e135] -> http://127.0.0.1:8794/checks.html#block
+- checkbox "Keep me posted" [e138]
+- checkbox "Send me offers" [e139]
+- StaticText "Send me offers" [e140]
+- checkbox "I agree to the terms" [e141]
+- StaticText "I agree to the" [e142]
+- link "terms" [e143] -> http://127.0.0.1:8794/checks.html#terms
+- checkbox "Locked alerts" (disabled) [e145]
+- StaticText "Locked alerts" [e146]
+- checkbox "Covered toggle" [e148]
+- StaticText "Covered toggle" [e149]
+- link "Free round" [e172] -> http://127.0.0.1:8794/checks.html#trap
+- link "Free lesson" [e154] -> http://127.0.0.1:8794/checks.html#clip
+- checkbox "Clipped alerts" [e157]
+- StaticText "Clipped alerts" [e158]
+- StaticText "Shown where the clipped link and toggle would be" [e160]
+
+RESULT 'Free lesson': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/checks.html · checks']
+RESULT 'Clipped alerts': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/checks.html · checks']
+[exit 0]
