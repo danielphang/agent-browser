@@ -1,0 +1,15 @@
+$ git log -p --first-parent --no-merges 25ff6544..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^[-+][^-+]"
+0
+$ git diff --numstat origin/main...HEAD -- abx stealth-check/t_abx.py
+42	0	stealth-check/t_abx.py
+$ grep -n "ALL_CHECKS\[23[3-6]\]" stealth-check/t_abx.py
+1755:    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+1763:    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+3074:    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+3081:    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+$ index of settings names in ALL_CHECKS
+233 pacing: back-to-back acts on one site wait (waited_s > 0)
+234 pacing: acts on one site >= FLOOR_S apart (action log and page keydown
+235 settings: on settings.html, `click` a switch (a checkbox input, a butt
+236 settings: after a `click` on a switch and none on Save, `wait --text "
+len 237
