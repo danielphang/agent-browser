@@ -3389,7 +3389,9 @@ Undo: revert 313acb1.
   monitor and the harness's front restore compare the front app with that pid.
 - **Evidence.** On a throwaway Chrome (port 9350, three local pages), the old pattern matched the browser and 11
   helpers. The new one matches one pid, which is also the CDP listener and the SingletonLock pid
-  (`evidence/issues/271-chrome-main-pid/r1-coder/real-chrome-pids.txt`).
+  (`evidence/issues/271-chrome-main-pid/r1-coder/real-chrome-pids.txt`). `pgrep` lists pids in ascending order, and
+  pids wrap: a process started at 21:00:21 holds pid 370 and is listed before one started at 21:00:12 with pid 99909
+  (`r1-coder/pgrep-order.txt`). A helper started after a wrap gets a lower pid than the browser.
 - **Kept.** The new pattern accepts the flags in any order, as the old one did. The cleanup `pkill -f
   user-data-dir=<profile>` still matches the helpers, which it is meant to kill.
 - **Test lines.** After the tests commit 82eb6233, `stealth-check/t_abx.py` changes one existing line, the `pgrep`
