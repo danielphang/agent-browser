@@ -1,0 +1,64 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave rf1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 270 (body; no comments)",
+    "gh pr view 376 (title, body)",
+    "evidence/issues/270-unreported-checks/r1-verifier/verdict.json, mutations.txt, mutate.py, removed-calls.diff, analysis-scratch-main.txt, analysis-scratch-branch.txt, integration-scratch-main.txt, integration-scratch-branch.txt",
+    "evidence/issues/270-unreported-checks/r1-coder/verdict.json, integration.txt (head/tail), tests-commit.txt",
+    "evidence/issues/270-unreported-checks/REPORT.md",
+    "abx/tests/test_it_status.py",
+    "stealth-check/t_abx.py (check, record, fail_unreported, ALL_CHECKS)",
+    "DECISIONS.md (#270 entries)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at b1216e54 (87276f58 + the rf1 test): 845 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration run t_abx.py on the branch, lane A2, screen locked (t_abx.py and abx/ unchanged since 87276f58; rf1 adds only a unit test): SUMMARY 220 PASS, 0 FAIL, 6 not exercised, 748 INFO, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration run reports all 222 ALL_CHECKS names verbatim and no 'not reported' row (names_reported.py over it/results.json)",
+      "result": "pass",
+      "evidence": "integration-names.txt"
+    },
+    {
+      "name": "tests diff of this fix wave (87276f58..b1216e54 -- abx/tests stealth-check/t_abx.py): 9 lines added to abx/tests/test_it_status.py, 0 removed or changed, no merge commits on the branch; the 3 earlier t_abx.py changes are ruled in DECISIONS.md by the r1 verifier",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "V1 fixed: reproduced first (at 87276f58 the r1 verifier's prefix-match mutant of fail_unreported passed all 14 tests in test_it_status.py, repro-prefix-survives.txt); with the new test the prefix mutant fails (1 failed, 14 passed), the unmutated tree passes 15, and the lenient mutant is still killed",
+      "result": "pass",
+      "evidence": "mutations.txt"
+    },
+    {
+      "name": "focus checks of the branch run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 6 lock NOT-EXERCISED rows, the same 6 as the r1 runs"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "test coverage (left as is)",
+      "location": "stealth-check/t_abx.py run_checks' fail_unreported() call",
+      "claim": "Still true: the nocall mutant passes test_it_status.py (mutations.txt). Not in this wave's findings list; the r1 verifier rated it a nit and called leaving it to the integration run defensible.",
+      "evidence": "mutations.txt (mutation nocall: 15 passed)",
+      "reproduced": true
+    }
+  ],
+  "summary": "Fix wave rf1 for #270 closes verifier finding V1 with one added test and no code change. At 87276f58, the r1 verifier's prefix-match mutant of fail_unreported() passed all 14 tests in test_it_status.py (repro-prefix-survives.txt). Commit b1216e54 adds a test that reports every ALL_CHECKS name but 'back' and expects exactly one new row, FAIL back. The prefix mutant now fails it, and the unmutated tree passes 15 of 15 (mutations.txt). Full unit suite: 845 passed (unit.txt). Integration on a locked screen: 220 PASS, 0 FAIL, 6 not exercised, exit 0, all 222 names reported verbatim (integration.txt, integration-names.txt). The test diff only adds lines (tests-untouched.txt), so it needs no ruling. No abx code, CDP method or allowlist entry changed, so no new tell. REPORT.md and the PR body now record the pinning test, the r1 verifier's test-change ruling and its main-vs-branch run. No-comments pass: the diff adds no comments."
+}

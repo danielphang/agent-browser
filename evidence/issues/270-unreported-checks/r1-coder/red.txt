@@ -1,0 +1,52 @@
+$ cd abx && uv run pytest -q tests/test_it_status.py | grep -v '^(PASS|NOT-EXERCISED|FAIL|INFO) '   # HEAD dd3b3f3b (origin/main) + the uncommitted tests; the grep drops the harness lines each test prints
+...........FFF                                                           [100%]
+=================================== FAILURES ===================================
+______________ test_checks_the_run_never_reported_fail_it_by_name ______________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-270/stealth-check/t_abx.py'>
+capsys = <_pytest.capture.CaptureFixture object at 0x1090fce90>
+
+    def test_checks_the_run_never_reported_fail_it_by_name(t, capsys):
+        t.PRE_FRONT["bundle"] = "com.apple.Terminal"
+        skipped = set(t.ALL_CHECKS[219:222]) | {t.ALL_CHECKS[3]}
+        report_all_but(t, skipped)
+        capsys.readouterr()
+>       t.fail_unreported()
+        ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'fail_unreported'
+
+tests/test_it_status.py:99: AttributeError
+______ test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen ______
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-270/stealth-check/t_abx.py'>
+
+    def test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen(t):
+        t.PRE_FRONT["bundle"] = LOCKED
+        report_all_but(t, {FOCUS, FRONTMOST})
+>       t.fail_unreported()
+        ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'fail_unreported'
+
+tests/test_it_status.py:110: AttributeError
+----------------------------- Captured stdout call -----------------------------
+______________ test_a_run_that_reported_every_check_gains_no_row _______________
+
+t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-270/stealth-check/t_abx.py'>
+
+    def test_a_run_that_reported_every_check_gains_no_row(t):
+        t.PRE_FRONT["bundle"] = LOCKED
+        report_all_but(t, {OTHER})
+        t.check(OTHER, False)
+        before = list(t.RESULTS)
+>       t.fail_unreported()
+        ^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't_abx_under_test' has no attribute 'fail_unreported'
+
+tests/test_it_status.py:121: AttributeError
+----------------------------- Captured stdout call -----------------------------
+=========================== short test summary info ============================
+FAILED tests/test_it_status.py::test_checks_the_run_never_reported_fail_it_by_name
+FAILED tests/test_it_status.py::test_a_focus_check_the_run_never_reported_fails_on_a_locked_screen
+FAILED tests/test_it_status.py::test_a_run_that_reported_every_check_gains_no_row
+3 failed, 11 passed in 0.06s
+[exit 1]
