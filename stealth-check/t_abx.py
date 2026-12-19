@@ -220,7 +220,7 @@ def latest_per_page():
 
 
 def in_window(items, r, pad_ms=300):
-    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+    return [i for i in items if r.t0 * 1000 <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
 
 
 def clicks_in(r):

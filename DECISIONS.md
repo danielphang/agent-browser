@@ -3863,3 +3863,23 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Why.** The finding names only the report, which the gatekeeper writes before every merge. The same reviewer found
   the code correct and every test change ruled (`r2-review/verdict.json`).
 - **Undo.** Revert the #307 squash commit, or reopen the finding as a new issue.
+
+## #209: a command's event window in the integration harness opens at the command's start (2026-12-19, #209, burn-down loop 5, r1 coder)
+- **What.** `in_window` in `stealth-check/t_abx.py` counted the probe page's events from 300 ms before a command's
+  `t0` to 300 ms after its `t1`. It now counts them from `t0`. The trailing 300 ms stays. The change covers every
+  caller: `keys_in`, `clicks_in`, the range check's change events and the non-ASCII check's input events.
+- **Why.** The page stamps each event with `Date.now()` and the harness takes `t0` with `time.time()` just before it
+  starts `uv run abx`. Both read the system clock, so an event stamped before `t0` came from an earlier command. Each
+  time the previous `abx type`'s last keyup came less than 300 ms before the next command's `t0`, that keyup failed
+  the focusable-icon check (#164 V1) or the custom-select check (#164 RV1). The same lead pad can put the previous
+  command's last mousedown into a `not clicks_in(r)` check, so the fix goes in `in_window` and covers every caller.
+- **Evidence.** `evidence/issues/209-key-window-prev-keyup/r1-coder/`: `red.txt` and `unit.txt` (the new
+  `abx/tests/test_it_key_window.py`, failing on main and passing on the branch), and `replay.txt`. The replay fed 393
+  recorded runs to main's and the branch's harness. Main's harness reproduces all 83 recorded focusable-icon FAILs
+  and 51 of the 52 recorded custom-select FAILs, and the branch's harness passes those 134. The other custom-select
+  FAIL comes from a red run that sent no keys, and it fails on the branch too. Across every command of every run, the
+  branch drops 1925 events that main counted, each inside the previous command's window. The earliest event a command
+  caused came 116 ms after its `t0`.
+- **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
+  verifier's ruling.
+- **Undo.** Revert the #209 squash commit.
