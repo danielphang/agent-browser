@@ -2263,6 +2263,23 @@ Undo: revert 313acb1.
   (`evidence/issues/273-wait-text-whitespace/r2-verifier/test-change.txt`). Only the wait expression has
   `.includes("`; the other `.includes(` calls in page.py take no string literal. No assertion changed. Undo: revert
   2a11bfc2 together with 319efa6a.
+- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `abx/tests/test_slow_page.py`, three
+  changed lines in d8783c10. Main's #235 fake Chrome answered wait's expression only when it starts with
+  `(TEXT_JS).includes(`. The new fake answers any expression that holds `TEXT_JS` and `.includes(`, and reads the
+  JSON string right after the first `.includes(`. Why it is not a weakening: #273's expression starts with `(' ' + `,
+  so with the old fake `test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation` fails at the head; the
+  new fake passes all 9 tests on main's code, so the change alone moves no result; and the fake still decides by the
+  string, since that test fails when it asks for `took 18`, which the page does not have
+  (`evidence/issues/273-wait-text-whitespace/r4-verifier/ruling-mutations.txt`, variants A, B and C). `TEXT_JS` has
+  no `.includes(` of its own, so the first one is wait's. No assertion changed. Undo: revert d8783c10 together with
+  cda09b30.
+- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `stealth-check/t_abx.py`, the conflict
+  resolution in merge eca30258. The #273 check name moves from `ALL_CHECKS[176]` to the end of the list, and
+  `check_wait_spaces` reports it as `ALL_CHECKS[230]`. Why: main added checks that use indices 176 to 229. The name's
+  text is unchanged and every line from main is kept: at the head, index 230 is the #273 name and index 176 is main's
+  #274 name (`r4-verifier/t_abx-index-ruling.txt`, `r4-verifier/tests-untouched.txt`). Four integration runs at the
+  head report the #273 check PASS under that name (`r4-verifier/integration-flake.txt`). Undo: revert the #273
+  squash commit.
 
 ## Test-change ruling: abx/tests/CONTRACT.md:50 in #274 (2026-12-07, burn-down loop 4, r2 verifier)
 - **What.** Fix wave rf1 (4283f3c7, finding V2) adds the words `required, invalid,` to the `format_snapshot` row's
