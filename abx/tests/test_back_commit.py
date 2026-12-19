@@ -172,3 +172,17 @@ def test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed(back):
     lines, secs = back(commit_s=0, same_doc=True, opaque=True)
     assert f"url={L} title=Page L" in lines, lines
     assert secs < 1.5
+
+
+def test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits(back, monkeypatch):
+    """S is a sign-in page that Chrome fetches again on the back, and its server sends the signed-in user on (302) to
+    L, the page being left. The back commits a new document (here S's) at L's URL, so only the document shows that it
+    committed (c2-coder/repro-*.jsonl rows R: main and the branch print the account page's url= in 1.1-1.2 s)."""
+    class SignedIn(Chrome):
+        def value(self, expr):
+            v = super().value(expr)
+            return [L if x == S else x for x in v] if self.shown[0] == S and isinstance(v, list) else v
+    monkeypatch.setattr(sys.modules[__name__], "Chrome", SignedIn)
+    lines, secs = back(commit_s=1.5)
+    assert f"url={L} title=Page S" in lines, lines
+    assert 1.5 <= secs < 3.0
