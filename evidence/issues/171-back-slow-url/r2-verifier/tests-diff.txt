@@ -1,0 +1,30 @@
+$ git log --merges --oneline f97a3a2..HEAD
+[exit 0]
+$ git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---) " | grep -c "^-"   # removed/changed test lines
+0
+$ git log --stat --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py
+commit 9c7a99b68d5fe9fda0f18675c6748113d828e585
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 11:00:08 2026 -0800
+
+    tests for #171 V1: back from a page whose cross-site iframe has a slow beforeunload prints the page it went back to
+    
+    Chrome answers Page.navigateToHistoryEntry when it takes the back, then waits for every frame's beforeunload before it
+    starts the navigation. A cross-site iframe runs its handler in its own process, so the page being left keeps answering,
+    calm and complete, and settle stops on it (r1-verifier V1).
+    
+    - abx/tests/test_back_commit.py: real Run/cmd_back and Tab on a fake Chrome and clock. Red: a back that commits 1.5,
+      3 or 6 s late prints the page it left. Guards: a back/forward-cache back, a same-document back to an entry with the
+      same URL, and a back Chrome drops stay under 1.5-2 s.
+    - stealth-check/t_abx.py + www/backframe.html: the V1 case on real Chrome (red: rf1-coder/repro-red.jsonl, F rows).
+    
+    Additions only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/test_back_commit.py | 136 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        |  17 ++++++
+ 2 files changed, 153 insertions(+)
+$ git diff --stat 9c7a99b HEAD -- abx/tests stealth-check/t_abx.py   # fix wave after its tests commit
+[exit 0]

@@ -1,0 +1,43 @@
+$ cd abx && uv run pytest -q tests/test_back_commit.py   # new tests on the code before the fix (e33022b)
+........FF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed _
+
+back = <function back.<locals>.run at 0x108e81120>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108e247d0>
+
+    def test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed(back, monkeypatch):
+        """RV2-1: on an http page sent with Content-Security-Policy: sandbox (an opaque origin, where
+        navigation.currentEntry is null) the agent clicked a same-page link. The back returns to the page without its
+        #below in the same document: timeOrigin stays, and only the URL shows that it committed (c2-coder/repro-*.jsonl
+        rows P: main 1.1 s, the branch at e33022b 11.2 s). Here the fake's S is the page and its L the page at #below."""
+        here, url = sys.modules[__name__], L
+        monkeypatch.setattr(here, "S", url)
+        monkeypatch.setattr(here, "L", url + "#below")
+        monkeypatch.setitem(DOCS, url + "#below", DOCS[url])
+        lines, secs = back(commit_s=0, opaque=True)
+        assert f"url={url} title=Page L" in lines, lines
+>       assert secs < 1.5
+E       assert 11.07499999999999 < 1.5
+
+tests/test_back_commit.py:164: AssertionError
+______ test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed _______
+
+back = <function back.<locals>.run at 0x108eb4ea0>
+
+    def test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed(back):
+        """Once the back commits, the page answers exactly as before, and Chrome's history lists both entries with its
+        URL: an entry an opaque-origin page pushed with its own URL (navigation.currentEntry is null), or an iframe's
+        entry, when the agent clicked a link inside an iframe and the back moves only the iframe. url= is the same either
+        way (c2-coder/repro-*.jsonl rows Q and F: main 1.1 s, the branch at e33022b 11.1-11.3 s)."""
+        lines, secs = back(commit_s=0, same_doc=True, opaque=True)
+        assert f"url={L} title=Page L" in lines, lines
+>       assert secs < 1.5
+E       assert 11.07499999999999 < 1.5
+
+tests/test_back_commit.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed
+FAILED tests/test_back_commit.py::test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed
+2 failed, 8 passed in 0.17s
+exit=1

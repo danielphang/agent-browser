@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>Back test</title>
+<body>
+<h1>Back test</h1>
+<p>#171: with <code>?nostore</code> the server answers this page after 2 s with <code>Cache-Control: no-store</code>.</p>
+<p><a href="back.html?next">Next page</a></p>
+<p><a href="#below">Same-page link</a></p>
+<p id=below style="margin-top:1200px">Below</p>
+<script>
+const q = location.search;
+if (q.includes('next') && !q.includes('nocookie')) document.cookie = 'visit171=' + Date.now();
+if (q.includes('unload')) addEventListener('unload', () => {});
+if (q.includes('lock') && navigator.locks) navigator.locks.request('held171', () => new Promise(() => {}));
+if (q.includes('ws')) window.ws171 = new WebSocket('ws://127.0.0.1:9/');
+if (q.includes('bc')) window.bc171 = new BroadcastChannel('b171');
+addEventListener('pageshow', e => { document.title = 'Back test' + (e.persisted ? ' (restored)' : ''); });
+</script>
+</body>

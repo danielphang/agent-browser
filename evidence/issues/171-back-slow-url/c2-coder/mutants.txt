@@ -1,0 +1,69 @@
+$ python3 mutants.py   # each mutant on a copy of the fixed abx/abx/cli.py (settle first, then wait if still pending), tests/test_back_commit.py (11 tests)
+## mutant: gate removed (a same-URL back waits too)
+- return (new_url and await self.tab.read(ENTRY_JS, None, 0) == left
++ return (await self.tab.read(ENTRY_JS, None, 0) == left
+exit=1
+E       assert 10.968999999999989 < 1.5
+E       assert 10.968999999999989 < 1.5
+FAILED tests/test_back_commit.py::test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed
+FAILED tests/test_back_commit.py::test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed
+2 failed, 9 passed in 0.21s
+
+## mutant: location.href dropped from ENTRY_JS
+- ENTRY_JS = "[performance.timeOrigin, location.href]"
++ ENTRY_JS = "[performance.timeOrigin]"
+exit=1
+E       assert 10.968999999999989 < 1.5
+FAILED tests/test_back_commit.py::test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed
+1 failed, 10 passed in 0.12s
+
+## mutant: timeOrigin dropped from ENTRY_JS
+- ENTRY_JS = "[performance.timeOrigin, location.href]"
++ ENTRY_JS = "[location.href]"
+exit=1
+E       assert 10.972999999999987 < 3.0
+FAILED tests/test_back_commit.py::test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits
+1 failed, 10 passed in 0.12s
+
+## mutant: dropped-back check removed
+-  == left
+                        and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back)
++  == left)
+exit=1
+E       assert 11.124999999999991 < 2.0
+FAILED tests/test_back_commit.py::test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out
+1 failed, 10 passed in 0.12s
+
+## mutant: 10 s bound removed
+- while time.monotonic() < end and await pending():
++ while await pending():
+exit=1
+E       AssertionError: abx back still waiting after 60 s
+E       assert 60.19699999999958 < 60
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 10 passed in 0.14s
+
+## mutant: wait after a settle on the page being left removed
+- if await pending():
++ if False:
+exit=1
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       assert 10 <= 0.9249999999999999
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/l title=Page S' in ['url=http://x/l title=Page L']
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[1.5s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s-opaque-origin]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+FAILED tests/test_back_commit.py::test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits
+6 failed, 5 passed in 0.12s
+
+exit=0

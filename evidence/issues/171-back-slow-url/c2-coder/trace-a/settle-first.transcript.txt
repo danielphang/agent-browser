@@ -1,0 +1,149 @@
+$ abx open http://127.0.0.1:8793/back.html?nostore&c2=A1
+[exit 0] [6.36s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?nostore&c2=A1 title=Back test
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/inst-sf/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/inst-sf/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/inst-sf/abx
+Installed 7 packages in 6ms
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8793/back.html?nostore&c2=A1 · Back test
+- heading "Back test" [e3]
+- StaticText "#171: with" [e6]
+- StaticText "?nostore" [e7]
+- StaticText "the server answers this page after 2 s with" [e8]
+- StaticText "Cache-Control: no-store" [e9]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e10]
+- link "Next page" [e12] -> http://127.0.0.1:8793/back.html?next
+- link "Next page, no cookie" [e15] -> http://127.0.0.1:8793/back.html?next&nocookie
+- link "Same-page link" [e18] -> http://127.0.0.1:8793/back.html?nostore&c2=A1#below
+- StaticText "Below" [e21]
+--- stderr
+
+$ abx click e12
+[exit 0] [2.69s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?next title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.12s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+
+$ abx back
+[exit 0] [2.88s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?nostore&c2=A1 title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.12s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+
+$ abx open http://127.0.0.1:8793/back.html?nostore&c2=A2
+[exit 0] [3.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?nostore&c2=A2 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8793/back.html?nostore&c2=A2 · Back test
+- heading "Back test" [e69]
+- StaticText "#171: with" [e72]
+- StaticText "?nostore" [e73]
+- StaticText "the server answers this page after 2 s with" [e74]
+- StaticText "Cache-Control: no-store" [e75]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e76]
+- link "Next page" [e78] -> http://127.0.0.1:8793/back.html?next
+- link "Next page, no cookie" [e81] -> http://127.0.0.1:8793/back.html?next&nocookie
+- link "Same-page link" [e84] -> http://127.0.0.1:8793/back.html?nostore&c2=A2#below
+- StaticText "Below" [e87]
+--- stderr
+
+$ abx click e78
+[exit 0] [2.22s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?next title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.12s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+
+$ abx back
+[exit 0] [2.86s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?nostore&c2=A2 title=Back test
+--- stderr
+
+$ abx text
+[exit 0] [0.12s]
+--- stdout
+ok
+Back test
+
+#171: with ?nostore the server answers this page after 2 s with Cache-Control: no-store. "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back.
+
+Next page
+
+Next page, no cookie
+
+Same-page link
+
+Below
+--- stderr
+

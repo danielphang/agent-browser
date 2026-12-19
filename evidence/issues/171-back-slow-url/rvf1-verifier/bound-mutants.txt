@@ -1,0 +1,135 @@
+# rvf1 verifier: is R1 (the 10 s bound in cmd_back has no test) fixed? HEAD 81afc768b6f6c37f8cd848d1756402d01e0ac876.
+# Copies of abx at HEAD made with git archive in the scratchpad; each run uses the worktree's venv python with PYTHONPATH=<copy>/abx (abx.__file__ printed to prove which copy ran), 60 s wall timeout.
+# head = unchanged + one probe test appended (scratchpad only) that prints secs and lines for back() with no commit_s/drop_s.
+## mutant diff: nobound
+--- head/abx/abx/cli.py	2026-12-06 12:27:37
++++ nobound/abx/abx/cli.py	2026-12-06 12:28:52
+@@ -683,7 +683,7 @@
+             left = await self.tab.read(ENTRY_JS, None, 0)
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
+             end = time.monotonic() + 10
+-            while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
++            while (await self.tab.read(ENTRY_JS, None, 0) == left
+                    and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
+                 await asyncio.sleep(0.2)
+             await self.settle()
+## mutant diff: bound20
+--- head/abx/abx/cli.py	2026-12-06 12:27:37
++++ bound20/abx/abx/cli.py	2026-12-06 12:28:52
+@@ -682,7 +682,7 @@
+         async def go():
+             left = await self.tab.read(ENTRY_JS, None, 0)
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
+-            end = time.monotonic() + 10
++            end = time.monotonic() + 20
+             while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
+                    and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
+                 await asyncio.sleep(0.2)
+## mutant diff: bound5
+--- head/abx/abx/cli.py	2026-12-06 12:27:37
++++ bound5/abx/abx/cli.py	2026-12-06 12:28:52
+@@ -682,7 +682,7 @@
+         async def go():
+             left = await self.tab.read(ENTRY_JS, None, 0)
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
+-            end = time.monotonic() + 10
++            end = time.monotonic() + 5
+             while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
+                    and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
+                 await asyncio.sleep(0.2)
+
+## head: $ PYTHONPATH=head/abx python -m pytest -q -s tests/test_back_commit.py  (cwd head/abx)
+abx.__file__ = /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/head/abx/abx/__init__.py
+........PROBE secs=11.018 lines=['url=http://x/l title=Page L']
+.
+9 passed in 0.05s
+exit=0 wall=0.13s
+
+## nobound: $ PYTHONPATH=nobound/abx python -m pytest -q -s tests/test_back_commit.py  (cwd nobound/abx)
+abx.__file__ = /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/nobound/abx/abx/__init__.py
+.......F
+=================================== FAILURES ===================================
+_ test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left _
+back = <function back.<locals>.run at 0x10ad68b80>
+    def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
+>       lines, secs = back()
+                      ^^^^^^
+tests/test_back_commit.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_back_commit.py:108: in run
+    asyncio.run(go())
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_back_commit.py:107: in go
+    await r.cmd_back()
+abx/cli.py:690: in cmd_back
+    await self.act("act", go)
+abx/cli.py:276: in act
+    await fn()
+abx/cli.py:688: in go
+    await asyncio.sleep(0.2)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+s = 0.2
+    async def sleep(s):
+        now[0] += s
+>       assert now[0] < 60, "abx back still waiting after 60 s"
+E       AssertionError: abx back still waiting after 60 s
+E       assert 60.00499999999983 < 60
+tests/test_back_commit.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 7 passed in 0.12s
+exit=1 wall=0.20s
+
+## bound20: $ PYTHONPATH=bound20/abx python -m pytest -q -s tests/test_back_commit.py  (cwd bound20/abx)
+abx.__file__ = /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/bound20/abx/abx/__init__.py
+.......F
+=================================== FAILURES ===================================
+_ test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left _
+back = <function back.<locals>.run at 0x109244b80>
+    def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
+        lines, secs = back()
+        assert f"url={L} title=Page L" in lines
+>       assert 10 <= secs < 12
+E       assert 21.117999999999988 < 12
+tests/test_back_commit.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 7 passed in 0.06s
+exit=1 wall=0.14s
+
+## bound5: $ PYTHONPATH=bound5/abx python -m pytest -q -s tests/test_back_commit.py  (cwd bound5/abx)
+abx.__file__ = /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/bound5/abx/abx/__init__.py
+..F....F
+=================================== FAILURES ===================================
+_______ test_back_that_commits_late_prints_the_page_it_went_back_to[6s] ________
+back = <function back.<locals>.run at 0x106c9e020>, commit_s = 6.0
+opaque = False
+    @pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
+                             ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
+    def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
+        lines, secs = back(commit_s=commit_s, opaque=opaque)
+>       assert f"url={S} title=Page S" in lines, lines
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+tests/test_back_commit.py:117: AssertionError
+_ test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left _
+back = <function back.<locals>.run at 0x106c63b00>
+    def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
+        lines, secs = back()
+        assert f"url={L} title=Page L" in lines
+>       assert 10 <= secs < 12
+E       assert 10 <= 5.968000000000004
+tests/test_back_commit.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+2 failed, 6 passed in 0.06s
+exit=1 wall=0.14s

@@ -1,0 +1,73 @@
+# rvf1-coder R1: does the new test pin the 10 s bound in cmd_back? Worktree HEAD d261447 plus this wave's uncommitted test edit.
+# Copies of abx/ (rsync of the worktree, .venv excluded) in the session scratchpad; each runs on the worktree's uv env with PYTHONPATH set to the copy.
+#   branch       = the worktree as it stands (bound present, new test, fake-clock cap)
+#   mutant       = branch with 'time.monotonic() < end and' removed from cmd_back's wait loop
+#   mutant-nocap = mutant without the one fake-clock cap line, i.e. exactly the test the reviewer proposed
+# Wall timeout 30 s per run (perl alarm; exit 142 = killed by SIGALRM).
+
+## mutant.diff
+--- branch/abx/cli.py	2026-12-06 11:09:00
++++ mutant/abx/cli.py	2026-12-06 12:24:24
+@@ -683,7 +683,7 @@
+             left = await self.tab.read(ENTRY_JS, None, 0)
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
+             end = time.monotonic() + 10
+-            while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
++            while (await self.tab.read(ENTRY_JS, None, 0) == left
+                    and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
+                 await asyncio.sleep(0.2)
+             await self.settle()
+
+## nocap.diff
+--- branch/tests/test_back_commit.py	2026-12-06 12:24:13
++++ mutant-nocap/tests/test_back_commit.py	2026-12-06 12:24:24
+@@ -86,7 +86,6 @@
+ 
+     async def sleep(s):
+         now[0] += s
+-        assert now[0] < 60, "abx back still waiting after 60 s"
+ 
+     clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
+     for mod in (cli, page):
+
+## branch: $ PYTHONPATH=branch uv run --project $WT/abx python -m pytest -q -p no:cacheprovider tests/test_back_commit.py
+imported branch/abx/cli.py
+........                                                                 [100%]
+8 passed in 0.04s
+
+exit=0 wall=0 s
+
+## mutant: $ PYTHONPATH=mutant uv run --project $WT/abx python -m pytest -q -p no:cacheprovider tests/test_back_commit.py
+imported mutant/abx/cli.py
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_back_commit.py:107: in go
+    await r.cmd_back()
+abx/cli.py:690: in cmd_back
+    await self.act("act", go)
+abx/cli.py:276: in act
+    await fn()
+abx/cli.py:688: in go
+    await asyncio.sleep(0.2)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = 0.2
+
+    async def sleep(s):
+        now[0] += s
+>       assert now[0] < 60, "abx back still waiting after 60 s"
+E       AssertionError: abx back still waiting after 60 s
+E       assert 60.00499999999983 < 60
+
+tests/test_back_commit.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 7 passed in 0.06s
+
+exit=1 wall=0 s
+
+## mutant-nocap: $ PYTHONPATH=mutant-nocap uv run --project $WT/abx python -m pytest -q -p no:cacheprovider tests/test_back_commit.py
+imported mutant-nocap/abx/cli.py
+.......
+exit=142 wall=30 s (SIGALRM at the 30 s wall timeout: the 8th test, the new one, never returned)

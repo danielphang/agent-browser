@@ -1,0 +1,14 @@
+$ git log --merges --oneline f97a3a2..HEAD   # merge commits on the branch
+[exit 0]
+$ git show --stat --format=%H%n%s f97a3a2 -- abx/tests stealth-check/t_abx.py   # r1 tests commit
+f97a3a2ff9bafe72079c397666a1fe91f09f2887
+tests for #171: back to a no-store page Chrome must fetch again prints its url=
+
+ stealth-check/t_abx.py | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+$ git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines (^- not ---)
+removed/changed test lines: 0
+$ git diff --stat 9c7a99b HEAD -- abx/tests stealth-check/t_abx.py   # nothing after the rf1 tests commit
+[exit 0]
+$ git diff --stat HEAD -- abx/tests stealth-check/t_abx.py abx/abx   # this wave: no code or test change
+[exit 0]

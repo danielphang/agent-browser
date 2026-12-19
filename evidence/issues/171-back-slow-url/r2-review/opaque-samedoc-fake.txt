@@ -1,0 +1,20 @@
+$ uv run pytest -q -s tests/test_probe_opaque_samedoc.py  # PR fixture, back(commit_s=0, same_doc=True, opaque=True), HEAD 143a155
+lines ['url=http://x/l title=Page L'] secs 11.018
+F
+=================================== FAILURES ===================================
+________________ test_probe_same_document_back_on_opaque_origin ________________
+
+back = <function back.<locals>.run at 0x108ed0d60>
+
+    def test_probe_same_document_back_on_opaque_origin(back):
+        lines, secs = back(commit_s=0, same_doc=True, opaque=True)
+        print("lines", lines, "secs", round(secs, 3))
+        assert f"url={L} title=Page L" in lines
+>       assert secs < 1.5
+E       assert 11.017999999999995 < 1.5
+
+tests/test_probe_opaque_samedoc.py:12: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_probe_opaque_samedoc.py::test_probe_same_document_back_on_opaque_origin
+1 failed in 0.03s
+[exit 1]

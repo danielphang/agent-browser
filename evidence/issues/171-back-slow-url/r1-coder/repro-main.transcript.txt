@@ -1,0 +1,547 @@
+$ abx open http://127.0.0.1:8786/back.html?nostore&run=1
+[exit 0] [6.48s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=1 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&run=1 · Back test
+- heading "Back test" [e3]
+- StaticText "#171: with" [e6]
+- StaticText "?nostore" [e7]
+- StaticText "the server answers this page after 2 s with" [e8]
+- StaticText "Cache-Control: no-store" [e9]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e10]
+- link "Next page" [e12] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e15] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e18] -> http://127.0.0.1:8786/back.html?nostore&run=1#below
+- StaticText "Below" [e21]
+--- stderr
+
+$ abx click e12
+[exit 0] [2.75s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [3.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&ctl&run=1
+[exit 0] [3.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ctl&run=1 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&ctl&run=1 · Back test
+- heading "Back test" [e69]
+- StaticText "#171: with" [e72]
+- StaticText "?nostore" [e73]
+- StaticText "the server answers this page after 2 s with" [e74]
+- StaticText "Cache-Control: no-store" [e75]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e76]
+- link "Next page" [e78] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e81] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e84] -> http://127.0.0.1:8786/back.html?nostore&ctl&run=1#below
+- StaticText "Below" [e87]
+--- stderr
+
+$ abx click e81
+[exit 0] [2.28s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next&nocookie title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ctl&run=1 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?run=1
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?run=1 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?run=1 · Back test
+- heading "Back test" [e114]
+- StaticText "#171: with" [e117]
+- StaticText "?nostore" [e118]
+- StaticText "the server answers this page after 2 s with" [e119]
+- StaticText "Cache-Control: no-store" [e120]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e121]
+- link "Next page" [e123] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e126] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e129] -> http://127.0.0.1:8786/back.html?run=1#below
+- StaticText "Below" [e132]
+--- stderr
+
+$ abx click e123
+[exit 0] [2.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.56s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?run=1 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?hash&run=1
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=1 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?hash&run=1 · Back test
+- heading "Back test" [e159]
+- StaticText "#171: with" [e162]
+- StaticText "?nostore" [e163]
+- StaticText "the server answers this page after 2 s with" [e164]
+- StaticText "Cache-Control: no-store" [e165]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e166]
+- link "Next page" [e168] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e171] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e174] -> http://127.0.0.1:8786/back.html?hash&run=1#below
+- StaticText "Below" [e177]
+--- stderr
+
+$ abx click e174
+[exit 0] [2.27s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=1#below title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=1 title=Back test
+--- stderr
+
+$ abx open http://localhost:8786/backws.html?nostore&ws&run=1
+[exit 0] [3.51s]
+--- stdout
+ok
+url=http://localhost:8786/backws.html?nostore&ws&run=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?next
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [3.22s]
+--- stdout
+ok
+url=http://localhost:8786/backws.html?nostore&ws&run=1 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&run=2
+[exit 0] [3.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=2 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&run=2 · Back test
+- heading "Back test" [e2]
+- StaticText "#171: with" [e5]
+- StaticText "?nostore" [e6]
+- StaticText "the server answers this page after 2 s with" [e7]
+- StaticText "Cache-Control: no-store" [e8]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e9]
+- link "Next page" [e11] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e14] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e17] -> http://127.0.0.1:8786/back.html?nostore&run=2#below
+- StaticText "Below" [e20]
+--- stderr
+
+$ abx click e11
+[exit 0] [2.26s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [3.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&ctl&run=2
+[exit 0] [3.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ctl&run=2 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&ctl&run=2 · Back test
+- heading "Back test" [e68]
+- StaticText "#171: with" [e71]
+- StaticText "?nostore" [e72]
+- StaticText "the server answers this page after 2 s with" [e73]
+- StaticText "Cache-Control: no-store" [e74]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e75]
+- link "Next page" [e77] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e80] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e83] -> http://127.0.0.1:8786/back.html?nostore&ctl&run=2#below
+- StaticText "Below" [e86]
+--- stderr
+
+$ abx click e80
+[exit 0] [2.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next&nocookie title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.53s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ctl&run=2 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?run=2
+[exit 0] [1.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?run=2 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?run=2 · Back test
+- heading "Back test" [e113]
+- StaticText "#171: with" [e116]
+- StaticText "?nostore" [e117]
+- StaticText "the server answers this page after 2 s with" [e118]
+- StaticText "Cache-Control: no-store" [e119]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e120]
+- link "Next page" [e122] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e125] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e128] -> http://127.0.0.1:8786/back.html?run=2#below
+- StaticText "Below" [e131]
+--- stderr
+
+$ abx click e122
+[exit 0] [2.31s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?run=2 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?hash&run=2
+[exit 0] [1.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=2 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?hash&run=2 · Back test
+- heading "Back test" [e158]
+- StaticText "#171: with" [e161]
+- StaticText "?nostore" [e162]
+- StaticText "the server answers this page after 2 s with" [e163]
+- StaticText "Cache-Control: no-store" [e164]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e165]
+- link "Next page" [e167] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e170] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e173] -> http://127.0.0.1:8786/back.html?hash&run=2#below
+- StaticText "Below" [e176]
+--- stderr
+
+$ abx click e173
+[exit 0] [2.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=2#below title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=2 title=Back test
+--- stderr
+
+$ abx open http://localhost:8786/backws.html?nostore&ws&run=2
+[exit 0] [3.50s]
+--- stdout
+ok
+url=http://localhost:8786/backws.html?nostore&ws&run=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?next
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [3.22s]
+--- stdout
+ok
+url=http://localhost:8786/backws.html?nostore&ws&run=2 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&run=3
+[exit 0] [3.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=3 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&run=3 · Back test
+- heading "Back test" [e2]
+- StaticText "#171: with" [e5]
+- StaticText "?nostore" [e6]
+- StaticText "the server answers this page after 2 s with" [e7]
+- StaticText "Cache-Control: no-store" [e8]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e9]
+- link "Next page" [e11] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e14] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e17] -> http://127.0.0.1:8786/back.html?nostore&run=3#below
+- StaticText "Below" [e20]
+--- stderr
+
+$ abx click e11
+[exit 0] [2.33s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [3.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?nostore&ctl&run=3
+[exit 0] [3.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ctl&run=3 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&ctl&run=3 · Back test
+- heading "Back test" [e68]
+- StaticText "#171: with" [e71]
+- StaticText "?nostore" [e72]
+- StaticText "the server answers this page after 2 s with" [e73]
+- StaticText "Cache-Control: no-store" [e74]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e75]
+- link "Next page" [e77] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e80] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e83] -> http://127.0.0.1:8786/back.html?nostore&ctl&run=3#below
+- StaticText "Below" [e86]
+--- stderr
+
+$ abx click e80
+[exit 0] [2.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next&nocookie title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ctl&run=3 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?run=3
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?run=3 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?run=3 · Back test
+- heading "Back test" [e113]
+- StaticText "#171: with" [e116]
+- StaticText "?nostore" [e117]
+- StaticText "the server answers this page after 2 s with" [e118]
+- StaticText "Cache-Control: no-store" [e119]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e120]
+- link "Next page" [e122] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e125] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e128] -> http://127.0.0.1:8786/back.html?run=3#below
+- StaticText "Below" [e131]
+--- stderr
+
+$ abx click e122
+[exit 0] [2.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.49s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?run=3 title=Back test (restored)
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?hash&run=3
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=3 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?hash&run=3 · Back test
+- heading "Back test" [e158]
+- StaticText "#171: with" [e161]
+- StaticText "?nostore" [e162]
+- StaticText "the server answers this page after 2 s with" [e163]
+- StaticText "Cache-Control: no-store" [e164]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e165]
+- link "Next page" [e167] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e170] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e173] -> http://127.0.0.1:8786/back.html?hash&run=3#below
+- StaticText "Below" [e176]
+--- stderr
+
+$ abx click e173
+[exit 0] [2.28s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=3#below title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?hash&run=3 title=Back test
+--- stderr
+
+$ abx open http://localhost:8786/backws.html?nostore&ws&run=3
+[exit 0] [3.51s]
+--- stdout
+ok
+url=http://localhost:8786/backws.html?nostore&ws&run=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/back.html?next
+[exit 0] [1.51s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [3.22s]
+--- stdout
+ok
+url=http://localhost:8786/backws.html?nostore&ws&run=3 title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8787/slow17
+[exit 0] [18.52s]
+--- stdout
+ok
+url=http://127.0.0.1:8787/slow17 title=Back test
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8787/slow17 · Back test
+- link "Next page" [e2] -> http://127.0.0.1:8786/back.html?next
+--- stderr
+
+$ abx click e2
+[exit 0] [2.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 3] [15.58s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "r171" window, then continue
+--- stderr
+

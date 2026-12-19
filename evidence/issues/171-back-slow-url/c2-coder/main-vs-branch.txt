@@ -1,0 +1,31 @@
+# repro_c2.py: main 7b34b0c, branch before the fix e33022b, branch at 86fc4b9 (wait first), branch at 51d0b06 (settle first)
+| scenario | tree | right url=/runs | back s | exits |
+|---|---|---|---|---|
+| A: issue route, no-store S fetched again | main 7b34b0c | 2/2 | 2.86-2.87 | [(0, 0, 0)] |
+| A: issue route, no-store S fetched again | before e33022b | 2/2 | 3.16-3.18 | [(0, 0, 0)] |
+| A: issue route, no-store S fetched again | 86fc4b9 | 2/2 | 3.16-3.19 | [(0, 0, 0)] |
+| A: issue route, no-store S fetched again | 51d0b06 | 2/2 | 2.82-2.86 | [(0, 0, 0)] |
+| V: V1, cross-site iframe beforeunload 1.5 s | main 7b34b0c | 0/2 | 1.1-1.11 | [(0, 0, 0)] |
+| V: V1, cross-site iframe beforeunload 1.5 s | before e33022b | 2/2 | 4.67-4.68 | [(0, 0, 0)] |
+| V: V1, cross-site iframe beforeunload 1.5 s | 86fc4b9 | 2/2 | 4.63-4.64 | [(0, 0, 0)] |
+| V: V1, cross-site iframe beforeunload 1.5 s | 51d0b06 | 2/2 | 4.64-4.64 | [(0, 0, 0)] |
+| H: normal origin #hash | main 7b34b0c | 2/2 | 1.13-1.15 | [(0, 0, 0)] |
+| H: normal origin #hash | before e33022b | 2/2 | 1.14-1.14 | [(0, 0, 0)] |
+| H: normal origin #hash | 86fc4b9 | 2/2 | 1.13-1.14 | [(0, 0, 0)] |
+| H: normal origin #hash | 51d0b06 | 2/2 | 1.12-1.14 | [(0, 0, 0)] |
+| P: RV2-1, CSP sandbox (opaque origin) #hash | main 7b34b0c | 2/2 | 1.13-1.15 | [(0, 0, 0)] |
+| P: RV2-1, CSP sandbox (opaque origin) #hash | before e33022b | 2/2 | 11.16-11.22 | [(0, 0, 0)] |
+| P: RV2-1, CSP sandbox (opaque origin) #hash | 86fc4b9 | 2/2 | 1.11-1.13 | [(0, 0, 0)] |
+| P: RV2-1, CSP sandbox (opaque origin) #hash | 51d0b06 | 2/2 | 1.1-1.1 | [(0, 0, 0)] |
+| Q: CSP sandbox (opaque origin) pushState same URL | main 7b34b0c | 2/2 | 1.1-1.13 | [(0, 0, 0)] |
+| Q: CSP sandbox (opaque origin) pushState same URL | before e33022b | 2/2 | 11.13-11.21 | [(0, 0, 0)] |
+| Q: CSP sandbox (opaque origin) pushState same URL | 86fc4b9 | 2/2 | 1.1-1.12 | [(0, 0, 0)] |
+| Q: CSP sandbox (opaque origin) pushState same URL | 51d0b06 | 2/2 | 1.12-1.14 | [(0, 0, 0)] |
+| F: a click in an iframe, back moves only the iframe | main 7b34b0c | 2/2 | 1.13-1.13 | [(0, 0, 0)] |
+| F: a click in an iframe, back moves only the iframe | before e33022b | 2/2 | 11.11-11.21 | [(0, 0, 0)] |
+| F: a click in an iframe, back moves only the iframe | 86fc4b9 | 2/2 | 1.1-1.14 | [(0, 0, 0)] |
+| F: a click in an iframe, back moves only the iframe | 51d0b06 | 2/2 | 1.12-1.13 | [(0, 0, 0)] |
+| R: back to a sign-in page that sends the signed-in user on to the page left | main 7b34b0c | 2/2 | 1.13-1.15 | [(0, 0, 0)] |
+| R: back to a sign-in page that sends the signed-in user on to the page left | before e33022b | 2/2 | 1.14-1.16 | [(0, 0, 0)] |
+| R: back to a sign-in page that sends the signed-in user on to the page left | 86fc4b9 | 2/2 | 1.12-1.16 | [(0, 0, 0)] |
+| R: back to a sign-in page that sends the signed-in user on to the page left | 51d0b06 | 2/2 | 1.11-1.16 | [(0, 0, 0)] |

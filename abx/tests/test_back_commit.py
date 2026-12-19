@@ -1,0 +1,188 @@
+"""#171: `abx back` prints the page it went back to, not the page it left. Chrome answers Page.navigateToHistoryEntry
+when it takes the back, but the page being left stays live, calm and complete until the back commits: Chrome first waits
+for every frame's beforeunload (a cross-site iframe's can hold it for seconds while the page itself answers), then for
+the previous page's server (r1-verifier/repro-iframe-*.jsonl, rf1-coder/entry-probe.jsonl). Drives the real
+Run.attach()/cmd_back() and a real Tab on a fake Chrome and a fake clock; no Chrome needed."""
+import asyncio
+import json
+import sys
+import time
+import types
+
+import pytest
+
+from abx import chrome, cli, page
+
+S, L = "http://x/s", "http://x/l"
+DOCS = {S: {"title": "Page S", "origin": 100.0}, L: {"title": "Page L", "origin": 200.0}}
+
+
+class Chrome:
+    """A tab on L with history [S, L]. Chrome takes the back at once (its history points at S from then on), then
+    commits it `commit_s` later or drops it `drop_s` later ("Leave site?" answered Cancel: its history points at L
+    again). Until either, L answers every read. `same_doc`: the back stays in L's document (an entry the page pushed
+    with the same URL); only the history entry the page shows changes. `opaque`: both documents have an opaque origin
+    (data: URLs), where navigation.currentEntry is null (rf1-coder/entry-probe-opaque.jsonl). Chrome's history lists
+    each entry with the URL the page shows there (rf1-coder/entry-probe.jsonl, samepush)."""
+
+    def __init__(self, now, commit_s=None, drop_s=None, same_doc=False, opaque=False):
+        self.now, self.commit_s, self.drop_s, self.same_doc, self.opaque = now, commit_s, drop_s, same_doc, opaque
+        self.index, self.taken, self.shown = 1, None, (L, "entry-l")
+
+    def tick(self):
+        self.now[0] += 0.001
+        if self.taken is None:
+            return
+        since = self.now[0] - self.taken
+        if self.commit_s is not None and since >= self.commit_s:
+            self.shown, self.taken = ((L, "entry-s") if self.same_doc else (S, "entry-s")), None
+        elif self.drop_s is not None and since >= self.drop_s:
+            self.index, self.taken = 1, None
+
+    def value(self, expr):
+        url, key = self.shown
+        href = L if self.same_doc else url
+        doc = DOCS[url]
+        if expr == cli.DOC_JS:
+            return [doc["origin"], 200]
+        if expr == page.SETTLE_JS:
+            return [href, 500, "complete", 7]
+        if expr == "[location.href, document.title]":
+            return [href, doc["title"]]
+        if expr.startswith("[document.title, "):
+            return [doc["title"], []]
+        if expr == cli.AGE_JS:
+            return 50.0
+        if expr == cli.TRANSFER_JS:
+            return 900
+        entry = None if self.opaque else key
+        identity = [v for k, v in (("timeOrigin", doc["origin"]), ("location.href", href), ("currentEntry", entry))
+                    if k in expr]
+        assert identity, f"unexpected read: {expr[:80]}"
+        return identity
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        self.tick()
+        if method == "Target.getTargets":
+            return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.shown[0]}]}
+        if method == "Page.getNavigationHistory":
+            return {"currentIndex": self.index,
+                    "entries": [{"id": 1, "url": L if self.same_doc else S}, {"id": 2, "url": L}]}
+        if method == "Page.navigateToHistoryEntry":
+            assert params == {"entryId": 1}
+            self.index, self.taken = 0, self.now[0]
+            self.tick()
+            return {}
+        if method == "Page.createIsolatedWorld":
+            return {"executionContextId": 1}
+        if method == "Runtime.evaluate":
+            return {"result": {"value": self.value(params["expression"])}}
+        return {}
+
+    async def attach(self, tid):
+        return "S1"
+
+    async def close(self):
+        pass
+
+
+@pytest.fixture
+def back(monkeypatch, tmp_path):
+    """Run `abx back` on a Chrome built by `Chrome(now, **kw)`; returns (output lines, seconds the command took)."""
+    now = [0.0]
+
+    async def sleep(s):
+        now[0] += s
+        assert now[0] < 60, "abx back still waiting after 60 s"
+
+    clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
+    for mod in (cli, page):
+        monkeypatch.setattr(mod, "time", clock)
+        monkeypatch.setattr(mod, "asyncio", types.SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "agents" / "main.json").write_text(json.dumps({"targetId": "T", "seen": ["T"]}))
+
+    def run(**kw):
+        r = cli.Run(cli.parser().parse_args(["back"]), {"ABX_HOME": str(tmp_path), "ABX_PACE": "0"})
+        r.state = json.loads(r.state_path.read_text())
+        r.cdp = Chrome(now, **kw)
+
+        async def go():
+            await r.attach()
+            await r.cmd_back()
+        asyncio.run(go())
+        return r.lines, now[0]
+    return run
+
+
+@pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
+                         ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
+def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
+    lines, secs = back(commit_s=commit_s, opaque=opaque)
+    assert f"url={S} title=Page S" in lines, lines
+    assert not any(line.startswith(f"url={L}") for line in lines)
+    assert commit_s <= secs < commit_s + 1.5
+
+
+def test_back_from_the_back_forward_cache_is_not_slowed(back):
+    lines, secs = back(commit_s=0)
+    assert f"url={S} title=Page S" in lines
+    assert secs < 1.5
+
+
+def test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed(back):
+    lines, secs = back(commit_s=0, same_doc=True)
+    assert f"url={L} title=Page L" in lines
+    assert secs < 1.5
+
+
+def test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out(back):
+    lines, secs = back(drop_s=0.5)
+    assert f"url={L} title=Page L" in lines
+    assert secs < 2.0
+
+
+def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
+    lines, secs = back()
+    assert f"url={L} title=Page L" in lines
+    assert 10 <= secs < 12
+
+
+def test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed(back, monkeypatch):
+    """RV2-1: on an http page sent with Content-Security-Policy: sandbox (an opaque origin, where
+    navigation.currentEntry is null) the agent clicked a same-page link. The back returns to the page without its
+    #below in the same document: timeOrigin stays, and only the URL shows that it committed (c2-coder/repro-*.jsonl
+    rows P: main 1.1 s, the branch at e33022b 11.2 s). Here the fake's S is the page and its L the page at #below."""
+    here, url = sys.modules[__name__], L
+    monkeypatch.setattr(here, "S", url)
+    monkeypatch.setattr(here, "L", url + "#below")
+    monkeypatch.setitem(DOCS, url + "#below", DOCS[url])
+    lines, secs = back(commit_s=0, opaque=True)
+    assert f"url={url} title=Page L" in lines, lines
+    assert secs < 1.5
+
+
+def test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed(back):
+    """Once the back commits, the page answers exactly as before, and Chrome's history lists both entries with its
+    URL: an entry an opaque-origin page pushed with its own URL (navigation.currentEntry is null), or an iframe's
+    entry, when the agent clicked a link inside an iframe and the back moves only the iframe. url= is the same either
+    way (c2-coder/repro-*.jsonl rows Q and F: main 1.1 s, the branch at e33022b 11.1-11.3 s)."""
+    lines, secs = back(commit_s=0, same_doc=True, opaque=True)
+    assert f"url={L} title=Page L" in lines, lines
+    assert secs < 1.5
+
+
+def test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits(back, monkeypatch):
+    """S is a sign-in page that Chrome fetches again on the back, and its server sends the signed-in user on (302) to
+    L, the page being left. The back commits a new document (here S's) at L's URL, so only the document shows that it
+    committed (c2-coder/repro-*.jsonl rows R: main and the branch print the account page's url= in 1.1-1.2 s)."""
+    class SignedIn(Chrome):
+        def value(self, expr):
+            v = super().value(expr)
+            return [L if x == S else x for x in v] if self.shown[0] == S and isinstance(v, list) else v
+    monkeypatch.setattr(sys.modules[__name__], "Chrome", SignedIn)
+    lines, secs = back(commit_s=1.5)
+    assert f"url={L} title=Page S" in lines, lines
+    assert 1.5 <= secs < 3.0
