@@ -1,10 +1,11 @@
-# Writing-skill bake-off (round 1 2026-12-17, round 2 2026-12-18)
+# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18)
 
 Stage: tooling selection · Verdict: **crisp-writing**, installed at `dev-skills/crisp-writing/`. Round 1 picked
 humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skills and the Flutter style skill into
 crisp-writing, added a sentence-voicing pass, and beat humanizer in a second blind test. Round 3 added the owner's
 house rules (clefts, "not X but Y" forms, false choices, plain description first, IDs kept secondary) and tested them
-on three held-out passages as well. Rounds 2 and 3 are at the end.
+on three held-out passages as well. Round 4 tested a 455-word rules file, `RULES.md`, as the text every session
+loads, and tested drafting from scratch for the first time. Rounds 2 to 4 are at the end.
 The rubric, prompts, scripts and report pages are kept with the skill in `dev-skills/crisp-writing/eval/`.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
@@ -162,7 +163,136 @@ an example. That phrase names the subject of a test passage. The patched runs us
 pointer to `check.py`. Those three additions are untested. `round-3/crisp-writing-v3.tested.md` is the exact text the
 judges scored.
 
-## Rerun
+## Round 4: a short always-on rules file, and drafting from scratch (2026-12-18)
+
+The owner wants the writing standard in every session and every subagent. `CLAUDE.md` can import a file into each
+context, and the full `SKILL.md` measured 5,230 tokens in this round's prompts. Round 4 asked whether a short rules
+file, `dev-skills/crisp-writing/RULES.md` (455 words, about 1,000 tokens), writes as well. It holds the protect rules,
+the owner's five house rules, the core voice rules and a short list of tells to cut, with new examples. Its last line
+sends the writer to `SKILL.md` for long documents and rewrites.
+
+The coordinator added two questions. Does Claude follow the skill's general advice with no skill loaded? And how do
+the skills do when the agent drafts from scratch, which the always-on use needs and rounds 1 to 3 never measured?
+
+**Rules fixed before any result.**
+
+- Adopt `RULES.md` as the always-on import only if (1) its Opus-run mean, averaged over both judges, is within 1.0
+  point of the full skill's, (2) it fails the fact gate no more often than the full skill, and (3) its `check.py`
+  hit count is no higher than the full skill's. Otherwise keep importing `SKILL.md`.
+- The claim "Claude already follows the general advice" holds only if the no-skill drafts (1) have a mechanical-tell
+  total within 10% of the full skill's (em dashes, stock phrases, hedges, bold-label items, chatbot residue, trailing
+  participles, from `tells.py`), (2) have no more `check.py` hits, and (3) score within 0.25 of the full skill on the
+  judged D7 (AI tells).
+
+**Method.**
+
+- Every arm ran as a clean `claude -p` from an empty folder outside the repo, with `--setting-sources ""` and
+  `--tools ""`. No `CLAUDE.md`, `AGENTS.md` or memory file loaded, and the arm could read no file. A test question
+  in that folder confirmed both. The skill text went into the prompt. `round-4/skills/prompts/` holds each arm's
+  exact prompt, `round-4/skills/runs/` the raw replies with the model id, and `round-4/scripts/run_arms.sh` the
+  command. Each arm ran on `claude-opus-5-5`, except one `RULES.md` arm on `claude-sonnet-5-5`.
+- **Rewrite test.** Round 3's nine passages plus three held-out passages that no round had used: the goal and root
+  cause of the slow-page report (P10, issue #235), the "What changed" section of the tab-list report (P11, #350), and
+  the A2 failure section of the lane-A2 report (P12). Six arms: the full skill twice, `RULES.md` twice, `RULES.md` on
+  Sonnet once, and a no-skill control. `blind.py` added the original, for seven versions per passage.
+- **Drafting test.** Four tasks built from repo material (`round-4/drafting/passages.md`): a PR body for the
+  range-thumb fix (PR #373) from its commits and diff summary; a reply to the owner from loop-5 notes; an issue body
+  from a code-review finding (RV350-1) and its reproduction; and the "Proof" section of a report from the lane-A2 raw
+  output. Six arms: no skill, `RULES.md` and the full skill, two runs each. `round-4/scripts/blind_drafts.py` is
+  `blind.py` with the original left out, since the material is no candidate. The rubric copy reads Gate G as "adds
+  nothing beyond the provided facts".
+- Two judges per test, Opus 5.5 and Fable, each a separate agent that read only the rubric and the packet.
+
+**Rewrite results.**
+
+| version | mean | Opus judge | Fable judge | held-out (P10–P12) | gate fails | best picks (of 24) | `check.py` hits | mean of passing scores |
+|---|---|---|---|---|---|---|---|---|
+| rules, run B | **93.5** | 92.8 | 94.3 | 94.7 | 0/24 | 2 | 1 | 93.5 |
+| rules on Sonnet | 92.7 | 91.6 | 93.8 | 93.0 | 0/24 | 1 | 7 | 92.7 |
+| full skill, run B | 90.0 | 89.6 | 90.3 | **98.0** | 2/24 | **12** | 2 | **98.1** |
+| original | 86.1 | 85.0 | 87.2 | 89.5 | 0/24 | 0 | 23 | 86.1 |
+| no-skill control | 85.6 | 85.3 | 85.9 | 83.8 | 0/24 | 1 | 23 | 85.6 |
+| full skill, run A | 84.1 | 80.1 | 88.1 | 97.3 | 3/24 | 7 | 8 | 96.1 |
+| rules, run A | 84.0 | 85.0 | 82.9 | 93.3 | 2/24 | 1 | 1 | 91.6 |
+
+A gate fail scores 0, so the mean column counts it. The last column averages only the scores that passed the gate.
+
+**The decision: adopt `RULES.md`.** All three conditions hold.
+
+1. Over the two Opus runs, `RULES.md` averaged 88.8 and the full skill 87.1. `RULES.md` scored 1.7 points higher.
+   The condition guards against a drop, so a higher score meets it.
+2. `RULES.md` failed the gate twice, on one passage under both judges (P9: it called the round labels "rf1" and
+   "rf2" fix waves). The full skill failed five times on three passages: "can reason about" became "can work out"
+   (P1, both judges), a purpose line became the claim "abx lets…" (P3, one judge), and one run dropped "is right"
+   from the verdict on the inner shape (P4, both judges).
+3. `check.py` found 2 hits in the two `RULES.md` runs and 10 in the two full-skill runs.
+
+The full skill still writes better text when it passes the gate. Its passing scores average 97.1 against 92.6 for
+`RULES.md`, it took 19 of the 24 best picks, and it led on the held-out passages, 97.7 against 94.0. It also led on
+D3 (clarity, 4.71 against 4.19) and D7 (AI tells, 4.83 against 4.31). `RULES.md` won the decision on fidelity and on
+the house-rule checker. Round 3 found single gate calls noisy, and each gate fail here turns on a word or a short
+phrase. In practice `RULES.md` loads in every context, and its last line sends long documents and rewrites
+to `SKILL.md`.
+
+The dropped "is right" may come from the stacked-verdict example added after round 3 ("It is right, and it handled
+every request" becomes "It handled every request, so keep it."). That example has the same shape as the owner's P4
+sentence. This link is an inference: the other full-skill run kept "is right".
+
+`RULES.md` on Sonnet scored 92.7 with no gate fail, and kept 70% of sentences word for word against 34% to 39% for
+the Opus runs (`round-4/voice.json`). The full skill has not been run on Sonnet.
+
+**Drafting results.**
+
+| version | mean | Opus judge | Fable judge | gate fails (of 8) | mean with the P3 path fails passed | mean of passing scores | D7 | `check.py` hits | mechanical tells |
+|---|---|---|---|---|---|---|---|---|---|
+| full skill, run A | 66.8 | 68.5 | 65.0 | 2 | 78.6 | 89.0 | 4.62 | 8 | 4 |
+| rules, run A | 55.0 | 44.5 | 65.5 | 3 | 78.2 | 88.0 | 4.50 | 1 | 4 |
+| full skill, run B | 54.9 | 44.8 | 65.0 | 3 | 79.4 | 87.8 | 4.50 | 9 | 4 |
+| no skill, run A | 51.4 | 43.8 | 59.0 | 3 | 51.4 | 82.2 | 4.25 | 15 | 4 |
+| rules, run B | 38.5 | 38.2 | 38.8 | 4 | 60.2 | 77.0 | 4.12 | 1 | 8 |
+| no skill, run B | 37.8 | 38.8 | 36.8 | 4 | 37.8 | 75.5 | 3.75 | 17 | 5 |
+
+- The judges failed 19 of 48 judgments (24 drafts, two judges). Eight of the fails come from how the packet was built: on the issue task (P3),
+  four drafts cite the finding's file, `evidence/issues/350-tabs-list/r1-review/verdict.json`. The writers saw that
+  path in the task's `Source:` line, and `blind.py` strips that line from the judge packet. The "P3 path fails
+  passed" column scores those eight drafts on their recorded dimensions. One full-skill draft also wrote "never
+  reports a false success" for "reports no false success", and it stays failed.
+- The other fails are inferences: a test file named for tests the material doesn't place (no-skill, both runs), port
+  9335 called a CDP port (no skill and `RULES.md`, one run each), "passed all checks" when 6 checks were not exercised
+  (three drafts), and "no port clash" stated as the finding under review (two drafts).
+- With the path fails passed, the full skill and `RULES.md` run A tie near 78 to 79. The no-skill runs stay lowest.
+
+**The claim test fails on all three conditions.**
+
+| condition | no skill (2 runs) | full skill (2 runs) | holds? |
+|---|---|---|---|
+| mechanical tells within 10% | 9 | 8 (no skill is 12.5% higher) | no |
+| `check.py` hits no higher | 32 | 17 | no |
+| D7 within 0.25 | 4.00 | 4.56 (gap 0.56) | no |
+
+`tells.py` overcounts both sides: its stock-phrase pattern `unlock\w*` matches "unlocked screen" (2 hits with no
+skill, 3 with the full skill), and the one em dash fills an empty table cell. Without those, the counts are 6 and 5,
+all of them bold-label items, so the no-skill drafts still have 20% more.
+
+The no-skill drafts produced these tells, and `RULES.md` keeps a rule for each:
+
+- **Bare issue numbers as subjects.** The reply to the owner lists "#197: SKILL.md act-command list checked against
+  the parser (PR #367)" and writes "#235 merged with 9 focus and frontmost checks not exercised". The two runs have
+  14 and 15 bare IDs in that reply.
+- **"Instead of", copied from a commit message.** "`<input type=date role=spinbutton>` was pressed in its own box
+  instead of its first part." (both runs)
+- **Bold-label lists.** "**Press the thumb.**", "**Shared helper.**", "**Cropped thumbs (verifier V346-1).**" Every
+  arm wrote some of these in the PR body, from 2 to 5 items.
+
+The no-skill rewrite control tells the same story. It scored 85.6, below the untouched original (86.1), had the
+lowest D7 of any version (3.42), and wrote 21 bold-label items where the source had 6. It kept all 23 of the
+source's `check.py` hits, including "It is right, and it is the part that produced the 40 merges."
+
+**Cost.** Measured from `claude -p` usage, against the control prompt of 7,884 tokens: the full skill added 5,230
+tokens and `RULES.md` 1,007. Each figure includes about 40 tokens of wrapper text. Every arm cost between $0.11 and
+$0.34.
+
+
 
 ```sh
 B=<folder with passages.md, rubric.md, arms/>; K=<separate folder for the key>

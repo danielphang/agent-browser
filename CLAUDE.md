@@ -1,2 +1,2 @@
 @AGENTS.md
-@dev-skills/crisp-writing/SKILL.md
+@dev-skills/crisp-writing/RULES.md

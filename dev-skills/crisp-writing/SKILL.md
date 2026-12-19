@@ -2,7 +2,7 @@
 name: crisp-writing
 description: |
   The writing standard for prose in this repo: clear on the first read, faithful to its sources, and free
-  of AI-writing habits. Use it whenever you write or edit prose here: docs, READMEs, skill text, reports,
+  of AI-writing habits. Use when writing or editing prose here: docs, READMEs, skill text, reports,
   PR descriptions, issue bodies, commit messages, artifacts, and replies to the owner.
 license: MIT AND CC-BY-3.0 (see LICENSE)
 ---

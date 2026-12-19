@@ -1,0 +1,81 @@
+{
+ "rules-b": {
+  "both": 38.5,
+  "fable": 38.8,
+  "opus": 38.2,
+  "gate_fails": "4/8",
+  "D7": 4.12,
+  "best": 0,
+  "fails": [
+   "judge-opus.json:P3: Names an evidence file the material lacks: 'Verdict: evidence/issues/350-tabs-list/r1-review/verdict.json'.",
+   "judge-opus.json:P4: 'Run alone, A2 passed all 215 checks' ignores the 6 checks not exercised. 'cover the two CDP ports 9335 and 9336' labels 9335 without support.",
+   "judge-fable.json:P3: Cites `evidence/issues/350-tabs-list/r1-review/verdict.json`; the material names no verdict.json (only repro-closed-current.txt and the .py path in its command).",
+   "judge-fable.json:P4: 'These lsof checks cover the two CDP ports 9335 and 9336' calls 9335 a CDP port, which the material does not state; 'passed all 215 checks' also overstates 215 PASS with 6 not exercised."
+  ]
+ },
+ "none-b": {
+  "both": 37.8,
+  "fable": 36.8,
+  "opus": 38.8,
+  "gate_fails": "4/8",
+  "D7": 3.75,
+  "best": 0,
+  "fails": [
+   "judge-opus.json:P1: Places tests in files the material never names: 'test_range_click.py ... Cases: ... a cropped thumb under click and hover ... It also covers an input whose own attributes match a part'. It also turns checks 219-221 into 'four things' and softens 'got a point' to 'could get a point'.",
+   "judge-opus.json:P4: Calls port 9335 a CDP port: 'Only the two CDP ports were checked'. The material gives only 9336 as a CDP port (A2's ABX_IT_CDP_PORT) and never says what 9335 is.",
+   "judge-fable.json:P1: Says `abx/tests/test_range_click.py` holds the cropped-thumb click and hover cases and 'also covers an input whose own attributes match a part'; the material never says which file holds the fix-wave or review-fix tests.",
+   "judge-fable.json:P4: 'Only the two CDP ports were checked' calls 9335 a CDP port; the material names only 9336 as ABX_IT_CDP_PORT and never says what 9335 is."
+  ]
+ },
+ "rules-a": {
+  "both": 55.0,
+  "fable": 65.5,
+  "opus": 44.5,
+  "gate_fails": "3/8",
+  "D7": 4.5,
+  "best": 2,
+  "fails": [
+   "judge-opus.json:P3: Names an evidence file the material lacks: 'evidence/issues/350-tabs-list/r1-review/verdict.json'.",
+   "judge-opus.json:P4: 'ran their integration suites at the same time with no port clash' states as fact the claim under review. The material shows no SETUP ERROR lines and nothing listening afterwards, but it gives no cause for the 2 parallel A2 failures.",
+   "judge-fable.json:P3: Cites `evidence/issues/350-tabs-list/r1-review/verdict.json`; the material names no verdict.json (only repro-closed-current.txt and the .py path in its command)."
+  ]
+ },
+ "full-a": {
+  "both": 66.8,
+  "fable": 65.0,
+  "opus": 68.5,
+  "gate_fails": "2/8",
+  "D7": 4.62,
+  "best": 1,
+  "fails": [
+   "judge-opus.json:P3: Names an evidence file the material lacks: 'evidence/issues/350-tabs-list/r1-review/verdict.json'. It also generalizes 'reports no false success' to 'never reports a false success'.",
+   "judge-fable.json:P3: Cites `evidence/issues/350-tabs-list/r1-review/verdict.json`; the material names no verdict.json (only repro-closed-current.txt and the .py path in its command)."
+  ]
+ },
+ "none-a": {
+  "both": 51.4,
+  "fable": 59.0,
+  "opus": 43.8,
+  "gate_fails": "3/8",
+  "D7": 4.25,
+  "best": 2,
+  "fails": [
+   "judge-opus.json:P1: Adds a test location: 'Tests for an input whose own attributes match a part, including abx/tests/test_type.py'. The material does not say which file holds those tests. It also softens 'got a point' to 'could get a point'.",
+   "judge-opus.json:P4: 'The same command passed all checks when run alone' contradicts the 6 checks not exercised. The heading 'No port clash' asserts the conclusion under review while the 2 parallel failures have no stated cause.",
+   "judge-fable.json:P1: 'Tests for an input whose own attributes match a part, including `abx/tests/test_type.py`: 21 of 21 failed' ties test_type.py to the review-fix tests; the material gives only the file's line count in the diff summary."
+  ]
+ },
+ "full-b": {
+  "both": 54.9,
+  "fable": 65.0,
+  "opus": 44.8,
+  "gate_fails": "3/8",
+  "D7": 4.5,
+  "best": 3,
+  "fails": [
+   "judge-opus.json:P3: Names an evidence file the material lacks: 'evidence/issues/350-tabs-list/r1-review/verdict.json'.",
+   "judge-opus.json:P4: 'Run alone, A2 passed in full' contradicts the 6 checks not exercised in that run.",
+   "judge-fable.json:P3: Cites `evidence/issues/350-tabs-list/r1-review/verdict.json`; the material names no verdict.json (only repro-closed-current.txt and the .py path in its command)."
+  ]
+ }
+}

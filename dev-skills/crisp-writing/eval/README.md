@@ -1,6 +1,6 @@
 # crisp-writing eval
 
-This folder records how the repo's writing skill was chosen and built, and how to test it again. It covers three
+This folder records how the repo's writing skill was chosen and built, and how to test it again. It covers four
 blind bake-offs run on 2026-12-17 and 2026-12-18, the decision after each one, and the tools that produced the
 numbers. The raw run data (every rewrite, every judge score, the answer keys) lives in
 [`evidence/writing-skill-bakeoff/`](../../../evidence/writing-skill-bakeoff/REPORT.md).
@@ -10,6 +10,9 @@ numbers. The raw run data (every rewrite, every judge score, the answer keys) li
 - **`../SKILL.md`**, a writing skill for the prose agents write here: docs, `REPORT.md` files, PR and issue text.
   It merges four public skills, adds a pass that rebuilds sentence voicing, and adds the owner's five house rules.
   `../SOURCE.md` says which rule came from which source, and lists every change by round.
+- **`../RULES.md`**, a 455-word version of the protect rules, the house rules and the core voice rules. The repo's
+  `CLAUDE.md` imports it, so every session and subagent starts with it (round 4). It sends long documents and
+  rewrites to `SKILL.md`.
 - **`../check.py`**, a checker that lists candidate Claude habits in a Markdown file: clefts ("is the part that"),
   "not X" forms ("X, not Y", "rather than", "instead of") and bare IDs. It flags candidates for a reader to judge.
 - **This eval kit:** the rubric, the prompts, the scripts and the three report pages.
@@ -74,6 +77,27 @@ the source to 1 or 2 per house-rule run.
 **Decision.** Install the house rules. Drop the patch, which brought back "instead of" and bare IDs, but keep its
 line "copy each ID exactly". Report: [`report/round-3.html`](report/round-3.html).
 
+### Round 4: a short always-on rules file, and drafting from scratch (2026-12-18)
+
+**Why.** The owner wants the standard in every session and subagent. Importing `SKILL.md` into every context costs about
+5,200 tokens. The coordinator also asked for proof of the claim that Claude already follows the skill's general
+advice, and for a test of drafting from scratch, which is the always-on use.
+
+**What changed.** We wrote `../RULES.md` (455 words, about 1,000 tokens) with new examples. Every arm ran as a clean
+`claude -p` outside the repo, with the skill text in the prompt. The rewrite test used round 3's nine passages plus
+three new held-out passages. The drafting test gave four writing tasks built from repo material to arms with no
+skill, `RULES.md` and the full skill.
+
+**Result.** On rewrites, the two `RULES.md` runs averaged 88.8 and the two full-skill runs 87.1. `RULES.md` failed the
+fact gate 2 times against 5, and `check.py` found 2 hits against 10. The full skill wrote better text when it passed
+the gate: 97.1 against 92.6 on passing scores, 19 of 24 best picks, and 97.7 against 94.0 on the held-out passages.
+`RULES.md` on Sonnet scored 92.7 with no gate fail. On drafting, the no-skill drafts had more mechanical tells (9
+against 8), more `check.py` hits (32 against 17) and a lower D7 (4.00 against 4.56), so the claim fails all three of
+its tests. The no-skill rewrite control scored 85.6, below the untouched original at 86.1.
+
+**Decision.** Import `RULES.md` in `CLAUDE.md`. All three conditions fixed before the test held. Keep `SKILL.md` for
+long documents and rewrites. Raw data: `evidence/writing-skill-bakeoff/round-4/`.
+
 ## Decisions at a glance
 
 | Decision | Why | Evidence |
@@ -86,6 +110,9 @@ line "copy each ID exactly". Report: [`report/round-3.html`](report/round-3.html
 | Two runs per skill | One run's score varies by about 1.5 to 1.9 points | rounds 2 and 3 |
 | Held-out passages | The six earlier passages had shaped the rules | round 3 |
 | Drop the round-3 patch | It scored no higher and brought back flagged habits | round 3, second judging |
+| Load `RULES.md` in every context, and `SKILL.md` on demand | Fewer gate fails and checker hits than the full skill, at a fifth of the tokens | round 4 |
+| Run arms as clean `claude -p` with the skill in the prompt | The repo's `AGENTS.md` names the skill, so an agent in the repo is no clean control | round 4 |
+| Test drafting as well as rewriting | The always-on use is writing from scratch | round 4 |
 
 ## What we learned
 
@@ -132,7 +159,9 @@ E=dev-skills/crisp-writing/eval
 2. **Rubric.** Copy `rubric.md` to `$R/`. If you change it, say so at the top and keep the weights unless you mean to
    change what wins.
 3. **Rewrites.** Start one agent per arm with `prompts/rewrite.md`. Run each skill at least twice. Keep the exact
-   skill text each arm used, next to the results.
+   skill text each arm used, next to the results. For a clean arm, run `claude -p --setting-sources "" --tools ""`
+   from an empty folder outside the repo with the skill text in the prompt, as round 4 did
+   (`evidence/writing-skill-bakeoff/round-4/scripts/`). Inside the repo, `AGENTS.md` points every agent at the skill.
 4. **Blind.** `python3 $E/scripts/blind.py $R $K <seed>`. The untouched original is added automatically.
 5. **Judge.** Start two judges with `prompts/judge.md`, on different models.
 6. **Score.** `cp $K/key.json $R/judge/`, then
@@ -164,9 +193,16 @@ cmp /tmp/round-3.html report/round-3.html && echo identical
 
 ## Open items
 
-- Three lines were added to the skill after round 3 and are untested: "copy each ID exactly", the example for a
-  verdict stacked on its evidence, and the pointer to `check.py`.
-- The owner's example sentence is only partly fixed: the round-3 runs wrote "It is right, and it produced the 40
-  merges."
+- Round 4 ran the three lines added after round 3. One full-skill run dropped "is right" from the owner's P4
+  sentence and failed the gate. The stacked-verdict example has the same shape as that sentence and may have caused
+  it. The other run kept "is right".
+- The owner's example sentence is only partly fixed: round 4 wrote "This shape is right, and it produced the 40
+  merges." (full skill) and "It is right, and it produced the 40 merges." (`RULES.md`).
+- On passing text, `RULES.md` scores about 4.5 points below the full skill. A task that loads only `RULES.md` writes
+  a little worse than one that reads `SKILL.md`.
+- The drafting packet hid each task's `Source:` line from the judges, and 8 gate fails on one task came from that.
+  A future drafting packet should show the judges every line the writers saw.
+- `tells.py` counts "unlocked" as a stock phrase (`unlock\w*`).
+- The full skill has not been run on Sonnet.
 - Every source, rewrite and score came from Claude models. No judge from another vendor has been used.
 - The skill is guidance. Only the reviewer step in the build workflow checks prose against it.
