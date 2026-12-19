@@ -3875,3 +3875,27 @@ five test lines in its conflict resolution and moved the five #180 check names a
   line). Only the order of the run changes.
 - All five checks, and the fix wave's 238 and 239, pass in this round's integration run at `4956018`
   (`r4-verifier/integration-branch.txt`, lines 132-138).
+
+## The hidden guard skips what an overflow:hidden box clips away (2026-12-19, #180, burn-down loop 5, rvf1 coder)
+- **What.** `TARGET_JS` takes a label for a checkbox, or a descendant for an empty-box link, only when its ancestors
+  leave at least 4x4 of its box. An ancestor with overflow `hidden` or `clip` (per axis), or with a `clip` or
+  `clip-path`, cuts the box to that ancestor's box. A scroller (overflow `auto` or `scroll`) does not cut it: the wheel
+  can bring any of it into the scroller's box, so the scroller's box stands in for it from there up. With no such node
+  left, `TARGET_JS` gives null and the guard refuses the ref itself as `hidden`, as main does.
+- **Why.** The reviewer found that a link which clips its content away (`display:block;height:0;overflow:hidden`, a
+  0x0 inline-block with overflow hidden, a `display:contents` link in a `height:0;overflow:hidden` box) was pressed on
+  its clipped text: abx wheeled the page 7 or 8 times and then refused it as `covered by p`. Main refuses all three as
+  `hidden` with no input (r1-review2 RV1; `evidence/issues/180-hidden-guard-visible-controls/r1-review2/`). A sr-only
+  toggle whose label sits in such a box had the same fault through its label: 6 wheels, then `covered by p`, where main
+  refuses it as `hidden` (`rvf1-coder2/repro-branch-before.txt`, "Clipped alerts L"). After the fix all four, and a
+  link in a scroller inside such a box, are refused as `hidden` with no event on the page
+  (`rvf1-coder2/repro-branch-after.txt`, `rvf1-coder2/repro-main.txt`). Proof: `t_abx.py` check 240.
+- **Decisions made without you.** The reviewer named the link. The label route had the same fault, so the same test
+  covers it. Scrollers are left out of the cut as the reviewer asked; a link 200px down a scroller inside a 60px
+  overflow:hidden box (an app shell) is still clicked after the scroller is wheeled ("Scrolled list P4").
+- **Cost.** The cut reads the computed overflow of every ancestor, inline ones included, and overflow does not clip an
+  inline box. An inline link with `overflow:hidden` on itself around a floated child is refused as `hidden`, as on
+  main; before the fix it was clicked (`rvf1-coder2/repro-branch-after.txt`, "Pebble Beach P3"). The walk follows
+  parent elements, so an absolute or fixed descendant that escapes a clipping ancestor is cut by it all the same (read
+  from the code, not run).
+- **Undo.** Restore `TARGET_JS`'s `b.width >= 4 && b.height >= 4` test and drop `shown(l)` from its label filter.

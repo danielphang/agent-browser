@@ -95,24 +95,35 @@ STYLE_JS = """function (text, fileOk) {
 # element whose own box has no area (an inline or display:contents link around a floated or positioned child, a block
 # link around a float) gives its first descendant at least 4x4, element or text (blank text is skipped: a press on a
 # space would land on whatever holds the link). A disabled control gives null, so the guard judges the control itself
-# (#277): a press on its label would tick nothing.
+# (#277): a press on its label would tick nothing. A label or descendant counts only when its ancestors leave at least
+# 4x4 of it: overflow hidden|clip, clip or clip-path cuts it to that ancestor's box, and a scroller (overflow
+# auto|scroll) can wheel any of it into its own box. A link that clips its content away (height:0;overflow:hidden) is a
+# honeypot, so it gives null and is refused as hidden (#180 RV1).
 TARGET_JS = """function () {
-  const hidden = %s;
+  const hidden = %s, g = document.createRange();
+  const through = (lo, hi, ov, clip, a, b) => /auto|scroll/.test(ov) ? (hi - lo >= 4 ? [a, b] : [lo, hi])
+    : clip || /hidden|clip/.test(ov) ? [Math.max(lo, a), Math.min(hi, b)] : [lo, hi];
+  const shown = n => {
+    g.selectNodeContents(n);
+    let {left: l, top: t, right: r, bottom: b} = (n.nodeType === 1 ? n : g).getBoundingClientRect();
+    for (let e = n.parentElement || n.getRootNode().host; e; e = e.parentElement || e.getRootNode().host) {
+      const s = getComputedStyle(e), c = e.getBoundingClientRect(), clip = s.clip !== 'auto' || s.clipPath !== 'none';
+      [l, r] = through(l, r, s.overflowX, clip, c.left, c.right);
+      [t, b] = through(t, b, s.overflowY, clip, c.top, c.bottom);
+    }
+    return r - l >= 4 && b - t >= 4;
+  };
   if (this.nodeType !== 1 || this.matches(':disabled')) return null;
   if (this.matches('input[type=checkbox], input[type=radio]')) {
     const s = getComputedStyle(this);
     if (!hidden.call(this) && s.clip === 'auto' && s.clipPath === 'none' && s.pointerEvents !== 'none') return null;
-    return [...this.labels].find(l => !hidden.call(l) && [...l.querySelectorAll(
+    return [...this.labels].find(l => !hidden.call(l) && shown(l) && [...l.querySelectorAll(
       'a[href], button, input:not([type=hidden]), select, textarea')].every(c => c === this)) || null;
   }
-  const r = this.getBoundingClientRect(), g = document.createRange();
+  const r = this.getBoundingClientRect();
   if (r.width && r.height) return null;
   const w = document.createTreeWalker(this, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) {
-    g.selectNodeContents(n);
-    const b = n.nodeType === 1 ? n.getBoundingClientRect() : g.getBoundingClientRect();
-    if (b.width >= 4 && b.height >= 4 && (n.nodeType === 1 || n.data.trim())) return n;
-  }
+  for (let n = w.nextNode(); n; n = w.nextNode()) if ((n.nodeType === 1 || n.data.trim()) && shown(n)) return n;
   return null;
 }""" % STYLE_JS
 # Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal

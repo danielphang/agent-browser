@@ -254,7 +254,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   the node a person presses for the ref (#180, `TARGET_JS`), and that node takes the whole guard: a checkbox or radio
   that is hidden, clipped or `pointer-events:none` → its first shown `<label>` holding no other control (`clicked its
   label`; a hidden `<input>` in the label is no control); an element whose own box has no area → its first descendant
-  box ≥ 4x4. A disabled control names no other node, so the guard judges it (#277). A checkbox or radio over a shown
+  box ≥ 4x4. A label or descendant counts only when ≥ 4x4 of it is left inside every ancestor with overflow
+  hidden|clip, `clip` or `clip-path`; a scroller (overflow auto|scroll) can wheel it into its own box, so it does not
+  cut (#180 RV1). A disabled control names no other node, so the guard judges it (#277). A checkbox or radio over a shown
   box its parent draws ignores its own opacity, and an inline element is pressed on its first quad ≥ 4x4. A point
   outside the on-screen
   part of a strip that scrolls sideways (the element's nearest ancestor with overflow-x auto|scroll and more to
