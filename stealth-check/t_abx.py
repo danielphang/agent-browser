@@ -634,6 +634,10 @@ ALL_CHECKS = [
     "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
     "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
     "opener with the picked seat, and no page was added (#146)",
+    "settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), then "
+    "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
+    "change in #saved, 3 of 3 fresh loads per switch (#363)",
+    "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1720,6 +1724,43 @@ def check_range_thumb():
           f"runs={[(r['load'], r['range'], r['after']) for r in runs]}", "abx click: a range's thumb; #346")
     check(ALL_CHECKS[221], all(inside(r) for r in runs),
           f"runs={[(r['load'], r['range'], r['thumb'], r['downs']) for r in runs]}", "abx click: a range's thumb; #346")
+
+
+def check_settings():
+    """#363: settings.html has three switches and a Save button. Save shows "Saved" in a role=status element for 3 s
+    after a 400 ms fake request, and writes the saved settings to #saved, which `text` prints as `Stored settings: …`.
+    Each run is a fresh load, so a "Saved" from an earlier run cannot answer its wait."""
+    switches = {"weekly": "Email me weekly", "news": "Product news", "alerts": "Security alerts"}
+
+    def states(out, name):
+        m = re.search(rf'^\s*- switch "{name}"(?: = ".*?")?(?: \(([a-z, ]+)\))? \[', out, re.M)
+        return m and (m[1] or "").split(", ")
+
+    runs = []
+    for key, name in switches.items():
+        stored = "Stored settings: " + " ".join(f"{k}={'on' if k == key else 'off'}" for k in switches)
+        for i in range(3):
+            o = abx("open", f"{BASE}/settings.html?tag=set-{key}{i}")
+            s = abx("snapshot")
+            c = abx("click", ref(s.out, "switch", name) or "e0")
+            a = abx("snapshot")
+            v = abx("click", ref(a.out, "button", "Save") or "e0")
+            w = abx("wait", "--text", "Saved")
+            t = abx("text")
+            runs.append({"switch": name, "exits": [x.code for x in (o, s, c, a, v, w, t)],
+                         "before": states(s.out, name), "after": states(a.out, name),
+                         "wait": [w.line1, round(w.secs, 2)], "stored": stored in t.out})
+    check(ALL_CHECKS[233], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+                               and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
+                               and r["wait"][1] < 1 and r["stored"] for r in runs),
+          f"runs={runs}", "#363 settings journey")
+    o = abx("open", f"{BASE}/settings.html?tag=set-nosave")
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "switch", switches["weekly"]) or "e0")
+    w = abx("wait", "--text", "Saved", "--timeout", "3")
+    check(ALL_CHECKS[234], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+          f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
+          "#363 settings journey")
 
 
 def check_tabs():
@@ -3032,6 +3073,7 @@ def run_checks():
     check_date_field()
     check_type_settle()
     check_range_thumb()
+    check_settings()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
