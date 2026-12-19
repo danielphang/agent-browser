@@ -1,0 +1,65 @@
+{
+  "stage": "issue-307-verify",
+  "round": 4,
+  "role": "verifier (re-check after review fix wave rvf1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 307 (body, no comments); gh pr view 386 (title, body, head d8ff1dc8, not draft)",
+    "evidence/issues/307-harness-loopback-no-proxy/INTENT.md",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-review/verdict.json",
+    "evidence/issues/307-harness-loopback-no-proxy/rvf1-coder/verdict.json, it_run.sh, red.sh, it-branch-proxied.txt (tail), screen-state.txt, loadavg.txt",
+    "evidence/issues/307-harness-loopback-no-proxy/r2-verifier/ab_pairs.sh, compare_runs.py, main-vs-branch.txt",
+    "git show 24fd4204; git show --stat 1f337dd9; git show --remerge-diff 1f337dd9",
+    "abx/tests/test_it_proxy.py (fixture and source-level case)",
+    "DECISIONS.md lines 3804-3846 (#307 entries)",
+    "pstack principle-prove-it-works, principle-explain-the-number"
+  ],
+  "checks": [
+    {
+      "name": "finding RV1 re-checked: HEAD d8ff1dc8 contains origin/main ee5afb3d (merge 1f337dd9, a plain merge). HEAD's t_abx.py has no urlopen( call; its 3 connect( calls pass proxy=None; #232's two /json/list calls in check_self_close (lines 820, 847) call DIRECT.open. test_no_harness_call_takes_the_default_proxy, run in a scratch tree with the merge commit's t_abx.py, fails with `assert ([820, 847], []) == ([], [])`; with HEAD's t_abx.py it passes. DECISIONS.md at HEAD holds every line of origin/main's file (3802) and of the branch's pre-merge file (3624), each in order, and no conflict marker. The PR body's Tradeoffs line now says #232 merged first and names the 3 swapped lines",
+      "result": "pass",
+      "evidence": "rv1-check.txt"
+    },
+    {
+      "name": "full unit suite at HEAD d8ff1dc8, merged with origin/main ee5afb3d (cd abx && uv run pytest -q): 910 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff after the merge: git log -p --first-parent --no-merges 2b79b0a9..HEAD -- abx/tests stealth-check/t_abx.py gives d53625bb (30 changed lines, ruled accepted by the r1 verifier), 807bf57a (12 added lines only) and 24fd4204 (3 changed lines); git show --remerge-diff 1f337dd9 on the test paths is empty. Each of 24fd4204's 3 removed lines equals its added line once urllib.request.urlopen( reads DIRECT.open( and whitespace is ignored (tests-diff-pairing.txt). This verifier ruled the 3 lines accepted in DECISIONS.md ('Ruling: the #307 review fix wave's 3 changed lines')",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof after the merge: the head's harness gets the same results with and without a proxy. it-branch-noproxy.txt (no proxy variables, lane A2) is 230 PASS, 0 FAIL, 11 not exercised; rvf1-coder/it-branch-proxied.txt (refusing proxy, 0 lines in its log) is 228 PASS, 2 FAIL, 11 not exercised. Of 234 checks in both runs, 2 differ: #164 V1 and #164 RV1, the stray-keyup type case the r2 verifier measured as the pre-existing #209 flake on main and on the branch (r2-verifier/flake-tally.txt). Both #146 closing-tab checks, which run the two swapped calls, pass in both runs",
+      "result": "pass",
+      "evidence": "proxied-vs-noproxy.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same command, no proxy, lane A2, one after the other: origin/main ee5afb3d 229 PASS, 1 FAIL (#164 V1, the #209 flake), 11 not exercised; branch d8ff1dc8 230 PASS, 0 FAIL, 11 not exercised. 234 checks in both, none only in one run; checks where the branch fails more often than main: 0. The 1-check gap is main's #209 flake, not an effect of this PR (load 3.16 before the branch run, 5.56 before main's)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus and frontmost checks of both integration runs",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before both runs; it-branch-noproxy.txt and it-main-noproxy.txt report those checks NOT-EXERCISED (screen locked)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RVF1-V1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #386 body, Tradeoffs, third bullet",
+      "claim": "The bullet says the 3 swapped lines 'need the next verifier's ruling'. This round ruled them accepted in DECISIONS.md, so the bullet is stale once this evidence lands.",
+      "evidence": "pr-body.txt",
+      "reproduced": true,
+      "fix": "Change the bullet's end to 'which the verifier ruled accepted' when the PR body is next edited."
+    }
+  ],
+  "summary": "RV1 is fixed. The branch now contains origin/main ee5afb3d through a plain merge, #232's two /json/list calls use DIRECT.open, and the source-level case fails on the merge's pre-fix t_abx.py at lines 820 and 847 and passes at HEAD. DECISIONS.md keeps every line of both sides in order, and the PR body's Tradeoffs line names the swap. This round rules the 3 changed t_abx.py lines accepted in DECISIONS.md: each is the same line with DIRECT.open. Unit suite 910 passed. Without a proxy the head's harness gives 230 PASS and 0 FAIL, matching its proxied run apart from the #209 stray-keyup flake, and both #146 closing-tab checks pass. Main vs branch without a proxy: the branch fails no check main passes. Focus checks not exercised (screen locked). One nit: the PR body still says the 3 lines await a ruling."
+}

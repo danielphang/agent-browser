@@ -3800,3 +3800,66 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   reasons are in "#146 c2 coder" above.
 - Evidence: `evidence/issues/146-closed-tab-opener/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
 - Undo: revert the squash commit on `main`.
+
+## The integration harness reaches its test Chrome directly, never through a proxy (2026-12-19, #307, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/t_abx.py` builds one opener with no proxy handler,
+  `DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))`. Its 24 `urllib.request.urlopen` calls
+  (Chrome's `/json/list`, `/json/close/<id>` and `/json/new`, and the probe server's readiness wait) now call
+  `DIRECT.open`, and its 3 websockets `connect` calls pass `proxy=None`, as abx's own two calls have since #281. A
+  script made the swap (`evidence/issues/307-harness-loopback-no-proxy/r1-coder/swap.py`; run on main's file, it
+  gives the branch's file).
+- **Why.** With `http_proxy` and `https_proxy` set and no `no_proxy`, the harness's calls went to the proxy. A closed
+  proxy refused the connection and a refusing one answered 403, so the harness's CDP helpers failed
+  (`r1-coder/red.txt`).
+- **Why an opener of its own.** `ENV`, which every abx command the harness runs gets, copies `os.environ`, so a
+  `no_proxy` set there would also hide abx's own proxy handling from the run. `urllib.request.install_opener` would
+  change `urlopen` for the whole process, and the unit tests import the harness into pytest's process.
+- **Not a tell.** Only the harness's own calls change. abx, Chrome's flags and the CDP allowlist stay as they are.
+- **Test-file change.** The fix edits `stealth-check/t_abx.py` after the tests commit: 2 lines added (the opener and
+  a docstring line) and 30 changed (24 `urlopen` calls, 3 `connect` calls, 3 continuation lines re-indented under
+  the shorter call). It needs a verifier's ruling.
+- **Undo.** Revert the #307 squash commit.
+
+## Ruling: the #307 fix's 30 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 2b79b0a9, fix commit d53625bb changes 30 lines of `stealth-check/t_abx.py` and adds 2
+  (the `DIRECT` opener and one docstring line). `abx/tests` is untouched after the tests commit, and the branch has no
+  merge commits (`evidence/issues/307-harness-loopback-no-proxy/r1-verifier/tests-diff.txt`). Each of the 30 removed
+  lines equals an added line once `urllib.request.urlopen(` reads `DIRECT.open(`, `, proxy=None)` is dropped and
+  whitespace is ignored (`r1-verifier/tests-diff-pairing.txt`). The coder's `swap.py` run on b99fa780's file gives the
+  branch's file byte for byte (`r1-verifier/swap-check.txt`).
+- **Ruling: accepted.** The lines change how the harness reaches its own test Chrome and probe server, and no check's
+  condition, expectation or name. Behind a proxy that answers 403 to every request, the branch's harness reports
+  227 PASS and 0 FAIL and sends the proxy nothing; main's harness, with the same command, sends the proxy 50 readiness
+  GETs and a `/json/list`, and stops with a traceback after 45 checks (`r1-verifier/it-branch-proxied.txt`,
+  `it-main-proxied.txt`, `main-vs-branch.txt`). Nothing is loosened.
+- **Undo.** Revert the #307 squash commit.
+
+## #307 fix wave 1 after review: #232's two `/json/list` calls go direct (2026-12-19, #307, burn-down loop 5, rvf1 coder)
+- **What.** `origin/main` (`ee5afb3d`) was merged into the branch (`1f337dd9`). It brings #232's `check_self_close`,
+  whose two `urllib.request.urlopen(.../json/list)` calls merged without a conflict and failed this branch's
+  `test_no_harness_call_takes_the_default_proxy` (reviewer finding RV1). Both calls now use `DIRECT.open`. The merge's
+  only conflict was this file, where both sides appended entries; the resolution keeps both.
+- **Test-file change.** The fix commit changes 3 lines of `stealth-check/t_abx.py` after the tests commit: the two
+  calls and the continuation line re-indented under the shorter first call. The merge's own resolution changes no test
+  line. It needs a verifier's ruling.
+- **Evidence.** `evidence/issues/307-harness-loopback-no-proxy/rvf1-coder/`.
+- **Undo.** Revert the #307 squash commit.
+
+## Ruling: the #307 review fix wave's 3 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, rvf1 verifier)
+- **What.** After tests commit 2b79b0a9, fix commit 24fd4204 changes 3 lines of `stealth-check/t_abx.py` in #232's
+  `check_self_close`. The merge with main (`1f337dd9`) changes no test line in its conflict resolution
+  (`git show --remerge-diff`, `evidence/issues/307-harness-loopback-no-proxy/rvf1-verifier/tests-diff.txt`). Each of the 3
+  removed lines equals its added line once `urllib.request.urlopen(` reads `DIRECT.open(` and whitespace is ignored
+  (`rvf1-verifier/tests-diff-pairing.txt`).
+- **Ruling: accepted.** The lines change how `check_self_close` lists Chrome's pages, and no check's condition,
+  expectation or name. Without a proxy, the head's harness reports 230 PASS and 0 FAIL, and both #146 closing-tab checks
+  pass (`rvf1-verifier/it-branch-noproxy.txt`). Behind a refusing proxy, the proxy receives nothing and both checks pass
+  (`rvf1-coder/it-branch-proxied.txt`). Nothing is loosened.
+- **Undo.** Revert the #307 squash commit.
+
+## #307 gatekeeper: the stale-report finding is fixed by the gatekeeper's report (2026-12-19, #307, burn-down loop 5, gatekeeper)
+- **What.** The r2 reviewer's one should-fix finding (R2-1) says `REPORT.md` was stale. The gatekeeper rewrote
+  `evidence/issues/307-harness-loopback-no-proxy/REPORT.md` at the head and merged without a further coder round.
+- **Why.** The finding names only the report, which the gatekeeper writes before every merge. The same reviewer found
+  the code correct and every test change ruled (`r2-review/verdict.json`).
+- **Undo.** Revert the #307 squash commit, or reopen the finding as a new issue.

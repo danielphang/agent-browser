@@ -21,6 +21,7 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
   locked screen.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
 - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+- Talks to the test Chrome (`/json/*` and its websockets) and the probe server directly, never through a proxy (#307).
 """
 import argparse
 import http.server
@@ -50,6 +51,7 @@ SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-
 CDP_PORT = int(os.environ.get("ABX_IT_CDP_PORT", "9335"))
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 AGENT = "it"
 FORBIDDEN_PORTS = {9222, 9333, 9334}
 
@@ -328,7 +330,7 @@ def main():
     try:
         for _ in range(50):
             try:
-                urllib.request.urlopen(BASE + "/index.html", timeout=0.5)
+                DIRECT.open(BASE + "/index.html", timeout=0.5)
                 break
             except OSError:
                 time.sleep(0.1)
@@ -712,9 +714,9 @@ def cdp_main_world_eval(url_part, expr):
     """B3 control only (test code, not abx): one raw Runtime.evaluate in the page's MAIN world, no Runtime.enable,
     the way a naive driver would. abx itself evaluates only in its isolated world."""
     from websockets.sync.client import connect
-    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    tabs = json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
     ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
-    with connect(ws, max_size=None) as c:
+    with connect(ws, max_size=None, proxy=None) as c:
         c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
         return json.loads(c.recv())
 
@@ -723,7 +725,7 @@ def thumb_boxes(url_part):
     """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
     CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
     from websockets.sync.client import connect
-    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    tabs = json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
     ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
 
     def thumbs(node, host=None):
@@ -734,7 +736,7 @@ def thumb_boxes(url_part):
         for child in node.get("shadowRoots", []) + node.get("children", []):
             yield from thumbs(child, host)
 
-    with connect(ws, max_size=None) as c:
+    with connect(ws, max_size=None, proxy=None) as c:
         def send(i, method, params):
             c.send(json.dumps({"id": i, "method": method, "params": params}))
             while (m := json.loads(c.recv())).get("id") != i:
@@ -778,7 +780,7 @@ def check_leave_guard():
     env = dict(ENV, ABX_AGENT="lg", ABX_HOME=str(RUN / "home-lg"))
 
     def guard_tabs():
-        return [t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+        return [t for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
                 if t.get("type") == "page" and "leaveguard.html" in t.get("url", "")]
 
     abx("open", BASE + "/tabs.html", env=env)
@@ -801,9 +803,9 @@ def check_leave_guard():
     left = guard_tabs()
     check(ALL_CHECKS[78], r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
           f"exit={r.code} out={r.out.strip()[-200:]!r} guard tabs left={len(left)}", "#106 V106-1")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 def check_self_close():
@@ -815,8 +817,8 @@ def check_self_close():
     opener, popup = f"{BASE}/selfclose.html", f"{BASE}/selfclose-popup.html"
 
     def page_ids():
-        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
-                                                                   timeout=5).read()) if t.get("type") == "page"}
+        return {t["id"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                        timeout=5).read()) if t.get("type") == "page"}
 
     def header(r):
         return r.out.splitlines()[1] if len(r.out.splitlines()) > 1 else ""
@@ -842,7 +844,7 @@ def check_self_close():
     abx("click", ref(n.out, "button", "Choose seat") or "e0", env=env)
     s = abx("snapshot", env=env)
     c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
-    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(DIRECT.open(
         f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
     before = page_ids()
     n = abx("snapshot", env=env)
@@ -872,7 +874,7 @@ def check_leave_site_stays():
               f"exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}", "#284")
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((RUN / "home-ls" / "agents" / "ls.json").read_text())["targetId"]
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_probe_controls():
@@ -1014,9 +1016,9 @@ def check_429_challenge():
           and st.get("backoff") == {"::1": 1} and held >= 115 and statuses == [429],
           f"exit={r.code} out={r.out.strip()[:300]!r} backoff={st.get('backoff')} held {held:.0f}s after exit "
           f"log statuses={statuses}", "Issue #276; TELLS D12")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and f":{CHAL429_PORT}/" in t.get("url", ""):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 # issue #280: a block page is a vendor's whole title, not a page whose title mentions "Access denied". Paced ([::1]),
@@ -1048,9 +1050,9 @@ def check_ordinary_title():
           and st.get("mult", 1.0) == 1.0,
           f"open exit={o.code} out={o.out.strip()[:200]!r} snapshot exit={s.code} line1={s.line1!r} "
           f"mult={st.get('mult', 1.0)}", "Issue #280; Challenge / block detection")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and f":{SO_PORT}/" in t.get("url", ""):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 # issue #285: a page Chrome shows again from its cache sent nothing to the site, so it is no answer from it: neither a
@@ -1135,21 +1137,21 @@ def check_cached_429():
         srv.shutdown()
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((home / "agents" / "cached.json").read_text())["targetId"]
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def crash_renderer(tid):
     """#289, test code only (not abx): crash the renderer of page target `tid` with CDP Page.crash on its own websocket,
     as a heavy page that runs out of memory does; Chrome then shows "Aw, Snap!" in that tab. Page.crash never answers."""
     from websockets.sync.client import connect
-    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None) as c:
+    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None, proxy=None) as c:
         c.send(json.dumps({"id": 1, "method": "Page.crash"}))
         time.sleep(1.0)
 
 
 def page_target(tid):
     """Page target `tid` as /json/list lists it (the browser's view: url and title, also while the page is blocked)."""
-    return next((t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    return next((t for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
                  if t.get("id") == tid), {})
 
 
@@ -1175,7 +1177,7 @@ def check_crashed_tab():
           f"open exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:200]!r}; next snapshot exit={after.code} "
           f"header={after.out.splitlines()[1:2]}", "#289")
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_alert_blocks_open():
@@ -1199,7 +1201,7 @@ def check_alert_blocks_open():
           f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def requests_in(path, r):
@@ -1235,7 +1237,7 @@ def check_download():
               f"{argv[0]} exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:240]!r}; server GETs={len(gets)}; "
               f"new files={new} sizes={sizes}; ~/Downloads statement* {theirs} -> {users()}", "#290")
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_prerender():
@@ -1269,7 +1271,7 @@ def check_prerender():
           f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
           f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 # issue #235: a site that answers slowly. Once a navigation to it has started, Chrome holds abx's calls to the page until
@@ -1337,7 +1339,7 @@ def check_slow_page():
               f"open exit={r.code} ({r.secs:.1f}s) line1={r.line1!r}; wait exit={w.code} ({w.secs:.1f}s) "
               f"out={w.out.strip()[:200]!r}; server GETs of /slow33={hits('/slow33')}", "#235")
         with suppress(OSError):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
     finally:
         srv.shutdown()
 
@@ -1378,7 +1380,7 @@ def check_leave_loading():
               f"out={o.out.strip()[:200]!r}", "#235")
         tid = json.loads((home / "agents" / "leave.json").read_text())["targetId"]
         with suppress(OSError):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
     finally:
         srv.shutdown()
 
@@ -1723,8 +1725,8 @@ def check_tabs():
     foreign = f"{BASE}/tabs.html?tag=foreign"
 
     def pages():
-        return [t["url"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
-                                                                     timeout=5).read()) if t.get("type") == "page"]
+        return [t["url"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                         timeout=5).read()) if t.get("type") == "page"]
 
     def counts():
         l = page_line("/tabs3.html") or {"inputs": None, "x": {}}
@@ -1741,8 +1743,8 @@ def check_tabs():
     c2 = abx("click", ref(s.out, "link", "Open tab two") or "e0", env=env)
     s = abx("snapshot", env=env)
     c3 = abx("click", ref(s.out, "link", "Open tab three") or "e0", env=env)
-    urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{CDP_PORT}/json/new?{foreign}", method="PUT"),
-                           timeout=5).read()
+    DIRECT.open(urllib.request.Request(f"http://127.0.0.1:{CDP_PORT}/json/new?{foreign}", method="PUT"),
+                timeout=5).read()
     wait_for(lambda: page_line("/tabs3.html"))
     time.sleep(1.5)
     before, open3 = counts(), pages()
@@ -1767,9 +1769,9 @@ def check_tabs():
     kept = [front_kept(c) for c in (t3, t2)]
     check(ALL_CHECKS[225], all(ok for ok, _ in kept), f"[(ok, (front before, during, chrome))]={kept}",
           "abx tabs: no focus change; #350")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/tabs[23]?\.html", t.get("url", "")):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 def check_roles():
@@ -2684,8 +2686,8 @@ def run_checks():
 
     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
     r = abx("back")
-    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
-                                                                         timeout=5).read()) if t.get("type") == "page"]
+    left = [t.get("url", "") for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                             timeout=5).read()) if t.get("type") == "page"]
     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
     check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
           and not any("page2.html" in u for u in left),

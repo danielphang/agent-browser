@@ -1,0 +1,36 @@
+$ git diff --numstat 90194f5d HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave (90194f5d = r1 verifier evidence commit)
+12	0	abx/tests/test_it_proxy.py
+
+$ git diff 90194f5d HEAD -- abx/tests stealth-check/t_abx.py | grep -cE "^-[^-]"   # removed or changed lines
+0
+
+$ git diff 90194f5d HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_it_proxy.py b/abx/tests/test_it_proxy.py
+index 053aa906..8890183f 100644
+--- a/abx/tests/test_it_proxy.py
++++ b/abx/tests/test_it_proxy.py
+@@ -1,5 +1,6 @@
+ """#307: the integration harness (stealth-check/t_abx.py) reaches its test Chrome directly, as abx does since #281,
+ when http_proxy and https_proxy name a closed port or a proxy that refuses every request, and no_proxy is unset."""
++import ast
+ import importlib.util
+ import json
+ import sys
+@@ -94,3 +95,14 @@ def test_thumb_boxes_reaches_the_test_chrome(t, proxied_chrome):
+ def test_crash_renderer_reaches_the_test_chrome(t, proxied_chrome):
+     t.crash_renderer("P1")
+     assert proxied_chrome == ["Page.crash"]
++
++
++def test_no_harness_call_takes_the_default_proxy():
++    """urlopen and websockets' connect go through http_proxy and https_proxy unless told otherwise. The cases above
++    reach three helpers; this case reads every call in the harness."""
++    calls = [(n, getattr(n.func, "attr", getattr(n.func, "id", None)))
++             for n in ast.walk(ast.parse(HARNESS.read_text())) if isinstance(n, ast.Call)]
++    urlopen = [c.lineno for c, name in calls if name == "urlopen"]
++    proxied_connect = [c.lineno for c, name in calls if name == "connect" and not any(
++        k.arg == "proxy" and isinstance(k.value, ast.Constant) and k.value.value is None for k in c.keywords)]
++    assert (urlopen, proxied_connect) == ([], [])
+
+$ git log --merges --oneline 2b79b0a9..HEAD   # merge commits on the branch
+(none above means no merge commits)
