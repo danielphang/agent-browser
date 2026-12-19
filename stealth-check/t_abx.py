@@ -125,7 +125,7 @@ def port_open(port):
 
 # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
 def chrome_main_pid():
-    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
+    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
                          text=True).stdout.split()
     return int(out[0]) if out else None
 

@@ -1,0 +1,53 @@
+{
+ "stage": "07-review",
+ "round": 1,
+ "role": "code-reviewer",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 271",
+  "gh pr view 381 (body)",
+  "gh pr diff 381 / git diff origin/main...HEAD -- . ':!evidence' (DECISIONS.md, abx/tests/test_it_focus.py, stealth-check/t_abx.py)",
+  "stealth-check/t_abx.py:55-70, 125-185, 335-345, 2340-2365 (PROFILE, chrome_main_pid, monitor, restore_front_if_chrome, cleanup pkill, launch flag check)",
+  "stealth-check/t_launch.py:17, stealth-check/t_focus2.py:9 (their pgrep patterns)",
+  "abx/abx/chrome.py:36-72 (chrome_pid, command_line, profile_pid)",
+  "abx/tests/test_it_focus.py:1-60, 132-155",
+  "../INTENT.md",
+  "../REPORT.md",
+  "../r1-coder/real-chrome-pids.txt, real_chrome_pids.py, red.txt, mutations.txt, pgrep-order.txt",
+  "../r1-verifier/verdict.json, gate.txt, repro-main-vs-branch.txt, new-test-main-vs-branch.txt, fail-tally.txt, tests-untouched.txt, unit.txt, pgrep-timing.txt, screen-state.txt",
+  "../r1-verifier/integration.txt, integration-repeat1..3.txt, integration-main.txt, integration-main2.txt, integration-main3.txt (FAIL, SUMMARY, exact-flags lines; --type= count)"
+ ],
+ "checks": [
+  {
+   "name": "issue proof (Done-when), unit: the touched test file at HEAD e11fa1bb, including the new #271 test: 11 passed, exit 0",
+   "result": "pass",
+   "evidence": "focus-tests.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-STALE-REPORT",
+   "severity": "nit",
+   "lens": "docs",
+   "location": "evidence/issues/271-chrome-main-pid/REPORT.md:3, :40-42, :57, :59; PR #381 body (Blast Radius, Verification)",
+   "claim": "REPORT.md and the PR body describe the state before the r1 verifier round. REPORT.md says 'Rounds so far: r1 coder', that the main-vs-branch run 'is left to the verifier', and that the t_abx.py line 'needs the r1 verifier's ruling'; the PR body repeats the last two. The verifier has since run main-vs-branch (r1-verifier/repro-main-vs-branch.txt, fail-tally.txt) and ruled the line accepted (DECISIONS.md '#271 r1 verifier: test-change ruling'). A reader of the PR today is told two checks are still open.",
+   "evidence": "REPORT.md:3 'Rounds so far: r1 coder.'; REPORT.md:40 '- The main-vs-branch regression run is left to the verifier.'; PR body: 'Not exercised: ... the main-vs-branch run is left to the verifier.'",
+   "reproduced": true,
+   "fix": "Regenerate the tables with scripts/report.py after the last round and update the prose and PR body (the gatekeeper's report step)."
+  },
+  {
+   "id": "R2-TEST-CLEANUP",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/tests/test_it_focus.py:149-150",
+   "claim": "The SingletonLock symlink is made before the try, so if symlink_to raises, the finally never runs and both stand-in processes outlive the test for 60 s (time.sleep(60) at :142). Not seen to happen: t.PROFILE is a fresh tmp_path folder each run.",
+   "evidence": "abx/tests/test_it_focus.py:149 '(t.PROFILE / \"SingletonLock\").symlink_to(...)' sits above :150 'try:'",
+   "reproduced": false,
+   "fix": "Move the symlink_to line inside the try. A changed test line needs a ruling in that round, so fold it into any later test edit (e.g. the verifier's DOCSTRING-CLAIM nit) rather than a round of its own."
+  }
+ ],
+ "summary": "The fix is correct and minimal: one regex change in stealth-check/t_abx.py:128 that requires a flag right after the browser binary. Helper argv never holds 'MacOS/Google Chrome --' and the browser's does in either flag order (pattern-table.txt; real Chrome in r1-coder/real-chrome-pids.txt and r1-verifier/repro-main-vs-branch.txt: 1 of 12-13 processes matched, the CDP listener). All three callers (monitor, restore_front_if_chrome, launch flag check) get the browser pid. The new test drives chrome_main_pid() with concrete processes, derives its expected value from the requirement, fails on main (new-test-main-vs-branch.txt) and survives a SingletonLock reimplementation (r1-coder/mutations.txt), so it tests behaviour, not the regex. Done-when holds: 'launch: exact Chrome flags' PASS in the verifier's 4 branch runs (and 3 main runs) with 0 '--type=' lines (I opened each file). No abx/abx code, no CDP method, no new tell; the only post-tests-commit test line is ruled in DECISIONS.md. No docs outside DECISIONS.md describe the pattern. Reusing chrome.profile_pid() would also work but would make the harness trust the code it tests, so pgrep is the better choice. I agree with the verifier's DOCSTRING-CLAIM nit and V1-PREEXISTING reading (main's runs fail #34 too; the diff cannot reach the #164 checks). Two nits of my own: stale REPORT.md/PR body, and the test's symlink setup outside its try. Branch is behind origin/main (4b17a7a6); the merge step handles that. pattern-table.txt's no-match label was fixed with sed after the run, as its last line says."
+}

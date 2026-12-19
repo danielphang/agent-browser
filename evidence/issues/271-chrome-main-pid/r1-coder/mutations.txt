@@ -1,0 +1,21 @@
+# Scratch copies of the branch's abx/tests/test_it_focus.py and stealth-check/t_abx.py under /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut271.
+# Each run: fresh copy of t_abx.py, the mutation applied, __pycache__ removed, PYTHONDONTWRITEBYTECODE=1;
+# runs only the new #271 test (-k browser_process_among). The first attempt (no cache clearing) is not kept:
+# the old and new patterns have the same length, so a same-second rewrite reused the stale bytecode.
+=== mutation: none
+1 passed, 10 deselected in 0.07s
+=== mutation: old-pattern
+128c128
+<     out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
+---
+>     out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
+E           assert 5650 == 5651
+1 failed, 10 deselected in 0.08s
+=== mutation: singletonlock
+128,130c128
+<     out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
+<                          text=True).stdout.split()
+<     return int(out[0]) if out else None
+---
+>     return chrome.profile_pid(PROFILE)
+1 passed, 10 deselected in 0.05s

@@ -1,0 +1,22 @@
+$ ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2-271 uv run --project abx python evidence/issues/271-chrome-main-pid/r1-coder/real_chrome_pids.py
+profile: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-271/run-20261218-205727/profile
+old pattern 'MacOS/Google Chrome .*--user-data-dir=<profile>' matches 12 processes:
+  pid 93269: 'Google Chrome' type=None
+  pid 93280: 'Google Chrome Helper (Aperitif)' type=--type=gpu-process
+  pid 93281: 'Google Chrome Helper (Aperitif)' type=--type=utility
+  pid 93282: 'Google Chrome Helper (Aperitif)' type=--type=utility
+  pid 93288: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93290: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93291: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93292: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93297: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93299: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93300: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+  pid 93497: 'Google Chrome Helper (Aperitif Renderer)' type=--type=renderer
+old chrome_main_pid() would return the first: pid 93269: 'Google Chrome' type=None
+new pattern 'MacOS/Google Chrome --.*user-data-dir=<profile>' matches 1: [93269]
+t_abx.chrome_main_pid() = 93269; CDP port 9350 listener (lsof) = 93269; SingletonLock pid = 93269
+flags of pid 93269: ['--no-default-browser-check', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9350', '--user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-271/run-20261218-205727/profile']
+RESULT PASS
+left running on the profile after cleanup: []
+exit=0
