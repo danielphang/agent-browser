@@ -224,3 +224,31 @@ def test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back(back, mon
     assert f"url={L} title=Page L" in lines, lines
     assert lines.count("settle: timeout") == 1, lines
     assert 10 <= secs < 11
+
+
+def test_back_keeps_the_line_for_a_dialog_abx_answered_while_the_back_waited(back, monkeypatch):
+    """While the back waits, the page being left opens a dialog, and abx answers it (`abx back --dialog accept`). The
+    back then commits. The dialog line reports what abx did, so it stays in the output; only the first settle's note
+    was about the page left."""
+    class Asks(Chrome):
+        asked = False
+
+        async def send(self, method, params=None, *, session_id=None, timeout=None):
+            if self.taken is not None and self.now[0] - self.taken >= 1.5 and not self.asked:
+                self.asked = True
+                await self.handlers["Page.javascriptDialogOpening"]({"type": "beforeunload", "message": ""}, "S1")
+            return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+        async def post(self, method, params=None, *, session_id=None):
+            assert (method, params) == ("Page.handleJavaScriptDialog", {"accept": True})
+    attach = cli.Run.attach
+
+    async def wired(run):
+        run.args.dialog = "accept"
+        run.cdp.handlers = {"Page.javascriptDialogOpening": run.on_dialog}
+        await attach(run)
+    monkeypatch.setattr(cli.Run, "attach", wired)
+    monkeypatch.setattr(sys.modules[__name__], "Chrome", Asks)
+    lines, secs = back(commit_s=3.0)
+    assert f"url={S} title=Page S" in lines, lines
+    assert 'dialog: beforeunload "" -> accepted' in lines, lines

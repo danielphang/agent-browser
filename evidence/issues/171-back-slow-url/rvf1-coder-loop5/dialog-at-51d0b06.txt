@@ -1,0 +1,13 @@
+# the same test file (this wave's three tests added) against abx/abx at 51d0b06 (before this wave), in a scratch copy
+$ cd <scratch>/old-51d0b06/abx && uv run pytest -q -p no:cacheprovider tests/test_back_commit.py
+E       AssertionError: ['settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"', 'url=http://x/s title=Page S']
+E       assert not True
+E        +  where True = any(<generator object test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left.<locals>.<genexpr> at 0x10af836b0>)
+E       AssertionError: ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L']
+E       assert 2 == 1
+E        +  where 2 = <built-in method count of list object at 0x10b030f00>('settle: timeout')
+E        +    where <built-in method count of list object at 0x10b030f00> = ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L'].count
+FAILED tests/test_back_commit.py::test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left
+FAILED tests/test_back_commit.py::test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back
+2 failed, 12 passed in 0.16s
+exit=1
