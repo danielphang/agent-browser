@@ -3248,3 +3248,15 @@ Undo: revert 313acb1.
 - **Not ruled.** It is a changed test line in a conflict resolution (Severity e). The next verifier rules on it here.
   Evidence: `evidence/issues/72-probe-key-location/rvf1-coder/` (`tests-diff.txt`, `index-check.txt`,
   `integration.txt`, `compare.txt`). Undo: revert the merge commit.
+
+## #72 test-line ruling for the merge of main 3ca93db0 (2026-12-18, loop-5 rvf1 verifier, without the user)
+- **Ruled: accepted.** Merge 838bb354 (main 3ca93db0, #345) changed C13's `check(ALL_CHECKS[217], ...)` to
+  `check(ALL_CHECKS[219], ...)`. #345 appended two `type --settle` names that its checks read at `[217]` and `[218]`;
+  the C13 name stays the last entry, now `[219]`. Left at `[217]`, C13 would report under #345's first name. The
+  check's text, its condition and the `press Control+Alt+Meta+Shift+End` step are unchanged, and the conflict kept
+  both of #345's names. The earlier `[75]` -> `[104]` -> `[217]` changes stay ruled (entry above).
+- Evidence (`evidence/issues/72-probe-key-location/rvf1-verifier/`): `tests-diff.txt` (the merge's `--remerge-diff`
+  changes only that index; the branch's own commits after tests commit 9181a7c touch no test file);
+  `index-check.txt` (220 names, `[217]`/`[218]` read once each by #345's checks, `[219]` once by C13, no index used
+  twice); `integration.txt` and `compare.txt` (C13 PASS under its own name and both #345 names reported once each).
+  Undo: revert the PR.

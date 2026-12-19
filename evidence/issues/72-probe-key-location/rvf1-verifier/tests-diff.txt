@@ -1,0 +1,63 @@
+## HEAD
+cc5d051acc51423ede1d42cf3256fb0ceda76a87
+## origin/main
+3ca93db0eb0a5965ee18211753776a611ed46297
+## git merge origin/main
+Already up to date.
+exit 0
+
+## first-parent merges since tests commit 9181a7c
+838bb354 Merge origin/main (3ca93db) into issue/72-probe-key-location
+7004f078 Merge origin/main (2c4ac47) into issue/72-probe-key-location
+dcd5722f Merge origin/main (41c5f95) into issue/72-probe-key-location
+05e7715b Merge origin/main (b2feab3) into issue/72-probe-key-location
+74aaa3cd Merge pushed PR head into the rebased #72 branch (no force-push)
+
+## branch's own commits touching tests: git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+(end)
+
+## git show --remerge-diff 838bb354 -- abx/tests stealth-check/t_abx.py
+commit 838bb354f835452db39febdbc23c8c7456c87309
+Merge: 1c44245a 3ca93db0
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 12:50:48 2026 -0800
+
+    Merge origin/main (3ca93db) into issue/72-probe-key-location
+    
+    #345 appended two ALL_CHECKS names, so C13's name stays last and its
+    check moves from ALL_CHECKS[217] (now #345's first check) to [219].
+    Changed test line in a conflict resolution: awaits a verifier ruling.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index a9d2ff40..d466252d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -587,14 +587,11 @@ ALL_CHECKS = [
+     "rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it "
+     "was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on "
+     "its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)",
+-<<<<<<< 1c44245a (evidence: #72 loop-5 review - gate pass-with-fixes (R5-1: next main merge moves C13 to [219], needs a ruling))
+-    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+-=======
+     "type --settle: `type <combobox ref> \"San F\" --settle` on typesettle.html, then `snapshot` at once, lists the three "
+     "suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
+     "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
+     "during the settle (#345)",
+->>>>>>> 3ca93db0 (feat(type): --settle waits for the page after the last key (#345) (#369))
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2775,7 +2772,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[219], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
