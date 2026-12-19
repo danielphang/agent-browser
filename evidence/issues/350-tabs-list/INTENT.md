@@ -2,7 +2,7 @@
 
 **Goal.** An agent that clicked through links opening new tabs can ask abx which tabs it has and which one it is in.
 `abx tabs` is a new observe command. It reads `Target.getTargets` once and walks `openerId` from the current tab up
-to the topmost tab that is still open (the agent's window, unless a tab in between was closed). It prints one line
+to the topmost tab that is still open. It prints one line
 per tab, `- <url> · <title>`, root first, each tab indented under the tab that opened it, and the current tab ends
 in `(current)`. It also lists the tabs that a tab in that chain opened and abx did not adopt (several results opened
 from one list). It never lists any other tab: one the user opened, another agent's window, or a tab that only a

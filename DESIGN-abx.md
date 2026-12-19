@@ -144,8 +144,8 @@ Observe (never paced):
   listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 - `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
-  target: that chain ends at the agent's window, or below it when a tab in between was closed. Print one line per
-  tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
+  target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the
+  closed tab's opener as the `openerId` of the tabs it opened. Print one line per tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
   spaces under its opener, siblings in `Target.getTargets` order, the current tab ending in ` (current)`. Besides the
   chain, only page targets whose `openerId` is a chain tab are listed, not their own children; a tab with no opener
   (the user's, another agent's window) never is. Not paced, and no input: besides `Target.getTargets` it sends only

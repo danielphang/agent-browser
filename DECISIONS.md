@@ -3248,8 +3248,10 @@ Undo: revert 313acb1.
   sits under the tab that opened it and the tab `back` closes into is the one a level up. (b) A sibling's own
   children are left out, per the issue's rule ("tabs opened from a tab in the chain"). (c) Siblings keep Chrome's
   `Target.getTargets` order; CDP reports no tab-strip position. (d) URL and title come from the target list, so the
-  command reads nothing in any page. (e) The chain stops at the topmost tab still open: if a tab in between was
-  closed, the tabs above it are not listed, and `back` cannot reach them either.
+  command reads nothing in any page. (e) The chain stops at the topmost tab still open. Closing a tab in between
+  does not cut it: Chrome then reports the closed tab's opener as the `openerId` of the tabs it opened, so
+  `abx tabs` lists the tabs above and `back` reaches them (Chrome 159; r1 verifier finding V350-1,
+  `evidence/issues/350-tabs-list/rf1-coder/repro-s4.txt`).
 - **Stealth.** Nothing new. The browser answers `Target.getTargets`; no page session gets a call beyond the attach
   every command makes. TELLS.md is unchanged.
 - **Tests.** In 6bf2a45f, added lines only under `abx/tests` and in `stealth-check/t_abx.py`: five tests in
