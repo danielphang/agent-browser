@@ -195,7 +195,7 @@ cmp /tmp/round-3.html report/round-3.html && echo identical
 
 - Round 4 ran the three lines added after round 3. One full-skill run dropped "is right" from the owner's P4
   sentence and failed the gate. The stacked-verdict example has the same shape as that sentence and may have caused
-  it. The other run kept "is right".
+  it. The other run kept "is right". The example taught dropping a verdict, so it was removed after round 4 (untested).
 - The owner's example sentence is only partly fixed: round 4 wrote "This shape is right, and it produced the 40
   merges." (full skill) and "It is right, and it produced the 40 merges." (`RULES.md`).
 - On passing text, `RULES.md` scores about 4.5 points below the full skill. A task that loads only `RULES.md` writes

@@ -56,3 +56,7 @@ had fewer fact-gate fails (2 against 5) and fewer checker hits (2 against 10) on
 `evidence/writing-skill-bakeoff/REPORT.md` give the numbers.
 
 The skill's description now reads "Use when writing or editing prose here", in the third person.
+
+**After round 4 (untested).** Removed the stacked-verdict example from the cleft rule. It rewrote "It is right, and it
+handled every request" as "It handled every request, so keep it.", which drops the verdict; a full-skill run made the
+same cut on the owner's P4 sentence and failed the fact check.
