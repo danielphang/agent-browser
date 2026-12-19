@@ -3589,3 +3589,22 @@ Undo: revert 313acb1.
   #383 rather than a fix round of their own.
 - **Evidence.** `evidence/issues/271-chrome-main-pid/r1-verifier/verdict.json`, `r1-review/verdict.json`, `gates.txt`.
 - **Undo.** Take #383 into a fix wave.
+
+## The integration harness reaches its test Chrome directly, never through a proxy (2026-12-19, #307, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/t_abx.py` builds one opener with no proxy handler,
+  `DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))`. Its 24 `urllib.request.urlopen` calls
+  (Chrome's `/json/list`, `/json/close/<id>` and `/json/new`, and the probe server's readiness wait) now call
+  `DIRECT.open`, and its 3 websockets `connect` calls pass `proxy=None`, as abx's own two calls have since #281. A
+  script made the swap (`evidence/issues/307-harness-loopback-no-proxy/r1-coder/swap.py`; run on main's file, it
+  gives the branch's file).
+- **Why.** With `http_proxy` and `https_proxy` set and no `no_proxy`, the harness's calls went to the proxy. A closed
+  proxy refused the connection and a refusing one answered 403, so the harness's CDP helpers failed
+  (`r1-coder/red.txt`).
+- **Why an opener of its own.** `ENV`, which every abx command the harness runs gets, copies `os.environ`, so a
+  `no_proxy` set there would also hide abx's own proxy handling from the run. `urllib.request.install_opener` would
+  change `urlopen` for the whole process, and the unit tests import the harness into pytest's process.
+- **Not a tell.** Only the harness's own calls change. abx, Chrome's flags and the CDP allowlist stay as they are.
+- **Test-file change.** The fix edits `stealth-check/t_abx.py` after the tests commit: 2 lines added (the opener and
+  a docstring line) and 30 changed (24 `urlopen` calls, 3 `connect` calls, 3 continuation lines re-indented under
+  the shorter call). It needs a verifier's ruling.
+- **Undo.** Revert the #307 squash commit.
