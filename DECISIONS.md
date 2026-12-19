@@ -3897,3 +3897,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `t0` (223 to 296 ms) and at the head of the key list. The branch's harness passed all 36 checks. The earliest key a
   command sent came 686 ms after its `t0` (`r1-verifier/repro-live.txt`). Nothing is loosened.
 - **Undo.** Revert the #209 squash commit.
+
+## #209 gatekeeper: merged below the loop cap with two review nits deferred to #391 (2026-12-19, burn-down loop 5, lane A2)
+- **What.** PR #390 merges after one coder, verifier and reviewer round. Two code-review nits stay open in follow-up
+  #391: the parameter name `pad_ms` in `in_window` now pads only the window's end (RV1-N1), and the probe records in
+  `abx/tests/test_it_key_window.py` carry fields `keys_in` and `clicks_in` never read (RV1-N2). The third nit
+  (RV1-N3, stale "needs a ruling" text) is fixed in `REPORT.md` and the PR body.
+- **Why.** The merge rule holds: every verdict gates `pass`, no check failed, a reviewer read the final code diff, and
+  the unit suite passes after merging `origin/main`. A nit gets no fix wave.
+- **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
+  `r1-review/verdict.json`.
+- **Undo.** Close #391 and make the two edits on a branch of their own.
