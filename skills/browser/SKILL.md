@@ -196,6 +196,18 @@ Observe (never paced):
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
+- `abx tabs` — this agent's tabs, one line each (`- <url> · <title>`), each indented under the tab that opened it.
+  The tab you are in ends in `(current)`; the tab one level up opened it, and so on back to the window's own tab:
+  ```
+  ok
+  - https://example.com/results · Results
+    - https://example.com/item/7 · Item 7
+      - https://example.com/item/7/photos · Photos (current)
+  ```
+  In a tab with no previous page, `back` closes it and you continue in the tab it is indented under (here two such
+  `back`s lead from Photos to Results; a tab's own earlier pages each take a `back` first). abx has no other way to
+  switch tabs. A tab that one of those tabs opened by itself, without abx switching to it, is listed under it too;
+  `back` never lands there. Tabs the user opened and other agents' windows are not listed.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
   It looks inside web components and every iframe the snapshot would list, including one that loads late.
   `error: timeout …` (exit 1) if it never appears.
@@ -270,7 +282,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
-  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+  the list URL again — the one page you may `open` that the user did not give you. `abx tabs` shows the tabs `back`
+  goes up through. A page you typed into may ask
   "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the

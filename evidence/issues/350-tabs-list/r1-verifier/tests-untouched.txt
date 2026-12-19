@@ -1,0 +1,19 @@
+$ git show --numstat --format=%H%n%s 6bf2a45f   (tests commit: added/removed lines per file)
+6bf2a45f2decfebff5cf59aad5b6640ac5bc7d85
+tests for #350
+
+89	0	abx/tests/test_tabs.py
+66	0	stealth-check/t_abx.py
+2	0	stealth-check/www/tabs.html
+5	0	stealth-check/www/tabs2.html
+5	0	stealth-check/www/tabs3.html
+
+$ git diff 6bf2a45f HEAD -- abx/tests stealth-check/t_abx.py   (empty = untouched since the tests commit)
+[end of diff]
+$ git log --merges --oneline origin/main..HEAD
+[end]
+$ git diff origin/main HEAD -- abx/tests/test_allowlist.py   (empty = allowlist untouched)
+[end of diff]
+$ git merge-base HEAD origin/main; git rev-parse origin/main
+dd3b3f3bccebba701c8c8a6e8406685c34021a37
+dd3b3f3bccebba701c8c8a6e8406685c34021a37

@@ -1,0 +1,93 @@
+$ uv run --project abx python evidence/issues/350-tabs-list/r1-coder/flake63/repro.py <scratch>/flake63 3   (HEAD 108be077)
+--- repeat 1 of 3; load { 2.98 3.49 4.22 }
+$ abx open http://127.0.0.1:8790/waitpopup.html  [exit 0] [3.78s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e4]
+- button "Open during wait" [e5]
+- StaticText "waiting" [e8]
+
+$ abx click e5  [exit 0] [2.41s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx wait --text Opener done --timeout 15  [exit 0] [4.77s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx snapshot  [exit 0] [0.14s]
+ok
+new tab: http://127.0.0.1:8790/waitpopup.html?popup=1
+http://127.0.0.1:8790/waitpopup.html?popup=1 · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e13]
+- button "Open during wait" [e14]
+- StaticText "waiting" [e17]
+
+repeat 1: PASS
+
+--- repeat 2 of 3; load { 2.82 3.44 4.19 }
+$ abx open http://127.0.0.1:8790/waitpopup.html  [exit 0] [1.25s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e4]
+- button "Open during wait" [e5]
+- StaticText "waiting" [e8]
+
+$ abx click e5  [exit 0] [2.40s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx wait --text Opener done --timeout 15  [exit 0] [5.10s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx snapshot  [exit 0] [0.15s]
+ok
+new tab: http://127.0.0.1:8790/waitpopup.html?popup=1
+http://127.0.0.1:8790/waitpopup.html?popup=1 · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e13]
+- button "Open during wait" [e14]
+- StaticText "waiting" [e17]
+
+repeat 2: PASS
+
+--- repeat 3 of 3; load { 2.85 3.43 4.18 }
+$ abx open http://127.0.0.1:8790/waitpopup.html  [exit 0] [1.24s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e4]
+- button "Open during wait" [e5]
+- StaticText "waiting" [e8]
+
+$ abx click e5  [exit 0] [2.58s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx wait --text Opener done --timeout 15  [exit 0] [4.76s]
+ok
+url=http://127.0.0.1:8790/waitpopup.html title=Popup during wait
+
+$ abx snapshot  [exit 0] [0.14s]
+ok
+new tab: http://127.0.0.1:8790/waitpopup.html?popup=1
+http://127.0.0.1:8790/waitpopup.html?popup=1 · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e13]
+- button "Open during wait" [e14]
+- StaticText "waiting" [e17]
+
+repeat 3: PASS
+
+RESULT: 0 of 3 failed
+exit 0

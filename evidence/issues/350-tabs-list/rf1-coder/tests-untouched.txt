@@ -1,0 +1,15 @@
+$ git rev-parse --short HEAD
+11327f3f
+
+$ git log --merges --oneline origin/main..HEAD   (merge commits on the branch)
+exit 0
+
+$ git diff 6bf2a45f HEAD -- abx/tests stealth-check/t_abx.py | wc -l   (tests commit 6bf2a45f to HEAD)
+       0
+
+$ git diff --numstat 6bf2a45f~1 6bf2a45f   (tests commit: added, removed per file)
+89	0	abx/tests/test_tabs.py
+66	0	stealth-check/t_abx.py
+2	0	stealth-check/www/tabs.html
+5	0	stealth-check/www/tabs2.html
+5	0	stealth-check/www/tabs3.html

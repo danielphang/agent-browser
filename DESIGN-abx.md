@@ -143,6 +143,13 @@ Observe (never paced):
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
   listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
+- `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
+  target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the
+  closed tab's opener as the `openerId` of the tabs it opened. Print one line per tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
+  spaces under its opener, siblings in `Target.getTargets` order, the current tab ending in ` (current)`. Besides the
+  chain, only page targets whose `openerId` is a chain tab are listed, not their own children; a tab with no opener
+  (the user's, another agent's window) never is. Not paced, and no input: besides `Target.getTargets` it sends only
+  the session attach every command makes. Switching to a listed tab is a non-goal (below).
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109; before the url line, `download: <suggested name> (<state>)`
@@ -433,6 +440,7 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `tabs`, `js`, console/network
+1Password `--secret`, `batch`, switching tabs (`abx tabs` lists them; raising an earlier tab without closing the
+later ones needs `Target.activateTarget` or `Page.bringToFront`, both on the never list, #350), `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

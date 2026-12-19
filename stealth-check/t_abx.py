@@ -597,6 +597,13 @@ ALL_CHECKS = [
     "range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
     "range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, read from "
     "its user-agent shadow tree before the click (#346)",
+    "tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints three "
+    "lines, tabs.html first and each tab under the tab that opened it, tabs3.html marked (current); after one `back` "
+    "(it closes tabs3.html) it prints two, tabs2.html marked (current) (#350)",
+    "tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in neither "
+    "(#350)",
+    "tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx tabs` (#350)",
+    "tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1518,6 +1525,63 @@ def check_range_thumb():
           f"runs={[(r['load'], r['range'], r['after']) for r in runs]}", "abx click: a range's thumb; #346")
     check(ALL_CHECKS[221], all(inside(r) for r in runs),
           f"runs={[(r['load'], r['range'], r['thumb'], r['downs']) for r in runs]}", "abx click: a range's thumb; #346")
+
+
+def check_tabs():
+    """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
+    in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
+    action-log check; its tabs and the foreign one are closed afterwards."""
+    env = dict(ENV, ABX_AGENT="tb", ABX_HOME=str(RUN / "home-tb"))
+    foreign = f"{BASE}/tabs.html?tag=foreign"
+
+    def pages():
+        return [t["url"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                     timeout=5).read()) if t.get("type") == "page"]
+
+    def counts():
+        l = page_line("/tabs3.html") or {"inputs": None, "x": {}}
+        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+
+    def front_kept(c):
+        pre = [fp_ for (t, fp_, _) in SAMPLES if t < c.t0][-1:]
+        during = [fp_ for (t, fp_, _) in SAMPLES if c.t0 <= t <= c.t1 + 0.3]
+        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+        return bool(pre and during and cpid) and pre[0] != cpid and set(during) == set(pre), (pre, during[:8], cpid)
+
+    o = abx("open", BASE + "/tabs.html", env=env)
+    s = abx("snapshot", env=env)
+    c2 = abx("click", ref(s.out, "link", "Open tab two") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    c3 = abx("click", ref(s.out, "link", "Open tab three") or "e0", env=env)
+    urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{CDP_PORT}/json/new?{foreign}", method="PUT"),
+                           timeout=5).read()
+    wait_for(lambda: page_line("/tabs3.html"))
+    time.sleep(1.5)
+    before, open3 = counts(), pages()
+    t3 = abx("tabs", env=env)
+    time.sleep(1.5)  # the probe posts within 150 ms of an input
+    after = counts()
+    b = abx("back", env=env)
+    t2 = abx("tabs", env=env)
+    open2 = pages()
+    want3 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two",
+             f"    - {BASE}/tabs3.html · Tab three (current)"]
+    want2 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two (current)"]
+    check(ALL_CHECKS[222], [o.code, c2.code, c3.code, t3.code, b.code, t2.code] == [0] * 6
+          and t3.out.splitlines() == want3 and t2.out.splitlines() == want2,
+          f"exits={[o.code, c2.code, c3.code, t3.code, b.code, t2.code]} tabs={t3.out.splitlines()} "
+          f"back={b.out.strip()[-160:]!r} tabs after back={t2.out.splitlines()}", "abx tabs; #350")
+    check(ALL_CHECKS[223], foreign in open3 and foreign in open2 and foreign not in t3.out + t2.out,
+          f"foreign open: {foreign in open3}, {foreign in open2}; listed: {foreign in t3.out + t2.out}",
+          "abx tabs: only the chain; #350")
+    check(ALL_CHECKS[224], before[0] is not None and before == after, f"[inputs, mousemoves, wheels, keys] before={before} "
+          f"after={after}", "abx tabs sends no input; #350")
+    kept = [front_kept(c) for c in (t3, t2)]
+    check(ALL_CHECKS[225], all(ok for ok, _ in kept), f"[(ok, (front before, during, chrome))]={kept}",
+          "abx tabs: no focus change; #350")
+    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+        if t.get("type") == "page" and re.search(r"/tabs[23]?\.html", t.get("url", "")):  # test cleanup only
+            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 def check_roles():
@@ -2798,6 +2862,8 @@ def run_checks():
     check_download()
     # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
     check_prerender()
+    # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
+    check_tabs()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)

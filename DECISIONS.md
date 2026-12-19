@@ -3232,3 +3232,35 @@ Undo: revert 313acb1.
   added lines only (d568f582): `test_range_click.py`, 20 seeded clicks on a range whose own id is `thumb`, and
   `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
 - **Undo.** Revert the #346 squash commit.
+
+## #350: `abx tabs` lists the agent's own tab chain, read-only (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `abx tabs` is a new observe command. It makes one `Target.getTargets` call and follows `openerId` from
+  the current tab while it names an open page. It prints one `- <url> · <title>` line per tab, the chain's top first,
+  each tab indented under its opener, the current tab ending in `(current)`. It also lists each tab that a chain tab
+  opened and abx did not switch to (a sibling), but not a sibling's own tabs. A tab with no opener (the user's,
+  another agent's window) is never listed.
+- **Decision made without the owner (from the issue).** A read-only `abx tabs` ships only if it needs no new CDP
+  method. `Target.getTargets` is on the allowlist (`abx/tests/test_allowlist.py`, `ALLOW`), and `back` already calls
+  it to find the opener, so the listing ships. Switching to an earlier tab stays out: raising it without closing the
+  later tabs needs `Target.activateTarget` or `Page.bringToFront`, both on the never list. DESIGN-abx.md's non-goal
+  line now names "switching tabs" where it named `tabs`.
+- **Coder's choices.** (a) Each tab is indented under its opener, as `snapshot` indents by nesting, so a sibling
+  sits under the tab that opened it and the tab `back` closes into is the one a level up. (b) A sibling's own
+  children are left out, per the issue's rule ("tabs opened from a tab in the chain"). (c) Siblings keep Chrome's
+  `Target.getTargets` order; CDP reports no tab-strip position. (d) URL and title come from the target list, so the
+  command reads nothing in any page. (e) The chain stops at the topmost tab still open. Closing a tab in between
+  does not cut it: Chrome then reports the closed tab's opener as the `openerId` of the tabs it opened, so
+  `abx tabs` lists the tabs above and `back` reaches them (Chrome 159; r1 verifier finding V350-1,
+  `evidence/issues/350-tabs-list/rf1-coder/repro-s4.txt`).
+- **Stealth.** Nothing new. The browser answers `Target.getTargets`; no page session gets a call beyond the attach
+  every command makes. TELLS.md is unchanged.
+- **Tests.** In 6bf2a45f, added lines only under `abx/tests` and in `stealth-check/t_abx.py`: five tests in
+  `abx/tests/test_tabs.py` (all red on main: `invalid choice: 'tabs'`), `t_abx.py` `ALL_CHECKS[222..225]` with
+  `check_tabs`, and the pages `stealth-check/www/tabs2.html` and `tabs3.html` (it loads the probe). `tabs.html`
+  gains a link to `tabs2.html`.
+- **Deferred (gatekeeper, without the owner).** Five nits stay open in follow-up #377 instead of another fix wave,
+  since none changes what `abx tabs` reports for a real chain: V350-2 (sibling order unstated in SKILL.md), V350-3
+  (a title ending in `(current)`), RV2-1 (one long DESIGN line), RV350-1 (`KeyError` if the current tab closes
+  mid-command), RV350-2 (README's "this task's tabs"). Evidence: `evidence/issues/350-tabs-list/REPORT.md`,
+  Deferred. Undo: fix them under #377.
+- **Undo.** Revert the #350 squash commit.
