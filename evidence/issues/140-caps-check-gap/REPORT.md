@@ -28,14 +28,39 @@ logged, and the first caps check failed (`mutation-run.txt` lines 66-67 on branc
 | On the branch all three cases pass: at 5 s and 26 s gaps cap2 waits 0 s and cap3 waits 28.0 s under cap `2/30s`; with no pacing both checks fail | `r1-coder/green.txt` |
 | Live on a throwaway Chrome, with the 26 s gap from the key-location mutation run (#72) written to `pacing.json` after cap1, main's harness fails the first caps check (cap2 waited 25.858 s and cap3 6.377 s, neither under a cap) while the server-side check passes. The branch's harness passes both: cap2 waited 0 s, cap3 waited 27.657 s under cap `2/30s`, and the server saw `/cap3` 30.0 s after `/cap1` | `r1-verifier/repro-main.txt`, `r1-verifier/repro-branch.txt` |
 | The full unit suite passes (915) | `r1-coder/unit.txt` |
+| The full unit suite passes (915, exit 0) at 5cc343fb after `git merge origin/main` (origin/main 7d09915b; already up to date) | `rebased-tests.txt` |
 | Live on lane A2: cap2 waited 0 s with no cap, cap3 waited 27.698 s with cap `2/30s`, and the server saw `/cap3` 30.03 s after `/cap1`. The run: 230 PASS, 0 FAIL, 11 not exercised (screen lock), exit 0 | `r1-coder/integration.txt` |
 | Among 429 caps lines recorded on main, cap2's wait has median 5.03 s, p99 12.39 s and max 19.81 s. The one line where the cap did not set cap3's wait comes from the 2/20s run while the check was built (#12) | `r1-coder/recorded-caps.txt`, `r1-coder/recorded_caps.py` |
 
 ## Unproven or not exercised
-- Focus and frontmost checks: the screen was locked (`r1-coder/screen-state.txt`). The diff touches no launch or
-  focus code.
+- Focus and frontmost checks: the screen was locked in every integration run (`r1-coder/screen-state.txt`,
+  `r1-verifier/screen-state.txt`), so `t_abx.py` reported its 11 focus checks as not exercised. The diff touches no
+  launch or focus code.
+- The review fix wave changed only `REPORT.md` and evidence files, so its coder and verifier did not rerun the
+  integration test. The r1 verifier's run at 996cd136 covers the same code (`r1-verifier/integration.txt`).
 - The integration run keeps its transcript, results, header log and focus samples. Its 9.8 MB probe log stays out of
   the commit, since neither caps check reads it.
+
+## Gatekeeper
+- Every verdict gates `pass` except the r1 review (`pass-with-fixes`, exit 10). Its one should-fix finding (R1-1, the
+  report and PR body still calling the ruled test change pending) was fixed in the review fix wave, which its
+  verifier confirmed, and the r2 review found nothing (`gates.txt`).
+- The changed `t_abx.py` lines after the tests commit are ruled accepted in `DECISIONS.md` by the r1 verifier. No
+  test line changed after the ruling (`rvf1-verifier/tests-since-ruling.txt`), and the branch has no merge commits.
+- Spot checks: `rvf1-verifier/unit.txt` ends `915 passed`, exit 0. `r2-review/red-main.txt` shows main's harness
+  failing the 26 s case with `log=[('cap1', 0, None), ('cap2', 26.0, None), ('cap3', 26.0, None)]`.
+  `r1-verifier/repro-main.txt` ends `CAPS RESULTS ['FAIL', 'PASS']` and `repro-branch.txt` ends
+  `CAPS RESULTS ['PASS', 'PASS']`.
+
+## Deferred
+None. The coder and the r1 reviewer each noted, as a nit, that the harness-loading fixture now exists in five
+`abx/tests/test_it_*.py` files. Main already has four copies, and the new file follows them.
+
+## Decisions made without you
+- The fix drops `::1`'s open gap before each open instead of following either of the issue's suggestions
+  (`DECISIONS.md`, the #140 entry).
+- The r1 verifier accepted the changed `t_abx.py` lines after the tests commit (`DECISIONS.md`, the ruling).
+- The integration run's 9.8 MB probe log stays out of the commit.
 
 ## Rounds
 
@@ -89,3 +114,26 @@ gate: `{"gate": "pass", "stage": "issue-140-review-fix", "round": 1, "role": "co
 | full unit suite at 8ea7e123 (cd abx && uv run pytest -q): 915 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
 | tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits): abx/tests untouched after the tests commit; the t_abx.py lines are the ones the r1 verifier ruled accepted in DECISIONS.md; this wave changes no test line | pass | `rvf1-coder/tests-diff.txt` |
 | integration t_abx.py on lane A2 | not-exercised | This wave changes only REPORT.md, this folder and the PR body. abx, stealth-check, skills, README.md and TELLS.md are unchanged since fix commit 9d44d9fa (no-code-change.txt), and the r1 verifier ran the integration at 996cd136, which holds the same code (r1-verifier/integration.txt: 230 PASS, 0 FAIL, exit 0) |
+
+### rvf1-verifier — verifier (review fix wave 1) round 1
+
+gate: `{"gate": "pass", "stage": "issue-140-review-fix-verify", "round": 1, "role": "verifier (review fix wave 1)", "failed_checks": [], "not_exercised": ["integration t_abx.py on lane A2"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R1-1, REPORT.md: the Rounds section equals report.py's output (r1-coder, r1-verifier, r1-review, rvf1-coder); the Unproven section no longer lists the t_abx.py lines as awaiting a ruling; What changed cites the r1 verifier's ruling; the Proof table has a row for the live main-vs-branch repro whose numbers match the raw files (main: cap2 25.858 s and cap3 6.377 s with no cap, CAPS RESULTS FAIL, PASS; branch: cap3 27.657 s under 2/30s, server first->third 30.0 s, CAPS RESULTS PASS, PASS). The only 'await' left sits in the generated r1-coder table, which quotes that round's own verdict written before the ruling | pass | `rvf1-verifier/report-check.txt` |
+| R1-1, PR #392 body at head 4dab50da: Verification states the verifier ruled the changed t_abx.py lines accepted in DECISIONS.md and cites repro-main.txt and repro-branch.txt; no line calls the ruling pending; 34 lines, ready (not draft) | pass | `rvf1-verifier/pr-body.txt` |
+| regression: full unit suite at 4dab50da (cd abx && uv run pytest -q): 915 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched diff: git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py is identical to the diff at 996cd136 that the r1 verifier ruled accepted; no merge commits; the fix wave changed only evidence files | pass | `rvf1-verifier/tests-since-ruling.txt` |
+| integration t_abx.py on lane A2 | not-exercised | No browser behaviour changed: abx, stealth-check, skills, README.md and TELLS.md are unchanged since fix commit 9d44d9fa (scope-and-tests-diff.txt), and fix wave 1 touched only REPORT.md and rvf1-coder/. The r1 verifier's integration run at 996cd136 covers the same code (r1-verifier/integration.txt) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "issue-140-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 191692a1 (cd abx && uv run pytest -q): 915 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits since the tests commit, which only adds abx/tests/test_it_caps.py): abx/tests untouched; the t_abx.py lines are the ones the r1 verifier ruled accepted in DECISIONS.md, unchanged since | pass | `r2-review/tests-diff.txt` |
+| issue proof, reproduced independently: the branch's test_it_caps.py against origin/main 7d09915b's t_abx.py fails the 26 s case (first caps check FAIL, log cap2 26.0/None, cap3 26.0/None; server check PASS); on the branch the same tests pass inside the 915 | pass | `r2-review/red-main.txt` |
+| test-behaviour lens on test_it_caps.py, three one-edit mutations of the branch harness: loosening the cap to 3/30s fails both gap cases; setting next['::1']=0 instead of popping it (same behaviour, other internals) passes all 3; removing only the pop fails the 26 s case | pass | `r2-review/mutations.txt` |
