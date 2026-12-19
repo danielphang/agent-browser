@@ -158,17 +158,18 @@ STRIP_JS = """function () {
 # axis), innermost first: its padding box less scrollbars in rendered px, and whether it scrolls vertically (a wheel
 # can bring its content into view). The client box is scaled by the ancestor's rendered size over its layout size
 # (getBoundingClientRect over offsetWidth/offsetHeight), which carries any scale or zoom on it or around it. An ancestor
-# that is rotated or skewed, or sits inside one, or has no layout size (an <svg>) gives its bounding rect instead,
-# which holds all it shows. An axis whose overflow stays `visible` (beside `clip` on the other, CSS Overflow 3) clips
-# nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the containing-block chain clip: an absolute
-# box skips static ones, a fixed box escapes them all. The walk follows the flat tree (slots, shadow hosts) and stops
-# at <body>. An ancestor with no client area (inline, display:contents, an SVG element inside an <svg>) clips nothing.
+# that is rotated, skewed or mirrored (a negative scale, rotateY(180deg)), or sits inside one, or has no layout size
+# (an <svg>) gives its bounding rect instead, which holds all it shows. An axis whose overflow stays `visible` (beside
+# `clip` on the other, CSS Overflow 3) clips nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the
+# containing-block chain clip: an absolute box skips static ones, a fixed box escapes them all. The walk follows the
+# flat tree (slots, shadow hosts) and stops at <body>. An ancestor with no client area (inline, display:contents, an SVG
+# element inside an <svg>) clips nothing.
 CLIPS_JS = """function () {
   const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
   const tilted = e => {
     for (; e; e = up(e)) {
       const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
-      if (t.rotate !== 'none' || m.b || m.c) return true;
+      if (t.rotate !== 'none' || m.b || m.c || m.a < 0 || m.d < 0 || /-/.test(t.scale)) return true;
     }
     return false;
   };
