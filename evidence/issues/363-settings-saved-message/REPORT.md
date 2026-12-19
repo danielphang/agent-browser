@@ -1,7 +1,7 @@
 # #363 Settings journey: switches, a Save button and a "Saved" message that goes away after 3 s
 
-Written by the round 1 coder at `731b4e3b` and updated by the fix-wave coder after the merge with `origin/main`
-(`62d3fe72`). Later rounds update it.
+Written by the round 1 coder at `731b4e3b`, updated by the fix-wave coder after the merge with `origin/main`
+(`62d3fe72`), and finished by the gatekeeper at `7a5386c1` plus this report.
 
 ## What changed
 
@@ -17,35 +17,51 @@ confirmation.
   afresh, so a "Saved" from an earlier run cannot answer its wait.
 - `skills/browser/SKILL.md` gets a page pattern: confirm a save with `abx wait --text "Saved"` as the next command
   after the click on Save, because a page may remove the message a few seconds later.
-- `DECISIONS.md` records why the div switch draws its knob with a child element.
+- `DECISIONS.md` records why the div switch draws its knob with a child element, and the r2 verifier's ruling on
+  the two test lines the merge renumbered.
 - No file under `abx/` changes (`rf1-coder/abx-vs-main.txt`).
 - The merge with `origin/main` keeps main's two pacing checks (#44) at 233 and 234, so the settings checks report
   235 and 236. Before the renumbering, `test_it_check_ids.py` failed with `assert {233: 2, 234: 2} == {}`
-  (`rf1-coder/red-check-ids.txt`); after it, the test passes (`rf1-coder/green-check-ids.txt`).
+  (`rf1-coder/red-check-ids.txt`); after it, the test passes (`rf1-coder/green-check-ids.txt`), and each index
+  from 231 to 236 has one call site (`r2-verifier/check-ids.txt`).
 
 ## Proof
 
 - **Red.** The tests commit (`25ff6544`) adds 42 lines to `t_abx.py` and removes none. Run alone with no fixture in
   the tree, both checks fail (`r1-coder/red.txt`).
 - **Green.** With the fixture, both checks pass, run alone (`r1-coder/green-check.txt`) and in the full run
-  (`r1-coder/integration.txt` lines 175-176). For each switch on 3 of 3 fresh loads, the snapshot marks it
-  `(checked)` after the click, `wait --text "Saved"` prints `ok` in 0.11-0.13 s, and `text` shows the change in
+  (`r2-verifier/integration.txt` lines 175-176). For each switch on 3 of 3 fresh loads, the snapshot marks it
+  `(checked)` after the click, `wait --text "Saved"` prints `ok` in 0.12-0.14 s, and `text` shows the change in
   `#saved`. With no click on Save, `wait --text "Saved" --timeout 3` exits 1 with `error: timeout`.
 - **The check catches a missed message.** With the message shown for 300 ms, the journey check fails: 9 of 9 waits
   time out after 15 s while `#saved` shows the change (`r1-coder/mutation.txt`, `r1-coder/mutation-300ms.diff`).
-- **The message goes away.** On the committed fixture, `text` last shows "Saved" 1.66-2.85 s after the click on Save
-  returns and no longer shows it at 2.23-3.44 s, 9 of 9 runs (`r1-verifier/proof-branch.txt`).
-  `r1-coder/fixture-timing.txt` ran on the `::after` draft of the fixture.
-- **Why the wait takes about 0.1 s.** The click on Save takes 2.17-2.35 s, so "Saved" is already on the page when it
-  returns, and `wait --text "Saved"` finds it on its first read (`r1-verifier/proof-branch.txt`).
-- **Full integration run** at `62d3fe72`, after the merge with `origin/main`: 234 PASS, 0 FAIL, 11 not exercised,
-  exit 0. The settings checks pass (lines 176-177), and the probe-wide checks B5, A11 and B3 read all 10 settings
-  loads (`rf1-coder/integration.txt`).
-- **Main and the branch.** With main's abx on the branch fixture, the same reproduction gives the same results
-  (`r1-verifier/main-vs-branch.txt`).
-- Unit suite at `62d3fe72`: 919 passed (`rf1-coder/rebased-tests.txt`). The branch's own commits change no test line
-  after the tests commit. The merge's conflict resolution changes two: the settings checks' `ALL_CHECKS[233]` and
-  `[234]` become `[235]` and `[236]` (`rf1-coder/tests-untouched.txt`), for the next verifier to rule.
+- **The message goes away.** On the committed fixture, "Saved" is gone 2.26-3.44 s after the click on Save
+  returns, 9 of 9 runs (`r2-verifier/proof-branch.txt`). `r1-coder/fixture-timing.txt` ran on the `::after` draft
+  of the fixture.
+- **Why the wait takes about 0.1 s.** The click on Save takes over 2 s, so "Saved" is already on the page when it
+  returns, and `wait --text "Saved"` finds it on its first read (`r1-verifier/proof-branch.txt`,
+  `r2-verifier/proof-branch.txt`).
+- **Full integration run** at `503c3243`, the r2 verifier's run after the merge with `origin/main`: 234 PASS,
+  0 FAIL, 11 not exercised, exit 0. Main's pacing checks pass at lines 136-137 and the settings checks at
+  lines 175-176; the probe-wide checks B5, A11 and B3 read all 10 settings loads (`r2-verifier/integration.txt`).
+  Later commits on the branch add only evidence files.
+- **Main and the branch.** With main's abx (`7b34b0c6`) on the branch fixture, the same reproduction gives the same
+  results: journey 9/9, no Save 3/3 (`r2-verifier/main-vs-branch.txt`).
+- **Unit suite.** The gatekeeper ran `git merge origin/main` at `7a5386c1` (already up to date with `7b34b0c6`),
+  then the full suite: 919 passed (`rebased-tests.txt`).
+- **Test lines.** The branch's own commits change no test line after the tests commit. The merge's conflict
+  resolution changes two: the settings checks' `ALL_CHECKS[233]` and `[234]` become `[235]` and `[236]`, with
+  their conditions unchanged (`r2-verifier/tests-untouched.txt`). The r2 verifier ruled both accepted in
+  `DECISIONS.md` ("Ruling: the #363 merge with main changes two test lines").
+
+## Gate decision
+
+Every verdict passes `gate.py` (`gates.txt`). The last verifier (r2) and the last reviewer (r1, at `64035b6f`, which
+the gatekeeper commit adds no code to) have no blocking finding and no failed check. Their open nits (V363-4,
+R363-1: this report and the PR body lagged the r2 ruling) are fixed in this report and the PR body. The loop did
+not reach its cap, so no follow-up issue is filed. The gatekeeper opened `r2-verifier/unit.txt`,
+`r2-verifier/integration.txt`, `r2-verifier/check-ids.txt`, `r2-verifier/screen-state.txt`,
+`r1-review/unit.txt` and `r1-review/tests-and-ids.txt`; each says what its verdict claims.
 
 ## Found along the way
 
@@ -59,12 +75,18 @@ its own issue; `DECISIONS.md` says how to put the `::after` knob back once it la
 
 - The div switch draws its knob with a child `<span>`, as above.
 - "3 of 3 fresh loads, once per switch kind" runs as 3 fresh loads per switch, 9 in all.
+- The r2 verifier accepted the merge's renumbering of the two settings checks (`DECISIONS.md`).
 
 ## Unproven or not exercised
 
-- `wait --gone` after the message goes away: skipped, because `wait --gone` (#348) is still open.
+- `wait --gone` after the message goes away: skipped, because `wait --gone` (#348) is still open. The issue says to
+  skip this part until it lands.
 - The 11 focus, frontmost and prerender checks of the integration run: the screen was locked
-  (`rf1-coder/screen-state.txt`). The diff touches no launch, focus or prerender code.
+  (`r2-verifier/screen-state.txt`). The diff touches no launch, focus or prerender code.
+
+## Deferred
+
+Nothing. The loop did not reach its cap, and no should-fix finding is open.
 
 ## Gates
 
@@ -120,3 +142,31 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | tests-untouched: the branch's own commits after tests commit 25ff6544 change no test line; the merge 62d3fe72 resolves t_abx.py by keeping both ALL_CHECKS pairs (main's first) and changes two test lines, check_settings ALL_CHECKS[233] -> [235] and [234] -> [236] | not-exercised | the two changed lines in the merge's conflict resolution (tests-untouched.txt) await this round's verifier's ruling in DECISIONS.md; a coder does not rule its own test change |
 | main-vs-branch regression run | not-exercised | not rerun this wave: abx-vs-main.txt shows no file under abx/ differs from origin/main 7b34b0c6, the abx that r1-verifier/main-vs-branch.txt already ran against the branch fixture with the same results |
 | focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["issue proof, wait --gone returns after the message is removed", "focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 503c3243 (origin/main 7b34b0c6 merged in; main has not moved since): 919 passed, exit 0, test_it_check_ids.py included | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at HEAD 503c3243, lane A2 (CDP 9350, web 8871), screen locked, load 2.96: 234 PASS, 0 FAIL, 11 not exercised, exit 0; main's pacing checks 233/234 pass (lines 136-137) and the settings checks 235/236 pass under the settings names (lines 175-176) | pass | `r2-verifier/integration.txt` |
+| V363-1 fix: each ALL_CHECKS index 231-236 has exactly one call site; 233/234 name the pacing checks and 235/236 the settings checks; len(ALL_CHECKS) = 237 | pass | `r2-verifier/check-ids.txt` |
+| issue proof, journey, own reproduction at HEAD (r1-verifier proof.py all_, CDP 9351, web 8881): for each switch kind on 3 of 3 fresh loads, unmarked before and (checked) after the click, wait --text "Saved" prints ok in 0.11-0.13 s, text shows `Stored settings:` with only that switch on, "Saved" gone 2.26-3.44 s after the click on Save returns: 9 of 9 | pass | `r2-verifier/proof-branch.txt` |
+| issue proof, no Save, own reproduction at HEAD: after a click on each switch kind and none on Save, wait --text "Saved" --timeout 3 exits 1 with `error: timeout`: 3 of 3 | pass | `r2-verifier/proof-branch.txt` |
+| issue proof, probe-wide gates: A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11, B3 pass in the full run; B5, A11 and B3 (lines 208, 214, 215) each read all 10 settings.html loads | pass | `r2-verifier/integration.txt` |
+| issue proof, SKILL.md and fixture: the fix wave leaves skills/browser/SKILL.md and stealth-check/www/settings.html as r1 verified them (0 diff lines from 788857b9); the fix wave outside evidence/ is the merge's DECISIONS.md and t_abx.py resolution only | pass | `r2-verifier/fix-wave-diff.txt` |
+| issue proof, wait --gone returns after the message is removed | not-exercised | wait --gone (#348) is still open; the issue says to skip this part until it lands |
+| tests-untouched: the branch's own commits after 25ff6544 change no test line; the merge 62d3fe72 changes two (check_settings ALL_CHECKS[233] -> [235], [234] -> [236], conditions unchanged), ruled accepted in DECISIONS.md by this round; against origin/main the branch removes no line of t_abx.py and changes nothing under abx/ | pass | `r2-verifier/tests-untouched.txt` |
+| main-vs-branch: the same reproduction (proof.py all_) with main's abx (git archive origin/main 7b34b0c6) against the branch fixture at HEAD: journey 9/9 vs 9/9, nosave 3/3 vs 3/3, knob 15/15 vs 15/15; main does better on nothing | pass | `r2-verifier/main-vs-branch.txt` |
+| focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 64035b6f: 919 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched: the branch's own commits after tests commit 25ff6544 change 0 lines in abx/tests and t_abx.py; against origin/main the branch adds 42 lines to t_abx.py, removes none, and changes nothing under abx/; the merge's renumbering is ruled in DECISIONS.md by r2-verifier | pass | `r1-review/tests-and-ids.txt` |
+| check ids: ALL_CHECKS[233]/[234] are the pacing names and [235]/[236] the settings names, each with one call site; len 237 | pass | `r1-review/tests-and-ids.txt` |
