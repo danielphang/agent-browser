@@ -170,9 +170,9 @@ def press_key_events(spec):
     """Key events for `abx press`: modifiers, then a named key (_NAMED) or one printable character on the key
     key_for_char gives it, with Shift held when the character needs it. With Shift in the chord a key reports its
     shifted character; after Meta, Control or Alt a letter names its key (Meta+K is Cmd+K). ValueError for an unknown
-    key, a modifier on a character no key types (code ""), or a chord in _RESERVED."""
+    key, a repeated modifier, a modifier on a character no key types (code ""), or a chord in _RESERVED."""
     *mods, name = re.split(r"\+(?=.)", spec)
-    if any(m not in _MODS for m in mods):
+    if len(set(mods)) < len(mods) or any(m not in _MODS for m in mods):
         raise ValueError(f"unknown key {spec!r}")
     if name in _NAMED:
         key, kc, text = _NAMED[name]
