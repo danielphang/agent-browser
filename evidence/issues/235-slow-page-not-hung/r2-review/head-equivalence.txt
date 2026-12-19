@@ -1,0 +1,18 @@
+$ git diff --stat 3fb6848a HEAD -- abx stealth-check skills DESIGN-abx.md DECISIONS.md TELLS.md
+exit 0 (empty: code at HEAD 3cd7f6f9 equals the code rvf1-verifier ran at 3fb6848a)
+
+$ grep -n "^PASS slow page\|^SUMMARY" ../rvf1-verifier/integration.txt | cut -c1-220
+181:PASS crash: a JS alert a page opens on its own while `abx wait` reads it stays up and hands that wait and the next `abx open` off (exit 3, `page not responding`): the alert is still up, and the tab neither navigates 
+184:PASS slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with a url= or url=? line, not the exit-3 `page not responding` hand-off (#235) — open exit=0; click ex
+185:PASS slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back exits 0 with `url=<slow page>` or `settle: timeout` after more than 15 s, and the server sees t
+186:PASS slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)
+187:PASS slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235) — open 
+906:SUMMARY: 219 PASS, 0 FAIL, 5 not exercised, 677 INFO; exit 0
+
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md | wc -l
+       0
+$ git diff origin/main...HEAD -- abx/abx | grep "^+" | grep -o "\"[A-Z][A-Za-z]*\.[a-zA-Z]*\"" | sort -u
+"Page.captureScreenshot"
+$ git grep -n "Page.captureScreenshot" origin/main -- abx/tests/test_allowlist.py
+origin/main:abx/tests/test_allowlist.py:10:    "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
+origin/main:abx/tests/test_allowlist.py:72:              "DOM.getContentQuads", "Page.captureScreenshot", "Page.navigate"]:

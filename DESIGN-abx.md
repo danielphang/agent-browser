@@ -143,6 +143,13 @@ Observe (never paced):
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
   listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered iframe in the page or its open shadow roots.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
+- `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
+  target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the
+  closed tab's opener as the `openerId` of the tabs it opened. Print one line per tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
+  spaces under its opener, siblings in `Target.getTargets` order, the current tab ending in ` (current)`. Besides the
+  chain, only page targets whose `openerId` is a chain tab are listed, not their own children; a tab with no opener
+  (the user's, another agent's window) never is. Not paced, and no input: besides `Target.getTargets` it sends only
+  the session attach every command makes. Switching to a listed tab is a non-goal (below).
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109; before the url line, `download: <suggested name> (<state>)`
@@ -181,7 +188,13 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   "seen before" rule let it stop, report `settle: cycling text (carousel or loading animation); if content is
   missing, abx wait --text "<expected>"`: it stopped earlier than the original rule would have. During
   navigation, `createIsolatedWorld`/`resolveNode`/`callFunctionOn` fail (context destroyed / no frame): count that
-  poll as "not settled" — never exit 1 for it. The `abx` world's id is asked for (`createIsolatedWorld`, which
+  poll as "not settled" — never exit 1 for it. Once a cross-document navigation has started, Chrome holds every call
+  that reaches the page (reads, `Page.enable`, the AX tree, layout, hit tests) until the new page commits, and answers
+  browser-side ones (history, input, a screenshot) at once (#235;
+  `evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_held.txt`, `spike_calls.txt`). A call on the page's
+  session still unanswered at its timeout is therefore judged where it timed out, in `Tab.send` (below): when the
+  page still draws it is `Loading`, which a read treats like a navigation's failed read. So a site slower than the 15 s timeout costs a
+  settle one 15 s poll and ends it in `settle: timeout`, never in the exit-3 hand-off. The `abx` world's id is asked for (`createIsolatedWorld`, which
   answers with the world the document already has) before every call, never kept: Chrome numbers contexts per
   renderer process, so an id kept across a navigation to another site named the new page's same-origin iframe's
   main world (#187).
@@ -192,9 +205,14 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   the tab keeps its page and the act prints the `download:` line (#290). `ERR_ABORTED` without it (an HTTP 204)
   still fails.
   In a crashed tab ("Aw, Snap!") the act's read of the old page times out (15 s); `open` then navigates anyway and
-  readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). `Tab.crashed` tells a crash from a page that a JS dialog or a busy script holds:
-  Chrome refuses `Page.captureScreenshot` at once for a dead renderer and never answers it for a held page, sent only
-  after such a timeout. A held page keeps the exit-3 hand-off for `open` too, since Chrome's navigation would close
+  readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). So
+  does a tab Chrome holds while a slow site's page is on its way (`ready_tab` is held too; `Page.navigate` is
+  browser-side and drops that navigation), so `open` leaves a site that never answers (#235).
+  `Tab.send` tells the three apart once, where a call timed out, with one `Page.captureScreenshot` on the page's
+  session (1 s), and raises the verdict as the exception's type: Chrome refuses it at once for a dead renderer
+  (`Crashed`), never answers it for a page a JS dialog or a busy script holds (a plain `TimeoutError`), and answers it
+  while it holds the page's calls for a pending navigation (`Loading`, #235). `act` and Run.main only read the type.
+  On an out-of-process iframe's own session Chrome refuses every screenshot, so a call there is never `Loading`. A held page keeps the exit-3 hand-off for `open` too, since Chrome's navigation would close
   a dialog the user has not seen. Any other command in a crashed tab exits 1 `error: the tab crashed ("Aw, Snap!") —
   run abx open <url> to load the page again`.
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
@@ -325,6 +343,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   `FRAMES_SEEN_JS` changes (a late iframe, or one whose cross-site page commits), else after
   max(1 s, 9 × the last listing's time), so a big page's AX reads (TELLS B14) take at most about a tenth of the
   wait. A frame keeps its Tab across listings (one attach, one isolated world). No listing on a page with no frame.
+  While the page's own read gets nothing (between documents, or held for a slow site's page: each such read takes
+  the 15 s call timeout, #235) frames are not read, and a timeout then takes no error screenshot (its location and
+  layout reads would be held too), so the wait ends within one held read of its `--timeout`.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
@@ -405,7 +426,10 @@ optional), `Pardon Our Interruption`. A title that only contains one of these (a
 exit 3 on every look, bump the multiplier (once per showing, see Pacing), screenshot to the run dir.
 
 ## Exit codes and logging
-0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. Every command appends one JSON line to
+0 ok · 1 action/runtime error · 2 usage · 3 challenge/handoff. A call the page left unanswered for its timeout (15 s;
+`open`'s `Page.navigate` 30 s) is exit 3 `page not responding (JS dialog open, or page hung)` only when `Tab.send`
+judged it held (a plain `TimeoutError`); `Loading` is exit 1 `error: the page is still loading (the site has not
+answered yet) — run abx snapshot in a moment` (#235), `Crashed` exit 1 as above (#289). Every command appends one JSON line to
 `$ABX_HOME/runs/<YYYY-MM-DD>/actions.jsonl`: ts, agent, command, args (typed text redacted to length), domain, waited_s,
 duration_s, result line, url, status (HTTP status of a document the act loaded, else null). Screenshot on error/challenge.
 
@@ -433,6 +457,7 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, `tabs`, `js`, console/network
+1Password `--secret`, `batch`, switching tabs (`abx tabs` lists them; raising an earlier tab without closing the
+later ones needs `Target.activateTarget` or `Page.bringToFront`, both on the never list, #350), `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

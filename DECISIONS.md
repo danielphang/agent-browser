@@ -3233,6 +3233,109 @@ Undo: revert 313acb1.
   `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
 - **Undo.** Revert the #346 squash commit.
 
+## #350: `abx tabs` lists the agent's own tab chain, read-only (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** `abx tabs` is a new observe command. It makes one `Target.getTargets` call and follows `openerId` from
+  the current tab while it names an open page. It prints one `- <url> · <title>` line per tab, the chain's top first,
+  each tab indented under its opener, the current tab ending in `(current)`. It also lists each tab that a chain tab
+  opened and abx did not switch to (a sibling), but not a sibling's own tabs. A tab with no opener (the user's,
+  another agent's window) is never listed.
+- **Decision made without the owner (from the issue).** A read-only `abx tabs` ships only if it needs no new CDP
+  method. `Target.getTargets` is on the allowlist (`abx/tests/test_allowlist.py`, `ALLOW`), and `back` already calls
+  it to find the opener, so the listing ships. Switching to an earlier tab stays out: raising it without closing the
+  later tabs needs `Target.activateTarget` or `Page.bringToFront`, both on the never list. DESIGN-abx.md's non-goal
+  line now names "switching tabs" where it named `tabs`.
+- **Coder's choices.** (a) Each tab is indented under its opener, as `snapshot` indents by nesting, so a sibling
+  sits under the tab that opened it and the tab `back` closes into is the one a level up. (b) A sibling's own
+  children are left out, per the issue's rule ("tabs opened from a tab in the chain"). (c) Siblings keep Chrome's
+  `Target.getTargets` order; CDP reports no tab-strip position. (d) URL and title come from the target list, so the
+  command reads nothing in any page. (e) The chain stops at the topmost tab still open. Closing a tab in between
+  does not cut it: Chrome then reports the closed tab's opener as the `openerId` of the tabs it opened, so
+  `abx tabs` lists the tabs above and `back` reaches them (Chrome 159; r1 verifier finding V350-1,
+  `evidence/issues/350-tabs-list/rf1-coder/repro-s4.txt`).
+- **Stealth.** Nothing new. The browser answers `Target.getTargets`; no page session gets a call beyond the attach
+  every command makes. TELLS.md is unchanged.
+- **Tests.** In 6bf2a45f, added lines only under `abx/tests` and in `stealth-check/t_abx.py`: five tests in
+  `abx/tests/test_tabs.py` (all red on main: `invalid choice: 'tabs'`), `t_abx.py` `ALL_CHECKS[222..225]` with
+  `check_tabs`, and the pages `stealth-check/www/tabs2.html` and `tabs3.html` (it loads the probe). `tabs.html`
+  gains a link to `tabs2.html`.
+- **Deferred (gatekeeper, without the owner).** Five nits stay open in follow-up #377 instead of another fix wave,
+  since none changes what `abx tabs` reports for a real chain: V350-2 (sibling order unstated in SKILL.md), V350-3
+  (a title ending in `(current)`), RV2-1 (one long DESIGN line), RV350-1 (`KeyError` if the current tab closes
+  mid-command), RV350-2 (README's "this task's tabs"). Evidence: `evidence/issues/350-tabs-list/REPORT.md`,
+  Deferred. Undo: fix them under #377.
+- **Undo.** Revert the #350 squash commit.
+
+## A page Chrome holds for a pending navigation is loading, not hung (2026-12-09, #235, burn-down loop 4, r1 coder)
+- **What.** A call that times out is judged once, in `Tab.send` where it timed out, by one `Page.captureScreenshot`
+  (1 s) of the page; `Tab.crashed` is gone. Chrome sends a screenshot → `Loading`; refuses at once → `Crashed`; sends
+  none → a plain `TimeoutError` (held). All three are `TimeoutError`s. `Tab.read` rides `Loading` out as it rides out
+  a navigation's failed read. Run.main maps the type it gets: `Loading` → exit 1 `error: the page is still loading (the
+  site has not answered yet) — run abx snapshot in a moment`, `Crashed` → #289's exit 1, any other `TimeoutError` →
+  the exit-3 hand-off. It sends no screenshot of its own.
+- **r1 fix wave (R235-1).** r1 had `Tab.why_silent` return a string, and `act` (for `open`) and Run.main asked it
+  again after `Tab.send` had, so one unanswered call cost up to three 1 s screenshots. The verdict now rides on the
+  exception's type, and `act` catches `(Crashed, Loading)` for `open`. Exit codes and lines are unchanged on both fake
+  Chromes (`evidence/issues/235-slow-page-not-hung/rvf1-coder/probe-count.txt`).
+- **`wait` on a page still on its way.** While the page's own read gets nothing, `cmd_wait` reads no frames, and a
+  timeout there takes no error screenshot. Without this, `wait --text x --timeout 5` on a site that never answered
+  took 75.5 s: three held reads per poll, then the screenshot's held `location()` and `getLayoutMetrics`
+  (`r1-coder/repro/repro-branch.jsonl`, "never: wait 5 s").
+- **Why.** Once a cross-document navigation has started, Chrome holds every call that reaches the page (reads,
+  `Page.enable`, `Emulation.setFocusEmulationEnabled`, the AX tree, layout, hit tests) until the new page commits. It
+  answers browser-side calls (history, input, a screenshot) at once, in about 0.08 s, for a typed, a link and a back
+  navigation (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_held.txt` B-D, `spike_calls.txt` G,
+  `spike_order.txt`, `spike_sequence.txt`). So a site slower than the 15 s call timeout made `CDP.send` raise
+  `TimeoutError`. Run.main took every `TimeoutError` for a JS dialog or a hung page. A JS dialog stops the screenshot
+  too, alone or during a pending navigation (`spike_held.txt` E, F). So does a page that re-asks `confirm()` every time
+  it is answered: 12 of 12 probes timed out (`spike_calls.txt` I).
+- **Decided without the user: only a call on the page's session can be `Loading`.** On an out-of-process iframe's
+  own session Chrome refuses every screenshot ("Command can only be executed on top-level targets",
+  `spike_calls.txt` H), and the page's screenshot says nothing about that frame's renderer. So a call there keeps
+  main's behaviour: the page's screenshot tells only a crashed tab (`Crashed`) from the exit-3 hand-off.
+- **Decided without the user: a call still held at its timeout is exit 1, not `url=?` and exit 0.** This covers
+  `open`'s 30 s `Page.navigate`, `snapshot`'s AX read and an act's `ready_tab` while a page is on its way. The issue
+  comment allowed either. Exit 1 ends `open` at 30 s, while going on would cost three more held reads (45 s). The
+  navigation goes on in Chrome, and SKILL.md says not to repeat the act.
+- **Decided without the user: `open` leaves a tab that is still loading.** Its `ready_tab` calls are held too, so
+  r1 first made it exit 1 "still loading" (30.4 s) where main exits 3 (15.3 s), and the agent could not leave a site
+  that never answers (`r1-coder/main-vs-branch.txt`, "never: open another page"). Like a crashed tab (#289), `open`
+  now goes on when the act's first calls raise `Crashed` or `Loading`, and readies the tab right after `Page.navigate`. `Page.navigate` is
+  browser-side and answered at once during a pending navigation (`spike_calls.txt` G). A tab a JS dialog holds still
+  sends nothing and hands off. The flag `Run.crashed` became `Run.unready`.
+- **Out of scope.** Shorter call timeouts: a held read still costs one 15 s call before abx knows. A shorter timeout
+  would hand off a busy page that answers in 2-15 s today. `back` (or any act but `open`) while a page is still
+  loading exits 1 "still loading" after its held `ready_tab`.
+- **Not a tell.** No new CDP method and no allowlist change. `Page.captureScreenshot` is browser-side and unseen by
+  the page (#289). It is still sent only after a call has gone unanswered for its timeout, and once per such call. A
+  held `open` sends 1 where main sends 2; a crashed tab's `snapshot` and `open` send 1 as on main; a `snapshot` while
+  a page is still loading sends 2, one per held call (`rvf1-coder/probe-count.txt`).
+- **Tests.** Added lines only, in three tests commits, each red before its fix (`r1-coder/red.txt`, `red-wait.txt`,
+  `red-open.txt`). b6c6578e: `abx/tests/test_slow_page.py` (cli.main against a fake Chrome that holds page calls
+  until a commit and answers browser-side calls at once) and `t_abx.py` `ALL_CHECKS[216..218]` with a local slow
+  server on `WEB_PORT + 7`. 23c6eab0: the `wait` timing test. 8a0ecce0: the `open` escape test and `ALL_CHECKS[219]`
+  with a never-answering server on `WEB_PORT + 8`. Fix wave 1, 6f03fdfb: two tests in `abx/tests/test_hung_page.py`
+  (a dialog-held `open` and a crashed tab's `snapshot` send one screenshot), red at af22959a with 3 and 2
+  (`rvf1-coder/red.txt`). Loop 5, fix wave 2, ebd4eadb: two unit tests, added lines only. One in
+  `abx/tests/test_frames.py` (R2-235-1) has `text` exit 3 when an out-of-process frame stops answering while the page
+  still draws. The other, in `abx/tests/test_slow_page.py` (R2-235-2), has `open` ready a loading tab right after
+  `Page.navigate`. Each test is red under its r2-review mutation (`c2-coder/mutation-oopif.txt`, `mutation-unready.txt`).
+- **Merge of main in loop 5 (483e43fe).** Main's #233, #345, #346 and #350 had taken `ALL_CHECKS[216..225]`, so the
+  four #235 checks moved to `[226..229]`. Their texts and conditions did not change. This changes four test lines in a
+  conflict resolution, so the c2 verifier rules on it.
+- **Ruling on the merge's test changes (r4 verifier, loop 5): accepted.** The resolution changes five lines of
+  `stealth-check/t_abx.py` that #235 had added, and no line from main. Four are the `ALL_CHECKS` index in #235's
+  `check()` calls (216..219 → 226..229). The fifth is the run-order comment above `check_slow_page()` (`12i` → `12k`).
+  Main's checks took 216..225 and `12i`/`12j`, so the move keeps every index unique. Each new index points at the same
+  check text as before, and no condition changed. The checks are as strong as they were
+  (`evidence/issues/235-slow-page-not-hung/r4-verifier/merge-resolution.txt`, `tests-diff.txt`). Fix wave 2's test
+  commit ebd4eadb adds lines only, so it needs no ruling. Undo: revert the #235 squash commit.
+- **Deferred at merge (gatekeeper, loop 5).** Three `nit` findings stay open and go to #378: V235-1 (stale refs after
+  a snapshot rides out a held read), C2-235-2 (`t_abx.py`'s port guard misses `WEB_PORT+7`/`+8`) and RV2-235-2 (the
+  1 s judgment screenshot, not reproduced). None is blocking, the last verifier and reviewer passed, and nits get no
+  fix wave. Earlier follow-ups: #334, #335, #336; check 113's race is #209
+  (`evidence/issues/235-slow-page-not-hung/g5-gatekeeper/spot-check.txt`). Undo: close #378 and fix the nits here.
+- **Undo.** Revert the #235 squash commit.
+
 ## #270: t_abx.py fails each `ALL_CHECKS` name the run never reported, matched exactly (2026-12-18, burn-down loop 5, r1 coder)
 - **What.** At the end of `run_checks`, `fail_unreported()` adds a `FAIL` row for each `ALL_CHECKS` name that no row
   in `RESULTS` carries. A `check_*` call dropped from `run_checks`, or any other path that skips a check, now ends the

@@ -1,0 +1,68 @@
+{
+  "stage": "06-code-fix-wave",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md (passes 1-2)",
+    "gh issue view 350 (body; no comments)",
+    "evidence/issues/350-tabs-list/INTENT.md",
+    "evidence/issues/350-tabs-list/REPORT.md",
+    "evidence/issues/350-tabs-list/r1-verifier/verdict.json",
+    "evidence/issues/350-tabs-list/r1-verifier/repro-branch.txt (S4)",
+    "evidence/issues/350-tabs-list/r1-verifier/repro.py",
+    "evidence/issues/350-tabs-list/r1-verifier/main-vs-branch-it.txt",
+    "evidence/issues/350-tabs-list/r1-verifier/flake113/repro.py",
+    "evidence/issues/350-tabs-list/r1-coder/compare.py",
+    "git show 108be077 (abx/abx/cli.py cmd_tabs, DECISIONS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md)",
+    "abx/tests/test_tabs.py (grep for the closed-tab claim)",
+    "PR #375 body"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 11327f3f (this wave's docs commit): 846 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 11327f3f, lane A (CDP 9335, web 8771), screen locked, load { 3.90 3.85 4.16 } (loadavg.txt): 222 PASS, 1 FAIL, 9 not exercised. The one FAIL is check 113 (#164 V1), tracked as #209. It failed 1 of 3 repeats with its own commands at this head (flake113/repeats.txt). The r1 verifier measured it at 7 of 10 on main and 7 of 10 on the branch. abx/ and stealth-check/ are byte-identical to the r1 verifier's run (main-vs-branch.txt), so this docs-only wave cannot change it",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, integration (Done-when 1, 2, 3 minus focus): checks 222-224 PASS. Three lines root first with tabs3.html (current), then two after one back; the /json/new tab is open during both listings and listed in neither; the probe on tabs3.html counts [0,0,0,0] before and after `abx tabs`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 6bf2a45f HEAD -- abx/tests stealth-check/t_abx.py is empty at 11327f3f; the tests commit removes 0 lines in every file; no merge commits on the branch",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch, integration: per check against main's recorded run at 8d914cf2 (abx/abx and stealth-check equal to origin/main dd3b3f3b). Main passes nothing the branch does not except check 113, the #209 failure at the same rate on main",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, Done-when 3: the frontmost app does not change during `abx tabs` (check 225) and the other focus checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 9 NOT-EXERCISED, check 225 among them"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RF1-C1",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py #164 V1 check (ALL_CHECKS[113])",
+      "claim": "Main already has this failure (#209, same as V350-4): check 113 failed in this run and 1 of 3 repeats at 11327f3f, a rate main shares (r1-verifier/flake113/repeats10-main.txt).",
+      "evidence": "flake113/repeats.txt, integration.txt",
+      "reproduced": true,
+      "fix": "None in this PR; #209 covers it."
+    }
+  ],
+  "summary": "Fixed V350-1 (should-fix) with prose only. First reproduced on Chrome 159.0.8154.112 (repro-s4.txt). Before the close, tabs3's openerId is tabs2. After /json/close on tabs2, Chrome reports tabs3's openerId as tabs.html, the closed tab's own opener. `abx tabs` lists tabs.html then tabs3.html (current), and `back` closes tabs3 and lands in tabs.html. cmd_tabs was already right. Reworded DESIGN-abx.md's `abx tabs` entry and DECISIONS.md #350 (e): closing a tab in between does not cut the chain, because Chrome reports the closed tab's opener as the openerId of the tabs it opened. Deleted the wrong parenthetical in INTENT.md, and removed the same claim from the PR body's Tradeoffs. No other file repeats it (SKILL.md, README.md, cli.py docstring, test_tabs.py checked). This wave's diff is 3 files, +7 -5, no code or test change (fix-diff.txt). Unit 846 passed; integration 222 PASS with the one pre-existing #209 FAIL; tests untouched; main-vs-branch unchanged from r1. Focus checks not exercised (screen locked)."
+}

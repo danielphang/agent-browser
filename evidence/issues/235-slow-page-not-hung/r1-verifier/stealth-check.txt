@@ -1,0 +1,8 @@
+$ git diff origin/main..HEAD -- abx/abx | grep -oE "\"[A-Z][a-zA-Z]+\.[a-zA-Z]+\"" | sort -u   (CDP methods named in added/removed production lines)
+"Page.captureScreenshot"
+
+$ grep -c "Page.captureScreenshot" abx/tests/test_allowlist.py
+2
+$ git diff --stat origin/main..HEAD -- abx/tests/test_allowlist.py TELLS.md
+$ cd abx && uv run pytest -q tests/test_allowlist.py
+5 passed in 0.05s

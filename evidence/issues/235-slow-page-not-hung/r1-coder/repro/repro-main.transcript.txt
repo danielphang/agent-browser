@@ -1,0 +1,126 @@
+[main] issue flow: open the start page (agent r235)
+$ abx open http://127.0.0.1:8896/start
+[exit 0] [3.88s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/start title=/start
+--- stderr
+
+[main] issue flow: snapshot (agent r235)
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8896/start · /start
+- StaticText "took 0 s" [e4]
+- link "Slow page" [e5] -> http://127.0.0.1:8896/slow17
+--- stderr
+
+[main] issue flow: click the link to a page that answers after 17 s (agent r235)
+$ abx click e5
+[exit 3] [16.44s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "r235" window, then continue
+--- stderr
+
+[main] issue flow: snapshot (agent r235)
+$ abx snapshot
+[exit 0] [1.59s]
+--- stdout
+ok
+http://127.0.0.1:8896/slow17 · /slow17
+- StaticText "took 17 s" [e13]
+- link "Next page" [e14] -> http://127.0.0.1:8896/next
+--- stderr
+
+[main] issue flow: click the next page (sets a cookie) (agent r235)
+$ abx click e14
+[exit 0] [2.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/next title=/next
+--- stderr
+
+[main] issue flow: back to the 17 s page (fetched again) (agent r235)
+$ abx back
+[exit 3] [15.59s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "r235" window, then continue
+--- stderr
+
+[main] comment 1: open a start page (agent r235)
+$ abx open http://127.0.0.1:8896/start35
+[exit 0] [2.60s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/start35 title=/start35
+--- stderr
+
+[main] comment 1: snapshot (agent r235)
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8896/start35 · /start35
+- StaticText "took 0 s" [e24]
+- link "Slower page" [e25] -> http://127.0.0.1:8896/slow35
+--- stderr
+
+[main] comment 1: click the link to a page that answers after 35 s (agent r235)
+$ abx click e25
+[exit 3] [16.00s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "r235" window, then continue
+--- stderr
+
+[main] comment 4: open a page that answers after 33 s (past open's 30 s) (agent r235)
+$ abx open http://127.0.0.1:8896/slow33
+[exit 3] [15.25s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "r235" window, then continue
+--- stderr
+
+[main] comment 2: wait for its text (agent r235)
+$ abx wait --text took 33 s --timeout 60
+[exit 1] [60.33s]
+--- stdout
+error: timeout: text 'took 33 s' not on the page after 60 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r235-main-5jlexw6e/home/runs/2026-12-09/085819-wait.png
+--- stderr
+
+[main] never: open a page whose site does not answer within the run (agent never)
+$ abx open http://127.0.0.1:8896/never
+[exit 3] [30.41s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "never" window, then continue
+--- stderr
+
+[main] never: wait 5 s for text while it is still loading (how long past its timeout?) (agent never)
+$ abx wait --text x --timeout 5
+[exit 3] [15.23s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "never" window, then continue
+--- stderr
+
+[main] never: open another page while it is still loading (can the agent leave?) (agent never)
+$ abx open http://127.0.0.1:8896/start
+[exit 3] [15.30s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "never" window, then continue
+--- stderr
+
+[main] control: open a page that alerts 4 s after it loads (agent control)
+$ abx open http://127.0.0.1:8896/alert
+[exit 0] [1.27s]
+--- stdout
+ok
+url=http://127.0.0.1:8896/alert title=/alert
+--- stderr
+
+[main] control: wait while the alert is up (no act: abx does not answer it) (agent control)
+$ abx wait --text never there --timeout 8
+[exit 3] [20.16s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "control" window, then continue
+--- stderr
+

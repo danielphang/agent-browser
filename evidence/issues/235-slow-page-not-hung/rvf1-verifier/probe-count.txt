@@ -1,0 +1,42 @@
+=== main (ec78c30a via git archive; main gets the branch's test_slow_page.py and test_hung_page.py fakes copied in)
+$ uv run pytest -q -s tests/probe_count_review.py -p no:cacheprovider --rootdir=.
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/main/abx
+Installed 7 packages in 6ms
+snapshot dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+open http://127.0.0.1:8771/next.html dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=2
+snapshot dialog=False: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+3 passed in 3.75s
+exit 0
+$ uv run pytest -q -s tests/probe_count.py -p no:cacheprovider --rootdir=.
+slow fake: snapshot dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+slow fake: open http://127.0.0.1:8771/next.html dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=2
+slow fake: snapshot dialog=False: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+hung fake: snapshot crashed=True: exit=1 line1='error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again' screenshot probes=1
+hung fake: open http://127.0.0.1:8771/index.html?tag=after crashed=True: exit=0 line1='ok' screenshot probes=1
+hung fake: open http://127.0.0.1:8771/index.html?tag=after crashed=False: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=2
+6 passed in 7.49s
+exit 0
+=== head (3fb6848a via git archive; main gets the branch's test_slow_page.py and test_hung_page.py fakes copied in)
+$ uv run pytest -q -s tests/probe_count_review.py -p no:cacheprovider --rootdir=.
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/head/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/head/abx
+Installed 7 packages in 5ms
+snapshot dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+open http://127.0.0.1:8771/next.html dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+snapshot dialog=False: exit=1 line1='error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment' screenshot probes=2
+3 passed in 3.08s
+exit 0
+$ uv run pytest -q -s tests/probe_count.py -p no:cacheprovider --rootdir=.
+slow fake: snapshot dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+slow fake: open http://127.0.0.1:8771/next.html dialog=True: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+slow fake: snapshot dialog=False: exit=1 line1='error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment' screenshot probes=2
+hung fake: snapshot crashed=True: exit=1 line1='error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again' screenshot probes=1
+hung fake: open http://127.0.0.1:8771/index.html?tag=after crashed=True: exit=0 line1='ok' screenshot probes=1
+hung fake: open http://127.0.0.1:8771/index.html?tag=after crashed=False: exit=3 line1='error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue' screenshot probes=1
+6 passed in 5.57s
+exit 0

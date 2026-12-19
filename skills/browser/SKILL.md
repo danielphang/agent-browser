@@ -151,8 +151,8 @@ each repeat saves another copy. `(canceled)`: nothing was saved; `(inProgress)`:
 the user to check the download in the agent window). A link that downloads through a new tab
 saves the file with no `download:` line and the same `url=`: don't click it again; ask the user to check their
 downloads. `url=? (page still loading; run
-snapshot)` replaces the url line when the page was mid-navigation for 5 s after the action — the action itself
-happened; don't repeat it, just snapshot.
+snapshot)` replaces the url line when the page was still loading after the action (a site that takes over 15 s to
+answer makes the act take that long too) — the action itself happened; don't repeat it, just snapshot.
 
 ## Commands
 
@@ -196,13 +196,26 @@ Observe (never paced):
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
+- `abx tabs` — this agent's tabs, one line each (`- <url> · <title>`), each indented under the tab that opened it.
+  The tab you are in ends in `(current)`; the tab one level up opened it, and so on back to the window's own tab:
+  ```
+  ok
+  - https://example.com/results · Results
+    - https://example.com/item/7 · Item 7
+      - https://example.com/item/7/photos · Photos (current)
+  ```
+  In a tab with no previous page, `back` closes it and you continue in the tab it is indented under (here two such
+  `back`s lead from Photos to Results; a tab's own earlier pages each take a `back` first). abx has no other way to
+  switch tabs. A tab that one of those tabs opened by itself, without abx switching to it, is listed under it too;
+  `back` never lands there. Tabs the user opened and other agents' windows are not listed.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
-  It looks inside web components and every iframe the snapshot would list, including one that loads late.
-  `error: timeout …` (exit 1) if it never appears.
+  It looks inside web components and every iframe the snapshot would list, including one that loads late, and keeps
+  waiting while a slow site's page is still on its way. `error: timeout …` (exit 1) if it never appears.
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
-- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s). The URL needs
+- `abx open <url>` — navigate this agent's tab and wait for the page to finish loading (up to 20 s; a site that has
+  not answered in 30 s gives `error: the page is still loading …`, exit 1, see Errors below). The URL needs
   its scheme (`https://example.com/`, not `example.com`); without it `open` is a usage error (exit 2). A URL Chrome
   saves as a file instead of showing it prints `download: <file> (completed)`, exit 0, and the tab keeps its page.
 - `abx click <eN>` — click an element from the latest snapshot (a `StaticText` line too, e.g. a label's text). Scrolls it into view with the mouse wheel if needed
@@ -270,7 +283,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
-  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+  the list URL again — the one page you may `open` that the user did not give you. `abx tabs` shows the tabs `back`
+  goes up through. A page you typed into may ask
   "Leave site?" instead: `back` then exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry.
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
@@ -298,7 +312,11 @@ Errors you will see: `error: stale ref, run snapshot` (a new page loaded since y
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
 these), `error: navigation failed: net::ERR_…`,
 `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again` (a heavy page can crash the tab;
-`abx open` the URL from your last `url=` line, then snapshot. In a crashed tab each command takes about 15 s.)
+`abx open` the URL from your last `url=` line, then snapshot. In a crashed tab each command takes about 15 s.),
+`error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment` (a slow site: an
+`open` it got no answer from in 30 s, or a command while a page is still on its way; the page still comes. Don't
+repeat an act; snapshot, or `abx wait --text "<expected>"`, in a moment. If it still says so after a minute or two,
+the site is not answering: `abx open` the URL from your last `url=` line to leave it, and tell the user.)
 
 ## Rules
 
