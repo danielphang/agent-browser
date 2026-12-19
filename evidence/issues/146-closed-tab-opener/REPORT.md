@@ -1,8 +1,8 @@
 # #146 A tab that closes continues in its opener
 
-Closes #146 (PR #232). Gatekeeper at `3400951` (code unchanged since `03e490d`). Outcome: **left open, ready for
-review, not merged**: one `should-fix` (R2-1) is open and the loop cap is not reached, so by the merge rule it goes to a
-fix wave first ("Before a loop cap, `should-fix` goes to a fix wave").
+Closes #146 (PR #232). Gatekeeper, burn-down loop 5, at `50698859` (code unchanged since `4abde45`; `origin/main`
+`c83809f` is the merge-base). Outcome: **squash-merged**. The merge rule holds and the loop cap is not reached; the
+three open review findings are nits.
 
 ## What changed
 
@@ -10,70 +10,77 @@ fix wave first ("Before a loop cap, `should-fix` goes to a fix wave").
   the page's own session. `CDPError` (`cdp.py`) keeps the error code. An iframe session going away stays a `CDPError`.
 - A tab closed while the act settles (a picker's `window.close()`): the act prints `closed tab: <url>` and ends `ok`
   in the opener with the opener's `url=` (`cli.py` `settle`, `to_opener`).
-- A tab closed while the action was still being sent (`type` mid-text): same switch to the opener, but exit 1
+- A tab closed while the action was still being sent (`type` mid-text): the same switch to the opener, then exit 1
   `error: the tab closed before <command> finished: …`. abx cannot tell how much reached the page (rf1, V146-1).
 - A tab closed during a read command (`wait`, `snapshot`): `error: this tab closed; the next command continues in the
-  tab that opened it …`, not the raw `TabClosed` exception (rf1, V146-2).
+  tab that opened it …`, not the raw `TabClosed` exception (rf1, V146-2). SKILL.md says that after an act the action
+  may have happened (R2-2).
+- After a close, `act` checks the HTTP status only when it ends in its own tab or a tab it opened. An opener that
+  existed before the act no longer has its old status reported as the act's own (R2-1, c2).
 - Agent state keeps `opener` and `url`. `attach` continues in the opener when the tab is gone by the next command; a
   new window opens only when no opener is left; a chain closes back one tab at a time.
 - `back`'s exit-3 message names a slow close as well as "Leave site?"; `back` reads history after the pacer's wait
   (R106-1). R106-2 ruled (scaffolding kept, DECISIONS.md).
-- Docs: `skills/browser/SKILL.md`, `DESIGN-abx.md`, `TELLS.md` B11 (a), `DECISIONS.md`. No new CDP method.
+- `origin/main` `c83809f` merged in (`b1ef044`); each conflict resolution keeps both sides (DECISIONS.md "#146 c2
+  coder").
+- Docs: `skills/browser/SKILL.md`, `DESIGN-abx.md`, `TELLS.md` B11 (a), `DECISIONS.md`. No new CDP method: the added
+  calls are `Target.getTargets`, `Page.getNavigationHistory` and `Page.navigateToHistoryEntry`, all on main's allowlist
+  (`r3-review/cdp-methods.txt`).
 
 ## Proof
 
-- **Done-when, integration** (`r2-verifier/integration-4.txt`, at code identical to HEAD): check 128 PASS, the closing
-  click returns in 1.0 s with `closed tab:` and the opener's `url=`; the next snapshot is the opener with the picked
-  seat and the typed notes; no page added. Check 129 PASS, a close 6 s after the click: the next command prints
-  `closed tab:` and continues in the opener. Whole run: 132 PASS, 0 FAIL, 7 not exercised.
+- **Done-when, integration** (`r4-verifier/integration-1.txt` lines 197-198, at `4abde45`, code identical to the
+  head): the closing click returns in 0.9 s with `closed tab:` and the opener's `url=`; the next snapshot is the opener
+  with the picked seat and the typed notes; pages 5 -> 4. A close 6 s after the click: the next command continues in
+  the opener, no page added. Whole run: 230 PASS, 0 FAIL, 11 not exercised (all screen lock).
+- **Done-when, end to end** (`r4-verifier/repro-branch.txt`): closing click exit 0 in 0.88/0.99/0.94 s with
+  `closed tab:`, next snapshot the opener with `picked: 12A`; opener gone too -> error, then a new window as before.
 - **Done-when, unit**: `test_tabs.py` opener / opener gone (new window) / chain; `test_tab_closes.py` fake Chrome
-  sending -32001; all green. Full suite at HEAD: 604 passed (`rebased-tests.txt`).
-- **Main vs branch**, same scripts (`r2-verifier/main-vs-branch.txt`): closing click 26.2 s `settle: timeout` then an
-  `about:blank` window on main, 1.0-1.1 s `closed tab:` + opener on the branch (S1.x); chain closes back (S4); late
-  close keeps the opener's typed note (S6); mid-type close never says `ok` (S7). No case where main does better on
-  the scripted runs. R2-1 below is a case found later by the r2 reviewer.
-- **Tests untouched**: the tests commits `3d15ce5` and `a406ec4` add lines only. The one changed test line after
-  `3d15ce5` (`t_abx.py` check 132, commit `3fc62ab`) is ruled Accepted by the r1 verifier in DECISIONS.md "#146
-  test-change ruling". Re-checked here: `git log -p --first-parent --no-merges 3d15ce5..HEAD -- abx/tests
-  stealth-check/t_abx.py` removes exactly that one line. No merge commits on the branch. Nothing unruled.
-- **Gates** (`gates.txt`): last verifier `rvf1-verifier` pass; last reviewer `r2-review` pass-with-fixes (R2-1).
-  Spot-checked: `r2-review/repro-status-branch.txt` prints `HTTP 404` and logs status 404,
-  `r2-review/repro-status-main.txt` prints no HTTP line; `rvf1-verifier/pr-body-live.txt` line 16 carries the
-  corrected V146-3 Scope line; `r2-verifier/integration-4.txt` ends `132 PASS, 0 FAIL`.
+  sending -32001. Full suite after `git merge origin/main` (already up to date): 903 passed (`rebased-tests.txt`).
+- **R2-1 fixed on a real Chrome** (`r4-verifier/main-vs-branch.txt` R.0-R.2): opener served with HTTP 404; before the
+  fix (`e751399`) the closing click printed `HTTP 404 (from Chrome's cache; nothing was sent)` and logged 404 (3/3);
+  at the head it prints no HTTP line and logs null (3/3), as main does. Case A: a click that opens a 404 picker still
+  prints `HTTP 404` on all builds.
+- **Main vs branch** (`r4-verifier/main-vs-branch.txt`, main `c83809f`, branch `4abde45`): on main the closing click
+  takes 26.1 s, ends `settle: timeout` and the next snapshot is `about:blank`. The branch is better on S1-S8 and
+  R.0-R.2, equal on S9 and A. No case where main does better.
+- **Tests untouched** (`r4-verifier/tests-diff.txt`, re-run here): the branch's own commits since the tests commit
+  `3d15ce5` remove one test line (`3fc62ab`, `t_abx.py` check 132), ruled in DECISIONS.md "#146 test-change ruling".
+  The merge `b1ef044` changes five test lines in its conflict resolution (`test_tabs.py` `Browser` -> `NewWindowCDP`
+  and its one use; `ALL_CHECKS[131]`/`[132]` -> `[231]`/`[232]`; label 12c -> 12l), ruled Accepted by the r4 verifier
+  in DECISIONS.md "#146 test-change ruling: test lines changed in the merge with main". Nothing unruled.
+- **Gates** (`gates.txt`): last verifier `r4-verifier` pass, no findings; last reviewer `r3-review` pass, three nits.
+  Spot-checked: `r4-verifier/main-vs-branch.txt` R.0-R.2 show `prefix` with the `HTTP 404 (from Chrome's cache…)` line
+  and logged 404, `branch` with neither, and `main` with a 26.1 s settle timeout; `r3-review/repro-opener-nav-branch.txt`
+  shows `closed tab:` and `ROW status [None]`; `r3-review/cdp-methods.txt` lists the three methods, each on the
+  allowlist.
 
 ## Merge rule at this head
 
-(1) no `blocking` finding and no failed check in the last verifier and reviewer verdicts: holds. (2) the r2 reviewer
-read the final diff: holds. (3) unit suite after `git merge origin/main` (nothing to merge, `origin/main` `826c34a` is
-the merge-base): 604 passed, `rebased-tests.txt`. (4) this REPORT.md: holds. Not merged because R2-1 is `should-fix`
-before the loop cap; the next round is one coder fix wave on R2-1 (plus the nits below if cheap), a narrowed
-re-verify and one reviewer round.
-
-## Open for the next round
-
-- **R2-1 (should-fix, reproduced)**: after the act's tab closes during settle, `act` runs `check_status(doc)` with
-  `doc` read from the closed tab, so the opener's original HTTP status is reported as the act's own (`HTTP 404`
-  line, logged `status`, fed to `Pacer.response`). Main prints no HTTP line on the same script.
-  `r2-review/repro-status-branch.txt`, `repro-status-main.txt`. Suggested fix in `r2-review/verdict.json`.
-- R2-2 (nit): SKILL.md's `error: this tab closed; …` entry should say that after an act the action may have happened.
-- R2-3 (nit): `switch_to`'s extra `Target.getTargets`; callers already hold the list.
-- VF1-1 (nit): fixed here, the PR body's evidence line now points at this REPORT.md.
-- VF1-2 (nit): no change needed, the "#146 rf1" entry in DECISIONS.md already says it supersedes the r1 coder's "Out of
-  scope" bullet.
+(1) The last verifier (`r4-verifier`) and last reviewer (`r3-review`) report no `blocking` finding and no failed
+check. (2) The r3 reviewer read the diff at `cc66beac`; later commits add evidence and this DECISIONS.md entry only.
+(3) Unit suite after `git merge origin/main`: 903 passed, `rebased-tests.txt`. (4) This REPORT.md; the Done-when rows
+are above. All four hold.
 
 ## Unproven / not-exercised
 
-- **Focus/frontmost checks** of `t_abx.py`: not exercised on any round. The screen was locked
-  (`com.apple.loginwindow` in every `screen-state*.txt`, e.g. `r2-verifier/screen-state-integration-4.txt`). The diff
-  touches the `cli.py` command flow around `restore_front` (`attach`'s new-window branch, `act`'s `try`/`finally`), not
-  `chrome.py`. One unlocked `t_abx.py` run clears it.
-- R146-4 (assumption, not reproduced): a speculation-rules prerender activation might swap the page target and read as
-  a closed tab. Filed as #233. Main loses the tab in the same case, so not a regression.
+- **Focus/frontmost checks** of `t_abx.py` (10) and the prerender check: not exercised in any round. The screen was
+  locked (`com.apple.loginwindow` in `r4-verifier/screen-state-integration-1.txt` and every earlier
+  `screen-state*.txt`). The diff touches the `cli.py` command flow around `restore_front` (`attach`'s new-window
+  branch, `act`), not `chrome.py`. One unlocked `t_abx.py` run on main clears it.
+- C2-1 (nit, assumption, not reproduced): a call on the page's session left unanswered until its timeout, on a tab
+  closed by then, might report a crash instead of a closed tab.
 
 ## Deferred
 
-None yet: not at the loop cap. Filed from the rounds: #233 (R146-4). Dropped as stale: the proposed issue "a non-act
-command whose tab closes prints `error: TabClosed: …`", which rf1 (V146-2) fixed in this PR.
+- R3-1 (nit): the status check after a close also hides the status of a page the popup itself loaded in the opener
+  (`opener.location = …; window.close()`), as on main; `DESIGN-abx.md:110` overstates it. Filed as #387, with
+  `r3-review/repro-opener-nav-*.txt`.
+- R3-2 / R2-3 (nit): `switch_to` sends one extra `Target.getTargets` although its callers hold the list. Left open
+  without an issue: the fix changes `switch_to`'s signature and an existing test line, which needs a ruling for one
+  saved round trip (DECISIONS.md "#146 c2 coder").
+- R3-3 (nit): this REPORT.md and the PR body were stale or one line long; refreshed here.
+- Earlier: #233 (R146-4, prerender, closed).
 
 ## Decisions made without you
 
@@ -81,8 +88,10 @@ command whose tab closes prints `error: TabClosed: …`", which rf1 (V146-2) fix
   (DECISIONS.md "A tab that closes continues in its opener").
 - `attach` prints only `closed tab: <url>`, not also the opener's `url=` (same entry).
 - The act's settle is the line between "still sending" (exit 1) and "sent" (`ok`) (DECISIONS.md "#146 rf1").
-- Gatekeeper: left the PR open and ready rather than merging with R2-1 deferred, because the loop cap is not reached
-  (DECISIONS.md "#146 gatekeeper").
+- After a close, no HTTP status is reported for the opener (DECISIONS.md "#146 c2 coder"); follow-up #387.
+- Five test lines changed in the merge with main, ruled Accepted by the r4 verifier.
+- Gatekeeper: merged with nits R3-1 (#387), R3-2 and C2-1 open, before the loop cap (DECISIONS.md "#146 gatekeeper,
+  burn-down loop 5").
 
 ## Tables (report.py)
 
@@ -198,3 +207,44 @@ gate: `{"gate": "pass-with-fixes", "stage": "issue-146-review", "round": 2, "rol
 
 Findings:
 - **R2-1** (should-fix) When the act's tab closes during settle, abx switches to the opener and act then runs check_status(doc) with `doc` read from the CLOSED tab before the action. The opener's document identity always differs, so check_status treats the opener's old document as one this act loaded: it prints the opener's original HTTP status (SKILL.md:95 tells the agent `HTTP 404` means the act's page returned an error), logs it as the act's `status` in actions.jsonl, and feeds it to Pacer.response, which on 429/503 holds the domain again and on any other status clears the backoff streak of the popup's domain (pace.py:126-144; inferred from code, the repro runs with pacing off). Reproduced with the PR's own fake Chrome, only the opener's responseStatus set to 404: branch prints `ok / closed tab: … / url=…seat / HTTP 404` and logs status 404; main on the same script prints no HTTP line and logs status null. DESIGN-abx.md ('challenge and status checks there') reads as intended, but check_status's contract is 'If the act loaded a new document'. — repro-status-branch.txt (OUT line ends "HTTP 404"; ROW status 404), repro-status-main.txt (no HTTP line; status null), repro_status.py
+
+### c2-coder — coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on R2-1) round 4
+
+gate: `{"gate": "pass", "stage": "issue-146-code", "round": 4, "role": "coder (c2, burn-down loop 5 carry-over: merge origin/main, fix wave on R2-1)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (10) and the prerender check, all lock-forced", "test lines changed in the conflict resolution (git show --remerge-diff b1ef044): 5 lines (test_tabs.py `Browser` -> `NewWindowCDP` x2; t_abx.py ALL_CHECKS[131]/[132] -> [231]/[232]; call label 12c -> 12l), listed in DECISIONS.md '#146 c2 coder'; the coder may not rule them", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 8924abb (merge b1ef044 + R2-1 test e751399 + fix): 903 passed, exit 0 | pass | `c2-coder/unit.txt` |
+| integration t_abx.py at 8924abb on 9335/8771: 230 PASS, 0 FAIL, 11 not exercised, exit 0; #146 checks pass: the closing click returns in 1.0 s with `closed tab:` and the opener's url=, the next snapshot is the opener with the picked seat and notes, no page added; a close 6 s after the click continues in the opener at the next command | pass | `c2-coder/integration.txt` |
+| focus/frontmost checks of t_abx.py (10) and the prerender check, all lock-forced | not-exercised | screen locked (com.apple.loginwindow): screen-state.txt; loadavg.txt; the NOT-EXERCISED lines in integration.txt |
+| issue Done-when proof: t_abx.py #146 checks (ALL_CHECKS 231, 232) PASS; unit cases opener / opener gone / chain and the fake-Chrome closing press green | pass | `c2-coder/integration.txt` |
+| tests-untouched diff, the branch's own commits since tests commit 3d15ce5 (first-parent, no merges): e751399 adds 28 lines only; the one changed line is t_abx.py check 132 (3fc62ab), already ruled in DECISIONS.md '#146 test-change ruling' | pass | `c2-coder/tests-diff.txt` |
+| test lines changed in the conflict resolution (git show --remerge-diff b1ef044): 5 lines (test_tabs.py `Browser` -> `NewWindowCDP` x2; t_abx.py ALL_CHECKS[131]/[132] -> [231]/[232]; call label 12c -> 12l), listed in DECISIONS.md '#146 c2 coder'; the coder may not rule them | not-exercised | ruling pending: the next verifier rules these lines (devel-workflow test-change rule); tests-diff.txt shows them |
+| main-vs-branch regression run | not-exercised | verifier's job in the narrowed re-verify; main's side of R2-1 is r2-review/repro-status-main.txt (no HTTP line) |
+
+### r4-verifier — verifier (narrowed re-verify after the c2 fix wave: merge with main, R2-1, R2-2) round 4
+
+gate: `{"gate": "pass", "stage": "issue-146-verify", "round": 4, "role": "verifier (narrowed re-verify after the c2 fix wave: merge with main, R2-1, R2-2)", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (10) and the prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 4abde45: 903 passed in 94.81s, exit 0 | pass | `r4-verifier/unit.txt` |
+| integration t_abx.py at 4abde45 (lane A, CDP 9335, web 8771, own ABX_IT_BASE), one run: 230 PASS, 0 FAIL, 11 not exercised (all screen-lock), exit 0; both #146 checks PASS at their new ALL_CHECKS positions: the closing click returns in 0.9 s with `closed tab:` and the opener's url=, next snapshot is the opener with seat and notes, pages 5 -> 4; the late close continues in the opener at the next command, no page added (lines 197-198) | pass | `r4-verifier/integration-1.txt` |
+| focus/frontmost checks of t_abx.py (10) and the prerender check | not-exercised | screen locked (com.apple.loginwindow) before the integration run and every repro run: screen-state-integration-1.txt, screen-state-repro-*.txt, screen-state-status-*.txt; the NOT-EXERCISED lines in integration-1.txt |
+| tests-untouched diff since tests commit 3d15ce5: own commits (first-parent, no merges) add lines only except 3fc62ab, ruled in DECISIONS.md '#146 test-change ruling'; the merge b1ef044's conflict resolution changed 5 test lines (test_tabs.py class Browser -> NewWindowCDP and its one use; t_abx.py ALL_CHECKS[131]/[132] -> [231]/[232], call moved, label 12c -> 12l), ruled Accepted by this verifier in DECISIONS.md '#146 test-change ruling: test lines changed in the merge with main' | pass | `r4-verifier/tests-diff.txt` |
+| issue Done-when proof end to end on local pages, real throwaway Chrome, branch 4abde45 (repro_v.py S1, n=3): the closing click exits 0 in 0.88/0.99/0.94 s with `closed tab: …selfclose-popup.html` and `url=…selfclose.html`; the next snapshot is the opener with `picked: 12A` and the typed notes; pages drop by one each time (no new window). Late close (S2): next snapshot prints `closed tab:` and is the opener with the pick, no page added. Opener gone too (S5): error, next command opens a new window as today. Unit Done-when cases are in the passing suite; t_abx.py #146 checks pass | pass | `r4-verifier/repro-branch.txt` |
+| R2-1 on a real Chrome, opener served with HTTP 404, n=3 per build, run one after another: before the fix (e751399) the closing click prints `HTTP 404 (from Chrome's cache; nothing was sent)` and logs status 404 (3/3); at 4abde45 it prints no HTTP line and logs status null (3/3), as main does. Controls in the same run show the status check still runs where it should: `abx open` of the 404 opener prints `HTTP 404` on all builds, and a click that opens a picker served with 404 prints `HTTP 404` and logs 404 on all builds (case A) | pass | `r4-verifier/main-vs-branch.txt` |
+| main-vs-branch regression run, same scripts back to back on main c83809f and branch 4abde45 (repro_v.py S1-S9, repro_status_real.py R.0-R.2 and A): the branch is better on S1-S8 and R.0-R.2 (main: 26.1 s settle timeout and an about:blank window), equal on S9 (history back, #106 back-closes-adopted) and A. No case where main does better: where the branch exits 1 (S5, S7, S8) main exits 1 or lands in a blank window | pass | `r4-verifier/main-vs-branch.txt` |
+
+### r3-review — code-reviewer (burn-down loop 5, reviewer round 1 of this loop; folder r3-review because r1-review and r2-review exist) round 3
+
+gate: `{"gate": "pass", "stage": "issue-146-review", "round": 3, "role": "code-reviewer (burn-down loop 5, reviewer round 1 of this loop; folder r3-review because r1-review and r2-review exist)", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) rerun by this role"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at cc66beac: 903 passed in 95.93s, exit 0 | pass | `r3-review/unit.txt` |
+| tests-untouched diff since tests commit 3d15ce5: own commits (first-parent, no merges) remove one test line (3fc62ab, t_abx.py check 132), ruled in DECISIONS.md:1708; the merge b1ef044's conflict resolution changes 5 test lines (Browser -> NewWindowCDP and its use; ALL_CHECKS[131]/[132] -> [231]/[232]; comment 12c -> 12l), ruled in DECISIONS.md:3776. ALL_CHECKS has 233 names and [231]/[232] are the two #146 names (checked with a parse of the list). Nothing unruled | pass | `r3-review/tests-diff.txt` |
+| issue Done-when proof, raw files opened (not rerun by this role; code unchanged since r4-verifier's head 4abde45): r4-verifier/integration-1.txt lines 197-198 PASS (closing click 0.9 s exit 0 with `closed tab: …selfclose-popup.html` and `url=…selfclose.html`, next snapshot the opener with picked seat and notes, pages 5 -> 4; late close continues in the opener, added=[]), SUMMARY 230 PASS, 0 FAIL, 11 not exercised; unit cases opener / opener gone -> new window / chain are in the passing suite (test_tabs.py) | pass | `r3-review/done-when-excerpt.txt` |
+| main-vs-branch regression run, raw file opened (r4-verifier/main-vs-branch.txt, run at 4abde45, same code as this head): closing click 26.1 s `settle: timeout` + about:blank on main, 0.9 s `closed tab:` + opener on the branch; R2-1 cases R.0-R.2 print no HTTP line and log null on the branch, `HTTP 404 (from Chrome's cache…)` / 404 at the pre-fix commit | pass | `r3-review/done-when-excerpt.txt` |
+| no CDP method off the allowlist: the methods named on added lines of abx/abx are Target.getTargets, Page.getNavigationHistory, Page.navigateToHistoryEntry, each already in main's test_allowlist.py | pass | `r3-review/cdp-methods.txt` |
+| integration run (t_abx.py) rerun by this role | not-exercised | reviewer role; no code or test change since r4-verifier/integration-1.txt (230 PASS / 0 FAIL at 4abde45; cc66beac adds evidence only). Focus checks there are not exercised: screen locked (r4-verifier/screen-state-integration-1.txt = com.apple.loginwindow) |

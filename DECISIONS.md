@@ -3788,3 +3788,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   the branch's two check names moved to the end of the list with their text unchanged; at `4abde45`, `ALL_CHECKS[231]`
   and `[232]` are those two names, and main's checks keep the indices they have on main. The conditions checked are
   unchanged. Both checks pass in this round's integration run (`r4-verifier/integration-1.txt`, lines 197-198).
+
+## #146 gatekeeper, burn-down loop 5: merged with three nits open (2026-12-19)
+- What: PR #232 is squash-merged. The merge rule holds at `50698859`: the r4 verifier and r3 reviewer report no
+  `blocking` finding and no failed check; the r3 reviewer read the diff at `cc66beac` (later commits add evidence only);
+  903 unit tests pass after `git merge origin/main` (already up to date); REPORT.md proves the Done-when. Every changed
+  test line is ruled (the two "#146 test-change ruling" entries above).
+- Open nits, not at the loop cap, so no fix wave is required: R3-1 (the status of a page the popup loaded in the opener
+  is not reported, as on main; `DESIGN-abx.md:110` overstates it) is filed as #387. R3-2 / R2-3 (`switch_to`'s extra
+  `Target.getTargets`) and C2-1 (an unanswered call on a closed tab, assumption) are left without an issue; the
+  reasons are in "#146 c2 coder" above.
+- Evidence: `evidence/issues/146-closed-tab-opener/REPORT.md`, `gates.txt`, `rebased-tests.txt`.
+- Undo: revert the squash commit on `main`.
