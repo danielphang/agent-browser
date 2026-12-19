@@ -1,0 +1,51 @@
+{
+ "stage": "issue-146-review",
+ "round": 3,
+ "role": "code-reviewer (burn-down loop 5, reviewer round 1 of this loop; folder r3-review because r1-review and r2-review exist)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+  "gh issue view 146 (body and comments); gh pr view 232 (live body, saved as pr-body.txt)",
+  "git diff c83809f4..cc66beac (origin/main == merge-base): abx/abx/cdp.py, cli.py, page.py, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md, stealth-check/www/selfclose*.html, abx/tests/test_tab_closes.py, test_tabs.py, test_back_close.py, stealth-check/t_abx.py",
+  "abx/abx/cli.py 225-520 (Run.main, close, attach, act, adopt_new_tab, switch_to, remember, to_opener, settle, check_challenge, check_status) and 640-895 (cmd_* acts, cmd_back, close_to_opener)",
+  "abx/abx/page.py Tab.send, Tab.read, Tab.settle, _world",
+  "DECISIONS.md '#146 test-change ruling' (1708) and '... test lines changed in the merge with main' (3776)",
+  "evidence/issues/146-closed-tab-opener/gates.txt, REPORT.md, r2-review/verdict.json, r4-verifier/verdict.json, r4-verifier/integration-1.txt, r4-verifier/main-vs-branch.txt, r4-verifier/screen-state-integration-1.txt"
+ ],
+ "checks": [
+  {"name": "unit suite at cc66beac: 903 passed in 95.93s, exit 0", "result": "pass", "evidence": "unit.txt"},
+  {"name": "tests-untouched diff since tests commit 3d15ce5: own commits (first-parent, no merges) remove one test line (3fc62ab, t_abx.py check 132), ruled in DECISIONS.md:1708; the merge b1ef044's conflict resolution changes 5 test lines (Browser -> NewWindowCDP and its use; ALL_CHECKS[131]/[132] -> [231]/[232]; comment 12c -> 12l), ruled in DECISIONS.md:3776. ALL_CHECKS has 233 names and [231]/[232] are the two #146 names (checked with a parse of the list). Nothing unruled", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "issue Done-when proof, raw files opened (not rerun by this role; code unchanged since r4-verifier's head 4abde45): r4-verifier/integration-1.txt lines 197-198 PASS (closing click 0.9 s exit 0 with `closed tab: …selfclose-popup.html` and `url=…selfclose.html`, next snapshot the opener with picked seat and notes, pages 5 -> 4; late close continues in the opener, added=[]), SUMMARY 230 PASS, 0 FAIL, 11 not exercised; unit cases opener / opener gone -> new window / chain are in the passing suite (test_tabs.py)", "result": "pass", "evidence": "done-when-excerpt.txt"},
+  {"name": "main-vs-branch regression run, raw file opened (r4-verifier/main-vs-branch.txt, run at 4abde45, same code as this head): closing click 26.1 s `settle: timeout` + about:blank on main, 0.9 s `closed tab:` + opener on the branch; R2-1 cases R.0-R.2 print no HTTP line and log null on the branch, `HTTP 404 (from Chrome's cache…)` / 404 at the pre-fix commit", "result": "pass", "evidence": "done-when-excerpt.txt"},
+  {"name": "no CDP method off the allowlist: the methods named on added lines of abx/abx are Target.getTargets, Page.getNavigationHistory, Page.navigateToHistoryEntry, each already in main's test_allowlist.py", "result": "pass", "evidence": "cdp-methods.txt"},
+  {"name": "integration run (t_abx.py) rerun by this role", "result": "not-exercised", "evidence": "reviewer role; no code or test change since r4-verifier/integration-1.txt (230 PASS / 0 FAIL at 4abde45; cc66beac adds evidence only). Focus checks there are not exercised: screen locked (r4-verifier/screen-state-integration-1.txt = com.apple.loginwindow)"}
+ ],
+ "findings": [
+  {
+   "id": "R3-1", "severity": "nit", "lens": "correctness",
+   "location": "abx/abx/cli.py:370 (act's check_status guard); DESIGN-abx.md:110",
+   "claim": "The R2-1 guard skips check_status whenever the act ends in a tab that existed before it. A sign-in or picker popup that navigates its opener and then closes (`opener.location = …; window.close()`, a common sign-in pattern; SKILL.md:139 and cli.py:441 name sign-in popups) makes the opener's new document one this act loaded, yet abx prints no HTTP line and logs status null, so a 429/503 there gets no backoff. Measured with test_tab_closes.py's fake Chrome, the opener's document replaced with a 429 when the popup closes: branch `ok / closed tab: … / url=…seat`, status [None]; pre-fix e751399 prints `HTTP 429`, status [429]; main prints `settle: timeout / url=?` after 25.6 s, status [None]. Main has the same gap, so this is not a regression. The one thing this PR adds is DESIGN-abx.md:110 stating that an opener 'holds a page the act did not load', which is not true in this case.",
+   "evidence": "repro-opener-nav-branch.txt, repro-opener-nav-prefix.txt, repro-opener-nav-main.txt, repro_opener_nav.py",
+   "reproduced": true,
+   "fix": "In this PR: reword DESIGN-abx.md:110 to say the status check is skipped for the opener, so a status of a page the popup loaded in the opener is not reported (as on main). Follow-up: check the opener's status when its document began after this command started (check_status already reads AGE_JS against self.started for the bfcache case), with a test like repro_opener_nav.py."
+  },
+  {
+   "id": "R3-2", "severity": "nit", "lens": "minimize-reader-load",
+   "location": "abx/abx/cli.py:428 (switch_to)",
+   "claim": "Carry-over of R2-3 (r1 R146-2), still open: switch_to sends Target.getTargets only to look up `tid`'s info, though each caller already holds a list fetched moments before (attach 313 for the late tab at 329, adopt_new_tab's `after` at 423, to_opener 443 at 447, close_to_opener 869 at 885). One extra browser round-trip per tab switch and a second source for the same fact.",
+   "evidence": "cli.py:313, 329, 423, 428, 443, 447, 869, 885 (code-diff.txt switch_to hunk)",
+   "reproduced": true,
+   "fix": "Pass the caller's info dict into switch_to and call remember(info); delete the getTargets in switch_to."
+  },
+  {
+   "id": "R3-3", "severity": "nit", "lens": "evidence",
+   "location": "evidence/issues/146-closed-tab-opener/REPORT.md:3-6, 52-64; PR #232 body",
+   "claim": "The PR body links REPORT.md, which still reads as loop 4's gatekeeper wrote it: 'Gatekeeper at 3400951', R2-1 listed as open, unit 604 (rebased-tests.txt), and its tables stop at r2-review (no c2-coder or r4-verifier rows). The live PR body is 41 lines (pr-body.txt), one over the 40-line limit. Neither changes code; both are the gatekeeper's to refresh before the merge rule's condition (4) is judged.",
+   "evidence": "REPORT.md lines 3-6 and 'Open for the next round'; pr-body.txt (wc -l 41)",
+   "reproduced": true,
+   "fix": "Gatekeeper: regenerate REPORT.md with report.py at the final head, mark R2-1 fixed (r4-verifier/main-vs-branch.txt R.0-R.2), update the unit count from the new rebased-tests.txt, and trim the PR body by one line."
+  }
+ ],
+ "summary": "Whole-diff review of PR #232 at cc66beac (origin/main c83809f is the merge-base; no code change since r4-verifier's 4abde45). The change is correct on the paths traced: Tab.send raises TabClosed only for -32001 on the page's own session; every act's settle is the last step of its fn, so settle's switch to the opener never runs more action code in the opener; a close before settle ends in exit 1 after the switch, never `ok`; attach continues in an open opener and opens a window only when none is left; the chain walks each opener's own openerId; old state files fall back to main's behaviour. R2-1 is fixed: the guard at cli.py:370 skips the opener's old status (r4-verifier R.0-R.2 on a real Chrome). No CDP method off the allowlist, no new page-visible call. Tests drive cli.main or Run against fake Chromes and assert output, exit codes, saved state, the action log and methods Chrome received, so they are behavioural, and the R2-1 test was red before the fix. Test-line changes are all ruled (DECISIONS.md:1708, 3776). Unit 903 pass here. Three nits, no blocking or should-fix: R3-1, the guard also hides the status of an opener page the popup itself loaded (same as main; only DESIGN-abx.md:110 overstates it); R3-2, R2-3's extra getTargets; R3-3, REPORT.md and the PR body are stale or one line long, for the gatekeeper."
+}
