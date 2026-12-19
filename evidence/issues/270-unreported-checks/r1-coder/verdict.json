@@ -1,0 +1,40 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py, report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 270",
+    "stealth-check/t_abx.py (docstring, check, exit_code, summary, main, ALL_CHECKS, run_checks, check_upload, check_focus, the ALL_CHECKS[70] loop)",
+    "abx/tests/test_it_status.py, test_it_focus.py, test_it_coverage.py, test_it_scripts.py",
+    "evidence/issues/188-upload-in-t-abx/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-verifier/repro-coverage-test-dead-call.txt, main-vs-branch.txt, timing.txt",
+    "evidence/issues/346-range-thumb-click/*/it/results.json (main's latest runs: which names report verbatim, on a locked screen)",
+    "README.md (Development), DESIGN-abx.md (Tests), DECISIONS.md (recent entries)"
+  ],
+  "checks": [
+    {"name": "full unit suite at branch head aad04018: 844 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run t_abx.py on the branch (lane A2, at 6c73096d; later commits change only the docstring, README and DECISIONS): SUMMARY 220 PASS, 0 FAIL, 6 not exercised, 748 INFO, exit 0; no 'not reported' FAIL; every ALL_CHECKS name reported verbatim, including ALL_CHECKS[70] twice with --max 12000 and --max 4000 in the detail", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: scratch tree of 1d3c6aee (aad04018 adds only README and DECISIONS) with check_upload() and check_focus(launch_end) removed from run_checks (scratch-removed-calls.diff), on a locked screen: t_abx.py exits 1 with 31 FAIL 'not reported' lines, exactly ALL_CHECKS[146..175] (check_upload) and ALL_CHECKS[42] (check_focus, FAIL even though the lock makes it NOT-EXERCISED when it runs); no other FAIL", "result": "pass", "evidence": "scratch-removed-calls.txt"},
+    {"name": "issue proof, name-by-name comparison of the scratch run's FAIL rows with the names the removed calls report (unreported.py)", "result": "pass", "evidence": "scratch-unreported-check.txt"},
+    {"name": "tests diff after the tests commit 69d1b061 (git diff 69d1b061 -- abx/tests stealth-check/t_abx.py): 17 added, 3 removed, all in stealth-check/t_abx.py", "result": "not-exercised", "evidence": "tests-untouched.txt lists 3 changed lines that await the r1 verifier's ruling (the coder may not rule): check()'s 'return ok' moves below the new record(...) call, and the ALL_CHECKS[70] call drops its ' --max {cap}' name suffix and puts '--max {cap}' at the head of its detail. Reason for each: DECISIONS.md #270 entry"},
+    {"name": "focus checks of the branch run", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-scratch.txt show com.apple.loginwindow; integration.txt lists the 6 lock NOT-EXERCISED rows, as on main"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "left to the verifier. The coder ran the branch only. Main's last runs (evidence/issues/346-range-thumb-click/*/it/results.json) score 220 PASS, 6 not exercised, 748 INFO, the same counts as integration.txt"}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "coverage",
+      "location": "stealth-check/t_abx.py check_focus ('focus: frontmost app restored after new-tab click')",
+      "claim": "One gating check name is not in ALL_CHECKS, so fail_unreported() does not cover it. check_focus reports it beside ALL_CHECKS[42], and the scratch run shows a dropped check_focus still fails the run through [42]. Left as is: the issue scopes the fix to ALL_CHECKS names.",
+      "evidence": "scratch-unreported-check.txt (ALL_CHECKS[42] row FAIL); main's evidence/issues/346-range-thumb-click/rvf1-coder/it/results.json has 3 rows of that name and no other gating name outside ALL_CHECKS except ALL_CHECKS[70]'s suffixed rows",
+      "reproduced": true,
+      "fix": "None needed now. If a later check_* reports a gating name outside ALL_CHECKS on its own, add the name to ALL_CHECKS."
+    }
+  ],
+  "summary": "t_abx.py now ends run_checks with fail_unreported(): every ALL_CHECKS name that no RESULTS row carries gets a FAIL row and line ('not reported: nothing in the run checked it'), so a check_* call dropped from run_checks exits 1 and names each skipped check. Rows go through record(), the append-and-print half of check(), so a locked screen keeps them FAIL. Names match exactly, a deviation from the issue's suggested prefix match: back, screenshot and 'delayed render: wait --text' each start other ALL_CHECKS names, so a prefix match would let a reported 'back: ...' hide an unreported 'back'. ALL_CHECKS[70], the one name not reported verbatim, now reports under its own name with --max N in the detail. Tests first: 3 tests in abx/tests/test_it_status.py, red at the tests commit 69d1b061 (red.txt, no fail_unreported), green now (unit.txt, 844 passed). Branch run unchanged from main's counts (220 PASS, 0 FAIL). Issue proof on a locked screen: removing check_upload() and check_focus(launch_end) exits 1 with exactly the 31 expected FAIL lines. Three changed t_abx.py lines need the r1 verifier's test-change ruling (DECISIONS.md #270). README and the t_abx.py docstring say a skipped check fails the run. No abx code, no CDP method, no new tell."
+}

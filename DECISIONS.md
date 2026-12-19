@@ -3336,6 +3336,49 @@ Undo: revert 313acb1.
   (`evidence/issues/235-slow-page-not-hung/g5-gatekeeper/spot-check.txt`). Undo: close #378 and fix the nits here.
 - **Undo.** Revert the #235 squash commit.
 
+## #270: t_abx.py fails each `ALL_CHECKS` name the run never reported, matched exactly (2026-12-18, burn-down loop 5, r1 coder)
+- **What.** At the end of `run_checks`, `fail_unreported()` adds a `FAIL` row for each `ALL_CHECKS` name that no row
+  in `RESULTS` carries. A `check_*` call dropped from `run_checks`, or any other path that skips a check, now ends the
+  run with exit 1 and names each check it skipped. Before, the run printed fewer `PASS` lines and exited 0.
+- **Exact names, not the issue's prefix match.** `ALL_CHECKS` holds names that start other names: `back` starts five
+  `back: …` names, `screenshot` starts the C14 size check, and `delayed render: wait --text` starts its timeout check.
+  With prefix matching, a reported `back: …` row would count for an unreported `back`. The one name that was not
+  reported verbatim, `ALL_CHECKS[70]`, now reports under its own name with `--max 12000` or `--max 4000` at the head
+  of its detail. Its condition and its two rows per run are as on main.
+- **A lock does not excuse a check that never ran.** `check()` turns a focus or `frontmost` row into `NOT-EXERCISED`
+  on a locked screen. `fail_unreported()` writes its rows through `record()`, the half of `check()` that appends and
+  prints, so they stay `FAIL`. A dropped `check_focus` call fails the run on a locked screen too.
+- **Out of scope.** One gating name lives outside `ALL_CHECKS`: `focus: frontmost app restored after new-tab click`.
+  `check_focus` reports it next to `ALL_CHECKS[42]`, so a dropped `check_focus` still fails the run through `[42]`.
+- **Test lines.** After the tests commit 69d1b061, `stealth-check/t_abx.py` changes three existing lines: `return ok`
+  moves below the new `record(...)` call in `check()`, and the `ALL_CHECKS[70]` call drops the ` --max {cap}` name
+  suffix and puts `--max {cap}` at the head of its detail. They need the r1 verifier's ruling.
+- **Undo.** Revert the #270 squash commit.
+
+## #270: r1 verifier rules the three t_abx.py lines changed after the tests commit (2026-12-18, burn-down loop 5, lane A2)
+- **What.** After tests commit `69d1b061`, `stealth-check/t_abx.py` removes or changes three lines that were on main;
+  `abx/tests` changes by none, and the branch has no merge commits
+  (`evidence/issues/270-unreported-checks/r1-verifier/tests-untouched.txt`). (1) `return ok` in `check()` moves below
+  the new `record(...)` call. (2, 3) The `ALL_CHECKS[70]` call reports under `ALL_CHECKS[70]` instead of
+  `ALL_CHECKS[70] + f" --max {cap}"`, and its detail starts with `--max {cap}`. Accepted.
+- **Why.** (1) `check()` still computes the same status, appends the same row, prints the same line and returns the same
+  `ok`; `record()` is the old body's last two lines. The #81 status tests pass unchanged (`r1-verifier/unit.txt`).
+  (2, 3) The pass condition is unchanged token for token, and the loop still writes one row per cap. Exact-name
+  matching needs the name verbatim. The verifier's branch run reports all 222 `ALL_CHECKS` names verbatim, with two
+  `ALL_CHECKS[70]` rows whose details start `--max 12000` and `--max 4000`, both PASS. Main's run reports 221; `[70]`
+  appears only with the suffix (`r1-verifier/analysis-branch.txt`, `r1-verifier/analysis-main.txt`). The two cap
+  rows now share one name, so only their details tell them apart.
+- **Undo.** Revert the #270 squash commit.
+
+## #270: gatekeeper merges with four nits deferred to #380 (2026-12-18, burn-down loop 5, lane A2)
+- **What.** PR #376 merges with four nits open: V2 (no unit test drives the `fail_unreported()` call in `run_checks`),
+  R1 (a 127-column line in t_abx.py), R2 (the `test_it_status.py` docstring names only #81) and R3 (the test skips
+  indices with no meaning). Follow-up #380 holds each with its evidence path and a suggested fix.
+- **Why.** The last verifier (r2) and reviewer (r1) verdicts have no blocking finding and no failed check; nits do not
+  hold a merge. The unit suite passes on the branch after `git merge origin/main`
+  (`evidence/issues/270-unreported-checks/rebased-tests.txt`).
+- **Undo.** Close #380, or revert the #270 squash commit.
+
 ## A normal status ends only the landed domain's backoff streak (2026-12-05, #175, burn-down loop 4, r1 coder; superseded by the V1 and V2 fix waves below)
 - **What.** `Pacer.response(domain, status, landed_domain)` popped the 429/503 streak of both domains on any other
   status. It now pops only `landed_domain or domain`, the domain whose server answered. Which domains a 429/503 holds
