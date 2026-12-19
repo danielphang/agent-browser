@@ -3883,3 +3883,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
   verifier's ruling.
 - **Undo.** Revert the #209 squash commit.
+
+## Ruling: the #209 fix's changed line in stealth-check/t_abx.py (2026-12-19, #209, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 31cadfe5, fix commit 9dff0a91 changes 1 line of `stealth-check/t_abx.py`: `in_window`
+  drops ` - pad_ms` from the start of the window. `abx/tests` is untouched after the tests commit, the tests commit
+  only adds lines, and the branch has no merge commits
+  (`evidence/issues/209-key-window-prev-keyup/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The line is the fix the issue asks for. No check's condition, expectation or name changes. The
+  window now starts at the command's `t0`, and the harness takes `t0` before it starts `uv run abx`, so the line drops
+  only events stamped before the command started. In a live run of checks 112-114, repeated 12 times on a throwaway
+  Chrome and judged by both harnesses on the same probe log, main's harness failed the focusable-icon check 4 times
+  and the custom-select check 4 times. Each of those 8 FAILs had the previous `type`'s last key under 300 ms before
+  `t0` (223 to 296 ms) and at the head of the key list. The branch's harness passed all 36 checks. The earliest key a
+  command sent came 686 ms after its `t0` (`r1-verifier/repro-live.txt`). Nothing is loosened.
+- **Undo.** Revert the #209 squash commit.
