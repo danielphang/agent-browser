@@ -8,8 +8,9 @@
 - Tests first, in their own commit (0c754754): `abx/tests/test_it_caps.py` runs `check_caps` with `abx open` paced
   by the real `pace.Pacer` on a fake clock, every gap fixed. At 5 s and 26 s gaps both caps checks must pass. An abx
   that paces nothing must fail both.
-- `DECISIONS.md`: the #140 entry. abx, `README.md`, `skills/browser/SKILL.md`, `TELLS.md` and the CDP allowlist are
-  unchanged.
+- `DECISIONS.md`: the #140 entry, and the verifier's ruling that accepts the changed `t_abx.py` lines after the tests
+  commit (r1, `r1-verifier/tests-diff.txt`). abx, `README.md`, `skills/browser/SKILL.md`, `TELLS.md` and the CDP
+  allowlist are unchanged.
 
 ## Why it failed
 Before an act, `Pacer.before` waits for the later of two times: the end of the previous act's open gap (log-normal,
@@ -25,6 +26,7 @@ logged, and the first caps check failed (`mutation-run.txt` lines 66-67 on branc
 |---|---|
 | On main's harness the 26 s case fails: the first caps check prints `log=[('cap1', 0, None), ('cap2', 26.0, None), ('cap3', 26.0, None)]` while the server-side check passes, as in the key-location mutation run (#72) | `r1-coder/red.txt` |
 | On the branch all three cases pass: at 5 s and 26 s gaps cap2 waits 0 s and cap3 waits 28.0 s under cap `2/30s`; with no pacing both checks fail | `r1-coder/green.txt` |
+| Live on a throwaway Chrome, with the 26 s gap from the key-location mutation run (#72) written to `pacing.json` after cap1, main's harness fails the first caps check (cap2 waited 25.858 s and cap3 6.377 s, neither under a cap) while the server-side check passes. The branch's harness passes both: cap2 waited 0 s, cap3 waited 27.657 s under cap `2/30s`, and the server saw `/cap3` 30.0 s after `/cap1` | `r1-verifier/repro-main.txt`, `r1-verifier/repro-branch.txt` |
 | The full unit suite passes (915) | `r1-coder/unit.txt` |
 | Live on lane A2: cap2 waited 0 s with no cap, cap3 waited 27.698 s with cap `2/30s`, and the server saw `/cap3` 30.03 s after `/cap1`. The run: 230 PASS, 0 FAIL, 11 not exercised (screen lock), exit 0 | `r1-coder/integration.txt` |
 | Among 429 caps lines recorded on main, cap2's wait has median 5.03 s, p99 12.39 s and max 19.81 s. The one line where the cap did not set cap3's wait comes from the 2/20s run while the check was built (#12) | `r1-coder/recorded-caps.txt`, `r1-coder/recorded_caps.py` |
@@ -32,11 +34,11 @@ logged, and the first caps check failed (`mutation-run.txt` lines 66-67 on branc
 ## Unproven or not exercised
 - Focus and frontmost checks: the screen was locked (`r1-coder/screen-state.txt`). The diff touches no launch or
   focus code.
-- The changed `t_abx.py` lines after the tests commit (`r1-coder/tests-diff.txt`) await the r1 verifier's ruling.
 - The integration run keeps its transcript, results, header log and focus samples. Its 9.8 MB probe log stays out of
   the commit, since neither caps check reads it.
 
 ## Rounds
+
 ### r1-coder — coder round 1
 
 gate: `{"gate": "pass", "stage": "issue-140-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run (11 lines)", "tests diff after the tests commit 0c754754 (git diff 0c754754 -- abx/tests stealth-check/t_abx.py): abx/tests untouched; stealth-check/t_abx.py: the line that runs the three opens becomes a 5-line loop that drops ::1's next slot before each open, and 3 comment lines change (check_caps header comment, 10c section line)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
@@ -50,3 +52,40 @@ gate: `{"gate": "pass", "stage": "issue-140-code", "round": 1, "role": "coder", 
 | integration t_abx.py at 9d44d9fa on lane A2: 230 PASS, 0 FAIL, 11 not exercised (all screen-lock), 788 INFO, exit 0. integration-run/ keeps the transcript, results, header log and focus samples; the 9.8 MB probe log is left out of the commit (the caps checks do not read it) | pass | `r1-coder/integration.txt` |
 | focus and frontmost checks in the integration run (11 lines) | not-exercised | screen locked: screen-state.txt reads com.apple.loginwindow; t_abx.py reports these 11 checks NOT-EXERCISED. The diff touches no launch or focus code |
 | tests diff after the tests commit 0c754754 (git diff 0c754754 -- abx/tests stealth-check/t_abx.py): abx/tests untouched; stealth-check/t_abx.py: the line that runs the three opens becomes a 5-line loop that drops ::1's next slot before each open, and 3 comment lines change (check_caps header comment, 10c section line) | not-exercised | tests-diff.txt shows the changed lines; they await the r1 verifier's ruling (the coder may not rule). Reason: DECISIONS.md #140 entry |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "issue-140-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run (11 lines)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on the branch (cd abx && uv run pytest -q) at 996cd136: 915 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py): abx/tests untouched; t_abx.py removes 4 and adds 9 lines in check_caps and two comments; no merge commits; ruled accepted in DECISIONS.md by this verifier | pass | `r1-verifier/tests-diff.txt` |
+| issue proof, deterministic: the new tests on main's harness (origin/main 7d09915b) fail the 26 s gap case (first caps check FAIL, log cap2 26.0/None, cap3 26.0/None, server check PASS); on the branch all 3 pass (cap3 waits 28.0 s under 2/30s at 5 s and 26 s gaps; the no-pacing control fails both checks) | pass | `r1-verifier/red-main.txt` |
+| issue proof on the branch's harness: tests/test_it_caps.py 3 passed | pass | `r1-verifier/green-branch.txt` |
+| main-vs-branch regression run of the same live reproduction (real abx, throwaway Chrome on 9352, [::1] server on 8883, harness check_caps, pacing.json next['::1'] set to 26 s after cap1 ended, the gap cap1 drew in the #72 mutation run): main FAIL+PASS (cap2 waited 25.858 s no cap, cap3 6.377 s no cap), branch PASS+PASS (cap2 0 s, cap3 27.657 s cap 2/30s, server first->third 30.0 s); screen locked, load 4.27 / see loadavg-repro-*.txt | pass | `r1-verifier/repro-branch.txt` |
+| main side of the live reproduction (expected to fail the first caps check; it does, as in the issue) | pass | `r1-verifier/repro-main.txt` |
+| integration t_abx.py at 996cd136 on lane A2 (CDP 9350, web 8871): 230 PASS, 0 FAIL, 11 not exercised (all screen lock), 788 INFO, exit 0; both caps checks PASS (cap3 waited 27.699 s with cap 2/30s; server first->third 30.0 s) | pass | `r1-verifier/integration.txt` |
+| focus and frontmost checks in the integration run (11 lines) | not-exercised | screen locked: screen-state.txt reads com.apple.loginwindow (load in loadavg.txt); t_abx.py reports these 11 checks NOT-EXERCISED. The diff touches no launch or focus code |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-140-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD aeeeaf9b (cd abx && uv run pytest -q): 915 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits): abx/tests untouched after the tests commit, which only adds test_it_caps.py; the changed t_abx.py lines (check_caps loop, header comment, 10c banner) are ruled accepted in DECISIONS.md by the r1 verifier | pass | `r1-review/tests-diff.txt` |
+
+Findings:
+- **R1-1** (should-fix) REPORT.md and the PR body still say the changed t_abx.py lines 'await the verifier's ruling', and REPORT.md's Rounds section stops at r1-coder. At aeeeaf9b DECISIONS.md holds the r1 verifier's ruling (accepted) and r1-verifier/ holds the live main-vs-branch repro and mutation runs, which the report does not cite. If it merges as is, the report a cold reader opens lists a ruled test change as open and omits the strongest proof. — REPORT.md:35 '- The changed `t_abx.py` lines after the tests commit (`r1-coder/tests-diff.txt`) await the r1 verifier's ruling.'; PR body line 28 '- The changed `t_abx.py` lines after the tests commit await the verifier's ruling in `DECISIONS.md`.'; DECISIONS.md '## Ruling: the #140 fix's changed lines in stealth-check/t_abx.py ... Ruling: accepted.'
+
+### rvf1-coder — coder (review fix wave 1) round 1
+
+gate: `{"gate": "pass", "stage": "issue-140-review-fix", "round": 1, "role": "coder (review fix wave 1)", "failed_checks": [], "not_exercised": ["integration t_abx.py on lane A2"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 8ea7e123 (cd abx && uv run pytest -q): 915 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits): abx/tests untouched after the tests commit; the t_abx.py lines are the ones the r1 verifier ruled accepted in DECISIONS.md; this wave changes no test line | pass | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py on lane A2 | not-exercised | This wave changes only REPORT.md, this folder and the PR body. abx, stealth-check, skills, README.md and TELLS.md are unchanged since fix commit 9d44d9fa (no-code-change.txt), and the r1 verifier ran the integration at 996cd136, which holds the same code (r1-verifier/integration.txt: 230 PASS, 0 FAIL, exit 0) |
