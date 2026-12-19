@@ -1,0 +1,160 @@
+Below are one writing task, a draft written for it, and a set of rules.
+
+Review the draft against the rules as a strict editor. List each place where the draft breaks a rule: quote the text and name the rule. Compare the draft with the material as well, and flag any fact the draft adds, and any fact it drops that the stated reader needs.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The rules are between the <rules> tags.
+
+Output: a numbered list with one problem per line: the quoted text, then the rule it breaks or the fact it adds or drops. No other text. If the draft breaks no rule and adds or drops no fact, reply with exactly: none
+
+<task>
+Context: Task: write the "Proof" section of a REPORT.md for a change that adds a second browser lane (A2) with its own integration ports, so two integration runs can share one machine. Readers: the project owner, checking the claim that the two lanes ran at the same time with no port clash. The material is the raw output the runs saved.
+Source: evidence/skills-lane-a2/*.txt (raw files)
+
+```
+unit.txt:                 $ cd abx && uv run pytest -q
+                          769 passed in 75.52s (0:01:15)
+node-check.txt:           $ node --version -> v24.15.0
+                          $ node --check dev-skills/devel-loop-workflow/scripts/burn-down.js -> exit=0
+integration-default.txt:  (default ports, run in parallel with the A2 run)
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+integration-a2.txt:       ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 (in parallel)
+                          SUMMARY: 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1
+integration-a2-rerun.txt: same A2 command, run alone
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+grep "SETUP ERROR" over the three integration files: 0 lines
+ports-after.txt:          lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN -> lsof exit=1 (nothing listening)
+ports-after-rerun.txt:    same -> lsof exit=1 (nothing listening)
+loadavg (sysctl -n vm.loadavg, 1/5/15 min):
+  loadavg-before.txt           Fri Dec 18 07:54:12 PST 2026  { 7.52 7.03 5.30 }
+  loadavg-during.txt           (20 s into the parallel runs)  { 7.14 6.98 5.32 }
+  loadavg-after.txt            Fri Dec 18 08:12:12 PST 2026  { 2.74 3.53 4.33 }
+  loadavg-a2-rerun-before.txt  Fri Dec 18 08:12:28 PST 2026  { 2.36 3.40 4.27 }
+  loadavg-a2-rerun-after.txt   Fri Dec 18 08:30:25 PST 2026  { 2.58 3.06 3.69 }
+screen-state.txt: frontmost com.apple.loginwindow (screen locked); 6 focus, launch and prerender checks per run not exercised
+```
+</task>
+
+<draft>
+### Proof
+
+The default-port run and the A2 run ran in parallel, but the A2 run had 2 FAIL and exited 1; the same A2 command passed only when I ran it alone.
+
+#### Parallel runs
+
+I ran the default-port run and the A2 run in parallel. A2 used its own ports and base:
+
+```
+ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2
+```
+
+`integration-default.txt` (default ports, in parallel with A2):
+
+```
+SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+```
+
+`integration-a2.txt` (A2, in parallel):
+
+```
+SUMMARY: 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1
+```
+
+`integration-a2-rerun.txt` (same A2 command, run alone):
+
+```
+SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+```
+
+The saved output does not identify the 2 failing checks in the parallel A2 run. It is unknown whether they came from a port clash or from machine load (1-minute load 7.14 during the parallel runs). The names and output of the 2 failing checks, or a port check taken during a parallel run, would settle it.
+
+#### Port checks
+
+Neither check observed the ports during the parallel run, so "no port clash" is inferred, not tested.
+
+`grep "SETUP ERROR"` over the three integration files gave 0 lines.
+
+After the parallel runs (`ports-after.txt`) and again after the rerun (`ports-after-rerun.txt`):
+
+```
+$ lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN
+lsof exit=1 (nothing listening)
+```
+
+This shows no listener on ports 9335 or 9336 after the runs. It did not check web port 8871 or the default web port.
+
+#### Load average
+
+I read the load with `sysctl -n vm.loadavg` (1/5/15 min). Load was about 7 during the parallel runs and about 2.4 before the A2 rerun, so load is a possible cause of the parallel A2 failures:
+
+| File | Time (PST) | Load |
+|---|---|---|
+| `loadavg-before.txt` | Fri Dec 18 07:54:12 2026 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | Fri Dec 18 08:12:12 2026 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | Fri Dec 18 08:12:28 2026 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | Fri Dec 18 08:30:25 2026 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked (frontmost `com.apple.loginwindow`), so no run exercised the 6 focus, launch and prerender checks.
+
+#### Other checks
+
+- `cd abx && uv run pytest -q` gave 769 passed in 75.52s.
+- `node --version` is v24.15.0, and `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exited 0.
+</draft>
+
+<rules>
+**Structure**
+- Put the conclusion, decision, or ask in the first sentence.
+- State what changed, why, and how it was verified, in that order.
+- One idea per paragraph; one claim per sentence where possible.
+- Use headings and lists only when the content has real structure; never wrap a three-sentence answer in sections.
+- End when the content ends: no summary of what was just said, no closing offer of further help.
+
+**Precision**
+- Replace every vague quantifier ("significantly," "various," "some issues") with the number, name, or example.
+- Name the specific file, function, flag, version, or commit instead of describing it.
+- Give exact error messages and command output verbatim in code blocks, trimmed to the relevant lines.
+- State uncertainty once, at the claim it applies to, with what would resolve it.
+- Distinguish what was tested from what was assumed, explicitly.
+- Report failures and skipped steps plainly, with the evidence.
+
+**Concision**
+- Cut every sentence the reader would not miss.
+- Cut throat-clearing openers ("It's worth noting," "Let me explain," "In order to").
+- Cut restatements of the question or the reader's own context back to them.
+- Prefer the short word: "use," not "leverage"; "help," not "facilitate"; "start," not "commence."
+- Delete intensifiers and hedges that carry no information ("very," "really," "quite," "arguably").
+- Don't explain what the reader already knows from the title, diff, or thread.
+
+**AI-writing habits to eliminate**
+- No "delve," "robust," "seamless," "comprehensive," "crucial," "pivotal," "landscape," "tapestry," "realm," "navigate," "elevate," "streamline," "unlock."
+- No "not just X, but Y" or "it's not X, it's Y" constructions.
+- No reflexive triads; list two or four items when that's what exists.
+- No em-dash chains; use at most one dash pair per paragraph.
+- No bolded lead-in on every bullet.
+- No emoji, decorative symbols, or checkmark lists.
+- No unearned praise of the question, the code, or the reader ("Great question," "excellent approach").
+- No sycophantic agreement before disagreeing; state the disagreement and the reason.
+- No "I hope this helps," "Let me know if," or "Happy to help."
+- No rhetorical questions as transitions.
+- No summary sentence that begins "Overall," "In summary," or "Ultimately."
+- No promotional adjectives about your own change ("elegant," "clean," "powerful").
+
+**Tone toward a project owner**
+- Assume the owner is busy and expert; lead with what they must decide or review.
+- Make each request answerable with yes, no, or a single choice.
+- Disagree directly, with evidence, and once.
+- Credit others' prior work by name or link, not with adjectives.
+- Don't apologize for the PR's existence or pad with gratitude.
+
+**Mechanics**
+- Use active voice and name the actor.
+- Use consistent terms; never vary a technical noun for style.
+- Define each acronym on first use unless it is standard in the project.
+- Use present tense for what the code does, past tense for what you did.
+- Keep code identifiers in backticks and never paraphrase them.
+- Link issues, PRs, and docs instead of describing their content at length.
+- Proofread for every sentence that requires a second read; rewrite it.
+</rules>

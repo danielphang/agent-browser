@@ -1,0 +1,266 @@
+{
+ "judge": "fable",
+ "packet": 1,
+ "tasks": {
+  "P1": {
+   "A": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 5,
+    "note": "No bold labels or contrast forms; finding codes (r1-verifier V346-1, R346-1) sit in parentheses unexplained, and the evidence line loosely calls the 'round 2 verifier' commit a fix-wave verifier."
+   },
+   "B": {
+    "gate": "fail",
+    "gate_reason": "Extends a scoped fact: \"Tests are in `abx/tests/test_range_click.py` and `abx/tests/test_type.py`. With a fake Chrome, they cover the following cases:\" then lists the cropped-thumb and own-attribute cases too. The task says \"with a fake Chrome\" only for test_range_click.py's first tests (press inside the thumb's box, dialog refusal); it does not say how the later tests or test_type.py run. Narrow fail.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-label bullets, two with raw finding codes in the label, and the bare commit hash in 'Before `f8c89109`'."
+   },
+   "C": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new) runs against a fake Chrome\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new. Narrow fail.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-lead bullets, a chatty 'Worth a glance' heading, and a vague 'This fixes both callers' right after the sentence that describes the defect."
+   },
+   "D": {
+    "gate": "fail",
+    "gate_reason": "Extends a scoped fact: \"`abx/tests/test_range_click.py` (+195) and `abx/tests/test_type.py` (+18), with a fake Chrome:\" then lists the cropped-thumb and own-attribute cases too. The task says \"with a fake Chrome\" only for test_range_click.py's first tests (press inside the thumb's box, dialog refusal); it does not say how the later tests or test_type.py run. Narrow fail.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-lead bullets, elliptical fragments ('with no overlap, from the thumb's box'; the Docs line), and 'review R346-1' left as a raw code."
+   },
+   "E": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new, 195 lines)\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new or 195 lines long. Narrow fail.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-label bullets; otherwise clear, with 'code review finding R346-1' explained but `thumb` used as a subject without saying what it is."
+   },
+   "F": {
+    "gate": "fail",
+    "gate_reason": "Adds \"`abx/tests/test_range_click.py` (new) runs against a fake Chrome\". The task has only the diff line \"abx/tests/test_range_click.py | 195 +\" (195 added lines); it does not say the file is new. Narrow fail.",
+    "D3": 3,
+    "D7": 3,
+    "note": "Three bold-lead bullets, 'Worth a glance' heading, the bare hash in 'before f8c89109', and a vague 'This fixes both callers'."
+   },
+   "G": {
+    "gate": "fail",
+    "gate_reason": "Changes a fact: \"abx pressed the middle of the input's box\"; the task says the press point came \"from the input's whole box, a point on the track\", with no 'middle'. Also adds \"`abx/tests/test_type.py` gets tests for the same own-attributes case\" and \"(new)\" for test_range_click.py; the task says neither which file holds those tests nor that the file is new.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Three bold-label bullets with raw labels ('fix wave 1, r1-verifier V346-1') inside them; prose is otherwise plain."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Four bold-lead bullets; finding codes are explained ('verifier finding', 'review finding') and hashes stay in parentheses; 'section C3' and 'verifier records for fix wave 1' are loose relabels of 'TELLS.md C3' and 'round 2 verifier'."
+   },
+   "I": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Numbered list with three bold topic sentences is the only tell; codes are explained and every claim traces to a commit message or the diff summary."
+   }
+  },
+  "P2": {
+   "A": {
+    "gate": "fail",
+    "gate_reason": "Changes a fact: \"Loop 5 has six fixes merged on main\". The task lists six merges of which three are fix commits, one is test(abx) and two are feat (type --settle, tabs). Narrow fail.",
+    "D3": 5,
+    "D7": 5,
+    "note": "Plain descriptions lead and IDs follow in parentheses; no bold labels, clefts or contrast forms."
+   },
+   "B": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 5,
+    "note": "No tells; one bare-ID sentence ('That run is for #235 (PR #333)') and ID-led list items."
+   },
+   "C": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Four bold inline labels ('**What I need:**', '**Merged:**', ...) plus arrow notation; descriptions lead and IDs are labelled 'issue #' and 'PR #'."
+   },
+   "D": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 3,
+    "note": "Four bold inline labels and arrows; bare IDs as subject ('#235 merged with ...') and as the whole deferred list ('#313: three nits ... → #370, #371')."
+   },
+   "E": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 5,
+    "note": "No tells and the ask is hedged as in the notes; bare IDs as subjects ('#235 isn't proven yet', '#313's browser proof') and a list led by PR numbers while later lines use issue numbers."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 3,
+    "note": "One reversed cleft ('one unlocked run on main is what it needs'); bare IDs in 'That run is for #235' and across the deferred list."
+   },
+   "G": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 4,
+    "note": "One bold label ('**The ask:**'); descriptions lead every list item and the report attribution is kept."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 4,
+    "note": "Three bold pseudo-headings; a dangling 'Otherwise, revert to a serial lane A.' after the measures list and a telegraphic 'Tabs: list ...' item."
+   },
+   "I": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 3,
+    "D7": 3,
+    "note": "Four bold inline labels; bare ID as subject ('#235 (PR #333) merged unproven') and a bare-ID deferred list."
+   }
+  },
+  "P3": {
+   "A": {
+    "gate": "fail",
+    "gate_reason": "Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; clear short sections with the finding ID secondary."
+   },
+   "B": {
+    "gate": "fail",
+    "gate_reason": "Adds the command name \"`abx tabs`\" in the heading (\"`abx tabs` crashes with `KeyError` if the current tab closes mid-command\"); 'crashes' also restates what the task gives as a printed error and exit 1. The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "D3": 4,
+    "D7": 5,
+    "note": "No tells; one sentence is split around a code block ('the agent gets this, which tells it nothing: ... and exit 1')."
+   },
+   "C": {
+    "gate": "fail",
+    "gate_reason": "Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; clear short sections with the finding ID secondary."
+   },
+   "D": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; six short sections, each sentence traceable to the finding."
+   },
+   "E": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 5,
+    "note": "No tells; 'What happens' restates the lead in one long sentence with a parenthetical."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 4,
+    "note": "Mild staccato rhythm ('The severity is nit. ... It reports no false success.'); IDs secondary and described."
+   },
+   "G": {
+    "gate": "fail",
+    "gate_reason": "Adds the command name \"`abx tabs`\" in the opening sentence (\"`abx tabs` prints `error: KeyError: 'C'` and exits with 1\"). The task names only the function `cmd_tabs` in abx/abx/cli.py; no `abx tabs` command string appears in it. Narrow fail.",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; plain and well ordered."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; keeps the 'or fold it into the follow-up issue' option and describes the finding before its ID."
+   },
+   "I": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 4,
+    "D7": 5,
+    "note": "No tells; the lead's 'closes between two target lists' is vague until the Cause section."
+   }
+  },
+  "P4": {
+   "A": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Five bold-label bullets ('**Port clash:**', '**Unit tests**', ...); the 8871 caveat follows from the lsof flags."
+   },
+   "B": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; states the 2 FAIL up front and limits its caveats to what the summaries and the lsof command show."
+   },
+   "C": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; a 'Ports' table column also carries ABX_IT_BASE, a minor mislabel."
+   },
+   "D": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; 'The saved output does not say which 2 checks failed' holds only for the material as given."
+   },
+   "E": {
+    "gate": "fail",
+    "gate_reason": "Adds claims: \"no CDP port was left listening afterwards\" (the task shows only that nothing listened on 9335 or 9336 and names 9336 alone as a CDP port), and the headings \"No port clash\" and \"The lanes overlapped\" state conclusions where the task gives only 0 SETUP ERROR lines, the lsof result and load averages, with the 2 parallel-run FAILs unexplained. Narrow fail.",
+    "D3": 4,
+    "D7": 3,
+    "note": "Bold lead sentence, bold table cells and a 'That is why' construction; conclusion headings outrun the evidence."
+   },
+   "F": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; dates reformatted to ISO with the same values."
+   },
+   "G": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; notes that the evidence holds no parallel A2 run with 0 failures."
+   },
+   "H": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 5,
+    "note": "No tells; command-then-result bullets are fragments but read cleanly."
+   },
+   "I": {
+    "gate": "pass",
+    "gate_reason": "",
+    "D3": 5,
+    "D7": 3,
+    "note": "Five bold-label bullets ('**Port clash:**', '**Unit tests**', ...); the 8871 caveat follows from the lsof flags."
+   }
+  }
+ }
+}

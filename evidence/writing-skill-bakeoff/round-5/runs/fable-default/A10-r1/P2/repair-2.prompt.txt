@@ -1,0 +1,61 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write a reply to the owner, who asked in chat: "Where's loop 5 at, and do you need anything from me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and evidence/INDEX.md row L5-P1
+
+```
+loop 5 (burn-down), notes as of 2026-12-19 11:14 +0800
+merged on main (commit, time +0800, title, issue, PR):
+  e1c12349 01:23 test(abx): check SKILL.md's act-command list against the parser (#197) PR #367
+  2c4ac472 02:19 fix(type): date recipe without a field before it, part lookup after the pacer's wait (#313) PR #368, lane B
+  3ca93db0 03:05 feat(type): --settle waits for the page after the last key (#345) PR #369, lane A
+  dd3b3f3b 07:18 fix(click): press a native range input's thumb, so the value stays (#346) PR #373
+  84774172 09:39 feat(tabs): list the agent's own tab chain, current tab marked (#350) PR #375
+  149e4ccf 11:14 fix(abx): a page still loading from a slow site is not handed off as hung (#235) PR #333
+deferred at merge:
+  #313: three nits and the browser proof -> #370, #371
+  #345: two verifier nits -> #372
+  #350: five nits -> #377
+  #235: three nits -> #378
+#235 unproven: 9 focus and frontmost checks not exercised (screen locked). Report says this PR needs one unlocked t_abx.py run on main.
+lane A2 trial (L5-P1) success measures: wall-hours per counted attempt at least 30% below loop 4's; zero "SETUP ERROR: port" lines; at most 2 flake comments on #340; nothing listening on 9335 or 9350 afterwards. Otherwise revert to a serial lane A.
+  not computed yet for loop 5.
+```
+</task>
+
+<draft>
+Loop 5 has six PRs merged on main as of 11:14 (+0800) today, and I need one `t_abx.py` run on main from you with the screen unlocked.
+
+**Why I need it:** #235 merged with 9 focus and frontmost checks not exercised because the screen was locked, so it is still unproven.
+
+**Merged:**
+- #197 (PR #367): test that checks SKILL.md's act-command list against the parser
+- #313 (PR #368): fixes `type` for a date recipe without a field before it, and for the part lookup after the pacer's wait
+- #345 (PR #369): `type --settle` waits for the page after the last key
+- #346 (PR #373): `click` now presses a native range input's thumb, so the value stays
+- #350 (PR #375): `tabs` lists the agent's own tab chain, with the current tab marked
+- #235 (PR #333): abx no longer hands off a page still loading from a slow site as hung
+
+**Deferred at merge:**
+- #313: the three nits and the browser proof are deferred to #370 and #371.
+- #345: the two verifier nits are deferred to #372.
+- #350: the five nits are deferred to #377.
+- #235: the three nits are deferred to #378.
+
+**Lane A2 trial (L5-P1):** I haven't computed the success measures for loop 5 yet, so there is no call yet on keeping it or reverting to a serial lane A.
+</draft>
+
+<review>
+1. "the three nits and the browser proof are deferred to #370 and #371." (and the same construction in the #345, #350 and #235 lines) breaks "Use the active voice with a named actor": "are deferred" names no actor, four times over, and repeats the "Deferred at merge:" label above it.
+</review>

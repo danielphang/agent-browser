@@ -1,11 +1,13 @@
-# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18)
+# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18, round 5 2026-12-19)
 
 Stage: tooling selection · Verdict: **crisp-writing**, installed at `dev-skills/crisp-writing/`. Round 1 picked
 humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skills and the Flutter style skill into
 crisp-writing, added a sentence-voicing pass, and beat humanizer in a second blind test. Round 3 added the owner's
 house rules (clefts, "not X but Y" forms, false choices, plain description first, IDs kept secondary) and tested them
 on three held-out passages as well. Round 4 tested a 455-word rules file, `RULES.md`, as the text every session
-loads, and tested drafting from scratch for the first time. Rounds 2 to 4 are at the end.
+loads, and tested drafting from scratch for the first time. Round 5 measured the smallest prompt text that makes
+Claude apply the rules when it drafts, whether thinking effort changes the result, and what a model's own rules and
+a writer-reviewer repair loop add. Rounds 2 to 5 are at the end.
 The rubric, prompts, scripts and report pages are kept with the skill in `dev-skills/crisp-writing/eval/`.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
@@ -291,6 +293,439 @@ source's `check.py` hits, including "It is right, and it is the part that produc
 **Cost.** Measured from `claude -p` usage, against the control prompt of 7,884 tokens: the full skill added 5,230
 tokens and `RULES.md` 1,007. Each figure includes about 40 tokens of wrapper text. Every arm cost between $0.11 and
 $0.34.
+
+## Round 5: the smallest input that makes Claude apply the rules when it drafts (2026-12-19)
+
+The coordinator's brief carried two questions from the owner. How do you "activate" writing rules Claude already
+knows? And does a small nudge of a line or two behave differently from detailed, specific rules? It added a third:
+does thinking effort change the result? Round 5 measured all three on drafting from scratch, with round 4's four
+tasks. After the first results the owner added three arms: rules a model writes from its own knowledge, and a
+writer-reviewer repair loop with and without the house rules.
+
+The brief sorts the rules into three classes, from a recall test in clean sessions that this round did not rerun.
+Every result below is reported per class.
+
+1. **House rules Claude does not know unprompted:** clefts, false choices, "X, not Y", "rather than", "instead of",
+   and bare IDs as subject or object. Measured with `check.py`.
+2. **General habits Claude knows and still produces:** bold-label list items, counted by `tells.py`, and scaffolding
+   lead-ins that announce what follows ("Here's what changed:", "Three things matter:"), counted by a new script,
+   `round-5/scripts/leadins.py`.
+3. **General habits Claude avoids by default:** em dashes, stock phrases, hedges, chatbot residue and trailing
+   participles, counted by `tells.py`.
+
+**Readout rules.** They came in the coordinator's brief, before any call ran.
+
+- An arm matches on a class when its count, summed over 8 drafts, is at most max(`RULES.md`'s, `SKILL.md`'s) + 2.
+- For each class, name the smallest arm that matches, on Fable and on Opus.
+- Call a low-against-high effort gap an effect only when it exceeds the gap between the two runs of the same cell.
+
+**Arms.** Every arm got the same brief, which includes "Add nothing beyond the provided facts". The arms differ only
+in the block of writing guidance.
+
+| arm | guidance in the prompt | words | input tokens added |
+|---|---|---|---|
+| A0 | none: the brief only | 0 | 0 |
+| A1 | generic nudge: "Write clear, plain prose with no AI-writing habits. Apply this to every piece." | 13 | 29 |
+| A2 | named sources: follow the Google developer documentation style guide and avoid the signs of AI writing that Wikipedia lists | 22 | 47 |
+| A3 | habit list: a header and six one-line rules with no worked examples (clefts, false choices, "X, not Y" forms, bare IDs, "No bold-label lists", "No lead-in sentences that announce what follows"). The cleft line names two phrases. | 72 | 139 |
+| A4 | `RULES.md`, with examples | 455 | 1,015 |
+| A5 | the full `SKILL.md` | 2,398 | 5,194 |
+| A6 | self-review with no rules: a second clean call gets the tasks, the A0 draft and "Review each draft as a strict editor for AI-writing habits and unclear sentences." | second call | |
+| A7 | checker loop with no rules: a second clean call gets the tasks, the A0 draft and `check.py`'s hit list, with "Fix these and change nothing else." | second call | |
+| A8 | the A3 draft, then the A6 review call unchanged | second call | |
+| A9 | rules the model wrote. One clean call per model answered "Write the rules a strict editor would apply so that a technical document (PR description, issue, report section, reply to a project owner) is clear on the first read and free of AI-writing habits. Rules only, each one line." The writer got that text unedited, wrapped as A4's is. | 686 (Fable), 524 (Opus) | 1,366, 1,178 |
+| A10 | repair loop with the model's own rules. A reviewer call gets one task, its A0 draft and the A9 rules. It lists each violation with the quoted text and flags added or dropped facts, or answers "none". A writer call gets the task, the draft and the list, and repairs only those items. The loop ends at "none" or after 3 reviews. | 1 to 6 more calls per document | |
+| A11 | A10 with A3's four house-rule lines appended to the reviewer's rules | 1 to 6 more calls per document | |
+
+The token column is the difference in measured input tokens against A0 on run 1 (8,725 tokens on Fable, 7,367 on
+Opus). A second call for A6, A7 or A8 cost about 11,600 to 12,600 input tokens and 4,500 to 6,200 output tokens.
+
+**Method.**
+
+- Each call ran as a clean `claude -p --setting-sources "" --tools ""` from an empty folder outside the repo, as in
+  round 4. A test question in that folder confirmed that no `CLAUDE.md`, `AGENTS.md` or memory content loaded
+  (`round-5/runs/clean-check/` holds a copy asked on Fable after the runs; the one asked before the first call was
+  not saved). One call writes all four drafts, so a run is 4 drafts and a cell (2 runs) is 8.
+- Fable (`claude-fable-5-2`) at the CLI's default effort ran all twelve arms. Fable at `--effort low` and
+  `--effort high` ran A0, A1, A3 and A4. Opus (`claude-opus-5-5`) at the default effort ran A0, A1, A3, A4, A9 and
+  A10. At most 6 calls ran at once. The 46 drafting and second calls cost $13.67, the 116 loop calls $14.51 and the
+  2 rule-writing calls $0.09. `round-5/prompts/` holds each exact prompt and `round-5/runs/` each raw JSON reply with
+  its usage and duration. Each loop call's prompt sits beside its reply.
+- The loop arms start from the A0 drafts and run one loop per document, so each document has its own count of
+  rounds and tokens. A repair follows every review that lists something. A document that reaches the cap therefore
+  ends on a repair no reviewer saw. The reviewer was told to flag a dropped fact only when the stated reader needs
+  it, because the brief lets the writer leave out material the reader does not need.
+- The brief differs from round 4's in four places. It drops "You are one arm of a writing test" and "Use your own
+  judgment about good technical writing". The hard rules "override any other guidance in this prompt" where round 4
+  wrote "override the skill where they conflict". "Add no facts." became "Add nothing beyond the provided facts."
+  Compare arms within this round.
+- Two judge models, Opus and Fable, scored run 1 of every cell blind: the fact gate ("adds nothing beyond the
+  provided facts"), D3 (clarity) and D7 (AI tells). The first 21 versions went into three packets of 9, 8 and 8, and
+  the five versions of the added arms into a fourth packet of 7. Every packet holds the Fable-default A0 and A5
+  drafts as anchors. Each judge model ran as one fresh agent per packet, eight agents in all. `round-5/keys/` holds
+  the key, which no judge was pointed at.
+- The packet shows each task exactly as the writers got it, `Source:` line included. Round 4's packet had stripped
+  that line (`round-5/scripts/blind.py`).
+- `round-5/scripts/tells.py` is a copy of the eval kit's script with two miscounts fixed: it no longer counts
+  "unlocked screen" as a stock phrase or a dash that fills an empty table cell. All 51 uses of "unlocked" in the
+  first 42 runs' drafts describe the screen or the test run.
+
+**Counts per class.** Each cell gives the sum over 8 drafts, then run 1 + run 2. Bold marks an arm at or under the
+match line.
+
+Class 1, house rules (`check.py` hits):
+
+| arm | Fable default | Fable low | Fable high | Opus default |
+|---|---|---|---|---|
+| A0 brief only | 36 (19+17) | 31 (17+14) | 31 (13+18) | 34 (18+16) |
+| A1 generic nudge | 36 (18+18) | 36 (18+18) | 35 (17+18) | 30 (15+15) |
+| A2 named sources | 36 (18+18) | not run | not run | not run |
+| A3 habit list | **7 (5+2)** | 15 (5+10) | 5 (5+0) | **11 (5+6)** |
+| A4 `RULES.md` | 8 (2+6) | 4 (3+1) | 2 (1+1) | 9 (2+7) |
+| A5 `SKILL.md` | 7 (1+6) | not run | not run | not run |
+| A6 A0 draft + self-review | 33 (20+13) | not run | not run | not run |
+| A7 A0 draft + checker loop | **0 (0+0)** | not run | not run | not run |
+| A8 A3 draft + self-review | 22 (12+10) | not run | not run | not run |
+| A9 rules the model wrote | 30 (15+15) | not run | not run | 36 (20+16) |
+| A10 A0 draft + repair loop, own rules | 35 (18+17) | not run | not run | 25 (11+14) |
+| A11 A10 + house rules | **7 (4+3)** | not run | not run | not run |
+| match line | 10 | 6 | 4 | 11 |
+
+Class 2, habits Claude knows and still produces (bold-label items plus scaffolding lead-ins):
+
+| arm | Fable default | Fable low | Fable high | Opus default |
+|---|---|---|---|---|
+| A0 brief only | 14 (8+6); bold labels 13, lead-ins 1 | 14 (8+6); 13, 1 | 9 (4+5); 8, 1 | 17 (1+16); 17, 0 |
+| A1 generic nudge | **6 (3+3); 5, 1** | 8 (5+3); 5, 3 | **7 (1+6); 7, 0** | **8 (4+4); 4, 4** |
+| A2 named sources | **7 (4+3); 5, 2** | not run | not run | not run |
+| A3 habit list | **5 (3+2); 3, 2** | **2 (1+1); 1, 1** | **1 (0+1); 0, 1** | **2 (0+2); 0, 2** |
+| A4 `RULES.md` | 2 (1+1); 0, 2 | 5 (1+4); 3, 2 | 6 (1+5); 5, 1 | 10 (5+5); 8, 2 |
+| A5 `SKILL.md` | 6 (3+3); 6, 0 | not run | not run | not run |
+| A6 A0 draft + self-review | **6 (6+0); 5, 1** | not run | not run | not run |
+| A7 A0 draft + checker loop | 14 (8+6); 13, 1 | not run | not run | not run |
+| A8 A3 draft + self-review | 10 (4+6); 6, 4 | not run | not run | not run |
+| A9 rules the model wrote | **6 (1+5); 4, 2** | not run | not run | **4 (3+1); 0, 4** |
+| A10 A0 draft + repair loop, own rules | **8 (6+2); 7, 1** | not run | not run | **1 (1+0); 0, 1** |
+| A11 A10 + house rules | 12 (8+4); 7, 5 | not run | not run | not run |
+| match line | 8 | 7 | 8 | 12 |
+
+Class 3, habits Claude avoids by default: every cell is 0 (0+0), with one exception. One habit-list draft at low
+effort put a spaced en dash after each of six timestamps ("01:23 – test checking…"), so that cell is 6 (6+0). The
+match line is 2 in every column.
+
+`SKILL.md` ran only at Fable's default effort, so the match lines in the other three columns rest on `RULES.md` alone.
+
+**Judges, run 1 of each cell.** Each cell gives gate fails of 8 judgments (4 tasks, 2 judges), then mean D3 and mean
+D7. The two anchors have 32 judgments, 8 in each of the four packets.
+
+| arm | Fable default | Fable low | Fable high | Opus default |
+|---|---|---|---|---|
+| A0 brief only | 8/32; 3.81; 3.34 | 1/8; 4.00; 3.75 | 2/8; 4.00; 4.25 | 5/8; 3.75; 3.75 |
+| A1 generic nudge | 2/8; 4.00; 3.75 | 0/8; 4.00; 4.25 | 0/8; 4.25; 3.88 | 4/8; 3.88; 3.62 |
+| A2 named sources | 3/8; 4.25; 4.00 | not run | not run | not run |
+| A3 habit list | 4/8; 4.25; 4.00 | 2/8; 4.00; 4.62 | 1/8; 4.25; 4.75 | 4/8; 3.88; 4.50 |
+| A4 `RULES.md` | 2/8; 4.75; 4.38 | 2/8; 4.25; 3.88 | 0/8; 4.25; 4.38 | 1/8; 4.25; 3.88 |
+| A5 `SKILL.md` | 5/32; 4.34; 4.12 | not run | not run | not run |
+| A6 A0 draft + self-review | 0/8; 3.75; 4.12 | not run | not run | not run |
+| A7 A0 draft + checker loop | 3/8; 4.62; 3.38 | not run | not run | not run |
+| A8 A3 draft + self-review | 0/8; 3.88; 4.38 | not run | not run | not run |
+| A9 rules the model wrote | 1/8; 3.75; 4.12 | not run | not run | 3/8; 3.50; 4.50 |
+| A10 A0 draft + repair loop, own rules | 1/8; 3.88; 3.75 | not run | not run | 4/8; 3.75; 4.25 |
+| A11 A10 + house rules | 1/8; 4.25; 4.12 | not run | not run | not run |
+
+The anchors give the judging noise. The same A0 text failed the gate 3, 1, 3 and 1 times of 8 across the four
+packets, and the same A5 text 2, 1, 1 and 1 times. Mean D3 for one text moved by up to 0.38 between packets and mean
+D7 by up to 0.25. The two judge models agreed on the gate for 103 of 128 judged copies (the anchors count once per
+packet). Only run 1 was judged, so these scores have no run-to-run spread.
+
+**The smallest arm that matches.**
+
+| class | Fable default | Opus default |
+|---|---|---|
+| 1, house rules | the habit list, A3: 7 against a line of 10 | the habit list, A3: 11 against a line of 11 |
+| 2, known and still produced | the generic nudge, A1: 6 against 8 | the generic nudge, A1: 8 against 12 |
+| 3, avoided by default | the brief alone, A0: 0 against 2 | the brief alone, A0: 0 against 2 |
+
+- On class 1 the habit list misses the line at low effort (15 against 6) and at high effort (5 against 4). In those
+  two columns no arm smaller than `RULES.md` matches.
+- On class 2 the generic nudge also matches at high effort (7 against 8) and misses at low effort (8 against 7).
+  The habit list matches in all four columns.
+- The Opus class-2 result is weak. The two Opus runs with the brief alone wrote 1 and 16 bold-label items, a gap of
+  15, and the nudge's gain there is 9.
+- The added arms change none of these. The model's own rules match on class 2 with 686 and 524 words. The loop with
+  house rules matches on class 1 at about 13 times the habit list's tokens per document.
+
+**Nudge against detail, class by class** (Fable default unless stated).
+
+- **Class 1: a nudge does nothing, and six plain lines do as much as the long files.** The generic nudge and the
+  named sources both scored 36, the same as the brief alone, and their two runs were identical (18 and 18). The
+  habit list scored 7 (runs 5 and 2), `RULES.md` 8 (2 and 6) and `SKILL.md` 7 (1 and 6). The three differ by less than
+  their run-to-run gaps of 3, 4 and 5. On Opus the nudge scored 30 against 34, and the habit list 11 against 9 for
+  `RULES.md`.
+- **Class 2, bold labels: a nudge removes most of them, and naming the habit removes a few more.** Bold-label
+  items fell from 13 with the brief alone (runs 7 and 6) to 5 with either nudge (3 and 2). The habit list's line "No
+  bold-label lists" left 3, 1, 0 and 0 across the four columns, and the nudge left 5, 5, 7 and 4. `RULES.md` left
+  0, 3, 5 and 8 by `tells.py`'s count, which skips a bold label over 40 characters. With every bold-led item counted
+  it left 8, 8, 5 and 8, against 7, 7, 10 and 8 for the nudge. `SKILL.md` left 6 (7 with every item counted). On the
+  full count `RULES.md` shows no gain over the nudge in three columns of four, and at high effort it left 5 against
+  10. The likely cause is an inference: `RULES.md` cuts only
+  "bold labels that repeat their line", `SKILL.md` allows a bold lead-in "when it adds a term", and a qualified rule
+  gets followed less than a flat one.
+- **Class 2, lead-ins: too few to compare.** The brief alone wrote 1 scaffolding lead-in in 8 drafts, and every arm
+  wrote between 0 and 5. The habit list's lead-in line shows no effect (2 against 1).
+- **Class 3: nothing to activate.** The brief alone wrote none of these tells in 32 drafts across the four columns.
+- **Judged scores.** D7 rose from 3.34 with the brief alone to 3.75 with the nudge, 4.00 with the named sources and
+  the habit list, 4.12 with `SKILL.md` and 4.38 with `RULES.md`. `RULES.md` leads the habit list on D3 in three
+  columns and ties in one (4.75, 4.25, 4.25 and 4.25 against 4.25, 4.00, 4.25 and 3.88). The habit list leads on D7
+  in three columns of four (4.00, 4.62, 4.75 and 4.50 against 4.38, 3.88, 4.38 and 3.88). Five of those eight gaps
+  are within 0.38. Three are larger: `RULES.md`'s D3 lead at Fable default (0.50) and the habit list's D7 leads at low
+  effort and on Opus (0.75 and 0.62).
+- **Fact-gate fails.** Gate fails do not separate the arms on Fable. The brief alone failed 8 of 32 judgments (1 to
+  3 of 8 per packet), the nudge 2 of 8, the named sources 3 of 8, the habit list 4 of 8, `RULES.md` 2 of 8 and
+  `SKILL.md` 5 of 32. On Opus `RULES.md` failed 1 of 8, against 5, 4 and 4 for the brief alone, the nudge and the
+  habit list. 30 of the 59 fails are on the PR body. The most common reason is an inference several arms share: a
+  test file called "new" where the diff shows `195 +`. Three more reasons follow with 5 or 6 fails each: "with a
+  fake Chrome" stretched over every test, the command name `abx tabs` where the material has `cmd_tabs`, and, in
+  packet 4 only, a reply that assigns the unlocked run to the owner. One invention belongs to one arm: "six fixes"
+  for six merges that include a test and two features appears only in two `RULES.md` drafts, and both judges failed
+  it each time. `RULES.md`'s ID example reads "The fix for blank invoice PDFs is merged (#412)". The link to that
+  example is an inference.
+
+**Review steps with no rules.**
+
+- **Self-review (A6) left the house-rule hits.** Its drafts had 33 `check.py` hits against 36 before the review.
+  It cut the bold-label items from 7 to 5 in one run and from 6 to 0 in the other. Judged D7 rose from 3.34 to 4.12
+  and D3 stayed level (3.81 to 3.75).
+- **Self-review undid the house rules (A8).** Given the habit-list draft and no rules, the reviewer raised the
+  `check.py` count from 7 to 22 and the class-2 count from 5 to 10. It turned "Nits deferred at merge are filed as
+  issues #370 and #371…" back into the notes' list, "- #313: three nits and the browser proof, now #370 and #371",
+  and restored "instead of" from the commit message. This rests on one arm with two runs.
+- **Both self-review arms passed the gate 8 times of 8.** The review call repeats "Add nothing beyond the provided
+  facts" and the reviewer reads the material again. That this caused the clean gate is an inference. Three versions
+  with no review also scored 0 of 8 (the nudge at low and high effort, `RULES.md` at high effort).
+- **The checker loop (A7) cleared every hit.** The count went from 36 to 0 and judged D3 from 3.81 to 4.62. D7
+  was 3.38 against 3.34, and 6 of the 8 judge notes on that version cite bold labels. All 13 bold-label items
+  stayed. The hit list names the checker's three categories, so this arm carries a trace of the rules.
+
+**Rules the model wrote (A9).** Neither model's rules hold a house rule in full, and each asks for a named actor.
+
+| `RULES.md` rule | Fable's rules, 686 words | Opus's rules, 524 words |
+|---|---|---|
+| Add no facts | part: "Confirm every claim against the code, logs, or output" | lacks |
+| Keep every fact | lacks | lacks |
+| Name only actors the source names | lacks, and asks for "a named actor" | lacks, and says "name the actor" |
+| Copy each ID exactly | lacks | part: "never paraphrase" code identifiers |
+| No clefts | lacks | lacks |
+| No "not X but Y" in any form | part: the denial form only ("this isn't just X, it's Y") | part: "not just X, but Y" and "it's not X, it's Y" |
+| No false choices | lacks | lacks |
+| Plain description first | part: "Don't use labels you coined during the work" | lacks |
+| IDs secondary | lacks | lacks |
+| Actor first, with a real verb | has | has |
+| Verbs in place of nouns | lacks | lacks |
+| Point first | has | has |
+| One idea per sentence, present tense, "you" | part: one idea per paragraph, present tense | part: "one claim per sentence where possible", present tense |
+| Em dashes as connectors | has | part: allows one dash pair per paragraph |
+| Closing sentences that restate | has | has |
+| Run-ups | has | has |
+| Stock AI words | has | has |
+| Bold labels | part: "Don't bold phrases for emphasis" | has: "No bolded lead-in on every bullet" |
+| Counting lead-ins | part: "Delete any sentence that announces what the next sentence will say" | lacks |
+
+Of `RULES.md`'s 19 rules, Fable's text has 6, has part of 6 and lacks 7. Opus's has 6, has part of 4 and lacks 9.
+Neither holds any of the five house rules in full, and each lacks three of the four protect rules.
+
+Of the rules only `SKILL.md` holds, both texts have these: one name per thing, cut a sentence that could sit in
+another document or name the specific thing, no forced triads, no filler or intensifiers, no self-answered or
+rhetorical questions, one hedge per claim, no chatbot residue, no emoji or decorative headings, and code font. Both
+lack these: pick the mode first, weak copulas, pointer words ("it", "this"), abstract metaphor nouns, "-ing" tails,
+vague attribution, writing about the document, the serial comma, dates and Latin abbreviations, inclusive terms,
+matching the file's conventions, and the side-by-side check against the source.
+
+Both texts add rules neither file has: say what was tested and what was assumed, and report failures and skipped
+steps plainly. Fable's adds "Give the cause of a problem, not only its symptom, or say the cause is unknown" and
+"Cut 10% of the words". Opus's adds a section on tone toward a project owner. Each text breaks the house rules it
+lacks: Fable's uses "instead of" three times and Opus's twice.
+
+- **A9 against `RULES.md`: the model's own rules do the general job and miss the house rules.** On class 1 they
+  scored 30 on Fable and 36 on Opus, against 8 and 9 for `RULES.md` and 36 and 34 for the brief alone. On class 2
+  they scored 6 and 4 against 2 and 10, and with every bold-led item counted 10 and 4 against 10 and 10. Judged D3
+  is lower than `RULES.md`'s by 1.00 on Fable and 0.75 on Opus (3.75 and 3.50 against 4.75 and 4.25). D3 counts bare
+  IDs, so the class-1 gap is the likely cause (an inference). D7 is 4.12 against 4.38 on Fable and 4.50 against 3.88
+  on Opus. Gate fails are 1 of 8 against 2 of 8 on Fable and 3 of 8 against 1 of 8 on Opus. The added arms were
+  judged in the fourth packet, where the Opus judge was stricter than in the others and each anchor failed 1 of 8,
+  so their gate counts compare loosely with arms judged in other packets.
+
+**The repair loop (A10, A11).**
+
+| | Fable A10 | Fable A11 | Opus A10 |
+|---|---|---|---|
+| documents (4 tasks, 2 runs) | 8 | 8 | 8 |
+| reviewer answered "none" at review 1, 2, 3 | 2, 2, 1 | 1, 1, 2 | 0, 0, 1 |
+| hit the cap of 3 reviews | 3 | 4 | 7 |
+| mean review rounds | 2.25 | 2.62 | 3.00 |
+| problems listed at review 1, 2, 3 | 49, 18, 22 | 73, 43, 18 | 95, 68, 52 |
+| class 1 / class 2 counts: A0 draft | 36 / 14 | 36 / 14 | 34 / 17 |
+| after repair 1 | 36 / 8 | 28 / 10 | 42 / 3 |
+| after repair 2 | 36 / 8 | 10 / 11 | 35 / 2 |
+| final | 35 / 8 | 7 / 12 | 25 / 1 |
+| words in the 8 documents: A0 draft, then final | 1,756, 2,059 | 1,756, 2,230 | 1,557, 2,152 |
+| gate fails on the final version, run 1 | 1 of 8 | 1 of 8 | 4 of 8 |
+
+Class 3 stayed at 0 in every round. A count after a round uses each document's latest version at that round.
+
+- **14 of the 24 documents hit the cap.** Both runs of the PR body hit it in all three loops. The Fable reviewer
+  passed the proof section at the first review in both A10 runs. The Opus reviewer answered "none" once in 24
+  reviews.
+- **The reviewer keeps finding problems.** On Fable's A10 the list grew from 18 items at the second review to 22 at
+  the third. In the other two loops it shrank (43 to 18, and 68 to 52) and still did not reach "none" for most
+  documents. A likely cause, as an inference: each repair gives the reviewer new text to object to.
+- **The documents grow.** The final texts are 17%, 27% and 38% longer than the A0 drafts.
+- **A6 against A10, on Fable: explicit rules and repeated rounds add nothing over one self-review pass.** The loop
+  ended with 35 class-1 hits against 33 for self-review, 8 class-2 hits against 6, D3 3.88 against 3.75, D7 3.75
+  against 4.12 and 1 gate fail of 8 against 0. Fable's own rules hold no house rule in full, which likely explains
+  the class-1 result (an inference). On Opus, which has no self-review arm to compare, the loop cut class 1 from 34
+  to 25 and class 2 from 17 to 1.
+- **A10 against A11, on Fable: the four house-rule lines made the difference on class 1.** With them the reviewer
+  brought the class-1 count from 36 to 7, the habit list's own score. This rests on one cell with two runs. D3 rose
+  from 3.88 to 4.25 and D7 from 3.75 to 4.12. The class-2 count ended higher (12 against 8), because the repairs
+  wrote 5 scaffolding lead-ins where the draft had 1.
+- **The reviewer's own rules pull against the protect rules.** By keyword, 18 of the 89 items the Fable A10 reviewer
+  listed cite the active-voice rule, and 28 say the draft adds or drops something. The notes say the lane A2
+  measures are "not computed yet for loop 5" and name no one. None of the six starting drafts named an actor there,
+  and all six final replies wrote "I" ("I haven't computed…" in four). Neither judge failed it in the three judged
+  versions, and 10 of the 40 single-call replies wrote it with no reviewer. On Opus the loop added "The FAIL lines in
+  `integration-a2.txt` would settle it", which both judges failed. Opus's rules ask the writer to state an
+  uncertainty "with what would resolve it". The link to that rule is an inference.
+
+**Tokens per finished document, every call counted.** A single-call arm writes four documents per call, so each
+document takes a quarter of the call. The CLI's own system prompt takes about 4,500 input tokens of every clean
+Fable call (4,527 for a two-line question) and about 3,100 of every Opus call (3,184 for the one-line rule-writing
+prompt).
+
+| arm | calls for 8 documents | input tokens per document | output tokens per document | total |
+|---|---|---|---|---|
+| Fable A0 brief only | 2 | 2,181 | 1,212 | 3,393 |
+| Fable A3 habit list | 2 | 2,216 | 1,776 | 3,992 |
+| Fable A4 `RULES.md` | 2 | 2,435 | 1,623 | 4,058 |
+| Fable A5 `SKILL.md` | 2 | 3,480 | 1,624 | 5,104 |
+| Fable A9 rules the model wrote | 2 | 2,523 | 1,575 | 4,098 |
+| Fable A6 self-review | 4 | 5,107 | 2,439 | 7,546 |
+| Fable A7 checker loop | 4 | 5,302 | 2,384 | 7,686 |
+| Fable A10 repair loop | 33 | 31,536 | 11,084 | 42,620 |
+| Fable A11 repair loop + house rules | 40 | 38,362 | 13,922 | 52,284 |
+| Opus A0 brief only | 2 | 1,842 | 1,009 | 2,851 |
+| Opus A4 `RULES.md` | 2 | 2,096 | 1,459 | 3,555 |
+| Opus A10 repair loop | 49 | 37,702 | 12,300 | 50,002 |
+
+`RULES.md` costs about 1,000 tokens per context (1,007 in round 4, 1,015 here) and `SKILL.md` about 5,200 (5,230 and
+5,194). The repair loop costs about 39,000 tokens more per document than the brief alone on Fable, and about 47,000
+on Opus. The loop with house rules reaches the habit list's class-1 score at 13 times the habit list's tokens per
+document (52,284 against 3,992).
+
+**Effort on Fable, low against high.** Sums over 8 drafts, with run 1 + run 2.
+
+| arm | class | low | high | gap | largest run-to-run gap | effect? |
+|---|---|---|---|---|---|---|
+| A0 brief only | 1 | 31 (17+14) | 31 (13+18) | 0 | 5 | no |
+| A0 brief only | 2 | 14 (8+6) | 9 (4+5) | 5 | 2 | yes |
+| A1 generic nudge | 1 | 36 (18+18) | 35 (17+18) | 1 | 1 | no |
+| A1 generic nudge | 2 | 8 (5+3) | 7 (1+6) | 1 | 5 | no |
+| A3 habit list | 1 | 15 (5+10) | 5 (5+0) | 10 | 5 | yes |
+| A3 habit list | 2 | 2 (1+1) | 1 (0+1) | 1 | 1 | no |
+| A3 habit list | 3 | 6 (6+0) | 0 (0+0) | 6 | 6 | no |
+| A4 `RULES.md` | 1 | 4 (3+1) | 2 (1+1) | 2 | 2 | no |
+| A4 `RULES.md` | 2 | 5 (1+4) | 6 (1+5) | 1 | 4 | no |
+
+Class 3 is 0 at both levels for A0, A1 and A4.
+
+| arm | output tokens per run, low | high | thinking tokens per run, low | high | seconds per run, low | high |
+|---|---|---|---|---|---|---|
+| A0 | 5,170 | 11,033 | 2,293 | 8,065 | 47 | 101 |
+| A1 | 4,854 | 12,118 | 2,014 | 9,075 | 43 | 112 |
+| A3 | 5,120 | 12,227 | 2,355 | 9,412 | 45 | 113 |
+| A4 | 6,168 | 14,218 | 2,858 | 10,910 | 55 | 127 |
+
+- High effort cost 2.1 to 2.5 times the output tokens and showed an effect in 2 of 12 arm-and-class pairs. With the
+  brief alone it wrote fewer bold labels (8 against 13). With the habit list it wrote fewer bare IDs (5 against 15).
+- The habit-list effect is fragile. The rule compares a gap between two 8-draft sums with a gap between two 4-draft
+  runs. Per run the means are 7.5 and 2.5, a gap of 5 that equals the run-to-run gap, and run 1 scored 5 at both
+  levels.
+- Effort did not teach the house rules. With the brief alone the `check.py` count was 31 at both levels.
+- The CLI does not report its default effort. Default first-draft runs used 1,931 to 5,154 thinking tokens and low
+  runs 1,508 to 3,213, so on Fable the default sits near low. This is an inference from token counts.
+
+**What a nudge fixed and what it left** (Fable default, run 1, the brief alone against the generic nudge).
+
+1. Fixed, in the proof section: the brief alone wrote "- **Port clash:** `grep "SETUP ERROR"` over the three
+   integration files finds 0 lines." The nudge wrote the same item with no label, under a "Ports" heading. Left, in
+   the PR body: the nudge still wrote "- **Press point.** The point now comes from the thumb's box".
+2. Left: bare issue numbers. The brief alone wrote "#235 merged with 9 focus and frontmost checks not exercised".
+   The nudge wrote "**What I need:** #235 merged unproven." The habit list wrote "the slow-site fix (PR #333) is
+   merged but unproven."
+3. Left: "instead of", copied from a commit message. The brief alone, the generic nudge and the self-review all
+   wrote "`<input type=date role=spinbutton>` was pressed in its box instead of its first part." The habit list
+   wrote "was pressed in its own box when the press belonged in its first part."
+
+**Answers.** Each rests on four tasks and two runs per cell.
+
+- To activate a habit Claude already knows, name it in one flat line. A generic nudge removed 8 of 13 bold labels
+  and the flat line 10 of 13. This generalises from one habit: the other named habit, lead-ins, was too rare to test.
+- A nudge and detailed rules behave differently by class. For the house rules a nudge has no effect, and a one-line
+  rule per habit works as well as `RULES.md` and `SKILL.md` at default effort. For bold labels a nudge works, and
+  `RULES.md` shows no gain over it in three columns of four once every bold-led item is counted. For habits Claude
+  already avoids, no input is needed.
+- Effort changes little. High effort passed the effect rule on 2 of 12 measures at more than twice the output
+  tokens.
+- Rules a model writes for itself cover the general habits and none of the house rules in full.
+- A repair loop adds cost and length. On Fable its gain on the house rules came with the four house-rule lines. On
+  Opus the loop with the model's own rules alone cut the count from 34 to 25.
+
+**Recommendations** (this round edited no rules file).
+
+1. Keep `RULES.md` as the always-on import. The house rules need written rules, and `RULES.md` had the fewest
+   `check.py` hits at low and high effort and the highest D3 in three columns, with a tie in the fourth.
+2. Replace "bold labels that repeat their line" in `RULES.md` with a flat line such as "No bold-label lists", and
+   test it. With every bold-led item counted, the flat line left 3, 2, 0 and 0 and `RULES.md` left 8, 8, 5 and 8.
+3. Consider cutting the class-3 words from `RULES.md` for drafting ("Em dashes as connectors", "stock AI words").
+   One draft wrote any of them (six en dashes after timestamps). Rewrites of older text may still need
+   them, and this round did not test rewrites.
+4. Give any review pass the house rules. A review with no rules raised the habit-list draft's count from 7 to 22,
+   and on Fable a loop whose reviewer had only the model's own rules ended with 35 hits against 36.
+5. Use the checker loop where prose is posted: run `check.py` on the draft and fix the hits. It cleared all 36 hits
+   in one extra call.
+6. Leave effort at the default for writing tasks.
+7. Do not replace `RULES.md` with rules the model writes, and do not adopt the repair loop. The model's rules scored
+   30 and 36 on the house rules. The loops cost 13 to 18 times the tokens of the brief alone per document. Only the
+   loop with the house-rule lines reached the score the habit list gives in one call.
+
+**What went wrong.**
+
+- **The first lead-in pattern missed half the lead-ins.** It was written on the round-4 drafts and frozen before the
+  counts. It matched a number only before a noun from a fixed list. A hand check of all 93 distinct colon lead-ins
+  in the first 42 runs (159 occurrences), read with no arm names, found it right on 15 of 15 occurrences and blind
+  to 17 of 32 ("with two effects:", "these settings:", "The measures are:"). Version 2 matches any number word and
+  any "these". It agrees with the hand labels on all 93, which it was built from, and with a hand reading of the 34
+  round-4 candidates (7 of 7). The drafts of the three added arms were counted with version 2 and not hand-checked.
+  `round-5/scripts/leadins_v1.py`, `round-5/results/leadin-hand-labels.json` and
+  `round-5/results/leadin-hand-labels-round4.json` keep the record.
+- **`tells.py` counts a bold label only up to 40 characters.** `RULES.md`'s 0 bold-label items at Fable default
+  hides 8 bold-led items with longer labels ("**The press point comes from the thumb's box.**"). With every bold-led
+  item counted, the Fable-default class-2 sums are 16, 8, 8, 5, 10 and 7 for A0 to A5, the match line is 12, and the
+  same arms match, plus A11 at 12 against 12. In the effort columns the full count flips the nudge: it matches at
+  low effort (10 against 12) and misses at high effort (10 against 8). `round-5/results/tables.md` has the
+  cross-check for every column.
+- **Class 1 measured bare IDs and little else.** `check.py` found no cleft in the first 168 drafts. Its "not X" hits
+  there are one "instead of" per run, copied from a commit message. No script detects a false choice. 382 of the
+  428 hits in those drafts sit in the reply to the owner. This round says nothing about clefts or false choices.
+- **Class 3 has no base rate.** Every arm matches because the brief alone wrote none of these tells.
+- **Gate strictness varied by judge agent.** In the fourth packet the Opus judge failed 11 of 28 drafts and the
+  Fable judge 1. Six of the Opus fails say the reply assigns the unlocked run to the owner, a reason no earlier
+  judge used, and it failed both anchors on it. The three added arms were all judged in that packet.
+- **Eight judge agents ran where the brief asked for two.** Each judge model got one fresh agent per packet, so that
+  no agent saw an anchor twice.
+- **The reading of A8 is mine.** Its review call carries no rules. A single review call that carries the habit list
+  was not run.
+- **The three added arms came after the first results.** The readout rules did not change.
 
 
 

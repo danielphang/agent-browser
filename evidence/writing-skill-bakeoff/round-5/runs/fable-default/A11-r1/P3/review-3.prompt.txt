@@ -1,0 +1,130 @@
+Below are one writing task, a draft written for it, and a set of rules.
+
+Review the draft against the rules as a strict editor. List each place where the draft breaks a rule: quote the text and name the rule. Compare the draft with the material as well, and flag any fact the draft adds, and any fact it drops that the stated reader needs.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The rules are between the <rules> tags.
+
+Output: a numbered list with one problem per line: the quoted text, then the rule it breaks or the fact it adds or drops. No other text. If the draft breaks no rule and adds or drops no fact, reply with exactly: none
+
+<task>
+Context: Task: write the body of a new GitHub issue for this bug, so a coder agent can pick it up. Readers: the coder agent and the project owner. The material is the code reviewer's finding and its reproduction.
+Source: evidence/issues/350-tabs-list/r1-review/verdict.json (finding RV350-1) and repro-closed-current.txt
+
+```
+finding: RV350-1   severity: nit   lens: correctness   (code review round 1 of PR #375, issue #350; deferred at merge)
+location: abx/abx/cli.py:596-597
+claim: cmd_tabs indexes pages[self.tab.target_id] without checking that the current tab is still in the second
+  Target.getTargets answer. If the tab closes between attach's target list and cmd_tabs's (a login popup that closes
+  itself), the agent gets `error: KeyError: 'C'`, exit 1, which tells it nothing. The window is a few milliseconds
+  wide, so this is rare; it reports no false success.
+evidence: repro-closed-current.txt (fake browser whose second target list lacks the current tab C: prints
+  `error: KeyError: 'C'`, exit 1)
+reproduced: true
+fix: Raise a Fail with a plain message (for example `this tab was closed; run the command again`) when chain[0] is
+  not in pages, or fold it into the follow-up issue.
+```
+
+repro-closed-current.txt:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+</task>
+
+<draft>
+`cmd_tabs` in `abx/abx/cli.py` prints a bare `KeyError` as its error and exits 1 if the current tab closes while the command runs. The error tells the agent nothing about what happened or what to do next.
+
+`cmd_tabs` indexes `pages[self.tab.target_id]` at `abx/abx/cli.py:596-597` without checking that the current tab is still in the second `Target.getTargets` answer. If the tab closes between attach's target list and `cmd_tabs`'s, the lookup raises `KeyError`. A login popup that closes itself is one way this happens.
+
+The window is a few milliseconds wide, so this is rare. `cmd_tabs` reports no false success.
+
+The repro uses a fake browser whose second target list lacks the current tab `C`:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+The reviewer reproduced it, and `evidence/issues/350-tabs-list/r1-review/repro-closed-current.txt` records the output.
+
+To fix it, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`, when `chain[0]` is not in `pages`. The reviewer also offered folding this into the follow-up issue as an alternative, but the finding does not identify that issue, so make the fix here.
+
+The code reviewer raised this in round 1 of the code review of pull request #375 (for issue #350), and the pull request merged with the finding deferred. `evidence/issues/350-tabs-list/r1-review/verdict.json` records it as finding RV350-1. The reviewer rated its severity as a nit.
+</draft>
+
+<rules>
+## Structure
+
+- Put the conclusion, request, or decision needed from the reader in the first sentence.
+- State what changed and why before describing how.
+- Order content by what the reader needs to act, not by the order you discovered it.
+- Write one idea per paragraph, and open each paragraph with its point.
+- Cut any section the reader could skip without losing information they need.
+- Use headers only when the document is long enough to need navigation.
+- Use a list only for items that are parallel and discrete; write reasoning as prose.
+- Use a table only when comparing several items across the same attributes.
+- Don't end with a summary that repeats the body.
+- Don't end with offers of further help, invitations to ask questions, or well-wishes.
+
+## Precision
+
+- Replace every vague quantity with a number and its unit.
+- Name the specific file, function, command, flag, or error message instead of describing it.
+- Quote error text exactly, in a code block.
+- Put anything the reader might copy (commands, paths, identifiers) in code formatting.
+- Say what you verified and how; say separately what you assumed or did not test.
+- Report failures and skipped steps as plainly as successes.
+- Hedge only where real uncertainty exists, once, at the claim it applies to.
+- Give the cause of a problem, not only its symptom, or say the cause is unknown.
+- State a recommendation when you have one instead of listing options neutrally.
+- Define a term or abbreviation at first use unless every reader of this document already knows it.
+- Use one name for one thing throughout; don't vary terms for style.
+- Don't use labels you coined during the work; describe the thing they refer to.
+- Link to the source (commit, issue, line, log) instead of paraphrasing it from memory.
+
+## Sentences
+
+- Use the active voice with a named actor: "the parser drops the header," not "the header is dropped."
+- Use present tense for what the code does and past tense for what you did.
+- Keep the subject and verb close together and near the start of the sentence.
+- Split any sentence the reader must read twice.
+- Write full sentences with their articles and connectives; don't compress into fragments or arrows.
+- Delete any sentence that could appear unchanged in a different document.
+- Delete any sentence that announces what the next sentence will say.
+
+## AI-writing habits to remove
+
+- Don't open with praise, acknowledgement, or a restatement of the request.
+- Don't set up a claim by denying one nobody made ("this isn't just X, it's Y").
+- Don't group things in threes by reflex; list as many items as there are.
+- Don't close a paragraph with a quotable line that restates it.
+- Don't use a colon or question to stage a reveal ("The result? Faster builds.").
+- Cut intensifiers and sincerity markers: "very," "really," "truly," "honestly," "simply," "just."
+- Cut filler qualifiers: "it's worth noting," "importantly," "in order to," "essentially," "basically."
+- Cut promotional words: "robust," "seamless," "powerful," "comprehensive," "elegant," "leverage," "delve," "crucial."
+- Don't describe your own work as thorough, careful, or complete; show the evidence.
+- Don't use em dashes; use a comma, a period, or parentheses.
+- Don't bold phrases for emphasis; reserve bold for terms the reader must find when scanning.
+- Don't use emoji, decorative headers, or title case in headings.
+- Don't write a transition word ("Additionally," "Furthermore," "Moreover") where the sentences already connect.
+- Don't narrate your process ("I started by looking at…") unless the process is the finding.
+- Don't apologize, thank, or reassure unless the situation specifically calls for it.
+- Don't explain what the reader already knows about their own project.
+
+## Final check
+
+- Read it as the recipient with no context from your work session and fix every place you would have to guess.
+- Confirm every claim against the code, logs, or output before sending.
+- Cut 10% of the words after you think it is finished.
+
+House rules:
+- No clefts such as "is the part that" or "the one that".
+- No false choices: do not present two things as alternatives when both apply.
+- No "X, not Y", "rather than" or "instead of".
+- No bare IDs (issue numbers, commit hashes, finding codes) as the subject or object of a sentence.
+</rules>

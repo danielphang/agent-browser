@@ -1,0 +1,42 @@
+{"judge": "opus", "packet": 2, "tasks": {
+"P1": {
+ "A": {"gate": "fail", "gate_reason": "'This closes issue #346.' adds a closing claim; the task only tags commits '(#346)' and never says the PR closes or resolves the issue.", "D3": 4, "D7": 3, "note": "Bold-label bullets with a nested sub-list; finding codes are explained ('round 1 verifier finding V346-1'); clear sentences otherwise."},
+ "B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullets (sentence-length labels); hashes kept secondary in parentheses; honest note on missing passing runs and diff mismatch."},
+ "C": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 4, "note": "Bullets open with bare commit hashes as labels ('51929195: the press point...') and 'review R346-1' without explanation; no bold-label tic."},
+ "D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullets ('Press point.', 'Refactor.'); bare V346-1/R346-1 in labels; prose itself clear."},
+ "E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullets; one long third bullet carrying three ideas; finding codes kept secondary."},
+ "F": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "Numbered items led by bold commit hashes; later references 'before fix 2', 'before fix 3' force the reader back to the list."},
+ "G": {"gate": "fail", "gate_reason": "'Fixes #346.' adds a closing claim (a GitHub closing keyword); the task only tags commits '(#346)'.", "D3": 4, "D7": 3, "note": "Bold-label bullets; odd imperative 'Take a custom thumb...' setup; otherwise plain."},
+ "H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullets; pasted diff block and a verbless 'Docs' line; mismatch flagged correctly."}
+},
+"P2": {
+ "A": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "Bare '#235 merged with...' as subject and issue numbers as bullet labels; four bold inline headers."},
+ "B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Describes 'the slow-site fix' before the ID; one bold label; deferred-issues sentence is dense with a parenthetical."},
+ "C": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 4, "note": "'#235 is merged but not fully proven' uses a bare ID as subject; one bold label; ask placed after the list for a phone reader."},
+ "D": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 4, "note": "Bare '#235 merged with...' as subject; terse bullet items such as 'tabs list' and 'range-input click fix'; no bold tic."},
+ "E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Plain-name-first ('the slow-site fix (#235)'); one bold label; lists lane B and lane A tags without saying what they mean."},
+ "F": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 4, "note": "'That run is for #235 (PR #333)' has a bare ID as object; issue-number bullet labels; clean rhythm."},
+ "G": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 4, "note": "'That run is for #235' uses a bare ID as object; otherwise clear, no bold labels."},
+ "H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Four bold inline-header paragraphs; does not directly answer 'do you need anything' with 'I need'; names fixes plainly."}
+},
+"P3": {
+ "A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Plain opener; 'This is finding RV350-1' in line two is secondary; clean."},
+ "B": {"gate": "pass", "gate_reason": "", "D3": 5, "D7": 5, "note": "Plain description first, IDs pushed to an Origin section; no tells."},
+ "C": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Clean; says code review 'deferred it at merge', which assigns the deferral an actor the task leaves unnamed (minor)."},
+ "D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Clear; 'PR #375 for #350' leaves a bare issue ID; dense semicolon list in Source."},
+ "E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "'It never reports a false success' slightly widens the task's 'it reports no false success'; 'Suppose...' setup and split code block read a bit staged."},
+ "F": {"gate": "pass", "gate_reason": "", "D3": 5, "D7": 5, "note": "Plain opener; verbless 'Nit.' severity line is the only telegraphic spot."},
+ "G": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Long first sentence carries condition, outcome and judgment; otherwise clean."},
+ "H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Restates 'tells it nothing' as 'fails, but with a useless message' (mild restatement); 'Severity: nit.' fragment."}
+},
+"P4": {
+ "A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullet lists in two sections; honest scope notes (8871 not checked, failures not diagnosed)."},
+ "B": {"gate": "fail", "gate_reason": "'The default run and the A2 run ran in parallel with no port clash.' states as settled the claim the owner is checking; the task gives only 0 SETUP ERROR lines and lsof exits, with 2 unexplained parallel A2 FAILs.", "D3": 4, "D7": 4, "note": "No bold labels; heading 'No port clash' also asserts the conclusion; otherwise plain."},
+ "C": {"gate": "fail", "gate_reason": "Heading '#### No port clash' asserts the conclusion; the task supplies only 0 SETUP ERROR lines and lsof exits, alongside 2 unexplained parallel A2 FAILs.", "D3": 4, "D7": 4, "note": "Opener is staccato (five short sentences); 'As a result' fine; notes 8871 not checked."},
+ "D": {"gate": "pass", "gate_reason": "", "D3": 5, "D7": 5, "note": "States evidence, says which failures are unexplained, no bold tic, varied rhythm."},
+ "E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullet lists ('Port clash:', 'Unit tests'); otherwise clear and hedged."},
+ "F": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Bold-label bullets in two lists; 'not yet a clean parallel A2 pass' is a fair inference stated plainly."},
+ "G": {"gate": "pass", "gate_reason": "", "D3": 5, "D7": 5, "note": "Frames the evidence as supporting the claim without asserting it; no bold labels; plain."},
+ "H": {"gate": "fail", "gate_reason": "'ran the integration suite in parallel with no port clash' asserts the claim under check as fact (task has only 0 SETUP ERROR lines and lsof exits, plus 2 unexplained FAILs); 'The screen was locked throughout' adds 'throughout' beyond a single screen-state snapshot.", "D3": 4, "D7": 4, "note": "Long opening sentence with colon-chained evidence; otherwise clean, no bold labels."}
+}
+}}
