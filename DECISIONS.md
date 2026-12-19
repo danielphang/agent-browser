@@ -4109,3 +4109,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
     same-URL test keeps its assertions and passes before and after the fix.
 - **Undo.** Revert the fix commit; the opaque-origin `#below` test and the test of a back that changes nothing the
   page shows then fail.
+
+## Ruling: the #171 c2 fix wave changes five test lines (2026-12-19, burn-down loop 5, r4 verifier)
+- **What.** After tests commit `f97a3a2`, the branch changes test lines in two places
+  (`evidence/issues/171-back-slow-url/r4-verifier/tests-diff.txt`). (1) The merge of `origin/main` `7b34b0c`
+  (`e33022b`) moves the two #171 check names in `stealth-check/t_abx.py` from the middle of `ALL_CHECKS` to its end,
+  with the text unchanged, changes `check(ALL_CHECKS[131], …)` and `check(ALL_CHECKS[132], …)` to `[235]` and `[236]`,
+  and moves the two check calls after main's. It also adds four lines to the fake Chrome in `test_back_commit.py`.
+  (2) Commit `9f7e722` changes one docstring line and one code line of that fake: with `same_doc`, its history lists
+  the previous entry under L's URL instead of S's.
+- **Ruling: accepted.** No check loses a condition. At the branch head `ALL_CHECKS` holds 237 names; indices 235 and 236
+  are the two #171 names, and main's checks hold 131 and 132 (`r4-verifier/all-checks-index.txt`). The fake's new
+  history line matches Chrome: an entry a page pushed with its own URL is listed under that URL
+  (`rf1-coder/entry-probe.jsonl`, case `samepush`, entries 5 and 6 both `back.html?next&ep=samepush`). The same-URL
+  test keeps its assertions, and removing the same-URL gate from `cmd_back` makes it fail (`c2-coder/mutants.txt`).
+  The four added lines answer reads main's `check_status` makes.
+- **Undo.** Revert the #171 squash commit.

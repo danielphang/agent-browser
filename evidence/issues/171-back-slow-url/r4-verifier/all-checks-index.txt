@@ -1,0 +1,9 @@
+len(ALL_CHECKS) = 237
+131 "sticky: a row under the sticky header (after `scroll down 300`) is clicked after abx's own wheel, the press below the header (#174)"
+132 "sticky: a row under the fixed footer (fresh load) is clicked after abx's own wheel, the press above the footer (#174)"
+235 'back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the page it left (#171)'
+236 "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the url= of the page it went back to, not the page it left (#171 V1)"
+#171 names at: [235, 236]
+calls: ['check_back_refetched()', 'check_back_slow_frame()']
+refs: ['ALL_CHECKS[235]', 'ALL_CHECKS[236]']
+main len 235

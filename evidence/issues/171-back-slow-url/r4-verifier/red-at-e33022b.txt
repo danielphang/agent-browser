@@ -1,0 +1,14 @@
+# abx tree of HEAD cb9d23a with abx/abx/cli.py from e33022b (the merge, before the fix); tests from HEAD
+$ uv run pytest -q tests/test_back_commit.py
+        assert f"url={url} title=Page L" in lines, lines
+>       assert secs < 1.5
+E       assert 11.07499999999999 < 1.5
+        assert f"url={L} title=Page L" in lines, lines
+>       assert secs < 1.5
+E       assert 11.07499999999999 < 1.5
+FAILED tests/test_back_commit.py::test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed
+FAILED tests/test_back_commit.py::test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed
+2 failed, 9 passed in 0.22s
+---
+# same tree with cli.py from HEAD
+11 passed in 0.15s
