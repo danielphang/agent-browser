@@ -4066,3 +4066,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** (1) Drop the `name.lower()` step in `human.press_key_events`, so a capital letter adds Shift in every
   chord, and refuse the Shift forms of the reserved letters. (3) Add chords to `human._RESERVED`. Or revert the #360
   squash commit.
+
+## Ruling: the #360 coder's changed line in abx/tests/test_human.py (2026-12-19, #360, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 33361a38, commit c460f8c4 changes one line of `abx/tests/test_human.py`: in
+  `test_press_letter_case_and_shift_follow_the_keyboard` the pair (`Meta+Shift+t`, `Meta+Shift+T`) becomes
+  (`Meta+Shift+k`, `Meta+Shift+K`). No other test line is removed or changed after 33361a38, and the branch has no
+  merge commit (`evidence/issues/360-press-chords/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The issue lists Meta+Shift+T among the eight chords `press` refuses, and the same tests commit
+  asserts that refusal for `Meta+Shift+t` and `Meta+Shift+T` in
+  `test_press_refuses_browser_shortcuts_as_a_usage_error`. At the branch code both sides of the old pair raise
+  `ValueError: … is a browser shortcut`, so the old line could not pass without breaking the refusal. The new pair
+  asserts the same rule (after Meta a letter's case adds nothing; Shift in the chord gives the capital) on K, which no
+  refused chord uses: both sides send Meta, Shift, `K`/KeyK with modifiers 12 (`r1-verifier/test-change-ruling.txt`).
+  The refusal case keeps both spellings. The unit suite passes 987 at b8affacf (`r1-verifier/unit.txt`).
+- **Undo.** Revert c460f8c4 (the test then errors on both sides of the pair).
