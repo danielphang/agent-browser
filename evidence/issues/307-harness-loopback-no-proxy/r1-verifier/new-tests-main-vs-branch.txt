@@ -1,0 +1,26 @@
+# main c83809f4 harness (git archive origin/main), branch's abx/tests/test_it_proxy.py copied in; run with the worktree's uv env
+$ uv run --project /wt/abx pytest -q -p no:cacheprovider <main-tree>/abx/tests/test_it_proxy.py
+   1 6 failed in 1.88s
+   3 E               ConnectionRefusedError: [Errno 61] Connection refused
+   2 E               urllib.error.URLError: <urlopen error [Errno 61] Connection refused>
+   1 E               websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 403
+   2 E       urllib.error.HTTPError: HTTP Error 403: blocked by proxy
+   1 FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[closed]
+   1 FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[refusing]
+   1 FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed]
+   1 FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing]
+   1 FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[closed]
+   1 FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[refusing]
+exit 
+
+# branch HEAD 47cbd76e
+collecting ... collected 6 items
+
+abx/tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed] PASSED [ 16%]
+abx/tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing] PASSED [ 33%]
+abx/tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[closed] PASSED [ 50%]
+abx/tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[refusing] PASSED [ 66%]
+abx/tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[closed] PASSED [ 83%]
+abx/tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[refusing] PASSED [100%]
+
+============================== 6 passed in 3.90s ===============================

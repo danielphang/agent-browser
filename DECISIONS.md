@@ -3608,3 +3608,17 @@ Undo: revert 313acb1.
   a docstring line) and 30 changed (24 `urlopen` calls, 3 `connect` calls, 3 continuation lines re-indented under
   the shorter call). It needs a verifier's ruling.
 - **Undo.** Revert the #307 squash commit.
+
+## Ruling: the #307 fix's 30 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 2b79b0a9, fix commit d53625bb changes 30 lines of `stealth-check/t_abx.py` and adds 2
+  (the `DIRECT` opener and one docstring line). `abx/tests` is untouched after the tests commit, and the branch has no
+  merge commits (`evidence/issues/307-harness-loopback-no-proxy/r1-verifier/tests-diff.txt`). Each of the 30 removed
+  lines equals an added line once `urllib.request.urlopen(` reads `DIRECT.open(`, `, proxy=None)` is dropped and
+  whitespace is ignored (`r1-verifier/tests-diff-pairing.txt`). The coder's `swap.py` run on b99fa780's file gives the
+  branch's file byte for byte (`r1-verifier/swap-check.txt`).
+- **Ruling: accepted.** The lines change how the harness reaches its own test Chrome and probe server, and no check's
+  condition, expectation or name. Behind a proxy that answers 403 to every request, the branch's harness reports
+  227 PASS and 0 FAIL and sends the proxy nothing; main's harness, with the same command, sends the proxy 50 readiness
+  GETs and a `/json/list`, and stops with a traceback after 45 checks (`r1-verifier/it-branch-proxied.txt`,
+  `it-main-proxied.txt`, `main-vs-branch.txt`). Nothing is loosened.
+- **Undo.** Revert the #307 squash commit.
