@@ -34,6 +34,10 @@ Both links give the same output (`r1-coder/run/transcript.txt`).
 | `abx wait --text "The first page of the abx PDF fixture." --timeout 5` | exit 1, the same timeout |
 | `abx tabs` | the PDF's title on the tab's line: `doc.pdf · abx PDF fixture (current)` |
 
+The verifier also opened the PDF with `abx open`, at `doc.pdf` and at `doc.pdf#page=2`. Both give the same result as
+the clicks: an empty title, an `abx snapshot` that lists only the viewer frame, an empty `abx text`, and exit 1 from
+`abx wait --text` (`r1-verifier/direct/direct-transcript.txt`).
+
 ### What allowlisted CDP reads return
 
 `Target.getTargets` lists three targets for each PDF tab (`r1-coder/run/same-tab-raw.txt`,
@@ -82,9 +86,13 @@ Both links give the same output (`r1-coder/run/transcript.txt`).
 ## Unproven
 
 - Whether the PDF content frame's AX tree holds the PDF's text. The follow-up's Done-when measures this first (#393).
-- The integration run and the main-vs-branch run are `not-exercised`: the branch runs the same abx code as main.
+- Eleven integration checks, not exercised because the screen was locked: ten focus and frontmost checks and one
+  prerender check (`r1-verifier/integration/t_abx.txt`, `r1-verifier/integration/screen-state.txt`).
 
 ## Checks
+
+The verifier ran the integration run and the main-vs-branch run, and both passed. The coder's and the reviewer's
+tables list these two runs as not-exercised because those rounds did not run them.
 
 ### r1-coder — coder round 1
 
@@ -101,3 +109,41 @@ gate: `{"gate": "pass", "stage": "issue-364-coder", "round": 1, "role": "coder",
 | spike raw reads sent only allowlisted CDP methods | pass | `r1-coder/run-stdout.txt` |
 | integration run (stealth-check/t_abx.py) | not-exercised | no change to abx/abx or stealth-check/t_abx.py (tests-untouched.txt), so browser behaviour is unchanged; the spike ran its own throwaway Chrome (run/transcript.txt) |
 | main-vs-branch regression run | not-exercised | abx/abx on the branch equals origin/main (tests-untouched.txt), so both runs would execute the same code |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "issue-364-verifier", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (11 NOT-EXERCISED lines in t_abx.txt)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at ac362f49: 915 passed | pass | `r1-verifier/unit.txt` |
+| tests untouched and abx unchanged: git diff origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py is 0 lines; the only modified file is DECISIONS.md (17 added, 0 removed); every other file is new | pass | `r1-verifier/tests-untouched.txt` |
+| fixture: committed doc.pdf equals make_pdf.pdf(PAGES, TITLE) byte for byte (sha1 6d59f5f4), xref offsets, startxref and stream lengths are correct, and an independent PDFKit read gives 2 pages, both sentences and the title | pass | `r1-verifier/fixture-check.txt` |
+| issue proof, re-run by the verifier (spike.py on ports 9352/8873, Chrome 159.0.8154.112): after each link click, abx snapshot lists only the viewer frame's toolbar and thumbnails, abx text prints an empty line, both abx wait --text exit 1; no AX tree, DOM or TEXT_JS read on the tab or viewer session holds either sentence; Target.getTargets lists the PDF content frame (iframe, parent = viewer) behind an <embed> with AX role EmbeddedObject; the raw reads sent only allowlisted methods | pass | `r1-verifier/branch-run/run-stdout.txt` |
+| main-vs-branch regression run: the same spike run on a git archive of origin/main 3e1bed13 plus the fixture (ports 9353/8874) matches the branch run line for line in transcript.txt, same-tab-raw.txt and new-tab-raw.txt after normalizing ports, ids, refs and paths, with target lines compared as a sorted block | pass | `r1-verifier/main-vs-branch.txt` |
+| integration run (stealth-check/t_abx.py, lane A2 9350/8871, load 4.01 4.69 5.69 at start): 230 PASS, 0 FAIL, 11 not exercised, exit 0 | pass | `r1-verifier/integration/t_abx.txt` |
+| integration focus/frontmost checks (11 NOT-EXERCISED lines in t_abx.txt) | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; the branch changes no abx code, so no focus code changed |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-364-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at 03fe66cb: 915 passed | pass | `r1-review/unit.txt` |
+| tests untouched and abx unchanged at 03fe66cb: diff of abx, stealth-check/t_abx.py, stealth-check/server.py vs merge-base 3e1bed13 is 0 lines; only DECISIONS.md is modified (17 added, 0 removed) | pass | `r1-review/tests-untouched.txt` |
+| issue proof (Done-when): read in the raw files, not re-run: transcript shows snapshot/text/wait --text after each link with Chrome 159.0.8154.112; same-tab-raw.txt shows the tab AX tree (5 nodes) without the sentences and Target.getTargets listing the viewer iframe and the PDF content iframe behind <embed> EmbeddedObject; REPORT.md opens with the findings note; #393 filed with enhancement, cuj, needs-user; abx/abx diff empty | pass | `r1-review/../r1-coder/run/same-tab-raw.txt` |
+| integration run (stealth-check/t_abx.py) | not-exercised | reviewer reads the diff; the r1 verifier ran it at ac362f49 (../r1-verifier/integration/t_abx.txt: 230 PASS, 0 FAIL), and 03fe66cb adds evidence files only |
+| main-vs-branch regression run | not-exercised | reviewer reads the diff; the r1 verifier ran it (../r1-verifier/main-vs-branch.txt: 0 differing lines) |
+
+Findings:
+- **R1** (should-fix) REPORT.md and the PR body say the integration run and the main-vs-branch run are not-exercised, but the r1 verifier ran both and both passed. REPORT.md also omits the verifier's extra path (abx open straight to doc.pdf and doc.pdf#page=2 gives the same result). A reader of the report or the PR is told two checks are missing that exist. — REPORT.md:85 '- The integration run and the main-vs-branch run are `not-exercised`: the branch runs the same abx code as main.'; ../r1-verifier/integration/t_abx.txt 'SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0'; ../r1-verifier/main-vs-branch.txt '0 differing lines after normalizing' for transcript.txt, same-tab-raw.txt, new-tab-raw.txt; ../r1-verifier/direct/direct-transcript.txt
+
+### rvf1-coder — coder (review fix wave 1, burn-down loop 5) round 1
+
+gate: `{"gate": "pass", "stage": "issue-364-review-fix", "round": 1, "role": "coder (review fix wave 1, burn-down loop 5)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at bef849c3, the code this wave commits on: 915 passed | pass | `rvf1-coder/unit.txt` |
+| tests untouched and abx unchanged: git diff origin/main -- abx stealth-check/t_abx.py is empty, origin/main 3e1bed13 is in the branch, and this wave changes only REPORT.md and adds rvf1-coder/ | pass | `rvf1-coder/tests-untouched.txt` |

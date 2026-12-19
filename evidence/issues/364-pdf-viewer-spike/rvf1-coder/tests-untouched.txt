@@ -1,0 +1,14 @@
+$ git fetch origin; git rev-parse --short HEAD; git rev-parse --short origin/main
+bef849c3
+3e1bed13
+
+$ git merge-base --is-ancestor origin/main HEAD
+[exit 0] (0: origin/main is in this branch)
+
+$ git diff origin/main -- abx stealth-check/t_abx.py   (working tree vs origin/main)
+[exit 0] (no lines above: no change to abx/abx, abx/tests or stealth-check/t_abx.py)
+
+$ git status --porcelain   (this wave's changes before commit)
+ M evidence/issues/364-pdf-viewer-spike/REPORT.md
+?? evidence/issues/364-pdf-viewer-spike/rvf1-coder/
+[exit 0]
