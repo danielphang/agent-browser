@@ -1,0 +1,46 @@
+$ git merge-tree --write-tree --name-only origin/main HEAD  (origin/main d5b01e1, HEAD 66ae3e8)
+a0679f541e31cece44806c7915c3a086f0b4c4a0
+DECISIONS.md
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+exit=1
+--- conflict hunks in stealth-check/t_abx.py
+639:<<<<<<< origin/main
+640-    "settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), then "
+641-    "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
+642-    "change in #saved, 3 of 3 fresh loads per switch (#363)",
+643-    "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+644-=======
+645-    "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
+646-    "page it left (#171)",
+647-    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
+648-    "url= of the page it went back to, not the page it left (#171 V1)",
+649->>>>>>> HEAD
+650-]
+651-CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+652-FRAME_PAGE = "/frame.html"
+653-
+654-
+655-# issue #13: a server on [::1] (domain "::1": not localhost/127.0.0.1, so pacing applies) that always answers 429.
+--
+3134:<<<<<<< origin/main
+3135-    check_settings()
+3136-=======
+3137-    check_back_refetched()
+3138-    check_back_slow_frame()
+3139->>>>>>> HEAD
+3140-    # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+3141-    check_wait_popup()
+3142-
+3143-    # 12 action log ----------------------------------------------------------------------------------------------------------
+3144-    files = list((HOME / "runs").glob("*/actions.jsonl"))
+3145-    rows, bad = [], 0
+3146-    for f in files:
+3147-        for ln in f.read_text().splitlines():
+3148-            try:
+3149-                rows.append(json.loads(ln))
+3150-            except ValueError:
