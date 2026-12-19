@@ -285,7 +285,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `type` types it. After `Meta`, `Control` or `Alt` a letter names its key (`Meta+K` is Cmd+K); add `Shift+` for
   Shift. A chord with `Meta`, `Control` or `Alt` types no text. The browser's own shortcuts are refused, exit 2 and
   nothing sent (`error: … is a browser shortcut; abx does not send it`): `Meta+T`, `Meta+W`, `Meta+L`, `Meta+N`,
-  `Meta+Q`, `Meta+R`, `Meta+Shift+T`, `Meta+,`. Any other key name is `unknown key`, also exit 2.
+  `Meta+Q`, `Meta+R`, `Meta+Shift+T`, `Meta+,`. Any other key name is `unknown key`, also exit 2,
+  and so is a modifier on a character with no key, such as `Meta+漢`.
   Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
   `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
   `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
