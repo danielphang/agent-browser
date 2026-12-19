@@ -1,0 +1,26 @@
+$ python3 -I rf2-coder/mutants.py  # in a git-archive copy of 6df3e5105d0ba6bdb347f2bd6c69552cd58a4eb7 (the worktree is in use by the e2e runs)
+M1 rf1's rule: only an open ends the paced domain's streak: pytest exit 1 -> KILLED
+    FAILED tests/test_pace.py::test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]
+M2 no open clause (start status alone): pytest exit 1 -> KILLED
+    FAILED tests/test_pace.py::test_a_normal_status_after_an_open_ends_the_opened_domains_streak
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-from-its-429-page-redirects]
+    flows.py under this mutant: issue_175_open: second 429 waits 276 s (240-288 expected): PASS
+    flows.py under this mutant: issue_175_click: second 429 waits 252 s (240-288 expected): PASS
+    flows.py under this mutant: v1_open_redirects: 429 waits per cycle = [140, 260, 529, 1110, 1972, 2127, 1901]; backoff after = {'twitter.com': 7}
+    flows.py under this mutant: v2_new_tab_results: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+M3 a page with no status (0) counts as a normal answer: pytest exit 1 -> KILLED
+    FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+    FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+M4 a 429/503 start page counts as a normal answer: pytest exit 1 -> KILLED
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page]
+M5 main's rule: every normal status ends the paced domain's streak: pytest exit 1 -> KILLED
+    FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+    FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page]
+M6 Run.act does not pass the start status: pytest exit 1 -> KILLED
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]
+M7 check_status does not pass the start status: pytest exit 1 -> KILLED
+    FAILED tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]
+tree clean after restore: True
+exit=0

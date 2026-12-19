@@ -1,0 +1,57 @@
+{
+  "stage": "issue-175-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 175 (json)",
+    "gh pr view 193 (isDraft false, head 6df3e51)",
+    "git diff d818c39..d0a573a (abx/abx/pace.py, abx/abx/cli.py, abx/tests/test_pace.py, abx/tests/test_status.py, abx/tests/CONTRACT.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/tests/test_pace.py:234-282",
+    "evidence/issues/175-landed-domain-reset/r2-verifier/ (verdict.json, e2e_newtab.py, newtab-*.txt, e2e-*.txt, redirect-*.txt)",
+    "evidence/issues/175-landed-domain-reset/r1-verifier/ (e2e.py, e2e_redirect.py usage)",
+    "evidence/issues/175-landed-domain-reset/rf2-coder/ (verdict.json, mutants.py, flows.py, mutants.txt, flows.txt)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 6df3e51, re-run by the verifier (506 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 093d37a: no merge commits; t_abx.py untouched; this wave's changed lines (test_status.py parametrize, click-lands-elsewhere expectation, ActCDP start status, docstring; CONTRACT.md Pacer.response row) ruled accepted in DECISIONS.md ('Ruling: the #175 V2 fix wave's test lines'); net against 093d37a only the CONTRACT.md row is removed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof at 6df3e51, real abx on a throwaway Chrome (CDP 9371), local a.localhost and [::1], pacing on: b's second 429 after back waits 272 s (click) and 269 s (open), both in 240-288 s, streak {'::1': 1} kept across the back; Done-when FakeTime tests and the reset-on-same-domain test pass (donewhen-tests.txt)",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "V2 re-check, real abx (r2-verifier/e2e_newtab.py, CDP 9375/9376): branch third click's 429 waits 137 s with the list site's streak {} after the 200, main 139 s with the same streaks; was 252 s with {'x.localhost': 2} at ba193f1. Fake clock (rf2-coder/flows.py re-run on both copies): seven new-tab cycles 140,130,132,139,134,142,138 s on main and branch",
+      "result": "pass",
+      "evidence": "newtab-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same scripts on origin/main b4c1679 (git-archive copy): issue repro main 139 s / 143 s (FAIL) vs branch 272 s / 269 s; V1 redirect main 131 s vs branch 128 s (both PASS); V2 new tab main 139 s vs branch 137 s (both PASS); fake-clock flows identical on V1 and V2, branch better only on the #175 case; main does better on none",
+      "result": "pass",
+      "evidence": "e2e-main.txt"
+    },
+    {
+      "name": "mutants of the fix wave's rule, coder's mutants.py re-run on a git-archive copy of 6df3e51: 7 of 7 killed, tree clean after restore",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A (fixed ports). The fix wave touches pace.py and keeps the second element of an existing DOC_JS read in cli.py: no CDP method, launch or focus code. Screen locked (screen-state.txt: com.apple.loginwindow), so no focus check could have been exercised."
+    }
+  ],
+  "findings": [],
+  "summary": "Narrowed round 3 at 6df3e51. V2 is fixed: real abx on the results-list-in-new-tabs flow waits 137 s on the branch and 139 s on main, with the list site's streak ended after the 200 on both (r2: 252 s, {'x.localhost': 2}). The issue's Done-when still holds end to end: 272 s (click) and 269 s (open) against main's 139 s and 143 s; noise is 0-20 % jitter, so the 120-144 and 240-288 bands do not overlap and pacing.json's streaks show the mechanism, not only the timing. V1 holds (128 s vs main 131 s). Unit suite 506 passed; 7 of 7 mutants killed; the fake-clock flows match main on V1 and V2. The fix wave's changed test lines are ruled accepted in DECISIONS.md. No findings. origin/main moved to b4c1679 (#163); the coder reports a merge conflict only in DECISIONS.md (both sides append), which the gatekeeper's merge step resolves. t_abx.py not exercised (lane A owns the ports; screen locked)."
+}

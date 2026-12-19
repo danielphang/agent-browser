@@ -3378,3 +3378,173 @@ Undo: revert 313acb1.
   hold a merge. The unit suite passes on the branch after `git merge origin/main`
   (`evidence/issues/270-unreported-checks/rebased-tests.txt`).
 - **Undo.** Close #380, or revert the #270 squash commit.
+
+## A normal status ends only the landed domain's backoff streak (2026-12-05, #175, burn-down loop 4, r1 coder; superseded by the V1 and V2 fix waves below)
+- **What.** `Pacer.response(domain, status, landed_domain)` popped the 429/503 streak of both domains on any other
+  status. It now pops only `landed_domain or domain`, the domain whose server answered. Which domains a 429/503 holds
+  and escalates is unchanged (both, #13 R2-1).
+- **Why.** For `back` or a click, the paced domain is the page the act started on. After b.com answers 429 the tab
+  sits on b.com's error page, so `back` to a.com is paced on b.com and lands on a.com with 200; b.com answered
+  nothing, yet its streak was cleared and its next 429 waited 2 min again instead of 4 (TELLS D12: repeated early
+  retries escalate the penalty). Repro on main: 140 s then 138 s (open/back/open) and 130 s (click/back/click); on the
+  branch 276 s and 252 s (`evidence/issues/175-landed-domain-reset/r1-coder/repro-main.txt`, `repro-branch.txt`).
+- **Residual (closed by the fix wave below).** As first written, an `open a.com` that redirected to b.com with 200 no
+  longer ended a.com's streak. This entry called that a doubled next wait; the r1 verifier showed it compounds to the
+  30-min cap and never resets (V1).
+- **Test lines for the r1 verifier to rule (the coder does not rule).** Tests commit 093d37a changes one line of
+  `abx/tests/CONTRACT.md`, the `Pacer.response` row: it adds the `landed_domain` argument the code has had since #13
+  R2-1 and states the #175 reset rule. `test_pace.py` only adds lines (`r1-coder/tests-commit.txt`).
+- **Undo.** Revert the fix commit; `test_a_normal_status_on_another_domain_keeps_the_streak` then fails again.
+
+## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md (2026-12-05, #175, burn-down loop 4, r1 verifier)
+- **What.** Tests commit 093d37a changes one existing test line: the `Pacer.response` row of `abx/tests/CONTRACT.md`.
+  It is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py` on the branch. `test_pace.py`
+  only adds lines, nothing under those paths changed after 093d37a, and the branch has no merge commits
+  (`evidence/issues/175-landed-domain-reset/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The old row gave the pre-#13-R2-1 signature `(domain, status)` and "returns wait"; the code
+  has taken `landed_domain` and returned the longest of two waits since #13 R2-1, so the new row corrects a stale
+  contract line and loosens nothing the code did. Its 429/503 clause matches the code and `test_pace.py`. Its "other
+  status" clause states the #175 rule (`landed_domain or domain` only); the r1 verifier's finding V1 (an `open` that
+  redirects to another site: its domain answered with the redirect, yet its streak no longer ends, so main does better,
+  `r1-verifier/redirect-main.txt` vs `redirect-branch.txt`) means a fix wave will likely change that clause again;
+  that round's verifier rules the change.
+- **Undo.** Restore the old row; it would then contradict code that has been on main since #13 R2-1.
+
+## An `open` also ends the opened domain's backoff streak (2026-12-05, #175 V1, burn-down loop 4, rf1 coder)
+- **What.** On a status other than 429/503, `Pacer.response(domain, status, landed_domain, kind)` also pops `domain`'s
+  streak when `kind == "open"`; `Run.act` passes its kind through `check_status`. A click, `back` and the other acts
+  keep the r1 rule (the landed domain only).
+- **Why.** r1 verifier finding V1: `open twitter.com` redirecting to x.com is paced on twitter.com, which answered with
+  the redirect. With only x.com reset, twitter.com's streak never ended while every open redirected: seven 429/200
+  cycles waited 140, 260, 529, 1110, 1972, 2127, 1901 s (`evidence/issues/175-landed-domain-reset/r1-verifier/
+  redirect-growth.txt`; real abx 275 s against main's 139 s, `redirect-branch.txt` vs `redirect-main.txt`). After the
+  fix the same cycles, called as `open` now calls them, wait 140, 130, 132, 139, 134, 142, 138 s, as on main
+  (`rf1-coder/repro-after-open.txt`), and the #175 proof still waits 276 s and 252 s (`rf1-coder/proof-175.txt`).
+- **Residual (false, closed by the fix wave below).** This entry said a click that left the paced domain keeps its
+  streak only until that domain next lands with a normal status. The r2 verifier showed a results list whose links
+  open in new tabs never lands again, so the list site's streak compounds to the 30-min cap (V2).
+- **Test lines for the rf1 verifier to rule (the coder does not rule).** The fix commit changes the `Pacer.response`
+  row of `abx/tests/CONTRACT.md` again: it adds the `kind` argument and the `open` clause. Tests commit 0b7ce24 only
+  adds lines (`test_pace.py`, `test_status.py`; `rf1-coder/test-diff.txt`).
+- **Undo.** Revert the fix commit; `test_a_normal_status_after_an_open_ends_the_opened_domains_streak` and
+  `test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]` then fail.
+
+## Ruling: the `Pacer.response` row of abx/tests/CONTRACT.md, again (2026-12-05, #175 V1 fix wave, burn-down loop 4, r2 verifier)
+- **What.** Fix commit 3d9856d changes the same `abx/tests/CONTRACT.md` row a second time: it adds the
+  `kind: str = "act"` argument and the clause "and `domain` too when `kind == "open"`". Since tests commit 093d37a this
+  row is the only removed or changed line under `abx/tests` and `stealth-check/t_abx.py`; `test_pace.py` (+11) and
+  `test_status.py` (+36) only add lines, and the branch has no merge commits
+  (`evidence/issues/175-landed-domain-reset/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The row states what `Pacer.response` at ba193f1 does (`abx/abx/pace.py` 126-147) and what the
+  added tests pin; it tightens the reset rule for `open` back to main's behaviour on V1's reproduction and loosens
+  nothing (real abx: third redirected open waits 142 s on the branch, 141 s on main, `r2-verifier/redirect-branch.txt`,
+  `redirect-main.txt`). The r2 verifier's finding V2 (a click from a results list that opens each result in a new tab
+  keeps the list site's streak, which then compounds to the 30-min cap) means a later fix wave will likely change the
+  "other status" clause again; that round's verifier rules the change.
+- **Undo.** Restore the 093d37a row; it would then contradict the `kind` argument the code takes.
+
+## A normal status ends the act's own domain's streak unless the act left that domain's error page (2026-12-05, #175 V2, burn-down loop 4, rf2 coder)
+- **What.** `Pacer.response` takes `start_status`, the HTTP status of the page the act started on, which `Run.act`
+  already read with `DOC_JS` and now keeps. On a status other than 429/503 it pops `landed_domain or domain`, and
+  `domain` too when `kind == "open"` or `start_status` is not 0, 429 or 503. So only a `back` or click from `domain`'s
+  own error page, or from a page with no status, keeps `domain`'s streak; that is the only difference from main.
+- **Why.** r2 verifier finding V2: a results list whose links open in new tabs, worked as SKILL.md says (click,
+  then `abx back` closes the tab without an act). Each click is paced on the list site, and a result's 429 holds and
+  escalates it too (#13 R2-1). With only the landed domain reset, the list site never landed again, so its streak
+  never ended: seven cycles waited 140, 260, 529, 1110, 1972, 2127, 1901 s (`evidence/issues/175-landed-domain-reset/
+  r2-verifier/growth.txt`; real abx 252 s against main's 126 s, `r2-verifier/newtab-branch.txt`, `newtab-main.txt`).
+  V1 and V2 broke one premise: that the paced domain answered nothing unless the act was an `open`. That holds only
+  when the act left the paced domain's own error page, and the start page's status shows it, not the act's kind. A
+  429 hold of the paced domain assumes it may have answered; the reset now assumes the same, except on the page where
+  it surely did not. After the fix the V2 cycles wait 140, 130, 132, 139, 134, 142, 138 s, as on main; V1's cycles
+  match main and the #175 proof still waits 276 s and 252 s (`rf2-coder/flows.txt`).
+- **Why the `open` clause stays (the verifier suggested dropping it).** With the start page's status alone, an `open`
+  that leaves the landing site's 429 page (V1's real sequence: open twitter.com, x.com answers 429, open twitter.com
+  from that error page) keeps twitter.com's streak, and V1's growth comes back (`rf2-coder/mutants.txt`, M2). Telling
+  that page apart needs its domain, one more read on every `open`; the act's kind already says `open` asked `domain`.
+- **No status counts like 429/503.** A page with no HTTP status (Chrome's page for a load that got no response, or a
+  timing entry that could not be read) is one `domain` answered nothing on, so a `back` or click from it keeps
+  `domain`'s streak, erring toward waiting longer. 0 is also the default, so the issue's Done-when call
+  `response('b.com', 200, 'a.com')` still keeps b.com's streak.
+- **Test lines for the next verifier to rule (the coder does not rule).** Tests commit 09e6919 changes
+  `abx/tests/test_status.py` `test_a_200_ends_the_streak_of_each_domain_that_answered`: its `click-lands-elsewhere`
+  case now expects `{}` (twitter.test's streak ends, as on main: the click started on a 200 page; the old `{"twitter.test":
+  1}` pinned V2's defect), the parametrize gains a `start` column and two cases (`open-from-its-429-page-redirects`
+  expects `{}`, `act-from-its-429-page` expects `{"twitter.test": 1}`), `ActCDP` gets the start page's status, and the
+  docstring states the new rule. It also changes the `Pacer.response` row of `abx/tests/CONTRACT.md` (`start_status`
+  argument and reset clause). `test_pace.py` only adds lines (`rf2-coder/test-diff.txt`).
+- **Undo.** Revert the fix commit; `test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak` and
+  `test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]` then fail.
+
+## Ruling: the #175 V2 fix wave's test lines (2026-12-05, #175 V2 fix wave, burn-down loop 4, r3 verifier)
+- **What.** Tests commit 09e6919 changes `abx/tests/test_status.py`
+  `test_a_200_ends_the_streak_of_each_domain_that_answered`: the parametrize gains a `start` column, the
+  `click-lands-elsewhere` case now expects `{}` where it expected `{"twitter.test": 1}`, two cases are added
+  (`open-from-its-429-page-redirects` → `{}`, `act-from-its-429-page` → `{"twitter.test": 1}`), `ActCDP` gets the start
+  page's status, and the docstring states the new rule. The same commit changes the `Pacer.response` row of
+  `abx/tests/CONTRACT.md` (`start_status` argument and reset clause). `test_pace.py` only adds lines; `t_abx.py` is
+  untouched; the branch has no merge commits. Net against tests commit 093d37a the CONTRACT.md row is still the only
+  removed line (`evidence/issues/175-landed-domain-reset/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The flipped `click-lands-elsewhere` expectation pinned finding V2, a case where main did
+  better than the branch (r2 verifier: real abx 126 s on main vs 252 s on the branch). The new expectation matches
+  main for a click from a 200 page, and the #175 behaviour it gave up is pinned more precisely by the added
+  `act-from-its-429-page` case and by the untouched Done-when tests in `test_pace.py`, which all pass at 6df3e51
+  (`r3-verifier/donewhen-tests.txt`). Each of the 7 mutants of the rule is killed (`r3-verifier/mutants.txt`). The
+  CONTRACT.md row states what `Pacer.response` at 6df3e51 does. Real abx at 6df3e51, local pages: the issue's proof
+  waits 272 s (click) and 269 s (open) against main's 139 s and 143 s; V2's new-tab list waits 137 s with the list
+  site's streak ended, as on main (139 s); V1's redirect waits 128 s, main 131 s (`r3-verifier/e2e-*.txt`,
+  `newtab-*.txt`, `redirect-*.txt`). Nothing is loosened.
+- **Undo.** Revert 09e6919 and d0a573a together; reverting the fix alone leaves the new tests red (`rf2-coder/red.txt`).
+
+## A page at a URL with no host ends no backoff streak (2026-12-19, #175 RW1, burn-down loop 5, c2 coder)
+- **What.** `Run.check_status` falls back to the paced domain only when the landed URL cannot be read. A page at a
+  readable URL with no host (about:blank, a file:// page) now counts as one no site sent, beside #285's cached and
+  restored documents: `Pacer.response` is not called, so it holds nothing and ends no streak. Before, `domain_of(url)
+  or self.domain` gave that page to the paced domain, and the reset popped its streak.
+- **Why.** Review round 2 finding RW1: a click on b's 429 page that lands on a hostless page ended b's streak, so its
+  next 429 waited 2 min again. The reviewer assumed such pages read status 0. Chrome says otherwise
+  (`evidence/issues/175-landed-domain-reset/c2-coder/probe-status0.txt`): about:blank reads status 0 and transferSize
+  0, which #285 (merged from main) already treats as not sent, and a file:// page reads status 200 with a
+  transferSize, which the fallback still gave to the paced domain. Real abx on main and on the branch before the fix
+  already keeps the streak for `abx back` to about:blank (#275 paces `back` on the page it loads), a click on the 429
+  page's own Back button and a click on its link to about:blank (`c2-coder/hostless-e2e-main.txt`,
+  `hostless-e2e-before.txt`). The fix makes the rule depend on the URL, not on a transferSize that happens to be 0.
+  A status-0 rule was tried first and dropped: it misses file:// pages.
+- **After the merge with #275.** `back` is now paced on the page it loads, so for a `back` the start page's status
+  describes the site it leaves. `Pacer.response` then keeps the paced domain's streak when a `back` from a 429/503
+  page lands, through a redirect of the entry it loads, on a third site, although that domain answered with the
+  redirect. That errs toward waiting longer (TELLS D12) and needs a redirecting history entry on a domain with a
+  streak; left as is.
+- **Test lines.** Tests commit 14e4c7d adds lines only (`test_a_page_with_no_host_ends_no_streak`). The merge
+  8df2d85, made by the loop-4 gatekeeper and pushed in this wave, resolved a conflict in `abx/tests/CONTRACT.md` by
+  keeping the branch's `Pacer.response` row over main's #186 rewording of the old row (`c2-coder/tests-untouched.txt`);
+  that resolution is for this round's verifier to rule.
+- **Undo.** Revert the fix commit; `test_a_page_with_no_host_ends_no_streak[file]` then fails (`c2-coder/red.txt`).
+
+## Ruling: merge 8df2d85's `Pacer.response` row in abx/tests/CONTRACT.md (2026-12-19, #175 RW1 fix wave, burn-down loop 5, r4 verifier)
+- **What.** Merge 8df2d85 (origin/main into the branch) met a conflict in the `Pacer.response` row of
+  `abx/tests/CONTRACT.md`. Main's #186 (8d4086f) had changed the old row `(domain, status)` to document
+  `landed_domain`: 429/503 counts each of the two that is not `pace_skipped`, any other status resets both, 0 and
+  nothing recorded when both are `pace_skipped`. The resolution keeps the branch's row and drops main's. This wave's
+  other test lines are added only: tests commit 14e4c7d adds `test_a_page_with_no_host_ends_no_streak`, fix commit
+  487adb4 touches no test file, merge 6bbc869's resolution of `test_status.py` keeps both sides' tests, and merge
+  7683f3f's remerge diff over `abx/tests` and `stealth-check/t_abx.py` is empty
+  (`evidence/issues/175-landed-domain-reset/r4-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The branch's row already states everything main's row added: the `landed_domain` argument,
+  a hold on each of the two domains, and no record for a `pace_skipped` domain (0 when both are). The one clause that
+  differs, the reset, is the #175 change itself, and keeping main's "resets n for both" would state the bug this PR
+  fixes. Both intents are kept. The row describes `Pacer.response` at c1deefd: the #175 tests pass on the branch and
+  the Done-when tests fail on main 5d0b1f8 with 138 s and 130 s (`r4-verifier/donewhen-tests.txt`). Nothing is
+  loosened. The row's parenthesis still lists `back` among the acts after which the two domains differ, which #275
+  made rare (c2-coder finding C2-2, nit, left for the next ruled change of that row).
+- **Undo.** Replace the row with main's text from 8d4086f, which describes main's reset, not this branch's.
+
+## #175's open nits go to follow-up #382; PR #193 merges below the loop cap (2026-12-19, burn-down loop 5, gatekeeper)
+- **What.** PR #193 merges with nits C2-1, C2-2, RV5-2 and RV5-3 open, filed together as #382. RV5-1 (stale
+  REPORT.md status and PR body line) is fixed in this gatekeeper's REPORT.md and PR body. V4-1 and C2-3 are #209.
+- **Why.** The merge rule holds: the last verifier (r4) and reviewer (r3-review) verdicts pass with no blocking
+  finding and no failed check, every changed test line is ruled above, the unit suite is green after merging
+  origin/main (`evidence/issues/175-landed-domain-reset/gatekeeper-l5/rebased-tests.txt`), and a fix wave runs only
+  for should-fix findings. C2-2 and RV5-2 change test-file prose, which needs a verifier's ruling; RV5-3 adds one
+  test row. Each fits the next change that touches those files.
+- **Undo.** Take #382 into a fix wave, or revert the squash commit.

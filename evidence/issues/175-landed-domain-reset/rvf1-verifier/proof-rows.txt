@@ -1,0 +1,45 @@
+# Raw lines behind each REPORT.md proof row (grep of the cited files)
+$ grep -E 'RESULT|SUMMARY' r3-verifier/e2e-main.txt
+RESULT click: first 429 wait=124s; backoff after back={}; second 429 wait=139s (from ::1); ::1 held 138.6s after exit; streak now={'a.localhost': 1, '::1': 1}; Done-when (240-288 s) FAIL
+RESULT open: first 429 wait=122s; backoff after back={}; second 429 wait=143s (from ::1); ::1 held 143.1s after exit; streak now={'::1': 1}; Done-when (240-288 s) FAIL
+SUMMARY main: click=FAIL open=FAIL
+$ grep -E 'RESULT|SUMMARY' r3-verifier/e2e-branch.txt
+RESULT click: first 429 wait=138s; backoff after back={'::1': 1}; second 429 wait=272s (from ::1); ::1 held 272.3s after exit; streak now={'::1': 2, 'a.localhost': 1}; Done-when (240-288 s) PASS
+RESULT open: first 429 wait=128s; backoff after back={'::1': 1}; second 429 wait=269s (from ::1); ::1 held 269.5s after exit; streak now={'::1': 2}; Done-when (240-288 s) PASS
+SUMMARY branch: click=PASS open=PASS
+$ grep SUMMARY r3-verifier/redirect-main.txt
+SUMMARY main-redirect: 429 waits=[126, None, 131]; streak after={'r.localhost': 1, '::1': 1}; third act's 429 (first after a 200) waits 120-144 s: PASS
+$ grep SUMMARY r3-verifier/redirect-branch.txt
+SUMMARY branch-redirect: 429 waits=[130, None, 128]; streak after={'r.localhost': 1, '::1': 1}; third act's 429 (first after a 200) waits 120-144 s: PASS
+$ grep SUMMARY r3-verifier/newtab-main.txt
+SUMMARY main-newtab: 429 waits=[126, None, 139]; streak after each click=[{'x.localhost': 1, '::1': 1}, {}, {'x.localhost': 1, '::1': 1}]; third click's 429 (first after a 200) waits 120-144 s: PASS
+$ grep SUMMARY r3-verifier/newtab-branch.txt
+SUMMARY branch-newtab: 429 waits=[143, None, 137]; streak after each click=[{'x.localhost': 1, '::1': 1}, {}, {'x.localhost': 1, '::1': 1}]; third click's 429 (first after a 200) waits 120-144 s: PASS
+$ grep SUMMARY r2-verifier/newtab-branch.txt
+SUMMARY branch-newtab: 429 waits=[141, None, 252]; streak after each click=[{'x.localhost': 1, '::1': 1}, {'x.localhost': 1}, {'x.localhost': 2, '::1': 1}]; third click's 429 (first after a 200) waits 120-144 s: FAIL
+$ grep -E 'backoff=' r3-verifier/redirect-branch.txt  (streak after the 200 is the second line)
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 127.3, '::1': 129.8}
+--- pacing.json backoff={} next-minus-t1={'r.localhost': 4.0, '::1': 4.0}
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 128.1, '::1': 124.7}
+$ grep -E 'waits|exit' rvf1-coder/flows.txt
+issue_175_open: second 429 waits 138 s (240-288 expected): FAIL
+issue_175_click: second 429 waits 130 s (240-288 expected): FAIL
+v1_open_redirects: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {}
+v2_new_tab_results: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+exit=0
+issue_175_open: second 429 waits 276 s (240-288 expected): PASS
+issue_175_click: second 429 waits 252 s (240-288 expected): PASS
+v1_open_redirects: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {}
+v2_new_tab_results: 429 waits per cycle = [140, 130, 132, 139, 134, 142, 138]; backoff after = {'busy0.com': 1, 'busy1.com': 1, 'busy2.com': 1, 'busy3.com': 1, 'busy4.com': 1, 'busy5.com': 1, 'busy6.com': 1}
+exit=0
+$ tail -2 rvf1-coder/donewhen-tests.txt
+============================== 10 passed in 0.07s ==============================
+exit=0
+$ grep -cE 'KILLED' r3-verifier/mutants.txt
+7
+$ tail -2 rvf1-coder/unit.txt
+506 passed in 13.62s
+exit=0
+$ cat r3-verifier/head.txt; git rev-parse origin/main
+6df3e5105d0ba6bdb347f2bd6c69552cd58a4eb7
+b4c1679d98dbcbfde453c2a973b3060717501544

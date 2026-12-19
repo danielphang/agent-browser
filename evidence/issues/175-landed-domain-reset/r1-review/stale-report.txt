@@ -1,0 +1,19 @@
+$ grep -n status/unproven lines in REPORT.md at c072d48
+3:Status: coder round 1, verifier round 1 (V1 blocking), fix wave rf1, verifier round 2 (V2 blocking), fix wave rf2
+4:done; re-verify and reviewer rounds pending.
+21:  the paced domain's own 429 page. These changed lines need the next verifier's ruling.
+28:| same, real abx on a throwaway Chrome, local sites (at ba193f1; not rerun at rf2) | 138 s / 132 s (fail) | 275 s / 259 s | `r2-verifier/e2e-main.txt`, `r2-verifier/e2e-branch.txt` |
+38:  the rf2 fix; the next verifier owns them. The `Run.act` test drives the real `Run.act` and `check_status` against a
+42:- Needs a ruling (the coder does not rule): rf2 changes lines of `abx/tests/test_status.py` and the `Pacer.response`
+56:### r1-coder — coder round 1
+69:### r1-verifier — verifier round 1
+84:### rf1-coder — coder round 2
+99:### r2-verifier — verifier round 2
+114:### rf2-coder — coder round 3
+116:gate: `{"gate": "pass", "stage": "issue-175-coder", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["tests diff of this wave (d818c39..HEAD; no merge commits since 093d37a): test_pace.py +11/-0; test_status.py +10/-6 and the CONTRACT.md Pacer.response row changed, named in DECISIONS.md for the next verifier to rule", "real-abx rerun of r2-verifier/e2e_newtab.py, r1-verifier/e2e.py and e2e_redirect.py on the fix", "integration stealth-check/t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+122:| tests diff of this wave (d818c39..HEAD; no merge commits since 093d37a): test_pace.py +11/-0; test_status.py +10/-6 and the CONTRACT.md Pacer.response row changed, named in DECISIONS.md for the next verifier to rule | not-exercised | The coder does not rule changed test lines: the next verifier rules them in DECISIONS.md (entry 'A normal status ends the act's own domain's streak unless the act left that domain's error page', bullet 'Test lines for the next verifier to rule'). Diff: test-diff.txt. |
+125:| real-abx rerun of r2-verifier/e2e_newtab.py, r1-verifier/e2e.py and e2e_redirect.py on the fix | not-exercised | Not run: the kickoff limits this coder to unit tests. test_status.py drives the real Run.act and check_status against a fake Chrome for a click from a 200 page and from a 429 page; the next verifier owns the real-abx reruns. |
+$ gh pr view 193 --json body (stale lines)
+10:- Tests: 093d37a and 0b7ce24 (added lines only); 09e6919 adds a FakeTime V2 case and a start-status column to the `Run.act` test.
+26:- Not exercised: the real-abx reruns on the rf2 fix (the next verifier owns them) and `t_abx.py` (lane A owns its ports; pacing skips localhost).
+28:**Needs a ruling (next verifier round):** 09e6919 changes lines of `test_status.py` (the `click-lands-elsewhere` expectation pinned V2's defect) and the CONTRACT.md `Pacer.response` row. DECISIONS.md lists them.

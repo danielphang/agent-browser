@@ -383,16 +383,22 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   retry under a cap a full window later.
 - HTTP 429/503 (D12, #13): after an act, if it loaded a new document (`performance.timeOrigin` changed), read its
   `responseStatus` from the navigation timing entry in the isolated world. 429/503 → `Pacer.response` holds the landed
-  domain 120 s × 2^(n−1) (n-th in a row; cap 30 min; +0–20 % jitter), never shortening a later slot, and the act prints
-  `backoff: …`; any other status resets n (≥ 400 prints `HTTP <status>`). Retry-After is not readable without the
-  Network domain. The status is logged as `status` in the action log. It is read before the act's challenge check, so a
-  block page's status counts like any other page's (#276): 429/503 holds the domain, anything else resets n, and the
-  log row has it. An error status with an empty body is Chrome's own error page (`chrome-error://chromewebdata/`;
-  `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`, which `open` treats as loaded): its timing entry still
-  carries the status, and `Tab.location` reports the URL it failed to load (current entry of
-  `Page.getNavigationHistory`), so the hold lands on the real domain.
+  domain and the act's own domain, each 120 s × 2^(n−1) (n-th in a row on that domain; cap 30 min; +0–20 % jitter),
+  never shortening a later slot, and the act prints `backoff: …` with the longer wait. Any other status resets n
+  for the landed domain (≥ 400 prints `HTTP <status>`). It resets the act's own domain too, unless an act other than
+  `open` started on a 429/503 page or on a page with no status, such as a click on that domain's own 429 page, which
+  asked it nothing (#175); the act reads the start page's status with the same timing read before it runs. An `open`
+  always resets the opened domain, which answered with the page or a redirect. Retry-After is not readable without
+  the Network domain. The status is logged as `status` in the action log. It is read before the act's challenge
+  check, so a block page's status counts like any other page's (#276): 429/503 holds the domain, anything else resets
+  n as above, and the log row has it. An error status with an empty body is Chrome's own error page
+  (`chrome-error://chromewebdata/`; `Page.navigate` reports `net::ERR_HTTP_RESPONSE_CODE_FAILURE`, which `open`
+  treats as loaded): its timing entry still carries the status, and `Tab.location` reports the URL it failed to load
+  (current entry of `Page.getNavigationHistory`), so the hold lands on the real domain.
   No response at all (refused, DNS, bad port) is the same error page with status 0: the act prints
   `load failed: <net error code>` (its `.error-code` text) and the backoff streak is left alone.
+  A page at a URL with no host (about:blank, which a click on a 429 page's own Back button can land on, or a file://
+  page, which reads status 200) was sent by no site, so it holds nothing and ends no streak (#175).
   Only a document the site sent for this act is an answer (#285). Two kinds are not, and both are common after
   `back`. One came from Chrome's HTTP cache: its navigation entry's `transferSize` is 0. The other is a back/forward
   cache restore: the same document as before, still holding its first load's entry, whose `performance.timeOrigin` is

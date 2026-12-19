@@ -1,0 +1,12 @@
+$ git rev-parse HEAD  # main's code
+8027dd3356920b9f3d96360037c62d707ad8b605
+$ uv run --project abx python evidence/issues/175-landed-domain-reset/r1-coder/repro.py
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-175/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-175/abx
+Installed 7 packages in 4ms
+pace.py: /Users/dphang/dev/agent-browser-wt/issue-175/abx/abx/pace.py
+open b.com, back to a.com, open b.com: 1st 429 waits 140.3s; back ('b.com', 200, 'a.com') -> 0; backoff after back {}; 2nd 429 waits 138.2s; expected 240-288s: WRONG
+click a.com->b.com, back, click again: 1st 429 waits 140.3s; back ('b.com', 200, 'a.com') -> 0; backoff after back {}; 2nd 429 waits 130.1s; expected 240-288s: WRONG
+exit=1

@@ -1,0 +1,52 @@
+$ cd abx && uv run pytest -q tests/test_pace.py  (main's pace.py 8027dd3, tests for #175 added)
+...................................FF................................... [ 94%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com] ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-717/test_a_normal_status_on_anothe0')
+paced_on = 'b.com'
+
+    @pytest.mark.parametrize("paced_on", ["b.com", "a.com"], ids=["open-b.com", "click-on-a.com-lands-on-b.com"])
+    def test_a_normal_status_on_another_domain_keeps_the_streak(tmp_path, paced_on):
+        """#175: b.com answers 429, then `back` to a.com is paced on b.com (its error page) and lands on a.com with 200.
+        Only a.com answered, so b.com's streak goes on and its next 429 waits the doubled 240-288 s, not 120 s again."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        ft.t += p.response(paced_on, 429, "b.com")
+        assert p.response("b.com", 200, "a.com") == 0
+>       assert 240 <= p.response(paced_on, 429, "b.com") <= 288
+E       AssertionError: assert 240 <= 138.19090567056725
+E        +  where 138.19090567056725 = response('b.com', 429, 'b.com')
+E        +    where response = <abx.pace.Pacer object at 0x10b5a95d0>.response
+
+tests/test_pace.py:251: AssertionError
+_ test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-717/test_a_normal_status_on_anothe1')
+paced_on = 'a.com'
+
+    @pytest.mark.parametrize("paced_on", ["b.com", "a.com"], ids=["open-b.com", "click-on-a.com-lands-on-b.com"])
+    def test_a_normal_status_on_another_domain_keeps_the_streak(tmp_path, paced_on):
+        """#175: b.com answers 429, then `back` to a.com is paced on b.com (its error page) and lands on a.com with 200.
+        Only a.com answered, so b.com's streak goes on and its next 429 waits the doubled 240-288 s, not 120 s again."""
+        ft = FakeTime()
+        p = mk(tmp_path, ft)
+        ft.t += p.response(paced_on, 429, "b.com")
+        assert p.response("b.com", 200, "a.com") == 0
+>       assert 240 <= p.response(paced_on, 429, "b.com") <= 288
+E       AssertionError: assert 240 <= 130.0937179399403
+E        +  where 130.0937179399403 = response('a.com', 429, 'b.com')
+E        +    where response = <abx.pace.Pacer object at 0x10b5aaa50>.response
+
+tests/test_pace.py:251: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[open-b.com]
+FAILED tests/test_pace.py::test_a_normal_status_on_another_domain_keeps_the_streak[click-on-a.com-lands-on-b.com]
+2 failed, 74 passed in 0.42s
+exit=1
+
+# Reading (coder): both cases of test_a_normal_status_on_another_domain_keeps_the_streak fail because main's
+# Pacer.response pops b.com's streak on the 200 from a.com, so b.com's second 429 waits 138 s / 130 s (first-429 range)
+# instead of 240-288 s. test_a_normal_status_ends_the_landed_domains_streak passes on main by design: it is the paired
+# case that the landed domain's own streak still ends, so a fix that resets nothing would fail it.
