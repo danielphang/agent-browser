@@ -1,0 +1,34 @@
+$ git show 2a11bfc2 -- abx/tests/test_frames.py   # the one changed test line, for the r2 verifier to rule
+2a11bfc2 test(frames): the fake reads wait's string from `.includes("…"` wherever the call ends (#273)
+
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 5fc2245b..3f944d54 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -90,7 +90,7 @@ class FakeChrome:
+                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
+                 return {"result": {"value": ["Frame", frames]}}
+             if "innerText" in expr:  # #167: the page reader; with `.includes("<text>")` only whether it is there
+-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
++                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")', expr)
+                 text = self.texts.get(fid, "")
+                 return {"result": {"value": json.loads(m.group(1)) in text if m else text}}
+             if "scroll" in expr:
+
+$ cd <export of 2a11bfc2 (changed fake, cmd_wait not yet fixed)>/abx && uv run pytest -q tests/test_frames.py tests/test_wait_text.py   # the fake change alone changes no result: all frame tests pass, only the 2 red cases fail
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Gift\ufeffcard]
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Unit\x1fsep]
+2 failed, 49 passed in 27.46s
+[exit 1]
+
+$ cd <export of 4914be1e (old fake regex) with abx/abx/cli.py from 319efa6a (the fix)>/abx && uv run pytest -q tests/test_frames.py   # why the fake had to change: with the old regex the 6 wait timeout tests fail
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_wait_finds_a_frame_the_page_adds_late - ass...
+FAILED tests/test_frames.py::test_wait_lists_frames_about_once_a_second_then_times_out
+FAILED tests/test_frames.py::test_wait_reads_no_ax_tree_on_a_page_with_no_frame
+FAILED tests/test_frames.py::test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings
+FAILED tests/test_frames.py::test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one
+FAILED tests/test_frames.py::test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists
+6 failed, 31 passed in 4.90s
+[exit 1]

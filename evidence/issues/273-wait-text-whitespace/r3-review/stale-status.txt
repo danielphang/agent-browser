@@ -1,0 +1,26 @@
+HEAD 9d7be764273e6c34be4d38357f3ace2e7cb51229
+$ grep -n -E "ruling pending|wait for a ruling|need the next verifier|waiting for the re-verify|^### " evidence/issues/273-wait-text-whitespace/REPORT.md
+7:## Status: RV2-1 fixed by coder c2; waiting for the re-verify and a reviewer round
+13:- **Two test changes need the next verifier's ruling** (the coder may not rule them; `c2-coder/tests-untouched.txt`):
+39:  `test_slow_page.py`'s fake so it finds wait's string after the merge (ruling pending).
+67:  (`d8783c10`) and the `ALL_CHECKS[230]` renumbering (`eca30258`) wait for a ruling.
+81:### r1-coder — coder round 1
+95:### r1-verifier — verifier round 1
+113:### rf1-coder — coder (fix wave after verify r1) round 2
+128:### r2-verifier — verifier round 2
+142:### r1-review — correctness-reviewer round 1
+154:### rvf1-coder — coder (review fix wave 1) round 3
+165:### rvf1-verifier — verifier (re-check after review fix wave 1) round 3
+176:### r2-review — correctness-reviewer round 2
+188:### c2-coder — coder (fresh, burn-down loop 5 carry-over: RV2-1 fix wave) round 4
+
+$ gh pr view 291 --json body -q .body | grep -n "ruling"
+
+$ gh pr view 291 --json body -q .body | grep -n ruling
+11:- Tests: `abx/tests/test_wait_text.py`, `stealth-check/www/spaces.html` and one t_abx.py check, added lines. Changed test lines: `test_frames.py`'s fake regex (`2a11bfc2`, ruled accepted); `test_slow_page.py`'s fake (`d8783c10`) and the `ALL_CHECKS[230]` renumbering (`eca30258`) wait for the verifier's ruling.
+PR body lines:       34
+
+$ grep -n "Test-line ruling (r4-verifier" DECISIONS.md
+1102:- Test-line ruling (r4-verifier, 2026-12-04): the changed lines in `abx/tests/test_upload.py` since the tests commit
+2266:- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `abx/tests/test_slow_page.py`, three
+2276:- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `stealth-check/t_abx.py`, the conflict

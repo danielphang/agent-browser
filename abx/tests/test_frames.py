@@ -90,7 +90,7 @@ class FakeChrome:
                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
                 return {"result": {"value": ["Frame", frames]}}
             if "innerText" in expr:  # #167: the page reader; with `.includes("<text>")` only whether it is there
-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")', expr)
                 text = self.texts.get(fid, "")
                 return {"result": {"value": json.loads(m.group(1)) in text if m else text}}
             if "scroll" in expr:

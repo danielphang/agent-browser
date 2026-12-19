@@ -338,7 +338,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   refuse a `webkitdirectory` input, 1–3 s pause, `DOM.setFileInputFiles` on its `backendNodeId`; `finally`
   interception off (Page stays enabled so a dialog the upload opens is still answered). Then settle. A ref inside an
   out-of-process iframe is refused (Page is not enabled on that session). Files must exist (else usage error, exit 2).
-- `abx wait --text "<substring>" [--timeout s]` → poll `TEXT_JS.includes(<substring>)` every 0.3 s (default 15 s).
+- `abx wait --text "<substring>" [--timeout s]` → poll `TEXT_JS.includes(<substring>)` every 0.3 s (default 15 s),
+  each side's whitespace runs collapsed to one space, the text's with a space added at each end first (#273: as
+  `snapshot` prints names; a space at an edge of `<substring>` matches whitespace or the text's start or end).
   Once the page's own text misses, also each frame `read_frames` lists (#167): listed again as soon as
   `FRAMES_SEEN_JS` changes (a late iframe, or one whose cross-site page commits), else after
   max(1 s, 9 × the last listing's time), so a big page's AX reads (TELLS B14) take at most about a tenth of the

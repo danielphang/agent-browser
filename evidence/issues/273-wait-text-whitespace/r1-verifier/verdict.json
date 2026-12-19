@@ -1,0 +1,70 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, no comments)",
+    "gh pr 291 (title, body, head b01f96ad)",
+    "git show 67ce3d98 (tests), d9be25a5 (fix)",
+    "abx/abx/cli.py (cmd_wait, listed_frames, cmd_text)",
+    "abx/abx/page.py (TEXT_JS, _name)",
+    "abx/tests/test_wait_text.py, stealth-check/t_abx.py (check_wait_spaces), stealth-check/www/spaces.html",
+    ".github/workflows/test.yml",
+    "evidence/issues/273-wait-text-whitespace/INTENT.md, REPORT.md, r1-coder/*"
+  ],
+  "checks": [
+    {"name": "unit suite on branch head b01f96ad, run by the verifier: 701 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on branch head b01f96ad: SUMMARY 176 PASS, 0 FAIL, 5 not exercised, exit 0; the #273 check PASS, four waits exit 0 in 0.12 s each", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus checks of the integration run (launch frontmost restore, no focus steal, 3 new-tab restores)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lines 4, 188, 193-195 are the 5 NOT-EXERCISED lines. The diff touches no launch or focus code."},
+    {"name": "tests-untouched: the tests commit 67ce3d98 adds lines only (57+15+11, 0 removed); git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (Done-when), real throwaway Chrome on local spaces.html: every name `snapshot` printed (`Tee times Monday`, `Price: $45 · 4 spots`, `Book now`) plus `Price: $45` and the two cells `7:05 AM $45` exit 0 in 0.13-0.14 s on the branch; the same commands exit 1 after 3.3 s on main; `Price: $46` times out on both", "result": "pass", "evidence": "compare.txt"},
+    {"name": "issue proof (unit): branch's test_wait_text.py on main's code ce6ca774 is red, 6 failed (the 5 snapshot strings and `Book  \\n now`), 6 passed; 12 passed on the branch (in unit.txt)", "result": "pass", "evidence": "red-on-main.txt"},
+    {"name": "main-vs-branch regression run on the issue's reproduction (spaces.html, 14 waits, same script and Chrome build): 5 better on the branch, 9 the same, 0 better on main", "result": "pass", "evidence": "compare.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness (Severity a: main does better than the branch)",
+      "location": "abx/abx/cli.py:525 (cmd_wait `has`)",
+      "claim": "The two sides are collapsed by different engines: the page text by JS `\\s`, the wanted string by Python `str.split()`. Where they disagree, a string that main finds now times out. On a local page, in real Chrome, three waits exit 0 on main and exit 1 after 3.3 s on the branch: `Gift\\ufeffcard` copied from `snapshot` (the AX name keeps U+FEFF, Python does not split on it, JS collapses it on the page side), the same string copied from `abx text`, and `Unit\\x1fsep` copied from `abx text` (Python splits on U+001F, JS does not touch it on the page). U+FEFF (zero-width no-break space / stray BOM) does occur on real pages; the agent then waits the full 15 s and reports the text never appeared, the bug #273 set out to remove.",
+      "evidence": "compare.txt rows `edges.html snapshot 'Gift\\ufeffcard'`, `edges.html text 'Gift\\ufeffcard'`, `edges.html text 'Unit\\x1fsep'` (raw runs: repro-main.txt, repro-branch.txt; page: edges.html)",
+      "reproduced": true,
+      "fix": "Collapse the wanted string in the same engine: `.includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())` (proto-fix.diff, one line, no Python collapse). Measured on the same 33 waits: 0 cases worse than main, 0 worse than the branch, all three regressions fixed (compare-proto.txt, raw repro-proto-fix.txt); test_wait_text.py still 12 passed on it. Add the two edge strings to test_wait_text.py (added lines only) and an edges case to spaces.html/t_abx.py if wanted."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "claims vs raw files",
+      "location": "PR #291 body `## Blast Radius`; DECISIONS.md #273 entry; REPORT.md `Decisions made without you`; r1-coder/verdict.json C1",
+      "claim": "The PR body says wait 'may now succeed where it used to time out, and never the other way'. DECISIONS.md says text copied from `abx text` 'must still match'. Both are false at b01f96ad (V1's three rows). Coder nit C1 describes only the direction where the branch fails to improve (snapshot copy of a U+0085/U+001C-1F page), not the direction where it regresses. If V1's fix lands the 'never the other way' claim becomes true for these cases; otherwise the text must say so.",
+      "evidence": "compare.txt (3 rows `MAIN BETTER (regression)`); gh pr view 291 body",
+      "reproduced": true,
+      "fix": "After V1's fix, reword the DECISIONS.md edge note to: both sides use JS `\\s`; a string copied from `snapshot` across U+0085 / U+001C-U+001F still misses (as on main). Keep the PR Blast Radius sentence only if compare-proto-style evidence backs it at the new head."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:525",
+      "claim": "A blank `--text` (`'   '`) now collapses to '' and `includes('')` is true, so `wait` exits 0 at once on any page. On main it timed out unless the page had three spaces in a row; `--text ''` already exited 0 on main. A misuse, not a real wait.",
+      "evidence": "compare.txt row `edges.html hand-blank '   '` (main=1 3.29 s, branch=0 0.14 s)",
+      "reproduced": true,
+      "fix": "Optional: refuse a blank --text as a usage error (exit 2)."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "evidence quality",
+      "location": "evidence/issues/273-wait-text-whitespace/r1-coder/repro.py (finally block)",
+      "claim": "The cleanup calls `pgrep -f --user-data-dir=...`, which macOS pgrep rejects as an illegal option, so the main-run Chrome on 9347 was never stopped. The branch run then drove that same Chrome (every command in r1-coder/repro-branch.txt prints `warning: the Chrome on port 9347 runs profile .../run-20261207-201622/profile`), and the Chrome was still running when this round started (stopped by the verifier). The coder's results stay valid because abx code is loaded per invocation, and this round reran both sides on fresh Chromes.",
+      "evidence": "coder-cleanup-leak.txt; r1-coder/repro-branch.txt warning lines",
+      "reproduced": true,
+      "fix": "Use `pgrep -f -- 'user-data-dir=...'` (as r1-verifier/repro.py does, cleanup line `left []`)."
+    }
+  ],
+  "summary": "The issue's Done-when holds on spaces.html: the snapshot strings exit 0 in about 0.13 s on the branch and time out on main; unit 701 passed; t_abx.py 176 PASS 0 FAIL (5 focus checks not exercised, screen locked); tests commit adds lines only, nothing to rule. No new CDP method or tell: only the evaluated string changed, in the same isolated world. Blocking V1: the page side is collapsed with JS `\\s` and the wanted side with Python split(), so on a local page with U+FEFF or U+001F between words three waits that exit 0 on main time out on the branch. A one-line fix (collapse the wanted string in JS too) removes all three with 0 regressions on the same 33 waits (compare-proto.txt). V2 corrects the PR/DECISIONS claims that depend on it."
+}

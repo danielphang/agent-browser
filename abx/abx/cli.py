@@ -611,13 +611,15 @@ class Run:
         self.url = pages[chain[0]]["url"]
 
     async def cmd_wait(self):
-        """Until the page's text or a listed frame's has the string. Once the page's own text misses, frames are
-        listed, then again as soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after
-        max(1 s, 9 × the last listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX
-        reads take at most about a tenth of the wait. A page that cannot be read (between two documents, or held while a
-        slow site's page is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a
-        screenshot to take if the wait ends there."""
-        has = f"({TEXT_JS}).includes({json.dumps(self.args.text)})"
+        """Until the page's text or a listed frame's has the string, any run of whitespace on either side counting as
+        one space, as `snapshot` prints names (#273). Once the page's own text misses, frames are listed, then again as
+        soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after max(1 s, 9 × the last
+        listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX reads take at most
+        about a tenth of the wait. A page that cannot be read (between two documents, or held while a slow site's page
+        is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
+        take if the wait ends there."""
+        has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
+               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
         while not (found := await self.tab.read(has, None, 0)):
             if found is not None:

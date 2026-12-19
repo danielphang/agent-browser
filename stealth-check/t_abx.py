@@ -626,6 +626,8 @@ ALL_CHECKS = [
     "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
     "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
     "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
+    "table cells' text joined by a space (#273)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1885,6 +1887,18 @@ def check_shadow_text():
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
 
 
+def check_wait_spaces():
+    """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
+    `snapshot` prints as one space."""
+    o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+    names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+    w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+          and all(x.code == 0 and x.secs < 1 for x in w),
+          f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+          f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
+
+
 def check_mac_keys():
     """#169: keys.html shows its scrollY, the caret in Notes and the key events of the last chord."""
     def status():
@@ -2951,6 +2965,7 @@ def run_checks():
     check_frames()
     check_presentational_frame()
     check_shadow_text()
+    check_wait_spaces()
     check_mac_keys()
     check_type_appends()
     check_editors()

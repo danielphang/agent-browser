@@ -209,6 +209,8 @@ Observe (never paced):
   switch tabs. A tab that one of those tabs opened by itself, without abx switching to it, is listed under it too;
   `back` never lands there. Tabs the user opened and other agents' windows are not listed.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
+  Any run of whitespace matches one space (a line break, a no-break space, the gap between table cells), so text
+  copied from `snapshot` or `text` is found.
   It looks inside web components and every iframe the snapshot would list, including one that loads late, and keeps
   waiting while a slow site's page is still on its way. `error: timeout …` (exit 1) if it never appears.
 

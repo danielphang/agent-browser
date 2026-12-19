@@ -1,0 +1,69 @@
+# exit codes per wait: main 4b17a7a6, pre b04b7bb4 (trim), head cda09b30 (pad); verdict = head vs main
+spaces.html  snapshot       'Tee times Monday'             main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  snapshot       'Price: $45 · 4 spots'         main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  snapshot       'Book now'                     main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  snapshot       '7:05 AM'                      main=0 pre=0 head=0 (0.12s)  same as main
+spaces.html  snapshot       '$45'                          main=0 pre=0 head=0 (0.12s)  same as main
+spaces.html  text           'Tee times'                    main=0 pre=0 head=0 (0.12s)  same as main
+spaces.html  text           'Monday'                       main=0 pre=0 head=0 (0.13s)  same as main
+spaces.html  text           'Price:\xa0$45 · 4\xa0spots'   main=0 pre=0 head=0 (0.12s)  same as main
+spaces.html  text           'Book'                         main=0 pre=0 head=0 (0.12s)  same as main
+spaces.html  text           'now'                          main=0 pre=0 head=0 (0.12s)  same as main
+spaces.html  text           '7:05 AM\t$45'                 main=0 pre=0 head=0 (0.13s)  same as main
+spaces.html  hand           '7:05 AM $45'                  main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  hand           'Price: $45'                   main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  hand-negative  'Price: $46'                   main=1 pre=1 head=1 (3.24s)  same as main
+spaces.html  hand-padded    '\t Price: $45 \xa0'           main=1 pre=0 head=0 (0.14s)  better than main
+spaces.html  edge-negative  '$4 '                          main=1 pre=0 head=1 (3.23s)  same as main   [pre: better than main]
+spaces.html  edge-negative  ' 45'                          main=1 pre=0 head=1 (3.25s)  same as main   [pre: better than main]
+spaces.html  edge           '$45 '                         main=0 pre=0 head=0 (0.13s)  same as main
+spaces.html  edge           'Book now '                    main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  edge           ' Price: $45 '                 main=1 pre=0 head=0 (0.12s)  better than main
+edges.html   snapshot       'Gift\ufeffcard'               main=0 pre=0 head=0 (0.13s)  same as main
+edges.html   snapshot       'Next line'                    main=1 pre=1 head=1 (3.32s)  same as main
+edges.html   snapshot       'Unit sep'                     main=1 pre=1 head=1 (3.26s)  same as main
+edges.html   snapshot       'Two spaces'                   main=1 pre=0 head=0 (0.12s)  better than main
+edges.html   snapshot       'Total 4 spots'                main=1 pre=0 head=0 (0.12s)  better than main
+edges.html   snapshot       'Book now'                     main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   snapshot       'Seat 12A'                     main=1 pre=0 head=0 (0.13s)  better than main
+edges.html   text           'Gift\ufeffcard'               main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'Next'                         main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'line'                         main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'Unit\x1fsep'                  main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'Two  spaces'                  main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'Total 4\xa0spots'             main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'Book now'                     main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   text           'Seat\xa012A'                  main=0 pre=0 head=0 (0.12s)  same as main
+edges.html   hand-cross-block'spots Book'                   main=1 pre=0 head=0 (0.12s)  better than main
+edges.html   hand-frame     'Seat 12A'                     main=1 pre=0 head=0 (0.12s)  better than main
+edges.html   hand-negative  'Seat 12B'                     main=1 pre=1 head=1 (3.28s)  same as main
+edges.html   hand-blank     '   '                          main=1 pre=0 head=0 (0.13s)  better than main
+literal.html snapshot       'Say "hi" \\ back'             main=0 pre=0 head=0 (0.12s)  same as main
+literal.html snapshot       'Calc a+b*c (x) $1'            main=0 pre=0 head=0 (0.12s)  same as main
+literal.html snapshot       'Line sep'                     main=1 pre=0 head=0 (0.12s)  better than main
+literal.html snapshot       '\ufeffLead bom'               main=0 pre=0 head=0 (0.12s)  same as main
+literal.html text           'Say "hi" \\ back'             main=0 pre=0 head=0 (0.12s)  same as main
+literal.html text           'Calc a+b*c (x) $1'            main=0 pre=0 head=0 (0.12s)  same as main
+literal.html text           'Line'                         main=0 pre=0 head=0 (0.12s)  same as main
+literal.html text           'sep'                          main=0 pre=0 head=0 (0.12s)  same as main
+literal.html text           '\ufeffLead bom'               main=0 pre=0 head=0 (0.12s)  same as main
+literal.html hand-padded    '  Say "hi" \\ back \n'        main=1 pre=0 head=0 (0.12s)  better than main
+literal.html hand-specials  'a+b*c (x) $1'                 main=0 pre=0 head=0 (0.12s)  same as main
+literal.html hand-u2028-as-space'Line sep'                     main=1 pre=0 head=0 (0.12s)  better than main
+literal.html hand-bom-padded'\ufeffLead bom'               main=0 pre=0 head=0 (0.12s)  same as main
+literal.html hand-negative  "Say 'hi'"                     main=1 pre=1 head=1 (3.26s)  same as main
+spots.html   snapshot       'Price: $45 · 14 spots'        main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   snapshot       'Total: $450'                  main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   snapshot       'Book now'                     main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   text           'Price: $45 · 14 spots'        main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   text           'Total: $450'                  main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   text           'Book now'                     main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   edge-negative  ' 4 spots'                     main=1 pre=0 head=1 (3.28s)  same as main   [pre: better than main]
+spots.html   edge-negative  'Total: $45 '                  main=1 pre=0 head=1 (3.27s)  same as main   [pre: better than main]
+spots.html   edge-negative  '$4 '                          main=1 pre=0 head=1 (3.26s)  same as main   [pre: better than main]
+spots.html   edge-negative  ' 45'                          main=1 pre=0 head=1 (3.28s)  same as main   [pre: better than main]
+spots.html   edge           '$45 '                         main=0 pre=0 head=0 (0.13s)  same as main
+spots.html   edge           ' 14 spots'                    main=0 pre=0 head=0 (0.13s)  same as main
+spots.html   edge           'Total: $450 '                 main=1 pre=0 head=0 (0.13s)  better than main
+spots.html   edge           'Book now '                    main=1 pre=0 head=0 (0.12s)  better than main
+counts (head vs main): {'better than main': 19, 'same as main': 48}

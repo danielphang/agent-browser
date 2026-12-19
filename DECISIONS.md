@@ -2232,6 +2232,55 @@ Undo: revert 313acb1.
   Nits and proposals filed, not fixed here: #269 (upload pages outside the probe-wide checks; two proposals merged
   into one), #270 (V1), #271 (chrome_main_pid helper flake), #272 (RV2). RV1 is left as the file's convention.
 
+## #273 `wait --text` and whitespace (burn-down loop 4, 2026-12-07)
+- **Any run of whitespace matches one space, on both sides, by one rule.** The page text and the wanted string are
+  both collapsed in the isolated world with `.replace(/\s+/g, ' ')`, the page text with a space added at each end
+  first. Why: a name `snapshot` prints with one space (a no-break space, a `<br>`, two table cells in the page) timed
+  out. One rule on both sides keeps every match main made, since a substring of the raw text is still a substring once
+  both are collapsed the same way. Round 1 collapsed the wanted string with Python `split()`, which disagrees with JS
+  `\s` on U+FEFF and U+001C–U+001F, and three waits that pass on main timed out (`r1-verifier/compare.txt`). Edges
+  accepted: text now matches across a line or cell boundary (`spots Book`); a string copied from `snapshot` across
+  U+0085 or U+001C–U+001F still misses, as on main (`snapshot` splits names on them, JS `\s` does not). `abx text`
+  output is unchanged. Evidence: `evidence/issues/273-wait-text-whitespace/rf1-coder/compare.txt` (raw
+  `repro-main.txt`, `repro-fix.txt`).
+- **A space at an edge of the wanted string is kept (RV2-1, burn-down loop 5, 2026-12-18).** Review round 1 had the
+  wanted string trimmed, so that a string copied with a line break at the page's start or end still matched (RV1).
+  Review round 2 found that the trim also dropped a space the agent typed at an edge: `wait --text ' 4 spots'` exited
+  0 on a page with only `14 spots`, where main times out (`r2-review/trim-repro.txt`). Now the wanted string keeps its
+  edges, and the page text gets a space at each end instead: a space at an edge matches whitespace on the page or the
+  page's start or end, never the middle of a word. Evidence: `evidence/issues/273-wait-text-whitespace/c2-coder/`
+  (`red.txt`, `unit.txt`). Undo: revert the #273 squash commit.
+- **A unit test runs page JS in node (decided without the user).** `abx/tests/test_wait_text.py` answers each
+  `Runtime.evaluate` by running the expression abx sends in `node`, so the test checks what JS's `\s` really matches
+  rather than a Python model of it. The unit suite now needs `node` on PATH (README "Development"; GitHub's
+  ubuntu-latest image has it; locally fnm). Undo: revert the #273 squash commit.
+- **Test-line ruling (r2-verifier, burn-down loop 4, 2026-12-07): accepted.** `abx/tests/test_frames.py:93`, one
+  changed line in 2a11bfc2: the FakeChrome reader finds wait's string with `\.includes\(("…")` and no longer requires
+  the call to end the expression (`\)\s*$` dropped). Why it is not a weakening: the fake is a parser of the expression
+  abx sends, and the fix wave's expression ends in `.replace(/\s+/g, ' ').trim())`, so the anchored regex found no
+  string and answered every wait with the whole page text (truthy), which fails 6 frame tests at the head; the new
+  regex on main's code passes all 37, so the change alone moves no result, and on the head all 37 pass
+  (`evidence/issues/273-wait-text-whitespace/r2-verifier/test-change.txt`). Only the wait expression has
+  `.includes("`; the other `.includes(` calls in page.py take no string literal. No assertion changed. Undo: revert
+  2a11bfc2 together with 319efa6a.
+- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `abx/tests/test_slow_page.py`, three
+  changed lines in d8783c10. Main's #235 fake Chrome answered wait's expression only when it starts with
+  `(TEXT_JS).includes(`. The new fake answers any expression that holds `TEXT_JS` and `.includes(`, and reads the
+  JSON string right after the first `.includes(`. Why it is not a weakening: #273's expression starts with `(' ' + `,
+  so with the old fake `test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation` fails at the head; the
+  new fake passes all 9 tests on main's code, so the change alone moves no result; and the fake still decides by the
+  string, since that test fails when it asks for `took 18`, which the page does not have
+  (`evidence/issues/273-wait-text-whitespace/r4-verifier/ruling-mutations.txt`, variants A, B and C). `TEXT_JS` has
+  no `.includes(` of its own, so the first one is wait's. No assertion changed. Undo: revert d8783c10 together with
+  cda09b30.
+- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `stealth-check/t_abx.py`, the conflict
+  resolution in merge eca30258. The #273 check name moves from `ALL_CHECKS[176]` to the end of the list, and
+  `check_wait_spaces` reports it as `ALL_CHECKS[230]`. Why: main added checks that use indices 176 to 229. The name's
+  text is unchanged and every line from main is kept: at the head, index 230 is the #273 name and index 176 is main's
+  #274 name (`r4-verifier/t_abx-index-ruling.txt`, `r4-verifier/tests-untouched.txt`). Four integration runs at the
+  head report the #273 check PASS under that name (`r4-verifier/integration-flake.txt`). Undo: revert the #273
+  squash commit.
+
 ## Test-change ruling: abx/tests/CONTRACT.md:50 in #274 (2026-12-07, burn-down loop 4, r2 verifier)
 - **What.** Fix wave rf1 (4283f3c7, finding V2) adds the words `required, invalid,` to the `format_snapshot` row's
   states list, between `readonly` and `focused`. No other word on the line changes. It is the only removed or changed

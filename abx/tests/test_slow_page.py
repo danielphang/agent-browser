@@ -24,7 +24,7 @@ BROWSER = {"Target.getTargets": {"targetInfos": [{"targetId": "T", "type": "page
            "Target.attachToTarget": {"sessionId": "SID"}}
 BROWSER_SIDE = {"Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
                 "Input.dispatchMouseEvent", "Input.dispatchKeyEvent"}
-HAS = f"({TEXT_JS}).includes("
+HAS = ".includes("
 
 
 class Tab:
@@ -87,8 +87,8 @@ class Tab:
             value = {cli.DOC_JS: [self.doc, 200], SETTLE_JS: [self.url, len(text), "complete", 0],
                      "[location.href, document.title]": [self.url, title], cli.TRANSFER_JS: 1234, cli.AGE_JS: 5.0,
                      FRAMES_SEEN_JS: "", TEXT_JS: text}.get(expr)
-            if expr.startswith(HAS):
-                value = json.loads(expr[len(HAS):-1]) in text
+            if TEXT_JS in expr and HAS in expr:
+                value = json.JSONDecoder().raw_decode(expr, expr.index(HAS) + len(HAS))[0] in text
             elif expr.startswith("[document.title, "):
                 value = [title, []]
             result = {"result": {"value": value}}
