@@ -4564,3 +4564,31 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   print a `not reported` FAIL for the unreported label (`fail_unreported`, #270). The integration run was not
   repeated after the merge.
 - **Undo.** Revert the #334 squash commit.
+
+## #228: `type` refuses when the click puts the caret in a mention chip (2026-12-20, #228, burn-down loop 5, r1 coder)
+- **What.** `FOCUS_JS` reads the caret of a focused editor (contenteditable) from the editor's own root. When the caret
+  sits in a `contenteditable=false` part, such as a mention chip, it returns `a part of the field that takes no text`,
+  and `type` exits 1 `nothing typed (focus is on a part of the field that takes no text)` before any key, as it does
+  when the click leaves focus on `<body>`.
+- **Why.** On the issue's Chip field, main's `type` printed `ok` with the field unchanged in 3 of 10 runs. In each of
+  the 3, the press landed on the chip and Chrome put the caret inside the chip's text. `Meta+ArrowDown` left it there,
+  and the keys reached the editor with no `input` event. In the other 7 runs the caret sat in `Hi there ` after the
+  press, and the text landed at the end (`evidence/issues/228-chip-type-drop/r1-coder/main-vs-branch.txt`).
+- **Decided without the user: check the caret before the keys, and keep no text compare after them.** The issue
+  suggests comparing the field's text before and after typing. The reproduction shows one cause, the caret inside the
+  chip, and abx can read it before any key, so a refusal sends the page no key. A compare after typing would first
+  send the keys into the chip. A page that drops text for another reason, such as a cancelled `beforeinput` or a full
+  field, is outside this change. To undo, revert the #228 squash commit.
+- **Decided without the user: no second click.** `type` does not click again elsewhere in the field. The error names
+  the case, and SKILL.md says to run the same `type` again, because each click lands at a new random point in the
+  field. In the branch's 10 runs on the Chip field, 6 typed and 4 refused. On chip.html's Reply field, whose chip
+  spans the whole band a click lands in, every run refuses.
+- **Shadow roots.** The document reports a caret inside an open shadow root as the host's position (`body@9` in
+  `r1-coder/repro/spike-main.jsonl`), so `FOCUS_JS` asks the editor's root node, the document or the shadow root.
+- **Not a tell.** No new CDP method and no new input. `FOCUS_JS` already ran in the isolated world after the click; it
+  now also reads the selection there. The change only withholds keys.
+- **Test files.** The tests commit adds `stealth-check/www/chip.html` and three checks (266 to 268) to
+  `stealth-check/t_abx.py`. It changes and removes no test line, and the fix commit touches no test file
+  (`r1-coder/tests-diff.txt`). Added lines need no ruling.
+- **Evidence.** `r1-coder/repro/` (the reproduction and the shadow-root spike), `r1-coder/red.txt`,
+  `r1-coder/green-checks.txt`, `r1-coder/main-vs-branch.txt`, `r1-coder/integration.txt`.
