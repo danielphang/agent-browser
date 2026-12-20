@@ -1,0 +1,1 @@
+First branch run of repro.py. Its last expectation was wrong: it required one scrollY across all three sliders, but each `click` wheels the page to its own thumb (1022 for Max price, 1226/1271 for Distance). Within each slider the probe scrollY never changed during the keys. repro.py now checks scrollY per slider; repro-branch.txt is the rerun.
