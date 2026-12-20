@@ -48,6 +48,11 @@ lets it go. They pass on the branch and fail with main's abx (`r1-coder/red-inte
 seven cases in `test_new_tab_loading.py` fail on main (`r1-coder/red.txt`). The three cases the fix wave added fail
 at 79151375, the tree before the fix wave (`rf1-coder/red.txt`).
 
+After the fix wave, the r2 verifier reran all 15 probe cases on main b9638e64 and on the branch at 37c6978d
+(`r2-verifier/repro/main-vs-branch.txt`). Output differs only in the 7 cases whose new tab has no page yet. In the
+r2 verifier's integration run, checks 259 and 260 pass and the run has 258 PASS and 0 FAIL
+(`r2-verifier/integration/integration.txt`, lines 224-225).
+
 ## Decisions made without you
 
 - A new tab whose link answers 204 No Content never commits a page. Chrome keeps the same empty document and history
@@ -59,19 +64,48 @@ at 79151375, the tree before the fix wave (`rf1-coder/red.txt`).
   (`r1-coder/red-text-held.txt`).
 - Two existing test files gained lines and lost none. The fake tab in `test_open_url.py` answers
   `Page.getNavigationHistory`, and `test_slow_page.py` has the `text` case above.
+- The new `text` case in `test_slow_page.py` went in above the last line of the older `snapshot` case, so the older
+  case lost its `assert "not responding" not in out[0]`. The diff shows added lines only. The r2 verifier ruled it
+  accepted: the older case's remaining assert already rules that message out (`r2-verifier/tests-untouched.txt`).
+- The six open nits went to a follow-up issue (#416) at the merge, without a fix wave.
 
-All four are recorded in DECISIONS.md. The fix wave's three cases in `test_new_tab_loading.py` are added lines only.
+All six are recorded in DECISIONS.md. The fix wave's three cases in `test_new_tab_loading.py` are added lines only.
+
+## Deferred
+
+The follow-up issue (#416) holds every finding still open, each with its claim, evidence path and suggested fix:
+
+- Put the moved `not responding` assert back in the older `test_slow_page.py` case (`r2-verifier/tests-untouched.txt`).
+- In a tab that is not new, while Chrome holds a slow page, `text` gives the new-tab message and `snapshot` the #235
+  message (R2-1, `r2-verifier/repro/held90-branch.txt`).
+- SKILL.md does not say a slow download through a new tab shows as a tab still loading (V3,
+  `r2-verifier/repro/main-vs-branch.txt`).
+- Review nits on a test docstring, the two spellings of an unknown URL and a DESIGN-abx.md sentence (RV1 to RV3,
+  `r1-review/verdict.json`).
+
+The review nit that this report's tables stopped at the fix wave (RV4) is fixed here. A popup its opener fills in
+later still reads as about:blank on main and on the branch; it is a separate bug (#415), seen by the r1 verifier
+(`r1-verifier/repro/vprobe-main.txt`, case openset).
 
 ## Unproven or not exercised
 
 - Focus and frontmost checks did not run in any integration run: the screen was locked
-  (`rf1-coder/integration/screen-state.txt`). That includes the focus-restore check after the #336 click.
+  (`r2-verifier/integration/screen-state.txt`). That includes the focus-restore check after the #336 click. The diff
+  changes `switch_to`, which runs when an act adopts a new tab, and the `back` line that also reads the frontmost app
+  for `restore_front`.
 - The r1 integration runs each had one FAIL, the #34 popup check, a flake by the workflow's rule (3 of 3 repeats pass;
-  `r1-coder/flake34/repeats.txt`). The fix wave's run had no FAIL (`rf1-coder/integration/integration.txt`).
+  `r1-coder/flake34/repeats.txt`). The fix wave's runs had no FAIL (`rf1-coder/integration/integration.txt`,
+  `r2-verifier/integration/integration.txt`).
 - The fix depends on Chrome giving the empty first document a history entry with no URL, and on Chrome listing a tab
   a page script opened at "". The probes saw that on Chrome 159.0.8154.112 only.
-- The r1 verifier's doc note on a slow download through a new tab (V3, a nit) was not part of the fix wave, and
-  SKILL.md does not cover that case yet.
+- The reviewer did not run the integration test; the code it read is the code the r2 verifier's run tested.
+
+## Gatekeeper
+
+`r1-gatekeeper/gates.txt` holds the gate of every round: r1 coder `pass`, r1 verifier `pass-with-fixes`, rf1 coder
+`pass`, r2 verifier `pass`, r1 review `pass`. Neither the last verifier nor the last reviewer has an open blocking
+finding or a failed check. `git merge origin/main` found the branch up to date with main b9638e64.
+The full unit suite on the branch after that merge passed: 1027 passed, exit 0 (`r1-gatekeeper/rebased-tests.txt`).
 
 ## Checks
 
@@ -122,3 +156,29 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | main vs branch on a real Chrome 159 (CDP 9342, local site 8792), the r1 verifier's probe for cases jsopen, nocontent, blank, aboutblank and fresh: jsopen prints `new tab: ?` and `closed tab: ?` (r1: an empty URL; main: about:blank); nocontent and blank print the new error on snapshot and text and name the tab's URL; aboutblank and 10 fresh agents print the same on main and branch | pass | `rf1-coder/repro/main-vs-branch.txt` |
 | red: at 79151375 (the tree before the fix wave) the 3 new cases fail: the click prints `new tab: ` with no URL, and snapshot and text in a tab with no page give the #235 message, which does not name a link that led to no page; the 7 earlier cases pass | pass | `rf1-coder/red.txt` |
 | tests-untouched: git diff 910c3b66 37c6978d -- abx/tests stealth-check/t_abx.py adds 103 lines (test_new_tab_loading.py +28 in the fix wave, test_open_url.py +2, test_slow_page.py +8, t_abx.py +65) and removes or changes none; no merge commits | pass | `rf1-coder/tests-untouched.txt` |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (12 NOT EXERCISED lines, including the focus restore after the #336 click)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 37c6978d (HEAD 89d39370 adds evidence only): 1027 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at HEAD, lane A (CDP 9335, web 8771-8780), screen locked, load 3.54 3.94 4.32: 258 PASS, 0 FAIL, 12 not exercised, exit 0 | pass | `r2-verifier/integration/integration.txt` |
+| focus and frontmost checks of the integration run (12 NOT EXERCISED lines, including the focus restore after the #336 click) | not-exercised | screen locked: integration/screen-state.txt shows com.apple.loginwindow frontmost |
+| issue proof (Done-when 2), integration lines 224-225: click on a target=_blank link whose site holds the page prints `new tab: http://127.0.0.1:8780/held` and `url=? (page still loading; run snapshot)`, no about:blank; snapshot exits 1 with the new `still loading, or the link ... led to no page` error; after the site answers, `wait --text` exits 0 with url=http://127.0.0.1:8780/held | pass | `r2-verifier/integration/integration.txt` |
+| tests-untouched: since tests commit 910c3b66 the branch adds 103 test lines and removes none, no merge commits; the fix wave adds 28 lines to test_new_tab_loading.py only. One assert line moved out of an existing test_slow_page.py case by r1's insertion (ec531b80) is ruled in DECISIONS.md (r2 verifier ruling, accepted) | pass | `r2-verifier/tests-untouched.txt` |
+| main-vs-branch regression run on a real Chrome (CDP 9342, local site 8792), main b9638e64 vs branch 37c6978d from git archive, all 15 cases (the r1 verifier's 14 plus held): output differs only in the 7 cases whose new tab has no page yet (blank, arrive, leave, jsopen, opener, dlslow, nocontent); aboutblank, fresh (10 agents), refused, download, openset, openempty, linkblank and held print the same on both | pass | `r2-verifier/repro/main-vs-branch.txt` |
+| V1 re-check (fix wave): a window.open() tab prints `new tab: ?` and `back` prints `closed tab: ?` (r1: empty URL; main: about:blank); snapshot and text there exit 1 with the new error | pass | `r2-verifier/repro/vprobe-branch.txt` |
+| V2 re-check (fix wave): a target=_blank link to a 204 prints `new tab: SITE/204`, `url=?`; snapshot and text exit 1 `the page is still loading, or the link that opened this tab led to no page — ...; abx back closes a tab a link opened`; back prints `closed tab: SITE/204` and returns to the opener | pass | `r2-verifier/repro/vprobe-branch.txt` |
+| held90 (same tab, page sent after 90 s): main `text` exits 0 after 45 s with no text; branch `text` exits 1 after 15 s with the new error and `snapshot` exits 1 with the #235 message; back works on both | pass | `r2-verifier/repro/held90-branch.txt` |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py and the issue's proof (checks 259, 260)"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 34e8a174 (code tree 37c6978d plus evidence commits): 1027 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched: git diff 910c3b66 HEAD -- abx/tests stealth-check/t_abx.py adds 103 lines and removes none; no merge commits. The one moved assert in test_slow_page.py is ruled in DECISIONS.md (r2 verifier) | pass | `r1-review/tests-untouched.txt` |
+| integration t_abx.py and the issue's proof (checks 259, 260) | not-exercised | reviewer did not run it; HEAD differs from the r2 verifier's run only by evidence files. Read ../r2-verifier/integration/integration.txt:224-225: both #336 checks PASS (click prints `new tab: http://127.0.0.1:8780/held` and `url=? (page still loading; run snapshot)`; snapshot exits 1 with the new error; wait --text exits 0 with url=.../held) |

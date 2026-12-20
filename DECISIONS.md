@@ -4415,3 +4415,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   Both cases pass at `37c6978d` (`r2-verifier/unit.txt`). Putting the line back in the older case adds one line and
   needs no ruling; the r2 verifier proposed it as a follow-up.
 - **Undo.** Revert the #336 squash commit.
+
+## #336: open nits go to a follow-up issue at the merge (2026-12-20, #336, burn-down loop 5, gatekeeper)
+- **What.** PR #414 merges with six nits open and no blocking or should-fix finding: the moved `not responding`
+  assert in `test_slow_page.py` (r2 verifier), the two messages for one held page (R2-1), the slow-download note in
+  SKILL.md (V3), and the review nits RV1 to RV3. The follow-up issue (#416) lists each with its claim, evidence path
+  and suggested fix. The review nit on stale report tables (RV4) is fixed: the gatekeeper regenerated `REPORT.md`.
+- **Why.** The loop cap was not reached, and the merge rule sends only should-fix findings to a fix wave. A wave for
+  nits alone would rerun the verifier and reviewer rounds for wording and docstrings.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-gatekeeper/gates.txt`, `r2-verifier/verdict.json`,
+  `r1-review/verdict.json`.
+- **Undo.** Fix the items in the follow-up issue (#416).
