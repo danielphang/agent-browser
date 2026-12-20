@@ -1,0 +1,84 @@
+$ cd abx && uv run pytest -q   (HEAD 2f200b32 + the new tests, before the fix)
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+................................................F....................... [ 41%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+.......FF............................................................... [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_____________________ test_back_goes_back_in_a_crashed_tab _____________________
+
+hung_page = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2782/test_back_goes_back_in_a_crash0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b94b540>
+capsys = <_pytest.capture.CaptureFixture object at 0x10bcd2cd0>
+
+    def test_back_goes_back_in_a_crashed_tab(hung_page, monkeypatch, capsys):
+        monkeypatch.setitem(globals(), "PAGE", CrashedWithHistory(crashed=True))
+        code, out = run_abx(["back"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again']
+E       assert (1, 'error: t...e page again') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_hung_page.py:174: AssertionError
+_ test_back_leaves_a_page_whose_site_never_answers_for_the_entry_before_the_one_chrome_shows _
+
+fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10c5e23e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10c209cd0>
+
+    def test_back_leaves_a_page_whose_site_never_answers_for_the_entry_before_the_one_chrome_shows(fake_chrome, capsys):
+        """The tab shows NEXT (history entry 2, current) while a navigation to START never commits. Chrome's history still
+        marks NEXT current, so back goes to entry 1, as Chrome's Back button does. Main exits 1 `the page is still loading`
+        without navigating."""
+        fake_chrome(GoingBack(NEXT, START, commit_s=None, pending=True))
+        code, out = run_abx(["back"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert (1, 'error: t... in a moment') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_slow_page.py:255: AssertionError
+_ test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way _
+
+fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10c277a60>
+capsys = <_pytest.capture.CaptureFixture object at 0x10c1fafd0>
+
+    def test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way(fake_chrome, capsys):
+        """As `open` does after Page.navigate: unreadied, the page back shows starts hidden and reads a 0x0 window, a
+        headless trait (TELLS A12)."""
+        tab, sent = GoingBack(NEXT, START, commit_s=None, pending=True), []
+        handle = tab.handle
+    
+        def recorded(ws, msg):
+            sent.append(msg["method"])
+            return handle(ws, msg)
+        tab.handle = recorded
+        fake_chrome(tab)
+        code, out = run_abx(["back"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert (1, 'error: t... in a moment') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_slow_page.py:271: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_back_goes_back_in_a_crashed_tab - Assert...
+FAILED tests/test_slow_page.py::test_back_leaves_a_page_whose_site_never_answers_for_the_entry_before_the_one_chrome_shows
+FAILED tests/test_slow_page.py::test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way
+3 failed, 1027 passed in 176.96s (0:02:56)
+exit 1

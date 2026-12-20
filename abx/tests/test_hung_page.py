@@ -27,6 +27,7 @@ class PageSession:
 
     def __init__(self, crashed):
         self.crashed, self.url, self.sent = crashed, None, []
+        self.age = 0.0
 
     def answer(self, msg):
         method, params = msg["method"], msg.get("params", {})
@@ -44,6 +45,8 @@ class PageSession:
             return {"result": {"executionContextId": 1}}
         if method != "Runtime.evaluate":
             return {"result": {}}
+        if params["expression"] == cli.AGE_JS:
+            return {"result": {"result": {"value": self.age}}}
         value = {cli.DOC_JS: [2.0, 200], SETTLE_JS: [self.url, 4, "complete", 0],
                  "[location.href, document.title]": [self.url, "Probe"]}.get(params["expression"], ["Probe", []])
         return {"result": {"result": {"value": value}}}
@@ -150,3 +153,63 @@ def test_a_command_judges_a_crashed_tab_with_one_screenshot(crashed_tab, capsys)
     assert code == 1
     assert out[0].startswith('error: the tab crashed ("Aw, Snap!")')
     assert crashed_tab.sent.count("Page.captureScreenshot") == 1
+
+
+class CrashedWithHistory(PageSession):
+    """#334: a crashed tab with a previous page. The browser answers Page.navigateToHistoryEntry and goes back, as it
+    does Page.navigate (evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt, case K)."""
+
+    def answer(self, msg):
+        if msg["method"] == "Page.getNavigationHistory":
+            self.sent.append(msg["method"])
+            return {"result": {"currentIndex": 1,
+                               "entries": [{"id": 1, "url": URL}, {"id": 2, "url": "http://127.0.0.1/"}]}}
+        if msg["method"] == "Page.navigateToHistoryEntry":
+            self.sent.append(msg["method"])
+            self.url = {1: URL}[msg["params"]["entryId"]]
+            return {"result": {}}
+        return super().answer(msg)
+
+
+def test_back_goes_back_in_a_crashed_tab(hung_page, monkeypatch, capsys):
+    monkeypatch.setitem(globals(), "PAGE", CrashedWithHistory(crashed=True))
+    code, out = run_abx(["back"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert f"url={URL} title=Probe" in out
+
+
+class BackToAPacedSite(PageSession):
+    """V334-1: a tab still loading or crashed on busy.test, after a page of shop.test, a site abx paces (it never paces
+    127.0.0.1). While it holds a loading tab's calls, Chrome answers its screenshot (#235). `age` is what the page
+    `back` lands on reads on its own clock: a minute when the back/forward cache restores it, since it began before the
+    command, and 0 when the site sends it again (evidence/issues/334-back-while-loading/rf1-coder/repro/)."""
+
+    def __init__(self, crashed, age):
+        super().__init__(crashed)
+        self.age = age
+
+    def answer(self, msg):
+        method = msg["method"]
+        if method == "Page.getNavigationHistory":
+            return {"result": {"currentIndex": 1, "entries": [{"id": 1, "url": "http://shop.test/list"},
+                                                               {"id": 2, "url": "http://busy.test/x"}]}}
+        if method == "Page.navigateToHistoryEntry":
+            self.url = "http://shop.test/list"
+            return {"result": {}}
+        if method == "Page.captureScreenshot" and self.url is None and not self.crashed:
+            return {"result": {"data": ""}}
+        return super().answer(msg)
+
+
+@pytest.mark.parametrize("crashed", [False, True], ids=["loading", "crashed"])
+@pytest.mark.parametrize("age, streak", [(60_000.0, {"shop.test": 1}), (0.0, {})], ids=["restored", "sent"])
+def test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent(
+        hung_page, monkeypatch, capsys, crashed, age, streak):
+    """shop.test answered 429 once (streak 1). A page the back/forward cache restores sent nothing, so the streak stays
+    and the next 429 there waits twice as long. A page the site sends again is its 200, which ends the streak."""
+    (hung_page / "pacing.json").write_text(json.dumps({"backoff": {"shop.test": 1}}))
+    monkeypatch.setitem(globals(), "PAGE", BackToAPacedSite(crashed, age))
+    code, out = run_abx(["back"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert "url=http://shop.test/list title=Probe" in out
+    assert json.loads((hung_page / "pacing.json").read_text())["backoff"] == streak

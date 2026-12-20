@@ -1,0 +1,6 @@
+$ git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git log --merges --oneline 57468723..HEAD
+$ git diff --stat 57468723 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_hung_page.py | 40 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 40 insertions(+)

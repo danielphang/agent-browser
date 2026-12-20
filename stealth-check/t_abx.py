@@ -703,6 +703,8 @@ ALL_CHECKS = [
     "URL; each row whose url differs from the row before it is a click, press or select (#359)",
     "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
     "probe-wide checks cover them (#359)",
+    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
+    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
     "autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style "
     "combobox whose options have no role), `wait --text \"San Francisco\"`, `snapshot`, then `click` the `San "
     "Francisco, CA (SFO)` line that snapshot lists (an option, a StaticText): every command exits 0, the page shows "
@@ -1469,6 +1471,20 @@ def check_leave_loading():
         tid = json.loads((home / "agents" / "leave.json").read_text())["targetId"]
         with suppress(OSError):  # test cleanup only
             DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        # #334: `back` in a tab still loading goes to the entry before the one Chrome's history marks current, the page
+        # the tab still shows. Own agent and ABX_HOME, so its window's history holds only /a and /b
+        bhome = RUN / "home-leave-back"
+        benv = dict(ENV, ABX_AGENT="leaveback", ABX_HOME=str(bhome))
+        steps = [abx("open", site + path, env=benv) for path in ("/a", "/b", "/never")]
+        b = abx("back", env=benv)
+        check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
+              and steps[2].line1.startswith("error: the page is still loading")
+              and b.code == 0 and b.line1 == "ok" and f"url={site}/a " in b.out,
+              f"open /a, /b, /never exits={[s.code for s in steps]} ({steps[2].secs:.1f}s); back exit={b.code} "
+              f"({b.secs:.1f}s) out={b.out.strip()[:200]!r}", "#334")
+        btid = json.loads((bhome / "agents" / "leaveback.json").read_text())["targetId"]
+        with suppress(OSError):  # test cleanup only
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{btid}", timeout=5).read()
     finally:
         srv.shutdown()
 
@@ -2230,7 +2246,7 @@ def check_autocomplete():
                             "left": [na for _, na, _, _ in refs(z.out) if na in san_f[1:]],
                             "before": page(a.out).get("Picks"), "after": page(z.out).get("Picks"),
                             "pick": f"{field.lower()}:SFO", "keys": list("San F")})
-    check(ALL_CHECKS[265], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
+    check(ALL_CHECKS[266], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
                                for r in clicked),
           f"runs={[{k: r[k] for k in ('tag', 'exits', 'shows', 'held', 'left')} for r in clicked]}",
           "#356 autocomplete journey")
@@ -2250,7 +2266,7 @@ def check_autocomplete():
                       "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
                       "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
                       "keys": [*"San F", "ArrowDown", "Enter"]})
-    check(ALL_CHECKS[266], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
+    check(ALL_CHECKS[267], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
                                and r["shows"] == shows and r["held"] for r in keyed),
           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'marked', 'shows', 'held')} for r in keyed]}",
           "#356 autocomplete journey, keyboard")
@@ -2270,7 +2286,7 @@ def check_autocomplete():
                     "shows": page(z.out).get("Stopover"), "before": page(a.out).get("Picks"),
                     "after": page(z.out).get("Picks"), "pick": "via:SFO",
                     "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
-    check(ALL_CHECKS[267], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+    check(ALL_CHECKS[268], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'shows')} for r in via]}",
           "#356 autocomplete journey, datalist")
     time.sleep(1.5)  # the last load's probe post
@@ -2281,7 +2297,7 @@ def check_autocomplete():
         r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
         r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
             and all(e["tr"] for e in x.get("inputEv", []))
-    check(ALL_CHECKS[268], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+    check(ALL_CHECKS[269], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
                                and r["after"] == r["pick"] for r in loads),
           f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
           "#356 autocomplete journey; C1")

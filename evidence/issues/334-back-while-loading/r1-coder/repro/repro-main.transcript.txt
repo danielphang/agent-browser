@@ -1,0 +1,157 @@
+[main] open
+$ abx open http://127.0.0.1:8793/a
+[exit 0] [4.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/a title=/a
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx
+Installed 7 packages in 7ms
+
+[main] open
+$ abx open http://127.0.0.1:8793/b
+[exit 0] [1.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/b title=/b
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] open
+$ abx open http://127.0.0.1:8793/never
+[exit 1] [30.29s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] open
+$ abx back
+[exit 1] [30.31s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] click
+$ abx open http://127.0.0.1:8793/a
+[exit 0] [1.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/a title=/a
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] click
+$ abx open http://127.0.0.1:8793/b
+[exit 0] [1.15s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/b title=/b
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] click
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8793/b · /b
+- StaticText "/b" [e10]
+- link "Never page" [e11] -> http://127.0.0.1:8793/never
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] click
+$ abx click e11
+[exit 0] [61.56s]
+--- stdout
+ok
+settle: timeout
+url=? (page still loading; run snapshot)
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] click
+$ abx back
+[exit 1] [30.31s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] pback
+$ abx open http://127.0.0.1:8793/a
+[exit 0] [1.25s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/a title=/a
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] pback
+$ abx open http://127.0.0.1:8793/once
+[exit 0] [1.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/once title=/once
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] pback
+$ abx open http://127.0.0.1:8793/c
+[exit 0] [1.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/c title=/c
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] pback
+$ abx back
+[exit 0] [60.82s]
+--- stdout
+ok
+settle: timeout
+url=? (page still loading; run snapshot)
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] pback
+$ abx back
+[exit 1] [30.30s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] crash
+$ abx open http://127.0.0.1:8793/a
+[exit 0] [1.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/a title=/a
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] crash
+$ abx open http://127.0.0.1:8793/b
+[exit 0] [1.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/b title=/b
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+[main] crash
+$ abx back
+[exit 1] [15.15s]
+--- stdout
+error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again
+--- stderr
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+

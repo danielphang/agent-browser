@@ -243,7 +243,7 @@ class Run:
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
         self.started = time.monotonic()  # a document begun before this was not fetched by this command (check_status)
-        self.unready = False  # the act could not ready the tab (crashed #289, loading #235): `open` does it later
+        self.unready = False  # the act could not ready the tab (crashed #289, loading #235): `open`/`back` do it later
         self.downloads = []  # (Page.downloadWillBegin params, session id) of each file Chrome began to save (#290)
 
     async def main(self):
@@ -336,9 +336,10 @@ class Run:
         one it opened (never in an opener its tab closed back to: that page came before the act, #146), then for a
         challenge. The pointer rests in the document it last moved in (`mouse_doc`); any other has not seen it (#183).
         In a crashed tab ("Aw, Snap!", #289), or one Chrome holds while a slow site's page is on its way (#235), nothing
-        in the page answers, but the browser still navigates it, so `open` goes on there without the old page. A tab
-        that closes before `fn` reaches its settle closed while abx was still sending the action: abx continues in the
-        opener but cannot tell how much of the action reached the page, so it never reports `ok` (#146)."""
+        in the page answers, but the browser still navigates it, so `open` and `back` go on there without the old page
+        (#334). A tab that closes before `fn` reaches its settle closed while abx was still sending the action: abx
+        continues in the opener but cannot tell how much of the action reached the page, so it never reports `ok`
+        (#146)."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
         tab = self.tab
@@ -346,7 +347,7 @@ class Run:
             doc, start_status = await tab.read(DOC_JS, [None, 0], 0)
             await self.ready_tab()
         except (Crashed, Loading):
-            if kind != "open":
+            if self.args.command not in ("open", "back"):
                 raise
             doc, start_status, self.unready = None, 0, True
         tab.new_doc = doc is None or doc != self.state.get("mouse_doc")
@@ -496,14 +497,15 @@ class Run:
         A document the site did not send for this act is no answer from it (#285): one at a URL with no host
         (about:blank, a file:// page; #175), one from Chrome's cache, or one the back/forward cache restored. A restore
         reads older than the document the act left; as that order spans two renderer processes, the document's own
-        clock confirms it began before this command. Holds and streaks stay as they were."""
+        clock confirms it began before this command. Where `open` or `back` went on in a tab it could not read
+        (`unready`, #334), that clock alone decides. Holds and streaks stay as they were."""
         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
         if doc == doc_before:
             return
         # act's url read may have timed out mid-load ("url=?"); never hold domain ""
         url = self.url or (await self.tab.location())[0]
         self.status, domain = status, pace.domain_of(url) if url else self.domain
-        restored = (doc_before is not None and doc < doc_before
+        restored = ((self.unready or (doc_before is not None and doc < doc_before))
                     and await self.tab.read(AGE_JS, 0) > 1000 * (time.monotonic() - self.started))
         sent = domain and not restored and await self.tab.read(TRANSFER_JS, None) != 0
         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
@@ -866,6 +868,8 @@ class Run:
         async def go():
             h = await self.tab.send("Page.getNavigationHistory")
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+            if self.unready:
+                await self.ready_tab()
             await self.settle()
         await self.act("act", go, pace.domain_of(prev["url"]))
 

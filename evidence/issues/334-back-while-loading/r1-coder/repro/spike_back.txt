@@ -1,0 +1,38 @@
+$ uv run --project abx python evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.py
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-334/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-334/abx
+Installed 7 packages in 12ms
+chrome=Chrome/159.0.8154.112
+=== L a link click on /p?L1 to /never is pending (history before: /p?L0, /p?L1)
+  L pending: history (0.000s) currentIndex=2 urls=['about:blank', '/p?L0', '/p?L1']; target url=/p?L1
+  L: navigateToHistoryEntry(/p?L0) answered in 0.003s {}
+  L: focus emulation sent right after: answered in 0.000s {}
+  L: read posted before the back: (0.003, {'executionContextId': 4})
+  L 3 s after: history (0.000s) currentIndex=1 urls=['about:blank', '/p?L0', '/p?L1']; target url=/p?L0
+  L: page reads [href, hidden, outerWidth] = (0.001, {'result': {'type': 'object', 'value': ['http://127.0.0.1:8792/p?L0', False, 1200]}})
+=== T a typed Page.navigate from /p?T1 to /never?T is pending (as after `abx open` exits 1)
+  T pending: history (0.000s) currentIndex=2 urls=['about:blank', '/p?T0', '/p?T1']; target url=/never?T
+  T: navigateToHistoryEntry(/p?T0) answered in 0.001s {}
+  T: focus emulation sent right after: answered in 0.000s {}
+  T: read posted before the back: (0.002, {'executionContextId': 4})
+  T 3 s after: history (0.000s) currentIndex=1 urls=['about:blank', '/p?T0', '/p?T1']; target url=/p?T0
+  T: page reads [href, hidden, outerWidth] = (0.001, {'result': {'type': 'object', 'value': ['http://127.0.0.1:8792/p?T0', False, 1200]}})
+=== H a back from /p?H2&cookie to /once?H1 is pending (its second fetch never answers)
+  H pending: history (0.000s) currentIndex=2 urls=['about:blank', '/p?H0', '/once?H1', '/p?H2&cookie']; target url=/p?H2&cookie
+  H: navigateToHistoryEntry(/p?H0) answered in 0.002s {}
+  H: focus emulation sent right after: answered in 0.003s {}
+  H: read posted before the back: (0.003, {'executionContextId': 5})
+  H 3 s after: history (0.000s) currentIndex=1 urls=['about:blank', '/p?H0', '/once?H1', '/p?H2&cookie']; target url=/p?H0
+  H: page reads [href, hidden, outerWidth] = (0.001, {'result': {'type': 'object', 'value': ['http://127.0.0.1:8792/p?H0', False, 1200]}})
+=== K the renderer of /p?K1 crashed (Page.crash, test-only); history before: /p?K0, /p?K1
+  Page.crash: (2.012, 'TIMEOUT')
+  K pending: history (0.000s) currentIndex=2 urls=['about:blank', '/p?K0', '/p?K1']; target url=/p?K1
+  K: navigateToHistoryEntry(/p?K0) answered in 0.003s {}
+  K: focus emulation sent right after: answered in 0.031s {}
+  K: read posted before the back: (0.002, {'code': -32000, 'message': 'Target crashed'})
+  K 3 s after: history (0.001s) currentIndex=1 urls=['about:blank', '/p?K0', '/p?K1']; target url=/p?K0
+  K: page reads [href, hidden, outerWidth] = (0.001, {'result': {'type': 'object', 'value': ['http://127.0.0.1:8792/p?K0', False, 1200]}})
+server hits: [(0.0, '/p?L0'), (0.8, '/p?L1'), (1.7, '/never?link'), (6.9, '/p?T0'), (7.7, '/p?T1'), (8.5, '/never?T'), (13.7, '/p?H0'), (14.5, '/once?H1'), (15.4, '/p?H2&cookie'), (16.2, '/once?H1'), (18.2, '/p?H0'), (21.4, '/p?K0'), (22.2, '/p?K1'), (26.1, '/p?K0')]
+exit 0
