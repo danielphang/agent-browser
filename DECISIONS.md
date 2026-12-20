@@ -4336,3 +4336,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/362-wizard-journey/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the five nits under #407.
+
+## #359: the shop check clicks Add to cart once, after its no-request check (2026-12-19, #359, burn-down loop 5, r1 coder)
+- **What.** `check_shop` in `stealth-check/t_abx.py` stops both journey runs on `shop/product.html?id=37`, then reads
+  the server's request log, which must hold no request for `shop/cart.html`. It then picks Size 10 and clicks Add to
+  cart once on the last run's product page, and the log must hold one GET,
+  `/shop/cart.html?product=37&size=10`.
+- **Why.** The issue's journey stops before Add to cart, and its proof is a request the log does not hold. A log
+  that never records `shop/cart.html` would pass that check too. The one click shows that the log records an add
+  from this page. The same reasoning made `check_wizard` click Submit once (#362).
+- **Evidence.** `evidence/issues/359-shop-journey/r1-coder/trial.txt` (check 259) and `mutation.txt` (a product page
+  that sends the GET on load fails check 259).
+- **Undo.** Delete the snapshot, the Size select and the Add to cart click after the two runs in `check_shop`, and
+  keep `held == []` as check 259's only condition.
