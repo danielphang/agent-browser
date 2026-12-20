@@ -4,6 +4,9 @@
      in (20-80 % of the box); in Note the chip comes first and the click lands on the text after it. Chip is the #170
      r2 verifier's field (evidence/issues/170-type-appends/r2-verifier/www/edges.html), where a click can land on
      either. Shadow reply and Shadow note repeat Reply and Note inside an open shadow root. -->
+<!-- Keys is Reply on a page that inserts each printable key itself from keydown, as the #228 r1 verifier's keyins
+     editor does (evidence/issues/228-chip-type-drop/r1-verifier/www/hunt.html): the keys land with the caret in the
+     chip. -->
 <style>body{margin:16px} .ed{display:inline-block;white-space:nowrap;font-family:-apple-system,sans-serif;
 border:1px solid #888;font-size:20px;padding:2px 0} .ed span{background:#e3ecfa} .row{margin:12px 0}</style>
 <body>
@@ -12,7 +15,14 @@ border:1px solid #888;font-size:20px;padding:2px 0} .ed span{background:#e3ecfa}
 <div class=row><div id=note class=ed contenteditable role=textbox aria-label="Note"><span contenteditable=false>@Bob</span> see you at the golf course</div></div>
 <div id=chip contenteditable role=textbox aria-label="Chip" style="width:7em;border:1px solid #888">Hi there <span contenteditable=false>@Bob</span></div>
 <div id=host></div>
+<div class=row><div id=keys class=ed contenteditable role=textbox aria-label="Keys">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div></div>
 <script>
+const keys = document.getElementById('keys');
+keys.addEventListener('keydown', e => {
+  if (e.key.length !== 1 || e.metaKey) return;
+  e.preventDefault();
+  keys.append(e.key === ' ' ? '\u00a0' : e.key);
+});
 const root = document.getElementById('host').attachShadow({mode: 'open'});
 root.innerHTML = '<style>' + document.querySelector('style').textContent + '</style>'
   + '<div class=row><div class=ed contenteditable role=textbox aria-label="Shadow reply">Hi <span contenteditable=false>'

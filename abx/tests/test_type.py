@@ -22,6 +22,7 @@ class FakeCDP:
         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
                         page.SCROLLER_JS: None}
         self.answers[cli.DOC_JS] = [1.0, 200]
+        self.answers[getattr(page, "CHIP_CARET_JS", None)] = None
         self.sent = []
 
     async def send(self, method, params=None, session_id=None, **kw):
@@ -468,3 +469,39 @@ def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, t
     run_type_settling(monkeypatch, tmp_path, cdp, "San F")
     assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F"
     assert cdp.sent[-1] == ("Input.dispatchKeyEvent", cdp.keyed[-1][1]) and cdp.polls == []
+
+
+# ---- #228: a click on a mention chip can leave the caret where no key inserts text -----------------------------------
+# A fifth question to the page, asked after the end chord: the focused editor's text when its caret sits in a
+# contenteditable=false part, such as a mention chip, else None (CHIP_CARET_JS). The keys go out either way. Asked again
+# after them, the same text means no key landed. Main asks no such question.
+CHIP_CARET = getattr(page, "CHIP_CARET_JS", None)
+
+
+class ChipCDP(FakeCDP):
+    """The click put the caret in a chip of an editor that reads `Hi @Bob`. Chrome inserts no key there; a page that
+    inserts each key itself (`inserts`) appends the key's text."""
+    def __init__(self, inserts):
+        super().__init__()
+        self.inserts = inserts
+        self.answers[CHIP_CARET] = "Hi @Bob"
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "Input.dispatchKeyEvent" and self.inserts:
+            self.answers[CHIP_CARET] += (params or {}).get("text", "")
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_keys_that_leave_a_chip_editor_unchanged_are_reported_as_nothing_typed(monkeypatch, tmp_path, clear):
+    cdp = ChipCDP(inserts=False)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, " yo", *clear)
+    assert str(e.value) == "nothing typed (focus is on a part of the field that takes no text)"
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " yo"
+
+
+def test_a_page_that_inserts_the_keys_itself_with_the_caret_in_a_chip_gets_them_typed(monkeypatch, tmp_path):
+    cdp = ChipCDP(inserts=True)
+    run_type(monkeypatch, tmp_path, cdp, " yo")
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " yo"
