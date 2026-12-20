@@ -4336,3 +4336,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/362-wizard-journey/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the five nits under #407.
+
+## #312: `type` refuses a date or time field whose page hides every part (2026-12-20, #312, burn-down loop 5, r1 coder)
+- **What.** When `STYLE_JS` calls every `role=spinbutton` part of a date or time `<input>` hidden, `type` exits 1
+  with `cannot type into <ref> (date or time field shows no part)` before any mouse or key input. A field whose
+  user-agent tree lists no part keeps the click on its box (#283's `test_date_field_with_no_part_is_pressed_in_its_box_then_typed`).
+- **Why.** On main, `Tab.first_part` fell back to the input, the click on its box focused no part, and the keys
+  changed nothing while abx printed `ok`. That held for `::-webkit-datetime-edit` with `display:none` and with
+  `visibility:hidden`, and for Month, Day and Year each with `display:none`, 3 of 3 runs each. The issue also offered
+  a read-back after typing. A value read-back fails on a date typed over the same date, and #311 (PR #406) adds a
+  read-back of its own. The refusal sends no input at all.
+- **Changed behaviour.** With `::-webkit-datetime-edit{opacity:0}`, the parts stay under the pointer. Main's click on
+  the box set the typed date in 1 of 3 runs and `162029-01-02` in 2 of 3, printing `ok` each time. The branch refuses
+  that field too: `STYLE_JS` calls a part at opacity 0.1 or less hidden, as `click` does for any element.
+- **Not a tell.** No new CDP method or page script. The refusal uses the `DATE_FIELD_JS`, `DOM.describeNode` and
+  `STYLE_JS` calls #283 already makes, and sends nothing more.
+- **Evidence.** `evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt` (Noedit date, Noedit time,
+  Noparts date, Unseen date, Clear date rows) and `repro-branch.txt`.
+- **Undo.** Revert the #312 squash commit.

@@ -861,14 +861,16 @@ class Tab:
     async def first_part(self, backend_id):
         """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
         Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
-        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
+        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283). None when
+        the page hides every part: a click on the box focuses none, and the keys change nothing (#312)."""
         if not await self.call(backend_id, DATE_FIELD_JS):
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        for part in _parts(node, "role", "spinbutton"):
+        parts = list(_parts(node, "role", "spinbutton"))
+        for part in parts:
             if not await self.hidden(part):
                 return part
-        return backend_id
+        return None if parts else backend_id
 
     async def thumb(self, backend_id):
         """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its

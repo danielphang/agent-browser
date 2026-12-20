@@ -719,7 +719,8 @@ class Run:
             raise Fail(f"cannot type into {ref} ({why})")
 
         async def go():
-            part = await self.on_ref(el.first_part(ref.node))
+            if (part := await self.on_ref(el.first_part(ref.node))) is None:
+                raise Fail(f"cannot type into {ref} (date or time field shows no part)")
             await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
             for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
                 if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
