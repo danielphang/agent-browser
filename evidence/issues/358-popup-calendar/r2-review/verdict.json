@@ -1,0 +1,73 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json; dev-skills/crisp-writing/SKILL.md lines 1-80",
+    "gh issue view 358 --comments (body; no comments); gh issue view 355; gh issue list --state all --limit 200 (dedup for aria-disabled, calendar, stale-ref titles); gh pr view 403 (title, body, head f2644dc7); gh pr diff 403 --name-only",
+    "git diff origin/main...HEAD -- DECISIONS.md skills/browser/SKILL.md stealth-check/t_abx.py; stealth-check/www/calendar.html (whole file); t_abx.py REF/refs/ref (294-305); skills/browser/SKILL.md lines 56-90 and 192-200; DESIGN-abx.md:275 (aria-disabled not checked by click, #277)",
+    "evidence/issues/358-popup-calendar/REPORT.md; r1-review/verdict.json; r1-verifier/verdict.json, r1-verifier/integration.txt lines 190-196 and SUMMARY; rvf1-coder/verdict.json; rvf1-verifier/verdict.json, rvf1-verifier/r358-1.txt, rvf1-verifier/screen-state.txt, rvf1-verifier/head.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at f2644dc7 (cd abx && uv run pytest -q): 1011 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; the branch's merge base is origin/main 6d55cbdd (main has not moved); the code diff is 204 added lines and none removed across DECISIONS.md, SKILL.md, t_abx.py (70) and calendar.html, nothing under abx/; ALL_CHECKS has 254 entries and index 250 is the first calendar check",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof: checks 250-253 PASS in the r1 verifier's full run (251 PASS, 0 FAIL) at d4c01ae7, and t_abx.py, calendar.html and abx/ are unchanged since (tests-untouched.txt); the fix wave's SKILL.md text matches what abx prints on calendar.html at 0ceda2ac, 3 of 3 fresh loads (rvf1 verifier: gridcell line unmarked, button line (disabled), --find lists gridcell then button, the button refs pick 2027-02-15 to 2027-02-18 and the field reads back)",
+      "result": "pass",
+      "evidence": "../r1-verifier/integration.txt"
+    },
+    {
+      "name": "integration run at this head",
+      "result": "not-exercised",
+      "evidence": "reviewer role reads the diff; since the r1 verifier's full run at d4c01ae7 (../r1-verifier/integration.txt, 251 PASS, 0 FAIL) the branch changed only skills/browser/SKILL.md and evidence files, which t_abx.py does not read"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "no file under abx/ differs from origin/main (tests-untouched.txt); the r1 verifier's main-vs-branch run at d4c01ae7 stands (../r1-verifier/main-vs-branch.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-358-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/358-popup-calendar/REPORT.md:3, :21 and the checks section from :70; PR #403 body, What changed (SKILL.md bullet) and Verification links pinned to d4c01ae7",
+      "claim": "REPORT.md still reads 'Written by the round 1 coder at 2365307d' and has a checks table for r1-coder only: no r1-verifier, r1-review, rvf1-coder, rvf1-verifier or r2-review rows. Its SKILL.md bullet and the PR body's describe the recipe as it stood before the fix wave, which added the gridcell-and-button pair and the `(disabled)`-on-the-button-line sentences. The Done-when proof in the table still holds, so this does not stop a merge.",
+      "evidence": "REPORT.md line 3 `Written by the round 1 coder at \\`2365307d\\``; `grep -n '^### ' REPORT.md` finds only line 70 `### r1-coder — coder round 1`; git show 973c0346 -- skills/browser/SKILL.md",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate the tables with scripts/report.py, add one line on the fix wave to What changed in REPORT.md and the PR body, and repin the links to the final head."
+    },
+    {
+      "id": "R2-358-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:75-80 (Popup calendars)",
+      "claim": "The sentence at 75-77 chains two colons and joins the gridcell line and the button line with 'and' on one line, so the indentation the sentence describes ('its button indented under it') does not show. 'On such a calendar' (78) points back at no single noun (crisp-writing rule 8).",
+      "evidence": "SKILL.md:76-77 `lists the day's cell, then its button indented under it:` / `` `- gridcell \"Choose Monday, February 15th, 2027\" [e219]` and `- button \"Choose Monday, February 15th, 2027\" [e220]` ``; :78 `On such a calendar, a day you cannot pick shows (disabled) only on its button line`",
+      "reproduced": true,
+      "fix": "Quote the two lines as --find prints them (the button line indented two spaces deeper), and say 'On a calendar like this, where each cell holds a button' or drop 'such'."
+    },
+    {
+      "id": "R2-358-3",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "stealth-check/t_abx.py:674 (ALL_CHECKS[252] text) and :1880-1882 (past)",
+      "claim": "Check 252's text says the snapshot 'marks Previous month and the past days (disabled)', and the code looks at one past day, December 17th. A fixture that marked only December 17th unavailable would still pass. The fixture marks every day before 2026-12-18 (calendar.html:56), so nothing is wrong today; the check claims more than it tests. Changing the line now needs a verifier ruling, so this belongs on the follow-up list.",
+      "evidence": "t_abx.py:1880-1882 `past = ['- button \"Previous month\" (disabled) [', '- button \"Not available Thursday, December 17th, 2026\" (disabled) [', '- button \"Choose Friday, December 18th, 2026\" [']`",
+      "reproduced": true,
+      "fix": "Say 'December 17th' in the check text, or add a line for December 1st."
+    }
+  ],
+  "summary": "The final diff (head f2644dc7, merge base = origin/main 6d55cbdd) meets the issue's Done-when with test, fixture and docs changes only: no file under abx/ changes, so no new CDP method and no new tell. The checks assert what the page shows (the result line, the field value, the click log and the snapshot lines) with expected values taken from the issue. The fix wave fixed the r1 reviewer's should-fix R358-1: the Popup calendars recipe now quotes the gridcell and button pair and says (disabled) shows on the button line, and the rvf1 verifier reproduced each quoted line on calendar.html (r358-1.txt, 4 PASS 0 FAIL). The unit suite passes at this head (1011), and the tests diff since the tests commit is empty. Three nits: REPORT.md and the PR body predate the fix wave; the recipe's quoted --find lines lose their indentation; check 252's text says 'past days' but tests one. The r1 readability nit R358-2 (page() returns a positional list) is still open, a nit for the follow-up list. Main already has this problem: an old ref after Next clicks another date and prints ok (#355). A click on an aria-disabled day prints ok by design (DESIGN-abx.md:275), so no new issue is proposed."
+}
