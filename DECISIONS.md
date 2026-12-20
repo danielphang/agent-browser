@@ -4426,3 +4426,32 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/336-newtab-about-blank/r1-gatekeeper/gates.txt`, `r2-verifier/verdict.json`,
   `r1-review/verdict.json`.
 - **Undo.** Fix the items in the follow-up issue (#416).
+
+## #334: `back` goes on in a tab still loading or crashed, to the entry before the one Chrome marks current (2026-12-20, #334, burn-down loop 5, r1 coder)
+- **What.** `Run.act` lets `back` go on when it cannot read or ready the tab, as it already let `open`: in a tab
+  Chrome holds for a pending navigation (`Loading`, #235) and in a crashed tab (`Crashed`, #289). `back` readies the
+  tab right after `Page.navigateToHistoryEntry`, as `open` does after `Page.navigate`. Every other act still exits 1
+  there: each needs the page.
+- **Decided without the user: where `back` goes while a navigation is pending.** `back` keeps its rule and goes to
+  the entry before `Page.getNavigationHistory`'s `currentIndex`. A page a link click or a typed navigation is loading
+  gets no entry until it commits, and `currentIndex` stays on the page the tab shows, so `back` lands on the page
+  before that one. During a pending back, `currentIndex` is the entry that back goes to, so the next `back` lands one
+  before it (`evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, cases L, T and H). The issue
+  says Chrome's GoBack during a pending new navigation goes back from the last committed entry, which is the same
+  entry. Staying on the page the tab shows would need another call, such as `Page.stopLoading`, which is off the
+  allowlist. The `url=` line names the page `back` lands on, and SKILL.md says where it goes.
+- **Why.** In both tabs Chrome answers `Page.getNavigationHistory`, `Page.navigateToHistoryEntry` and the
+  `Emulation.setFocusEmulationEnabled` sent right after it within 0.04 s, and the page `back` lands on reads
+  `document.hidden` false and a 1200 px `outerWidth` (`spike_back.txt`, cases L, T, H and K). On main, `back` there
+  exited 1 without navigating once its first calls timed out: after 30.3 s (two held calls) in a loading tab, after
+  15.2 s (one) in a crashed one (`r1-coder/main-vs-branch.txt`).
+- **Not a tell.** No new CDP method. `back` sends the history calls it sends in any tab, and `ready_tab`'s two calls
+  after the navigation, which `open` already sends in these tabs.
+- **Cost kept.** In a loading tab `back` still makes the act's two held calls before it navigates: 31.3 s in the
+  repro. `open` takes 31.4 s there (`evidence/issues/235-slow-page-not-hung/r1-coder/main-vs-branch.txt`, run 3).
+  The open issue about that wait (#335) covers both.
+- **Test files.** `abx/tests/test_slow_page.py`, `abx/tests/test_hung_page.py` and `stealth-check/t_abx.py` gain
+  lines and lose none (`r1-coder/tests-diff.txt`). Added lines need no ruling.
+- **Evidence.** `evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, `r1-coder/main-vs-branch.txt`
+  (from `repro/repro-{main,branch}.jsonl`), `r1-coder/red.txt`, `r1-coder/mutation-ready.txt`.
+- **Undo.** Revert the #334 squash commit.

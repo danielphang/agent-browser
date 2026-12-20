@@ -231,14 +231,16 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   In a crashed tab ("Aw, Snap!") the act's read of the old page times out (15 s); `open` then navigates anyway and
   readies the tab right after `Page.navigate`, so the new document starts visible and focused (#289; TELLS A12). So
   does a tab Chrome holds while a slow site's page is on its way (`ready_tab` is held too; `Page.navigate` is
-  browser-side and drops that navigation), so `open` leaves a site that never answers (#235).
+  browser-side and drops that navigation), so `open` leaves a site that never answers (#235). `abx back` goes on in
+  both tabs the same way and readies the tab right after `Page.navigateToHistoryEntry`, which Chrome answers at once
+  there too (#334; `evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`).
   `Tab.send` tells the three apart once, where a call timed out, with one `Page.captureScreenshot` on the page's
   session (1 s), and raises the verdict as the exception's type: Chrome refuses it at once for a dead renderer
   (`Crashed`), never answers it for a page a JS dialog or a busy script holds (a plain `TimeoutError`), and answers it
   while it holds the page's calls for a pending navigation (`Loading`, #235). `act` and Run.main only read the type.
   On an out-of-process iframe's own session Chrome refuses every screenshot, so a call there is never `Loading`. A held page keeps the exit-3 hand-off for `open` too, since Chrome's navigation would close
-  a dialog the user has not seen. Any other command in a crashed tab exits 1 `error: the tab crashed ("Aw, Snap!") —
-  run abx open <url> to load the page again`.
+  a dialog the user has not seen. Any command but `open` and `back` in a crashed tab exits 1
+  `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again`.
 - `abx click <eN | x,y>` → resolve quads; if outside the visual viewport (`Page.getLayoutMetrics().cssVisualViewport`),
   move the pointer (same Bezier path as clicks, from the saved position) over the target's nearest visible scroll
   container (or the page) and wheel toward it (steps of
@@ -370,7 +372,10 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   (`evidence/issues/288-scroll-keep-pointer/r1-coder/after-act-keep-pointer.txt`).
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle; the entry is taken from a history
-  read after the pacer's wait (R106-1: a page may push entries meanwhile). With no previous page (#106): if
+  read after the pacer's wait (R106-1: a page may push entries meanwhile). It is the entry before `currentIndex`.
+  While a navigation is pending, Chrome keeps `currentIndex` on the page the tab shows when a click or `open`
+  started it, and on the entry a pending back goes to, so `back` goes one entry before that (#334; `spike_back.txt`
+  cases L, T and H). With no previous page (#106): if
   the tab's `openerId` (`Target.getTargets`) is an open page, `Page.close` it on its own session (runs its
   `beforeunload` first, as Cmd+W does; frontmost app restored) and wait up to 2 s for it to leave `Target.getTargets`.
   Gone → make the opener the current target, print `closed tab: <url>` and `url=`/`title=` of the opener. Still open
