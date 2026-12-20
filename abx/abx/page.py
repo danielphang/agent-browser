@@ -670,9 +670,11 @@ class Tab:
 
     async def location(self):
         """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
-        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain."""
+        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain. A tab
+        whose first page has not arrived reads as about:blank (Chrome answers there instead of holding the read) and
+        its history entry has no URL yet, so its url is "", as on a page still loading (#336)."""
         url, title = await self.read("[location.href, document.title]", ["", ""])
-        if url.startswith("chrome-error:"):
+        if url.startswith("chrome-error:") or url == "about:blank":
             h = await self.send("Page.getNavigationHistory")
             url = h["entries"][h["currentIndex"]]["url"]
         return [url, title]
@@ -861,14 +863,17 @@ class Tab:
     async def first_part(self, backend_id):
         """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
         Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
-        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
+        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283). None when
+        the page shows the field and hides every part: a click on the box focuses none, and the keys change nothing
+        (#312)."""
         if not await self.call(backend_id, DATE_FIELD_JS):
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        for part in _parts(node, "role", "spinbutton"):
+        parts = list(_parts(node, "role", "spinbutton"))
+        for part in parts:
             if not await self.hidden(part):
                 return part
-        return backend_id
+        return None if parts and not await self.hidden(backend_id) else backend_id
 
     async def thumb(self, backend_id):
         """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its

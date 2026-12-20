@@ -70,7 +70,9 @@ Common page patterns:
   before you click anything on the page (tested only on a page just opened). Set each part with
   `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
-  pick the date in the calendar.
+  pick the date in the calendar. A field whose page hides all of its parts takes no typing either
+  (`cannot type into … (date or time field shows no part)`): `snapshot` and use the date picker or text field the
+  page shows for it (see Popup calendars).
 - **Popup calendars** (a date field that opens a grid of days when clicked): `abx click <field ref>`, then
   `abx snapshot`. Find the day by its full date: on a calendar whose cell shows `15`,
   `abx snapshot --find "February 15"` lists the day's cell, then its button indented under it:
@@ -178,7 +180,9 @@ the user to check the download in the agent window). A link that downloads throu
 saves the file with no `download:` line and the same `url=`: don't click it again; ask the user to check their
 downloads. `url=? (page still loading; run
 snapshot)` replaces the url line when the page was still loading after the action (a site that takes over 15 s to
-answer makes the act take that long too) — the action itself happened; don't repeat it, just snapshot.
+answer makes the act take that long too; after a click that opened a new tab, the act does not wait for that tab's
+page, and `new tab:` names the URL it is loading, or `?` when Chrome does not show that URL, as for a tab a page
+script opened) — the action itself happened; don't repeat it, just snapshot.
 
 ## Commands
 
@@ -270,7 +274,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
 - `abx type <eN> "<text>" [--clear] [--settle]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
-  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
+  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`),
+  `(date or time field shows no part)` (see Date fields). A `(button)` or
   `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
   If the click leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed
   (focus is on body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or
@@ -364,6 +369,10 @@ that opened it),
 `open` it got no answer from in 30 s, or a command while a page is still on its way; the page still comes. Don't
 repeat an act; snapshot, or `abx wait --text "<expected>"`, in a moment. If it still says so after a minute or two,
 the site is not answering: `abx open` the URL from your last `url=` line to leave it, and tell the user.)
+`snapshot` and `text` say `error: the page is still loading, or the link that opened this tab led to no page — …`
+when the tab has no page to read: its page is on its way, as above, or the link that opened the tab got no page (a
+link answered with 204 No Content). Snapshot again in a moment; if it still says so in a tab a link opened, `abx back`
+closes that tab.
 
 ## Rules
 

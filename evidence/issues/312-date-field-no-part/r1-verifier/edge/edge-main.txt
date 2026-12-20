@@ -1,0 +1,2748 @@
+# main 72bf2f988d281864a52f2c0aff69db4c38d6d677: abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx (git archive origin/main); 3 fresh loads per case
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-312/evidence/issues/312-date-field-no-part/r1-verifier/edge/edge.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx 3
+Sun Dec 20 01:07:24 PST 2026
+abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx git: (not a checkout)
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx
+Installed 7 packages in 8ms
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2]
+  - button "Show date picker Show date picker" [e40]
+- DateTime "Noedit month" = "2027-01" [e3]
+  - button "Show month picker Show month picker" [e42]
+- DateTime "Noedit week" = "2027-W02" [e14]
+  - button "Show week picker Show week picker" [e44]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e16]
+  - button "Show local date and time picker Show local date and time picker" [e46]
+- Date "Readonly date" = "2027-01-02" [e4]
+- Date "Zerow date" = "2027-01-02" [e5]
+  - spinbutton "Month Month" = "1" [e125]
+  - StaticText "/" [e20]
+  - spinbutton "Day Day" = "2" [e127]
+  - StaticText "/" [e22]
+  - spinbutton "Year Year" = "2027" [e129]
+  - button "Show date picker Show date picker" [e50]
+- Date "Faint date" = "2027-01-02" [e6]
+  - spinbutton "Month Month" = "1" [e132]
+  - StaticText "/" [e26]
+  - spinbutton "Day Day" = "2" [e134]
+  - StaticText "/" [e28]
+  - spinbutton "Year Year" = "2027" [e136]
+  - button "Show date picker Show date picker" [e52]
+- Date "Ink date" = "2027-01-02" [e7]
+  - spinbutton "Month Month" = "1" [e139]
+  - StaticText "/" [e32]
+  - spinbutton "Day Day" = "2" [e141]
+  - StaticText "/" [e34]
+  - spinbutton "Year Year" = "2027" [e143]
+  - button "Show date picker Show date picker" [e54]
+- StaticText "events:" [e37]
+- Date "Far date" = "2027-01-02" [e8]
+  - button "Show date picker Show date picker" [e56]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" (focused) [e2]
+  - button "Show date picker Show date picker" [e40]
+- DateTime "Noedit month" = "2027-01" [e3]
+  - button "Show month picker Show month picker" [e42]
+- DateTime "Noedit week" = "2027-W02" [e14]
+  - button "Show week picker Show week picker" [e44]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e16]
+  - button "Show local date and time picker Show local date and time picker" [e46]
+- Date "Readonly date" = "2027-01-02" [e4]
+- Date "Zerow date" = "2027-01-02" [e5]
+  - spinbutton "Month Month" = "1" [e125]
+  - StaticText "/" [e20]
+  - spinbutton "Day Day" = "2" [e127]
+  - StaticText "/" [e22]
+  - spinbutton "Year Year" = "2027" [e129]
+  - button "Show date picker Show date picker" [e50]
+- Date "Faint date" = "2027-01-02" [e6]
+  - spinbutton "Month Month" = "1" [e132]
+  - StaticText "/" [e26]
+  - spinbutton "Day Day" = "2" [e134]
+  - StaticText "/" [e28]
+  - spinbutton "Year Year" = "2027" [e136]
+  - button "Show date picker Show date picker" [e52]
+- Date "Ink date" = "2027-01-02" [e7]
+  - spinbutton "Month Month" = "1" [e139]
+  - StaticText "/" [e32]
+  - spinbutton "Day Day" = "2" [e141]
+  - StaticText "/" [e34]
+  - spinbutton "Year Year" = "2027" [e143]
+  - button "Show date picker Show date picker" [e54]
+- StaticText "events: 1 mousedown, 13 keydown, 39 mousemove" [e157]
+- Date "Far date" = "2027-01-02" [e8]
+  - button "Show date picker Show date picker" [e56]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 39 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e158]
+  - button "Show date picker Show date picker" [e195]
+- DateTime "Noedit month" = "2027-01" [e159]
+  - button "Show month picker Show month picker" [e197]
+- DateTime "Noedit week" = "2027-W02" [e169]
+  - button "Show week picker Show week picker" [e199]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e171]
+  - button "Show local date and time picker Show local date and time picker" [e201]
+- Date "Readonly date" = "2027-01-02" [e160]
+- Date "Zerow date" = "2027-01-02" [e161]
+  - spinbutton "Month Month" = "1" [e280]
+  - StaticText "/" [e175]
+  - spinbutton "Day Day" = "2" [e282]
+  - StaticText "/" [e177]
+  - spinbutton "Year Year" = "2027" [e284]
+  - button "Show date picker Show date picker" [e205]
+- Date "Faint date" = "2027-01-02" [e162]
+  - spinbutton "Month Month" = "1" [e287]
+  - StaticText "/" [e181]
+  - spinbutton "Day Day" = "2" [e289]
+  - StaticText "/" [e183]
+  - spinbutton "Year Year" = "2027" [e291]
+  - button "Show date picker Show date picker" [e207]
+- Date "Ink date" = "2027-01-02" [e163]
+  - spinbutton "Month Month" = "1" [e294]
+  - StaticText "/" [e187]
+  - spinbutton "Day Day" = "2" [e296]
+  - StaticText "/" [e189]
+  - spinbutton "Year Year" = "2027" [e298]
+  - button "Show date picker Show date picker" [e209]
+- StaticText "events:" [e192]
+- Date "Far date" = "2027-01-02" [e164]
+  - button "Show date picker Show date picker" [e211]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e158 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" (focused) [e158]
+  - button "Show date picker Show date picker" [e195]
+- DateTime "Noedit month" = "2027-01" [e159]
+  - button "Show month picker Show month picker" [e197]
+- DateTime "Noedit week" = "2027-W02" [e169]
+  - button "Show week picker Show week picker" [e199]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e171]
+  - button "Show local date and time picker Show local date and time picker" [e201]
+- Date "Readonly date" = "2027-01-02" [e160]
+- Date "Zerow date" = "2027-01-02" [e161]
+  - spinbutton "Month Month" = "1" [e280]
+  - StaticText "/" [e175]
+  - spinbutton "Day Day" = "2" [e282]
+  - StaticText "/" [e177]
+  - spinbutton "Year Year" = "2027" [e284]
+  - button "Show date picker Show date picker" [e205]
+- Date "Faint date" = "2027-01-02" [e162]
+  - spinbutton "Month Month" = "1" [e287]
+  - StaticText "/" [e181]
+  - spinbutton "Day Day" = "2" [e289]
+  - StaticText "/" [e183]
+  - spinbutton "Year Year" = "2027" [e291]
+  - button "Show date picker Show date picker" [e207]
+- Date "Ink date" = "2027-01-02" [e163]
+  - spinbutton "Month Month" = "1" [e294]
+  - StaticText "/" [e187]
+  - spinbutton "Day Day" = "2" [e296]
+  - StaticText "/" [e189]
+  - spinbutton "Year Year" = "2027" [e298]
+  - button "Show date picker Show date picker" [e209]
+- StaticText "events: 1 mousedown, 13 keydown, 22 mousemove" [e312]
+- Date "Far date" = "2027-01-02" [e164]
+  - button "Show date picker Show date picker" [e211]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 22 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e313]
+  - button "Show date picker Show date picker" [e350]
+- DateTime "Noedit month" = "2027-01" [e314]
+  - button "Show month picker Show month picker" [e352]
+- DateTime "Noedit week" = "2027-W02" [e324]
+  - button "Show week picker Show week picker" [e354]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e326]
+  - button "Show local date and time picker Show local date and time picker" [e356]
+- Date "Readonly date" = "2027-01-02" [e315]
+- Date "Zerow date" = "2027-01-02" [e316]
+  - spinbutton "Month Month" = "1" [e435]
+  - StaticText "/" [e330]
+  - spinbutton "Day Day" = "2" [e437]
+  - StaticText "/" [e332]
+  - spinbutton "Year Year" = "2027" [e439]
+  - button "Show date picker Show date picker" [e360]
+- Date "Faint date" = "2027-01-02" [e317]
+  - spinbutton "Month Month" = "1" [e442]
+  - StaticText "/" [e336]
+  - spinbutton "Day Day" = "2" [e444]
+  - StaticText "/" [e338]
+  - spinbutton "Year Year" = "2027" [e446]
+  - button "Show date picker Show date picker" [e362]
+- Date "Ink date" = "2027-01-02" [e318]
+  - spinbutton "Month Month" = "1" [e449]
+  - StaticText "/" [e342]
+  - spinbutton "Day Day" = "2" [e451]
+  - StaticText "/" [e344]
+  - spinbutton "Year Year" = "2027" [e453]
+  - button "Show date picker Show date picker" [e364]
+- StaticText "events:" [e347]
+- Date "Far date" = "2027-01-02" [e319]
+  - button "Show date picker Show date picker" [e366]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e313 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" (focused) [e313]
+  - button "Show date picker Show date picker" [e350]
+- DateTime "Noedit month" = "2027-01" [e314]
+  - button "Show month picker Show month picker" [e352]
+- DateTime "Noedit week" = "2027-W02" [e324]
+  - button "Show week picker Show week picker" [e354]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e326]
+  - button "Show local date and time picker Show local date and time picker" [e356]
+- Date "Readonly date" = "2027-01-02" [e315]
+- Date "Zerow date" = "2027-01-02" [e316]
+  - spinbutton "Month Month" = "1" [e435]
+  - StaticText "/" [e330]
+  - spinbutton "Day Day" = "2" [e437]
+  - StaticText "/" [e332]
+  - spinbutton "Year Year" = "2027" [e439]
+  - button "Show date picker Show date picker" [e360]
+- Date "Faint date" = "2027-01-02" [e317]
+  - spinbutton "Month Month" = "1" [e442]
+  - StaticText "/" [e336]
+  - spinbutton "Day Day" = "2" [e444]
+  - StaticText "/" [e338]
+  - spinbutton "Year Year" = "2027" [e446]
+  - button "Show date picker Show date picker" [e362]
+- Date "Ink date" = "2027-01-02" [e318]
+  - spinbutton "Month Month" = "1" [e449]
+  - StaticText "/" [e342]
+  - spinbutton "Day Day" = "2" [e451]
+  - StaticText "/" [e344]
+  - spinbutton "Year Year" = "2027" [e453]
+  - button "Show date picker Show date picker" [e364]
+- StaticText "events: 1 mousedown, 13 keydown, 29 mousemove" [e467]
+- Date "Far date" = "2027-01-02" [e319]
+  - button "Show date picker Show date picker" [e366]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 29 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e468]
+  - button "Show date picker Show date picker" [e505]
+- DateTime "Noedit month" = "2027-01" [e469]
+  - button "Show month picker Show month picker" [e507]
+- DateTime "Noedit week" = "2027-W02" [e479]
+  - button "Show week picker Show week picker" [e509]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e481]
+  - button "Show local date and time picker Show local date and time picker" [e511]
+- Date "Readonly date" = "2027-01-02" [e470]
+- Date "Zerow date" = "2027-01-02" [e471]
+  - spinbutton "Month Month" = "1" [e590]
+  - StaticText "/" [e485]
+  - spinbutton "Day Day" = "2" [e592]
+  - StaticText "/" [e487]
+  - spinbutton "Year Year" = "2027" [e594]
+  - button "Show date picker Show date picker" [e515]
+- Date "Faint date" = "2027-01-02" [e472]
+  - spinbutton "Month Month" = "1" [e597]
+  - StaticText "/" [e491]
+  - spinbutton "Day Day" = "2" [e599]
+  - StaticText "/" [e493]
+  - spinbutton "Year Year" = "2027" [e601]
+  - button "Show date picker Show date picker" [e517]
+- Date "Ink date" = "2027-01-02" [e473]
+  - spinbutton "Month Month" = "1" [e604]
+  - StaticText "/" [e497]
+  - spinbutton "Day Day" = "2" [e606]
+  - StaticText "/" [e499]
+  - spinbutton "Year Year" = "2027" [e608]
+  - button "Show date picker Show date picker" [e519]
+- StaticText "events:" [e502]
+- Date "Far date" = "2027-01-02" [e474]
+  - button "Show date picker Show date picker" [e521]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e469 02/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e468]
+  - button "Show date picker Show date picker" [e505]
+- DateTime "Noedit month" = "2027-01" [e469]
+  - button "Show month picker Show month picker" (focused) [e507]
+- DateTime "Noedit week" = "2027-W02" [e479]
+  - button "Show week picker Show week picker" [e509]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e481]
+  - button "Show local date and time picker Show local date and time picker" [e511]
+- Date "Readonly date" = "2027-01-02" [e470]
+- Date "Zerow date" = "2027-01-02" [e471]
+  - spinbutton "Month Month" = "1" [e590]
+  - StaticText "/" [e485]
+  - spinbutton "Day Day" = "2" [e592]
+  - StaticText "/" [e487]
+  - spinbutton "Year Year" = "2027" [e594]
+  - button "Show date picker Show date picker" [e515]
+- Date "Faint date" = "2027-01-02" [e472]
+  - spinbutton "Month Month" = "1" [e597]
+  - StaticText "/" [e491]
+  - spinbutton "Day Day" = "2" [e599]
+  - StaticText "/" [e493]
+  - spinbutton "Year Year" = "2027" [e601]
+  - button "Show date picker Show date picker" [e517]
+- Date "Ink date" = "2027-01-02" [e473]
+  - spinbutton "Month Month" = "1" [e604]
+  - StaticText "/" [e497]
+  - spinbutton "Day Day" = "2" [e606]
+  - StaticText "/" [e499]
+  - spinbutton "Year Year" = "2027" [e608]
+  - button "Show date picker Show date picker" [e519]
+- StaticText "events: 1 mousedown, 10 keydown, 44 mousemove" [e622]
+- Date "Far date" = "2027-01-02" [e474]
+  - button "Show date picker Show date picker" [e521]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 10 keydown, 44 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e623]
+  - button "Show date picker Show date picker" [e660]
+- DateTime "Noedit month" = "2027-01" [e624]
+  - button "Show month picker Show month picker" [e662]
+- DateTime "Noedit week" = "2027-W02" [e634]
+  - button "Show week picker Show week picker" [e664]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e636]
+  - button "Show local date and time picker Show local date and time picker" [e666]
+- Date "Readonly date" = "2027-01-02" [e625]
+- Date "Zerow date" = "2027-01-02" [e626]
+  - spinbutton "Month Month" = "1" [e745]
+  - StaticText "/" [e640]
+  - spinbutton "Day Day" = "2" [e747]
+  - StaticText "/" [e642]
+  - spinbutton "Year Year" = "2027" [e749]
+  - button "Show date picker Show date picker" [e670]
+- Date "Faint date" = "2027-01-02" [e627]
+  - spinbutton "Month Month" = "1" [e752]
+  - StaticText "/" [e646]
+  - spinbutton "Day Day" = "2" [e754]
+  - StaticText "/" [e648]
+  - spinbutton "Year Year" = "2027" [e756]
+  - button "Show date picker Show date picker" [e672]
+- Date "Ink date" = "2027-01-02" [e628]
+  - spinbutton "Month Month" = "1" [e759]
+  - StaticText "/" [e652]
+  - spinbutton "Day Day" = "2" [e761]
+  - StaticText "/" [e654]
+  - spinbutton "Year Year" = "2027" [e763]
+  - button "Show date picker Show date picker" [e674]
+- StaticText "events:" [e657]
+- Date "Far date" = "2027-01-02" [e629]
+  - button "Show date picker Show date picker" [e676]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e624 02/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e623]
+  - button "Show date picker Show date picker" [e660]
+- DateTime "Noedit month" = "2027-01" [e624]
+  - button "Show month picker Show month picker" (focused) [e662]
+- DateTime "Noedit week" = "2027-W02" [e634]
+  - button "Show week picker Show week picker" [e664]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e636]
+  - button "Show local date and time picker Show local date and time picker" [e666]
+- Date "Readonly date" = "2027-01-02" [e625]
+- Date "Zerow date" = "2027-01-02" [e626]
+  - spinbutton "Month Month" = "1" [e745]
+  - StaticText "/" [e640]
+  - spinbutton "Day Day" = "2" [e747]
+  - StaticText "/" [e642]
+  - spinbutton "Year Year" = "2027" [e749]
+  - button "Show date picker Show date picker" [e670]
+- Date "Faint date" = "2027-01-02" [e627]
+  - spinbutton "Month Month" = "1" [e752]
+  - StaticText "/" [e646]
+  - spinbutton "Day Day" = "2" [e754]
+  - StaticText "/" [e648]
+  - spinbutton "Year Year" = "2027" [e756]
+  - button "Show date picker Show date picker" [e672]
+- Date "Ink date" = "2027-01-02" [e628]
+  - spinbutton "Month Month" = "1" [e759]
+  - StaticText "/" [e652]
+  - spinbutton "Day Day" = "2" [e761]
+  - StaticText "/" [e654]
+  - spinbutton "Year Year" = "2027" [e763]
+  - button "Show date picker Show date picker" [e674]
+- StaticText "events: 1 mousedown, 10 keydown, 20 mousemove" [e777]
+- Date "Far date" = "2027-01-02" [e629]
+  - button "Show date picker Show date picker" [e676]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 10 keydown, 20 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e778]
+  - button "Show date picker Show date picker" [e815]
+- DateTime "Noedit month" = "2027-01" [e779]
+  - button "Show month picker Show month picker" [e817]
+- DateTime "Noedit week" = "2027-W02" [e789]
+  - button "Show week picker Show week picker" [e819]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e791]
+  - button "Show local date and time picker Show local date and time picker" [e821]
+- Date "Readonly date" = "2027-01-02" [e780]
+- Date "Zerow date" = "2027-01-02" [e781]
+  - spinbutton "Month Month" = "1" [e900]
+  - StaticText "/" [e795]
+  - spinbutton "Day Day" = "2" [e902]
+  - StaticText "/" [e797]
+  - spinbutton "Year Year" = "2027" [e904]
+  - button "Show date picker Show date picker" [e825]
+- Date "Faint date" = "2027-01-02" [e782]
+  - spinbutton "Month Month" = "1" [e907]
+  - StaticText "/" [e801]
+  - spinbutton "Day Day" = "2" [e909]
+  - StaticText "/" [e803]
+  - spinbutton "Year Year" = "2027" [e911]
+  - button "Show date picker Show date picker" [e827]
+- Date "Ink date" = "2027-01-02" [e783]
+  - spinbutton "Month Month" = "1" [e914]
+  - StaticText "/" [e807]
+  - spinbutton "Day Day" = "2" [e916]
+  - StaticText "/" [e809]
+  - spinbutton "Year Year" = "2027" [e918]
+  - button "Show date picker Show date picker" [e829]
+- StaticText "events:" [e812]
+- Date "Far date" = "2027-01-02" [e784]
+  - button "Show date picker Show date picker" [e831]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e779 02/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e778]
+  - button "Show date picker Show date picker" [e815]
+- DateTime "Noedit month" = "2027-01" [e779]
+  - button "Show month picker Show month picker" (focused) [e817]
+- DateTime "Noedit week" = "2027-W02" [e789]
+  - button "Show week picker Show week picker" [e819]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e791]
+  - button "Show local date and time picker Show local date and time picker" [e821]
+- Date "Readonly date" = "2027-01-02" [e780]
+- Date "Zerow date" = "2027-01-02" [e781]
+  - spinbutton "Month Month" = "1" [e900]
+  - StaticText "/" [e795]
+  - spinbutton "Day Day" = "2" [e902]
+  - StaticText "/" [e797]
+  - spinbutton "Year Year" = "2027" [e904]
+  - button "Show date picker Show date picker" [e825]
+- Date "Faint date" = "2027-01-02" [e782]
+  - spinbutton "Month Month" = "1" [e907]
+  - StaticText "/" [e801]
+  - spinbutton "Day Day" = "2" [e909]
+  - StaticText "/" [e803]
+  - spinbutton "Year Year" = "2027" [e911]
+  - button "Show date picker Show date picker" [e827]
+- Date "Ink date" = "2027-01-02" [e783]
+  - spinbutton "Month Month" = "1" [e914]
+  - StaticText "/" [e807]
+  - spinbutton "Day Day" = "2" [e916]
+  - StaticText "/" [e809]
+  - spinbutton "Year Year" = "2027" [e918]
+  - button "Show date picker Show date picker" [e829]
+- StaticText "events: 1 mousedown, 10 keydown, 26 mousemove" [e932]
+- Date "Far date" = "2027-01-02" [e784]
+  - button "Show date picker Show date picker" [e831]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 10 keydown, 26 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e933]
+  - button "Show date picker Show date picker" [e970]
+- DateTime "Noedit month" = "2027-01" [e934]
+  - button "Show month picker Show month picker" [e972]
+- DateTime "Noedit week" = "2027-W02" [e944]
+  - button "Show week picker Show week picker" [e974]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e946]
+  - button "Show local date and time picker Show local date and time picker" [e976]
+- Date "Readonly date" = "2027-01-02" [e935]
+- Date "Zerow date" = "2027-01-02" [e936]
+  - spinbutton "Month Month" = "1" [e1055]
+  - StaticText "/" [e950]
+  - spinbutton "Day Day" = "2" [e1057]
+  - StaticText "/" [e952]
+  - spinbutton "Year Year" = "2027" [e1059]
+  - button "Show date picker Show date picker" [e980]
+- Date "Faint date" = "2027-01-02" [e937]
+  - spinbutton "Month Month" = "1" [e1062]
+  - StaticText "/" [e956]
+  - spinbutton "Day Day" = "2" [e1064]
+  - StaticText "/" [e958]
+  - spinbutton "Year Year" = "2027" [e1066]
+  - button "Show date picker Show date picker" [e982]
+- Date "Ink date" = "2027-01-02" [e938]
+  - spinbutton "Month Month" = "1" [e1069]
+  - StaticText "/" [e962]
+  - spinbutton "Day Day" = "2" [e1071]
+  - StaticText "/" [e964]
+  - spinbutton "Year Year" = "2027" [e1073]
+  - button "Show date picker Show date picker" [e984]
+- StaticText "events:" [e967]
+- Date "Far date" = "2027-01-02" [e939]
+  - button "Show date picker Show date picker" [e986]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e944 08/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e933]
+  - button "Show date picker Show date picker" [e970]
+- DateTime "Noedit month" = "2027-01" [e934]
+  - button "Show month picker Show month picker" [e972]
+- DateTime "Noedit week" = "2027-W02" [e944]
+  - button "Show week picker Show week picker" (focused) [e974]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e946]
+  - button "Show local date and time picker Show local date and time picker" [e976]
+- Date "Readonly date" = "2027-01-02" [e935]
+- Date "Zerow date" = "2027-01-02" [e936]
+  - spinbutton "Month Month" = "1" [e1055]
+  - StaticText "/" [e950]
+  - spinbutton "Day Day" = "2" [e1057]
+  - StaticText "/" [e952]
+  - spinbutton "Year Year" = "2027" [e1059]
+  - button "Show date picker Show date picker" [e980]
+- Date "Faint date" = "2027-01-02" [e937]
+  - spinbutton "Month Month" = "1" [e1062]
+  - StaticText "/" [e956]
+  - spinbutton "Day Day" = "2" [e1064]
+  - StaticText "/" [e958]
+  - spinbutton "Year Year" = "2027" [e1066]
+  - button "Show date picker Show date picker" [e982]
+- Date "Ink date" = "2027-01-02" [e938]
+  - spinbutton "Month Month" = "1" [e1069]
+  - StaticText "/" [e962]
+  - spinbutton "Day Day" = "2" [e1071]
+  - StaticText "/" [e964]
+  - spinbutton "Year Year" = "2027" [e1073]
+  - button "Show date picker Show date picker" [e984]
+- StaticText "events: 1 mousedown, 10 keydown, 29 mousemove" [e1087]
+- Date "Far date" = "2027-01-02" [e939]
+  - button "Show date picker Show date picker" [e986]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 10 keydown, 29 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1088]
+  - button "Show date picker Show date picker" [e1125]
+- DateTime "Noedit month" = "2027-01" [e1089]
+  - button "Show month picker Show month picker" [e1127]
+- DateTime "Noedit week" = "2027-W02" [e1099]
+  - button "Show week picker Show week picker" [e1129]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1101]
+  - button "Show local date and time picker Show local date and time picker" [e1131]
+- Date "Readonly date" = "2027-01-02" [e1090]
+- Date "Zerow date" = "2027-01-02" [e1091]
+  - spinbutton "Month Month" = "1" [e1210]
+  - StaticText "/" [e1105]
+  - spinbutton "Day Day" = "2" [e1212]
+  - StaticText "/" [e1107]
+  - spinbutton "Year Year" = "2027" [e1214]
+  - button "Show date picker Show date picker" [e1135]
+- Date "Faint date" = "2027-01-02" [e1092]
+  - spinbutton "Month Month" = "1" [e1217]
+  - StaticText "/" [e1111]
+  - spinbutton "Day Day" = "2" [e1219]
+  - StaticText "/" [e1113]
+  - spinbutton "Year Year" = "2027" [e1221]
+  - button "Show date picker Show date picker" [e1137]
+- Date "Ink date" = "2027-01-02" [e1093]
+  - spinbutton "Month Month" = "1" [e1224]
+  - StaticText "/" [e1117]
+  - spinbutton "Day Day" = "2" [e1226]
+  - StaticText "/" [e1119]
+  - spinbutton "Year Year" = "2027" [e1228]
+  - button "Show date picker Show date picker" [e1139]
+- StaticText "events:" [e1122]
+- Date "Far date" = "2027-01-02" [e1094]
+  - button "Show date picker Show date picker" [e1141]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1099 08/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1088]
+  - button "Show date picker Show date picker" [e1125]
+- DateTime "Noedit month" = "2027-01" [e1089]
+  - button "Show month picker Show month picker" [e1127]
+- DateTime "Noedit week" = "2027-W02" [e1099]
+  - button "Show week picker Show week picker" (focused) [e1129]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1101]
+  - button "Show local date and time picker Show local date and time picker" [e1131]
+- Date "Readonly date" = "2027-01-02" [e1090]
+- Date "Zerow date" = "2027-01-02" [e1091]
+  - spinbutton "Month Month" = "1" [e1210]
+  - StaticText "/" [e1105]
+  - spinbutton "Day Day" = "2" [e1212]
+  - StaticText "/" [e1107]
+  - spinbutton "Year Year" = "2027" [e1214]
+  - button "Show date picker Show date picker" [e1135]
+- Date "Faint date" = "2027-01-02" [e1092]
+  - spinbutton "Month Month" = "1" [e1217]
+  - StaticText "/" [e1111]
+  - spinbutton "Day Day" = "2" [e1219]
+  - StaticText "/" [e1113]
+  - spinbutton "Year Year" = "2027" [e1221]
+  - button "Show date picker Show date picker" [e1137]
+- Date "Ink date" = "2027-01-02" [e1093]
+  - spinbutton "Month Month" = "1" [e1224]
+  - StaticText "/" [e1117]
+  - spinbutton "Day Day" = "2" [e1226]
+  - StaticText "/" [e1119]
+  - spinbutton "Year Year" = "2027" [e1228]
+  - button "Show date picker Show date picker" [e1139]
+- StaticText "events: 1 mousedown, 10 keydown, 22 mousemove" [e1242]
+- Date "Far date" = "2027-01-02" [e1094]
+  - button "Show date picker Show date picker" [e1141]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 10 keydown, 22 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1243]
+  - button "Show date picker Show date picker" [e1280]
+- DateTime "Noedit month" = "2027-01" [e1244]
+  - button "Show month picker Show month picker" [e1282]
+- DateTime "Noedit week" = "2027-W02" [e1254]
+  - button "Show week picker Show week picker" [e1284]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1256]
+  - button "Show local date and time picker Show local date and time picker" [e1286]
+- Date "Readonly date" = "2027-01-02" [e1245]
+- Date "Zerow date" = "2027-01-02" [e1246]
+  - spinbutton "Month Month" = "1" [e1365]
+  - StaticText "/" [e1260]
+  - spinbutton "Day Day" = "2" [e1367]
+  - StaticText "/" [e1262]
+  - spinbutton "Year Year" = "2027" [e1369]
+  - button "Show date picker Show date picker" [e1290]
+- Date "Faint date" = "2027-01-02" [e1247]
+  - spinbutton "Month Month" = "1" [e1372]
+  - StaticText "/" [e1266]
+  - spinbutton "Day Day" = "2" [e1374]
+  - StaticText "/" [e1268]
+  - spinbutton "Year Year" = "2027" [e1376]
+  - button "Show date picker Show date picker" [e1292]
+- Date "Ink date" = "2027-01-02" [e1248]
+  - spinbutton "Month Month" = "1" [e1379]
+  - StaticText "/" [e1272]
+  - spinbutton "Day Day" = "2" [e1381]
+  - StaticText "/" [e1274]
+  - spinbutton "Year Year" = "2027" [e1383]
+  - button "Show date picker Show date picker" [e1294]
+- StaticText "events:" [e1277]
+- Date "Far date" = "2027-01-02" [e1249]
+  - button "Show date picker Show date picker" [e1296]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1254 08/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1243]
+  - button "Show date picker Show date picker" [e1280]
+- DateTime "Noedit month" = "2027-01" [e1244]
+  - button "Show month picker Show month picker" [e1282]
+- DateTime "Noedit week" = "2027-W02" [e1254]
+  - button "Show week picker Show week picker" (focused) [e1284]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1256]
+  - button "Show local date and time picker Show local date and time picker" [e1286]
+- Date "Readonly date" = "2027-01-02" [e1245]
+- Date "Zerow date" = "2027-01-02" [e1246]
+  - spinbutton "Month Month" = "1" [e1365]
+  - StaticText "/" [e1260]
+  - spinbutton "Day Day" = "2" [e1367]
+  - StaticText "/" [e1262]
+  - spinbutton "Year Year" = "2027" [e1369]
+  - button "Show date picker Show date picker" [e1290]
+- Date "Faint date" = "2027-01-02" [e1247]
+  - spinbutton "Month Month" = "1" [e1372]
+  - StaticText "/" [e1266]
+  - spinbutton "Day Day" = "2" [e1374]
+  - StaticText "/" [e1268]
+  - spinbutton "Year Year" = "2027" [e1376]
+  - button "Show date picker Show date picker" [e1292]
+- Date "Ink date" = "2027-01-02" [e1248]
+  - spinbutton "Month Month" = "1" [e1379]
+  - StaticText "/" [e1272]
+  - spinbutton "Day Day" = "2" [e1381]
+  - StaticText "/" [e1274]
+  - spinbutton "Year Year" = "2027" [e1383]
+  - button "Show date picker Show date picker" [e1294]
+- StaticText "events: 1 mousedown, 10 keydown, 21 mousemove" [e1397]
+- Date "Far date" = "2027-01-02" [e1249]
+  - button "Show date picker Show date picker" [e1296]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 10 keydown, 21 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1398]
+  - button "Show date picker Show date picker" [e1435]
+- DateTime "Noedit month" = "2027-01" [e1399]
+  - button "Show month picker Show month picker" [e1437]
+- DateTime "Noedit week" = "2027-W02" [e1409]
+  - button "Show week picker Show week picker" [e1439]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1411]
+  - button "Show local date and time picker Show local date and time picker" [e1441]
+- Date "Readonly date" = "2027-01-02" [e1400]
+- Date "Zerow date" = "2027-01-02" [e1401]
+  - spinbutton "Month Month" = "1" [e1520]
+  - StaticText "/" [e1415]
+  - spinbutton "Day Day" = "2" [e1522]
+  - StaticText "/" [e1417]
+  - spinbutton "Year Year" = "2027" [e1524]
+  - button "Show date picker Show date picker" [e1445]
+- Date "Faint date" = "2027-01-02" [e1402]
+  - spinbutton "Month Month" = "1" [e1527]
+  - StaticText "/" [e1421]
+  - spinbutton "Day Day" = "2" [e1529]
+  - StaticText "/" [e1423]
+  - spinbutton "Year Year" = "2027" [e1531]
+  - button "Show date picker Show date picker" [e1447]
+- Date "Ink date" = "2027-01-02" [e1403]
+  - spinbutton "Month Month" = "1" [e1534]
+  - StaticText "/" [e1427]
+  - spinbutton "Day Day" = "2" [e1536]
+  - StaticText "/" [e1429]
+  - spinbutton "Year Year" = "2027" [e1538]
+  - button "Show date picker Show date picker" [e1449]
+- StaticText "events:" [e1432]
+- Date "Far date" = "2027-01-02" [e1404]
+  - button "Show date picker Show date picker" [e1451]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1411 02/16/2029 11:30 PM --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1398]
+  - button "Show date picker Show date picker" [e1435]
+- DateTime "Noedit month" = "2027-01" [e1399]
+  - button "Show month picker Show month picker" [e1437]
+- DateTime "Noedit week" = "2027-W02" [e1409]
+  - button "Show week picker Show week picker" [e1439]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1411]
+  - button "Show local date and time picker Show local date and time picker" (focused) [e1441]
+- Date "Readonly date" = "2027-01-02" [e1400]
+- Date "Zerow date" = "2027-01-02" [e1401]
+  - spinbutton "Month Month" = "1" [e1520]
+  - StaticText "/" [e1415]
+  - spinbutton "Day Day" = "2" [e1522]
+  - StaticText "/" [e1417]
+  - spinbutton "Year Year" = "2027" [e1524]
+  - button "Show date picker Show date picker" [e1445]
+- Date "Faint date" = "2027-01-02" [e1402]
+  - spinbutton "Month Month" = "1" [e1527]
+  - StaticText "/" [e1421]
+  - spinbutton "Day Day" = "2" [e1529]
+  - StaticText "/" [e1423]
+  - spinbutton "Year Year" = "2027" [e1531]
+  - button "Show date picker Show date picker" [e1447]
+- Date "Ink date" = "2027-01-02" [e1403]
+  - spinbutton "Month Month" = "1" [e1534]
+  - StaticText "/" [e1427]
+  - spinbutton "Day Day" = "2" [e1536]
+  - StaticText "/" [e1429]
+  - spinbutton "Year Year" = "2027" [e1538]
+  - button "Show date picker Show date picker" [e1449]
+- StaticText "events: 1 mousedown, 25 keydown, 29 mousemove" [e1552]
+- Date "Far date" = "2027-01-02" [e1404]
+  - button "Show date picker Show date picker" [e1451]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 25 keydown, 29 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1553]
+  - button "Show date picker Show date picker" [e1590]
+- DateTime "Noedit month" = "2027-01" [e1554]
+  - button "Show month picker Show month picker" [e1592]
+- DateTime "Noedit week" = "2027-W02" [e1564]
+  - button "Show week picker Show week picker" [e1594]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1566]
+  - button "Show local date and time picker Show local date and time picker" [e1596]
+- Date "Readonly date" = "2027-01-02" [e1555]
+- Date "Zerow date" = "2027-01-02" [e1556]
+  - spinbutton "Month Month" = "1" [e1675]
+  - StaticText "/" [e1570]
+  - spinbutton "Day Day" = "2" [e1677]
+  - StaticText "/" [e1572]
+  - spinbutton "Year Year" = "2027" [e1679]
+  - button "Show date picker Show date picker" [e1600]
+- Date "Faint date" = "2027-01-02" [e1557]
+  - spinbutton "Month Month" = "1" [e1682]
+  - StaticText "/" [e1576]
+  - spinbutton "Day Day" = "2" [e1684]
+  - StaticText "/" [e1578]
+  - spinbutton "Year Year" = "2027" [e1686]
+  - button "Show date picker Show date picker" [e1602]
+- Date "Ink date" = "2027-01-02" [e1558]
+  - spinbutton "Month Month" = "1" [e1689]
+  - StaticText "/" [e1582]
+  - spinbutton "Day Day" = "2" [e1691]
+  - StaticText "/" [e1584]
+  - spinbutton "Year Year" = "2027" [e1693]
+  - button "Show date picker Show date picker" [e1604]
+- StaticText "events:" [e1587]
+- Date "Far date" = "2027-01-02" [e1559]
+  - button "Show date picker Show date picker" [e1606]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1566 02/16/2029 11:30 PM --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1553]
+  - button "Show date picker Show date picker" [e1590]
+- DateTime "Noedit month" = "2027-01" [e1554]
+  - button "Show month picker Show month picker" [e1592]
+- DateTime "Noedit week" = "2027-W02" [e1564]
+  - button "Show week picker Show week picker" [e1594]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1566]
+  - button "Show local date and time picker Show local date and time picker" (focused) [e1596]
+- Date "Readonly date" = "2027-01-02" [e1555]
+- Date "Zerow date" = "2027-01-02" [e1556]
+  - spinbutton "Month Month" = "1" [e1675]
+  - StaticText "/" [e1570]
+  - spinbutton "Day Day" = "2" [e1677]
+  - StaticText "/" [e1572]
+  - spinbutton "Year Year" = "2027" [e1679]
+  - button "Show date picker Show date picker" [e1600]
+- Date "Faint date" = "2027-01-02" [e1557]
+  - spinbutton "Month Month" = "1" [e1682]
+  - StaticText "/" [e1576]
+  - spinbutton "Day Day" = "2" [e1684]
+  - StaticText "/" [e1578]
+  - spinbutton "Year Year" = "2027" [e1686]
+  - button "Show date picker Show date picker" [e1602]
+- Date "Ink date" = "2027-01-02" [e1558]
+  - spinbutton "Month Month" = "1" [e1689]
+  - StaticText "/" [e1582]
+  - spinbutton "Day Day" = "2" [e1691]
+  - StaticText "/" [e1584]
+  - spinbutton "Year Year" = "2027" [e1693]
+  - button "Show date picker Show date picker" [e1604]
+- StaticText "events: 1 mousedown, 25 keydown, 32 mousemove" [e1707]
+- Date "Far date" = "2027-01-02" [e1559]
+  - button "Show date picker Show date picker" [e1606]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 25 keydown, 32 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1708]
+  - button "Show date picker Show date picker" [e1745]
+- DateTime "Noedit month" = "2027-01" [e1709]
+  - button "Show month picker Show month picker" [e1747]
+- DateTime "Noedit week" = "2027-W02" [e1719]
+  - button "Show week picker Show week picker" [e1749]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1721]
+  - button "Show local date and time picker Show local date and time picker" [e1751]
+- Date "Readonly date" = "2027-01-02" [e1710]
+- Date "Zerow date" = "2027-01-02" [e1711]
+  - spinbutton "Month Month" = "1" [e1830]
+  - StaticText "/" [e1725]
+  - spinbutton "Day Day" = "2" [e1832]
+  - StaticText "/" [e1727]
+  - spinbutton "Year Year" = "2027" [e1834]
+  - button "Show date picker Show date picker" [e1755]
+- Date "Faint date" = "2027-01-02" [e1712]
+  - spinbutton "Month Month" = "1" [e1837]
+  - StaticText "/" [e1731]
+  - spinbutton "Day Day" = "2" [e1839]
+  - StaticText "/" [e1733]
+  - spinbutton "Year Year" = "2027" [e1841]
+  - button "Show date picker Show date picker" [e1757]
+- Date "Ink date" = "2027-01-02" [e1713]
+  - spinbutton "Month Month" = "1" [e1844]
+  - StaticText "/" [e1737]
+  - spinbutton "Day Day" = "2" [e1846]
+  - StaticText "/" [e1739]
+  - spinbutton "Year Year" = "2027" [e1848]
+  - button "Show date picker Show date picker" [e1759]
+- StaticText "events:" [e1742]
+- Date "Far date" = "2027-01-02" [e1714]
+  - button "Show date picker Show date picker" [e1761]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1721 02/16/2029 11:30 PM --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1708]
+  - button "Show date picker Show date picker" [e1745]
+- DateTime "Noedit month" = "2027-01" [e1709]
+  - button "Show month picker Show month picker" [e1747]
+- DateTime "Noedit week" = "2027-W02" [e1719]
+  - button "Show week picker Show week picker" [e1749]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1721]
+  - button "Show local date and time picker Show local date and time picker" (focused) [e1751]
+- Date "Readonly date" = "2027-01-02" [e1710]
+- Date "Zerow date" = "2027-01-02" [e1711]
+  - spinbutton "Month Month" = "1" [e1830]
+  - StaticText "/" [e1725]
+  - spinbutton "Day Day" = "2" [e1832]
+  - StaticText "/" [e1727]
+  - spinbutton "Year Year" = "2027" [e1834]
+  - button "Show date picker Show date picker" [e1755]
+- Date "Faint date" = "2027-01-02" [e1712]
+  - spinbutton "Month Month" = "1" [e1837]
+  - StaticText "/" [e1731]
+  - spinbutton "Day Day" = "2" [e1839]
+  - StaticText "/" [e1733]
+  - spinbutton "Year Year" = "2027" [e1841]
+  - button "Show date picker Show date picker" [e1757]
+- Date "Ink date" = "2027-01-02" [e1713]
+  - spinbutton "Month Month" = "1" [e1844]
+  - StaticText "/" [e1737]
+  - spinbutton "Day Day" = "2" [e1846]
+  - StaticText "/" [e1739]
+  - spinbutton "Year Year" = "2027" [e1848]
+  - button "Show date picker Show date picker" [e1759]
+- StaticText "events: 1 mousedown, 25 keydown, 30 mousemove" [e1862]
+- Date "Far date" = "2027-01-02" [e1714]
+  - button "Show date picker Show date picker" [e1761]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 25 keydown, 30 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1863]
+  - button "Show date picker Show date picker" [e1900]
+- DateTime "Noedit month" = "2027-01" [e1864]
+  - button "Show month picker Show month picker" [e1902]
+- DateTime "Noedit week" = "2027-W02" [e1874]
+  - button "Show week picker Show week picker" [e1904]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1876]
+  - button "Show local date and time picker Show local date and time picker" [e1906]
+- Date "Readonly date" = "2027-01-02" [e1865]
+- Date "Zerow date" = "2027-01-02" [e1866]
+  - spinbutton "Month Month" = "1" [e1985]
+  - StaticText "/" [e1880]
+  - spinbutton "Day Day" = "2" [e1987]
+  - StaticText "/" [e1882]
+  - spinbutton "Year Year" = "2027" [e1989]
+  - button "Show date picker Show date picker" [e1910]
+- Date "Faint date" = "2027-01-02" [e1867]
+  - spinbutton "Month Month" = "1" [e1992]
+  - StaticText "/" [e1886]
+  - spinbutton "Day Day" = "2" [e1994]
+  - StaticText "/" [e1888]
+  - spinbutton "Year Year" = "2027" [e1996]
+  - button "Show date picker Show date picker" [e1912]
+- Date "Ink date" = "2027-01-02" [e1868]
+  - spinbutton "Month Month" = "1" [e1999]
+  - StaticText "/" [e1892]
+  - spinbutton "Day Day" = "2" [e2001]
+  - StaticText "/" [e1894]
+  - spinbutton "Year Year" = "2027" [e2003]
+  - button "Show date picker Show date picker" [e1914]
+- StaticText "events:" [e1897]
+- Date "Far date" = "2027-01-02" [e1869]
+  - button "Show date picker Show date picker" [e1916]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1865 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1865 (read-only input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312v-skm37bvv/home/runs/2026-12-20/010841-type.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e1863]
+  - button "Show date picker Show date picker" [e1900]
+- DateTime "Noedit month" = "2027-01" [e1864]
+  - button "Show month picker Show month picker" [e1902]
+- DateTime "Noedit week" = "2027-W02" [e1874]
+  - button "Show week picker Show week picker" [e1904]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e1876]
+  - button "Show local date and time picker Show local date and time picker" [e1906]
+- Date "Readonly date" = "2027-01-02" [e1865]
+- Date "Zerow date" = "2027-01-02" [e1866]
+  - spinbutton "Month Month" = "1" [e1985]
+  - StaticText "/" [e1880]
+  - spinbutton "Day Day" = "2" [e1987]
+  - StaticText "/" [e1882]
+  - spinbutton "Year Year" = "2027" [e1989]
+  - button "Show date picker Show date picker" [e1910]
+- Date "Faint date" = "2027-01-02" [e1867]
+  - spinbutton "Month Month" = "1" [e1992]
+  - StaticText "/" [e1886]
+  - spinbutton "Day Day" = "2" [e1994]
+  - StaticText "/" [e1888]
+  - spinbutton "Year Year" = "2027" [e1996]
+  - button "Show date picker Show date picker" [e1912]
+- Date "Ink date" = "2027-01-02" [e1868]
+  - spinbutton "Month Month" = "1" [e1999]
+  - StaticText "/" [e1892]
+  - spinbutton "Day Day" = "2" [e2001]
+  - StaticText "/" [e1894]
+  - spinbutton "Year Year" = "2027" [e2003]
+  - button "Show date picker Show date picker" [e1914]
+- StaticText "events:" [e1897]
+- Date "Far date" = "2027-01-02" [e1869]
+  - button "Show date picker Show date picker" [e1916]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events:
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2016]
+  - button "Show date picker Show date picker" [e2054]
+- DateTime "Noedit month" = "2027-01" [e2017]
+  - button "Show month picker Show month picker" [e2056]
+- DateTime "Noedit week" = "2027-W02" [e2028]
+  - button "Show week picker Show week picker" [e2058]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2030]
+  - button "Show local date and time picker Show local date and time picker" [e2060]
+- Date "Readonly date" = "2027-01-02" [e2018]
+- Date "Zerow date" = "2027-01-02" [e2019]
+  - spinbutton "Month Month" = "1" [e2139]
+  - StaticText "/" [e2034]
+  - spinbutton "Day Day" = "2" [e2141]
+  - StaticText "/" [e2036]
+  - spinbutton "Year Year" = "2027" [e2143]
+  - button "Show date picker Show date picker" [e2064]
+- Date "Faint date" = "2027-01-02" [e2020]
+  - spinbutton "Month Month" = "1" [e2146]
+  - StaticText "/" [e2040]
+  - spinbutton "Day Day" = "2" [e2148]
+  - StaticText "/" [e2042]
+  - spinbutton "Year Year" = "2027" [e2150]
+  - button "Show date picker Show date picker" [e2066]
+- Date "Ink date" = "2027-01-02" [e2021]
+  - spinbutton "Month Month" = "1" [e2153]
+  - StaticText "/" [e2046]
+  - spinbutton "Day Day" = "2" [e2155]
+  - StaticText "/" [e2048]
+  - spinbutton "Year Year" = "2027" [e2157]
+  - button "Show date picker Show date picker" [e2068]
+- StaticText "events:" [e2051]
+- Date "Far date" = "2027-01-02" [e2022]
+  - button "Show date picker Show date picker" [e2070]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2018 02/16/2029 --clear
+[exit 1]
+error: cannot type into e2018 (read-only input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312v-skm37bvv/home/runs/2026-12-20/010843-type.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2016]
+  - button "Show date picker Show date picker" [e2054]
+- DateTime "Noedit month" = "2027-01" [e2017]
+  - button "Show month picker Show month picker" [e2056]
+- DateTime "Noedit week" = "2027-W02" [e2028]
+  - button "Show week picker Show week picker" [e2058]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2030]
+  - button "Show local date and time picker Show local date and time picker" [e2060]
+- Date "Readonly date" = "2027-01-02" [e2018]
+- Date "Zerow date" = "2027-01-02" [e2019]
+  - spinbutton "Month Month" = "1" [e2139]
+  - StaticText "/" [e2034]
+  - spinbutton "Day Day" = "2" [e2141]
+  - StaticText "/" [e2036]
+  - spinbutton "Year Year" = "2027" [e2143]
+  - button "Show date picker Show date picker" [e2064]
+- Date "Faint date" = "2027-01-02" [e2020]
+  - spinbutton "Month Month" = "1" [e2146]
+  - StaticText "/" [e2040]
+  - spinbutton "Day Day" = "2" [e2148]
+  - StaticText "/" [e2042]
+  - spinbutton "Year Year" = "2027" [e2150]
+  - button "Show date picker Show date picker" [e2066]
+- Date "Ink date" = "2027-01-02" [e2021]
+  - spinbutton "Month Month" = "1" [e2153]
+  - StaticText "/" [e2046]
+  - spinbutton "Day Day" = "2" [e2155]
+  - StaticText "/" [e2048]
+  - spinbutton "Year Year" = "2027" [e2157]
+  - button "Show date picker Show date picker" [e2068]
+- StaticText "events:" [e2051]
+- Date "Far date" = "2027-01-02" [e2022]
+  - button "Show date picker Show date picker" [e2070]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events:
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2170]
+  - button "Show date picker Show date picker" [e2208]
+- DateTime "Noedit month" = "2027-01" [e2171]
+  - button "Show month picker Show month picker" [e2210]
+- DateTime "Noedit week" = "2027-W02" [e2182]
+  - button "Show week picker Show week picker" [e2212]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2184]
+  - button "Show local date and time picker Show local date and time picker" [e2214]
+- Date "Readonly date" = "2027-01-02" [e2172]
+- Date "Zerow date" = "2027-01-02" [e2173]
+  - spinbutton "Month Month" = "1" [e2293]
+  - StaticText "/" [e2188]
+  - spinbutton "Day Day" = "2" [e2295]
+  - StaticText "/" [e2190]
+  - spinbutton "Year Year" = "2027" [e2297]
+  - button "Show date picker Show date picker" [e2218]
+- Date "Faint date" = "2027-01-02" [e2174]
+  - spinbutton "Month Month" = "1" [e2300]
+  - StaticText "/" [e2194]
+  - spinbutton "Day Day" = "2" [e2302]
+  - StaticText "/" [e2196]
+  - spinbutton "Year Year" = "2027" [e2304]
+  - button "Show date picker Show date picker" [e2220]
+- Date "Ink date" = "2027-01-02" [e2175]
+  - spinbutton "Month Month" = "1" [e2307]
+  - StaticText "/" [e2200]
+  - spinbutton "Day Day" = "2" [e2309]
+  - StaticText "/" [e2202]
+  - spinbutton "Year Year" = "2027" [e2311]
+  - button "Show date picker Show date picker" [e2222]
+- StaticText "events:" [e2205]
+- Date "Far date" = "2027-01-02" [e2176]
+  - button "Show date picker Show date picker" [e2224]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2172 02/16/2029 --clear
+[exit 1]
+error: cannot type into e2172 (read-only input)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312v-skm37bvv/home/runs/2026-12-20/010844-type.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2170]
+  - button "Show date picker Show date picker" [e2208]
+- DateTime "Noedit month" = "2027-01" [e2171]
+  - button "Show month picker Show month picker" [e2210]
+- DateTime "Noedit week" = "2027-W02" [e2182]
+  - button "Show week picker Show week picker" [e2212]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2184]
+  - button "Show local date and time picker Show local date and time picker" [e2214]
+- Date "Readonly date" = "2027-01-02" [e2172]
+- Date "Zerow date" = "2027-01-02" [e2173]
+  - spinbutton "Month Month" = "1" [e2293]
+  - StaticText "/" [e2188]
+  - spinbutton "Day Day" = "2" [e2295]
+  - StaticText "/" [e2190]
+  - spinbutton "Year Year" = "2027" [e2297]
+  - button "Show date picker Show date picker" [e2218]
+- Date "Faint date" = "2027-01-02" [e2174]
+  - spinbutton "Month Month" = "1" [e2300]
+  - StaticText "/" [e2194]
+  - spinbutton "Day Day" = "2" [e2302]
+  - StaticText "/" [e2196]
+  - spinbutton "Year Year" = "2027" [e2304]
+  - button "Show date picker Show date picker" [e2220]
+- Date "Ink date" = "2027-01-02" [e2175]
+  - spinbutton "Month Month" = "1" [e2307]
+  - StaticText "/" [e2200]
+  - spinbutton "Day Day" = "2" [e2309]
+  - StaticText "/" [e2202]
+  - spinbutton "Year Year" = "2027" [e2311]
+  - button "Show date picker Show date picker" [e2222]
+- StaticText "events:" [e2205]
+- Date "Far date" = "2027-01-02" [e2176]
+  - button "Show date picker Show date picker" [e2224]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events:
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2324]
+  - button "Show date picker Show date picker" [e2362]
+- DateTime "Noedit month" = "2027-01" [e2325]
+  - button "Show month picker Show month picker" [e2364]
+- DateTime "Noedit week" = "2027-W02" [e2336]
+  - button "Show week picker Show week picker" [e2366]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2338]
+  - button "Show local date and time picker Show local date and time picker" [e2368]
+- Date "Readonly date" = "2027-01-02" [e2326]
+- Date "Zerow date" = "2027-01-02" [e2327]
+  - spinbutton "Month Month" = "1" [e2447]
+  - StaticText "/" [e2342]
+  - spinbutton "Day Day" = "2" [e2449]
+  - StaticText "/" [e2344]
+  - spinbutton "Year Year" = "2027" [e2451]
+  - button "Show date picker Show date picker" [e2372]
+- Date "Faint date" = "2027-01-02" [e2328]
+  - spinbutton "Month Month" = "1" [e2454]
+  - StaticText "/" [e2348]
+  - spinbutton "Day Day" = "2" [e2456]
+  - StaticText "/" [e2350]
+  - spinbutton "Year Year" = "2027" [e2458]
+  - button "Show date picker Show date picker" [e2374]
+- Date "Ink date" = "2027-01-02" [e2329]
+  - spinbutton "Month Month" = "1" [e2461]
+  - StaticText "/" [e2354]
+  - spinbutton "Day Day" = "2" [e2463]
+  - StaticText "/" [e2356]
+  - spinbutton "Year Year" = "2027" [e2465]
+  - button "Show date picker Show date picker" [e2376]
+- StaticText "events:" [e2359]
+- Date "Far date" = "2027-01-02" [e2330]
+  - button "Show date picker Show date picker" [e2378]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2327 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2324]
+  - button "Show date picker Show date picker" [e2362]
+- DateTime "Noedit month" = "2027-01" [e2325]
+  - button "Show month picker Show month picker" [e2364]
+- DateTime "Noedit week" = "2027-W02" [e2336]
+  - button "Show week picker Show week picker" [e2366]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2338]
+  - button "Show local date and time picker Show local date and time picker" [e2368]
+- Date "Readonly date" = "2027-01-02" [e2326]
+- Date "Zerow date" = "2029-02-16" [e2327]
+  - spinbutton "Month Month" = "2" [e2447]
+  - StaticText "/" [e2342]
+  - spinbutton "Day Day" = "16" [e2449]
+  - StaticText "/" [e2344]
+  - spinbutton "Year Year" = "2029" (focused) [e2451]
+  - button "Show date picker Show date picker" [e2372]
+- Date "Faint date" = "2027-01-02" [e2328]
+  - spinbutton "Month Month" = "1" [e2454]
+  - StaticText "/" [e2348]
+  - spinbutton "Day Day" = "2" [e2456]
+  - StaticText "/" [e2350]
+  - spinbutton "Year Year" = "2027" [e2458]
+  - button "Show date picker Show date picker" [e2374]
+- Date "Ink date" = "2027-01-02" [e2329]
+  - spinbutton "Month Month" = "1" [e2461]
+  - StaticText "/" [e2354]
+  - spinbutton "Day Day" = "2" [e2463]
+  - StaticText "/" [e2356]
+  - spinbutton "Year Year" = "2027" [e2465]
+  - button "Show date picker Show date picker" [e2376]
+- StaticText "events: 1 mousedown, 13 keydown, 42 mousemove" [e2479]
+- Date "Far date" = "2027-01-02" [e2330]
+  - button "Show date picker Show date picker" [e2378]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 42 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2480]
+  - button "Show date picker Show date picker" [e2517]
+- DateTime "Noedit month" = "2027-01" [e2481]
+  - button "Show month picker Show month picker" [e2519]
+- DateTime "Noedit week" = "2027-W02" [e2491]
+  - button "Show week picker Show week picker" [e2521]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2493]
+  - button "Show local date and time picker Show local date and time picker" [e2523]
+- Date "Readonly date" = "2027-01-02" [e2482]
+- Date "Zerow date" = "2027-01-02" [e2483]
+  - spinbutton "Month Month" = "1" [e2602]
+  - StaticText "/" [e2497]
+  - spinbutton "Day Day" = "2" [e2604]
+  - StaticText "/" [e2499]
+  - spinbutton "Year Year" = "2027" [e2606]
+  - button "Show date picker Show date picker" [e2527]
+- Date "Faint date" = "2027-01-02" [e2484]
+  - spinbutton "Month Month" = "1" [e2609]
+  - StaticText "/" [e2503]
+  - spinbutton "Day Day" = "2" [e2611]
+  - StaticText "/" [e2505]
+  - spinbutton "Year Year" = "2027" [e2613]
+  - button "Show date picker Show date picker" [e2529]
+- Date "Ink date" = "2027-01-02" [e2485]
+  - spinbutton "Month Month" = "1" [e2616]
+  - StaticText "/" [e2509]
+  - spinbutton "Day Day" = "2" [e2618]
+  - StaticText "/" [e2511]
+  - spinbutton "Year Year" = "2027" [e2620]
+  - button "Show date picker Show date picker" [e2531]
+- StaticText "events:" [e2514]
+- Date "Far date" = "2027-01-02" [e2486]
+  - button "Show date picker Show date picker" [e2533]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2483 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2480]
+  - button "Show date picker Show date picker" [e2517]
+- DateTime "Noedit month" = "2027-01" [e2481]
+  - button "Show month picker Show month picker" [e2519]
+- DateTime "Noedit week" = "2027-W02" [e2491]
+  - button "Show week picker Show week picker" [e2521]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2493]
+  - button "Show local date and time picker Show local date and time picker" [e2523]
+- Date "Readonly date" = "2027-01-02" [e2482]
+- Date "Zerow date" = "2029-02-16" [e2483]
+  - spinbutton "Month Month" = "2" [e2602]
+  - StaticText "/" [e2497]
+  - spinbutton "Day Day" = "16" [e2604]
+  - StaticText "/" [e2499]
+  - spinbutton "Year Year" = "2029" (focused) [e2606]
+  - button "Show date picker Show date picker" [e2527]
+- Date "Faint date" = "2027-01-02" [e2484]
+  - spinbutton "Month Month" = "1" [e2609]
+  - StaticText "/" [e2503]
+  - spinbutton "Day Day" = "2" [e2611]
+  - StaticText "/" [e2505]
+  - spinbutton "Year Year" = "2027" [e2613]
+  - button "Show date picker Show date picker" [e2529]
+- Date "Ink date" = "2027-01-02" [e2485]
+  - spinbutton "Month Month" = "1" [e2616]
+  - StaticText "/" [e2509]
+  - spinbutton "Day Day" = "2" [e2618]
+  - StaticText "/" [e2511]
+  - spinbutton "Year Year" = "2027" [e2620]
+  - button "Show date picker Show date picker" [e2531]
+- StaticText "events: 1 mousedown, 13 keydown, 24 mousemove" [e2634]
+- Date "Far date" = "2027-01-02" [e2486]
+  - button "Show date picker Show date picker" [e2533]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 24 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2635]
+  - button "Show date picker Show date picker" [e2672]
+- DateTime "Noedit month" = "2027-01" [e2636]
+  - button "Show month picker Show month picker" [e2674]
+- DateTime "Noedit week" = "2027-W02" [e2646]
+  - button "Show week picker Show week picker" [e2676]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2648]
+  - button "Show local date and time picker Show local date and time picker" [e2678]
+- Date "Readonly date" = "2027-01-02" [e2637]
+- Date "Zerow date" = "2027-01-02" [e2638]
+  - spinbutton "Month Month" = "1" [e2757]
+  - StaticText "/" [e2652]
+  - spinbutton "Day Day" = "2" [e2759]
+  - StaticText "/" [e2654]
+  - spinbutton "Year Year" = "2027" [e2761]
+  - button "Show date picker Show date picker" [e2682]
+- Date "Faint date" = "2027-01-02" [e2639]
+  - spinbutton "Month Month" = "1" [e2764]
+  - StaticText "/" [e2658]
+  - spinbutton "Day Day" = "2" [e2766]
+  - StaticText "/" [e2660]
+  - spinbutton "Year Year" = "2027" [e2768]
+  - button "Show date picker Show date picker" [e2684]
+- Date "Ink date" = "2027-01-02" [e2640]
+  - spinbutton "Month Month" = "1" [e2771]
+  - StaticText "/" [e2664]
+  - spinbutton "Day Day" = "2" [e2773]
+  - StaticText "/" [e2666]
+  - spinbutton "Year Year" = "2027" [e2775]
+  - button "Show date picker Show date picker" [e2686]
+- StaticText "events:" [e2669]
+- Date "Far date" = "2027-01-02" [e2641]
+  - button "Show date picker Show date picker" [e2688]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2638 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2635]
+  - button "Show date picker Show date picker" [e2672]
+- DateTime "Noedit month" = "2027-01" [e2636]
+  - button "Show month picker Show month picker" [e2674]
+- DateTime "Noedit week" = "2027-W02" [e2646]
+  - button "Show week picker Show week picker" [e2676]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2648]
+  - button "Show local date and time picker Show local date and time picker" [e2678]
+- Date "Readonly date" = "2027-01-02" [e2637]
+- Date "Zerow date" = "2029-02-16" [e2638]
+  - spinbutton "Month Month" = "2" [e2757]
+  - StaticText "/" [e2652]
+  - spinbutton "Day Day" = "16" [e2759]
+  - StaticText "/" [e2654]
+  - spinbutton "Year Year" = "2029" (focused) [e2761]
+  - button "Show date picker Show date picker" [e2682]
+- Date "Faint date" = "2027-01-02" [e2639]
+  - spinbutton "Month Month" = "1" [e2764]
+  - StaticText "/" [e2658]
+  - spinbutton "Day Day" = "2" [e2766]
+  - StaticText "/" [e2660]
+  - spinbutton "Year Year" = "2027" [e2768]
+  - button "Show date picker Show date picker" [e2684]
+- Date "Ink date" = "2027-01-02" [e2640]
+  - spinbutton "Month Month" = "1" [e2771]
+  - StaticText "/" [e2664]
+  - spinbutton "Day Day" = "2" [e2773]
+  - StaticText "/" [e2666]
+  - spinbutton "Year Year" = "2027" [e2775]
+  - button "Show date picker Show date picker" [e2686]
+- StaticText "events: 1 mousedown, 13 keydown, 24 mousemove" [e2789]
+- Date "Far date" = "2027-01-02" [e2641]
+  - button "Show date picker Show date picker" [e2688]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 24 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2790]
+  - button "Show date picker Show date picker" [e2827]
+- DateTime "Noedit month" = "2027-01" [e2791]
+  - button "Show month picker Show month picker" [e2829]
+- DateTime "Noedit week" = "2027-W02" [e2801]
+  - button "Show week picker Show week picker" [e2831]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2803]
+  - button "Show local date and time picker Show local date and time picker" [e2833]
+- Date "Readonly date" = "2027-01-02" [e2792]
+- Date "Zerow date" = "2027-01-02" [e2793]
+  - spinbutton "Month Month" = "1" [e2912]
+  - StaticText "/" [e2807]
+  - spinbutton "Day Day" = "2" [e2914]
+  - StaticText "/" [e2809]
+  - spinbutton "Year Year" = "2027" [e2916]
+  - button "Show date picker Show date picker" [e2837]
+- Date "Faint date" = "2027-01-02" [e2794]
+  - spinbutton "Month Month" = "1" [e2919]
+  - StaticText "/" [e2813]
+  - spinbutton "Day Day" = "2" [e2921]
+  - StaticText "/" [e2815]
+  - spinbutton "Year Year" = "2027" [e2923]
+  - button "Show date picker Show date picker" [e2839]
+- Date "Ink date" = "2027-01-02" [e2795]
+  - spinbutton "Month Month" = "1" [e2926]
+  - StaticText "/" [e2819]
+  - spinbutton "Day Day" = "2" [e2928]
+  - StaticText "/" [e2821]
+  - spinbutton "Year Year" = "2027" [e2930]
+  - button "Show date picker Show date picker" [e2841]
+- StaticText "events:" [e2824]
+- Date "Far date" = "2027-01-02" [e2796]
+  - button "Show date picker Show date picker" [e2843]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2794 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2790]
+  - button "Show date picker Show date picker" [e2827]
+- DateTime "Noedit month" = "2027-01" [e2791]
+  - button "Show month picker Show month picker" [e2829]
+- DateTime "Noedit week" = "2027-W02" [e2801]
+  - button "Show week picker Show week picker" [e2831]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2803]
+  - button "Show local date and time picker Show local date and time picker" [e2833]
+- Date "Readonly date" = "2027-01-02" [e2792]
+- Date "Zerow date" = "2027-01-02" [e2793]
+  - spinbutton "Month Month" = "1" [e2912]
+  - StaticText "/" [e2807]
+  - spinbutton "Day Day" = "2" [e2914]
+  - StaticText "/" [e2809]
+  - spinbutton "Year Year" = "2027" [e2916]
+  - button "Show date picker Show date picker" [e2837]
+- Date "Faint date" = "2029-02-16" [e2794]
+  - spinbutton "Month Month" = "2" [e2919]
+  - StaticText "/" [e2813]
+  - spinbutton "Day Day" = "16" [e2921]
+  - StaticText "/" [e2815]
+  - spinbutton "Year Year" = "2029" (focused) [e2923]
+  - button "Show date picker Show date picker" [e2839]
+- Date "Ink date" = "2027-01-02" [e2795]
+  - spinbutton "Month Month" = "1" [e2926]
+  - StaticText "/" [e2819]
+  - spinbutton "Day Day" = "2" [e2928]
+  - StaticText "/" [e2821]
+  - spinbutton "Year Year" = "2027" [e2930]
+  - button "Show date picker Show date picker" [e2841]
+- StaticText "events: 1 mousedown, 13 keydown, 28 mousemove" [e2944]
+- Date "Far date" = "2027-01-02" [e2796]
+  - button "Show date picker Show date picker" [e2843]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 28 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2945]
+  - button "Show date picker Show date picker" [e2982]
+- DateTime "Noedit month" = "2027-01" [e2946]
+  - button "Show month picker Show month picker" [e2984]
+- DateTime "Noedit week" = "2027-W02" [e2956]
+  - button "Show week picker Show week picker" [e2986]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2958]
+  - button "Show local date and time picker Show local date and time picker" [e2988]
+- Date "Readonly date" = "2027-01-02" [e2947]
+- Date "Zerow date" = "2027-01-02" [e2948]
+  - spinbutton "Month Month" = "1" [e3067]
+  - StaticText "/" [e2962]
+  - spinbutton "Day Day" = "2" [e3069]
+  - StaticText "/" [e2964]
+  - spinbutton "Year Year" = "2027" [e3071]
+  - button "Show date picker Show date picker" [e2992]
+- Date "Faint date" = "2027-01-02" [e2949]
+  - spinbutton "Month Month" = "1" [e3074]
+  - StaticText "/" [e2968]
+  - spinbutton "Day Day" = "2" [e3076]
+  - StaticText "/" [e2970]
+  - spinbutton "Year Year" = "2027" [e3078]
+  - button "Show date picker Show date picker" [e2994]
+- Date "Ink date" = "2027-01-02" [e2950]
+  - spinbutton "Month Month" = "1" [e3081]
+  - StaticText "/" [e2974]
+  - spinbutton "Day Day" = "2" [e3083]
+  - StaticText "/" [e2976]
+  - spinbutton "Year Year" = "2027" [e3085]
+  - button "Show date picker Show date picker" [e2996]
+- StaticText "events:" [e2979]
+- Date "Far date" = "2027-01-02" [e2951]
+  - button "Show date picker Show date picker" [e2998]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2949 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e2945]
+  - button "Show date picker Show date picker" [e2982]
+- DateTime "Noedit month" = "2027-01" [e2946]
+  - button "Show month picker Show month picker" [e2984]
+- DateTime "Noedit week" = "2027-W02" [e2956]
+  - button "Show week picker Show week picker" [e2986]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e2958]
+  - button "Show local date and time picker Show local date and time picker" [e2988]
+- Date "Readonly date" = "2027-01-02" [e2947]
+- Date "Zerow date" = "2027-01-02" [e2948]
+  - spinbutton "Month Month" = "1" [e3067]
+  - StaticText "/" [e2962]
+  - spinbutton "Day Day" = "2" [e3069]
+  - StaticText "/" [e2964]
+  - spinbutton "Year Year" = "2027" [e3071]
+  - button "Show date picker Show date picker" [e2992]
+- Date "Faint date" = "162029-01-02" [e2949]
+  - spinbutton "Month Month" = "1" [e3074]
+  - StaticText "/" [e2968]
+  - spinbutton "Day Day" = "2" [e3076]
+  - StaticText "/" [e2970]
+  - spinbutton "Year Year" = "162029" (focused) [e3078]
+  - button "Show date picker Show date picker" [e2994]
+- Date "Ink date" = "2027-01-02" [e2950]
+  - spinbutton "Month Month" = "1" [e3081]
+  - StaticText "/" [e2974]
+  - spinbutton "Day Day" = "2" [e3083]
+  - StaticText "/" [e2976]
+  - spinbutton "Year Year" = "2027" [e3085]
+  - button "Show date picker Show date picker" [e2996]
+- StaticText "events: 1 mousedown, 13 keydown, 25 mousemove" [e3099]
+- Date "Far date" = "2027-01-02" [e2951]
+  - button "Show date picker Show date picker" [e2998]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 25 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3100]
+  - button "Show date picker Show date picker" [e3137]
+- DateTime "Noedit month" = "2027-01" [e3101]
+  - button "Show month picker Show month picker" [e3139]
+- DateTime "Noedit week" = "2027-W02" [e3111]
+  - button "Show week picker Show week picker" [e3141]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3113]
+  - button "Show local date and time picker Show local date and time picker" [e3143]
+- Date "Readonly date" = "2027-01-02" [e3102]
+- Date "Zerow date" = "2027-01-02" [e3103]
+  - spinbutton "Month Month" = "1" [e3222]
+  - StaticText "/" [e3117]
+  - spinbutton "Day Day" = "2" [e3224]
+  - StaticText "/" [e3119]
+  - spinbutton "Year Year" = "2027" [e3226]
+  - button "Show date picker Show date picker" [e3147]
+- Date "Faint date" = "2027-01-02" [e3104]
+  - spinbutton "Month Month" = "1" [e3229]
+  - StaticText "/" [e3123]
+  - spinbutton "Day Day" = "2" [e3231]
+  - StaticText "/" [e3125]
+  - spinbutton "Year Year" = "2027" [e3233]
+  - button "Show date picker Show date picker" [e3149]
+- Date "Ink date" = "2027-01-02" [e3105]
+  - spinbutton "Month Month" = "1" [e3236]
+  - StaticText "/" [e3129]
+  - spinbutton "Day Day" = "2" [e3238]
+  - StaticText "/" [e3131]
+  - spinbutton "Year Year" = "2027" [e3240]
+  - button "Show date picker Show date picker" [e3151]
+- StaticText "events:" [e3134]
+- Date "Far date" = "2027-01-02" [e3106]
+  - button "Show date picker Show date picker" [e3153]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3104 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3100]
+  - button "Show date picker Show date picker" [e3137]
+- DateTime "Noedit month" = "2027-01" [e3101]
+  - button "Show month picker Show month picker" [e3139]
+- DateTime "Noedit week" = "2027-W02" [e3111]
+  - button "Show week picker Show week picker" [e3141]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3113]
+  - button "Show local date and time picker Show local date and time picker" [e3143]
+- Date "Readonly date" = "2027-01-02" [e3102]
+- Date "Zerow date" = "2027-01-02" [e3103]
+  - spinbutton "Month Month" = "1" [e3222]
+  - StaticText "/" [e3117]
+  - spinbutton "Day Day" = "2" [e3224]
+  - StaticText "/" [e3119]
+  - spinbutton "Year Year" = "2027" [e3226]
+  - button "Show date picker Show date picker" [e3147]
+- Date "Faint date" = "162029-01-02" [e3104]
+  - spinbutton "Month Month" = "1" [e3229]
+  - StaticText "/" [e3123]
+  - spinbutton "Day Day" = "2" [e3231]
+  - StaticText "/" [e3125]
+  - spinbutton "Year Year" = "162029" (focused) [e3233]
+  - button "Show date picker Show date picker" [e3149]
+- Date "Ink date" = "2027-01-02" [e3105]
+  - spinbutton "Month Month" = "1" [e3236]
+  - StaticText "/" [e3129]
+  - spinbutton "Day Day" = "2" [e3238]
+  - StaticText "/" [e3131]
+  - spinbutton "Year Year" = "2027" [e3240]
+  - button "Show date picker Show date picker" [e3151]
+- StaticText "events: 1 mousedown, 13 keydown, 22 mousemove" [e3254]
+- Date "Far date" = "2027-01-02" [e3106]
+  - button "Show date picker Show date picker" [e3153]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 22 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3255]
+  - button "Show date picker Show date picker" [e3292]
+- DateTime "Noedit month" = "2027-01" [e3256]
+  - button "Show month picker Show month picker" [e3294]
+- DateTime "Noedit week" = "2027-W02" [e3266]
+  - button "Show week picker Show week picker" [e3296]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3268]
+  - button "Show local date and time picker Show local date and time picker" [e3298]
+- Date "Readonly date" = "2027-01-02" [e3257]
+- Date "Zerow date" = "2027-01-02" [e3258]
+  - spinbutton "Month Month" = "1" [e3377]
+  - StaticText "/" [e3272]
+  - spinbutton "Day Day" = "2" [e3379]
+  - StaticText "/" [e3274]
+  - spinbutton "Year Year" = "2027" [e3381]
+  - button "Show date picker Show date picker" [e3302]
+- Date "Faint date" = "2027-01-02" [e3259]
+  - spinbutton "Month Month" = "1" [e3384]
+  - StaticText "/" [e3278]
+  - spinbutton "Day Day" = "2" [e3386]
+  - StaticText "/" [e3280]
+  - spinbutton "Year Year" = "2027" [e3388]
+  - button "Show date picker Show date picker" [e3304]
+- Date "Ink date" = "2027-01-02" [e3260]
+  - spinbutton "Month Month" = "1" [e3391]
+  - StaticText "/" [e3284]
+  - spinbutton "Day Day" = "2" [e3393]
+  - StaticText "/" [e3286]
+  - spinbutton "Year Year" = "2027" [e3395]
+  - button "Show date picker Show date picker" [e3306]
+- StaticText "events:" [e3289]
+- Date "Far date" = "2027-01-02" [e3261]
+  - button "Show date picker Show date picker" [e3308]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3260 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3255]
+  - button "Show date picker Show date picker" [e3292]
+- DateTime "Noedit month" = "2027-01" [e3256]
+  - button "Show month picker Show month picker" [e3294]
+- DateTime "Noedit week" = "2027-W02" [e3266]
+  - button "Show week picker Show week picker" [e3296]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3268]
+  - button "Show local date and time picker Show local date and time picker" [e3298]
+- Date "Readonly date" = "2027-01-02" [e3257]
+- Date "Zerow date" = "2027-01-02" [e3258]
+  - spinbutton "Month Month" = "1" [e3377]
+  - StaticText "/" [e3272]
+  - spinbutton "Day Day" = "2" [e3379]
+  - StaticText "/" [e3274]
+  - spinbutton "Year Year" = "2027" [e3381]
+  - button "Show date picker Show date picker" [e3302]
+- Date "Faint date" = "2027-01-02" [e3259]
+  - spinbutton "Month Month" = "1" [e3384]
+  - StaticText "/" [e3278]
+  - spinbutton "Day Day" = "2" [e3386]
+  - StaticText "/" [e3280]
+  - spinbutton "Year Year" = "2027" [e3388]
+  - button "Show date picker Show date picker" [e3304]
+- Date "Ink date" = "2029-02-16" [e3260]
+  - spinbutton "Month Month" = "2" [e3391]
+  - StaticText "/" [e3284]
+  - spinbutton "Day Day" = "16" [e3393]
+  - StaticText "/" [e3286]
+  - spinbutton "Year Year" = "2029" (focused) [e3395]
+  - button "Show date picker Show date picker" [e3306]
+- StaticText "events: 1 mousedown, 13 keydown, 45 mousemove" [e3409]
+- Date "Far date" = "2027-01-02" [e3261]
+  - button "Show date picker Show date picker" [e3308]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 45 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3410]
+  - button "Show date picker Show date picker" [e3447]
+- DateTime "Noedit month" = "2027-01" [e3411]
+  - button "Show month picker Show month picker" [e3449]
+- DateTime "Noedit week" = "2027-W02" [e3421]
+  - button "Show week picker Show week picker" [e3451]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3423]
+  - button "Show local date and time picker Show local date and time picker" [e3453]
+- Date "Readonly date" = "2027-01-02" [e3412]
+- Date "Zerow date" = "2027-01-02" [e3413]
+  - spinbutton "Month Month" = "1" [e3532]
+  - StaticText "/" [e3427]
+  - spinbutton "Day Day" = "2" [e3534]
+  - StaticText "/" [e3429]
+  - spinbutton "Year Year" = "2027" [e3536]
+  - button "Show date picker Show date picker" [e3457]
+- Date "Faint date" = "2027-01-02" [e3414]
+  - spinbutton "Month Month" = "1" [e3539]
+  - StaticText "/" [e3433]
+  - spinbutton "Day Day" = "2" [e3541]
+  - StaticText "/" [e3435]
+  - spinbutton "Year Year" = "2027" [e3543]
+  - button "Show date picker Show date picker" [e3459]
+- Date "Ink date" = "2027-01-02" [e3415]
+  - spinbutton "Month Month" = "1" [e3546]
+  - StaticText "/" [e3439]
+  - spinbutton "Day Day" = "2" [e3548]
+  - StaticText "/" [e3441]
+  - spinbutton "Year Year" = "2027" [e3550]
+  - button "Show date picker Show date picker" [e3461]
+- StaticText "events:" [e3444]
+- Date "Far date" = "2027-01-02" [e3416]
+  - button "Show date picker Show date picker" [e3463]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3415 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3410]
+  - button "Show date picker Show date picker" [e3447]
+- DateTime "Noedit month" = "2027-01" [e3411]
+  - button "Show month picker Show month picker" [e3449]
+- DateTime "Noedit week" = "2027-W02" [e3421]
+  - button "Show week picker Show week picker" [e3451]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3423]
+  - button "Show local date and time picker Show local date and time picker" [e3453]
+- Date "Readonly date" = "2027-01-02" [e3412]
+- Date "Zerow date" = "2027-01-02" [e3413]
+  - spinbutton "Month Month" = "1" [e3532]
+  - StaticText "/" [e3427]
+  - spinbutton "Day Day" = "2" [e3534]
+  - StaticText "/" [e3429]
+  - spinbutton "Year Year" = "2027" [e3536]
+  - button "Show date picker Show date picker" [e3457]
+- Date "Faint date" = "2027-01-02" [e3414]
+  - spinbutton "Month Month" = "1" [e3539]
+  - StaticText "/" [e3433]
+  - spinbutton "Day Day" = "2" [e3541]
+  - StaticText "/" [e3435]
+  - spinbutton "Year Year" = "2027" [e3543]
+  - button "Show date picker Show date picker" [e3459]
+- Date "Ink date" = "2029-02-16" [e3415]
+  - spinbutton "Month Month" = "2" [e3546]
+  - StaticText "/" [e3439]
+  - spinbutton "Day Day" = "16" [e3548]
+  - StaticText "/" [e3441]
+  - spinbutton "Year Year" = "2029" (focused) [e3550]
+  - button "Show date picker Show date picker" [e3461]
+- StaticText "events: 1 mousedown, 13 keydown, 22 mousemove" [e3564]
+- Date "Far date" = "2027-01-02" [e3416]
+  - button "Show date picker Show date picker" [e3463]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 22 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3565]
+  - button "Show date picker Show date picker" [e3602]
+- DateTime "Noedit month" = "2027-01" [e3566]
+  - button "Show month picker Show month picker" [e3604]
+- DateTime "Noedit week" = "2027-W02" [e3576]
+  - button "Show week picker Show week picker" [e3606]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3578]
+  - button "Show local date and time picker Show local date and time picker" [e3608]
+- Date "Readonly date" = "2027-01-02" [e3567]
+- Date "Zerow date" = "2027-01-02" [e3568]
+  - spinbutton "Month Month" = "1" [e3687]
+  - StaticText "/" [e3582]
+  - spinbutton "Day Day" = "2" [e3689]
+  - StaticText "/" [e3584]
+  - spinbutton "Year Year" = "2027" [e3691]
+  - button "Show date picker Show date picker" [e3612]
+- Date "Faint date" = "2027-01-02" [e3569]
+  - spinbutton "Month Month" = "1" [e3694]
+  - StaticText "/" [e3588]
+  - spinbutton "Day Day" = "2" [e3696]
+  - StaticText "/" [e3590]
+  - spinbutton "Year Year" = "2027" [e3698]
+  - button "Show date picker Show date picker" [e3614]
+- Date "Ink date" = "2027-01-02" [e3570]
+  - spinbutton "Month Month" = "1" [e3701]
+  - StaticText "/" [e3594]
+  - spinbutton "Day Day" = "2" [e3703]
+  - StaticText "/" [e3596]
+  - spinbutton "Year Year" = "2027" [e3705]
+  - button "Show date picker Show date picker" [e3616]
+- StaticText "events:" [e3599]
+- Date "Far date" = "2027-01-02" [e3571]
+  - button "Show date picker Show date picker" [e3618]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3570 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3565]
+  - button "Show date picker Show date picker" [e3602]
+- DateTime "Noedit month" = "2027-01" [e3566]
+  - button "Show month picker Show month picker" [e3604]
+- DateTime "Noedit week" = "2027-W02" [e3576]
+  - button "Show week picker Show week picker" [e3606]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3578]
+  - button "Show local date and time picker Show local date and time picker" [e3608]
+- Date "Readonly date" = "2027-01-02" [e3567]
+- Date "Zerow date" = "2027-01-02" [e3568]
+  - spinbutton "Month Month" = "1" [e3687]
+  - StaticText "/" [e3582]
+  - spinbutton "Day Day" = "2" [e3689]
+  - StaticText "/" [e3584]
+  - spinbutton "Year Year" = "2027" [e3691]
+  - button "Show date picker Show date picker" [e3612]
+- Date "Faint date" = "2027-01-02" [e3569]
+  - spinbutton "Month Month" = "1" [e3694]
+  - StaticText "/" [e3588]
+  - spinbutton "Day Day" = "2" [e3696]
+  - StaticText "/" [e3590]
+  - spinbutton "Year Year" = "2027" [e3698]
+  - button "Show date picker Show date picker" [e3614]
+- Date "Ink date" = "2029-02-16" [e3570]
+  - spinbutton "Month Month" = "2" [e3701]
+  - StaticText "/" [e3594]
+  - spinbutton "Day Day" = "16" [e3703]
+  - StaticText "/" [e3596]
+  - spinbutton "Year Year" = "2029" (focused) [e3705]
+  - button "Show date picker Show date picker" [e3616]
+- StaticText "events: 1 mousedown, 13 keydown, 27 mousemove" [e3719]
+- Date "Far date" = "2027-01-02" [e3571]
+  - button "Show date picker Show date picker" [e3618]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 27 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3720]
+  - button "Show date picker Show date picker" [e3757]
+- DateTime "Noedit month" = "2027-01" [e3721]
+  - button "Show month picker Show month picker" [e3759]
+- DateTime "Noedit week" = "2027-W02" [e3731]
+  - button "Show week picker Show week picker" [e3761]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3733]
+  - button "Show local date and time picker Show local date and time picker" [e3763]
+- Date "Readonly date" = "2027-01-02" [e3722]
+- Date "Zerow date" = "2027-01-02" [e3723]
+  - spinbutton "Month Month" = "1" [e3842]
+  - StaticText "/" [e3737]
+  - spinbutton "Day Day" = "2" [e3844]
+  - StaticText "/" [e3739]
+  - spinbutton "Year Year" = "2027" [e3846]
+  - button "Show date picker Show date picker" [e3767]
+- Date "Faint date" = "2027-01-02" [e3724]
+  - spinbutton "Month Month" = "1" [e3849]
+  - StaticText "/" [e3743]
+  - spinbutton "Day Day" = "2" [e3851]
+  - StaticText "/" [e3745]
+  - spinbutton "Year Year" = "2027" [e3853]
+  - button "Show date picker Show date picker" [e3769]
+- Date "Ink date" = "2027-01-02" [e3725]
+  - spinbutton "Month Month" = "1" [e3856]
+  - StaticText "/" [e3749]
+  - spinbutton "Day Day" = "2" [e3858]
+  - StaticText "/" [e3751]
+  - spinbutton "Year Year" = "2027" [e3860]
+  - button "Show date picker Show date picker" [e3771]
+- StaticText "events:" [e3754]
+- Date "Far date" = "2027-01-02" [e3726]
+  - button "Show date picker Show date picker" [e3773]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3726 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3720]
+  - button "Show date picker Show date picker" [e3757]
+- DateTime "Noedit month" = "2027-01" [e3721]
+  - button "Show month picker Show month picker" [e3759]
+- DateTime "Noedit week" = "2027-W02" [e3731]
+  - button "Show week picker Show week picker" [e3761]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3733]
+  - button "Show local date and time picker Show local date and time picker" [e3763]
+- Date "Readonly date" = "2027-01-02" [e3722]
+- Date "Zerow date" = "2027-01-02" [e3723]
+  - spinbutton "Month Month" = "1" [e3842]
+  - StaticText "/" [e3737]
+  - spinbutton "Day Day" = "2" [e3844]
+  - StaticText "/" [e3739]
+  - spinbutton "Year Year" = "2027" [e3846]
+  - button "Show date picker Show date picker" [e3767]
+- Date "Faint date" = "2027-01-02" [e3724]
+  - spinbutton "Month Month" = "1" [e3849]
+  - StaticText "/" [e3743]
+  - spinbutton "Day Day" = "2" [e3851]
+  - StaticText "/" [e3745]
+  - spinbutton "Year Year" = "2027" [e3853]
+  - button "Show date picker Show date picker" [e3769]
+- Date "Ink date" = "2027-01-02" [e3725]
+  - spinbutton "Month Month" = "1" [e3856]
+  - StaticText "/" [e3749]
+  - spinbutton "Day Day" = "2" [e3858]
+  - StaticText "/" [e3751]
+  - spinbutton "Year Year" = "2027" [e3860]
+  - button "Show date picker Show date picker" [e3771]
+- StaticText "events: 1 mousedown, 13 keydown, 81 mousemove" [e3874]
+- Date "Far date" = "2027-01-02" [e3726]
+  - button "Show date picker Show date picker" (focused) [e3773]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 81 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3875]
+  - button "Show date picker Show date picker" [e3912]
+- DateTime "Noedit month" = "2027-01" [e3876]
+  - button "Show month picker Show month picker" [e3914]
+- DateTime "Noedit week" = "2027-W02" [e3886]
+  - button "Show week picker Show week picker" [e3916]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3888]
+  - button "Show local date and time picker Show local date and time picker" [e3918]
+- Date "Readonly date" = "2027-01-02" [e3877]
+- Date "Zerow date" = "2027-01-02" [e3878]
+  - spinbutton "Month Month" = "1" [e3997]
+  - StaticText "/" [e3892]
+  - spinbutton "Day Day" = "2" [e3999]
+  - StaticText "/" [e3894]
+  - spinbutton "Year Year" = "2027" [e4001]
+  - button "Show date picker Show date picker" [e3922]
+- Date "Faint date" = "2027-01-02" [e3879]
+  - spinbutton "Month Month" = "1" [e4004]
+  - StaticText "/" [e3898]
+  - spinbutton "Day Day" = "2" [e4006]
+  - StaticText "/" [e3900]
+  - spinbutton "Year Year" = "2027" [e4008]
+  - button "Show date picker Show date picker" [e3924]
+- Date "Ink date" = "2027-01-02" [e3880]
+  - spinbutton "Month Month" = "1" [e4011]
+  - StaticText "/" [e3904]
+  - spinbutton "Day Day" = "2" [e4013]
+  - StaticText "/" [e3906]
+  - spinbutton "Year Year" = "2027" [e4015]
+  - button "Show date picker Show date picker" [e3926]
+- StaticText "events:" [e3909]
+- Date "Far date" = "2027-01-02" [e3881]
+  - button "Show date picker Show date picker" [e3928]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3881 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e3875]
+  - button "Show date picker Show date picker" [e3912]
+- DateTime "Noedit month" = "2027-01" [e3876]
+  - button "Show month picker Show month picker" [e3914]
+- DateTime "Noedit week" = "2027-W02" [e3886]
+  - button "Show week picker Show week picker" [e3916]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e3888]
+  - button "Show local date and time picker Show local date and time picker" [e3918]
+- Date "Readonly date" = "2027-01-02" [e3877]
+- Date "Zerow date" = "2027-01-02" [e3878]
+  - spinbutton "Month Month" = "1" [e3997]
+  - StaticText "/" [e3892]
+  - spinbutton "Day Day" = "2" [e3999]
+  - StaticText "/" [e3894]
+  - spinbutton "Year Year" = "2027" [e4001]
+  - button "Show date picker Show date picker" [e3922]
+- Date "Faint date" = "2027-01-02" [e3879]
+  - spinbutton "Month Month" = "1" [e4004]
+  - StaticText "/" [e3898]
+  - spinbutton "Day Day" = "2" [e4006]
+  - StaticText "/" [e3900]
+  - spinbutton "Year Year" = "2027" [e4008]
+  - button "Show date picker Show date picker" [e3924]
+- Date "Ink date" = "2027-01-02" [e3880]
+  - spinbutton "Month Month" = "1" [e4011]
+  - StaticText "/" [e3904]
+  - spinbutton "Day Day" = "2" [e4013]
+  - StaticText "/" [e3906]
+  - spinbutton "Year Year" = "2027" [e4015]
+  - button "Show date picker Show date picker" [e3926]
+- StaticText "events: 1 mousedown, 13 keydown, 26 mousemove" [e4029]
+- Date "Far date" = "2027-01-02" [e3881]
+  - button "Show date picker Show date picker" (focused) [e3928]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 26 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/edge.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e4030]
+  - button "Show date picker Show date picker" [e4067]
+- DateTime "Noedit month" = "2027-01" [e4031]
+  - button "Show month picker Show month picker" [e4069]
+- DateTime "Noedit week" = "2027-W02" [e4041]
+  - button "Show week picker Show week picker" [e4071]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e4043]
+  - button "Show local date and time picker Show local date and time picker" [e4073]
+- Date "Readonly date" = "2027-01-02" [e4032]
+- Date "Zerow date" = "2027-01-02" [e4033]
+  - spinbutton "Month Month" = "1" [e4152]
+  - StaticText "/" [e4047]
+  - spinbutton "Day Day" = "2" [e4154]
+  - StaticText "/" [e4049]
+  - spinbutton "Year Year" = "2027" [e4156]
+  - button "Show date picker Show date picker" [e4077]
+- Date "Faint date" = "2027-01-02" [e4034]
+  - spinbutton "Month Month" = "1" [e4159]
+  - StaticText "/" [e4053]
+  - spinbutton "Day Day" = "2" [e4161]
+  - StaticText "/" [e4055]
+  - spinbutton "Year Year" = "2027" [e4163]
+  - button "Show date picker Show date picker" [e4079]
+- Date "Ink date" = "2027-01-02" [e4035]
+  - spinbutton "Month Month" = "1" [e4166]
+  - StaticText "/" [e4059]
+  - spinbutton "Day Day" = "2" [e4168]
+  - StaticText "/" [e4061]
+  - spinbutton "Year Year" = "2027" [e4170]
+  - button "Show date picker Show date picker" [e4081]
+- StaticText "events:" [e4064]
+- Date "Far date" = "2027-01-02" [e4036]
+  - button "Show date picker Show date picker" [e4083]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e4036 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/edge.html title=hidden date edges
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/edge.html · hidden date edges
+- Date "Wrap date" = "2027-01-02" [e4030]
+  - button "Show date picker Show date picker" [e4067]
+- DateTime "Noedit month" = "2027-01" [e4031]
+  - button "Show month picker Show month picker" [e4069]
+- DateTime "Noedit week" = "2027-W02" [e4041]
+  - button "Show week picker Show week picker" [e4071]
+- DateTime "Noedit dtl" = "2027-01-02T10:05" [e4043]
+  - button "Show local date and time picker Show local date and time picker" [e4073]
+- Date "Readonly date" = "2027-01-02" [e4032]
+- Date "Zerow date" = "2027-01-02" [e4033]
+  - spinbutton "Month Month" = "1" [e4152]
+  - StaticText "/" [e4047]
+  - spinbutton "Day Day" = "2" [e4154]
+  - StaticText "/" [e4049]
+  - spinbutton "Year Year" = "2027" [e4156]
+  - button "Show date picker Show date picker" [e4077]
+- Date "Faint date" = "2027-01-02" [e4034]
+  - spinbutton "Month Month" = "1" [e4159]
+  - StaticText "/" [e4053]
+  - spinbutton "Day Day" = "2" [e4161]
+  - StaticText "/" [e4055]
+  - spinbutton "Year Year" = "2027" [e4163]
+  - button "Show date picker Show date picker" [e4079]
+- Date "Ink date" = "2027-01-02" [e4035]
+  - spinbutton "Month Month" = "1" [e4166]
+  - StaticText "/" [e4059]
+  - spinbutton "Day Day" = "2" [e4168]
+  - StaticText "/" [e4061]
+  - spinbutton "Year Year" = "2027" [e4170]
+  - button "Show date picker Show date picker" [e4081]
+- StaticText "events: 1 mousedown, 13 keydown, 21 mousemove" [e4184]
+- Date "Far date" = "2027-01-02" [e4036]
+  - button "Show date picker Show date picker" (focused) [e4083]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 21 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/frame.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/frame.html title=hidden date in a frame
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/frame.html · hidden date in a frame
+- iframe "" -> http://127.0.0.1:8781/inner.html
+  - Date "Framed date" = "2027-01-02" [f1e4187]
+    - button "Show date picker Show date picker" [f1e4196]
+- StaticText "events:" [e4192]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type f1e4187 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/frame.html title=hidden date in a frame
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/frame.html · hidden date in a frame
+- iframe "" -> http://127.0.0.1:8781/inner.html
+  - Date "Framed date" = "2027-01-02" [f1e4187]
+    - button "Show date picker Show date picker" (focused) [f1e4196]
+- StaticText "events: 1 mousedown, 13 keydown, 64 mousemove" [e4212]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 64 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/frame.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/frame.html title=hidden date in a frame
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/frame.html · hidden date in a frame
+- iframe "" -> http://127.0.0.1:8781/inner.html
+  - Date "Framed date" = "2027-01-02" [f1e4215]
+    - button "Show date picker Show date picker" [f1e4224]
+- StaticText "events:" [e4220]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type f1e4215 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/frame.html title=hidden date in a frame
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/frame.html · hidden date in a frame
+- iframe "" -> http://127.0.0.1:8781/inner.html
+  - Date "Framed date" = "2027-01-02" [f1e4215]
+    - button "Show date picker Show date picker" (focused) [f1e4224]
+- StaticText "events: 1 mousedown, 13 keydown, 22 mousemove" [e4240]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 22 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8781/frame.html
+[exit 0]
+ok
+url=http://127.0.0.1:8781/frame.html title=hidden date in a frame
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/frame.html · hidden date in a frame
+- iframe "" -> http://127.0.0.1:8781/inner.html
+  - Date "Framed date" = "2027-01-02" [f1e4243]
+    - button "Show date picker Show date picker" [f1e4252]
+- StaticText "events:" [e4248]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type f1e4243 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8781/frame.html title=hidden date in a frame
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8781/frame.html · hidden date in a frame
+- iframe "" -> http://127.0.0.1:8781/inner.html
+  - Date "Framed date" = "2027-01-02" [f1e4243]
+    - button "Show date picker Show date picker" (focused) [f1e4252]
+- StaticText "events: 1 mousedown, 13 keydown, 28 mousemove" [e4268]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: 1 mousedown, 13 keydown, 28 mousemove
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+RESULTS
+('Wrap date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 39 mousemove')
+('Wrap date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+('Wrap date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 29 mousemove')
+('Noedit month', '02/2029', 0, ['ok'], '2027-01', 'events: 1 mousedown, 10 keydown, 44 mousemove')
+('Noedit month', '02/2029', 0, ['ok'], '2027-01', 'events: 1 mousedown, 10 keydown, 20 mousemove')
+('Noedit month', '02/2029', 0, ['ok'], '2027-01', 'events: 1 mousedown, 10 keydown, 26 mousemove')
+('Noedit week', '08/2029', 0, ['ok'], '2027-W02', 'events: 1 mousedown, 10 keydown, 29 mousemove')
+('Noedit week', '08/2029', 0, ['ok'], '2027-W02', 'events: 1 mousedown, 10 keydown, 22 mousemove')
+('Noedit week', '08/2029', 0, ['ok'], '2027-W02', 'events: 1 mousedown, 10 keydown, 21 mousemove')
+('Noedit dtl', '02/16/2029 11:30 PM', 0, ['ok'], '2027-01-02T10:05', 'events: 1 mousedown, 25 keydown, 29 mousemove')
+('Noedit dtl', '02/16/2029 11:30 PM', 0, ['ok'], '2027-01-02T10:05', 'events: 1 mousedown, 25 keydown, 32 mousemove')
+('Noedit dtl', '02/16/2029 11:30 PM', 0, ['ok'], '2027-01-02T10:05', 'events: 1 mousedown, 25 keydown, 30 mousemove')
+('Readonly date', '02/16/2029', 1, ['error: cannot type into e1865 (read-only input)'], '2027-01-02', 'events:')
+('Readonly date', '02/16/2029', 1, ['error: cannot type into e2018 (read-only input)'], '2027-01-02', 'events:')
+('Readonly date', '02/16/2029', 1, ['error: cannot type into e2172 (read-only input)'], '2027-01-02', 'events:')
+('Zerow date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 42 mousemove')
+('Zerow date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 24 mousemove')
+('Zerow date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 24 mousemove')
+('Faint date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 28 mousemove')
+('Faint date', '02/16/2029', 0, ['ok'], '162029-01-02', 'events: 1 mousedown, 13 keydown, 25 mousemove')
+('Faint date', '02/16/2029', 0, ['ok'], '162029-01-02', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+('Ink date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 45 mousemove')
+('Ink date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+('Ink date', '02/16/2029', 0, ['ok'], '2029-02-16', 'events: 1 mousedown, 13 keydown, 27 mousemove')
+('Far date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 81 mousemove')
+('Far date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 26 mousemove')
+('Far date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 21 mousemove')
+('Framed date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 64 mousemove')
+('Framed date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+('Framed date', '02/16/2029', 0, ['ok'], '2027-01-02', 'events: 1 mousedown, 13 keydown, 28 mousemove')
+exit 0
+Sun Dec 20 01:10:16 PST 2026

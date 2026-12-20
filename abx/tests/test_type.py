@@ -373,6 +373,30 @@ def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, t
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
 
 
+@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monkeypatch, tmp_path, kind, parts, clear):
+    """#312: a page that hides every part (::-webkit-datetime-edit{display:none}) leaves a click on the box no part to
+    focus, and the keys change nothing: main printed `ok` and kept the value
+    (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+    cdp = HiddenPartsCDP(kind, parts, {n for n, _, _ in parts})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+    assert str(e.value) == "cannot type into e7 (date or time field shows no part)"
+    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+
+
+def test_hidden_date_field_is_refused_as_hidden(monkeypatch, tmp_path):
+    """A date field the page hides as a whole (opacity 0, or 0 px tall) hides its parts too. `type` names the field
+    hidden, as `click` does and as main did (evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt,
+    Gone date), before any input."""
+    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    assert str(e.value) == "not clickable (hidden)"
+    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+
+
 class SpinbuttonDateFieldCDP(DateFieldCDP):
     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""

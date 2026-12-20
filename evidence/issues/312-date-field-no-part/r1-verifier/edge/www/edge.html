@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>hidden date edges</title>
+<!-- #312 r1 verifier: date and time fields whose page hides or dims their parts in ways the coder's repro did not
+     cover. The page logs every mousedown, keydown and mousemove it sees into #log. -->
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif} input{font-size:20px;margin:4px}
+.noedit::-webkit-datetime-edit{display:none}
+.wrap::-webkit-datetime-edit-fields-wrapper{display:none}
+.zerow::-webkit-datetime-edit{width:0;overflow:hidden}
+.faint{opacity:.3} .faint::-webkit-datetime-edit{opacity:.3}
+.ink::-webkit-datetime-edit{color:transparent}
+.far{margin-top:1600px}
+</style>
+<p><input type=date class=wrap aria-label="Wrap date" value="2027-01-02"></p>
+<p><input type=month class=noedit aria-label="Noedit month" value="2027-01"></p>
+<p><input type=week class=noedit aria-label="Noedit week" value="2027-W02"></p>
+<p><input type=datetime-local class=noedit aria-label="Noedit dtl" value="2027-01-02T10:05"></p>
+<p><input type=date class=noedit readonly aria-label="Readonly date" value="2027-01-02"></p>
+<p><input type=date class=zerow aria-label="Zerow date" value="2027-01-02"></p>
+<p><input type=date class=faint aria-label="Faint date" value="2027-01-02"></p>
+<p><input type=date class=ink aria-label="Ink date" value="2027-01-02"></p>
+<p id=log>events:</p>
+<p class=far><input type=date class=noedit aria-label="Far date" value="2027-01-02"></p>
+<script>
+const seen = {mousedown: 0, keydown: 0, mousemove: 0};
+for (const t of Object.keys(seen)) addEventListener(t, e => {
+  seen[t]++;
+  document.getElementById('log').textContent = 'events: ' + Object.entries(seen).map(([k, v]) => `${v} ${k}`).join(', ');
+}, true);
+</script>

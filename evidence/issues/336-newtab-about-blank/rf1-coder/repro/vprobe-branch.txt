@@ -1,0 +1,143 @@
+# tree /Users/dphang/dev/agent-browser-wt/issue-336/abx (?); cases ['jsopen', 'nocontent', 'blank', 'aboutblank', 'fresh']
+
+## case jsopen
+  [server] GET /jsopen
+$ abx open SITE/jsopen  [exit 0] [3.7s]
+ok
+url=SITE/jsopen title=/jsopen
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/jsopen · /jsopen
+- StaticText "page /jsopen" [e4]
+- button "New tab page" [e5]
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: ?
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/jsopen · /jsopen
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: ?
+url=SITE/jsopen title=/jsopen
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/jsopen · /jsopen
+- StaticText "page /jsopen" [e4]
+- button "New tab page" (focused) [e5]
+
+## case nocontent
+  [server] GET /nocontent
+$ abx open SITE/nocontent  [exit 0] [1.2s]
+ok
+url=SITE/nocontent title=/nocontent
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/nocontent · /nocontent
+- StaticText "page /nocontent" [e4]
+- link "New tab page" [e5] -> SITE/204
+  [server] GET /204
+$ abx click e5  [exit 0] [3.6s]
+ok
+new tab: SITE/204
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/nocontent · /nocontent
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: SITE/204
+url=SITE/nocontent title=/nocontent
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/nocontent · /nocontent
+- StaticText "page /nocontent" [e4]
+- link "New tab page" (focused) [e5] -> SITE/204
+
+## case blank
+  [server] GET /blank
+$ abx open SITE/blank  [exit 0] [1.2s]
+ok
+url=SITE/blank title=/blank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/blank · /blank
+- StaticText "page /blank" [e4]
+- link "New tab page" [e5] -> SITE/slow20
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: SITE/slow20
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/blank · /blank
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: SITE/slow20
+url=SITE/blank title=/blank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/blank · /blank
+- StaticText "page /blank" [e4]
+- link "New tab page" (focused) [e5] -> SITE/slow20
+
+## case aboutblank
+$ abx open about:blank  [exit 0] [1.2s]
+ok
+url=about:blank title=
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.1s]
+ok
+
+## case fresh
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.2s]
+ok
+$ abx text  [exit 0] [0.2s]
+ok
+$ abx text  [exit 0] [0.2s]
+ok
+$ abx text  [exit 0] [0.2s]
+ok
+# downloads in the run's folder: []; v336* in ~/Downloads: []
+# run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v336-3yoy4u4u

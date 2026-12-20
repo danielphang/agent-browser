@@ -1,0 +1,9 @@
+# red: integration checks 259-260 (check_new_tab_loading) on the tree at 9df696bc (the checks, no fix; abx/abx as on main b9638e64), extracted with git archive into a scratch folder
+# load before: { 5.70 4.67 4.57 }; front: bundleID="com.apple.loginwindow"
+$ cd <scratch> && uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-336/evidence/issues/336-newtab-about-blank/r1-coder/flake34/run_check.py . check_new_tab_loading   (lane A: 9335 / 8771, NEWTAB_PORT 8780)
+FAIL new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336) — open exit=0; click exit=0 (3.4s) out='ok\nnew tab: about:blank\nurl=about:blank title='  [#336]
+FAIL new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, `wait --text` for its text exits 0 with its url= line (#336) — snapshot exit=0 (0.1s) out='ok\nabout:blank ·'; wait exit=0 (0.1s) out='ok\nurl=http://127.0.0.1:8780/held title=/held'  [#336]
+SUMMARY: 0 PASS, 2 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261220-025647
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261220-025647/transcript.txt
+# (exit status: the SUMMARY line's `exit 1`; the shell did not capture the pipe status)

@@ -173,6 +173,14 @@ def test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading(fake_ch
     code, out = run_abx(["snapshot"], capsys)
     assert code == 1
     assert out[0].startswith("error: the page is still loading")
+
+
+def test_text_of_a_page_still_on_its_way_says_it_is_still_loading(fake_chrome, capsys):
+    """#336: `text` reads no url there, as `snapshot` does; main printed `ok` and no text."""
+    fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
+    code, out = run_abx(["text"], capsys)
+    assert code == 1
+    assert out[0].startswith("error: the page is still loading")
     assert "not responding" not in out[0]
 
 

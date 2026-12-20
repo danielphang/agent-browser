@@ -685,6 +685,13 @@ ALL_CHECKS = [
     "application then sends one GET for it with the reviewed values (#362)",
     "wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the "
     "Email line (invalid) and lists `This email is already registered` on the next line (#362)",
+    "type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
+    "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page "
+    "sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
+    "new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` "
+    "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
+    "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
+    "`wait --text` for its text exits 0 with its url= line (#336)",
     "shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 "
     "in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` "
     "Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between them read 60, 30, 20, "
@@ -1452,6 +1459,65 @@ def check_leave_loading():
         srv.shutdown()
 
 
+# issue #336: a link that opens a new tab on a slow site. Until the site sends the page, Chrome shows an empty document
+# in the tab and answers reads there at once (it holds them only in a tab whose page has committed, #235).
+NEWTAB_PORT = WEB_PORT + 9
+NEWTAB_SEND = threading.Event()  # set by the check: the site may send /held
+
+
+class NewTab(http.server.BaseHTTPRequestHandler):
+    """/opener links target=_blank to /held, which the site sends only once NEWTAB_SEND is set (at most 120 s)."""
+
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            return self.send_error(404)
+        if self.path == "/held":
+            NEWTAB_SEND.wait(120)
+        body = '<a href="/held" target="_blank">Held page</a>' if self.path == "/opener" else "<p>held page arrived</p>"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(f"<!doctype html><title>{self.path}</title>{body}".encode())
+
+    def log_message(self, *a):
+        pass
+
+
+def check_new_tab_loading():
+    """#336: `click` on a target=_blank link whose site has not sent the page names the URL the new tab is loading and
+    says the page is still loading; `snapshot` there says so too; once the site sends it, `wait --text` finds it. Own
+    agent and ABX_HOME, after the action-log check; its tabs are closed afterwards."""
+    home = RUN / "home-newtab"
+    env = dict(ENV, ABX_AGENT="newtab", ABX_HOME=str(home))
+    site = f"http://127.0.0.1:{NEWTAB_PORT}"
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", NEWTAB_PORT), NewTab)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    tids = []
+    try:
+        o = abx("open", site + "/opener", env=env)
+        tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
+        s = abx("snapshot", env=env)
+        c = abx("click", ref(s.out, "link", "Held page") or "e0", env=env)
+        tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
+        check(ALL_CHECKS[259], o.code == 0 and c.code == 0 and c.line1 == "ok" and f"new tab: {site}/held\n" in c.out
+              and "\nurl=? (page still loading; run snapshot)\n" in c.out and "about:blank" not in c.out,
+              f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#336")
+        n = abx("snapshot", env=env)
+        NEWTAB_SEND.set()
+        w = abx("wait", "--text", "held page arrived", "--timeout", "30", env=env)
+        check(ALL_CHECKS[260], n.code == 1 and n.line1.startswith("error: the page is still loading")
+              and w.code == 0 and f"url={site}/held " in w.out,
+              f"snapshot exit={n.code} ({n.secs:.1f}s) out={n.out.strip()[:200]!r}; wait exit={w.code} ({w.secs:.1f}s) "
+              f"out={w.out.strip()[:200]!r}", "#336")
+    finally:
+        NEWTAB_SEND.set()
+        for tid in tids:
+            with suppress(OSError):  # test cleanup only
+                DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        srv.shutdown()
+
+
 def check_cut_emoji():
     """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
     in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
@@ -1713,6 +1779,31 @@ def check_date_field():
         part.append((text, flags, [o.code, s.code, t.code, a.code], value(a.out)))
     check(ALL_CHECKS[191], all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
           f"runs={part}", "abx type: a date field's Month part; #283")
+
+
+def check_hidden_date_field():
+    """#312: hiddendate.html hides every part of its date and time fields (::-webkit-datetime-edit display:none), as a
+    page that draws its own date text can. A click on such a field focuses no part, and the keys change nothing: main
+    printed `ok` and kept the value (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+    o = abx("open", BASE + "/hiddendate.html?tag=hdate")
+    s = abx("snapshot", "--all")
+    moves = lambda: ((page_line("hiddendate.html", "hdate") or {}).get("x") or {}).get("mmEv")
+    seen = []
+    for role, name, text in [("Date", "Trip date", "02/16/2029"), ("InputTime", "Trip time", "11:30 PM")]:
+        field = ref(s.out, role, name) or "e0"
+        m0 = moves()
+        t = abx("type", field, text, "--clear")
+        time.sleep(1.2)
+        seen.append((name, t.code, t.line1, f"error: cannot type into {field} (date or time field shows no part)", m0,
+                     moves(), clicks_in(t), keys_in(t)))
+    a = abx("snapshot", "--all")
+    values = re.findall(r'^\s*- (?:Date|InputTime) "Trip (?:date|time)" = "(.*?)"', a.out, re.M)
+    check(ALL_CHECKS[258], o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01-02", "10:05"]
+          and all(code == 1 and line1 == want and m0 is not None and m1 == m0 and not cl and not ks
+                  for _, code, line1, want, m0, m1, cl, ks in seen),
+          f"open exit={o.code} snapshots={s.code},{a.code} values after={values} "
+          f"(name, exit, line1, wanted line1, mousemoves before, after, mousedowns, keys)={seen}",
+          "abx type: a date or time field that shows no part; #312")
 
 
 def check_type_settle():
@@ -2057,14 +2148,14 @@ def check_shop():
                      "errors": [f"{' '.join(c.argv)}: {c.line1}" for c in cmds if c.code],
                      "start": start, "n": len(cmds), "rows": log_rows(o, pick)})
     want = [[60], [30], [20], [20], [16], [12], [12], [12]]
-    check(ALL_CHECKS[258], all(r["exits"] == [0] * 19 and r["counts"] == want
+    check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
                                and r["url"] == f"{BASE}/shop/product.html?id=37" for r in runs),
           f"runs={[{k: r[k] for k in ('exits', 'counts', 'url', 'errors')} for r in runs]}", "#359 shop journey")
     held = carts()
     s = abx("snapshot")
     size = abx("select", ref(s.out, "combobox", "Size") or "e0", "10")
     add = abx("click", ref(s.out, "button", "Add to cart") or "e0")
-    check(ALL_CHECKS[259], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+    check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
           and carts() == ["/shop/cart.html?product=37&size=10"],
           f"before Add to cart={held} exits={[s.code, size.code, add.code]} after={carts()}", "#359 shop journey")
 
@@ -2075,7 +2166,7 @@ def check_shop():
         return {"rows": len(rows), "first": rows[0]["command"] if rows else None, "opens": opens, "moves": moves}
 
     acts = [by_acts(r) for r in runs]
-    check(ALL_CHECKS[260], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
                                and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
                                for a, r in zip(acts, runs)),
           f"runs={acts}", "#359 shop journey")
@@ -2085,7 +2176,7 @@ def check_shop():
         return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
 
     loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
-    check(ALL_CHECKS[261], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
 
 
@@ -3531,6 +3622,7 @@ def run_checks():
     check_type_appends()
     check_editors()
     check_date_field()
+    check_hidden_date_field()
     check_type_settle()
     check_range_thumb()
     check_settings()
@@ -3581,6 +3673,8 @@ def run_checks():
     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
     check_slow_page()
     check_leave_loading()
+    # 12k2 a new tab whose site has not sent its page is still loading, not about:blank (#336): own agent and ABX_HOME
+    check_new_tab_loading()
     # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
     check_self_close()
 

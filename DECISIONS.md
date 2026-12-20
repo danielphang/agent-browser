@@ -4337,6 +4337,96 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the five nits under #407.
 
+## #312: `type` refuses a date or time field whose page hides every part (2026-12-20, #312, burn-down loop 5, r1 coder)
+- **What.** When `STYLE_JS` calls every `role=spinbutton` part of a shown date or time `<input>` hidden, `type`
+  exits 1 with `cannot type into <ref> (date or time field shows no part)` before any mouse or key input. Two cases
+  keep main's path. A field the page hides as a whole still gets the click's `not clickable (hidden)`
+  (`test_hidden_date_field_is_refused_as_hidden`). A field whose user-agent tree lists no part keeps the click on its
+  box (`test_date_field_with_no_part_is_pressed_in_its_box_then_typed`, #283).
+- **Why.** On main, `Tab.first_part` fell back to the input, the click on its box focused no part, and the keys
+  changed nothing while abx printed `ok`. That held for `::-webkit-datetime-edit` with `display:none` and with
+  `visibility:hidden`, and for Month, Day and Year each with `display:none`, 3 of 3 runs each. The issue also offered
+  a check after typing that the value changed. That check would fail when the typed date equals the one the field
+  holds, and the month and datetime-local fix (#311, PR #406) adds a read-back of its own. The refusal sends no
+  input at all.
+- **Changed behaviour.** With `::-webkit-datetime-edit{opacity:0}`, the transparent parts still take a click. Main's
+  click on the box set the typed date in 1 of 3 runs and `162029-01-02` in 2 of 3, printing `ok` each time. The
+  branch refuses that field too: `STYLE_JS` calls a part at opacity 0.1 or less hidden, as `click` does for any
+  element.
+- **Not a tell.** No new CDP method and no page script. The refusal reads the `DATE_FIELD_JS`, `DOM.describeNode`
+  and `STYLE_JS` answers that `type` already gets on a date field (#283). When every part is hidden, it adds one
+  `STYLE_JS` call on the field itself in the abx isolated world.
+- **Evidence.** `evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt` (summary of
+  `repro-main.txt` and `repro-branch.txt`: Noedit date, Noedit time, Noparts date, Unseen date, Clear date, Gone date
+  and Shown date rows) and `r1-coder/red-hidden-field.txt`.
+- **Undo.** Revert the #312 squash commit.
+
+## #312: r1 verifier rules the two test_type.py docstring lines changed after the tests commit (2026-12-20, burn-down loop 5, lane A)
+- **What.** After tests commit `d9a47551`, `abx/tests/test_type.py` changes two lines: commit `24d7486d` rewrites the
+  docstring of `test_hidden_date_field_is_refused_as_hidden`, a case that `82d1f02b` added after the tests commit.
+  `stealth-check/t_abx.py` changes by none, and the branch has no merge commits. Against the tests commit the diff
+  adds 11 lines and removes none (`evidence/issues/312-date-field-no-part/r1-verifier/tests-untouched.txt`). Accepted.
+- **Why.** Only the docstring changes: "inside a box 0 px tall" becomes "0 px tall", and it now names its evidence.
+  `STYLE_JS` reads the field's own box, so a field inside a 0 px tall box is not hidden by it, and the new wording
+  matches the code. The case's setup and its two asserts are unchanged, and it passes at HEAD
+  (`r1-verifier/unit.txt`).
+- **Undo.** Revert the #312 squash commit.
+
+## #336: a new tab whose page has not arrived is still loading, not about:blank (2026-12-20, #336, burn-down loop 5, r1 coder)
+- **What.** When a page reads as about:blank, `Tab.location` reads the tab's history entry, as it already did for
+  Chrome's error page, and gives that entry's URL. A new tab whose first page has not arrived has an entry with no
+  URL, so its url is "". The act then prints `url=? (page still loading; run snapshot)`. The `new tab:` line, and the
+  `closed tab:` line of `back`, fall back to the URL Chrome listed the tab at when abx adopted it, which is the URL
+  the tab is loading. Chrome lists a tab a page script opened at "" from the start, so there both lines print `?`, as
+  `url=?` does (fix wave rf1; in round r1 both lines named no URL). `snapshot` and `text` exit 1 when the url is "", with
+  `error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment;
+  abx back closes a tab a link opened`.
+- **Why.** Chrome answers reads in a new tab's empty first document at once. It holds them only in a tab whose page
+  has committed (#235). On main, a click on a target=_blank link to a page its site sent after 20 s printed
+  `new tab: about:blank` and `url=about:blank title=`, and the next snapshot printed `about:blank · `. abx's own fresh
+  window, and a popup its opener wrote into, have the history entry about:blank, so they read as before.
+- **Changed behaviour.** A new tab whose link answers 204 No Content never commits a page, and Chrome keeps the same
+  empty document and history entry there, so abx cannot tell it from a tab whose page is on its way. `snapshot` and
+  `text` there give the error above, which names both and says `abx back` closes the tab; main said about:blank, and
+  round r1 said only that the site had not answered yet. `snapshot` and `text` give that error whenever the page's url
+  stays unreadable for 5 s. For `text` that includes a page Chrome holds for a pending navigation (#235), where main
+  printed `ok` and no text. `snapshot` exits 1 there from its AX read, with the #235 message.
+- **Not a tell.** No new CDP method. `Page.getNavigationHistory` is on the allowlist, and Chrome answers it at once
+  even while it holds the page's calls (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.txt`, G).
+  abx now also sends it when a page reads as about:blank.
+- **Test files.** Two existing test files gained lines and lost none. The fake tab in `test_open_url.py` answers
+  `Page.getNavigationHistory`, which the fix sends for `open about:blank`; that fake accepted only evals before.
+  `test_slow_page.py` has a new case for `text` on a held page. Added lines need no ruling.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-coder/repro/main-vs-branch.txt` (summary of
+  `probe-main-pending.txt`, `probe-main-edges.txt` and `probe-branch.txt`), `r1-coder/red.txt`,
+  `r1-coder/red-text-held.txt`, and for the script-opened tab and the 204 tab `r1-verifier/repro/vprobe-branch.txt`
+  and `rf1-coder/red.txt`.
+- **Undo.** Revert the #336 squash commit.
+
+## Ruling: #336 moved one assert out of an existing test_slow_page.py case (2026-12-20, #336, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `910c3b66`, `abx/tests` and `stealth-check/t_abx.py` gain 103 lines and lose none, and
+  the branch has no merge commits. Commit `ec531b80` (r1) inserted `test_text_of_a_page_still_on_its_way_says_it_is_still_loading`
+  above the last line of `test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading`, so that line,
+  `assert "not responding" not in out[0]`, now ends the new `text` case and no longer checks `snapshot`. The diff
+  shows only added lines, but the older case lost an assert
+  (`evidence/issues/336-newtab-about-blank/r2-verifier/tests-untouched.txt`). Accepted.
+- **Why.** The older case still asserts exit 1 and that the error starts with `error: the page is still loading`.
+  The message it guarded against starts `error: page not responding`, so the remaining assert already rules it out.
+  Both cases pass at `37c6978d` (`r2-verifier/unit.txt`). Putting the line back in the older case adds one line and
+  needs no ruling; the r2 verifier proposed it as a follow-up.
+- **Undo.** Revert the #336 squash commit.
+
+## #336: open nits go to a follow-up issue at the merge (2026-12-20, #336, burn-down loop 5, gatekeeper)
+- **What.** PR #414 merges with six nits open and no blocking or should-fix finding: the moved `not responding`
+  assert in `test_slow_page.py` (r2 verifier), the two messages for one held page (R2-1), the slow-download note in
+  SKILL.md (V3), and the review nits RV1 to RV3. The follow-up issue (#416) lists each with its claim, evidence path
+  and suggested fix. The review nit on stale report tables (RV4) is fixed: the gatekeeper regenerated `REPORT.md`.
+- **Why.** The loop cap was not reached, and the merge rule sends only should-fix findings to a fix wave. A wave for
+  nits alone would rerun the verifier and reviewer rounds for wording and docstrings.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-gatekeeper/gates.txt`, `r2-verifier/verdict.json`,
+  `r1-review/verdict.json`.
+- **Undo.** Fix the items in the follow-up issue (#416).
+
 ## #359: the shop check clicks Add to cart once, after its no-request check (2026-12-19, #359, burn-down loop 5, r1 coder)
 - **What.** `check_shop` in `stealth-check/t_abx.py` stops both journey runs on `shop/product.html?id=37`, then reads
   the server's request log, which must hold no request for `shop/cart.html`. It then picks Size 10 and clicks Add to
@@ -4380,3 +4470,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r2-verifier/forced-shop-head.txt`). The same forced click on the r1 head, without `--clear`, records 1150 and
   fails check 258 (`r2-verifier/forced-shop-r1head.txt`).
 - **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
+
+## #359: the merge of main moves the shop checks to 261 to 264 (2026-12-20, #359, burn-down loop 5, rvf1 coder)
+- **What.** Main at `2f200b32` appends three labels to `ALL_CHECKS` at 258 to 260: the hidden date field check (#312)
+  and the two new-tab checks (#336). The branch appended its four shop labels at the same place, so the merge of
+  `origin/main` conflicts there. The resolution keeps main's three labels first and the shop's four after them, and
+  moves the four `check(ALL_CHECKS[...])` calls in `check_shop` from 258 to 261 to 261 to 264. The three shop entries
+  above and the evidence of earlier rounds use the old numbers.
+- **Why.** Left at 258 to 261, three shop results would print under the labels of the hidden date field check and the
+  two new-tab checks, and three shop labels would get no result (finding RV1 in
+  `evidence/issues/359-shop-journey/r1-review/verdict.json`).
+- **Evidence.** `evidence/issues/359-shop-journey/rvf1-coder/resolve.py` does the resolution, and
+  `rvf1-coder/tests-changed.txt` holds the merge commit's remerge diff.
+- **Test-file change.** The merge commit changes 4 lines of `stealth-check/t_abx.py`, the four indices in
+  `check_shop`. They need a verifier's ruling.
+- **Undo.** Revert the #359 squash commit.
