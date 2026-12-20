@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>v311</title>
+<!-- #311 r1 verifier (r2 verifier adds the E* fields): month, datetime-local, week, time with seconds, date; every key event the page gets is POSTed
+     to the probe server log (key, isTrusted, timeStamp, target part) so the key timing around ArrowRight can be read. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} input{font-size:20px;margin:4px}</style>
+<body>
+<h1>V311 page</h1>
+<p><input type=month aria-label="Vmonth" value="2027-01"> <input type=datetime-local aria-label="Vwhen" value="2027-01-02T07:05"></p>
+<p><input type=week aria-label="Vweek" value="2027-W02"> <input type=time step=1 aria-label="Vsecs" value="07:05:09"></p>
+<p><input type=date aria-label="Vdate" value="2027-01-02"> <input type=time aria-label="Vtime" value="07:05"></p>
+<p><input type=datetime-local aria-label="Vempty"></p>
+<!-- #311 r2 verifier: fields with no value, so every part starts empty -->
+<p><input type=week aria-label="Eweek"> <input type=time aria-label="Etime"> <input type=month aria-label="Emonth"> <input type=date aria-label="Edate"></p>
+<script>
+const t0 = performance.timeOrigin;
+for (const ty of ['keydown', 'keyup']) document.addEventListener(ty, e => {
+  fetch('/keylog', {method: 'POST', keepalive: true, body: JSON.stringify(
+    {page: location.pathname, type: ty, key: e.key, trusted: e.isTrusted, ts: t0 + e.timeStamp,
+     target: (e.target.getAttribute && e.target.getAttribute('aria-label')) || e.target.localName})});
+}, true);
+</script>
+</body>

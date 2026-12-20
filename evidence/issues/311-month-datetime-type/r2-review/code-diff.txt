@@ -1,0 +1,231 @@
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1f8275b4..87f60c00 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4301,3 +4301,68 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+ - **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+ - **Undo.** Fix the three nits under #404.
++
++## `type` moves to the next part of a date or time field at a separator, then reads each part back (2026-12-19, #311, burn-down loop 5, r1 coder)
++- **What.** On a date or time `<input>`, `type` reads which part has focus before each letter or digit of the text
++  (`PARTS_JS`, run on the input's first part in the abx world). Where the text has a separator (a character that is
++  neither a letter nor a digit) and the part that took the last letter or digit still has focus, `type` presses
++  ArrowRight. After the last key it reads each part's `aria-valuenow` and `aria-valuetext`, and it exits 1 when a part
++  does not show what was typed into it: the number its digits make, or a name its letters begin. A text with more
++  parts than the field exits 1 before the extra parts are typed. A field where no part has focus (the page hides
++  them all) exits 1 before any key.
++- **Why.** Chrome leaves a part by itself only once the part is full. A month field's Month is a named part and never
++  moves on; a datetime-local Year moves on after six digits. On main, `"03/2028"` left the year at 2027 and
++  `"02/16/2029 10:30 AM"` set `202910-02-16T03:00`, each with `ok`
++  (`evidence/issues/311-month-datetime-type/r1-coder/probe/steps1.txt`). In the same runs ArrowRight and Tab each
++  moved from Month to Year and from Year to Hours. ArrowRight on the last part leaves focus there
++  (`r1-coder/probe/steps2.txt`), so the keys of a text with too many parts never reach another field.
++- **The issue's fallback.** The issue also suggests refusing month and datetime-local fields and naming the part refs.
++  The field's ref is the one an agent finds by label, and with the moves the text that works on a date field works
++  on these too.
++- **Not a tell.** No new CDP method. `PARTS_JS` is a `Runtime.callFunctionOn` in the abx isolated world: one per
++  letter or digit, one after each ArrowRight and one after the last key; no script runs in the page's world. The page gets the text's keys as
++  before, plus one ArrowRight (sent as `press` sends it) at a separator where Chrome did not move on.
++- **Test change for the verifier to rule.** The tests commit (5959cddf) changes the time case of
++  `test_date_or_time_field_is_pressed_in_its_first_part_then_typed` from typing "01/15/2028" to typing "01:15 PM".
++  Typed into a time field, the date's "2028" goes to the AM/PM part, which cannot show it, so `type` now exits 1
++  there.
++- **Limits.** `type` into one part's own `spinbutton` ref keeps the old path, with no moves and no read-back. The
++  read-back compares each part with what it took and knows nothing of the locale's order: `"16/02/2029"` fails only
++  because Month cannot hold 16.
++- **Undo.** Revert the #311 squash commit.
++
++## Ruling: the #311 tests commit changes the time case of a #283 test (2026-12-19, #311, burn-down loop 5, r1 verifier)
++- **What.** Tests commit 5959cddf changes four lines of `abx/tests/test_type.py`
++  `test_date_or_time_field_is_pressed_in_its_first_part_then_typed`: the parametrize gains a `text` per case, and the
++  time case types `"01:15 PM"` where both cases typed `"01/15/2028"`. The date case still types `"01/15/2028"`. No
++  test line is removed or changed after 5959cddf, and the branch has no merge commit
++  (`evidence/issues/311-month-datetime-type/r1-verifier/tests-untouched.txt`).
++- **Ruling: accepted.** The test asserts where `type` presses (the first part) and that every key of the text reaches
++  the page after that press; both assertions are unchanged. The old time text named a date. In real Chrome at main,
++  `type <time ref> "01/15/2028" --clear` sets 13:15 and prints `ok` (AM/PM took "2028"); at the branch it exits 1
++  with `the AM/PM part of … shows "PM" after "2028" was typed into it`, which is the read-back the issue asks for,
++  and a time text sets the field (`r1-verifier/probe/main.txt`, `branch.txt`: Vtime `01/15/2028` and `1:15 PM`, 3 of 3
++  each). A time text keeps the test about a time field.
++- **Undo.** Revert the four lines in 5959cddf (the time case then fails on the read-back's exit 1).
++
++## `type` into a date or time field: letters a number part drops, the dots of "a.m.", and a field left with no value (2026-12-19, #311, burn-down loop 5, rf1 coder)
++- **What.** The r1 verifier found three texts that main sets with `ok` and the branch failed (finding V311-1):
++  `"W05 2028"` and `"Week 05, 2028"` into a week field, and `"10:30 a.m."` into a time field. Chrome drops a letter
++  typed into a number part, so `type` now moves on at a separator only from a part that kept the last character: a
++  digit, or a letter while the part shows a name. A letter after a separator stays in a part that shows a name (the
++  m of "a.m."). The read-back compares a number part with the digits after any letters it dropped ("W05" with 5).
++  Letters typed into a number part still fail the read-back unless digits follow them in that part, so
++  `"021620291030AM"` and a "PM" that lands in a Seconds part exit 1, as at r1. `type` reads each part after each letter or digit, where r1 read it
++  before.
++- **No value.** The verifier also found that a text whose parts each show what was typed can leave the input with
++  no value, with `ok`: `"02/31/2029"` into a date field, and `"02/16/2029 10:30"` into an empty datetime-local field
++  (finding V311-2). After the parts check, `type` reads the input's `validity.badInput` (`BAD_INPUT_JS`, run on the
++  input in the abx world) and exits 1 when it is true. Chrome answers true for both texts and false for a real date
++  (`evidence/issues/311-month-datetime-type/rf1-coder/probe/badinput-branch.txt`). A text with no letter or digit
++  skips this read: Backspace empties only the focused part, so `type <ref> "" --clear` leaves badInput true, and main
++  prints `ok` there.
++- **Not a tell.** No new CDP method. `BAD_INPUT_JS` is one more `Runtime.callFunctionOn` in the abx world after the
++  last key. The page gets the text's keys and, at a separator where Chrome did not move on, one ArrowRight, as at r1.
++  In the probe every key event was trusted, and the medians of key dwell and flight are within 7 ms of main's
++  (`rf1-coder/probe/keygaps.txt`).
++- **Undo.** Revert the rf1 fix commit; its tests commit then fails 7 cases.
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 63efbc4e..42c1b548 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
+ 
+ from . import chrome, human, pace
+ from .cdp import CDP, CDPError
+-from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
+-                   Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, modal_ids,
+-                   pick_option, type_ahead_target)
++from .page import (BAD_INPUT_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, PARTS_JS, SELECT_JS, SELECTED_JS,
++                   TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot,
++                   iframe_line, modal_ids, pick_option, type_ahead_target)
+ 
+ # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
+ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+@@ -719,7 +719,8 @@ class Run:
+             raise Fail(f"cannot type into {ref} ({why})")
+ 
+         async def go():
+-            part = await self.on_ref(el.first_part(ref.node))
++            parts = await self.on_ref(el.date_parts(ref.node))
++            part = await self.on_ref(el.first_part(ref.node, parts))
+             await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
+             for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
+                 if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
+@@ -731,11 +732,50 @@ class Run:
+                 await self.tab.keys(human.clear_key_events())
+             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+                 await self.tab.keys(human.press_key_events(chord))
+-            await self.tab.type_text(self.args.text)
++            await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
+             if self.args.settle:
+                 await self.settle(nav_s=1.5)
+         await self.act("act", go)
+ 
++    async def type_parts(self, el, parts):
++        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
++        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
++        characters that are not letters or digits, if the part that kept the last letter or digit still has focus,
++        ArrowRight moves to the next part, unless a letter follows a name that part shows (the m of "a.m."). A number
++        part drops letters, so the "Week" of "Week 05" moves nothing. Each part must then show what it took: the
++        number its digits make after any letters it dropped, or a name its letters begin. The input must then have a
++        value: Chrome keeps none for February 31 or while a part is empty."""
++        def shows_name(part):
++            return bool(part[2]) and not part[2].isdecimal()
++
++        ref, text = self.args.ref, self.args.text
++        took, last = {}, None  # part index -> the letters and digits typed into it; the part that kept the last one
++        at, shown = await el.call(parts[0], PARTS_JS)
++        for i, ch in enumerate(text):
++            if not ch.isalnum():
++                await self.tab.type_text(ch)
++                continue
++            if at == last and not text[i - 1].isalnum() and (ch.isdecimal() or not shows_name(shown[at])):
++                await self.tab.keys(human.press_key_events("ArrowRight"))
++                if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
++                    raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
++            if at < 0:
++                raise Fail(f'no part of {ref} has focus (typed "{text[:i]}")')
++            await self.tab.type_text(ch)
++            took[at] = took.get(at, "") + ch
++            now, shown = await el.call(parts[0], PARTS_JS)
++            if ch.isdecimal() or shows_name(shown[at]):
++                last = at
++            at = now
++        for at, typed in took.items():
++            name, now, said = shown[at]
++            digits = re.fullmatch(r"[^\W\d_]*(\d+)", typed)
++            if not (now is not None and int(now) == int(digits[1]) if digits
++                    else typed.isalpha() and (said or "").casefold().startswith(typed.casefold())):
++                raise Fail(f'the {name} part of {ref} shows "{said or ""}" after "{typed}" was typed into it')
++        if took and await el.call(ref.node, BAD_INPUT_JS):
++            raise Fail(f'{ref} has no value after "{text}" (a part is empty, or the parts name no real date)')
++
+     async def cmd_select(self):
+         """Like a keyboard user: click the dropdown (focus; on macOS this opens its menu, which CDP keys can't drive),
+         type the option's text until type-ahead selects it, click again to close the menu. Never set from script."""
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index e32c20f5..f5457763 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -258,6 +258,15 @@ NO_TEXT_JS = """function () {
+ DATE_FIELD_JS = """function () {
+   return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
+ }"""
++# Run on a part of a date or time <input>: [the index of the part that has focus among its parts (-1: none), each
++# part's [aria-label, aria-valuenow, aria-valuetext]], which Chrome keeps on the part as it changes (#311).
++PARTS_JS = """function () {
++  const root = this.getRootNode(), parts = [...root.querySelectorAll('[role=spinbutton]')];
++  return [parts.indexOf(root.activeElement),
++          parts.map(p => ['aria-label', 'aria-valuenow', 'aria-valuetext'].map(a => p.getAttribute(a)))];
++}"""
++# Run on a date or time <input>: true when a part has a value and the input has none (#311).
++BAD_INPUT_JS = "function () { return this.validity.badInput; }"
+ # Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
+ RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
+ # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
+@@ -858,14 +867,19 @@ class Tab:
+         return [max(r[0] for r in rects), max(r[1] for r in rects),
+                 min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
+ 
+-    async def first_part(self, backend_id):
+-        """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
+-        Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
+-        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
++    async def date_parts(self, backend_id):
++        """A date or time <input>'s parts, the spinbuttons in its user-agent shadow tree (backend ids, in order); []
++        for any other node."""
+         if not await self.call(backend_id, DATE_FIELD_JS):
+-            return backend_id
++            return []
+         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+-        for part in _parts(node, "role", "spinbutton"):
++        return list(_parts(node, "role", "spinbutton"))
++
++    async def first_part(self, backend_id, parts):
++        """The node `type` clicks: the first of a date or time <input>'s `parts` that is not hidden (Month, Hours; Day
++        when the page hides Month), else the node. Keys go to the part a click lands on, and a click elsewhere in the
++        box lands on a later part or the picker (#283)."""
++        for part in parts:
+             if not await self.hidden(part):
+                 return part
+         return backend_id
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 2135a687..39217a28 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -60,10 +60,14 @@ Common page patterns:
+   its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
+   than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
+ - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+-  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+-  `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+-  starts at its first part, so type every part in the order the field shows them, then check the value with
+-  `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
++  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date`, `DateTime` or
++  `InputTime` line in `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type`
++  on the field's ref starts at its first part. Type every part in the order the field shows them, with a `/`, `:`,
++  `,` or space between parts: `"03/2028"` for a month field, `"02/16/2029 10:30 AM"` for a date and time field. At
++  each separator, `type` moves to the next part when the part before it still has focus. `type` exits 1 when a part
++  does not show what was typed into it (`error: the Month part of e4 shows "12" after "16" was typed into it`),
++  when the text has more parts than the field, and when the field ends with no value (`"02/31/2029"`, or a part the
++  text left empty). Check the value with `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+diff --git a/stealth-check/www/dates.html b/stealth-check/www/dates.html
+index 946f6b10..f7980783 100644
+--- a/stealth-check/www/dates.html
++++ b/stealth-check/www/dates.html
+@@ -6,4 +6,5 @@
+ <h1>Dates page</h1>
+ <p><input type=date aria-label="Tee date" value="2027-01-02"> <input type=date aria-label="Return date"></p>
+ <p><input type=time aria-label="Tee time" value="07:05"> <input type=month aria-label="Season" value="2027-01"></p>
++<p><input type=datetime-local aria-label="Tee when" value="2027-01-02T07:05"></p>
+ </body>
