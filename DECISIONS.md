@@ -4618,12 +4618,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   before the first key and after the last.
 - **Test files, for the r2 verifier's ruling.** The rf1 tests commit adds check 269 (Keys, a field on chip.html that
   inserts keys from keydown), its fixture lines and two unit tests in `abx/tests/test_type.py`, plus one added line in
-  that file's `FakeCDP` (`CHIP_CARET_JS` answers None). It changes five lines of `stealth-check/t_abx.py`: the
+  that file's `FakeCDP` (`CHIP_CARET_JS` answers None). A later commit adds two lines to `abx/tests/test_frames.py`'s
+  `FakeChrome`, which answers None to `CHIP_CARET_JS` as it does to `SCROLLER_JS`. Without them, the fake's `""` read
+  as an empty editor with the caret in a chip, and `type` on a frame ref refused
+  (`rf1-coder/unit-a19ad823-frames-fake-failed.txt`). It changes five lines of `stealth-check/t_abx.py`: the
   `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines of the `ALL_CHECKS[268]` text
   (`with no key and the field unchanged` → `once the page has seen the keys, with the field unchanged`), and the two
   assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""` → `" yo"` in check 268). Each
   still requires exit 1, the same error line and the field unchanged.
 - **Evidence.** `rf1-coder/repro/` (V228-1 and V228-2 at r1's head), `rf1-coder/red/` (the new tests at r1's code:
-  unit 2 failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`, `rf1-coder/unit.txt`,
-  `rf1-coder/integration.txt`, `rf1-coder/hunt/` (main vs branch on the r1 verifier's hunt page).
+  two unit cases failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`,
+  `rf1-coder/unit.txt`, `rf1-coder/integration.txt`, `rf1-coder/hunt/` (main vs branch on the r1 verifier's hunt
+  page), `rf1-coder/tests-diff.txt`.
 - **Undo.** Revert the #228 squash commit.
