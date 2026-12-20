@@ -4301,3 +4301,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the three nits under #404.
+
+## #362: the wizard check clicks Submit once, after its no-request check (2026-12-19, #362, burn-down loop 5, r1 coder)
+- **What.** `check_wizard` in `stealth-check/t_abx.py` stops both journey runs on the review page, then reads the
+  server's request log, which must hold no request for `wizard-done.html`. It then clicks Submit application once
+  on the last run's review page, and the log must hold one GET for `wizard-done.html` with the reviewed values.
+- **Why.** The issue's journey stops before Submit, and its proof is a request the log does not hold. A log that
+  never records `wizard-done.html` would pass that check too. The one Submit click shows that the log records a
+  submit from this page, with the values the review step listed.
+- **Evidence.** `evidence/issues/362-wizard-journey/r1-coder/trial.txt` and `integration.txt` (check 256).
+- **Undo.** Delete the snapshot and the Submit click after the two runs in `check_wizard`, and keep `held == []` as
+  check 256's only condition.

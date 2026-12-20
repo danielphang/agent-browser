@@ -99,6 +99,11 @@ Common page patterns:
   switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
   `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
   message a few seconds after it shows it, so a `wait` that runs after other commands can miss it.
+- **Forms in steps** (a Next button per step, then a review page): a choice can add fields, such as a State
+  dropdown after United States or a text box after Other, so `abx snapshot` after each `select` or click on a
+  choice. A field the site checks when you leave it shows its error a moment later: after `type`, `abx press Tab`,
+  then `abx snapshot`. The message is listed as text on the line under the field, which may be marked `(invalid)`.
+  Read the review page with `abx text` and stop there: Submit is a commit, so ask the user (Rules, Autonomy).
 
 Example (illustrative refs):
 ```
