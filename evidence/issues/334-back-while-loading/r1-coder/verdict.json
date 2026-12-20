@@ -1,0 +1,61 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 334 (body, no comments); gh issue view 335, 236; gh issue view 340 (last flake comment); gh pr list (open PRs: #234 also edits cmd_back)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (Run.main, act, ready_tab, check_status, cmd_open, cmd_back, close_to_opener), abx/abx/page.py (Loading, Crashed, Tab.send, read, location), abx/abx/cdp.py, abx/abx/pace.py (response, sample_gap)",
+    "abx/tests/test_slow_page.py, test_hung_page.py, test_status.py (restore cases), test_allowlist.py, test_it_check_ids.py",
+    "stealth-check/t_abx.py (header, abx helper, ALL_CHECKS tail, check_slow_page, check_leave_loading, run order)",
+    "skills/browser/SKILL.md (back bullet, Errors), DESIGN-abx.md (settle, open, back, exit codes), TELLS.md A12, DECISIONS.md (#235, #336 entries, tail)",
+    "evidence/issues/235-slow-page-not-hung (r1-coder/repro/spike_held.py and .txt, spike_calls.txt, spike_sequence.txt, spike_order.txt, repro.py, main-vs-branch.txt), evidence/issues/289-crashed-tab-open (repro e2e.py Page.crash), evidence/issues/336-newtab-about-blank (REPORT.md, r1-coder/verdict.json, flake34/run_check.py and repeats.txt)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 3a81041f (tests commit 57468723 + the fix): 1030 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py on lane A ports (CDP 9342, web 8781) at 3a81041f, screen locked: 258 PASS, 1 FAIL, 12 not exercised, exit 1. The FAIL is the #34 wait-popup check (tracked in #149): the server logged no GET for /waitpopup.html?popup=1, so the popup never opened, in code the diff does not touch. 0 of 3 repeats of that check fail (flake34/repeats.txt, each adopting the popup), so it is a flake by the workflow's rule",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: r1-coder/screen-state.txt shows com.apple.loginwindow frontmost, and integration.txt lists 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof, integration check 261 (#334): `open` /a, /b, then `open` /never exits [0, 0, 1] (30.2 s, still loading); `back` exits 0 in 31.2 s with `url=http://127.0.0.1:8789/a title=/a`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main vs branch through the CLI on a real Chrome 159, four flows (pending `open`, pending link click, pending `back`, crashed tab): main's `back` exits 1 in each (30.3 s, 30.3 s, 30.3 s still loading; 15.2 s tab crashed); the branch's exits 0 with `url=…/a`, the entry before the one Chrome marks current (31.3 s, 31.3 s, 31.3 s, 16.2 s); every other command prints the same on both",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "red: at the tests commit 57468723 (main's code), the three new unit cases fail with main's output (exit 1 `the page is still loading`, exit 1 `the tab crashed`); 1027 others pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "mutation: without `if self.unready: await self.ready_tab()` after Page.navigateToHistoryEntry, the focus-emulation case fails (the next call is Page.createIsolatedWorld)",
+      "result": "pass",
+      "evidence": "mutation-ready.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 57468723 -- abx/tests stealth-check/t_abx.py at the fix is empty; the tests commit adds 80 lines to main's tests (test_hung_page.py +23, test_slow_page.py +41, t_abx.py +16) and removes or changes none; no merge commits",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "Run.act let only `open` go on in a tab Chrome holds for a pending navigation (Loading, #235) or a crashed tab (Crashed, #289); `back` there made its held calls and exited 1 without navigating. `back` now goes on in both and readies the tab right after Page.navigateToHistoryEntry, as `open` does after Page.navigate (one condition in act, two lines in cmd_back). No new CDP method. Decided without the user and recorded in DECISIONS.md: `back` keeps its rule (the entry before currentIndex). A real-Chrome spike (repro/spike_back.txt) shows that during a pending link click or typed navigation currentIndex stays on the page the tab shows, so `back` lands on the page before it; during a pending back it is that back's target. SKILL.md says so, and that `back` works in a crashed tab. Shape chosen per architect: act owns which commands may go on unreadied; each command's go() readies after its own navigation, as open's already did. Kept, tracked elsewhere: the ~31 s of held calls before `back` and `open` navigate in a loading tab (#335). Residual proposed as a follow-up issue: when `back` restores a page from Chrome's back/forward cache out of a loading or crashed tab, check_status has no old document to compare (doc_before None), so the #285 restore test cannot hold and the restore counts as an answer from the site (ends a backoff streak, or holds again on a restored 429); seen as a click-flow back that loaded /a with no request (repro/repro-branch.jsonl server_gets), the pacing effect inferred from code. A fix reads AGE_JS when doc_before is None and needs test_hung_page.py's fake to answer AGE_JS with a number (a changed test line). Comment Sicko was not spawned (no Agent tool in this session); the no-comments lens was applied by hand: production code gains no inline comment, only a docstring sentence and an updated field comment."
+}

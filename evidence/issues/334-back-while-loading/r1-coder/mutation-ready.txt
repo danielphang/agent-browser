@@ -1,0 +1,20 @@
+# mutation of the fix: back's go() without the ready_tab after Page.navigateToHistoryEntry
+--- cli.py.bak	2026-12-20 05:28:53
++++ cli.py.mut	2026-12-20 05:29:05
+@@ -867,8 +867,6 @@
+         async def go():
+             h = await self.tab.send("Page.getNavigationHistory")
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+-            if self.unready:
+-                await self.ready_tab()
+             await self.settle()
+         await self.act("act", go, pace.domain_of(prev["url"]))
+ 
+$ cd abx && uv run pytest -q tests/test_slow_page.py -k back
+E         + Page.createIsolatedWorld
+
+tests/test_slow_page.py:272: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way
+1 failed, 2 passed, 9 deselected in 4.68s
+exit (see FAILED line above)
