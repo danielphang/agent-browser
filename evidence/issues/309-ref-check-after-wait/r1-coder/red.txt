@@ -1,0 +1,251 @@
+$ cd abx && uv run pytest -q tests/test_stale_ref.py -vv  (at main cb1bcdd0 code + the #309 tests, before the tests commit)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-309/abx/.venv/bin/python
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-309/abx
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[click] PASSED [  4%]
+tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[hover] PASSED [  9%]
+tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[type] PASSED [ 14%]
+tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[click] PASSED [ 19%]
+tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[hover] PASSED [ 23%]
+tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[type] PASSED [ 28%]
+tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[page] PASSED [ 33%]
+tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame] PASSED [ 38%]
+tests/test_stale_ref.py::test_ref_still_clicks_after_a_click_that_only_replaced_the_url PASSED [ 42%]
+tests/test_stale_ref.py::test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document PASSED [ 47%]
+tests/test_stale_ref.py::test_refs_are_refused_while_the_page_identity_cannot_be_read PASSED [ 52%]
+tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click] FAILED [ 57%]
+tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover] FAILED [ 61%]
+tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type] FAILED [ 66%]
+tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[click] PASSED [ 71%]
+tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[hover] PASSED [ 76%]
+tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type] FAILED [ 80%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-click] PASSED [ 85%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-type] PASSED [ 90%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-click] PASSED [ 95%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-type] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3ec2c0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2838/test_page_ref_is_refused_when_0')
+argv = ['click', '{}']
+
+    @pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+    def test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn(
+            monkeypatch, tmp_path, argv):
+        """#309: the pacing wait comes after the ref was checked and can last seconds. The list's own URL loads again in a
+        new process during it (a meta refresh, a redirect back), where the old ref of "Cancel 9:20 AM" names
+        "Cancel 8:10 AM"."""
+        fake = FakeChrome()
+        fake.page = Document(LIST, rows(ROWS), Process())
+        out, state = snapshot(monkeypatch, tmp_path, fake)
+        old = ref_to(out, "button", "Cancel 9:20 AM")
+        err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old),
+                    lambda: setattr(fake, "page", Document(LIST, rows(["7:00 AM"] + ROWS), Process())))
+>       assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+E       AssertionError: assert ('None', 45, ['Cancel 8:10 AM']) == ('stale ref, run snapshot', 0, [])
+E         
+E         At index 0 diff: 'None' != 'stale ref, run snapshot'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         -     'stale ref, run snapshot',
+E         +     'None',
+E         -     0,
+E         ?     ^
+E         +     45,
+E         ?     ^^
+E         +     [
+E         +         'Cancel 8:10 AM',
+E         -     [],
+E         ?     -
+E         +     ],
+E           )
+
+tests/test_stale_ref.py:338: AssertionError
+_ test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b40ce90>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2838/test_page_ref_is_refused_when_1')
+argv = ['hover', '{}']
+
+    @pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+    def test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn(
+            monkeypatch, tmp_path, argv):
+        """#309: the pacing wait comes after the ref was checked and can last seconds. The list's own URL loads again in a
+        new process during it (a meta refresh, a redirect back), where the old ref of "Cancel 9:20 AM" names
+        "Cancel 8:10 AM"."""
+        fake = FakeChrome()
+        fake.page = Document(LIST, rows(ROWS), Process())
+        out, state = snapshot(monkeypatch, tmp_path, fake)
+        old = ref_to(out, "button", "Cancel 9:20 AM")
+        err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old),
+                    lambda: setattr(fake, "page", Document(LIST, rows(["7:00 AM"] + ROWS), Process())))
+>       assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+E       AssertionError: assert ('None', 34, []) == ('stale ref, run snapshot', 0, [])
+E         
+E         At index 0 diff: 'None' != 'stale ref, run snapshot'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         -     'stale ref, run snapshot',
+E         +     'None',
+E         -     0,
+E         ?     ^
+E         +     34,
+E         ?     ^^
+E               [],
+E           )
+
+tests/test_stale_ref.py:338: AssertionError
+_ test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b40d190>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2838/test_page_ref_is_refused_when_2')
+argv = ['type', '{}', 'hi']
+
+    @pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+    def test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn(
+            monkeypatch, tmp_path, argv):
+        """#309: the pacing wait comes after the ref was checked and can last seconds. The list's own URL loads again in a
+        new process during it (a meta refresh, a redirect back), where the old ref of "Cancel 9:20 AM" names
+        "Cancel 8:10 AM"."""
+        fake = FakeChrome()
+        fake.page = Document(LIST, rows(ROWS), Process())
+        out, state = snapshot(monkeypatch, tmp_path, fake)
+        old = ref_to(out, "button", "Cancel 9:20 AM")
+        err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old),
+                    lambda: setattr(fake, "page", Document(LIST, rows(["7:00 AM"] + ROWS), Process())))
+>       assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+E       AssertionError: assert ('None', 57, ['Cancel 8:10 AM']) == ('stale ref, run snapshot', 0, [])
+E         
+E         At index 0 diff: 'None' != 'stale ref, run snapshot'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         -     'stale ref, run snapshot',
+E         +     'None',
+E         -     0,
+E         ?     ^
+E         +     57,
+E         ?     ^^
+E         +     [
+E         +         'Cancel 8:10 AM',
+E         -     [],
+E         ?     -
+E         +     ],
+E           )
+
+tests/test_stale_ref.py:338: AssertionError
+_ test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3c79d0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2838/test_frame_ref_is_refused_when2')
+argv = ['type', '{}', 'hi']
+
+    @pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+    def test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn(
+            monkeypatch, tmp_path, argv):
+        """#309: the widget's frame goes to step 2 on another site during the pacing wait, where the old ref of step 1's
+        "Help" names "Cancel booking". `type` attaches the frame before the wait, to ask whether the node takes text."""
+        fake = FakeChrome()
+        booking(fake)
+        out, state = snapshot(monkeypatch, tmp_path, fake)
+        old = ref_to(out, "button", "Help")
+        err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old), lambda: setattr(fake, "frame", step2()))
+>       assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+E       AssertionError: assert ('None', 41, ['Cancel booking']) == ('stale ref, run snapshot', 0, [])
+E         
+E         At index 0 diff: 'None' != 'stale ref, run snapshot'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         -     'stale ref, run snapshot',
+E         +     'None',
+E         -     0,
+E         ?     ^
+E         +     41,
+E         ?     ^^
+E         +     [
+E         +         'Cancel booking',
+E         -     [],
+E         ?     -
+E         +     ],
+E           )
+
+tests/test_stale_ref.py:351: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click] - AssertionError: assert ('None', 45, ['Cancel 8:10 AM']) == ('stale ref, run snapshot', 0, [])
+  
+  At index 0 diff: 'None' != 'stale ref, run snapshot'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    (
+  -     'stale ref, run snapshot',
+  +     'None',
+  -     0,
+  ?     ^
+  +     45,
+  ?     ^^
+  +     [
+  +         'Cancel 8:10 AM',
+  -     [],
+  ?     -
+  +     ],
+    )
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover] - AssertionError: assert ('None', 34, []) == ('stale ref, run snapshot', 0, [])
+  
+  At index 0 diff: 'None' != 'stale ref, run snapshot'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    (
+  -     'stale ref, run snapshot',
+  +     'None',
+  -     0,
+  ?     ^
+  +     34,
+  ?     ^^
+        [],
+    )
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type] - AssertionError: assert ('None', 57, ['Cancel 8:10 AM']) == ('stale ref, run snapshot', 0, [])
+  
+  At index 0 diff: 'None' != 'stale ref, run snapshot'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    (
+  -     'stale ref, run snapshot',
+  +     'None',
+  -     0,
+  ?     ^
+  +     57,
+  ?     ^^
+  +     [
+  +         'Cancel 8:10 AM',
+  -     [],
+  ?     -
+  +     ],
+    )
+FAILED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type] - AssertionError: assert ('None', 41, ['Cancel booking']) == ('stale ref, run snapshot', 0, [])
+  
+  At index 0 diff: 'None' != 'stale ref, run snapshot'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    (
+  -     'stale ref, run snapshot',
+  +     'None',
+  -     0,
+  ?     ^
+  +     41,
+  ?     ^^
+  +     [
+  +         'Cancel booking',
+  -     [],
+  ?     -
+  +     ],
+    )
+========================= 4 failed, 17 passed in 0.22s =========================
+exit: 1
