@@ -1,0 +1,145 @@
+$ C311_CASES=Noedit uv run --project abx python evidence/issues/311-month-datetime-type/r1-coder/probe/regress.py abx 3   (branch HEAD 3fbb5a66)
+abx: abx
+$ abx open http://127.0.0.1:8775/edge-r2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e2]
+  - StaticText "/" [e8]
+  - spinbutton "Day Day" = "2" [e32]
+  - StaticText "/" [e10]
+  - spinbutton "Year Year" = "2027" [e34]
+  - button "Show date picker Show date picker" [e20]
+- Date "Noedit date" = "2027-01-02" [e3]
+  - button "Show date picker Show date picker" [e22]
+- InputTime "Nohour time" = "10:05" [e14]
+  - StaticText ":" [e15]
+  - spinbutton "Minutes Minutes" = "5" [e52]
+  - spinbutton "AM/PM AM/PM" = "1" [e54]
+  - button "Show time picker Show time picker" [e24]
+
+$ abx type e3 02/16/2029 --clear
+[exit 1]
+error: no part of e3 has focus (typed "")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx311r-jthmvwpj/home/runs/2026-12-19/235923-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e2]
+  - StaticText "/" [e8]
+  - spinbutton "Day Day" = "2" [e32]
+  - StaticText "/" [e10]
+  - spinbutton "Year Year" = "2027" [e34]
+  - button "Show date picker Show date picker" [e20]
+- Date "Noedit date" = "2027-01-02" [e3]
+  - button "Show date picker Show date picker" (focused) [e22]
+- InputTime "Nohour time" = "10:05" [e14]
+  - StaticText ":" [e15]
+  - spinbutton "Minutes Minutes" = "5" [e52]
+  - spinbutton "AM/PM AM/PM" = "1" [e54]
+  - button "Show time picker Show time picker" [e24]
+
+$ abx open http://127.0.0.1:8775/edge-r2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e56]
+  - StaticText "/" [e62]
+  - spinbutton "Day Day" = "2" [e86]
+  - StaticText "/" [e64]
+  - spinbutton "Year Year" = "2027" [e88]
+  - button "Show date picker Show date picker" [e74]
+- Date "Noedit date" = "2027-01-02" [e57]
+  - button "Show date picker Show date picker" [e76]
+- InputTime "Nohour time" = "10:05" [e68]
+  - StaticText ":" [e69]
+  - spinbutton "Minutes Minutes" = "5" [e106]
+  - spinbutton "AM/PM AM/PM" = "1" [e108]
+  - button "Show time picker Show time picker" [e78]
+
+$ abx type e57 02/16/2029 --clear
+[exit 1]
+error: no part of e57 has focus (typed "")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx311r-jthmvwpj/home/runs/2026-12-19/235925-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e56]
+  - StaticText "/" [e62]
+  - spinbutton "Day Day" = "2" [e86]
+  - StaticText "/" [e64]
+  - spinbutton "Year Year" = "2027" [e88]
+  - button "Show date picker Show date picker" [e74]
+- Date "Noedit date" = "2027-01-02" [e57]
+  - button "Show date picker Show date picker" (focused) [e76]
+- InputTime "Nohour time" = "10:05" [e68]
+  - StaticText ":" [e69]
+  - spinbutton "Minutes Minutes" = "5" [e106]
+  - spinbutton "AM/PM AM/PM" = "1" [e108]
+  - button "Show time picker Show time picker" [e78]
+
+$ abx open http://127.0.0.1:8775/edge-r2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e110]
+  - StaticText "/" [e116]
+  - spinbutton "Day Day" = "2" [e140]
+  - StaticText "/" [e118]
+  - spinbutton "Year Year" = "2027" [e142]
+  - button "Show date picker Show date picker" [e128]
+- Date "Noedit date" = "2027-01-02" [e111]
+  - button "Show date picker Show date picker" [e130]
+- InputTime "Nohour time" = "10:05" [e122]
+  - StaticText ":" [e123]
+  - spinbutton "Minutes Minutes" = "5" [e160]
+  - spinbutton "AM/PM AM/PM" = "1" [e162]
+  - button "Show time picker Show time picker" [e132]
+
+$ abx type e111 02/16/2029 --clear
+[exit 1]
+error: no part of e111 has focus (typed "")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx311r-jthmvwpj/home/runs/2026-12-19/235928-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e110]
+  - StaticText "/" [e116]
+  - spinbutton "Day Day" = "2" [e140]
+  - StaticText "/" [e118]
+  - spinbutton "Year Year" = "2027" [e142]
+  - button "Show date picker Show date picker" [e128]
+- Date "Noedit date" = "2027-01-02" [e111]
+  - button "Show date picker Show date picker" (focused) [e130]
+- InputTime "Nohour time" = "10:05" [e122]
+  - StaticText ":" [e123]
+  - spinbutton "Minutes Minutes" = "5" [e160]
+  - spinbutton "AM/PM AM/PM" = "1" [e162]
+  - button "Show time picker Show time picker" [e132]
+
+RESULTS  (field, text, exit, first line, value after, value the text names)
+('Noedit date', '02/16/2029', 1, ['error: no part of e3 has focus (typed "")'], '2027-01-02', '2029-02-16')
+('Noedit date', '02/16/2029', 1, ['error: no part of e57 has focus (typed "")'], '2027-01-02', '2029-02-16')
+('Noedit date', '02/16/2029', 1, ['error: no part of e111 has focus (typed "")'], '2027-01-02', '2029-02-16')
+[exit 0]

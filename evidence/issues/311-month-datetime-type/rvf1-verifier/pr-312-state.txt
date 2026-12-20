@@ -1,0 +1,12 @@
+$ gh pr view 406 --json headRefOid,isDraft,closingIssuesReferences,body
+headRefOid: 3fbb5a663e37c5668171f06a015c831a8e89e95a
+isDraft: false
+closingIssuesReferences (GitHub parsed): [311,312]
+body lines naming 312:
+Closes #311. Closes #312. On a month field, `abx type <ref> "03/2028" --clear` left the year at 2027, and on a datetime-local field `"02/16/2029 10:30 AM"` set `202910-02-16T03:00`. Both printed `ok`. Chrome moves on from a date or time part by itself only once the part is full: a month field's named Month part never moves on, and a datetime-local Year takes six digits.
+On a date field whose parts the page hides, `type` printed `ok` and left the date unchanged (#312); it now exits 1.
+- The hidden-parts date field (#312), at the PR head in real Chrome: `type` exits 1 with `no part of <ref> has focus (typed "")` 3 of 3, and main prints `ok` 3 of 3, the date unchanged on both.
+body line count: 35
+$ gh issue view 312 --json number,state,title
+#312 OPEN `type` prints ok when a date field shows no part and takes no keys (every part hidden by the page)
+(OPEN is expected before merge: GitHub closes it when PR 406 squash-merges, per closingIssuesReferences above)

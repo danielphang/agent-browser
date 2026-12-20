@@ -1,0 +1,8 @@
+# #311 rvf1 verifier: #312's case re-run by the verifier at the PR head 3fbb5a66 (code equals deb7a843 and 54a0fb8b
+# outside DECISIONS.md, ../tests-untouched.txt). r1-coder/probe/regress.py, C311_CASES=Noedit, 3 fresh loads each,
+# throwaway Chrome on CDP 9341 (fresh profile), stealth-check/server.py on 8775, local page
+# r1-coder/probe/www/edge-r2.html (date field with every part hidden by ::-webkit-datetime-edit{display:none}).
+# Screen locked (screen-state.txt); load at start in loadavg.txt. main = origin/main 72bf2f98 (git archive of abx/).
+# Raw: noedit-branch.txt, noedit-main.txt (RESULTS block at the end of each).
+field          text          main                          branch
+Noedit date    02/16/2029    exit 0, ok -> 2027-01-02 3/3  exit 1, error: no part of <ref> has focus (typed "") -> 2027-01-02 3/3
