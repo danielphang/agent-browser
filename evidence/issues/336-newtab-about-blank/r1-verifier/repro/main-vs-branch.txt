@@ -1,0 +1,172 @@
+# vprobe main (b9638e64) vs branch (818dfc83): same cases, same order; timings, tree path, run dir and ref numbers dropped
+# diff -u main branch
+--- main
++++ branch
+@@ -13,21 +13,20 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/slow20
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/blank · /blank
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
++$ abx text  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: SITE/slow20
+ url=SITE/blank title=/blank
+ $ abx snapshot  [exit 0]
+ ok
+@@ -48,8 +47,8 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/slow20
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+   [raw after 21 s] target url='SITE/slow20' title='/slow20'; history currentIndex=0 entries=['SITE/slow20']
+ $ abx snapshot  [exit 0]
+@@ -77,8 +76,8 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/slow20
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+   [server] GET /done
+ $ abx open SITE/done  [exit 0]
+@@ -102,21 +101,20 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: 
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/jsopen · /jsopen
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
++$ abx text  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: 
+ url=SITE/jsopen title=/jsopen
+ $ abx snapshot  [exit 0]
+ ok
+@@ -137,21 +135,20 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/slow20
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/opener · /opener
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
++$ abx text  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: SITE/slow20
+ url=SITE/opener title=/opener
+ $ abx snapshot  [exit 0]
+ ok
+@@ -309,21 +306,20 @@
+   [server] GET /fileslow
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/fileslow
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/dlslow · /dlslow
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
++$ abx text  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+ $ abx tabs  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: SITE/fileslow
+ - SITE/dlslow · /dlslow (current)
+ $ abx snapshot  [exit 0]
+ ok
+@@ -405,21 +401,20 @@
+   [server] GET /204
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/204
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/nocontent · /nocontent
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
++$ abx text  [exit 1]
++error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: SITE/204
+ url=SITE/nocontent title=/nocontent
+ $ abx snapshot  [exit 0]
+ ok
+# diff exit=1 (1 = outputs differ; every hunk above is a difference)
