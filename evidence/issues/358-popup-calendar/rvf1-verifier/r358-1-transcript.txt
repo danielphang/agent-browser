@@ -1,0 +1,1077 @@
+$ abx open http://127.0.0.1:8871/calendar.html?tag=rvf1ver0
+[exit 0] [3.78s] [t0=1797731948.595]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797731952.413]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- heading "Book a stay" [e7]
+- textbox "Check-in – Check-out" (readonly) [e3]
+- StaticText "checkin= checkout=" [e12]
+- StaticText "clicks= views=2026-12 end" [e14]
+--- stderr
+
+$ abx click e3
+[exit 0] [2.36s] [t0=1797731952.568]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'December 17th'
+[exit 0] [0.13s] [t0=1797731954.971]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- dialog "Choose dates" [e17]
+  - gridcell "Not available Thursday, December 17th, 2026" [e93]
+    - button "Not available Thursday, December 17th, 2026" (disabled) [e94]
+--- stderr
+
+$ abx click e93
+[exit 0] [2.45s] [t0=1797731955.146]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731957.633]
+--- stdout
+ok
+Book a stay
+‹ ›
+December 2026
+		1	2	3	4	5
+6	7	8	9	10	11	12
+13	14	15	16	17	18	19
+20	21	22	23	24	25	26
+27	28	29	30	31		
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+
+checkin= checkout=
+
+clicks=field,disabled:2026-12-17 views=2026-12 end
+--- stderr
+
+$ abx click e94
+[exit 0] [2.16s] [t0=1797731957.787]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731959.981]
+--- stdout
+ok
+Book a stay
+‹ ›
+December 2026
+		1	2	3	4	5
+6	7	8	9	10	11	12
+13	14	15	16	17	18	19
+20	21	22	23	24	25	26
+27	28	29	30	31		
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+
+checkin= checkout=
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17 views=2026-12 end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797731960.132]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- heading "Book a stay" [e7]
+- textbox "Check-in – Check-out" (readonly) [e3]
+- dialog "Choose dates" [e17]
+  - button "Previous month" (disabled) [e18]
+  - button "Next month" [e19]
+  - heading "December 2026" [e21]
+  - gridcell "" [e37]
+  - gridcell "" [e40]
+  - gridcell "Not available Tuesday, December 1st, 2026" [e43]
+    - button "Not available Tuesday, December 1st, 2026" (disabled) [e44]
+  - gridcell "Not available Wednesday, December 2nd, 2026" [e46]
+    - button "Not available Wednesday, December 2nd, 2026" (disabled) [e47]
+  - gridcell "Not available Thursday, December 3rd, 2026" [e49]
+    - button "Not available Thursday, December 3rd, 2026" (disabled) [e50]
+  - gridcell "Not available Friday, December 4th, 2026" [e52]
+    - button "Not available Friday, December 4th, 2026" (disabled) [e53]
+  - gridcell "Not available Saturday, December 5th, 2026" [e55]
+    - button "Not available Saturday, December 5th, 2026" (disabled) [e56]
+  - gridcell "Not available Sunday, December 6th, 2026" [e59]
+    - button "Not available Sunday, December 6th, 2026" (disabled) [e60]
+  - gridcell "Not available Monday, December 7th, 2026" [e62]
+    - button "Not available Monday, December 7th, 2026" (disabled) [e63]
+  - gridcell "Not available Tuesday, December 8th, 2026" [e65]
+    - button "Not available Tuesday, December 8th, 2026" (disabled) [e66]
+  - gridcell "Not available Wednesday, December 9th, 2026" [e68]
+    - button "Not available Wednesday, December 9th, 2026" (disabled) [e69]
+  - gridcell "Not available Thursday, December 10th, 2026" [e71]
+    - button "Not available Thursday, December 10th, 2026" (disabled) [e72]
+  - gridcell "Not available Friday, December 11th, 2026" [e74]
+    - button "Not available Friday, December 11th, 2026" (disabled) [e75]
+  - gridcell "Not available Saturday, December 12th, 2026" [e77]
+    - button "Not available Saturday, December 12th, 2026" (disabled) [e78]
+  - gridcell "Not available Sunday, December 13th, 2026" [e81]
+    - button "Not available Sunday, December 13th, 2026" (disabled) [e82]
+  - gridcell "Not available Monday, December 14th, 2026" [e84]
+    - button "Not available Monday, December 14th, 2026" (disabled) [e85]
+  - gridcell "Not available Tuesday, December 15th, 2026" [e87]
+    - button "Not available Tuesday, December 15th, 2026" (disabled) [e88]
+  - gridcell "Not available Wednesday, December 16th, 2026" [e90]
+    - button "Not available Wednesday, December 16th, 2026" (disabled) [e91]
+  - gridcell "Not available Thursday, December 17th, 2026" [e93]
+    - button "Not available Thursday, December 17th, 2026" (disabled, focused) [e94]
+  - gridcell "Choose Friday, December 18th, 2026" [e96]
+    - button "Choose Friday, December 18th, 2026" [e97]
+  - gridcell "Choose Saturday, December 19th, 2026" [e99]
+    - button "Choose Saturday, December 19th, 2026" [e100]
+  - gridcell "Choose Sunday, December 20th, 2026" [e103]
+    - button "Choose Sunday, December 20th, 2026" [e104]
+  - gridcell "Choose Monday, December 21st, 2026" [e106]
+    - button "Choose Monday, December 21st, 2026" [e107]
+  - gridcell "Choose Tuesday, December 22nd, 2026" [e109]
+    - button "Choose Tuesday, December 22nd, 2026" [e110]
+  - gridcell "Choose Wednesday, December 23rd, 2026" [e112]
+    - button "Choose Wednesday, December 23rd, 2026" [e113]
+  - gridcell "Choose Thursday, December 24th, 2026" [e115]
+    - button "Choose Thursday, December 24th, 2026" [e116]
+  - gridcell "Choose Friday, December 25th, 2026" [e118]
+    - button "Choose Friday, December 25th, 2026" [e119]
+  - gridcell "Choose Saturday, December 26th, 2026" [e121]
+    - button "Choose Saturday, December 26th, 2026" [e122]
+  - gridcell "Choose Sunday, December 27th, 2026" [e125]
+    - button "Choose Sunday, December 27th, 2026" [e126]
+  - gridcell "Choose Monday, December 28th, 2026" [e128]
+    - button "Choose Monday, December 28th, 2026" [e129]
+  - gridcell "Choose Tuesday, December 29th, 2026" [e131]
+    - button "Choose Tuesday, December 29th, 2026" [e132]
+  - gridcell "Choose Wednesday, December 30th, 2026" [e134]
+    - button "Choose Wednesday, December 30th, 2026" [e135]
+  - gridcell "Choose Thursday, December 31st, 2026" [e137]
+    - button "Choose Thursday, December 31st, 2026" [e138]
+  - gridcell "" [e140]
+  - gridcell "" [e143]
+  - heading "January 2027" [e23]
+  - gridcell "" [e172]
+  - gridcell "" [e175]
+  - gridcell "" [e178]
+  - gridcell "" [e181]
+  - gridcell "" [e184]
+  - gridcell "Choose Friday, January 1st, 2027" [e187]
+    - button "Choose Friday, January 1st, 2027" [e188]
+  - gridcell "Choose Saturday, January 2nd, 2027" [e190]
+    - button "Choose Saturday, January 2nd, 2027" [e191]
+  - gridcell "Choose Sunday, January 3rd, 2027" [e194]
+    - button "Choose Sunday, January 3rd, 2027" [e195]
+  - gridcell "Choose Monday, January 4th, 2027" [e197]
+    - button "Choose Monday, January 4th, 2027" [e198]
+  - gridcell "Choose Tuesday, January 5th, 2027" [e200]
+    - button "Choose Tuesday, January 5th, 2027" [e201]
+  - gridcell "Choose Wednesday, January 6th, 2027" [e203]
+    - button "Choose Wednesday, January 6th, 2027" [e204]
+  - gridcell "Choose Thursday, January 7th, 2027" [e206]
+    - button "Choose Thursday, January 7th, 2027" [e207]
+  - gridcell "Choose Friday, January 8th, 2027" [e209]
+    - button "Choose Friday, January 8th, 2027" [e210]
+  - gridcell "Choose Saturday, January 9th, 2027" [e212]
+    - button "Choose Saturday, January 9th, 2027" [e213]
+  - gridcell "Choose Sunday, January 10th, 2027" [e216]
+    - button "Choose Sunday, January 10th, 2027" [e217]
+  - gridcell "Choose Monday, January 11th, 2027" [e219]
+    - button "Choose Monday, January 11th, 2027" [e220]
+  - gridcell "Choose Tuesday, January 12th, 2027" [e222]
+    - button "Choose Tuesday, January 12th, 2027" [e223]
+  - gridcell "Choose Wednesday, January 13th, 2027" [e225]
+    - button "Choose Wednesday, January 13th, 2027" [e226]
+  - gridcell "Choose Thursday, January 14th, 2027" [e228]
+    - button "Choose Thursday, January 14th, 2027" [e229]
+  - gridcell "Choose Friday, January 15th, 2027" [e231]
+    - button "Choose Friday, January 15th, 2027" [e232]
+  - gridcell "Choose Saturday, January 16th, 2027" [e234]
+    - button "Choose Saturday, January 16th, 2027" [e235]
+  - gridcell "Choose Sunday, January 17th, 2027" [e238]
+    - button "Choose Sunday, January 17th, 2027" [e239]
+  - gridcell "Choose Monday, January 18th, 2027" [e241]
+    - button "Choose Monday, January 18th, 2027" [e242]
+  - gridcell "Choose Tuesday, January 19th, 2027" [e244]
+    - button "Choose Tuesday, January 19th, 2027" [e245]
+  - gridcell "Choose Wednesday, January 20th, 2027" [e247]
+    - button "Choose Wednesday, January 20th, 2027" [e248]
+  - gridcell "Choose Thursday, January 21st, 2027" [e250]
+    - button "Choose Thursday, January 21st, 2027" [e251]
+  - gridcell "Choose Friday, January 22nd, 2027" [e253]
+    - button "Choose Friday, January 22nd, 2027" [e254]
+  - gridcell "Choose Saturday, January 23rd, 2027" [e256]
+    - button "Choose Saturday, January 23rd, 2027" [e257]
+  - gridcell "Choose Sunday, January 24th, 2027" [e260]
+    - button "Choose Sunday, January 24th, 2027" [e261]
+  - gridcell "Choose Monday, January 25th, 2027" [e263]
+    - button "Choose Monday, January 25th, 2027" [e264]
+  - gridcell "Choose Tuesday, January 26th, 2027" [e266]
+    - button "Choose Tuesday, January 26th, 2027" [e267]
+  - gridcell "Choose Wednesday, January 27th, 2027" [e269]
+    - button "Choose Wednesday, January 27th, 2027" [e270]
+  - gridcell "Choose Thursday, January 28th, 2027" [e272]
+    - button "Choose Thursday, January 28th, 2027" [e273]
+  - gridcell "Choose Friday, January 29th, 2027" [e275]
+    - button "Choose Friday, January 29th, 2027" [e276]
+  - gridcell "Choose Saturday, January 30th, 2027" [e278]
+    - button "Choose Saturday, January 30th, 2027" [e279]
+  - gridcell "Choose Sunday, January 31st, 2027" [e282]
+    - button "Choose Sunday, January 31st, 2027" [e283]
+  - gridcell "" [e285]
+  - gridcell "" [e288]
+  - gridcell "" [e291]
+  - gridcell "" [e294]
+  - gridcell "" [e297]
+  - gridcell "" [e300]
+- StaticText "checkin= checkout=" [e12]
+- StaticText "clicks=field,disabled:2026-12-17,disabled:2026-12-17 views=2026-12 end" [e310]
+--- stderr
+
+$ abx click e19
+[exit 0] [2.39s] [t0=1797731960.300]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'February 15'
+[exit 0] [0.14s] [t0=1797731962.727]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- dialog "Choose dates" [e17]
+  - gridcell "Choose Monday, February 15th, 2027" [e219]
+    - button "Choose Monday, February 15th, 2027" [e220]
+--- stderr
+
+$ abx click e219
+[exit 0] [2.42s] [t0=1797731962.897]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731965.357]
+--- stdout
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin=2027-02-15 checkout=
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15 views=2026-12,2027-01:next end
+--- stderr
+
+$ abx snapshot --find 'February 15'
+[exit 0] [0.14s] [t0=1797731965.513]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- dialog "Choose dates" [e17]
+  - gridcell "Choose Monday, February 15th, 2027" (selected) [e219]
+    - button "Choose Monday, February 15th, 2027" (focused) [e220]
+--- stderr
+
+$ abx click e220
+[exit 0] [2.22s] [t0=1797731965.683]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'February 18'
+[exit 0] [0.12s] [t0=1797731967.938]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- dialog "Choose dates" [e17]
+  - gridcell "Choose Thursday, February 18th, 2027" [e228]
+    - button "Choose Thursday, February 18th, 2027" [e229]
+--- stderr
+
+$ abx click e229
+[exit 0] [2.22s] [t0=1797731968.095]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797731970.356]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver0 · Book a stay
+- heading "Book a stay" [e7]
+- textbox "Check-in – Check-out" = "Feb 15, 2027 – Feb 18, 2027" (readonly) [e3]
+- StaticText "checkin=2027-02-15 checkout=2027-02-18" [e661]
+- StaticText "clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15,day:2027-02-15,day:2027-02-18 views=2026-12,2027-01:next end" [e662]
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731970.523]
+--- stdout
+ok
+Book a stay
+
+checkin=2027-02-15 checkout=2027-02-18
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15,day:2027-02-15,day:2027-02-18 views=2026-12,2027-01:next end
+--- stderr
+
+$ abx open http://127.0.0.1:8871/calendar.html?tag=rvf1ver1
+[exit 0] [1.10s] [t0=1797731970.675]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797731971.814]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- heading "Book a stay" [e668]
+- textbox "Check-in – Check-out" (readonly) [e663]
+- StaticText "checkin= checkout=" [e673]
+- StaticText "clicks= views=2026-12 end" [e675]
+--- stderr
+
+$ abx click e663
+[exit 0] [2.26s] [t0=1797731971.973]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'December 17th'
+[exit 0] [0.13s] [t0=1797731974.270]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- dialog "Choose dates" [e678]
+  - gridcell "Not available Thursday, December 17th, 2026" [e754]
+    - button "Not available Thursday, December 17th, 2026" (disabled) [e755]
+--- stderr
+
+$ abx click e754
+[exit 0] [2.50s] [t0=1797731974.434]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731976.970]
+--- stdout
+ok
+Book a stay
+‹ ›
+December 2026
+		1	2	3	4	5
+6	7	8	9	10	11	12
+13	14	15	16	17	18	19
+20	21	22	23	24	25	26
+27	28	29	30	31		
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+
+checkin= checkout=
+
+clicks=field,disabled:2026-12-17 views=2026-12 end
+--- stderr
+
+$ abx click e755
+[exit 0] [2.14s] [t0=1797731977.120]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797731979.303]
+--- stdout
+ok
+Book a stay
+‹ ›
+December 2026
+		1	2	3	4	5
+6	7	8	9	10	11	12
+13	14	15	16	17	18	19
+20	21	22	23	24	25	26
+27	28	29	30	31		
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+
+checkin= checkout=
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17 views=2026-12 end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797731979.468]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- heading "Book a stay" [e668]
+- textbox "Check-in – Check-out" (readonly) [e663]
+- dialog "Choose dates" [e678]
+  - button "Previous month" (disabled) [e679]
+  - button "Next month" [e680]
+  - heading "December 2026" [e682]
+  - gridcell "" [e698]
+  - gridcell "" [e701]
+  - gridcell "Not available Tuesday, December 1st, 2026" [e704]
+    - button "Not available Tuesday, December 1st, 2026" (disabled) [e705]
+  - gridcell "Not available Wednesday, December 2nd, 2026" [e707]
+    - button "Not available Wednesday, December 2nd, 2026" (disabled) [e708]
+  - gridcell "Not available Thursday, December 3rd, 2026" [e710]
+    - button "Not available Thursday, December 3rd, 2026" (disabled) [e711]
+  - gridcell "Not available Friday, December 4th, 2026" [e713]
+    - button "Not available Friday, December 4th, 2026" (disabled) [e714]
+  - gridcell "Not available Saturday, December 5th, 2026" [e716]
+    - button "Not available Saturday, December 5th, 2026" (disabled) [e717]
+  - gridcell "Not available Sunday, December 6th, 2026" [e720]
+    - button "Not available Sunday, December 6th, 2026" (disabled) [e721]
+  - gridcell "Not available Monday, December 7th, 2026" [e723]
+    - button "Not available Monday, December 7th, 2026" (disabled) [e724]
+  - gridcell "Not available Tuesday, December 8th, 2026" [e726]
+    - button "Not available Tuesday, December 8th, 2026" (disabled) [e727]
+  - gridcell "Not available Wednesday, December 9th, 2026" [e729]
+    - button "Not available Wednesday, December 9th, 2026" (disabled) [e730]
+  - gridcell "Not available Thursday, December 10th, 2026" [e732]
+    - button "Not available Thursday, December 10th, 2026" (disabled) [e733]
+  - gridcell "Not available Friday, December 11th, 2026" [e735]
+    - button "Not available Friday, December 11th, 2026" (disabled) [e736]
+  - gridcell "Not available Saturday, December 12th, 2026" [e738]
+    - button "Not available Saturday, December 12th, 2026" (disabled) [e739]
+  - gridcell "Not available Sunday, December 13th, 2026" [e742]
+    - button "Not available Sunday, December 13th, 2026" (disabled) [e743]
+  - gridcell "Not available Monday, December 14th, 2026" [e745]
+    - button "Not available Monday, December 14th, 2026" (disabled) [e746]
+  - gridcell "Not available Tuesday, December 15th, 2026" [e748]
+    - button "Not available Tuesday, December 15th, 2026" (disabled) [e749]
+  - gridcell "Not available Wednesday, December 16th, 2026" [e751]
+    - button "Not available Wednesday, December 16th, 2026" (disabled) [e752]
+  - gridcell "Not available Thursday, December 17th, 2026" [e754]
+    - button "Not available Thursday, December 17th, 2026" (disabled, focused) [e755]
+  - gridcell "Choose Friday, December 18th, 2026" [e757]
+    - button "Choose Friday, December 18th, 2026" [e758]
+  - gridcell "Choose Saturday, December 19th, 2026" [e760]
+    - button "Choose Saturday, December 19th, 2026" [e761]
+  - gridcell "Choose Sunday, December 20th, 2026" [e764]
+    - button "Choose Sunday, December 20th, 2026" [e765]
+  - gridcell "Choose Monday, December 21st, 2026" [e767]
+    - button "Choose Monday, December 21st, 2026" [e768]
+  - gridcell "Choose Tuesday, December 22nd, 2026" [e770]
+    - button "Choose Tuesday, December 22nd, 2026" [e771]
+  - gridcell "Choose Wednesday, December 23rd, 2026" [e773]
+    - button "Choose Wednesday, December 23rd, 2026" [e774]
+  - gridcell "Choose Thursday, December 24th, 2026" [e776]
+    - button "Choose Thursday, December 24th, 2026" [e777]
+  - gridcell "Choose Friday, December 25th, 2026" [e779]
+    - button "Choose Friday, December 25th, 2026" [e780]
+  - gridcell "Choose Saturday, December 26th, 2026" [e782]
+    - button "Choose Saturday, December 26th, 2026" [e783]
+  - gridcell "Choose Sunday, December 27th, 2026" [e786]
+    - button "Choose Sunday, December 27th, 2026" [e787]
+  - gridcell "Choose Monday, December 28th, 2026" [e789]
+    - button "Choose Monday, December 28th, 2026" [e790]
+  - gridcell "Choose Tuesday, December 29th, 2026" [e792]
+    - button "Choose Tuesday, December 29th, 2026" [e793]
+  - gridcell "Choose Wednesday, December 30th, 2026" [e795]
+    - button "Choose Wednesday, December 30th, 2026" [e796]
+  - gridcell "Choose Thursday, December 31st, 2026" [e798]
+    - button "Choose Thursday, December 31st, 2026" [e799]
+  - gridcell "" [e801]
+  - gridcell "" [e804]
+  - heading "January 2027" [e684]
+  - gridcell "" [e833]
+  - gridcell "" [e836]
+  - gridcell "" [e839]
+  - gridcell "" [e842]
+  - gridcell "" [e845]
+  - gridcell "Choose Friday, January 1st, 2027" [e848]
+    - button "Choose Friday, January 1st, 2027" [e849]
+  - gridcell "Choose Saturday, January 2nd, 2027" [e851]
+    - button "Choose Saturday, January 2nd, 2027" [e852]
+  - gridcell "Choose Sunday, January 3rd, 2027" [e855]
+    - button "Choose Sunday, January 3rd, 2027" [e856]
+  - gridcell "Choose Monday, January 4th, 2027" [e858]
+    - button "Choose Monday, January 4th, 2027" [e859]
+  - gridcell "Choose Tuesday, January 5th, 2027" [e861]
+    - button "Choose Tuesday, January 5th, 2027" [e862]
+  - gridcell "Choose Wednesday, January 6th, 2027" [e864]
+    - button "Choose Wednesday, January 6th, 2027" [e865]
+  - gridcell "Choose Thursday, January 7th, 2027" [e867]
+    - button "Choose Thursday, January 7th, 2027" [e868]
+  - gridcell "Choose Friday, January 8th, 2027" [e870]
+    - button "Choose Friday, January 8th, 2027" [e871]
+  - gridcell "Choose Saturday, January 9th, 2027" [e873]
+    - button "Choose Saturday, January 9th, 2027" [e874]
+  - gridcell "Choose Sunday, January 10th, 2027" [e877]
+    - button "Choose Sunday, January 10th, 2027" [e878]
+  - gridcell "Choose Monday, January 11th, 2027" [e880]
+    - button "Choose Monday, January 11th, 2027" [e881]
+  - gridcell "Choose Tuesday, January 12th, 2027" [e883]
+    - button "Choose Tuesday, January 12th, 2027" [e884]
+  - gridcell "Choose Wednesday, January 13th, 2027" [e886]
+    - button "Choose Wednesday, January 13th, 2027" [e887]
+  - gridcell "Choose Thursday, January 14th, 2027" [e889]
+    - button "Choose Thursday, January 14th, 2027" [e890]
+  - gridcell "Choose Friday, January 15th, 2027" [e892]
+    - button "Choose Friday, January 15th, 2027" [e893]
+  - gridcell "Choose Saturday, January 16th, 2027" [e895]
+    - button "Choose Saturday, January 16th, 2027" [e896]
+  - gridcell "Choose Sunday, January 17th, 2027" [e899]
+    - button "Choose Sunday, January 17th, 2027" [e900]
+  - gridcell "Choose Monday, January 18th, 2027" [e902]
+    - button "Choose Monday, January 18th, 2027" [e903]
+  - gridcell "Choose Tuesday, January 19th, 2027" [e905]
+    - button "Choose Tuesday, January 19th, 2027" [e906]
+  - gridcell "Choose Wednesday, January 20th, 2027" [e908]
+    - button "Choose Wednesday, January 20th, 2027" [e909]
+  - gridcell "Choose Thursday, January 21st, 2027" [e911]
+    - button "Choose Thursday, January 21st, 2027" [e912]
+  - gridcell "Choose Friday, January 22nd, 2027" [e914]
+    - button "Choose Friday, January 22nd, 2027" [e915]
+  - gridcell "Choose Saturday, January 23rd, 2027" [e917]
+    - button "Choose Saturday, January 23rd, 2027" [e918]
+  - gridcell "Choose Sunday, January 24th, 2027" [e921]
+    - button "Choose Sunday, January 24th, 2027" [e922]
+  - gridcell "Choose Monday, January 25th, 2027" [e924]
+    - button "Choose Monday, January 25th, 2027" [e925]
+  - gridcell "Choose Tuesday, January 26th, 2027" [e927]
+    - button "Choose Tuesday, January 26th, 2027" [e928]
+  - gridcell "Choose Wednesday, January 27th, 2027" [e930]
+    - button "Choose Wednesday, January 27th, 2027" [e931]
+  - gridcell "Choose Thursday, January 28th, 2027" [e933]
+    - button "Choose Thursday, January 28th, 2027" [e934]
+  - gridcell "Choose Friday, January 29th, 2027" [e936]
+    - button "Choose Friday, January 29th, 2027" [e937]
+  - gridcell "Choose Saturday, January 30th, 2027" [e939]
+    - button "Choose Saturday, January 30th, 2027" [e940]
+  - gridcell "Choose Sunday, January 31st, 2027" [e943]
+    - button "Choose Sunday, January 31st, 2027" [e944]
+  - gridcell "" [e946]
+  - gridcell "" [e949]
+  - gridcell "" [e952]
+  - gridcell "" [e955]
+  - gridcell "" [e958]
+  - gridcell "" [e961]
+- StaticText "checkin= checkout=" [e673]
+- StaticText "clicks=field,disabled:2026-12-17,disabled:2026-12-17 views=2026-12 end" [e971]
+--- stderr
+
+$ abx click e680
+[exit 0] [2.38s] [t0=1797731979.634]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'February 15'
+[exit 0] [0.13s] [t0=1797731982.046]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- dialog "Choose dates" [e678]
+  - gridcell "Choose Monday, February 15th, 2027" [e880]
+    - button "Choose Monday, February 15th, 2027" [e881]
+--- stderr
+
+$ abx click e880
+[exit 0] [2.57s] [t0=1797731982.208]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731984.811]
+--- stdout
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin=2027-02-15 checkout=
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15 views=2026-12,2027-01:next end
+--- stderr
+
+$ abx snapshot --find 'February 15'
+[exit 0] [0.13s] [t0=1797731984.960]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- dialog "Choose dates" [e678]
+  - gridcell "Choose Monday, February 15th, 2027" (selected) [e880]
+    - button "Choose Monday, February 15th, 2027" (focused) [e881]
+--- stderr
+
+$ abx click e881
+[exit 0] [2.14s] [t0=1797731985.124]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'February 18'
+[exit 0] [0.13s] [t0=1797731987.297]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- dialog "Choose dates" [e678]
+  - gridcell "Choose Thursday, February 18th, 2027" [e889]
+    - button "Choose Thursday, February 18th, 2027" [e890]
+--- stderr
+
+$ abx click e890
+[exit 0] [2.57s] [t0=1797731987.464]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797731990.071]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver1 · Book a stay
+- heading "Book a stay" [e668]
+- textbox "Check-in – Check-out" = "Feb 15, 2027 – Feb 18, 2027" (readonly) [e663]
+- StaticText "checkin=2027-02-15 checkout=2027-02-18" [e1322]
+- StaticText "clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15,day:2027-02-15,day:2027-02-18 views=2026-12,2027-01:next end" [e1323]
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797731990.236]
+--- stdout
+ok
+Book a stay
+
+checkin=2027-02-15 checkout=2027-02-18
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15,day:2027-02-15,day:2027-02-18 views=2026-12,2027-01:next end
+--- stderr
+
+$ abx open http://127.0.0.1:8871/calendar.html?tag=rvf1ver2
+[exit 0] [1.15s] [t0=1797731990.396]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797731991.582]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- heading "Book a stay" [e1329]
+- textbox "Check-in – Check-out" (readonly) [e1324]
+- StaticText "checkin= checkout=" [e1334]
+- StaticText "clicks= views=2026-12 end" [e1336]
+--- stderr
+
+$ abx click e1324
+[exit 0] [2.28s] [t0=1797731991.736]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'December 17th'
+[exit 0] [0.13s] [t0=1797731994.052]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- dialog "Choose dates" [e1339]
+  - gridcell "Not available Thursday, December 17th, 2026" [e1415]
+    - button "Not available Thursday, December 17th, 2026" (disabled) [e1416]
+--- stderr
+
+$ abx click e1415
+[exit 0] [2.41s] [t0=1797731994.223]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731996.670]
+--- stdout
+ok
+Book a stay
+‹ ›
+December 2026
+		1	2	3	4	5
+6	7	8	9	10	11	12
+13	14	15	16	17	18	19
+20	21	22	23	24	25	26
+27	28	29	30	31		
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+
+checkin= checkout=
+
+clicks=field,disabled:2026-12-17 views=2026-12 end
+--- stderr
+
+$ abx click e1416
+[exit 0] [2.23s] [t0=1797731996.824]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797731999.085]
+--- stdout
+ok
+Book a stay
+‹ ›
+December 2026
+		1	2	3	4	5
+6	7	8	9	10	11	12
+13	14	15	16	17	18	19
+20	21	22	23	24	25	26
+27	28	29	30	31		
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+
+checkin= checkout=
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17 views=2026-12 end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797731999.235]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- heading "Book a stay" [e1329]
+- textbox "Check-in – Check-out" (readonly) [e1324]
+- dialog "Choose dates" [e1339]
+  - button "Previous month" (disabled) [e1340]
+  - button "Next month" [e1341]
+  - heading "December 2026" [e1343]
+  - gridcell "" [e1359]
+  - gridcell "" [e1362]
+  - gridcell "Not available Tuesday, December 1st, 2026" [e1365]
+    - button "Not available Tuesday, December 1st, 2026" (disabled) [e1366]
+  - gridcell "Not available Wednesday, December 2nd, 2026" [e1368]
+    - button "Not available Wednesday, December 2nd, 2026" (disabled) [e1369]
+  - gridcell "Not available Thursday, December 3rd, 2026" [e1371]
+    - button "Not available Thursday, December 3rd, 2026" (disabled) [e1372]
+  - gridcell "Not available Friday, December 4th, 2026" [e1374]
+    - button "Not available Friday, December 4th, 2026" (disabled) [e1375]
+  - gridcell "Not available Saturday, December 5th, 2026" [e1377]
+    - button "Not available Saturday, December 5th, 2026" (disabled) [e1378]
+  - gridcell "Not available Sunday, December 6th, 2026" [e1381]
+    - button "Not available Sunday, December 6th, 2026" (disabled) [e1382]
+  - gridcell "Not available Monday, December 7th, 2026" [e1384]
+    - button "Not available Monday, December 7th, 2026" (disabled) [e1385]
+  - gridcell "Not available Tuesday, December 8th, 2026" [e1387]
+    - button "Not available Tuesday, December 8th, 2026" (disabled) [e1388]
+  - gridcell "Not available Wednesday, December 9th, 2026" [e1390]
+    - button "Not available Wednesday, December 9th, 2026" (disabled) [e1391]
+  - gridcell "Not available Thursday, December 10th, 2026" [e1393]
+    - button "Not available Thursday, December 10th, 2026" (disabled) [e1394]
+  - gridcell "Not available Friday, December 11th, 2026" [e1396]
+    - button "Not available Friday, December 11th, 2026" (disabled) [e1397]
+  - gridcell "Not available Saturday, December 12th, 2026" [e1399]
+    - button "Not available Saturday, December 12th, 2026" (disabled) [e1400]
+  - gridcell "Not available Sunday, December 13th, 2026" [e1403]
+    - button "Not available Sunday, December 13th, 2026" (disabled) [e1404]
+  - gridcell "Not available Monday, December 14th, 2026" [e1406]
+    - button "Not available Monday, December 14th, 2026" (disabled) [e1407]
+  - gridcell "Not available Tuesday, December 15th, 2026" [e1409]
+    - button "Not available Tuesday, December 15th, 2026" (disabled) [e1410]
+  - gridcell "Not available Wednesday, December 16th, 2026" [e1412]
+    - button "Not available Wednesday, December 16th, 2026" (disabled) [e1413]
+  - gridcell "Not available Thursday, December 17th, 2026" [e1415]
+    - button "Not available Thursday, December 17th, 2026" (disabled, focused) [e1416]
+  - gridcell "Choose Friday, December 18th, 2026" [e1418]
+    - button "Choose Friday, December 18th, 2026" [e1419]
+  - gridcell "Choose Saturday, December 19th, 2026" [e1421]
+    - button "Choose Saturday, December 19th, 2026" [e1422]
+  - gridcell "Choose Sunday, December 20th, 2026" [e1425]
+    - button "Choose Sunday, December 20th, 2026" [e1426]
+  - gridcell "Choose Monday, December 21st, 2026" [e1428]
+    - button "Choose Monday, December 21st, 2026" [e1429]
+  - gridcell "Choose Tuesday, December 22nd, 2026" [e1431]
+    - button "Choose Tuesday, December 22nd, 2026" [e1432]
+  - gridcell "Choose Wednesday, December 23rd, 2026" [e1434]
+    - button "Choose Wednesday, December 23rd, 2026" [e1435]
+  - gridcell "Choose Thursday, December 24th, 2026" [e1437]
+    - button "Choose Thursday, December 24th, 2026" [e1438]
+  - gridcell "Choose Friday, December 25th, 2026" [e1440]
+    - button "Choose Friday, December 25th, 2026" [e1441]
+  - gridcell "Choose Saturday, December 26th, 2026" [e1443]
+    - button "Choose Saturday, December 26th, 2026" [e1444]
+  - gridcell "Choose Sunday, December 27th, 2026" [e1447]
+    - button "Choose Sunday, December 27th, 2026" [e1448]
+  - gridcell "Choose Monday, December 28th, 2026" [e1450]
+    - button "Choose Monday, December 28th, 2026" [e1451]
+  - gridcell "Choose Tuesday, December 29th, 2026" [e1453]
+    - button "Choose Tuesday, December 29th, 2026" [e1454]
+  - gridcell "Choose Wednesday, December 30th, 2026" [e1456]
+    - button "Choose Wednesday, December 30th, 2026" [e1457]
+  - gridcell "Choose Thursday, December 31st, 2026" [e1459]
+    - button "Choose Thursday, December 31st, 2026" [e1460]
+  - gridcell "" [e1462]
+  - gridcell "" [e1465]
+  - heading "January 2027" [e1345]
+  - gridcell "" [e1494]
+  - gridcell "" [e1497]
+  - gridcell "" [e1500]
+  - gridcell "" [e1503]
+  - gridcell "" [e1506]
+  - gridcell "Choose Friday, January 1st, 2027" [e1509]
+    - button "Choose Friday, January 1st, 2027" [e1510]
+  - gridcell "Choose Saturday, January 2nd, 2027" [e1512]
+    - button "Choose Saturday, January 2nd, 2027" [e1513]
+  - gridcell "Choose Sunday, January 3rd, 2027" [e1516]
+    - button "Choose Sunday, January 3rd, 2027" [e1517]
+  - gridcell "Choose Monday, January 4th, 2027" [e1519]
+    - button "Choose Monday, January 4th, 2027" [e1520]
+  - gridcell "Choose Tuesday, January 5th, 2027" [e1522]
+    - button "Choose Tuesday, January 5th, 2027" [e1523]
+  - gridcell "Choose Wednesday, January 6th, 2027" [e1525]
+    - button "Choose Wednesday, January 6th, 2027" [e1526]
+  - gridcell "Choose Thursday, January 7th, 2027" [e1528]
+    - button "Choose Thursday, January 7th, 2027" [e1529]
+  - gridcell "Choose Friday, January 8th, 2027" [e1531]
+    - button "Choose Friday, January 8th, 2027" [e1532]
+  - gridcell "Choose Saturday, January 9th, 2027" [e1534]
+    - button "Choose Saturday, January 9th, 2027" [e1535]
+  - gridcell "Choose Sunday, January 10th, 2027" [e1538]
+    - button "Choose Sunday, January 10th, 2027" [e1539]
+  - gridcell "Choose Monday, January 11th, 2027" [e1541]
+    - button "Choose Monday, January 11th, 2027" [e1542]
+  - gridcell "Choose Tuesday, January 12th, 2027" [e1544]
+    - button "Choose Tuesday, January 12th, 2027" [e1545]
+  - gridcell "Choose Wednesday, January 13th, 2027" [e1547]
+    - button "Choose Wednesday, January 13th, 2027" [e1548]
+  - gridcell "Choose Thursday, January 14th, 2027" [e1550]
+    - button "Choose Thursday, January 14th, 2027" [e1551]
+  - gridcell "Choose Friday, January 15th, 2027" [e1553]
+    - button "Choose Friday, January 15th, 2027" [e1554]
+  - gridcell "Choose Saturday, January 16th, 2027" [e1556]
+    - button "Choose Saturday, January 16th, 2027" [e1557]
+  - gridcell "Choose Sunday, January 17th, 2027" [e1560]
+    - button "Choose Sunday, January 17th, 2027" [e1561]
+  - gridcell "Choose Monday, January 18th, 2027" [e1563]
+    - button "Choose Monday, January 18th, 2027" [e1564]
+  - gridcell "Choose Tuesday, January 19th, 2027" [e1566]
+    - button "Choose Tuesday, January 19th, 2027" [e1567]
+  - gridcell "Choose Wednesday, January 20th, 2027" [e1569]
+    - button "Choose Wednesday, January 20th, 2027" [e1570]
+  - gridcell "Choose Thursday, January 21st, 2027" [e1572]
+    - button "Choose Thursday, January 21st, 2027" [e1573]
+  - gridcell "Choose Friday, January 22nd, 2027" [e1575]
+    - button "Choose Friday, January 22nd, 2027" [e1576]
+  - gridcell "Choose Saturday, January 23rd, 2027" [e1578]
+    - button "Choose Saturday, January 23rd, 2027" [e1579]
+  - gridcell "Choose Sunday, January 24th, 2027" [e1582]
+    - button "Choose Sunday, January 24th, 2027" [e1583]
+  - gridcell "Choose Monday, January 25th, 2027" [e1585]
+    - button "Choose Monday, January 25th, 2027" [e1586]
+  - gridcell "Choose Tuesday, January 26th, 2027" [e1588]
+    - button "Choose Tuesday, January 26th, 2027" [e1589]
+  - gridcell "Choose Wednesday, January 27th, 2027" [e1591]
+    - button "Choose Wednesday, January 27th, 2027" [e1592]
+  - gridcell "Choose Thursday, January 28th, 2027" [e1594]
+    - button "Choose Thursday, January 28th, 2027" [e1595]
+  - gridcell "Choose Friday, January 29th, 2027" [e1597]
+    - button "Choose Friday, January 29th, 2027" [e1598]
+  - gridcell "Choose Saturday, January 30th, 2027" [e1600]
+    - button "Choose Saturday, January 30th, 2027" [e1601]
+  - gridcell "Choose Sunday, January 31st, 2027" [e1604]
+    - button "Choose Sunday, January 31st, 2027" [e1605]
+  - gridcell "" [e1607]
+  - gridcell "" [e1610]
+  - gridcell "" [e1613]
+  - gridcell "" [e1616]
+  - gridcell "" [e1619]
+  - gridcell "" [e1622]
+- StaticText "checkin= checkout=" [e1334]
+- StaticText "clicks=field,disabled:2026-12-17,disabled:2026-12-17 views=2026-12 end" [e1632]
+--- stderr
+
+$ abx click e1341
+[exit 0] [2.45s] [t0=1797731999.396]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'February 15'
+[exit 0] [0.13s] [t0=1797732001.887]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- dialog "Choose dates" [e1339]
+  - gridcell "Choose Monday, February 15th, 2027" [e1541]
+    - button "Choose Monday, February 15th, 2027" [e1542]
+--- stderr
+
+$ abx click e1541
+[exit 0] [2.42s] [t0=1797732002.060]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797732004.520]
+--- stdout
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin=2027-02-15 checkout=
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15 views=2026-12,2027-01:next end
+--- stderr
+
+$ abx snapshot --find 'February 15'
+[exit 0] [0.13s] [t0=1797732004.673]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- dialog "Choose dates" [e1339]
+  - gridcell "Choose Monday, February 15th, 2027" (selected) [e1541]
+    - button "Choose Monday, February 15th, 2027" (focused) [e1542]
+--- stderr
+
+$ abx click e1542
+[exit 0] [2.19s] [t0=1797732004.840]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx snapshot --find 'February 18'
+[exit 0] [0.13s] [t0=1797732007.069]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- dialog "Choose dates" [e1339]
+  - gridcell "Choose Thursday, February 18th, 2027" [e1550]
+    - button "Choose Thursday, February 18th, 2027" [e1551]
+--- stderr
+
+$ abx click e1551
+[exit 0] [2.40s] [t0=1797732007.229]
+--- stdout
+ok
+url=http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797732009.662]
+--- stdout
+ok
+http://127.0.0.1:8871/calendar.html?tag=rvf1ver2 · Book a stay
+- heading "Book a stay" [e1329]
+- textbox "Check-in – Check-out" = "Feb 15, 2027 – Feb 18, 2027" (readonly) [e1324]
+- StaticText "checkin=2027-02-15 checkout=2027-02-18" [e1983]
+- StaticText "clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15,day:2027-02-15,day:2027-02-18 views=2026-12,2027-01:next end" [e1984]
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797732009.816]
+--- stdout
+ok
+Book a stay
+
+checkin=2027-02-15 checkout=2027-02-18
+
+clicks=field,disabled:2026-12-17,disabled:2026-12-17,next,day:2027-02-15,day:2027-02-15,day:2027-02-18 views=2026-12,2027-01:next end
+--- stderr
+
