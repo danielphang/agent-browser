@@ -4454,4 +4454,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   lines and lose none (`r1-coder/tests-diff.txt`). Added lines need no ruling.
 - **Evidence.** `evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, `r1-coder/main-vs-branch.txt`
   (from `repro/repro-{main,branch}.jsonl`), `r1-coder/red.txt`, `r1-coder/mutation-ready.txt`.
+- **Fix wave 1: a page restored after `back` from such a tab keeps the site's backoff streak (V334-1).** `act` cannot
+  read the document it leaves there, so `check_status` had nothing to order the landing page against and counted a
+  back/forward cache restore as the site's 200: the streak ended with no request sent
+  (`r1-verifier/main-vs-branch.txt`, ## streak; `rf1-coder/main-vs-branch.txt`). Now, when `open` or `back` went on
+  in such a tab (`Run.unready`), the page's own clock alone decides: a page that began before the command was
+  restored. A page `open` or `back` fetches begins during the act, so it still counts.
+- **Decided without the user: the restore test keys on `unready`.** The verifier proposed keying it on the missing
+  document (`doc_before is None`). From the code (not reproduced), any act also reaches that state when its first
+  read times out while the tab's slow navigation is pending and that navigation commits before `ready_tab`'s call:
+  the act goes on, and the late page counts as the site's answer today. Keyed on `unready`, that path stays as it
+  is. To undo, key `check_status`'s restore test on `doc_before is None`.
+- **Test files, fix wave 1.** `abx/tests/test_hung_page.py` gains lines and loses none
+  (`rf1-coder/tests-diff.txt`).
 - **Undo.** Revert the #334 squash commit.

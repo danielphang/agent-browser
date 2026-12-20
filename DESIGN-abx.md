@@ -462,7 +462,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   processes disagree by the wall clock's drift between their starts (NTP slew, a machine sleep), and a fresh 429 could
   read older. For either, the status is logged, an error status prints as
   `HTTP <status> (from Chrome's cache; nothing was sent)`, and `Pacer.response` is not called: no hold, and the
-  streak is neither doubled nor ended. Chrome's own error page reads `transferSize` 0 even when fetched, so it always
+  streak is neither doubled nor ended. When `open` or `back` goes on in a tab it cannot read (still loading or
+  crashed, #334), no earlier document is left to order a restore against, so the page's own clock alone decides.
+  Chrome's own error page reads `transferSize` 0 even when fetched, so it always
   counts as sent. A value that cannot be read counts as sent too, so a hold is only ever lifted on Chrome's word.
 - Challenge seen → multiplier ×2 (max 4), persisted; decays back to 1 after 24 h without one. One multiplier for every
   domain (kept on purpose: DECISIONS.md, #166). A challenge counts once per showing (#166): the agent state keeps
