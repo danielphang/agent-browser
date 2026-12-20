@@ -252,7 +252,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
   (D9); a guard script that throws fails the command and nothing is pressed (#108). A hit inside another control
   within the element (`a[href]`, button, input, select, textarea, summary, `[onclick]` except inside a native link,
-  or an explicit role the snapshot lists: a card's own "Add to cart", #165) is not the element's, unless that
+  or an explicit role the snapshot lists other than gridcell, which is part of its row: a card's own "Add to cart",
+  #165) is not the element's, unless that
   control has the element's name (`aria-label`, else text), or the element is a menu item, tab or tree item and the
   control is its link or names itself first, or the element is a combobox, textbox, searchbox or spinbutton and the
   control is its field; user-agent and closed shadow trees count as their host. A press lands on whatever meets the
