@@ -1,0 +1,33 @@
+{
+  "stage": "07-review-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (pstack poteto-agent, coder: laziness protocol, subtract before you add, fix root causes, test behavior not implementation, no-comments lens; bug-fix playbook)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md (sections 1-3)",
+    "gh issue view 165 --comments",
+    "gh pr view 208 (body)",
+    "evidence/issues/165-nested-control-click/r3-review/verdict.json, tests-diff.txt",
+    "evidence/issues/165-nested-control-click/r4-verifier/t_abx-renumber-check.txt",
+    "evidence/issues/165-nested-control-click/c2-coder/verdict.json",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "stealth-check/t_abx.py (ALL_CHECKS, check_calendar, check_card*, run order)",
+    "DECISIONS.md (#358 and #165 entries)",
+    "DESIGN-abx.md:248-262",
+    "abx/abx/page.py:230-242 (COVER_JS roles)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) on the merge of main 319c655 into 4000b6a4, conflicts resolved (the tree af39d475 commits): 1086 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at eb311953 (lane ports 9341/8781): 268 PASS, 0 FAIL, 11 not exercised (screen locked); the 17 #165 checks (now 254-270) and main's 4 calendar checks (250-253) all PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "the issue's proof at eb311953: 8 clicks on the Red shoe card all land on the card, the Blue shoe card is refused naming 'Buy now', Add to cart by its own ref is pressed (t_abx checks 254-256, integration.txt:142-144)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "merge resolution of t_abx.py: all 165 lines the branch added before the merge are in HEAD once ALL_CHECKS[250..266] maps to [254..270] (17 lines renumbered, 0 missing); main's 254 check names are HEAD's first 254; the branch's ALL_CHECKS[250:267] equals HEAD's [254:271]; every line of main's t_abx.py is in HEAD", "result": "pass", "evidence": "t_abx-renumber-check.txt"},
+    {"name": "tests-untouched diff for this round", "result": "not-exercised", "evidence": "a changed test line waits for the verifier's ruling (a coder never rules): the merge af39d475 renumbers the 17 #165 check() lines from ALL_CHECKS[250..266] to [254..270]; the 11 other removed lines in its remerge diff are main's #358 names moved above the #165 names, unchanged; no non-merge commit of this round touches a test; against main 319c655 the branch removes or changes 0 test lines (raw: tests-diff.txt; coder's note in DECISIONS.md under the c2 ruling)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "this round changes no code: git diff 0c07c038 HEAD -- abx/abx is empty and main 319c655 changed nothing under abx/ since 6d55cbd (code-diff.txt); the r4 verifier's main-vs-branch runs cover code head 0c07c038; main's own t_abx checks all pass on the branch (integration.txt)"},
+    {"name": "t_abx.py focus/frontmost/prerender results (11)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines; this round touches no launch or focus code"}
+  ],
+  "findings": [],
+  "summary": "Review fix wave for #165 (PR 208), burn-down loop 5. R3-S1: merged origin/main 319c655 (af39d475). The t_abx.py conflict resolution keeps main's four #358 calendar names at ALL_CHECKS[250..253] and moves the 17 #165 check() calls to [254..270]; DECISIONS.md keeps main's #358 entries first, then the #165 entries unchanged, plus a coder's note asking the next verifier to rule the renumber. REPORT.md now names 254-270 and the c2 rulings. R3-S2: DESIGN-abx.md says an explicit role other than gridcell counts as another control (eb311953). No code change under abx/abx. Unit 1086 passed; t_abx 268 PASS, 0 FAIL, 11 not exercised (screen locked). Evidence lives in r3vf1-coder/ because rvf1-coder/ already holds the loop-4 fix wave's evidence. Nits R3-N1 to R3-N7 were not in this wave's brief and stay open for the follow-up."
+}

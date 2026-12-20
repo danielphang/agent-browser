@@ -1,10 +1,29 @@
 # #165 A click on a card ref never presses the card's own button
 
-## Status: fix wave done, ready for review (c2 coder, burn-down loop 5)
+## Status: review fix wave done, the verifier rules next (r3vf1 coder, burn-down loop 5)
 
-This fix wave closes the two blocking regressions that kept the PR open in loop 4. It also merges main 6d55cbd and
-fixes one regression the merge brought in. A fresh verifier and reviewer still have to check this round. The verifier
-also has to rule on two test-line changes (below).
+This round fixes the two should-fix findings of the r3 review and changes no code under `abx/abx`
+(`r3vf1-coder/code-diff.txt`).
+
+- **The merge of main 319c655 (R3-S1).** Main's calendar checks (#358) took `ALL_CHECKS[250..253]`. The merge keeps
+  them there and moves the 17 #165 checks to 254-270. The verifier still has to rule on that changed test line
+  (below, and the coder's note in DECISIONS.md).
+- **The gridcell exception in DESIGN-abx.md (R3-S2).** The design now says a gridcell is part of its row, as
+  `COVER_JS` already treats it.
+
+| check at eb311953 | result | evidence file |
+|---|---|---|
+| unit suite on the merged tree | pass, 1086 passed | `r3vf1-coder/unit.txt` |
+| integration `t_abx.py` | pass: 268 PASS, 0 FAIL, 11 results not exercised (screen locked); all 17 #165 checks and main's 4 calendar checks pass | `r3vf1-coder/integration.txt` |
+| the issue's proof (t_abx checks 254-257 on `card.html`) | pass: 8 of 8 clicks on the card, the filled card refused naming "Buy now", Add to cart pressed by its own ref | `r3vf1-coder/integration.txt` |
+| the branch's added `t_abx.py` lines survive the merge with only the 17 indices moved; its 17 check names follow main's 254 unchanged | pass | `r3vf1-coder/t_abx-renumber-check.txt` |
+| test lines changed in this round | the 17 renumbered `check()` lines wait for the verifier's ruling | `r3vf1-coder/tests-diff.txt` |
+| focus, frontmost and prerender results in `t_abx.py` (11) | not exercised, screen locked | `r3vf1-coder/screen-state.txt` |
+
+## Fix wave c2 (burn-down loop 5)
+
+This fix wave closed the two blocking regressions that kept the PR open in loop 4. It also merged main 6d55cbd and
+fixed one regression the merge brought in. The r4 verifier and the r3 review checked it.
 
 - **A point beside an iframe's classic scrollbar (B1, V1).** abx refused it `covered by html` where main presses the
   element. Now the point's own whole pixel, the one main hit-tests, decides a cover. The pixels beside it are
@@ -39,9 +58,9 @@ also has to rule on two test-line changes (below).
   at the point, which can reach into the next whole pixel, so `own_beside` hit-tests up to three whole pixels beside
   it. There it counts only the element's own control.
 - There is no new CDP method, and TELLS.md is unchanged. SKILL.md, DESIGN-abx.md and DECISIONS.md ("A click on a card
-  never presses the card's own button") describe the rule. The #165 checks in `t_abx.py` are 250-266.
+  never presses the card's own button") describe the rule. The #165 checks in `t_abx.py` are 254-270.
 
-## Checks at 0c07c038 (the code head; later commits add evidence and docs only)
+## Checks at 0c07c038 (the c2 code head, before the merge of main 319c655 moved the #165 checks from 250-266)
 
 | check | result | evidence file |
 |---|---|---|
@@ -55,17 +74,16 @@ also has to rule on two test-line changes (below).
 | test lines changed since tests commit b289a91 | two changes wait for the verifier's ruling | `c2-coder/tests-diff-summary.txt` |
 | focus, frontmost and prerender results in `t_abx.py` (11) | not exercised, screen locked | `c2-coder/screen-state.txt` |
 
-## Test changes the verifier must rule
+## Test changes
 
-1. Commit 85293674 drops `and cdp.hits == [20]` from `test_a_foreign_cover_is_still_refused_at_once`. After the merge,
-   `click_node` wheels toward a foreign cover before refusing it (#174), so the hit list reads `[20, 10, 10, 20]`.
-   The reason `covered by div` and the empty press list stay. A redraw around the overlay would press the card's free
-   half, so the test still fails if a foreign cover is dodged. The r2 reviewer flagged the pin (N2).
-2. The merge 8d4d3177 renumbers the 15 #165 check calls in `t_abx.py` from `ALL_CHECKS[115..129]` to `[250..264]` and
-   relabels one comment from 10g to 10t. Main's list holds 250 entries and uses 115-249 itself.
+The verifier still has to rule on one change. The merge of main 319c655 (af39d475) moves the 17 #165 `check()` calls
+in `t_abx.py` from `ALL_CHECKS[250..266]` to `[254..270]`, because main's calendar checks (#358) use 250-253. No
+other test line changes in that merge (`r3vf1-coder/tests-diff.txt`, `r3vf1-coder/t_abx-renumber-check.txt`).
 
-Every other test line since b289a91 is an added line. The `test_frames.py` lines that the loop-4 fix wave (rvf1)
-changed are ruled in DECISIONS.md.
+The r4 verifier ruled the two earlier changes accepted (DECISIONS.md, "Ruling: the c2 coder's changed test lines in
+#165"): commit 85293674 drops the hit-list pin `and cdp.hits == [20]`, and the merge 8d4d3177 moved the 15 checks of
+that time from `ALL_CHECKS[115..129]` to `[250..264]`. Every other test line since b289a91 is an added line. The
+`test_frames.py` lines that the loop-4 fix wave (rvf1) changed are ruled in DECISIONS.md.
 
 ## Decisions made without the user
 
@@ -90,7 +108,9 @@ changed are ruled in DECISIONS.md.
   (#212).
 - Left from the r2 review: the docstring at `abx/tests/test_nested_control.py:155` still names the "nearest whole
   pixel" model (N2), because changing it is a test-line change. One cold-start refusal stays unreproduced (N3).
-  This round split the dense ternary in `COVER_JS` into two `if`s (N1) and shortened DECISIONS.md (N4).
+  The c2 fix wave split the dense ternary in `COVER_JS` into two `if`s (N1) and shortened DECISIONS.md (N4).
+- Left from the r3 review: seven nits (R3-N1 to R3-N7) were outside the r3vf1 brief and stay open
+  (`r3-review/verdict.json`).
 
 ## Earlier proof (loop 4, still the rule at this head)
 
@@ -285,3 +305,46 @@ gate: `{"gate": "pass", "stage": "06-code-fix-wave", "round": 2, "role": "coder"
 | main-vs-branch on a row of gridcells, a parent tree item and a menu item holding a menuitemcheckbox (10 clicks each, dpr 2): row 10 of 10 as main; tree and menu item never press the inner item where main did 8 of 10 | pass | `c2-coder/role-rows-after.txt` |
 | tests-untouched diff since tests commit b289a91 | not-exercised | Two changed test lines wait for the verifier's ruling (a coder never rules): test_nested_control.py:140 drops the cdp.hits == [20] pin that main's #174 wheel breaks, and the merge renumbers the 15 #165 t_abx check indices 115-129 to 250-264. tests-diff-summary.txt, raw tests-diff.txt |
 | t_abx.py focus/frontmost checks (11 results) | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines |
+
+### r4-verifier — verifier round 4
+
+gate: `{"gate": "pass", "stage": "06-verify-after-fix-wave", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (11)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at 8eda7a0a: 1086 passed | pass | `r4-verifier/unit.txt` |
+| integration t_abx.py at 8eda7a0a: 264 PASS, 0 FAIL, 11 not exercised (screen locked); all 17 #165 checks PASS, including the new B2 scaled scroll container and c2 gridcell row checks | pass | `r4-verifier/integration.txt` |
+| focus/frontmost checks in t_abx.py (11) | not-exercised | screen locked: com.apple.loginwindow frontmost before every run (screen-state.txt, screen-state-integration.txt, screen-state-repro.txt) |
+| the issue's proof, main 6d55cbd vs HEAD, same www, the r3 verifier's repro.py: Red shoe card clicked 20x -> HEAD 20 ok, 20 mousedowns on the card, 0 on Add to cart (main: 12 card, 8 cart); Blue shoe refused 3/3 naming 'Buy now', nothing pressed (main pressed Buy now 3/3); Add to cart by its own ref pressed 3/3 on both | pass | `r4-verifier/repro-HEAD.txt` |
+| V1/B1 and V2/B2 closed, main-vs-branch regression run: frame_edge (frame scrollbar), clip_shapes (scaled/zoomed scroll containers) and edge_click (R1's last-pixel points) at dpr 1 and 2, forced points, same tools on main 6d55cbd and HEAD: 56 of 56 cases do the same thing, 0 differ; every V1/V2 row presses #t as main and as a raw press does | pass | `r4-verifier/edges-table.txt` |
+| main-vs-branch regression run, other shapes: r1 review fold point 1 mousedown on both (fold.txt); hunt shapes on HEAD never worse than main (tile 10/10 tile vs main 4/10, row 10/10 row vs main 7/10, tab 10/10 link vs main 9/10, menu item and combobox the same, repro-main.txt); role rows at dpr 1 and 2: gridcell row 10/10 as main, tree item and menu item press the parent/item or refuse by the child's name where main pressed the child 8/10 (role-rows.txt) | pass | `r4-verifier/role-rows.txt` |
+| tests untouched: against main the branch removes or changes 0 test lines; the c2 round's two changed test lines (test_nested_control.py:140 drops the hit-list pin; merge renumbers the 15 #165 t_abx checks 115-129 -> 250-264) are ruled accepted in DECISIONS.md by this verifier; renumbering is the only change to the branch's 124 added t_abx lines and the check names map 1:1; the relaxed unit test still fails when a foreign cover is dodged | pass | `r4-verifier/tests-diff-vs-main.txt` |
+
+### r3-review — code-reviewer round 3
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 3, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py at this head"], "blocking": 0, "should_fix": 2, "nit": 7, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at f77a3c9b: 1086 passed | pass | `r3-review/unit.txt` |
+| tests untouched: against merge base 6d55cbd the branch removes or changes 0 lines under abx/tests and stealth-check/t_abx.py; the c2 changes since the tests commit are ruled in DECISIONS.md by the r4 verifier | pass | `r3-review/tests-diff.txt` |
+| the issue's proof, main vs branch (r4 verifier raw files, read): Red shoe 20/20 on the card at HEAD vs 12 card + 8 cart on main 6d55cbd; Blue shoe refused 3/3 naming 'Buy now' vs main pressing it 3/3; t_abx #165 checks 250-266 all PASS; code unchanged since that run (git diff 0c07c038 HEAD touches only DECISIONS.md and evidence) | pass | `r3-review/../r4-verifier/repro-HEAD.txt` |
+| integration t_abx.py at this head | not-exercised | reviewer round: not rerun; the r4 verifier's run at 8eda7a0a covers code head 0c07c038 (../r4-verifier/integration.txt: 264 PASS, 0 FAIL, 11 not exercised, screen locked) |
+
+Findings:
+- **R3-S1** (should-fix) origin/main moved to 319c655 (#403, #358 calendar). git merge-tree reports content conflicts in DECISIONS.md and stealth-check/t_abx.py, and main's #358 checks now use ALL_CHECKS[250..253], the same indices as the first four #165 checks. The merge the merge rule requires has to move the 17 #165 checks to 254-270 again, which is a changed test line that needs a verifier ruling, and REPORT.md, the PR body and the DECISIONS.md ruling all name 250-266. — tests-diff.txt (merge-tree output: CONFLICT (content) in DECISIONS.md and stealth-check/t_abx.py; main's check(ALL_CHECKS[250..253]) lines)
+- **R3-S2** (should-fix) Still open from the r4 verifier (V4-N1). DESIGN-abx.md says a hit inside 'an explicit role the snapshot lists' is another control, but COVER_JS uses INTERACTIVE - {"gridcell"} (page.py:241), so a click on a row lands in its gridcells and is pressed. A reader of the design expects a row ref to be refused by its own cells. — page.py:241 `% (json.dumps(sorted(INTERACTIVE - {"gridcell"})), OWN)`; DESIGN-abx.md:255 `or an explicit role the snapshot lists: a card's own "Add to cart", #165)`; ../r4-verifier/integration.txt:157 (row click lands in g1/g3/g2)
+
+### r3vf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-wave", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["tests-untouched diff for this round", "main-vs-branch regression run", "t_abx.py focus/frontmost/prerender results (11)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) on the merge of main 319c655 into 4000b6a4, conflicts resolved (the tree af39d475 commits): 1086 passed | pass | `r3vf1-coder/unit.txt` |
+| integration t_abx.py at eb311953 (lane ports 9341/8781): 268 PASS, 0 FAIL, 11 not exercised (screen locked); the 17 #165 checks (now 254-270) and main's 4 calendar checks (250-253) all PASS | pass | `r3vf1-coder/integration.txt` |
+| the issue's proof at eb311953: 8 clicks on the Red shoe card all land on the card, the Blue shoe card is refused naming 'Buy now', Add to cart by its own ref is pressed (t_abx checks 254-256, integration.txt:142-144) | pass | `r3vf1-coder/integration.txt` |
+| merge resolution of t_abx.py: all 165 lines the branch added before the merge are in HEAD once ALL_CHECKS[250..266] maps to [254..270] (17 lines renumbered, 0 missing); main's 254 check names are HEAD's first 254; the branch's ALL_CHECKS[250:267] equals HEAD's [254:271]; every line of main's t_abx.py is in HEAD | pass | `r3vf1-coder/t_abx-renumber-check.txt` |
+| tests-untouched diff for this round | not-exercised | a changed test line waits for the verifier's ruling (a coder never rules): the merge af39d475 renumbers the 17 #165 check() lines from ALL_CHECKS[250..266] to [254..270]; the 11 other removed lines in its remerge diff are main's #358 names moved above the #165 names, unchanged; no non-merge commit of this round touches a test; against main 319c655 the branch removes or changes 0 test lines (raw: tests-diff.txt; coder's note in DECISIONS.md under the c2 ruling) |
+| main-vs-branch regression run | not-exercised | this round changes no code: git diff 0c07c038 HEAD -- abx/abx is empty and main 319c655 changed nothing under abx/ since 6d55cbd (code-diff.txt); the r4 verifier's main-vs-branch runs cover code head 0c07c038; main's own t_abx checks all pass on the branch (integration.txt) |
+| t_abx.py focus/frontmost/prerender results (11) | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines; this round touches no launch or focus code |

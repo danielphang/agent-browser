@@ -4393,3 +4393,11 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Restore `and cdp.hits == [20]` (the test then fails at HEAD, whose hit list is `[20, 10, 10, 20]`:
   `r4-verifier/foreign-cover-hits.txt`), or move the 15 checks back to indices 115 to 129 (`test_it_check_ids.py`
   then fails on shared indices).
+- **Coder's note on the merge of main 319c655, for the next verifier's ruling (not a ruling; burn-down loop 5,
+  review fix wave r3vf1).** Main's popup calendar checks (#358) use `ALL_CHECKS[250..253]`. The merge commit
+  af39d475 keeps main's four check names first and moves the 17 #165 `check()` calls from `ALL_CHECKS[250..266]` to
+  `[254..270]`. It changes no other test line. Every line the branch added to `t_abx.py` before the merge is in HEAD
+  once those 17 indices are mapped, and the branch's `ALL_CHECKS[250:267]` equals HEAD's `[254:271]`
+  (`evidence/issues/165-nested-control-click/r3vf1-coder/t_abx-renumber-check.txt`, `tests-diff.txt`). The unit
+  suite passes 1086 on the merged tree (`r3vf1-coder/unit.txt`). Undo: move the 17 checks back to indices 250 to 266
+  (`test_it_check_ids.py` then fails on shared indices).

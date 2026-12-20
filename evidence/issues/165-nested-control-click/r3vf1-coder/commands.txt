@@ -1,0 +1,21 @@
+# r3vf1 coder, #165, burn-down loop 5 (review fix wave 1 after the r3 review). Worktree /Users/dphang/dev/agent-browser-wt/issue-165.
+# Why: the r3 review's R3-S1 (merge main 319c655, renumber the #165 checks) and R3-S2 (DESIGN-abx.md gridcell).
+# Evidence goes to r3vf1-coder/ because rvf1-coder/ already holds the loop-4 fix wave's evidence (overwriting it would drop those rows from REPORT.md).
+git -C /Users/dphang/dev/agent-browser fetch origin                        # origin/main = 319c655c
+git merge origin/main --no-commit                                         # CONFLICT in DECISIONS.md and stealth-check/t_abx.py
+# t_abx.py: ALL_CHECKS conflict resolved as main's #358 names, then the #165 names (python regex swap of the two sides)
+# t_abx.py: from `def check_card():` on, ALL_CHECKS[250..266] -> [254..270] (17 lines; python re.sub limited to 250-266)
+# DECISIONS.md: main's #358 entries, a blank line, then the #165 entries unchanged
+cd abx && uv run pytest -q > ../evidence/.../r3vf1-coder/unit.txt          # 1086 passed, exit 0
+python3 evidence/.../r3vf1-coder/tools/renumber_check.py 4000b6a4 319c655c WORKTREE > t_abx-renumber-check.txt
+git commit (merge)                                                        # af39d475
+# DESIGN-abx.md:255: "an explicit role the snapshot lists other than gridcell, which is part of its row"
+git commit                                                                # eb311953
+lsappinfo info -only bundleid "$(lsappinfo front)" > screen-state.txt     # com.apple.loginwindow: locked, run anyway
+sysctl -n vm.loadavg > loadavg.txt                                        # { 2.30 3.85 6.25 }
+ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=<scratchpad>/abx-it-165 uv run --project abx python stealth-check/t_abx.py > integration.txt
+#                                                                         # 268 PASS, 0 FAIL, 11 not exercised; exit 0; transcript copied to it/
+git show --remerge-diff af39d475 -- abx/tests stealth-check/t_abx.py ... > tests-diff.txt
+git diff --stat 0c07c038 HEAD -- abx/abx; git diff --stat 6d55cbdd 319c655c -- abx > code-diff.txt   # both empty
+python3 dev-skills/devel-workflow/scripts/gate.py r3vf1-coder/verdict.json > gate.txt                 # pass
+python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/165-nested-control-click            # Rounds section of REPORT.md
