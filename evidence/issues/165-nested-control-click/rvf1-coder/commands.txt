@@ -1,0 +1,28 @@
+# #165 rvf1 coder (review fix wave 1: R1 blocking, R2 should-fix), from the worktree root, in order.
+# <main abx> = git archive 8495ad2 abx; <prefix abx> = git archive 26a5bd2 abx (the branch before the fix), both in the
+# session scratchpad. Headless/visible throwaway Chromes on ports 9362 (edge_click) and 9363 (popup_rate); never 9222.
+git rev-parse HEAD                                                     # head-before.txt (2fa13dd)
+# 1. Failing test first (added lines only), red at 2fa13dd's code, green on main's code:
+cd abx && uv run pytest -q tests/test_nested_control.py -k last_visible                       # red.txt (4 failed)
+(main abx + this test file) uv run pytest -q tests/test_nested_control.py -k last_visible     # main-edge-test.txt (4 passed)
+git commit  -> 26a5bd2 test(abx): #165 rvf1 ...
+# 2. Fix (page.py: cover edge, click_node edge, SCROLLER_JS client area); R2: git checkout 8495ad2 -- abx/tests/test_frames.py
+cd abx && uv run pytest -q tests/test_nested_control.py tests/test_frames.py                  # green.txt
+# 3. Real Chrome, 14 points x DPR 1 and 2, main / before / after, each with a raw CDP press as ground truth:
+uv run --project abx python -I tools/edge_click.py <abx dir> <dpr>                            # edge-main-vs-branch.txt
+python3 tools/table.py edge-main-vs-branch.txt                                                # edge-table.txt
+#    (three iterations of the fix were measured this way; the file holds the final code's run. The first, border-box
+#     clip, still refused a point 0.3 px left of a classic scrollbar at 2x where main pressed; the second, fractional
+#     client area, refused a point 0.3 px into a 2 px border where Chrome presses the content.)
+# 4. Suites at the final code:
+cd abx && uv run pytest -q                                                                    # unit.txt (593 passed)
+uv run --project abx python stealth-check/t_abx.py --out <rvf1-coder>/it                      # integration.txt
+uv run --project abx python stealth-check/t_abx.py --out <rvf1-coder>/it-run2                 # integration-run2.txt
+uv run --project abx python stealth-check/t_abx.py --out <rvf1-coder>/it-run3                 # integration-run3.txt
+git stash push -- abx/abx/page.py; t_abx.py --out <rvf1-coder>/it-control-prefix; git stash pop   # integration-control-prefix.txt
+# 5. The #34 check alone, rotating versions, fresh profile per trial:
+python3 -I tools/popup_rate.py <worktree> popup-rate.txt 6 fixed=<worktree>/abx prefix-26a5bd2=<prefix abx>
+python3 -I tools/popup_rate.py <worktree> popup-rate-2.txt 9 fixed=... prefix-26a5bd2=... main-8495ad2=<main abx>
+# 6. git commit -> 5495a12 fix(abx): ...; tests diff:
+git log -p --first-parent --no-merges 2fa13dd..HEAD -- abx/tests stealth-check/t_abx.py; git diff 8495ad2 HEAD -- ...  # tests-diff.txt
+# screen-state.txt: lsappinfo before each Chrome run (com.apple.loginwindow throughout: screen locked)

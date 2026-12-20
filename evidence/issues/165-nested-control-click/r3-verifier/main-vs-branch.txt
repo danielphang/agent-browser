@@ -1,0 +1,113 @@
+# #165 r3 verifier: the same reproductions on main 8495ad2 (git archive origin/main abx) and the branch 23482f8 (code 33c90bf).
+# Same www dir (branch stealth-check/www + r1-verifier/hunt.html + r2-verifier/tools/r2hunt.html + tools/r3hunt.html), same scripts (tools/run-all.sh), throwaway Chrome 9347, server 8797, screen locked.
+# Lines are grep '^RESULT|^    [0-9]+x' of the raw files named, unedited. The probe.js mousedown column is empty in this round (the run's probe.jsonl was 0 bytes); the page's own handler log (the 'hits:' line, read with abx text) is the observation.
+
+--- main: repro-main.txt
+RESULT card Red shoe (button fills bottom half): click e53 x20: printed={(0, 'ok'): 20} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e54 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e54 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e53 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card cart cart card card cart cart card card cart cart card cart card cart cart card cart buy buy buy cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#saved title=hunt', (), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    5x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: tile')
+    5x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: tilecart')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    6x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: row')
+    4x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: del')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    6x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#inbox title=hunt', (), 'hits: tablink')
+    4x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: close')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', (), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1687]',), 'See docs here')
+    1x (0, 'ok', (), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1726]',), 'See docs here')
+    1x (0, 'ok', (), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1765]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', (), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1825]',), 'See docs hereParis')
+    1x (0, 'ok', (), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1862]',), 'See docs hereParis')
+    1x (0, 'ok', (), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1900]',), 'See docs hereParis')
+--- branch: repro-branch.txt
+RESULT card Red shoe (button fills bottom half): click e53 x20: printed={(0, 'ok'): 20} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e54 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e54 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e53 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card card card card card card card card card card card card cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    3x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits:')
+    7x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#saved title=hunt', (), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: tile')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', (), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#inbox title=hunt', (), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', (), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1686]',), 'See docs here')
+    1x (0, 'ok', (), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1725]',), 'See docs here')
+    1x (0, 'ok', (), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1765]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', (), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1825]',), 'See docs hereParis')
+    1x (0, 'ok', (), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1863]',), 'See docs hereParis')
+    1x (0, 'ok', (), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1901]',), 'See docs hereParis')
+
+--- main: r2hunt-main-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#prod', (), 'hits: ptrack')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    6x (0, 'ok', '#terms', (), 'hits: terms')
+    4x (0, 'ok', '#', (), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    9x (0, 'ok', '#', (), 'hits: opt')
+    1x (0, 'ok', '#', (), 'hits: remove')
+--- branch: r2hunt-branch-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#prod', (), 'hits: ptrack')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#', (), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#', (), 'hits: opt')
+
+--- main: r2hunt-main-mini.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    19x (0, 'ok', '#', (), 'hits: minicart')
+    11x (0, 'ok', '#', (), 'hits: mini')
+--- branch: r2hunt-branch-mini.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    30x (0, 'ok', '#', (), 'hits: mini')
+
+--- main: r3hunt-main-edges.txt
+RESULT link "Narrow shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    17x (0, 'ok', '#', (), 'hits: minixcart')
+    13x (0, 'ok', '#', (), 'hits: minix')
+RESULT link "Top shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    19x (0, 'ok', '#', (), 'hits: minibcart')
+    11x (0, 'ok', '#', (), 'hits: minib')
+--- branch: r3hunt-branch-edges.txt
+RESULT link "Narrow shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    30x (0, 'ok', '#', (), 'hits: minix')
+RESULT link "Top shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    30x (0, 'ok', '#', (), 'hits: minib')
+
+--- main: r3hunt-main-shapes.txt
+RESULT listbox "Sizes" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    9x (0, 'ok', '#', (), 'hits: o2')
+    1x (0, 'ok', '#', (), 'hits: o1')
+RESULT link "Brown shoe" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    6x (0, 'ok', '#brown', (), 'hits:')
+    4x (0, 'ok', '#', (), 'hits: aspancart')
+RESULT link "Black shoe" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    6x (0, 'ok', '#black', (), 'hits:')
+    4x (0, 'ok', '#', (), 'hits: arolecart')
+--- branch: r3hunt-branch-shapes.txt
+RESULT listbox "Sizes" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    5x (1, 'error: not clickable (covered by its own option "Size 9")', '#', (), 'hits:')
+    3x (1, 'error: not clickable (covered by its own option "Size 10")', '#', (), 'hits:')
+    2x (1, 'error: not clickable (covered by its own option "Size 8")', '#', (), 'hits:')
+RESULT link "Brown shoe" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    8x (0, 'ok', '#brown', (), 'hits:')
+    2x (0, 'ok', '#', (), 'hits: aspancart')
+RESULT link "Black shoe" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#black', (), 'hits:')

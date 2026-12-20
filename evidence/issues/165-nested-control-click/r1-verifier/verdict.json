@@ -1,0 +1,109 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165",
+    "git diff origin/main..HEAD (abx/abx/page.py, abx/tests/test_nested_control.py, stealth-check/t_abx.py, stealth-check/www/card.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/human.py (click_point)",
+    "abx/abx/cli.py (cmd_hover)",
+    "stealth-check/www/probe.js",
+    "stealth-check/server.py",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "evidence/issues/165-nested-control-click/r1-coder/verdict.json",
+    "evidence/issues/165-nested-control-click/r1-coder/repro165.py",
+    "evidence/issues/165-nested-control-click/r1-coder/main-vs-branch.txt"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at f036598: 583 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the branch at f036598: 118 PASS, 0 FAIL (#165 checks 115-118 PASS)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "t_abx.py focus/frontmost checks (3)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow before each run; integration.txt counts the 3 checks as not exercised"},
+    {"name": "tests untouched: git diff b289a91 HEAD -- abx/tests stealth-check/t_abx.py is empty, and the tests commit only adds lines (0 removed), so no DECISIONS.md ruling is needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when) on card.html: branch 20 clicks on the card ref all land on the card (main: 15 of 20 pressed Add to cart, all ok); filled card refused naming \"Buy now\", nothing pressed (main pressed it 3 of 3); inner button by its own ref pressed 3 of 3; menu item wrapping its link followed (t_abx 118)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproduction: main does better than the branch on 3 shapes (menu item holding its link + a shortcut hint; type into an ARIA 1.1 combobox wrapper; hover on a card whose button fills the aimed area)", "result": "fail", "evidence": "main-vs-branch.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:92-109 (COVER_JS own-control walk; text-equality wrapper rule at :105)",
+      "claim": "Severity (a) and (b). A menu item that holds its link plus any other text (a shortcut hint, a badge, an sr-only '(current)') is no longer clicked through its link. hunt.html #save is <li role=menuitem><a href=#saved>Save</a><span>Ctrl+S</span></li>. Main, 10 clicks on the menuitem ref on a fresh page each: 10 of 10 pressed the link, URL went to #saved, page logged savelink. Branch: 8 of 10 printed ok but pressed only the hint span (no navigation, no handler ran), 2 of 10 refused 'covered by its own link \"Save\"'. The text-equality exception covers only an item whose whole text is its link's, and the coder's DECISIONS entry already infers the same failure for tabs without running it.",
+      "evidence": "repro-main.txt and repro-branch.txt, 'RESULT menu item holding its link + shortcut hint' (both in main-vs-branch.txt); page hunt.html; script repro.py",
+      "reproduced": true,
+      "fix": "When the clicked element has no activation of its own that abx can see (not a[href], button, input, select, textarea, summary, and no onclick attribute) and the crossed control is its only control, treat the control as the element's action (the wrapper case) instead of comparing innerText. Add the hunt.html #save shape to card.html and a t_abx check that the menu item click follows the link."
+    },
+    {
+      "id": "V2",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:92-109 (COVER_JS) via cmd_type -> click_node",
+      "claim": "Severity (a). `type` into an ARIA 1.1 combobox wrapper (<div role=combobox><input><button>v</button></div>) now always fails. Main, 3 of 3 on a fresh page each: clicked the input, snapshot shows textbox \"City name\" = \"Paris\". Branch, 3 of 3: 'error: not clickable (covered by its own text \"City name\")', nothing typed. The wrapper's own input is its editing surface, not a separate control. The message also reads 'its own text' because the role label falls back to input.type.",
+      "evidence": "repro-main.txt and repro-branch.txt, 'RESULT combobox wrapper (ARIA 1.1) holding input + toggle' (both in main-vs-branch.txt)",
+      "reproduced": true,
+      "fix": "A text input, textarea or select inside an element whose role is combobox, textbox, searchbox or spinbutton is that element's own surface, not 'its own' control. Label an input by its implicit role (textbox, checkbox, ...), not by input.type."
+    },
+    {
+      "id": "V3",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:595-626 (click_node, press=False path used by hover_node)",
+      "claim": "Severity (a). `hover` on a card whose own button fills the aimed area now fails. card.html Blue shoe: main 3 of 3 'ok' (the pointer rests on the card's button, which is inside the card, so the card is hovered). Branch 3 of 3 'error: not clickable (covered by its own button \"Buy now\")'. A hover presses nothing, so the own-control rule protects nothing there; DECISIONS.md says it was kept only so the path has one rule. Also one unexplained hover refusal on the Red shoe card in the first branch run (1 of 3; 0 of 61 in the reruns: hover-rate-branch.txt, hover-seq-branch.txt, repro-branch.txt), against a designed 1 in 1024.",
+      "evidence": "repro-main.txt and repro-branch.txt, 'RESULT hover card Blue shoe (button fills 85%)'; the first-run refusal is line 34 of repro-branch-run1-actions.jsonl",
+      "reproduced": true,
+      "fix": "Skip the own-control redraw when press is False (accept an OWN answer as free for a hover). This deletes the hover half of the rule and its DECISIONS paragraph. Add a t_abx check: hover on the Blue shoe card prints ok."
+    },
+    {
+      "id": "V4",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:105 (text(c) === text(this) wrapper rule)",
+      "claim": "Severity (b), not a regression: main fails at the same rate. On an image tile whose only text is its icon cart button (<div role=link aria-label=\"Green shoe\"><button>(cart glyph)</button></div>), the card's text and the button's text are equal, so the branch treats the button as a wrapper and presses it. Branch 6 of 10 pressed the cart button, all printing ok; main 6 of 10. This is #165's own bug on a common product-tile shape. DECISIONS.md records the leftover only for a text button, not for icon-only buttons.",
+      "evidence": "repro-branch.txt and repro-main.txt, 'RESULT image tile whose only text is its icon cart button'",
+      "reproduced": true,
+      "fix": "Compare names, not innerText alone: aria-label (or aria-labelledby text) first, then text. 'Green shoe' differs from the cart glyph, while the menu item and its link both read 'Products'. Better still, adopt V1's rule, which does not depend on text."
+    },
+    {
+      "id": "V5",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:102 (the control selector)",
+      "claim": "Severity (b), not a regression: main fails at the same rate. A row (role=link) holding a 'Delete' <span onclick> with no role: branch 7 of 10 pressed Delete, all printing ok; main 5 of 10. The issue's proposed fix lists [onclick] and summary. The branch dropped both, and DECISIONS.md gives no reason.",
+      "evidence": "repro-branch.txt and repro-main.txt, 'RESULT row holding an onclick Delete span with no role'",
+      "reproduced": true,
+      "fix": "Add [onclick] and summary to the selector. An attribute read in the isolated world is invisible to the page. Otherwise record in DECISIONS.md why they are left out."
+    },
+    {
+      "id": "V6",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:92-109 (COVER_JS) on a tab holding its link and a close button",
+      "claim": "A tab holding its link and a close button with no padding is always refused on the branch: 10 of 10 'covered by its own link \"Inbox\"'. Main followed the link 8 of 10 and pressed the close button 2 of 10, all printing ok. The branch never presses the wrong control, and the message points at the link's ref, so this is not clearly worse than main. The DECISIONS entry only reasons about this shape; this is the measured result.",
+      "evidence": "repro-branch.txt and repro-main.txt, 'RESULT tab holding its link + close button, no padding'",
+      "reproduced": true,
+      "fix": "V1's rule (the link is the tab's action, the close button is a separate control) would land on the link and never on the close button."
+    },
+    {
+      "id": "V7",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:159-160",
+      "claim": "SKILL.md documents only '(covered by its own button \"<name>\")'. The code also prints 'its own link', 'its own text' (an input, V2), 'its own checkbox' and others.",
+      "evidence": "repro-branch.txt: 'covered by its own link \"Save\"', 'covered by its own text \"City name\"'",
+      "fix": "Write '(covered by its own <role> \"<name>\")' in SKILL.md."
+    },
+    {
+      "id": "V8",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/tests/test_nested_control.py",
+      "claim": "The Done-when asks for 'a unit test [that] covers the JS rule'. The unit tests fake COVER_JS's answer and cover click_node's handling of it. The JS rule itself runs only in t_abx 115-118 in real Chrome, which follows the project's convention and passes. No finding above would have been caught by the unit tests.",
+      "evidence": "test_nested_control.py:65-67 returns a fixed string for COVER_JS",
+      "fix": "When V1-V5 are fixed, add each shape as a t_abx check on card.html, where the JS rule actually runs."
+    }
+  ],
+  "summary": "The issue's Done-when holds on card.html. Branch: 20 of 20 card clicks landed on the card; main pressed Add to cart 15 of 20, all printing ok. The filled card is refused by name with nothing pressed; main pressed Buy now 3 of 3. The inner button by its own ref still works, and t_abx 115-118 pass. Unit suite 583 passed. t_abx 118 PASS, 0 FAIL; the focus checks were not exercised because the screen was locked. The tests diff is additions only, so no ruling is needed. No new CDP method and no new probe tell. The same reproduction run on hunt.html shapes found main doing better than the branch three times. (V1) A menu item holding its link plus a hint: main followed the link 10 of 10; the branch pressed only the hint 8 of 10, printing ok. (V2) Typing into an ARIA 1.1 combobox wrapper: main 3 of 3; the branch refused 3 of 3. (V3) Hovering the filled card: main ok; the branch refused. Two more #165-class presses remain on the branch at main's rate. (V4) An icon-only cart button on an image tile is pressed 6 of 10, because the text-equality rule calls it a wrapper. (V5) A <span onclick> Delete in a row is pressed 7 of 10, because the issue's [onclick] was dropped. V1 and V4 share the text-equality premise; one structural wrapper rule addresses V1, V4 and V6."
+}

@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>r2hunt</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:0;padding:16px}
+ /* r2 verifier for #165: shapes that exercise the rf1 rule changes (the fix wave's own diff). Every handler logs to #hits.
+    #plink: a link card whose content is a <div onclick> (an inline tracking handler, no stopPropagation) filling the
+            part a click aims at, plus a price outside it. A person's click there follows the link. rf1 added [onclick].
+    #acc:   a custom checkbox (role=checkbox) whose label text holds a terms link (the link stops propagation). rf1's
+            rule (2) lets an element that is not a link or button "stand for" its inner link.
+    #opt:   a listbox option holding a Remove button: a separate control, must never be pressed.
+    #mini:  an 11 px tall link tile whose own cart button starts at a half pixel (top +6 px on a tile whose top is at y .5; measured r1: tile top 310.5, so +5.5 px put the edge on a whole pixel, edge-mini-integer-edge.txt): the band where Chrome
+            presses the button but cover() hit-tests round(y) on the tile is 0.5 px of the 6.6 px a click aims at. */
+ #out{height:40px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ #plink{display:block;position:relative;width:220px;height:120px;border:1px solid #888;margin:8px 0;color:#000;text-decoration:none}
+ #ptrack{position:absolute;left:0;right:0;top:0;bottom:20px;background:#cde;padding:8px;box-sizing:border-box}
+ #price{position:absolute;left:0;bottom:0;height:20px;padding:0 8px}
+ #acc{display:block;width:240px;padding:6px;border:1px solid #888;margin:8px 0;cursor:pointer}
+ #lb{width:240px;border:1px solid #888;margin:8px 0}
+ #opt{display:flex;padding:6px}
+ #optname{flex:1}
+ #mini{position:relative;display:block;width:200px;height:11px;margin:8px 0;background:#cde}
+ #minicart{position:absolute;left:0;right:0;top:6px;bottom:0;padding:0;border:0;font-size:0;background:#e88}
+</style>
+<body>
+<pre id=out>running</pre>
+<a id=plink href="#prod"><div id=ptrack onclick="hit('ptrack')">Red shoe</div><small id=price>$20</small></a>
+<div id=acc role=checkbox aria-checked=false tabindex=0 onclick="this.setAttribute('aria-checked', String(this.getAttribute('aria-checked') !== 'true')); hit('acc')">I accept the <a id=terms href="#terms" onclick="event.stopPropagation(); hit('terms')">terms of service and privacy policy</a></div>
+<div id=lb role=listbox aria-label="Cities"><div id=opt role=option aria-selected=false onclick="hit('opt')"><span id=optname>Paris</span><button id=optrm aria-label="Remove Paris" onclick="event.stopPropagation(); hit('remove')">Remove</button></div></div>
+<div id=mini role=link aria-label="Mini shoe" onclick="hit('mini')"><button id=minicart aria-label="Add mini to cart" onclick="event.stopPropagation(); hit('minicart')"></button></div>
+<p id=hits>hits:</p>
+<script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
+<p id=rect></p><script>addEventListener("load",()=>{const r=document.getElementById("minicart").getBoundingClientRect(),c=document.getElementById("mini").getBoundingClientRect();document.getElementById("rect").textContent="RECT cart top="+r.top+" bottom="+r.bottom+" left="+r.left+" right="+r.right+" tile top="+c.top+" bottom="+c.bottom+" dpr="+devicePixelRatio})</script><script src=probe.js></script>
+</body>

@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><title>hunt</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:0;padding:16px}
+ /* r1 verifier hunt for #165: shapes the card.html fixture does not cover. Every handler logs to #hits.
+    #save: a menu item holding its link and a shortcut hint (the link is the item's action; the item has no handler).
+    #tile: an image card whose only text is its icon cart button's glyph.
+    #row: a row (role=link) holding a "Delete" span with an onclick and no role.
+    #tab1: a tab holding its link and a close button, no padding.
+    #cb: an ARIA 1.1 combobox wrapper holding its input and a toggle button.
+    #ed: a contenteditable textbox holding a link. */
+ #out{height:40px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ ul{list-style:none;margin:8px 0;padding:0;width:200px}
+ #save{display:flex;padding:0}
+ #savelink{flex:1;padding:8px;display:block}
+ #savekey{padding:8px;color:#888}
+ #tile{position:relative;width:200px;height:120px;margin:8px 0;background:#cde;border:1px solid #888;box-sizing:border-box}
+ #tile button{position:absolute;left:0;right:0;bottom:0;height:50%;font-size:18px}
+ #row{display:flex;width:320px;margin:8px 0;border:1px solid #888}
+ #row span{flex:1;padding:10px}
+ #del{background:#fdd}
+ #tabs{display:flex;margin:8px 0}
+ #tab1{display:flex;border:1px solid #888}
+ #tablink{padding:6px 10px;display:block}
+ #tabclose{border:0;padding:6px}
+ #cb{display:inline-flex;border:1px solid #888;margin:8px 0}
+ #cbin{border:0;width:160px;padding:6px}
+ #ed{width:300px;min-height:40px;border:1px solid #888;padding:4px;margin:8px 0}
+</style>
+<body>
+<pre id=out>running</pre>
+<ul role=menu><li id=save role=menuitem><a id=savelink href="#saved" onclick="hit('savelink')">Save</a><span id=savekey>Ctrl+S</span></li></ul>
+<div id=tile role=link aria-label="Green shoe" onclick="hit('tile')">
+ <button id=tilecart onclick="event.stopPropagation(); hit('tilecart')">&#128722;</button></div>
+<div id=row role=link aria-label="Invoice 42" onclick="hit('row')"><span id=rowtext>Invoice 42</span>
+ <span id=del onclick="event.stopPropagation(); hit('del')">Delete</span></div>
+<div id=tabs role=tablist><div id=tab1 role=tab aria-selected=true><a id=tablink href="#inbox" onclick="hit('tablink')">Inbox</a><button id=tabclose aria-label="Close Inbox" onclick="event.stopPropagation(); hit('close')">x</button></div></div>
+<div id=cb role=combobox aria-label="City" aria-expanded=false><input id=cbin aria-label="City name"><button id=cbbtn tabindex=-1 aria-label="Show cities" onclick="hit('cbbtn')">v</button></div>
+<div id=ed contenteditable=true role=textbox aria-label="Notes">See <a id=edlink href="#docs">docs</a> here</div>
+<p id=hits>hits:</p>
+<script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
+<p id=rect></p><script>addEventListener("load",()=>{const r=document.getElementById("tilecart").getBoundingClientRect(),c=document.getElementById("tile").getBoundingClientRect();document.getElementById("rect").textContent="RECT cart top="+r.top+" bottom="+r.bottom+" left="+r.left+" right="+r.right+" tile top="+c.top+" bottom="+c.bottom+" dpr="+devicePixelRatio})</script><script src=probe.js></script>
+</body>

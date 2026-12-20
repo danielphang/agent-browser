@@ -250,7 +250,19 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   that act; after such a step the pointer wheels only from a point that passes, else `off-screen` (#287). Guard: size ≥ 4 px, not `visibility:hidden`, opacity > 0.1,
   and the node `DOM.getNodeForLocation` hit-tests at the point is the element or inside it; if the box is clipped by a scroll container (F2), keep wheeling
   until the hit-test passes or 30 steps, — else `error: not clickable (covered by <tag> | hidden | not an element)`
-  (D9); a guard script that throws fails the command and nothing is pressed (#108). A point outside the on-screen
+  (D9); a guard script that throws fails the command and nothing is pressed (#108). A hit inside another control
+  within the element (`a[href]`, button, input, select, textarea, summary, `[onclick]` except inside a native link,
+  or an explicit role the snapshot lists other than gridcell, which is part of its row: a card's own "Add to cart",
+  #165) is not the element's, unless that
+  control has the element's name (`aria-label`, else text), or the element is a menu item, tab or tree item and the
+  control is its link or names itself first, or the element is a combobox, textbox, searchbox or spinbutton and the
+  control is its field; user-agent and closed shadow trees count as their host. A press lands on whatever meets the
+  device pixel that starts at the point, which can reach into the next whole pixel, so the whole pixels beside the
+  point's own (up to three) are hit-tested too, only for such a control: any other node there is not a cover, since
+  only the point's own pixel judges one (#165 B1). For a press such a point is drawn again, 10 points at most, then
+  `covered by its own <role> "<name>"` (never renamed from the AX tree); a hover takes it, since the pointer is still
+  on the element. Before the move a redraw sends no input; after it (the hover showed the control under the
+  pointer) the pointer moves on to the new point. A point outside the on-screen
   part of a strip that scrolls sideways (the element's nearest ancestor with overflow-x auto|scroll and more to
   scroll, on its containing-block chain, #182) is wheeled across that strip once nothing cuts it off vertically:
   deltaX steps (same shape as the vertical ones), the pointer over the strip on the point's row, toward the middle of

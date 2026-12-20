@@ -1,0 +1,96 @@
+HEAD fc77f55df0de74c5c12a94fa8e5845dc242a83b9  origin/main 319c655c34cc26467542b5b6942d411813f106d2
+$ git log -p --first-parent --no-merges b289a91..HEAD -- abx/tests stealth-check/t_abx.py | removed/changed lines (commit headers kept)
+commit 958875332b74d84fce856146fa461ca5c69b4091
+commit 85293674127a7099014ab46bf8a5dcd7f723fedc
+-            assert str(e) == "covered by div" and presses(cdp) == [] and cdp.hits == [20]
+commit 7484e1410cec5c3a3b6e66c0d00879a52ad3ce35
+commit 5495a12f7f946ce99aec3a4ed3cb46f7d009f058
+-    assert ("S-FB", round(p["x"] - 17), round(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", round(p["x"]), round(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+commit 26a5bd27e8681798832473349deb183949dc9c01
+commit 5d5fc35cac4aab5098fa710307c430c5d3723562
+commit 22b9397309b7ed42ea2a37b89ee5e8a81c98510c
+-    assert ("S-FB", int(p["x"] - 17), int(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", int(p["x"]), int(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+commit 89680cfa62345b87c41a9731d5a342a7eb5e324e
+exit=0
+
+$ git log --merges --first-parent --format=%h b289a91..HEAD
+--- af39d475: git show --remerge-diff af39d475 -- abx/tests stealth-check/t_abx.py | removed/changed lines
+-<<<<<<< 4000b6a4 (docs(evidence): #165 r3 review, pass-with-fixes (2 should-fix: merge with main 319c655 renumbers checks, DESIGN gridcell))
+-=======
+-    "calendar: on calendar.html, `click` the read-only `Check-in – Check-out` field, `snapshot`, `click` Next month, "
+-    "`snapshot`, then `click` the refs that snapshot gave `Choose Monday, February 15th, 2027` and `Choose Thursday, "
+-    "February 18th, 2027`: the page shows checkin=2027-02-15 checkout=2027-02-18 and the field reads back "
+-    "`Feb 15, 2027 – Feb 18, 2027`, 3 of 3 fresh loads (#358)",
+-    "calendar: in those runs the page's click log holds the field, Next month and the two days, nothing else (no "
+-    "disabled day), and the months changed once, through Next month (#358)",
+-    "calendar: in those runs the snapshot after the field click marks Previous month and the past days (disabled), "
+-    "not today, and `snapshot --find \"February 15\"` lists one button, `Choose Monday, February 15th, 2027`, with the "
+-    "ref the full snapshot gave it (#358)",
+-    "calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page shows "
+-    "checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
+->>>>>>> 319c655c (test(calendar): popup date-range picker fixture, checks and SKILL.md recipe (#358) (#403))
+-    check(ALL_CHECKS[250], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
+-    check(ALL_CHECKS[251], bool(full) and r.code == 1
+-    check(ALL_CHECKS[252], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
+-    check(ALL_CHECKS[253], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
+-    check(ALL_CHECKS[254], ok and got == [], seen, "#165 V3")
+-    check(ALL_CHECKS[255], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
+-    check(ALL_CHECKS[256], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
+-    check(ALL_CHECKS[257], ok and got == ["tile"] * 6, seen, "#165 V4")
+-    check(ALL_CHECKS[258], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
+-    check(ALL_CHECKS[259], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
+-    check(ALL_CHECKS[260], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
+-    check(ALL_CHECKS[261], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
+-    check(ALL_CHECKS[262], bool(mini) and ok >= 1 and got == ["mini"] * ok
+-    check(ALL_CHECKS[263], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
+-    check(ALL_CHECKS[264], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
+-    check(ALL_CHECKS[265], bool(zoomed and scaled) and all(r.code == 0 and r.line1 == "ok" for r in rs)
+-    check(ALL_CHECKS[266], bool(row) and all(r.code == 0 and r.line1 == "ok" for r in rs) and len(got) == 3
+count: 31
+--- 8d4d3177: git show --remerge-diff 8d4d3177 -- abx/tests stealth-check/t_abx.py | removed/changed lines
+-<<<<<<< f8c1852f (fix(abx): only the point's own pixel decides a cover; the pixels beside it look only for the element's own control (#165 c2))
+-    "click: 8 clicks on a card ref never press the card's own button; each lands on the card (#165)",
+-    "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
+-    "click: the card's own button clicked by its own ref is pressed (#165)",
+-    "click: a menu item that only wraps its link follows the link (#165)",
+-    "hover: a card whose own button fills every point a hover draws prints ok, nothing pressed (#165 V3)",
+-    "type: into an ARIA 1.1 combobox wrapper (input + toggle button) lands in its input each time, exit 0 (#165 V2)",
+-    "click: a menu item holding its link and a shortcut hint follows the link every time (#165 V1)",
+-    "click: an image tile whose only text is its icon cart button never presses that button (#165 V4)",
+-    "click: a row never presses its own Delete span (onclick, no role) (#165 V5)",
+-    "click: a tab holding its link and a close button follows the link every time, never closes (#165 V6)",
+-    "click: a menu item wrapping its own button and a shortcut hint presses that button every time (#165 rf1)",
+-    "click: a closable tab (its own onclick) never presses its close button (#165 rf1)",
+-    "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
+-    "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
+-    "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
+-=======
+->>>>>>> 6d55cbdd (fix(click): draw the click point from the part of the element its containers show (#181) (#258))
+-<<<<<<< f8c1852f (fix(abx): only the point's own pixel decides a cover; the pixels beside it look only for the element's own control (#165 c2))
+-def check_card():
+-    """#165: card.html. A click on a card ref must never press a control inside the card (its own button), so every
+-    press lands on the card itself, or abx refuses naming that button; the button by its own ref still works; and a
+-    menu item whose only content is its link is not a card: clicking it follows the link, as on main."""
+-    def downs():
+-        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+-    o = abx("open", BASE + "/card.html?tag=card")
+-    s = abx("snapshot")
+-    card, full, cart, item = (ref(s.out, "link", "Red shoe"), ref(s.out, "link", "Blue shoe"),
+-                              ref(s.out, "button", "Add to cart"), ref(s.out, "menuitem", "Products"))
+-    own = 'error: not clickable (covered by its own button "Add to cart")'
+-    rs = [abx("click", card or "e0") for _ in range(8)]
+-    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+-    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs())) or downs()
+-    check(ALL_CHECKS[115], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
+-          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+-          f"card={card} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 nested control")
+-    before = len(downs())
+-    r = abx("click", full or "e0")
+-    time.sleep(1.2)
+-    check(ALL_CHECKS[116], bool(full) and r.code == 1
+count: 133
+
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | removed/changed lines vs main
+0

@@ -1,0 +1,262 @@
+$ cd abx && uv run pytest -q tests/test_nested_control.py -k last_visible
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_a_point_in_the_last_visible_pixel_is_pressed[None-point0] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109723a80>
+scroller = None, point = (850.0, 799.5)
+
+    @pytest.mark.parametrize("scroller, point", [
+        (None, (850.0, 799.5)),  # the last visible row of the viewport
+        (None, (999.5, 750.0)),  # its last visible column
+        ((600.0, 600.0, 300.5, 150.5), (900.2, 720.0)),  # a scroll container whose right edge is on a half pixel
+        ((600.0, 600.0, 300.5, 150.5), (800.0, 750.3)),  # and its bottom edge
+    ])
+    def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, point):
+        """A point in the last pixel row or column that shows the element is pressed, as on main: nothing past that edge
+        can be pressed, and there Chrome finds no node, or what is around the scroll container (#165 R1:
+        r1-review/fold-edge-main-vs-branch.txt)."""
+        fraction = ((point[0] - 700) / 400, (point[1] - 700) / 200)
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+        cdp = EdgeCDP(scroller)
+>       click(cdp, 0)
+
+tests/test_nested_control.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:92: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:619: in click_node
+    if not (reason := await self.cover(backend_id, px, py, file_ok)) or not press and reason.startswith(OWN):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:648: in cover
+    r = await self.send("DOM.getNodeForLocation", {"x": hx, "y": hy, "includeUserAgentShadowDOM": True,
+abx/page.py:393: in send
+    return await self.cdp.send(method, params, session_id=self.sid, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_nested_control.EdgeCDP object at 0x1095fd7f0>
+method = 'DOM.getNodeForLocation'
+params = {'x': 850, 'y': 800, 'includeUserAgentShadowDOM': True, 'ignorePointerEventsNone': False}
+session_id = 'S', kw = {}
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "DOM.getContentQuads":
+            return {"quads": [[700, 700, 1100, 700, 1100, 900, 700, 900]]}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+            return {"result": {"value": self.scroller}}
+        if method == "DOM.getNodeForLocation":
+            if not (params["x"] < 1000 and params["y"] < 800):
+>               raise CDPError("DOM.getNodeForLocation: No node found at given location")
+E               abx.cdp.CDPError: DOM.getNodeForLocation: No node found at given location
+
+tests/test_nested_control.py:198: CDPError
+________ test_a_point_in_the_last_visible_pixel_is_pressed[None-point1] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109723bb0>
+scroller = None, point = (999.5, 750.0)
+
+    @pytest.mark.parametrize("scroller, point", [
+        (None, (850.0, 799.5)),  # the last visible row of the viewport
+        (None, (999.5, 750.0)),  # its last visible column
+        ((600.0, 600.0, 300.5, 150.5), (900.2, 720.0)),  # a scroll container whose right edge is on a half pixel
+        ((600.0, 600.0, 300.5, 150.5), (800.0, 750.3)),  # and its bottom edge
+    ])
+    def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, point):
+        """A point in the last pixel row or column that shows the element is pressed, as on main: nothing past that edge
+        can be pressed, and there Chrome finds no node, or what is around the scroll container (#165 R1:
+        r1-review/fold-edge-main-vs-branch.txt)."""
+        fraction = ((point[0] - 700) / 400, (point[1] - 700) / 200)
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+        cdp = EdgeCDP(scroller)
+>       click(cdp, 0)
+
+tests/test_nested_control.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:92: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:619: in click_node
+    if not (reason := await self.cover(backend_id, px, py, file_ok)) or not press and reason.startswith(OWN):
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/page.py:648: in cover
+    r = await self.send("DOM.getNodeForLocation", {"x": hx, "y": hy, "includeUserAgentShadowDOM": True,
+abx/page.py:393: in send
+    return await self.cdp.send(method, params, session_id=self.sid, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_nested_control.EdgeCDP object at 0x1093da350>
+method = 'DOM.getNodeForLocation'
+params = {'x': 1000, 'y': 750, 'includeUserAgentShadowDOM': True, 'ignorePointerEventsNone': False}
+session_id = 'S', kw = {}
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "DOM.getContentQuads":
+            return {"quads": [[700, 700, 1100, 700, 1100, 900, 700, 900]]}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+            return {"result": {"value": self.scroller}}
+        if method == "DOM.getNodeForLocation":
+            if not (params["x"] < 1000 and params["y"] < 800):
+>               raise CDPError("DOM.getNodeForLocation: No node found at given location")
+E               abx.cdp.CDPError: DOM.getNodeForLocation: No node found at given location
+
+tests/test_nested_control.py:198: CDPError
+_____ test_a_point_in_the_last_visible_pixel_is_pressed[scroller2-point2] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109805d90>
+scroller = (600.0, 600.0, 300.5, 150.5), point = (900.2, 720.0)
+
+    @pytest.mark.parametrize("scroller, point", [
+        (None, (850.0, 799.5)),  # the last visible row of the viewport
+        (None, (999.5, 750.0)),  # its last visible column
+        ((600.0, 600.0, 300.5, 150.5), (900.2, 720.0)),  # a scroll container whose right edge is on a half pixel
+        ((600.0, 600.0, 300.5, 150.5), (800.0, 750.3)),  # and its bottom edge
+    ])
+    def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, point):
+        """A point in the last pixel row or column that shows the element is pressed, as on main: nothing past that edge
+        can be pressed, and there Chrome finds no node, or what is around the scroll container (#165 R1:
+        r1-review/fold-edge-main-vs-branch.txt)."""
+        fraction = ((point[0] - 700) / 400, (point[1] - 700) / 200)
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+        cdp = EdgeCDP(scroller)
+>       click(cdp, 0)
+
+tests/test_nested_control.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:92: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1097edbd0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A press on a control of the element's own (COVER_JS: a card's "Add to cart",
+        #165) is drawn again, 10 points at most, then refused; a hover there hovers the element. `file_ok` (upload):
+        see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, draws = self.top, None, 1
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if not (reason := await self.cover(backend_id, px, py, file_ok)) or not press and reason.startswith(OWN):
+                    await top.move_to(px, py, w)
+                    # Again after the move: the path can leave a hover menu, which then closes; never press what
+                    # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
+                    # it is still shown.
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok) if press
+                                       else await self.hidden(backend_id, text))):
+                        return await top.press(px, py) if press else None
+                if not reason.startswith(OWN) or draws == 10:
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by div
+
+abx/page.py:628: NotClickable
+_____ test_a_point_in_the_last_visible_pixel_is_pressed[scroller3-point3] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109775e10>
+scroller = (600.0, 600.0, 300.5, 150.5), point = (800.0, 750.3)
+
+    @pytest.mark.parametrize("scroller, point", [
+        (None, (850.0, 799.5)),  # the last visible row of the viewport
+        (None, (999.5, 750.0)),  # its last visible column
+        ((600.0, 600.0, 300.5, 150.5), (900.2, 720.0)),  # a scroll container whose right edge is on a half pixel
+        ((600.0, 600.0, 300.5, 150.5), (800.0, 750.3)),  # and its bottom edge
+    ])
+    def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, point):
+        """A point in the last pixel row or column that shows the element is pressed, as on main: nothing past that edge
+        can be pressed, and there Chrome finds no node, or what is around the scroll container (#165 R1:
+        r1-review/fold-edge-main-vs-branch.txt)."""
+        fraction = ((point[0] - 700) / 400, (point[1] - 700) / 200)
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+        cdp = EdgeCDP(scroller)
+>       click(cdp, 0)
+
+tests/test_nested_control.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:92: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109868d60>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A press on a control of the element's own (COVER_JS: a card's "Add to cart",
+        #165) is drawn again, 10 points at most, then refused; a hover there hovers the element. `file_ok` (upload):
+        see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, draws = self.top, None, 1
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if not (reason := await self.cover(backend_id, px, py, file_ok)) or not press and reason.startswith(OWN):
+                    await top.move_to(px, py, w)
+                    # Again after the move: the path can leave a hover menu, which then closes; never press what
+                    # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
+                    # it is still shown.
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok) if press
+                                       else await self.hidden(backend_id, text))):
+                        return await top.press(px, py) if press else None
+                if not reason.startswith(OWN) or draws == 10:
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by div
+
+abx/page.py:628: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[None-point0]
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[None-point1]
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[scroller2-point2]
+FAILED tests/test_nested_control.py::test_a_point_in_the_last_visible_pixel_is_pressed[scroller3-point3]
+4 failed, 69 deselected in 0.10s
+exit=1

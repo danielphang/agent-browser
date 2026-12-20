@@ -250,6 +250,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
   disabled button or field takes no click until the page enables it, often once the form is complete: look for an
   empty `(required)` or an `(invalid)` field rather than retrying);
+  `(covered by its own <role> "<name>")` (a card or row whose own button or link fills the part a click aims at:
+  abx never presses a control inside the element you named; click that control's ref if it is what you meant);
   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead;
   `(scrolled out of its container)` when a box around it that clips and does not scroll shows none of it (a
   carousel that moves only by its arrows, a collapsed panel): use that box's own arrows or open the panel, then

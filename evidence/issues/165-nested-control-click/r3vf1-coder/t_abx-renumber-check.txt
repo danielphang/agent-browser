@@ -1,0 +1,11 @@
+$ python3 evidence/issues/165-nested-control-click/r3vf1-coder/tools/renumber_check.py 4000b6a4 319c655c WORKTREE
+merge-base of 4000b6a4 and 319c655c: 6d55cbdd5df53d27079f532ff363cbbdca4bbc42
+t_abx.py lines the branch added before this merge (git diff 6d55cbdd 4000b6a4): 165
+of them renumbered (ALL_CHECKS[250-266] -> [254-270]): 17
+of them not found verbatim in WORKTREE after that mapping: 0
+ALL_CHECKS: branch has 267, main has 254, merged has 271
+main == merged[:254]: True
+branch[250:267] == merged[254:271]: True
+branch[:250] == main[:250]: True
+len(merged) == len(main) + 17: True
+exit=0

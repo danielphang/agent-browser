@@ -1,0 +1,10 @@
+# #165 r3 code review (burn-down loop 5, reviewer round after r4 verifier), from the worktree root at HEAD f77a3c9b
+# (code head 0c07c038). r1-review and r2-review exist from earlier loops, so this round's folder is r3-review.
+# No Chrome, no integration run, no edits outside this folder.
+gh pr view 208 --json ...; gh pr diff 208 (read as git diff origin/main...HEAD)
+git rev-parse HEAD                                                            # head.txt
+git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'  # tests-diff.txt (0 removed/changed lines vs merge base 6d55cbd)
+git merge-tree --write-tree origin/main HEAD                                  # tests-diff.txt (origin/main 319c655: conflicts in DECISIONS.md, stealth-check/t_abx.py)
+git diff 6d55cbd origin/main -- stealth-check/t_abx.py                        # main's #358 checks use ALL_CHECKS[250..253]
+cd abx && uv run pytest -q                                                    # unit.txt
+python3 dev-skills/devel-workflow/scripts/gate.py verdict.json                # gate.txt

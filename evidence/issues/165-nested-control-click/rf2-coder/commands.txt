@@ -1,0 +1,19 @@
+# #165 rf2 coder: every command behind this folder, from the worktree root, in order. <www> is a scratch copy of
+# stealth-check/www plus r1-verifier/hunt.html, tools/r2hunt.html, tools/edges.html and tools/card-rect.html, with
+# server.py beside it. tools/shape_rate.py and tools/repro.py are the r2 verifier's scripts with ports 9347/8797.
+# Reproduce first, at 79acbab (head-before.txt):
+python3 rf2-coder/tools/shape_rate.py abx <www> before-shapes.txt r2hunt.html 10 'link|Red shoe $20|click' 'checkbox|I accept the terms of service and privacy policy|click' 'option|Paris Remove Paris|click'
+python3 rf2-coder/tools/shape_rate.py abx <www> before-mini.txt r2hunt.html 30 'link|Mini shoe|click'
+# Where a press lands, all four edges (79acbab; abx click x,y does not run the guard):
+python3 rf2-coder/tools/edges.py abx <www> edges-dpr2.txt
+# Red: the new unit tests against page.py at 79acbab (git stash of the fix):
+cd abx && uv run pytest -q tests/test_nested_control.py -k device_pixel        # red.txt
+# After the fix (working tree, then committed as 33c90bf with no code change):
+python3 rf2-coder/tools/shape_rate.py abx <www> after-shapes.txt r2hunt.html 10 (same shapes)
+python3 rf2-coder/tools/shape_rate.py abx <www> after-mini.txt r2hunt.html 30 'link|Mini shoe|click'
+cd abx && uv run pytest -q          # x5, unit.txt
+uv run --project abx python stealth-check/t_abx.py --out rf2-coder/it      # integration.txt
+python3 rf2-coder/tools/acc_rate.py abx <www> acc-rate.txt 30              # the card.html checkbox: rects + 30 clicks
+python3 rf2-coder/tools/repro.py abx <www> repro-branch.txt                # card.html + hunt.html, as r1/r2 verifier
+uv run --project abx python stealth-check/t_upload.py --out rf2-coder/upload   # integration-upload.txt
+git diff 79acbab HEAD -- abx/tests stealth-check/t_abx.py; git log -p --first-parent --no-merges b289a91..HEAD -- ...  # tests-diff.txt

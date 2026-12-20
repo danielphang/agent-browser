@@ -1,0 +1,118 @@
+$ (page.py at HEAD 79acbab, new tests added) cd abx && uv run pytest -q tests/test_nested_control.py -k device_pixel
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button0-first0-then0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108cc7ce0>
+button = (100.0, 200.5, 320.0, 99.5), first = (260.0, 200.2)
+then = (260.0, 160.0)
+
+    @pytest.mark.parametrize("button, first, then", [
+        ((100.0, 200.5, 320.0, 99.5), (260.0, 200.2), (260.0, 160.0)),  # its top on a half pixel, the point 0.3 above it
+        ((100.0, 100.0, 320.0, 100.0), (260.0, 199.8), (260.0, 240.0)),  # its bottom on a whole pixel, the point 0.2 above
+        ((100.0, 100.0, 160.0, 200.0), (259.7, 160.0), (356.0, 200.0)),  # its right edge, the point 0.3 left of it
+        ((260.5, 100.0, 159.5, 200.0), (260.2, 160.0), (164.0, 200.0)),  # its left edge on a half pixel, the point 0.3 left
+    ])
+    def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch, button, first, then):
+        """A press lands on what meets the device pixel that starts at the point: at 2x, x 80.1 presses a button whose left
+        edge is 80.5 and x 180.4 one whose right edge is 180.5 (rf2-coder/edges-dpr2.txt). Such a point is drawn again, and
+        the press lands at the next point, which is free."""
+        points = iter([((p[0] - CARD[0]) / CARD[2], (p[1] - CARD[1]) / CARD[3]) for p in (first, then)])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+        cdp = FakeCDP(button=button)
+        click(cdp, 0)
+>       assert presses(cdp) == [pytest.approx(then)]
+E       assert [(260.0, 200.2)] == [approx((260....0 ± 1.6e-04))]
+E         
+E         At index 0 diff: (260.0, 200.2) != approx((260.0 ± 2.6e-04, 160.0 ± 1.6e-04))
+E         Use -v to get more diff
+
+tests/test_nested_control.py:178: AssertionError
+_ test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button1-first1-then1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1089d02b0>
+button = (100.0, 100.0, 320.0, 100.0), first = (260.0, 199.8)
+then = (260.0, 240.0)
+
+    @pytest.mark.parametrize("button, first, then", [
+        ((100.0, 200.5, 320.0, 99.5), (260.0, 200.2), (260.0, 160.0)),  # its top on a half pixel, the point 0.3 above it
+        ((100.0, 100.0, 320.0, 100.0), (260.0, 199.8), (260.0, 240.0)),  # its bottom on a whole pixel, the point 0.2 above
+        ((100.0, 100.0, 160.0, 200.0), (259.7, 160.0), (356.0, 200.0)),  # its right edge, the point 0.3 left of it
+        ((260.5, 100.0, 159.5, 200.0), (260.2, 160.0), (164.0, 200.0)),  # its left edge on a half pixel, the point 0.3 left
+    ])
+    def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch, button, first, then):
+        """A press lands on what meets the device pixel that starts at the point: at 2x, x 80.1 presses a button whose left
+        edge is 80.5 and x 180.4 one whose right edge is 180.5 (rf2-coder/edges-dpr2.txt). Such a point is drawn again, and
+        the press lands at the next point, which is free."""
+        points = iter([((p[0] - CARD[0]) / CARD[2], (p[1] - CARD[1]) / CARD[3]) for p in (first, then)])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+        cdp = FakeCDP(button=button)
+        click(cdp, 0)
+>       assert presses(cdp) == [pytest.approx(then)]
+E       assert [(260.0, 199.8)] == [approx((260....0 ± 2.4e-04))]
+E         
+E         At index 0 diff: (260.0, 199.8) != approx((260.0 ± 2.6e-04, 240.0 ± 2.4e-04))
+E         Use -v to get more diff
+
+tests/test_nested_control.py:178: AssertionError
+_ test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button2-first2-then2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108a08710>
+button = (100.0, 100.0, 160.0, 200.0), first = (259.7, 160.0)
+then = (356.0, 200.0)
+
+    @pytest.mark.parametrize("button, first, then", [
+        ((100.0, 200.5, 320.0, 99.5), (260.0, 200.2), (260.0, 160.0)),  # its top on a half pixel, the point 0.3 above it
+        ((100.0, 100.0, 320.0, 100.0), (260.0, 199.8), (260.0, 240.0)),  # its bottom on a whole pixel, the point 0.2 above
+        ((100.0, 100.0, 160.0, 200.0), (259.7, 160.0), (356.0, 200.0)),  # its right edge, the point 0.3 left of it
+        ((260.5, 100.0, 159.5, 200.0), (260.2, 160.0), (164.0, 200.0)),  # its left edge on a half pixel, the point 0.3 left
+    ])
+    def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch, button, first, then):
+        """A press lands on what meets the device pixel that starts at the point: at 2x, x 80.1 presses a button whose left
+        edge is 80.5 and x 180.4 one whose right edge is 180.5 (rf2-coder/edges-dpr2.txt). Such a point is drawn again, and
+        the press lands at the next point, which is free."""
+        points = iter([((p[0] - CARD[0]) / CARD[2], (p[1] - CARD[1]) / CARD[3]) for p in (first, then)])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+        cdp = FakeCDP(button=button)
+        click(cdp, 0)
+>       assert presses(cdp) == [pytest.approx(then)]
+E       assert [(259.7, 160.0)] == [approx((356....0 ± 2.0e-04))]
+E         
+E         At index 0 diff: (259.7, 160.0) != approx((356.0 ± 3.6e-04, 200.0 ± 2.0e-04))
+E         Use -v to get more diff
+
+tests/test_nested_control.py:178: AssertionError
+_ test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button3-first3-then3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108d09d00>
+button = (260.5, 100.0, 159.5, 200.0), first = (260.2, 160.0)
+then = (164.0, 200.0)
+
+    @pytest.mark.parametrize("button, first, then", [
+        ((100.0, 200.5, 320.0, 99.5), (260.0, 200.2), (260.0, 160.0)),  # its top on a half pixel, the point 0.3 above it
+        ((100.0, 100.0, 320.0, 100.0), (260.0, 199.8), (260.0, 240.0)),  # its bottom on a whole pixel, the point 0.2 above
+        ((100.0, 100.0, 160.0, 200.0), (259.7, 160.0), (356.0, 200.0)),  # its right edge, the point 0.3 left of it
+        ((260.5, 100.0, 159.5, 200.0), (260.2, 160.0), (164.0, 200.0)),  # its left edge on a half pixel, the point 0.3 left
+    ])
+    def test_a_point_whose_device_pixel_meets_the_button_is_not_pressed(monkeypatch, button, first, then):
+        """A press lands on what meets the device pixel that starts at the point: at 2x, x 80.1 presses a button whose left
+        edge is 80.5 and x 180.4 one whose right edge is 180.5 (rf2-coder/edges-dpr2.txt). Such a point is drawn again, and
+        the press lands at the next point, which is free."""
+        points = iter([((p[0] - CARD[0]) / CARD[2], (p[1] - CARD[1]) / CARD[3]) for p in (first, then)])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: next(points))
+        cdp = FakeCDP(button=button)
+        click(cdp, 0)
+>       assert presses(cdp) == [pytest.approx(then)]
+E       assert [(260.2, 160.0)] == [approx((164....0 ± 2.0e-04))]
+E         
+E         At index 0 diff: (260.2, 160.0) != approx((164.0 ± 1.6e-04, 200.0 ± 2.0e-04))
+E         Use -v to get more diff
+
+tests/test_nested_control.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button0-first0-then0]
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button1-first1-then1]
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button2-first2-then2]
+FAILED tests/test_nested_control.py::test_a_point_whose_device_pixel_meets_the_button_is_not_pressed[button3-first3-then3]
+4 failed, 65 deselected in 0.04s
+exit=1

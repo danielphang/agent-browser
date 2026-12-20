@@ -1,0 +1,101 @@
+# #165 rf2 coder: the same reproductions on main 8495ad2, at 79acbab (rf1, before this wave) and at 33c90bf (rf2).
+# main lines come from the r2 verifier's runs (same main SHA, same scripts: r2-verifier/repro-main.txt, r2hunt-main-*.txt);
+# 79acbab and 33c90bf lines from this round (tools/*.py are the verifier's scripts with ports 9347/8797).
+# Lines are grep '^RESULT|^    [0-9]+x' of the raw files named, unedited (cut at 400 chars).
+
+=== tools/repro.py: card.html (Done-when) + hunt.html (r1 V1-V6)
+--- main 8495ad2: r2-verifier/repro-main.txt
+RESULT card Red shoe (button fills bottom half): click e45 x20: printed={(0, 'ok'): 20} mousedowns={'card': 10, 'cart': 10} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e46 x3: printed={(0, 'ok'): 3} mousedowns={'buy': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT inner Add to cart by its own ref: click e9 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e46 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e45 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card cart cart card cart cart cart cart cart cart cart cart card card card buy buy buy cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    8x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+    2x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('savekey',), 'hits:')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    4x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+    6x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tilecart',), 'hits: tilecart')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    7x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+    3x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('del',), 'hits: del')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1679]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1718]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1757]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1816]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1854]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1892]',), 'See docs hereParis')
+--- branch 33c90bf: rf2-coder/repro-branch.txt
+RESULT card Red shoe (button fills bottom half): click e53 x20: printed={(0, 'ok'): 20} mousedowns={'card': 20} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e54 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e54 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e53 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8797/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card card card card card card card card card card card card cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    1x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', ('savekey',), 'hits:')
+    9x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8797/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1688]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1727]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1767]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1826]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1864]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1902]',), 'See docs hereParis')
+
+=== tools/shape_rate.py on r2hunt.html: the r2 findings F2 (link), F3 (checkbox), and the option
+--- main 8495ad2: r2-verifier/r2hunt-main-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#prod', ('ptrack',), 'hits: ptrack')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    6x (0, 'ok', '#terms', ('terms',), 'hits: terms')
+    4x (0, 'ok', '#', ('acc',), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    7x (0, 'ok', '#', ('optrm',), 'hits: remove')
+    3x (0, 'ok', '#', ('optname',), 'hits: opt')
+--- 79acbab (before): rf2-coder/before-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (1, 'error: not clickable (covered by its own div "Red shoe")', '#', (), 'hits:')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    6x (0, 'ok', '#terms', ('terms',), 'hits: terms')
+    4x (0, 'ok', '#', ('acc',), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#', ('optname',), 'hits: opt')
+--- branch 33c90bf: rf2-coder/after-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#prod', ('ptrack',), 'hits: ptrack')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#', ('acc',), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#', ('optname',), 'hits: opt')
+
+=== F1: r2hunt.html #mini, an 11 px tile whose cart's top edge is on a half pixel (y 316.5), 30 clicks
+--- main 8495ad2: not run on the half-pixel tile; on the whole-pixel version: r2-verifier/r2hunt-main-mini-integer-edge.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    20x (0, 'ok', '#', ('minicart',), 'hits: minicart')
+    10x (0, 'ok', '#', ('mini',), 'hits: mini')
+--- 79acbab (before): rf2-coder/before-mini.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    27x (0, 'ok', '#', ('mini',), 'hits: mini')
+    3x (0, 'ok', '#', ('minicart',), 'hits: minicart')
+--- branch 33c90bf: rf2-coder/after-mini.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    30x (0, 'ok', '#', ('mini',), 'hits: mini')
+
+=== where a press lands: rf2-coder/edges-dpr2.txt (80 presses across the 4 edges of a half-pixel and a whole-pixel button)
+RECT hb left=80.5 top=140.5 right=180.5 bottom=200.5 | RECT wb left=80 top=340 right=180 bottom=400 dpr=2
+model box: 0 of 80 presses mispredicted
+model plus: 16 of 80 presses mispredicted
+model exact: 16 of 80 presses mispredicted

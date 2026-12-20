@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>r3hunt</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:0;padding:16px}
+ /* r3 verifier for #165: shapes on the rf2 diff's edges. Every handler logs to #hits; probe.js logs mousedowns.
+    #minix: an 11 px wide link tile whose own cart button's LEFT edge sits on a half pixel (x 605.5): F1 in x.
+    #minib: an 11 px tall link tile whose own button fills its top, BOTTOM edge on a half pixel (y 205.5).
+    #lbx:   a listbox filled by its three options (rf2 no longer lets a listbox stand for its content).
+    #aspan: a native link card whose bottom half is a bare span onclick that calls preventDefault (rf2: not a control
+            inside a native link). Documented gap, expected as main.
+    #arole: the same with role=button on the span: stays a separate control.
+    #tree:  a tree item holding its link and a hint: stands for its link. */
+ #out{height:40px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ #minix{position:absolute;left:600px;top:60px;width:11px;height:120px;background:#cde}
+ #minixcart{position:absolute;left:5.5px;right:0;top:0;bottom:0;padding:0;border:0;font-size:0;background:#e88}
+ #minib{position:absolute;left:400px;top:200px;width:160px;height:11px;background:#cde}
+ #minibcart{position:absolute;left:0;right:0;top:0;height:5.5px;padding:0;border:0;font-size:0;background:#e88}
+ #lbx{position:absolute;left:16px;top:60px;width:240px;border:1px solid #888}
+ #lbx div{padding:8px}
+ .lcard{display:block;position:absolute;left:16px;width:240px;height:120px;border:1px solid #888;color:#000}
+ .lcard span{position:absolute;left:0;right:0;bottom:0;height:50%;background:#fdd}
+ #aspan{top:200px} #arole{top:340px}
+ #treebox{position:absolute;left:400px;top:260px;width:300px;list-style:none;margin:0;padding:0}
+ #tree{display:flex}
+ #treelink{flex:1;display:block;padding:8px 12px}
+ #treekey{padding:8px 4px;color:#888;font-size:11px}
+</style>
+<body>
+<pre id=out>running</pre>
+<div id=minix role=link aria-label="Narrow shoe" onclick="hit('minix')"><button id=minixcart aria-label="Add narrow to cart" onclick="event.stopPropagation(); hit('minixcart')"></button></div>
+<div id=minib role=link aria-label="Top shoe" onclick="hit('minib')"><button id=minibcart aria-label="Add top to cart" onclick="event.stopPropagation(); hit('minibcart')"></button></div>
+<div id=lbx role=listbox aria-label="Sizes"><div id=o1 role=option aria-selected=false onclick="hit('o1')">Size 8</div><div id=o2 role=option aria-selected=false onclick="hit('o2')">Size 9</div><div id=o3 role=option aria-selected=false onclick="hit('o3')">Size 10</div></div>
+<a id=aspan class=lcard href="#brown" aria-label="Brown shoe">Brown shoe<span id=aspancart onclick="event.preventDefault(); hit('aspancart')">Add to cart</span></a>
+<a id=arole class=lcard href="#black" aria-label="Black shoe">Black shoe<span id=arolecart role=button onclick="event.preventDefault(); hit('arolecart')">Add to cart</span></a>
+<ul id=treebox role=tree><li id=tree role=treeitem><a id=treelink href="#docs" onclick="hit('treelink')">Docs</a><span id=treekey>3 files</span></li></ul>
+<p id=hits style="position:absolute;top:480px">hits:</p><p id=rects style="position:absolute;top:520px;font-size:9px"></p>
+<script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
+<script>document.getElementById('rects').textContent = 'RECTS dpr=' + devicePixelRatio + ' ' + ['minixcart','minibcart','aspancart','arolecart','treelink','o1'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return i + ' l=' + r.left + ' t=' + r.top + ' r=' + r.right + ' b=' + r.bottom; }).join(' | ');</script>
+<script src=probe.js></script>
+</body>

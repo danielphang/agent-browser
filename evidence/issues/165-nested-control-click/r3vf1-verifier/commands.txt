@@ -1,0 +1,26 @@
+# r3vf1 verifier, #165, burn-down loop 5: re-check after review fix wave 1 (findings R3-S1, R3-S2) plus a regression run.
+# Worktree /Users/dphang/dev/agent-browser-wt/issue-165, HEAD a6144220 (head.txt).
+# Folder r3vf1-verifier/ because rvf1-verifier/ holds the loop-4 fix-wave verifier's evidence (mirrors r3vf1-coder/).
+git -C /Users/dphang/dev/agent-browser fetch origin                                      # origin/main = 319c655c
+git merge-tree --write-tree HEAD origin/main                                             # exit 0, no conflict
+git merge-base --is-ancestor origin/main HEAD                                            # exit 0: main 319c655 is in the branch
+git show --remerge-diff af39d475 -- abx/tests stealth-check/t_abx.py > remerge-tests.txt
+python3 -I tools/renumber_audit.py <worktree> > renumber-audit.txt                       # AST audit of 4000b6a4 / origin/main / HEAD; RESULT PASS
+git log -p --first-parent --no-merges 4000b6a4..HEAD -- abx/tests stealth-check/t_abx.py; git diff origin/main HEAD ... > tests-diff.txt
+grep -n gridcell abx/abx/page.py; sed -n 250,256p DESIGN-abx.md                          # R3-S2 (quoted in verdict.json)
+grep -n -E '25[0-9]|26[0-9]|270' REPORT.md; gh pr view 208 --json body                   # R3-S1 numbers in REPORT.md and the PR body
+cd abx && uv run pytest -q > unit.txt                                                    # 1086 passed, exit 0
+lsappinfo info -only bundleid "$(lsappinfo front)" > screen-state.txt; sysctl -n vm.loadavg > loadavg.txt
+ABX_IT_CDP_PORT=9343 ABX_IT_WEB_PORT=8783 ABX_IT_BASE=<scratchpad>/abx-it-165v uv run --project abx python stealth-check/t_abx.py > integration.txt
+# DECISIONS.md: appended the verifier's ruling on the af39d475 renumber (accepted)
+python3 dev-skills/devel-workflow/scripts/gate.py r3vf1-verifier/verdict.json > gate.txt
+# Result: 267 PASS, 1 FAIL (check 138, #182 strip Dec 25: covered by div), 11 not exercised; exit 1. Strip part of the transcript: it/strip-transcript.txt, screenshot it/strip-dec25-refused.png
+# Flake rule (3 repeats of a FAIL the diff does not explain):
+#  - a first attempt at a strip-only harness ran the whole suite (runpy returns a copy of the globals, so run_checks was not replaced);
+#    stopped by hand after about 120 checks, strip check 138 PASS in it: full-rerun1-partial-HEAD.txt
+#  - tools/strip_only.py (importlib; t_abx's own main() with run_checks = open + check_strip), 3 rounds each, same ports:
+ABX_IT_CDP_PORT=9343 ABX_IT_WEB_PORT=8783 ABX_IT_BASE=<scratchpad>/abx-it-165s-HEAD uv run --project abx python tools/strip_only.py <worktree> 3 > strip-repeat-HEAD.txt     # 15 PASS, 0 FAIL
+git archive 319c655c | tar -x -C <scratchpad>/main-319c655; (cd .../abx && uv sync)
+ABX_IT_CDP_PORT=9343 ABX_IT_WEB_PORT=8783 ABX_IT_BASE=<scratchpad>/abx-it-165s-main uv run --project <main>/abx python tools/strip_only.py <main> 3 > strip-repeat-main.txt  # 15 PASS, 0 FAIL
+# strip-repeat-screen.txt: lock state and load average before the repeats; strip-flake.txt: check_strip identical to main's, Dec 25 lines per run
+gh issue comment 340 --body-file <scratchpad>/c340.md                     # flake report (check, lane ports, load average)

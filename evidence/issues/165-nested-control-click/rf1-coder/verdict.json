@@ -1,0 +1,38 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165",
+    "evidence/issues/165-nested-control-click/r1-verifier/verdict.json",
+    "evidence/issues/165-nested-control-click/r1-verifier/main-vs-branch.txt",
+    "evidence/issues/165-nested-control-click/r1-verifier/repro.py",
+    "evidence/issues/165-nested-control-click/r1-verifier/hunt.html",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "abx/abx/page.py",
+    "abx/abx/human.py",
+    "abx/abx/cli.py (cmd_type, click_at)",
+    "abx/tests/test_nested_control.py",
+    "abx/tests/test_frames.py",
+    "stealth-check/t_abx.py",
+    "stealth-check/www/card.html",
+    "stealth-check/www/probe.js",
+    "DECISIONS.md",
+    "DESIGN-abx.md",
+    "skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 22b9397: 585 passed, 5 of 5 runs", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 22b9397: 126 PASS, 0 FAIL (#165 checks 115-126 PASS)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "t_abx.py focus/frontmost checks (3)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow before every run; integration.txt marks the 3 checks NOT-EXERCISED"},
+    {"name": "integration t_upload.py at 22b9397 (file-input paths through COVER_JS and cover()): 28/28", "result": "pass", "evidence": "integration-upload.txt"},
+    {"name": "issue proof (Done-when) at 22b9397: 20 of 20 card clicks land on the card; the filled card is refused naming \"Buy now\", nothing pressed; the inner button by its own ref is pressed 3 of 3; t_abx 115-118 PASS", "result": "pass", "evidence": "repro-after.txt"},
+    {"name": "main-vs-branch regression run, same reproduction: on no shape does main do better than 22b9397 (card, filled card, hover, menu item link+hint 33/7 vs 32/8 of 40, tile, row, tab, combobox, contenteditable, menu item wrapping its button 20/20 both, closable tab)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests diff since the tests commit b289a91: additions only, except abx/tests/test_frames.py:222-223 (int(...) -> round(...), the pixel Chrome presses); a changed test line is ruled by the verifier, never the coder (DECISIONS.md #165 'Why the hit test rounds')", "result": "not-exercised", "evidence": "the ruling belongs to the r2 verifier; raw diff in tests-diff.txt, removed lines per commit in tests-removed-lines.txt"}
+  ],
+  "findings": [],
+  "summary": "Fix wave rf1 for #165 at 22b9397. Each r1 finding was reproduced first on 8249263 (repro-before.txt: V1 hint 4/5 + refused 1/5, V2 refused 3/3, V3 hover refused 3/3, V5 Delete 2/5, V6 refused 5/5; V4 0/5 in that small run, 6/10 in r1). Fixes. V1/V4/V6/V2: an inner control is the element when it has the element's name (aria-label first; the text-equality rule is gone), or when the element is not itself a link or button and the control is its link or field, or a button whose name begins the element's. V5: [onclick] (not on links or fields) and summary count as controls. V3: a hover takes the first point. V7: SKILL.md says <role>. V8: t_abx 119-126 pin each shape on card.html. Two causes found beyond the r1 list. (1) cover() hit-tested int(x) while Chrome presses the nearest whole pixel (edge.txt: y 202.49 card, 202.51 button). A point under half a pixel above the button passed and pressed it, printing ok: 1 of 60 traced clicks (trace-after-60.txt), 1 of 20 in repro-mid-int.txt. cover() now tests round(x). Pressing at whole pixels was rejected because pointerdown carries the fraction to the page (coords.txt), so it would be a tell. This changes abx/tests/test_frames.py:222-223 from int to round, for the r2 verifier to rule. (2) My first wrapper rule refused a menu item wrapping its own button 20/20 where main pressed it 20/20 (rate-017136e-menuitem.txt). The 'name begins' clause fixes that: 20/20 on 22b9397. Results vs main 8495ad2 (main-vs-branch.txt): card 20/20 on the card (main pressed Add to cart 15/20); tile cart 0/10 (main 6/10); row Delete 0/10 (main 5/10); tab close 0/10 (main 2/10); closable tab close 0/20 (main 4/20); combobox 3/3; hover ok 3/3. Menu item link+hint: 32 link / 8 hint of 40 vs main 33/7. The hint takes about a sixth of the aimed area, so r1's 10/10 on main was chance. Red: the 2 added unit tests fail on 8249263 (red.txt). A first t_abx run failed 4 new checks because a followed link made my check's refs stale. That was a defect in the check, fixed before commit by snapshotting before each command. No new CDP method and no new tell. Inferred, not run: a card with no aria-label whose only text is its button's is pressed as on main; a handler attached by script with no role or onclick attribute is not seen; the rounding was measured in the top frame only. The no-comments pass could not spawn Comment Sicko (no Task tool in this session), so I read the added comments myself; each states a fact about Chrome or the rule."
+}

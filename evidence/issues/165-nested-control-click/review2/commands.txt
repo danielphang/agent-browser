@@ -1,0 +1,12 @@
+# #165 code review round 2 of burn-down loop 5 (folder review2: r2-review holds the loop-4 r2 review), from the
+# worktree /Users/dphang/dev/agent-browser-wt/issue-165 at HEAD 8d4c7bd3 (head.txt); origin/main = merge base 319c655.
+# Screen locked (screen-state.txt = com.apple.loginwindow): warning only. Ports: CDP 9348, web 8792. Never 9222.
+lsappinfo info -only bundleid "$(lsappinfo front)" > screen-state.txt ; sysctl -n vm.loadavg > loadavg.txt
+gh pr diff 208 ; git diff origin/main...HEAD -- abx/abx skills DESIGN-abx.md DECISIONS.md stealth-check/t_abx.py abx/tests
+cd abx && uv run pytest -q                                                       # unit.txt
+git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'; git log 8d4c7bd3..HEAD -- tests; git merge-tree HEAD origin/main   # tests-diff.txt
+# finding R4-B1 reproduction (not a check): <S> = session scratchpad copy of stealth-check/www + server.py, with
+# tools/samename.html added to www/; <main abx> = git archive origin/main abx (319c655) into <S>/main
+uv run --project abx python -I tools/samename.py $PWD/abx <S>/www samename-HEAD.txt 10      # branch
+uv run --project abx python -I tools/samename.py <S>/main/abx <S>/www samename-main.txt 10  # main 319c655
+python3 dev-skills/devel-workflow/scripts/gate.py verdict.json                   # gate.txt

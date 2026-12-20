@@ -1,0 +1,1952 @@
+$ cd abx && uv run pytest -q tests/test_nested_control.py  # at 8495ad2 + uncommitted tests, no implementation
+FFFF.FF.F..FFFF..FFFFF.FFF.F.....FFFF...FFFFFF.FF.F..FFFF..FFF.          [100%]
+=================================== FAILURES ===================================
+___________ test_press_lands_on_the_card_never_on_its_own_button[0] ____________
+
+seed = 0
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10978dd30>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[1] ____________
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109785090>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[2] ____________
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109786210>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[3] ____________
+
+seed = 3
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10973b6f0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[5] ____________
+
+seed = 5
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109480a70>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[6] ____________
+
+seed = 6
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109757df0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[8] ____________
+
+seed = 8
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1097c5150>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[11] ___________
+
+seed = 11
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109868c80>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[12] ___________
+
+seed = 12
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10980f770>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[13] ___________
+
+seed = 13
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10980e270>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[14] ___________
+
+seed = 14
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1097cdb20>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[17] ___________
+
+seed = 17
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841390>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[18] ___________
+
+seed = 18
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098417b0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[19] ___________
+
+seed = 19
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841bd0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[20] ___________
+
+seed = 20
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841f40>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[21] ___________
+
+seed = 21
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841700>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[23] ___________
+
+seed = 23
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098422b0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[24] ___________
+
+seed = 24
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098424c0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[25] ___________
+
+seed = 25
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841f40>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[27] ___________
+
+seed = 27
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109842f10>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[33] ___________
+
+seed = 33
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109850050>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[34] ___________
+
+seed = 34
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109843750>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[35] ___________
+
+seed = 35
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841f40>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+___________ test_press_lands_on_the_card_never_on_its_own_button[36] ___________
+
+seed = 36
+
+    @pytest.mark.parametrize("seed", range(40))
+    def test_press_lands_on_the_card_never_on_its_own_button(seed):
+        cdp = FakeCDP(button=BOTTOM_HALF)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098501b0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+_________________ test_the_seeds_do_draw_points_on_the_button __________________
+
+    def test_the_seeds_do_draw_points_on_the_button():
+        """The test above is not vacuous: about half its first points are on the button and must be drawn again."""
+        firsts = []
+        for seed in range(40):
+            cdp = FakeCDP(button=BOTTOM_HALF)
+>           click(cdp, seed)
+
+tests/test_nested_control.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109850d60>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:595: NotClickable
+_____ test_no_free_point_is_refused_naming_the_button_and_nothing_pressed ______
+
+    def test_no_free_point_is_refused_naming_the_button_and_nothing_pressed():
+        cdp = FakeCDP(button=CARD)
+        with pytest.raises(NotClickable) as e:
+            click(cdp, 0)
+>       assert str(e.value) == OWN
+E       assert 'covered by b..."Add to cart"' == 'covered by i..."Add to cart"'
+E         
+E         - covered by its own button "Add to cart"
+E         ?           --------
+E         + covered by button "Add to cart"
+
+tests/test_nested_control.py:116: AssertionError
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[0] _______
+
+seed = 0
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109850f70>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[1] _______
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098515a0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[2] _______
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109851a70>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[3] _______
+
+seed = 3
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109851f40>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[5] _______
+
+seed = 5
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098515a0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[6] _______
+
+seed = 6
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109852570>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[8] _______
+
+seed = 8
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109852780>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[11] ______
+
+seed = 11
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098533e0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[12] ______
+
+seed = 12
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10957f540>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[13] ______
+
+seed = 13
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109841b20>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[14] ______
+
+seed = 14
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109771f40>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[17] ______
+
+seed = 17
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109850100>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[18] ______
+
+seed = 18
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x1098512e0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+______ test_button_revealed_under_the_pointer_by_the_hover_is_avoided[19] ______
+
+seed = 19
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_button_revealed_under_the_pointer_by_the_hover_is_avoided(seed):
+        """The pointer reaches a free point, the hover shows "Add to cart" there: draw again, never press it."""
+        cdp = FakeCDP(button=BOTTOM_HALF, reveal=True)
+>       click(cdp, seed)
+
+tests/test_nested_control.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:91: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109853c20>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. `file_ok` (upload): see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last = self.top, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                if reason := await self.cover(backend_id, px, py, file_ok):
+                    raise NotClickable(reason)
+                await top.move_to(px, py, w)
+                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
+                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by button "Add to cart"
+
+abx/page.py:601: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[0]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[1]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[2]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[3]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[5]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[6]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[8]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[11]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[12]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[13]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[14]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[17]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[18]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[19]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[20]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[21]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[23]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[24]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[25]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[27]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[33]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[34]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[35]
+FAILED tests/test_nested_control.py::test_press_lands_on_the_card_never_on_its_own_button[36]
+FAILED tests/test_nested_control.py::test_the_seeds_do_draw_points_on_the_button
+FAILED tests/test_nested_control.py::test_no_free_point_is_refused_naming_the_button_and_nothing_pressed
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[0]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[1]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[2]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[3]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[5]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[6]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[8]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[11]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[12]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[13]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[14]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[17]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[18]
+FAILED tests/test_nested_control.py::test_button_revealed_under_the_pointer_by_the_hover_is_avoided[19]
+40 failed, 23 passed in 0.65s
+[exit 1]

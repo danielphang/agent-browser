@@ -1,0 +1,27 @@
+abx project: /Users/dphang/dev/agent-browser-wt/issue-165/abx  run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rv2-165-bojbwtsu  clicks per case: 10
+$ abx open http://127.0.0.1:8792/samename.html?tag=rv2
+[exit 0]
+ok
+url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8792/samename.html?tag=rv2 · samename
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e7]
+- link "Red shoe Add to cart" [e21]
+  - button "Add to cart" [e9]
+- link "Blue shoe" [e22]
+  - button "" [e12]
+- link "Green shoe Buy now" [e14] -> http://127.0.0.1:8792/samename.html?tag=rv2#opened
+  - button "Buy now" [e16]
+- StaticText "hits:" [e19]
+links in snapshot: [('Red shoe Add to cart', 'e21'), ('Blue shoe', 'e22'), ('Green shoe Buy now', 'e14')]
+RESULT link 'Red shoe Add to cart': click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    4x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('imgcard',), 'hits: imgcard')
+    6x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('imgcart',), 'hits: imgcart')
+RESULT link 'Blue shoe': click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    3x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('iconcard',), 'hits: iconcard')
+    7x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('iconfav',), 'hits: iconfav')
+RESULT link 'Green shoe Buy now': click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    7x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('abuy',), 'hits: abuy')
+    3x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2#opened title=samename', ('acard',), 'hits:')

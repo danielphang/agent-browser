@@ -1,0 +1,181 @@
+main = origin/main 8495ad2 (git archive of abx/ into the scratchpad); fixture = this branch's stealth-check/www/card.html
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx  git: 
+$ abx open http://127.0.0.1:8791/card.html?tag=repro
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+Installed 7 packages in 5ms
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/card.html?tag=repro · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e4]
+- link "Red shoe" [e20]
+  - button "Add to cart" [e7]
+- link "Blue shoe" [e21]
+  - button "Buy now" [e11]
+- menuitem "Products" [e14]
+  - link "Products" [e15] -> http://127.0.0.1:8791/card.html?tag=repro#products
+- StaticText "hits:" [e18]
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+
+RESULT card ref e20 x8: printed=['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+RESULT mousedowns on the page: ['cart', 'card', 'card', 'cart', 'card', 'card', 'card', 'card']
+RESULT presses on the card's own button: 2 of 8
+$ abx text
+[exit 0]
+ok
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":24,"clicks":8,"keys":0}
+
+Red shoe, size 9
+
+Add to cart
+
+Blue shoe, size 10
+
+Buy now
+Products
+
+hits: cart card card cart card card card card
+RESULT page hits line: hits: cart card card cart card card card card
+$ abx click e21
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+RESULT filled card e21: line1=['ok'] exit=0 new mousedowns=['buy']
+$ abx click e7
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+RESULT inner button by its own ref e7: line1=['ok'] exit=0 new mousedowns=['cart']
+$ abx click e14
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro#products title=card
+RESULT menu item wrapping its link e14: line1=['ok'] exit=0 new mousedowns=['itemlink'] url=['url=http://127.0.0.1:8791/card.html?tag=repro#products title=card']
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro165-kx_z74s8
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx  git: 
+$ abx open http://127.0.0.1:8791/card.html?tag=repro
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+Installed 7 packages in 5ms
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/card.html?tag=repro · card
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e4]
+- link "Red shoe" [e20]
+  - button "Add to cart" [e7]
+- link "Blue shoe" [e21]
+  - button "Buy now" [e11]
+- menuitem "Products" [e14]
+  - link "Products" [e15] -> http://127.0.0.1:8791/card.html?tag=repro#products
+- StaticText "hits:" [e18]
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+$ abx click e20
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+
+RESULT card ref e20 x8: printed=['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+RESULT mousedowns on the page: ['cart', 'card', 'card', 'cart', 'card', 'card', 'card', 'card']
+RESULT presses on the card's own button: 2 of 8
+$ abx text
+[exit 0]
+ok
+{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":24,"clicks":8,"keys":0}
+
+Red shoe, size 9
+
+Add to cart
+
+Blue shoe, size 10
+
+Buy now
+Products
+
+hits: cart card card cart card card card card
+RESULT page hits line: hits: cart card card cart card card card card
+$ abx click e21
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+RESULT filled card e21: line1=['ok'] exit=0 new mousedowns=['buy']
+$ abx click e7
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro title=card
+RESULT inner button by its own ref e7: line1=['ok'] exit=0 new mousedowns=['cart']
+$ abx click e14
+[exit 0]
+ok
+url=http://127.0.0.1:8791/card.html?tag=repro#products title=card
+RESULT menu item wrapping its link e14: line1=['ok'] exit=0 new mousedowns=['itemlink'] url=['url=http://127.0.0.1:8791/card.html?tag=repro#products title=card']
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/repro165-kx_z74s8

@@ -1,0 +1,142 @@
+........................................................................ [ 96%]
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press[cover0-point0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108fcac80>
+cover = (260.0, 100.0, 160.0, 200.0), point = (259.7, 160.0)
+
+    @pytest.mark.parametrize("cover, point", [
+        ((260.0, 100.0, 160.0, 200.0), (259.7, 160.0)),  # a frame's vertical scrollbar starts at the next whole column
+        ((100.0, 200.0, 320.0, 100.0), (200.0, 199.6)),  # its horizontal scrollbar starts at the next whole row
+    ])
+    def test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press(monkeypatch, cover, point):
+        """Only the point's own whole pixel, the one main hit-tests, judges a cover. A foreign node that starts at the next
+        whole pixel (an iframe's classic scrollbar, which Chrome hit-tests as the frame's <html>) does not refuse a point
+        beside it, and the press lands there as on main (#165 B1: r2-review/frame-edge.txt)."""
+        fraction = ((point[0] - CARD[0]) / CARD[2], (point[1] - CARD[1]) / CARD[3])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+        cdp = FakeCDP(cover=cover)
+>       click(cdp, 0)
+
+tests/test_nested_control.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:92: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10908a360>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A press on a control of the element's own (COVER_JS: a card's "Add to cart",
+        #165) is drawn again, 10 points at most, then refused; a hover there hovers the element. `file_ok` (upload):
+        see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, draws = self.top, None, 1
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                edge = min([vw] + [r[0] + r[2] for r in clips]), min([vh] + [r[1] + r[3] for r in clips])
+                reason = await self.cover(backend_id, px, py, file_ok, edge)
+                if not reason or not press and reason.startswith(OWN):
+                    await top.move_to(px, py, w)
+                    # Again after the move: the path can leave a hover menu, which then closes; never press what
+                    # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
+                    # it is still shown.
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok, edge) if press
+                                       else await self.hidden(backend_id, text))):
+                        return await top.press(px, py) if press else None
+                if not reason.startswith(OWN) or draws == 10:
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by div
+
+abx/page.py:632: NotClickable
+_ test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press[cover1-point1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c45b70>
+cover = (100.0, 200.0, 320.0, 100.0), point = (200.0, 199.6)
+
+    @pytest.mark.parametrize("cover, point", [
+        ((260.0, 100.0, 160.0, 200.0), (259.7, 160.0)),  # a frame's vertical scrollbar starts at the next whole column
+        ((100.0, 200.0, 320.0, 100.0), (200.0, 199.6)),  # its horizontal scrollbar starts at the next whole row
+    ])
+    def test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press(monkeypatch, cover, point):
+        """Only the point's own whole pixel, the one main hit-tests, judges a cover. A foreign node that starts at the next
+        whole pixel (an iframe's classic scrollbar, which Chrome hit-tests as the frame's <html>) does not refuse a point
+        beside it, and the press lands there as on main (#165 B1: r2-review/frame-edge.txt)."""
+        fraction = ((point[0] - CARD[0]) / CARD[2], (point[1] - CARD[1]) / CARD[3])
+        monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+        cdp = FakeCDP(cover=cover)
+>       click(cdp, 0)
+
+tests/test_nested_control.py:232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_nested_control.py:92: in click
+    asyncio.run(tab.click_node(10, press=press))
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x109098ec0>, backend_id = 10, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A press on a control of the element's own (COVER_JS: a card's "Add to cart",
+        #165) is drawn again, 10 points at most, then refused; a hover there hovers the element. `file_ok` (upload):
+        see-through file inputs, see STYLE_JS and COVER_JS."""
+        if reason := await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id):
+            raise NotClickable(reason)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, draws = self.top, None, 1
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            px, py = x + fx * w, y + fy * h
+            clips = await self.clips(backend_id)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            if 0 <= px < vw and 0 <= py < vh and not out:
+                edge = min([vw] + [r[0] + r[2] for r in clips]), min([vh] + [r[1] + r[3] for r in clips])
+                reason = await self.cover(backend_id, px, py, file_ok, edge)
+                if not reason or not press and reason.startswith(OWN):
+                    await top.move_to(px, py, w)
+                    # Again after the move: the path can leave a hover menu, which then closes; never press what
+                    # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
+                    # it is still shown.
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok, edge) if press
+                                       else await self.hidden(backend_id, text))):
+                        return await top.press(px, py) if press else None
+                if not reason.startswith(OWN) or draws == 10:
+>                   raise NotClickable(reason)
+E                   abx.page.NotClickable: covered by div
+
+abx/page.py:632: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_nested_control.py::test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press[cover0-point0]
+FAILED tests/test_nested_control.py::test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press[cover1-point1]
+2 failed, 73 passed in 0.13s
+exit=1

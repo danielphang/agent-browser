@@ -1,0 +1,133 @@
+# #165 r2 verifier: the same reproductions on main 8495ad2 (git archive origin/main abx) and the branch ad7a67a.
+# Same www dir (branch stealth-check/www + r1-verifier/hunt.html + tools/r2hunt.html), same scripts, throwaway Chrome 9343, server 8793.
+# Lines are grep '^RESULT|^    [0-9]+x' of the raw files named, unedited.
+
+=== tools/repro.py (= r1-verifier/repro.py): card.html (Done-when) + hunt.html (V1-V6)
+--- main: repro-main.txt
+RESULT card Red shoe (button fills bottom half): click e45 x20: printed={(0, 'ok'): 20} mousedowns={'card': 10, 'cart': 10} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e46 x3: printed={(0, 'ok'): 3} mousedowns={'buy': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT inner Add to cart by its own ref: click e9 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e46 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e45 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card cart cart card cart cart cart cart cart cart cart cart card card card buy buy buy cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    8x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+    2x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('savekey',), 'hits:')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    4x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+    6x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tilecart',), 'hits: tilecart')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    7x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+    3x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('del',), 'hits: del')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1679]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1718]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1757]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1816]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1854]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1892]',), 'See docs hereParis')
+--- branch: repro-branch.txt
+RESULT card Red shoe (button fills bottom half): click e45 x20: printed={(0, 'ok'): 20} mousedowns={'card': 20} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 20}
+RESULT card Blue shoe (button fills 85%): click e46 x3: printed={(1, 'error: not clickable (covered by its own button "Buy now")'): 3} mousedowns={} url lines={None: 3}
+RESULT inner Add to cart by its own ref: click e8 x3: printed={(0, 'ok'): 3} mousedowns={'cart': 3} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Blue shoe (button fills 85%): hover e46 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT hover card Red shoe: hover e45 x3: printed={(0, 'ok'): 3} mousedowns={} url lines={'url=http://127.0.0.1:8793/card.html?tag=v165 title=card': 3}
+RESULT card.html page hits line: hits: card card card card card card card card card card card card card card card card card card card card cart cart cart
+RESULT menu item holding its link + shortcut hint: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#saved title=hunt', ('savelink',), 'hits: savelink')
+RESULT image tile whose only text is its icon cart button: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    9x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tile',), 'hits: tile')
+    1x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('tilecart',), 'hits: tilecart')
+RESULT row holding an onclick Delete span with no role: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h title=hunt', ('rowtext',), 'hits: row')
+RESULT tab holding its link + close button, no padding: click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    10x (0, 'ok', 'url=http://127.0.0.1:8793/hunt.html?tag=v165h#inbox title=hunt', ('tablink',), 'hits: tablink')
+RESULT combobox wrapper (ARIA 1.1) holding input + toggle: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1681]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1720]',), 'See docs here')
+    1x (0, 'ok', ('cbin',), 'hits:', ('- textbox "City name" = "Paris" (focused) [e1759]',), 'See docs here')
+RESULT contenteditable textbox holding a link: type 'Paris' x3 on a fresh page each: (exit, line1, mousedowns, hits, field line, editor text)
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1818]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1856]',), 'See docs hereParis')
+    1x (0, 'ok', ('ed',), 'hits:', ('- textbox "Notes" = "See docs hereParis" (focused) [e1894]',), 'See docs hereParis')
+
+=== tools/run-r2hunt.sh: the fix wave's own rules (r2hunt.html)
+--- main: r2hunt-main-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#prod', ('ptrack',), 'hits: ptrack')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    6x (0, 'ok', '#terms', ('terms',), 'hits: terms')
+    4x (0, 'ok', '#', ('acc',), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    7x (0, 'ok', '#', ('optrm',), 'hits: remove')
+    3x (0, 'ok', '#', ('optname',), 'hits: opt')
+--- branch: r2hunt-branch-shapes.txt
+RESULT link "Red shoe $20" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (1, 'error: not clickable (covered by its own div "Red shoe")', '#', (), 'hits:')
+RESULT checkbox "I accept the terms of service and privacy policy" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    8x (0, 'ok', '#terms', ('terms',), 'hits: terms')
+    2x (0, 'ok', '#', ('acc',), 'hits: acc')
+RESULT option "Paris Remove Paris" click x10 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    10x (0, 'ok', '#', ('optname',), 'hits: opt')
+
+=== mini tile, button edge on a whole pixel (first version, edge-mini-integer-edge.txt: tile top 310.5, cart top 316)
+--- main: r2hunt-main-mini-integer-edge.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    20x (0, 'ok', '#', ('minicart',), 'hits: minicart')
+    10x (0, 'ok', '#', ('mini',), 'hits: mini')
+--- branch: r2hunt-branch-mini-integer-edge.txt
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    30x (0, 'ok', '#', ('mini',), 'hits: mini')
+
+=== mini tile, button edge on a half pixel (edge-mini.txt: cart top 316.5), branch only: r2hunt-branch-mini.txt + presses
+RESULT link "Mini shoe" click x30 on a fresh page each: (exit, line1, url fragment, mousedowns, page hits) -> count
+    27x (0, 'ok', '#', ('mini',), 'hits: mini')
+    3x (0, 'ok', '#', ('minicart',), 'hits: minicart')
+TALLY (el, clientY) -> {('mini', 312): 2, ('mini', 313): 10, ('mini', 314): 11, ('mini', 315): 4, ('minicart', 316): 3}
+
+=== where Chrome presses vs the pixel cover() tests (abx click x,y; branch)
+--- edge-round.txt
+RECT cart top=203 bottom=302 left=17 right=335 card top=103 bottom=303 dpr=2
+press y=202.4 (T-0.6): exit=0 ['ok'] mousedown=[('card', 176, 202)]
+press y=202.49 (T-0.51): exit=0 ['ok'] mousedown=[('card', 176, 202)]
+press y=202.51 (T-0.49): exit=0 ['ok'] mousedown=[('cart', 176, 202)]
+press y=202.7 (T-0.3): exit=0 ['ok'] mousedown=[('cart', 176, 202)]
+press y=202.99 (T-0.01): exit=0 ['ok'] mousedown=[('cart', 176, 202)]
+press y=203.2 (T+0.2): exit=0 ['ok'] mousedown=[('cart', 176, 203)]
+--- edge-fractional.txt
+RECT cart top=180.5 bottom=239.5 left=17 right=215 tile top=120.5 bottom=240.5 dpr=2
+press y=179.8 (T-0.7): exit=0 ['ok'] mousedown=[('tile', 116, 179)]
+press y=179.9 (T-0.6): exit=0 ['ok'] mousedown=[('tile', 116, 179)]
+press y=180.0 (T-0.5): exit=0 ['ok'] mousedown=[('tile', 116, 180)]
+press y=180.1 (T-0.4): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.2 (T-0.3): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.3 (T-0.2): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.4 (T-0.1): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.5 (T+0.0): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.6 (T+0.1): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.7 (T+0.2): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.8 (T+0.3): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=180.9 (T+0.4): exit=0 ['ok'] mousedown=[('tilecart', 116, 180)]
+press y=181.0 (T+0.5): exit=0 ['ok'] mousedown=[('tilecart', 116, 181)]
+press y=181.1 (T+0.6): exit=0 ['ok'] mousedown=[('tilecart', 116, 181)]
+press y=181.2 (T+0.7): exit=0 ['ok'] mousedown=[('tilecart', 116, 181)]
+--- edge-mini.txt
+RECT cart top=316.5 bottom=321.5 left=16 right=216 tile top=310.5 bottom=321.5 dpr=2
+press y=315.8 (T-0.7): exit=0 ['ok'] mousedown=[('mini', 116, 315)]
+press y=315.9 (T-0.6): exit=0 ['ok'] mousedown=[('mini', 116, 315)]
+press y=316.0 (T-0.5): exit=0 ['ok'] mousedown=[('mini', 116, 316)]
+press y=316.1 (T-0.4): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.2 (T-0.3): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.3 (T-0.2): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.4 (T-0.1): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.5 (T+0.0): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.6 (T+0.1): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.7 (T+0.2): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.8 (T+0.3): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=316.9 (T+0.4): exit=0 ['ok'] mousedown=[('minicart', 116, 316)]
+press y=317.0 (T+0.5): exit=0 ['ok'] mousedown=[('minicart', 116, 317)]
+press y=317.1 (T+0.6): exit=0 ['ok'] mousedown=[('minicart', 116, 317)]
+press y=317.2 (T+0.7): exit=0 ['ok'] mousedown=[('minicart', 116, 317)]

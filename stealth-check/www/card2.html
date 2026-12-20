@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>card2</title>
+<style>
+ body{font-family:-apple-system,sans-serif;margin:0;padding:16px}
+ /* #165 c2. #zsc and #tsc: scroll containers drawn 1.5 times their layout size, by zoom and by transform: scale. Each
+    holds a button near its lower right corner, past the first 200 x 120 px of the drawn container, where a clip read
+    in layout pixels would end (B2). A click on that button lands on it, as on main.
+    #grow: a row (role=row) of three gridcells that opens on click. The cells are its content, so a click on the row
+    lands in a cell and the row opens, as on main. */
+ #out{height:60px;overflow:hidden;font-size:11px;background:#f4f4f4}
+ .sc{width:200px;height:120px;overflow:auto;border:1px solid #888;margin:8px 0;position:relative}
+ .tall{height:400px}
+ .sc button{position:absolute;left:130px;top:90px;width:44px;height:26px;padding:0}
+ #zsc{zoom:1.5}
+ #twrap{height:190px}
+ #tsc{transform:scale(1.5);transform-origin:0 0}
+ #grow{display:flex;width:420px;border:1px solid #888;cursor:pointer}
+ #grow div{flex:1;padding:10px}
+</style>
+<body>
+<pre id=out>running</pre>
+<div id=zsc class=sc><div class=tall></div><button id=zbuy aria-label="Zoomed buy" onclick="hit('zbuy')">Z</button></div>
+<div id=twrap><div id=tsc class=sc><div class=tall></div><button id=tbuy aria-label="Scaled buy" onclick="hit('tbuy')">S</button></div></div>
+<div id=grid role=grid aria-label="Invoices"><div id=grow role=row onclick="hit('grow')">
+ <div id=g1 role=gridcell>Invoice 43</div><div id=g2 role=gridcell>Dec 6</div><div id=g3 role=gridcell>$30</div></div></div>
+<p id=hits>hits:</p>
+<script>function hit(w) { document.getElementById('hits').textContent += ' ' + w; }</script>
+<script src=probe.js></script>
+</body>

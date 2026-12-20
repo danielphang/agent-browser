@@ -1,0 +1,8 @@
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"   (removed or changed test lines vs merge base)
+[grep exit 1 ; 1 = no line]
+merge base: 319c655c34cc26467542b5b6942d411813f106d2  origin/main: 319c655c34cc26467542b5b6942d411813f106d2
+$ git log --oneline 8d4c7bd3..HEAD -- abx/tests stealth-check/t_abx.py   (test commits since the last ruling)
+[end]
+$ git merge-tree --write-tree HEAD origin/main
+e2576f4c3989ff9176399d9e7abbffcd894a764c
+[exit 0]

@@ -1,0 +1,22 @@
+diff --git a/Users/dphang/dev/agent-browser-wt/issue-165/abx/abx/page.py b/abx/abx/page.py
+index a5a7fb7..8e827a7 100644
+--- a/Users/dphang/dev/agent-browser-wt/issue-165/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -959,7 +959,7 @@ class Tab:
+             cut = strip and not strip[0] <= px < strip[2]
+             if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+-                if cover:
++                if False:
+                     if cover == held or not await top._wheel_toward(
+                             py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+                         raise NotClickable(reason)
+@@ -973,7 +973,7 @@ class Tab:
+                     if not (reason := (await self.cover(backend_id, px, py, file_ok) if press
+                                        else await self.hidden(backend_id, text))):
+                         return await top.press(px, py) if press else None
+-                if not reason.startswith(OWN) or draws == 10:
++                if draws == 10:
+                     raise NotClickable(reason)
+                 fx, fy = human.click_point((0, 0, 1, 1), self.rng)
+                 draws += 1

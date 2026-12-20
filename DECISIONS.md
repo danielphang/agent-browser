@@ -4301,3 +4301,113 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the three nits under #404.
+
+## A click on a card never presses the card's own button (2026-12-05, #165, burn-down loops 4 and 5)
+- **What.** `COVER_JS` walks from the hit node up to the clicked element. If it crosses another control on the way
+  (`a[href]`, `button`, `input`, `select`, `textarea`, `summary`, `[onclick]` except inside a native link, or an
+  element whose first ARIA role is in `INTERACTIVE`), the point belongs to that control: `covered by its own <role>
+  "<name>"`. For a press, `click_node` draws another point, 10 at most, and refuses with that answer when none is free.
+  `hit_cover` returns it unrenamed and with no wheel. There is no new CDP method and no TELLS.md change: the extra
+  hit tests are `DOM.getNodeForLocation` and isolated-world calls, which the page cannot see. Main pressed the card's
+  own button 2 of 8 times, the branch 0 of 8 (`evidence/issues/165-nested-control-click/r1-coder/repro-main.txt`,
+  `repro-branch.txt`).
+- **Which inner control is the element itself (rf1, rf2).** A control with the element's name (`aria-label`, else
+  its text) is the element. A menu item, tab or tree item stands for its link and for a control whose name begins its
+  own (a menu item's "Open" before "Ctrl+O"). A combobox, textbox, searchbox or spinbutton stands for its field. Every
+  other inner control is separate, a checkbox's terms link included: pressed 10 of 10 on the checkbox, its link never
+  (`rf2-coder/after-shapes.txt`; main followed the link 6 of 10).
+- **`[onclick]` and `summary` count, a bare `[onclick]` inside a native link does not (rf1 V5, rf2 F2).** A row's
+  Delete span was pressed 5 of 10 on main and 0 of 10 after the first fix wave (`rf1-coder/repro-after.txt`). Inside
+  `<a href>` the link's activation runs whatever an onclick does short of `preventDefault`, so a link whose content is
+  an onclick div is followed 10 of 10, as on main (`rf2-coder/after-shapes.txt`).
+- **User-agent and closed shadow trees count as their host.** A hit on a file or date input can be its user-agent
+  button or spinbutton, which would otherwise refuse the input (`r1-coder/ua-shadow-hits.txt`).
+- **10 points.** A button that fills half the area a click aims at is refused about once in 1000 clicks. In 100
+  traced clicks on the Red shoe card no click needed more than 8 points (`rf1-coder/trace-before-100.txt`).
+- **A foreign cover keeps main's handling, and a hover does not redraw (rf1 V3).** A banner is named, wheeled out from
+  under (#174) or refused as on main. The pointer on the card's own button is on the card, so a hover takes the first
+  point.
+- **Only the point's own pixel judges a cover; the pixels beside it look only for the element's own control (c2,
+  loop 5).** A press meets the device pixel that starts at the point, which can reach into the next whole pixel: at
+  2x, x 180.4 presses a button whose right edge is 180.5 (`rf2-coder/edges-dpr2.txt`, 80 of 80 presses predicted).
+  `own_beside` hit-tests the up to three whole pixels beside main's and counts only OWN there. The loop-4 fix wave
+  (rvf1) let those pixels refuse on any foreign hit, which needed every edge that shows the point modelled. It missed
+  a frame's classic scrollbar (B1, `rvf1-verifier/frame-edge.txt`), and its `SCROLLER_JS` client area mixed layout
+  and drawn pixels in a scaled scroll container (B2, `rvf1-verifier/clip-shapes.txt`). Each refused where main
+  presses. This round (c2) removes `edge` and the client area. Before the merge of main, 28 of 28 forced points press
+  where a raw press lands (`c2-coder/prefix-edges.txt`). After it, 56 of 56 do what they do on main
+  (`c2-coder/edges-table.txt`). The trade is main's: at 1x, a point 0.3 px from a classic scrollbar prints ok while
+  the press lands on the scrollbar (#212).
+- **A gridcell is its row's content (c2, loop 5).** Main added `gridcell` to `INTERACTIVE` (#178), and `COVER_JS`
+  reads that list as the roles of a separate control. After the merge a row of gridcells was refused
+  `covered by its own gridcell` 10 of 10 times where main pressed it 10 of 10 (`c2-coder/role-rows.txt`). `COVER_JS`
+  leaves `gridcell` out, and the row is pressed 10 of 10 (`c2-coder/role-rows-after.txt`). The other roles main added
+  stay. On a tree item holding its child items, main pressed a child 8 of 10 times and printed ok; the branch pressed
+  the parent 7 times and refused 3 by the child's name. On a menu item holding a menuitemcheckbox, main pressed the
+  checkbox 8 of 10 times; the branch pressed the item 5 times and refused 5.
+- **Undo.** Revert the #165 fix commits. A click then accepts any hit inside the element again.
+
+## Test-change ruling: abx/tests/test_frames.py:222-223 in #165 (2026-12-05, burn-down loop 4, r2 verifier)
+- **What.** Fix wave 22b9397 changes the two hit-test assertions of
+  `test_click_in_out_of_process_frame_translates_to_top_coords` from `int(...)` to `round(...)` of the press point, in
+  the out-of-process frame (`S-FB`, origin 17, 290.375) and in the top page (`S`). They are the only removed or changed
+  lines under `abx/tests` and `stealth-check/t_abx.py` since tests commit b289a91: 89680cf adds lines only and the
+  branch has no merge commits (`evidence/issues/165-nested-control-click/r2-verifier/tests-diff.txt`,
+  `tests-removed-lines.txt`).
+- **Ruling: accepted.** The test still asserts what it was written for: both frames hit-test at the press point, the
+  child in its own coordinates and the parent at its `<iframe>`. Only the conversion of the float point to the whole
+  pixel `DOM.getNodeForLocation` takes follows `cover()`, so no assertion is weakened and the unit suite is green
+  (585 passed, `r2-verifier/unit.txt`). The pixel itself is not settled. `round` matches where Chrome presses when an
+  edge lies on a whole pixel (`r2-verifier/edge-round.txt`: button top 203, a press at 202.49 hits the card and one at
+  202.51 hits the button). When an edge lies on a half pixel it does not (`edge-fractional.txt`, `edge-mini.txt`: button
+  top 180.5 or 316.5, a press at 180.1 or 316.1 hits the button while `round` tests 180 or 316, the card), which is
+  r2 finding F1. A fix for F1 will change these lines again, and that change needs its own ruling. The frame-local
+  rounding (`round(y - 290.375)`) was not measured in a real out-of-process frame.
+- **Undo.** Restore `int(...)` in both lines together with `int` in `Tab.cover`.
+- **rvf1 coder's note, for the next verifier's ruling (not a ruling).** The r1 reviewer's R2: rf2 tests floor and
+  ceil, so main's lines pass at HEAD (`r1-review/frames-int-restored.txt`). The coder restored main 8495ad2's file
+  (`git checkout 8495ad2 -- abx/tests/test_frames.py`), so the branch changes no line of it against main; the restore
+  is itself a changed test line after tests commit b289a91. Unit suite green with it (`rvf1-coder/unit.txt`).
+- **rvf1 verifier's ruling on the restore (5495a12): accepted.** 5495a12 changes lines 222-223 back from `round(...)`
+  to main 8495ad2's `int(...)`. The file is now byte-identical to main, and the branch removes or changes no test line
+  against main or against tests commit b289a91 (net count 0, no merge commits:
+  `rvf1-verifier/tests-diff.txt`). `int` of these positive points is the floor, one of the pixels `cover()` tests, so
+  the assertions check what they checked on main. The unit suite is green at 2074dda (593 passed,
+  `rvf1-verifier/unit.txt`). The ruling above on `round` is moot. Undo: revert 5495a12's `test_frames.py` hunk.
+
+## Ruling: the c2 coder's changed test lines in #165 (2026-12-19, #165, burn-down loop 5, r4 verifier)
+- **What.** After the fix wave at 35a517f, two test changes remain. Commit 85293674 drops `and cdp.hits == [20]` from
+  the assertion in `test_a_foreign_cover_is_still_refused_at_once` (`abx/tests/test_nested_control.py:140`). The
+  merge of main (8d4d3177) moves the 15 #165 checks in `stealth-check/t_abx.py` from `ALL_CHECKS[115..129]` to
+  `ALL_CHECKS[250..264]` and renames the run comment `# 10g` to `# 10t`. Against main the branch removes or changes no
+  test line (`evidence/issues/165-nested-control-click/r4-verifier/tests-diff-vs-main.txt`; raw diff
+  `tests-diff-c2.txt`).
+- **Ruling on the dropped hit list: accepted.** The list pinned the number and order of hit tests, which the r2
+  reviewer flagged (N2). Main's wheel toward a foreign cover (#174) adds hit tests before the refusal. The assertion
+  keeps the refusal text `covered by div` and an empty press list. With foreign covers redrawn instead of refused, the
+  test fails (`r4-verifier/foreign-dodge-mutation.txt`, mutation in `foreign-dodge-mutation.diff`); at HEAD it passes.
+- **Ruling on the renumbered checks: accepted.** All 124 lines the branch added to `t_abx.py` before the merge appear
+  in HEAD unchanged once the 16 renumbered lines are mapped, and the 15 check names at `ALL_CHECKS[250:265]` equal
+  the old `ALL_CHECKS[115:130]` in order (`r4-verifier/t_abx-renumber-check.txt`). Main uses indices 115 to 249 itself.
+  The unit suite passes 1086 at 8eda7a0a (`r4-verifier/unit.txt`).
+- **Undo.** Restore `and cdp.hits == [20]` (the test then fails at HEAD, whose hit list is `[20, 10, 10, 20]`:
+  `r4-verifier/foreign-cover-hits.txt`), or move the 15 checks back to indices 115 to 129 (`test_it_check_ids.py`
+  then fails on shared indices).
+- **Coder's note on the merge of main 319c655, for the next verifier's ruling (not a ruling; burn-down loop 5,
+  review fix wave r3vf1).** Main's popup calendar checks (#358) use `ALL_CHECKS[250..253]`. The merge commit
+  af39d475 keeps main's four check names first and moves the 17 #165 `check()` calls from `ALL_CHECKS[250..266]` to
+  `[254..270]`. It changes no other test line. Every line the branch added to `t_abx.py` before the merge is in HEAD
+  once those 17 indices are mapped, and the branch's `ALL_CHECKS[250:267]` equals HEAD's `[254:271]`
+  (`evidence/issues/165-nested-control-click/r3vf1-coder/t_abx-renumber-check.txt`, `tests-diff.txt`). The unit
+  suite passes 1086 on the merged tree (`r3vf1-coder/unit.txt`). Undo: move the 17 checks back to indices 250 to 266
+  (`test_it_check_ids.py` then fails on shared indices).
+- **r3vf1 verifier's ruling on the merge of main 319c655: accepted.** In the conflict resolution of af39d475
+  (`git show --remerge-diff af39d475`), the 17 #165 `check()` calls change only their index, from
+  `ALL_CHECKS[250..266]` to `[254..270]`. The 11 other lines it moves are main's four #358 check names, unchanged.
+  An AST comparison of 4000b6a4, origin/main 319c655 and HEAD finds main's 254 names first in HEAD, then the 17 #165
+  names in their old order, each #165 `check()` call equal to its pre-merge call apart from the index, every
+  `check()` call of main unchanged at its index, and no index used twice
+  (`evidence/issues/165-nested-control-click/r3vf1-verifier/renumber-audit.txt`, `remerge-tests.txt`). No other
+  commit of this wave touches a test, and against main the branch removes or changes 0 test lines
+  (`r3vf1-verifier/tests-diff.txt`). The unit suite passes 1086 at a6144220 (`r3vf1-verifier/unit.txt`). Undo: as in
+  the coder's note.

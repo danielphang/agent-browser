@@ -1,10 +1,12 @@
 """One attached tab: snapshot formatting, isolated-world eval, guarded pointer/keyboard input, settle."""
 import asyncio
 import base64
+import json
+import math
 import random
 import re
 import time
-from itertools import accumulate, takewhile
+from itertools import accumulate, product, takewhile
 
 from . import human
 from .cdp import SESSION_GONE, CDPError
@@ -206,14 +208,37 @@ FRAME_BOX_JS = """function () {
 # `fileOk` (upload): a hit inside a file input counts too when the element is not itself one (a person clicking the
 # button under a see-through file input opens that input's chooser); a file input under another one is covered, and so
 # is a <label> (or its text) under a file input that is not the label's own (#8 R1-2: the file would go elsewhere).
+# A hit inside another control within the element (a card's own "Add to cart", #165) is that control's: OWN + its role
+# and name. Not when the control has the element's name (a link that only wraps its button); nor in a menu item, tab or
+# tree item when the control is its link or a control whose name begins the item's (a menu item's "Open" before its
+# "Ctrl+O"); nor in a combobox, textbox, searchbox or spinbutton when it is its field. A checkbox, option or card keeps
+# every other control separate. Inside a native link an `[onclick]` element alone is not a control: the link is
+# followed whatever its handler does short of preventDefault. A gridcell is part of its row, which a click on any cell
+# presses. A user-agent or closed shadow tree is its host's.
+OWN = "covered by its own "
 COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
   const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
-  for (let e = h; e; e = e.parentNode || e.host)
-    if (e === this || over && e.type === 'file' && (!own || e === own)) return '';
-  return 'covered by ' + h.nodeName.toLowerCase();
-}"""
+  const role = e => e.getAttribute?.('role')?.trim().split(/\\s+/)[0];
+  const name = e => (e.getAttribute('aria-label') || (e.innerText ?? e.textContent)).split(/\\s+/).join(' ').trim();
+  const controls = 'a[href], button, input, select, textarea, summary'
+    + (this.matches?.('a[href]') ? '' : ', [onclick]');
+  let c = null, e = h;
+  for (; e && e !== this; e = e.parentNode || e.host) {
+    if (over && e.type === 'file' && (!own || e === own)) return '';
+    if (e.nodeType === 11 && e.host.shadowRoot !== e) c = null;
+    else if (e.matches?.(controls) || %s.includes(role(e))) c = e;
+  }
+  if (!e) return 'covered by ' + h.nodeName.toLowerCase();
+  if (!c || name(c) === name(this)
+      || /^(menuitem|tab|treeitem)$/.test(role(this))
+         && (c.matches('a[href]') || role(c) === 'link' || name(c) && name(this).startsWith(name(c)))
+      || /^(combobox|textbox|searchbox|spinbutton)$/.test(role(this)) && c.matches('input, select, textarea'))
+    return '';
+  return '%s' + (role(c) || (c.localName === 'a' ? 'link' : c.localName))
+    + (name(c) ? ` "${name(c).slice(0, 60)}"` : '');
+}""" % (json.dumps(sorted(INTERACTIVE - {"gridcell"})), OWN)
 # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the
 # scrollbar excluded (clientWidth, not innerWidth: r3 F3), with 1 px slack. In quirks mode scrollingElement is <body>.
 SPANS_JS = """function () {
@@ -897,13 +922,15 @@ class Tab:
         point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
         box around the range can crop that part. Every check still judges the element (#346). The element's box is
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
-        nothing left, `scrolled out of its container`, before any input."""
+        nothing left, `scrolled out of its container`, before any input. A press on a control of the element's own
+        (COVER_JS: a card's "Add to cart", #165) is drawn again, 10 points at most, then refused; a hover there hovers
+        the element."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
         part = await self.thumb(backend_id)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        top, last, seen, held, stuck, ate, draws = self.top, None, None, None, False, set(), 1
         anchor, f = backend_id, self
         while f.parent:
             anchor, f = f.owner, f.parent
@@ -932,19 +959,25 @@ class Tab:
             cut = strip and not strip[0] <= px < strip[2]
             if 0 <= px < vw and 0 <= py < vh and not out and not cut:
                 reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
-                if reason:
-                    if not cover or cover == held or not await top._wheel_toward(
+                if cover:
+                    if cover == held or not await top._wheel_toward(
                             py, clips[0] if clips else None, vw, vh, px, anchor, cover):
                         raise NotClickable(reason)
                     held = cover
                     continue
-                await top.move_to(px, py, aw)
-                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
-                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
-                if reason := (await self.cover(backend_id, px, py, file_ok) if press
-                              else await self.hidden(backend_id, text)):
+                if not reason or not press and reason.startswith(OWN):
+                    await top.move_to(px, py, aw)
+                    # Again after the move: the path can leave a hover menu, which then closes; never press what
+                    # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
+                    # it is still shown.
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok) if press
+                                       else await self.hidden(backend_id, text))):
+                        return await top.press(px, py) if press else None
+                if not reason.startswith(OWN) or draws == 10:
                     raise NotClickable(reason)
-                return await top.press(px, py) if press else None
+                fx, fy = human.click_point((0, 0, 1, 1), self.rng)
+                draws += 1
+                continue
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")
@@ -957,7 +990,8 @@ class Tab:
 
     async def cover(self, backend_id, x, y, file_ok=False):
         """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
-        frame) each <iframe> around it is what its parent hit-tests there; else why not."""
+        frame) each <iframe> around it is what its parent hit-tests there; else why not. A control of the element's own
+        at that pixel or beside it (`own_beside`) gives COVER_JS's OWN answer."""
         return (await self.hit_cover(backend_id, x, y, file_ok))[0]
 
     async def hit_at(self, x, y):
@@ -980,7 +1014,7 @@ class Tab:
         """(`cover`'s answer, a hit in a frame around this one judged there as a cover of the <iframe> this frame sits
         in; for a cover a wheel might move the element out from under, (the frame that hit-tested it, its `hit_at`
         there, whether that frame is around the element's: `around`), else None: the cover spans its frame's viewport,
-        is in a frame neither this one nor around it, or could not be read)."""
+        is a control of the element's own, is in a frame neither this one nor around it, or could not be read)."""
         node, frame = hit = await self.hit_at(x, y)
         if frame != self.frame_id:
             f = self
@@ -992,10 +1026,39 @@ class Tab:
         if node != backend_id and (
                 reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(node)},
                                           {"value": file_ok})):
+            if reason.startswith(OWN):
+                return reason, None
             label, spans = await self.name_cover(node, backend_id)
             return label or reason, None if spans else (self, hit, around)
+        if not around and (reason := await self.own_beside(backend_id, x, y, file_ok)):
+            return reason, None
         root = self.root()
         return await root.parent.hit_cover(root.owner, x, y, around=True) if root.parent else ("", None)
+
+    async def own_beside(self, backend_id, x, y, file_ok=False):
+        """COVER_JS's OWN answer when a control of the element's own is at a whole pixel beside the one `cover`
+        hit-tests at page viewport point (x, y), else ''. A press meets the device pixel that starts at the point, which
+        can reach into the next whole pixel (#165 rf2: x 180.4 presses a button whose right edge is 180.5). Any other
+        node there is not judged, nor a pixel past the viewport or in another frame: only the point's own pixel decides
+        a cover, as on main (#165 B1: a frame's scrollbar at the next pixel)."""
+        root = self.root()
+        (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
+        lx, ly = x - ox + sx, y - oy + sy
+        for hx, hy in product(sorted({int(lx), math.ceil(lx)}), sorted({int(ly), math.ceil(ly)})):
+            if (hx, hy) == (int(lx), int(ly)):
+                continue
+            try:
+                r = await self.send("DOM.getNodeForLocation", {"x": hx, "y": hy, "includeUserAgentShadowDOM": True,
+                                                               "ignorePointerEventsNone": False})
+            except CDPError:
+                continue
+            hit = r["backendNodeId"]
+            if r.get("frameId", self.frame_id) != self.frame_id or hit == backend_id:
+                continue
+            reason = await self.call(backend_id, COVER_JS, {"objectId": await self._object(hit)}, {"value": file_ok})
+            if reason and reason.startswith(OWN):
+                return reason
+        return ""
 
     async def name_cover(self, hit, target):
         """(`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,

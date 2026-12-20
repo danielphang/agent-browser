@@ -1,0 +1,20 @@
+Gatekeeper spot-check, #165, burn-down loop 4, branch HEAD db5b4ea (code last changed in 5495a12; `git diff --stat 5495a12 HEAD -- abx stealth-check skills` is empty).
+
+Last verifier: rvf1-verifier (gate fail, 2 blocking). Last reviewer: r2-review (gate fail, 2 blocking, same two defects re-run at 8484f4f).
+
+1. rvf1-verifier V1 (frame scrollbar edge) -> rvf1-verifier/frame-edge.txt
+   main-8495ad2 dpr 2: all 3 near-scrollbar points "abx click_node: ok (returned None); mousedown in frame on ['t']".
+   HEAD-2074dda dpr 2: same points "abx click_node: NotClickable: covered by html; mousedown in frame on []   | raw press at the point: mousedown on ['t']".
+   dpr 1, 0.7 px point: main ok on ['t']; HEAD "covered by html", raw press on ['t'].
+   Confirms the verdict: Severity (a), main does better than the branch on the same reproduction.
+
+2. rvf1-verifier V2 (scaled scroll container) -> rvf1-verifier/clip-shapes.txt
+   "an ancestor zoomed: body{zoom:1.25}": main clips=[[125, 125, 375, 250]], "ok; mousedown on ['t']";
+   HEAD clips=[[125, 125, 288, 188]] (layout px), "NotClickable: off-screen; mousedown on []   | raw press at the point: mousedown on ['t']".
+   Confirms the verdict: Severity (a).
+
+3. r2-review B1 -> r2-review/frame-edge.txt: HEAD dpr 2 rows "NotClickable: covered by html ... raw press ... ['t']" x3,
+   and the reviewer's prototype rows ("proto dpr 1") press as main does. r2-review/head.txt = 8484f4f (code = 5495a12).
+   Confirms B1 re-run at the reviewed head.
+
+Result: both blocking findings are real and open at HEAD. Merge rule (1) fails.

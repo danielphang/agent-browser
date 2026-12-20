@@ -1,0 +1,13 @@
+$ git log -p --first-parent --no-merges b289a91..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines
+-    assert ("S-FB", round(p["x"] - 17), round(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", round(p["x"]), round(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+-    assert ("S-FB", int(p["x"] - 17), int(p["y"] - 290.375)) in [(s, q["x"], q["y"]) for s, q in hits], hits
+-    assert ("S", int(p["x"]), int(p["y"])) in [(s, q["x"], q["y"]) for s, q in hits], \
+removed-line count: 4
+$ git diff 8495ad2 HEAD --stat -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_nested_control.py | 218 +++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py           | 136 ++++++++++++++++++++++++
+ 2 files changed, 354 insertions(+)
+$ git diff 8495ad2 HEAD -- abx/tests stealth-check/t_abx.py | grep -cE "^-[^-]"
+0
+$ git log --merges b289a91..HEAD

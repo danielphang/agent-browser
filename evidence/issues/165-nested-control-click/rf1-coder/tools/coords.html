@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>coords</title>
+<style>body{margin:0;padding:16px} #pad{width:400px;height:300px;background:#eef}</style>
+<body><div id=pad></div><pre id=log></pre>
+<script>
+const L = [];
+for (const t of ['pointermove', 'pointerdown', 'mousemove', 'mousedown', 'pointerup', 'click'])
+  addEventListener(t, e => { if (L.length < 400) L.push([t, e.clientX, e.clientY, e.pageX, e.pageY, e.offsetX, e.offsetY,
+    e.screenX, e.screenY, e.x, e.y, e.movementX, e.movementY, e.width, e.height]); }, true);
+let moves = [];
+addEventListener('pointermove', e => { moves = [...moves.slice(-1), ['pm', e.clientX, e.clientY, e.screenX, e.offsetX]]; }, true);
+for (const t of ['pointerdown', 'mousedown'])
+  addEventListener(t, e => { document.getElementById('log').textContent += JSON.stringify([...moves,
+    [t, e.clientX, e.clientY, e.pageX, e.pageY, e.offsetX, e.offsetY, e.screenX, e.screenY, e.x, e.y]]) + '\n'; }, true);
+</script>
+<script src=probe.js></script>
+</body>
