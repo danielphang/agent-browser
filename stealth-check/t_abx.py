@@ -688,6 +688,10 @@ ALL_CHECKS = [
     "type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
     "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page "
     "sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
+    "new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` "
+    "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
+    "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
+    "`wait --text` for its text exits 0 with its url= line (#336)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1441,6 +1445,65 @@ def check_leave_loading():
         with suppress(OSError):  # test cleanup only
             DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
     finally:
+        srv.shutdown()
+
+
+# issue #336: a link that opens a new tab on a slow site. Until the site sends the page, Chrome shows an empty document
+# in the tab and answers reads there at once (it holds them only in a tab whose page has committed, #235).
+NEWTAB_PORT = WEB_PORT + 9
+NEWTAB_SEND = threading.Event()  # set by the check: the site may send /held
+
+
+class NewTab(http.server.BaseHTTPRequestHandler):
+    """/opener links target=_blank to /held, which the site sends only once NEWTAB_SEND is set (at most 120 s)."""
+
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            return self.send_error(404)
+        if self.path == "/held":
+            NEWTAB_SEND.wait(120)
+        body = '<a href="/held" target="_blank">Held page</a>' if self.path == "/opener" else "<p>held page arrived</p>"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(f"<!doctype html><title>{self.path}</title>{body}".encode())
+
+    def log_message(self, *a):
+        pass
+
+
+def check_new_tab_loading():
+    """#336: `click` on a target=_blank link whose site has not sent the page names the URL the new tab is loading and
+    says the page is still loading; `snapshot` there says so too; once the site sends it, `wait --text` finds it. Own
+    agent and ABX_HOME, after the action-log check; its tabs are closed afterwards."""
+    home = RUN / "home-newtab"
+    env = dict(ENV, ABX_AGENT="newtab", ABX_HOME=str(home))
+    site = f"http://127.0.0.1:{NEWTAB_PORT}"
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", NEWTAB_PORT), NewTab)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    tids = []
+    try:
+        o = abx("open", site + "/opener", env=env)
+        tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
+        s = abx("snapshot", env=env)
+        c = abx("click", ref(s.out, "link", "Held page") or "e0", env=env)
+        tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
+        check(ALL_CHECKS[259], o.code == 0 and c.code == 0 and c.line1 == "ok" and f"new tab: {site}/held\n" in c.out
+              and "\nurl=? (page still loading; run snapshot)\n" in c.out and "about:blank" not in c.out,
+              f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#336")
+        n = abx("snapshot", env=env)
+        NEWTAB_SEND.set()
+        w = abx("wait", "--text", "held page arrived", "--timeout", "30", env=env)
+        check(ALL_CHECKS[260], n.code == 1 and n.line1.startswith("error: the page is still loading")
+              and w.code == 0 and f"url={site}/held " in w.out,
+              f"snapshot exit={n.code} ({n.secs:.1f}s) out={n.out.strip()[:200]!r}; wait exit={w.code} ({w.secs:.1f}s) "
+              f"out={w.out.strip()[:200]!r}", "#336")
+    finally:
+        NEWTAB_SEND.set()
+        for tid in tids:
+            with suppress(OSError):  # test cleanup only
+                DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
         srv.shutdown()
 
 
@@ -3519,6 +3582,8 @@ def run_checks():
     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
     check_slow_page()
     check_leave_loading()
+    # 12k2 a new tab whose site has not sent its page is still loading, not about:blank (#336): own agent and ABX_HOME
+    check_new_tab_loading()
     # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
     check_self_close()
 
