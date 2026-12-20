@@ -1,13 +1,18 @@
 # #181: the click point comes from the part of the element its containers show
 
-## Status (gatekeeper, burn-down loop 5, head 3d6cbd1): ready to merge
+## Status (gatekeeper, burn-down loop 5, merge 17418e5): ready to merge
 - Merge rule. The last verifier (r4-verifier) and the last reviewer (r3-review) both pass, with no blocking or
   should-fix finding and no failed check (`gates.txt`). The reviewer read the whole diff at dc801a45; the only later
-  commit adds its own evidence. The branch is even with origin/main d5b01e1, and the full unit suite passes 931 there
+  commit adds its own evidence. Main moved to d7a31a7 (#360, `press` chords) during this
+  round. The merge 17418e5 brings it in, and the full unit suite passes 1011 there
   (`g5-gatekeeper/rebased-tests.txt`). The Done-when checks pass in real Chrome (`r4-verifier/integration.txt`).
 - Every test line changed after the tests commit c6348fb has a ruling in DECISIONS.md #181: the seven fake renames by
   the r1 verifier, and the merge's test lines and check 239's four lines by the r4 verifier
-  (`g5-gatekeeper/tests-untouched.txt`). The other test commits add lines only.
+  (`g5-gatekeeper/tests-untouched.txt`). The other test commits add lines only. The merge 17418e5 conflicted in
+  `ALL_CHECKS`: main's three `press` checks keep 237-239 and the ten #181 checks move to 240-249, with
+  `check_clipped`'s indices following. The gatekeeper ruled that resolution accepted in DECISIONS.md #181 on a
+  script's evidence: each function sees the same check texts as before the merge (`g5-gatekeeper/check_map.py`,
+  `merge-check-map.txt`, `merge-tests-diff.txt`). A `t_abx.py` run at the merge is not exercised.
 - The last two verdicts hold six nits. Three go to follow-up #402 (R3-N1, R3-N4, R4-N2). Two are fixed here: the
   stale "needs the verifier's ruling" text in this report and the PR body (R3-N2), and the r1 entry in DECISIONS.md,
   which now points to the c2 entry (R3-N3). The last is the wait-popup flake tracked in #149 (R4-N1).
@@ -173,6 +178,9 @@ should-fix. The deferral is recorded in DECISIONS.md #181.
 - Coder c2 (DECISIONS.md #181, coder round c2): main's wheel path, `Tab.clips` and `SCROLLER_JS` stay as on main,
   and the cut moves to `Tab.cuts`; a width no clip shows stays whole when a strip scrolls sideways around the
   element; check 239 moves to a strip that does not scroll.
+- Gatekeeper (loop 5): the `ALL_CHECKS` conflict with main's #360 checks is resolved by moving the #181 checks to
+  240-249, and the gatekeeper ruled that test change itself, on the evidence of `g5-gatekeeper/check_map.py`, with no
+  verifier round and no `t_abx.py` run at the merge.
 - Gatekeeper (loop 5): the three nits above go to #402 and get no fix wave, since the merge rule sends only
   should-fix findings to one. R3-N3 (the r1 entry in DECISIONS.md still describes `CLIPS_JS` replacing `SCROLLER_JS`) is fixed with a
   pointer to the c2 entry.

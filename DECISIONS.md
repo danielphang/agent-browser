@@ -4180,6 +4180,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   fixed above with pointers from the r1 entry to coder round c2. Evidence: `r3-review/verdict.json`,
   `r4-verifier/verdict.json`, `evidence/issues/181-clipped-click-point/REPORT.md` (Deferred). Undo: close #402 or work
   it.
+- **Test-change ruling (gatekeeper, burn-down loop 5, 2026-12-19): accepted, the conflict resolution of merge 17418e5
+  (origin/main d7a31a7, #360).** Main appended three `press` checks at `ALL_CHECKS` 237-239, where the branch had
+  appended its ten #181 checks. The resolution keeps main's three at 237-239, puts the #181 entries after them at
+  240-249 with their text unchanged, and moves the ten `ALL_CHECKS[n]` indices in `check_clipped` up by 3. No
+  assertion changed. The ruling rests on a script, since the gatekeeper made the resolution itself:
+  `g5-gatekeeper/check_map.py` shows that the merged list is main's list plus the branch's added entries, and that
+  each function sees the same check texts as before the merge (`check_clipped` as on the branch, `check_shortcuts` as
+  on main) (`g5-gatekeeper/merge-check-map.txt`). Against origin/main the branch still adds 349 test lines and removes
+  none (`g5-gatekeeper/merge-tests-diff.txt`). Not exercised: a `t_abx.py` run at the merge.
 
 ## #360: how `press` reads a character chord, and which chords it refuses (2026-12-19, #360, burn-down loop 5, r1 coder)
 - **What.** (1) After Meta, Control or Alt a letter names its key: `Meta+K` sends Cmd with the K key (`key` "k"),
