@@ -78,7 +78,7 @@ reproduced all five at `9ab39307` (`rf1-coder/probe/repro-branch.txt`).
   `"02/31/2029"` and for an empty AM/PM part, and false for a real date (`rf1-coder/probe/badinput-branch.txt`). A
   text with no letter or digit skips that read, so `type <ref> "" --clear` prints `ok` as on main.
 - `skills/browser/SKILL.md` names the no-value error. `DECISIONS.md` records the change.
-- Tests: 9 added cases in `abx/tests/test_type.py` (a week kind for the fake, and a fake of `validity.badInput`).
+- Tests: 11 added cases in `abx/tests/test_type.py` (a week kind for the fake, and a fake of `validity.badInput`).
   At the tests commit alone the 7 finding texts fail with the errors the branch gave in real Chrome
   (`rf1-coder/red.txt`).
 
