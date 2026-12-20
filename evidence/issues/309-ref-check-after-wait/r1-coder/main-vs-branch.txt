@@ -1,0 +1,33 @@
+$ for k in main branch; do grep -E "^## run|^\[exit 1\]|^error:|^clicked:|paced: waiting" repro-$k.txt; done
+== repro-main.txt
+## run 1
+paced: waiting 7.9s
+clicked: Cancel 8:10 AM
+## run 2
+paced: waiting 7.9s
+clicked: Cancel 8:10 AM
+## run 3
+paced: waiting 7.9s
+clicked: Cancel 8:10 AM
+## run 4 (control: nothing loads during the wait)
+paced: waiting 7.9s
+clicked: Cancel 9:20 AM
+== repro-branch.txt
+## run 1
+[exit 1]
+error: stale ref, run snapshot
+paced: waiting 7.9s
+clicked: nothing
+## run 2
+[exit 1]
+error: stale ref, run snapshot
+paced: waiting 7.9s
+clicked: nothing
+## run 3
+[exit 1]
+error: stale ref, run snapshot
+paced: waiting 7.9s
+clicked: nothing
+## run 4 (control: nothing loads during the wait)
+paced: waiting 7.9s
+clicked: Cancel 9:20 AM

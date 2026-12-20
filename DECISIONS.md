@@ -4659,3 +4659,27 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   editor whose chip covers the band a click lands in, refuses every run; fixing it changes where the click lands, so
   it goes to #420 with a design note.
 - **Undo.** Revert the #228 squash commit; close #420.
+
+## A ref act checks its documents again after the pacing wait (2026-12-20, #309, burn-down loop 5, r1 coder)
+- **What.** `check_ref` checks the page's document and each out-of-process frame this command has attached so far
+  (`frame_tabs`), and sets `Run.ref_checked`. `act` calls `check_ref` again right after `pacer.before` when that flag
+  is set. `frame_tab` still checks each frame as it attaches it. `click` and `hover` attach the ref's frames inside the
+  act's function, after the wait, so that check covers them.
+- **Why.** The ref was checked before the pacing wait, which can sleep for seconds. When the same URL loaded in a new
+  renderer process during the wait, the old backend id named another node, and main pressed it and printed `ok`. In
+  a real Chrome, main pressed `Cancel 8:10 AM` for the snapshot's `Cancel 9:20 AM` in 3 of 3 runs, and the branch
+  refused in 3 of 3. A control run with the same 7.9 s wait and no load clicked `Cancel 9:20 AM` on both
+  (`evidence/issues/309-ref-check-after-wait/r1-coder/main-vs-branch.txt`). `type`, `select` and `upload` attach the
+  ref's frame before the wait, to read the node, so their frame refs had the same gap (`r1-coder/red.txt`: main's
+  `type` pressed step 2's `Cancel booking`).
+- **Choices made without you.** (1) Both checks stay. The check before the wait refuses before any wait, and before
+  `type`, `select` and `upload` read the node; the check after the wait closes the gap. (2) The check after the wait
+  reads the page's identity once more: one more isolated-world eval per ref act. The issue suggested reusing the
+  identity `act` reads next (`DOC_JS`); that was considered and not done, so one function holds the whole rule.
+  (3) `check_ref` sets the flag itself, so every command that checks a ref gets the second check.
+- **Residual.** The time between the check after the wait and the press is not covered: the pointer's move to the node
+  (`human.mouse_path`, about 250 ms and more with distance, `abx/tests/CONTRACT.md`).
+- **Not a tell.** No new CDP method. The check is the abx isolated-world eval (`Page.createIsolatedWorld`,
+  `Runtime.evaluate`) that `check_ref` and `frame_tab` already ran; a ref act now runs it once more for the page and
+  for each out-of-process frame attached before the wait.
+- **Undo.** Revert the #309 squash commit.

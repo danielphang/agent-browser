@@ -9,10 +9,10 @@ presses it and prints `ok`.
 
 **Out of scope.** The time between the check after the wait and the press (the pointer's move, a few hundred ms), which
 no identity read can close; in-process frames (their nodes are numbered in the parent's process, which never reuses a
-number, as #282 decided); acts on a point (`click 300,200`); real websites; new CDP methods.
+number, as the fix that bound refs to documents decided, #282); acts on a point (`click 300,200`); real websites; new CDP methods.
 
 **Done when / proof.**
-- Unit, `abx/tests/test_stale_ref.py` with the #282 fake Chrome and the whole `act`: a stubbed `pacer.before` loads the
+- Unit, `abx/tests/test_stale_ref.py` with its fake Chrome (written for #282) and the whole `act`: a stubbed `pacer.before` loads the
   same URL in a new process (page) or the frame's next step in a new process (frame) during the wait. `click`,
   `hover` and `type` on a page ref, and on a frame ref, end in `stale ref, run snapshot` with no input event. On
   main's code the page cases and the frame case of `type` press or move onto another node (red run, `r1-coder/red.txt`).

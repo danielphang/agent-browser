@@ -239,6 +239,7 @@ class Run:
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env, max_wait=max_wait(env))
         self.cdp = self.tab = None
         self.frame_tabs = {}  # frame key of the last snapshot -> its Tab, this command (Run.frame_tab)
+        self.ref_checked = False  # this command acts on a snapshot ref: `act` checks it again after its wait (#309)
         self.listed = {}  # (frame id, out of process) -> its Tab, kept across this command's listings (read_frames)
         self.known = []  # page targets open when this command attached; with the current tab they become `seen`
         self.lines, self.url, self.domain, self.waited, self.status = [], "", "", 0.0, None
@@ -339,9 +340,11 @@ class Run:
         in the page answers, but the browser still navigates it, so `open` and `back` go on there without the old page
         (#334). A tab that closes before `fn` reaches its settle closed while abx was still sending the action: abx
         continues in the opener but cannot tell how much of the action reached the page, so it never reports `ok`
-        (#146)."""
+        (#146). A ref act's ref is checked again once the pacing wait is over (`check_ref`, #309)."""
         self.domain = domain if domain is not None else pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
+        if self.ref_checked:
+            await self.check_ref()
         tab = self.tab
         try:
             doc, start_status = await tab.read(DOC_JS, [None, 0], 0)
@@ -517,10 +520,14 @@ class Run:
 
     async def check_ref(self):
         """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per
-        renderer process, so the same URL loaded in another one gives an old id to another node (#282). A frame ref's
-        frames are checked the same way by `frame_tab`."""
-        snap = self.state.get("snapshot") or {}
-        if snap.get("targetId") != self.tab.target_id or not await shows(self.tab, snap.get("doc")):
+        renderer process, so the same URL loaded in another one gives an old id to another node (#282). Each
+        out-of-process frame on a frame ref's way to its node is checked the same way: by `frame_tab` as it attaches
+        the frame, and here once attached. A ref act checks before its pacing wait, which can last seconds, and `act`
+        checks again after it: a load can come during the wait (#309)."""
+        snap, self.ref_checked = self.state.get("snapshot") or {}, True
+        docs = [(self.tab, snap.get("doc"))] + [(tab, snap["frames"][key - 1].get("doc"))
+                                                for key, tab in self.frame_tabs.items() if tab.oopif]
+        if snap.get("targetId") != self.tab.target_id or not all([await shows(tab, doc) for tab, doc in docs]):
             raise Fail("stale ref, run snapshot")
 
     async def frame_tab(self, key):
