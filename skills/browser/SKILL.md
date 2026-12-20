@@ -73,8 +73,12 @@ Common page patterns:
   pick the date in the calendar.
 - **Popup calendars** (a date field that opens a grid of days when clicked): `abx click <field ref>`, then
   `abx snapshot`. Find the day by its full date: on a calendar whose cell shows `15`,
-  `abx snapshot --find "February 15"` lists `- button "Choose Monday, February 15th, 2027" [e220]`. A day you
-  cannot pick is marked `(disabled)`. To reach another month, click the calendar's Next (or Previous) month button,
+  `abx snapshot --find "February 15"` lists the day's cell, then its button indented under it:
+  `- gridcell "Choose Monday, February 15th, 2027" [e219]` and `- button "Choose Monday, February 15th, 2027" [e220]`.
+  Click the button's ref. On such a calendar, a day you cannot pick shows `(disabled)` only on its button line
+  (`- button "Not available Thursday, December 17th, 2026" (disabled) [e94]`), and its gridcell line has no mark.
+  A click on that day can still print `ok` while the page ignores it.
+  To reach another month, click the calendar's Next (or Previous) month button,
   then `snapshot` again before you click a day: a calendar can reuse its day buttons for the new month, so a ref
   from before the change can click another date and still print `ok`. For a range, click the first day, then the
   last; the calendar may close after the last. Then `abx snapshot` and read the dates the page took from the
