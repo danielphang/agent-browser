@@ -4312,3 +4312,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/362-wizard-journey/r1-coder/trial.txt` and `integration.txt` (check 256).
 - **Undo.** Delete the snapshot and the Submit click after the two runs in `check_wizard`, and keep `held == []` as
   check 256's only condition.
+
+## #362: SKILL.md warns against Enter in forms in steps, with no t_abx.py check for it (2026-12-19, #362, burn-down loop 5, rf1 coder)
+- **What.** The **Forms in steps** pattern in `skills/browser/SKILL.md` says to click Next to go to the next step,
+  never `abx press Enter`, because Enter in a field can send the whole form from an earlier step and skip the review
+  page. The verifier's optional `t_abx.py` check for Enter on step 2 of `wizard.html` was not added.
+- **Why.** With step 2 of `wizard.html` complete, Enter in `Tell us where` sent the form to `wizard-done.html`.
+  Whether Enter sends a form depends on the page's form and Chrome; abx only presses the key, so a check would test
+  the fixture and Chrome.
+- **Evidence.** `evidence/issues/362-wizard-journey/r1-verifier/paths.txt` (PATH2) and `rf1-coder/repro-v1.txt`.
+- **Undo.** Add a `t_abx.py` check that presses Enter in `Tell us where` on a complete step 2 of `wizard.html`
+  and expects a GET for `wizard-done.html`.

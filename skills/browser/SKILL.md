@@ -103,7 +103,9 @@ Common page patterns:
   dropdown after United States or a text box after Other, so `abx snapshot` after each `select` or click on a
   choice. A field the site checks when you leave it shows its error a moment later: after `type`, `abx press Tab`,
   then `abx snapshot`. The message is listed as text on the line under the field, which may be marked `(invalid)`.
-  Read the review page with `abx text` and stop there: Submit is a commit, so ask the user (Rules, Autonomy).
+  To go to the next step, click Next, never `abx press Enter`: Enter in a field can send the whole form from an
+  earlier step and skip the review page. Read the review page with `abx text` and stop there: Submit is a commit,
+  so ask the user (Rules, Autonomy).
 
 Example (illustrative refs):
 ```
