@@ -1,0 +1,14 @@
+$ git merge-base HEAD origin/main
+6d55cbdd5df53d27079f532ff363cbbdca4bbc42
+$ git log --merges --oneline origin/main..HEAD
+exit 0
+$ git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py
+exit 0 (empty above = untouched since the tests commit)
+$ git show 8587327d --numstat -- abx/tests stealth-check/t_abx.py
+70	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD --numstat -- abx/tests stealth-check/t_abx.py
+70	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git diff --stat origin/main...HEAD -- abx/
+exit 0 (empty = no abx change)
