@@ -1,0 +1,27 @@
+# #311 r1 coder: main (319c655c, git archive) vs branch (tests 5959cddf + implementation), same pages and texts,
+# run back to back by regress.py: throwaway Chrome on CDP 9341 (fresh profile), stealth-check/server.py on 8775,
+# 3 fresh loads per case, screen locked (screen-state.txt). Raw: regress-main.txt, regress-branch.txt.
+# right = exit 0, `ok` and the value the text names; for a text that names no value the field can hold (want None),
+# right = exit 1 with an error line (no `ok`).
+field          text                     names               main branch  main -> value || branch -> value
+Season         03/2028                  2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Season         3/2028                   2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Season         March 2028               2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Local when     02/16/2029 10:30 AM      2029-02-16T10:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T10:30
+Local when     02/16/2029, 10:30 AM     2029-02-16T10:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T10:30
+Local when     2/16/2029 10:30 PM       2029-02-16T22:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T22:30
+Local when     021620291030AM           None               0/3   3/3   ok -> 202910-02-16T03:00 || error: the Minutes part of e2202 shows "00" after "0AM" was  -> 202910-02-16T03:00; error: the Minutes part of e2324 shows "00" after "0AM" was  -> 202910-02-16T03:00; error: the Minutes part of e2446 shows "00" after "0AM" was  -> 202910-02-16T03:00
+Week no        05/2028                  2028-W05           3/3   3/3   ok -> 2028-W05 || ok -> 2028-W05
+Rtl date       02/16/2029               2029-02-16         3/3   3/3   ok -> 2029-02-16 || ok -> 2029-02-16
+Narrow date    02/16/2029               2029-02-16         3/3   3/3   ok -> 2029-02-16 || ok -> 2029-02-16
+Nomonth date   16/2029                  2029-01-16         3/3   3/3   ok -> 2029-01-16 || ok -> 2029-01-16
+Hidmonth date  16/2029                  2029-01-16         3/3   3/3   ok -> 2029-01-16 || ok -> 2029-01-16
+Noedit date    02/16/2029               2029-02-16         0/3   0/3   ok -> 2027-01-02 || error: no part of e4157 has focus (typed "") -> 2027-01-02; error: no part of e4209 has focus (typed "") -> 2027-01-02; error: no part of e4263 has focus (typed "") -> 2027-01-02
+Nohour time    10:30 PM                 22:30              0/3   0/3   ok -> 22:10 || error: e4328 has no part after AM/PM for "PM" -> 10:10; error: e4382 has no part after AM/PM for "PM" -> 10:10; error: e4436 has no part after AM/PM for "PM" -> 10:10
+Tee date       02/16/2029               2029-02-16         3/3   3/3   ok -> 2029-02-16 || ok -> 2029-02-16
+Tee date       1/5/2028                 2028-01-05         0/3   3/3   ok -> 0028-12-20 || ok -> 2028-01-05
+Tee date       16/02/2029               None               0/3   3/3   ok -> 2029-12-02 || error: the Month part of e5032 shows "12" after "16" was typ -> 2029-12-02; error: the Month part of e5124 shows "12" after "16" was typ -> 2029-12-02; error: the Month part of e5218 shows "12" after "16" was typ -> 2029-12-02
+Tee date       02/16/2029 10:30         None               0/3   3/3   ok -> 275760-02-16 || error: e5312 has no part after Year for "10:30" -> 2029-02-16; error: e5406 has no part after Year for "10:30" -> 2029-02-16; error: e5500 has no part after Year for "10:30" -> 2029-02-16
+Tee time       10:30 PM                 22:30              3/3   3/3   ok -> 22:30 || ok -> 22:30
+Tee when       02/16/2029 10:30 AM      2029-02-16T10:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T10:30
+cases where main is right more often than the branch: none

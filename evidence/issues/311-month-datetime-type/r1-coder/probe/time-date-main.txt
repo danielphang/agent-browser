@@ -1,0 +1,101 @@
+abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-319c655c/abx
+$ abx open http://127.0.0.1:8775/dates.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/dates.html title=dates
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-319c655c/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/dates.html · dates
+- heading "Dates page" [e8]
+- Date "Tee date" = "2027-01-02" [e2]
+  - spinbutton "Month Month" = "1" [e58]
+  - StaticText "/" [e12]
+  - spinbutton "Day Day" = "2" [e60]
+  - StaticText "/" [e14]
+  - spinbutton "Year Year" = "2027" [e62]
+  - button "Show date picker Show date picker" [e45]
+- Date "Return date" [e3]
+  - spinbutton "Month Month" = "0" [e65]
+  - StaticText "/" [e17]
+  - spinbutton "Day Day" = "0" [e67]
+  - StaticText "/" [e19]
+  - spinbutton "Year Year" = "0" [e69]
+  - button "Show date picker Show date picker" [e47]
+- InputTime "Tee time" = "07:05" [e22]
+  - spinbutton "Hours Hours" = "7" [e72]
+  - StaticText ":" [e24]
+  - spinbutton "Minutes Minutes" = "5" [e74]
+  - spinbutton "AM/PM AM/PM" = "1" [e76]
+  - button "Show time picker Show time picker" [e49]
+- DateTime "Season" = "2027-01" [e4]
+  - spinbutton "Month Month" = "1" [e79]
+  - spinbutton "Year Year" = "2027" [e81]
+  - button "Show month picker Show month picker" [e51]
+- DateTime "Tee when" = "2027-01-02T07:05" [e32]
+  - spinbutton "Month Month" = "1" [e84]
+  - StaticText "/" [e34]
+  - spinbutton "Day Day" = "2" [e86]
+  - StaticText "/" [e36]
+  - spinbutton "Year Year" = "2027" [e88]
+  - StaticText "," [e38]
+  - spinbutton "Hours Hours" = "7" [e90]
+  - StaticText ":" [e40]
+  - spinbutton "Minutes Minutes" = "5" [e92]
+  - spinbutton "AM/PM AM/PM" = "1" [e94]
+  - button "Show local date and time picker Show local date and time picker" [e53]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-319c655c/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e22 01/15/2028 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8775/dates.html title=dates
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-319c655c/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/dates.html · dates
+- heading "Dates page" [e8]
+- Date "Tee date" = "2027-01-02" [e2]
+  - spinbutton "Month Month" = "1" [e58]
+  - StaticText "/" [e12]
+  - spinbutton "Day Day" = "2" [e60]
+  - StaticText "/" [e14]
+  - spinbutton "Year Year" = "2027" [e62]
+  - button "Show date picker Show date picker" [e45]
+- Date "Return date" [e3]
+  - spinbutton "Month Month" = "0" [e65]
+  - StaticText "/" [e17]
+  - spinbutton "Day Day" = "0" [e67]
+  - StaticText "/" [e19]
+  - spinbutton "Year Year" = "0" [e69]
+  - button "Show date picker Show date picker" [e47]
+- InputTime "Tee time" = "13:15" [e22]
+  - spinbutton "Hours Hours" = "1" [e72]
+  - StaticText ":" [e24]
+  - spinbutton "Minutes Minutes" = "15" [e74]
+  - spinbutton "AM/PM AM/PM" = "2" (focused) [e76]
+  - button "Show time picker Show time picker" [e49]
+- DateTime "Season" = "2027-01" [e4]
+  - spinbutton "Month Month" = "1" [e79]
+  - spinbutton "Year Year" = "2027" [e81]
+  - button "Show month picker Show month picker" [e51]
+- DateTime "Tee when" = "2027-01-02T07:05" [e32]
+  - spinbutton "Month Month" = "1" [e84]
+  - StaticText "/" [e34]
+  - spinbutton "Day Day" = "2" [e86]
+  - StaticText "/" [e36]
+  - spinbutton "Year Year" = "2027" [e88]
+  - StaticText "," [e38]
+  - spinbutton "Hours Hours" = "7" [e90]
+  - StaticText ":" [e40]
+  - spinbutton "Minutes Minutes" = "5" [e92]
+  - spinbutton "AM/PM AM/PM" = "1" [e94]
+  - button "Show local date and time picker Show local date and time picker" [e53]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-319c655c/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+RESULTS  (field, text, exit, first line, value after, value the text names)
+('Tee time', '01/15/2028', 0, ['ok'], '13:15', None)
