@@ -329,10 +329,7 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if it is still not in an editable
   element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
-  switch, tab), or focus in an editor (contenteditable) whose caret sits in a `contenteditable=false` part, such as a
-  mention chip the click landed on, where no key inserts text (`a part of the field that takes no text`, #228; the
-  caret is read from the editor's own root, since the document reports a caret inside a shadow root as the host's
-  position) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
+  switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace);
   without `--clear`, when the focused field holds text, the chord `END_KEY_JS` names, so the text is appended wherever
   the click put the caret (#170): `Meta+ArrowRight` (`moveToRightEndOfLine`) in a text, search, url, tel, email,
@@ -344,7 +341,12 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
   TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
   `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
-  error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
+  error (exit 2). When the clear or the chord leaves the caret in a `contenteditable=false` part of the focused editor,
+  such as a mention chip the click landed on, Chrome inserts no key there, though a page may insert the keys itself:
+  the keys go out, and if the editor's text reads the same after the last key, exit 1 `nothing typed (focus is on a
+  part of the field that takes no text)` (`CHIP_CARET_JS`, #228; the caret is read from the editor's own root, since
+  the document reports a caret inside a shadow root as the host's position). With `--settle`, settle after the last
+  key as `press` does (`nav_s` 1.5 s), so the next snapshot
   shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
   about 1.5 s per `type` (DECISIONS.md, #345).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, Delete (`code:"Delete"`, keyCode 46), ArrowUp/Down/Left/Right, PageDown/Up,

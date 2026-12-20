@@ -4579,6 +4579,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   chip, and abx can read it before any key, so a refusal sends the page no key. A compare after typing would first
   send the keys into the chip. A page that drops text for another reason, such as a cancelled `beforeinput` or a full
   field, is outside this change. To undo, revert the #228 squash commit.
+  > Superseded in rf1: the keys go out, and `type` refuses after them when the editor's text did not change. See
+  > "#228 rf1 coder" below.
 - **Decided without the user: no second click.** `type` does not click again elsewhere in the field. The error names
   the case, and SKILL.md says to run the same `type` again, because each click lands at a new random point in the
   field. In the branch's 10 runs on the Chip field, 6 typed and 4 refused. On chip.html's Reply field, whose chip
@@ -4592,3 +4594,36 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r1-coder/tests-diff.txt`). Added lines need no ruling.
 - **Evidence.** `r1-coder/repro/` (the reproduction and the shadow-root spike), `r1-coder/red.txt`,
   `r1-coder/green-checks.txt`, `r1-coder/main-vs-branch.txt`, `r1-coder/integration.txt`.
+
+## #228 rf1 coder: send the keys into a chip, and refuse after them when the text did not change (2026-12-20, #228, burn-down loop 5, rf1 coder)
+- **What.** `FOCUS_JS` is main's again. After the end chord (or the clear), `type` asks `CHIP_CARET_JS` for the focused
+  editor's text when its caret sits in a `contenteditable=false` part, such as a mention chip. The keys then go out as
+  on main. When the caret sat in such a part and the editor's text reads the same after the last key, `type` exits 1
+  `nothing typed (focus is on a part of the field that takes no text)`. Otherwise it prints `ok` as main does.
+- **Why.** The r1 verifier's keyins editor inserts each printable key itself from keydown (V228-1,
+  `evidence/issues/228-chip-type-drop/r1-verifier/tally.txt`). With the caret in its chip, main typed ` yo` in 10 of
+  10 loads, and r1's check before the keys refused in 10 of 10 with no key sent. The reproduction at r1's head repeats
+  it: main 3 of 3 typed, the branch 3 of 3 refused (`rf1-coder/repro/`). Only the editor's text after the keys tells
+  that page from chip.html's Reply, where Chrome inserts nothing.
+- **Decided without the user: the compare runs only with the caret in such a part.** The issue suggests comparing the
+  text after typing into any contenteditable. Elsewhere, `type` behaves as on main, so an editor that renders typed
+  text late is never refused. A page that drops the text with the caret in editable text, such as a cancelled
+  `beforeinput`, still prints `ok`, as on main.
+- **Cost.** A refused `type` now sends its keys into the chip, as main did. The page sees them, and the text does not
+  change.
+- **SKILL.md (V228-2).** After this error, run the same `type` once more. A second refusal means stop and report it:
+  on an editor whose chip covers the band a click lands in, every `type` refuses (r1 verifier: Mid, Lead and Clear 5
+  of 5; integration check 266, Reply and Shadow reply 3 of 3).
+- **Not a tell.** No new CDP method and no new input. `CHIP_CARET_JS` runs in the isolated world `type` already uses,
+  before the first key and after the last.
+- **Test files, for the r2 verifier's ruling.** The rf1 tests commit adds check 269 (Keys, a field on chip.html that
+  inserts keys from keydown), its fixture lines and two unit tests in `abx/tests/test_type.py`, plus one added line in
+  that file's `FakeCDP` (`CHIP_CARET_JS` answers None). It changes five lines of `stealth-check/t_abx.py`: the
+  `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines of the `ALL_CHECKS[268]` text
+  (`with no key and the field unchanged` → `once the page has seen the keys, with the field unchanged`), and the two
+  assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""` → `" yo"` in check 268). Each
+  still requires exit 1, the same error line and the field unchanged.
+- **Evidence.** `rf1-coder/repro/` (V228-1 and V228-2 at r1's head), `rf1-coder/red/` (the new tests at r1's code:
+  unit 2 failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`, `rf1-coder/unit.txt`,
+  `rf1-coder/integration.txt`, `rf1-coder/hunt/` (main vs branch on the r1 verifier's hunt page).
+- **Undo.** Revert the #228 squash commit.
