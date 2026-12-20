@@ -4371,3 +4371,58 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   matches the code. The case's setup and its two asserts are unchanged, and it passes at HEAD
   (`r1-verifier/unit.txt`).
 - **Undo.** Revert the #312 squash commit.
+
+## #336: a new tab whose page has not arrived is still loading, not about:blank (2026-12-20, #336, burn-down loop 5, r1 coder)
+- **What.** When a page reads as about:blank, `Tab.location` reads the tab's history entry, as it already did for
+  Chrome's error page, and gives that entry's URL. A new tab whose first page has not arrived has an entry with no
+  URL, so its url is "". The act then prints `url=? (page still loading; run snapshot)`. The `new tab:` line, and the
+  `closed tab:` line of `back`, fall back to the URL Chrome listed the tab at when abx adopted it, which is the URL
+  the tab is loading. Chrome lists a tab a page script opened at "" from the start, so there both lines print `?`, as
+  `url=?` does (fix wave rf1; in round r1 both lines named no URL). `snapshot` and `text` exit 1 when the url is "", with
+  `error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment;
+  abx back closes a tab a link opened`.
+- **Why.** Chrome answers reads in a new tab's empty first document at once. It holds them only in a tab whose page
+  has committed (#235). On main, a click on a target=_blank link to a page its site sent after 20 s printed
+  `new tab: about:blank` and `url=about:blank title=`, and the next snapshot printed `about:blank · `. abx's own fresh
+  window, and a popup its opener wrote into, have the history entry about:blank, so they read as before.
+- **Changed behaviour.** A new tab whose link answers 204 No Content never commits a page, and Chrome keeps the same
+  empty document and history entry there, so abx cannot tell it from a tab whose page is on its way. `snapshot` and
+  `text` there give the error above, which names both and says `abx back` closes the tab; main said about:blank, and
+  round r1 said only that the site had not answered yet. `snapshot` and `text` give that error whenever the page's url
+  stays unreadable for 5 s. For `text` that includes a page Chrome holds for a pending navigation (#235), where main
+  printed `ok` and no text. `snapshot` exits 1 there from its AX read, with the #235 message.
+- **Not a tell.** No new CDP method. `Page.getNavigationHistory` is on the allowlist, and Chrome answers it at once
+  even while it holds the page's calls (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.txt`, G).
+  abx now also sends it when a page reads as about:blank.
+- **Test files.** Two existing test files gained lines and lost none. The fake tab in `test_open_url.py` answers
+  `Page.getNavigationHistory`, which the fix sends for `open about:blank`; that fake accepted only evals before.
+  `test_slow_page.py` has a new case for `text` on a held page. Added lines need no ruling.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-coder/repro/main-vs-branch.txt` (summary of
+  `probe-main-pending.txt`, `probe-main-edges.txt` and `probe-branch.txt`), `r1-coder/red.txt`,
+  `r1-coder/red-text-held.txt`, and for the script-opened tab and the 204 tab `r1-verifier/repro/vprobe-branch.txt`
+  and `rf1-coder/red.txt`.
+- **Undo.** Revert the #336 squash commit.
+
+## Ruling: #336 moved one assert out of an existing test_slow_page.py case (2026-12-20, #336, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `910c3b66`, `abx/tests` and `stealth-check/t_abx.py` gain 103 lines and lose none, and
+  the branch has no merge commits. Commit `ec531b80` (r1) inserted `test_text_of_a_page_still_on_its_way_says_it_is_still_loading`
+  above the last line of `test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading`, so that line,
+  `assert "not responding" not in out[0]`, now ends the new `text` case and no longer checks `snapshot`. The diff
+  shows only added lines, but the older case lost an assert
+  (`evidence/issues/336-newtab-about-blank/r2-verifier/tests-untouched.txt`). Accepted.
+- **Why.** The older case still asserts exit 1 and that the error starts with `error: the page is still loading`.
+  The message it guarded against starts `error: page not responding`, so the remaining assert already rules it out.
+  Both cases pass at `37c6978d` (`r2-verifier/unit.txt`). Putting the line back in the older case adds one line and
+  needs no ruling; the r2 verifier proposed it as a follow-up.
+- **Undo.** Revert the #336 squash commit.
+
+## #336: open nits go to a follow-up issue at the merge (2026-12-20, #336, burn-down loop 5, gatekeeper)
+- **What.** PR #414 merges with six nits open and no blocking or should-fix finding: the moved `not responding`
+  assert in `test_slow_page.py` (r2 verifier), the two messages for one held page (R2-1), the slow-download note in
+  SKILL.md (V3), and the review nits RV1 to RV3. The follow-up issue (#416) lists each with its claim, evidence path
+  and suggested fix. The review nit on stale report tables (RV4) is fixed: the gatekeeper regenerated `REPORT.md`.
+- **Why.** The loop cap was not reached, and the merge rule sends only should-fix findings to a fix wave. A wave for
+  nits alone would rerun the verifier and reviewer rounds for wording and docstrings.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-gatekeeper/gates.txt`, `r2-verifier/verdict.json`,
+  `r1-review/verdict.json`.
+- **Undo.** Fix the items in the follow-up issue (#416).

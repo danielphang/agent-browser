@@ -670,9 +670,11 @@ class Tab:
 
     async def location(self):
         """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
-        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain."""
+        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain. A tab
+        whose first page has not arrived reads as about:blank (Chrome answers there instead of holding the read) and
+        its history entry has no URL yet, so its url is "", as on a page still loading (#336)."""
         url, title = await self.read("[location.href, document.title]", ["", ""])
-        if url.startswith("chrome-error:"):
+        if url.startswith("chrome-error:") or url == "about:blank":
             h = await self.send("Page.getNavigationHistory")
             url = h["entries"][h["currentIndex"]]["url"]
         return [url, title]

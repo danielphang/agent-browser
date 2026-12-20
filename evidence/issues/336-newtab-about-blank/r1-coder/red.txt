@@ -1,0 +1,87 @@
+# red run: cd abx && uv run pytest -q tests/test_new_tab_loading.py, on main b9638e64 plus the tests only (no fix)
+FFFFF..                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_click_that_opens_a_tab_whose_page_has_not_arrived_says_it_is_still_loading _
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b3fcea0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b35aa50>
+
+    def test_click_that_opens_a_tab_whose_page_has_not_arrived_says_it_is_still_loading(fake_chrome, capsys):
+        """The issue's flow: the act names the URL the new tab is loading and ends with the url=? line, not about:blank."""
+        fake_chrome({"A": opener()})
+        code, out = run_abx(["click", "10,10"], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+>       assert f"new tab: {SLOW}" in out
+E       AssertionError: assert 'new tab: http://127.0.0.1:8771/slow20' in ['ok', 'new tab: about:blank', 'url=about:blank title=']
+
+tests/test_new_tab_loading.py:152: AssertionError
+_ test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading[snapshot] _
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b42a980>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b3a1d10>
+command = 'snapshot'
+
+    @pytest.mark.parametrize("command", ["snapshot", "text"])
+    def test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading(fake_chrome, capsys, command):
+        """The next command in that tab: the empty document is not the page (main: exit 0 with `about:blank · `)."""
+        fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+        code, out = run_abx([command], capsys)
+>       assert code == 1, out
+E       AssertionError: ['ok', 'about:blank · ']
+E       assert 0 == 1
+
+tests/test_new_tab_loading.py:162: AssertionError
+_ test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading[text] _
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b42b7e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b41ce10>
+command = 'text'
+
+    @pytest.mark.parametrize("command", ["snapshot", "text"])
+    def test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading(fake_chrome, capsys, command):
+        """The next command in that tab: the empty document is not the page (main: exit 0 with `about:blank · `)."""
+        fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+        code, out = run_abx([command], capsys)
+>       assert code == 1, out
+E       AssertionError: ['ok', '']
+E       assert 0 == 1
+
+tests/test_new_tab_loading.py:162: AssertionError
+_ test_back_from_a_tab_whose_page_has_not_arrived_closes_it_and_names_the_page_it_was_loading _
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b42a340>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b3c6520>
+
+    def test_back_from_a_tab_whose_page_has_not_arrived_closes_it_and_names_the_page_it_was_loading(fake_chrome, capsys):
+        """Chrome lists the tab at "" once abx has read it, so the name comes from where the click left it."""
+        fake = fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+        fake.tabs["N"].read = True
+        code, out = run_abx(["back"], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+>       assert f"closed tab: {SLOW}" in out
+E       AssertionError: assert 'closed tab: http://127.0.0.1:8771/slow20' in ['ok', 'closed tab: about:blank', 'url=http://127.0.0.1:8771/blank.html title=Blank']
+
+tests/test_new_tab_loading.py:172: AssertionError
+____________________ test_the_page_is_read_once_it_arrives _____________________
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b42afc0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b3c7a80>
+
+    def test_the_page_is_read_once_it_arrives(fake_chrome, capsys):
+        """The click, then snapshot while the page is on its way, then snapshot once it has arrived."""
+        fake = fake_chrome({"A": opener()}, arrive_s=None)
+        run_abx(["click", "10,10"], capsys)
+        code, out = run_abx(["snapshot"], capsys)
+>       assert code == 1 and out[0].startswith(STILL_LOADING), out
+E       AssertionError: ['ok', 'about:blank · ']
+E       assert (0 == 1)
+
+tests/test_new_tab_loading.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_new_tab_loading.py::test_click_that_opens_a_tab_whose_page_has_not_arrived_says_it_is_still_loading
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading[snapshot]
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading[text]
+FAILED tests/test_new_tab_loading.py::test_back_from_a_tab_whose_page_has_not_arrived_closes_it_and_names_the_page_it_was_loading
+FAILED tests/test_new_tab_loading.py::test_the_page_is_read_once_it_arrives
+5 failed, 2 passed in 9.98s
+exit=1

@@ -1,0 +1,21 @@
+# red: test_slow_page.py with the added #336 text case, run on the tree at 9df696bc (before the fix; extracted with git archive into a scratch folder)
+# cd <scratch>/abx && uv run pytest -q tests/test_slow_page.py -k text_of_a_page_still
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_text_of_a_page_still_on_its_way_says_it_is_still_loading _________
+
+fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x108f4dda0>
+capsys = <_pytest.capture.CaptureFixture object at 0x108ebe7b0>
+
+    def test_text_of_a_page_still_on_its_way_says_it_is_still_loading(fake_chrome, capsys):
+        """#336: `text` reads no url there, as `snapshot` does; main printed `ok` and no text."""
+        fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
+        code, out = run_abx(["text"], capsys)
+>       assert code == 1
+E       assert 0 == 1
+
+tests/test_slow_page.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_text_of_a_page_still_on_its_way_says_it_is_still_loading
+1 failed, 9 deselected in 10.35s
+pytest exit=1

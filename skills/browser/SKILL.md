@@ -180,7 +180,9 @@ the user to check the download in the agent window). A link that downloads throu
 saves the file with no `download:` line and the same `url=`: don't click it again; ask the user to check their
 downloads. `url=? (page still loading; run
 snapshot)` replaces the url line when the page was still loading after the action (a site that takes over 15 s to
-answer makes the act take that long too) — the action itself happened; don't repeat it, just snapshot.
+answer makes the act take that long too; after a click that opened a new tab, the act does not wait for that tab's
+page, and `new tab:` names the URL it is loading, or `?` when Chrome does not show that URL, as for a tab a page
+script opened) — the action itself happened; don't repeat it, just snapshot.
 
 ## Commands
 
@@ -367,6 +369,10 @@ that opened it),
 `open` it got no answer from in 30 s, or a command while a page is still on its way; the page still comes. Don't
 repeat an act; snapshot, or `abx wait --text "<expected>"`, in a moment. If it still says so after a minute or two,
 the site is not answering: `abx open` the URL from your last `url=` line to leave it, and tell the user.)
+`snapshot` and `text` say `error: the page is still loading, or the link that opened this tab led to no page — …`
+when the tab has no page to read: its page is on its way, as above, or the link that opened the tab got no page (a
+link answered with 204 No Content). Snapshot again in a moment; if it still says so in a tab a link opened, `abx back`
+closes that tab.
 
 ## Rules
 

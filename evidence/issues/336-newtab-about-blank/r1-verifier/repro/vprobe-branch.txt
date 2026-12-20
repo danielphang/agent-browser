@@ -1,0 +1,463 @@
+# tree /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v336/branch/abx (818dfc83); cases ['blank', 'arrive', 'leave', 'jsopen', 'opener', 'openset', 'openempty', 'linkblank', 'download', 'dlslow', 'refused', 'nocontent', 'aboutblank', 'fresh']
+
+## case blank
+  [server] GET /blank
+$ abx open SITE/blank  [exit 0] [3.9s]
+ok
+url=SITE/blank title=/blank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/blank · /blank
+- StaticText "page /blank" [e4]
+- link "New tab page" [e5] -> SITE/slow20
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.3s]
+ok
+new tab: SITE/slow20
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/blank · /blank
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: SITE/slow20
+url=SITE/blank title=/blank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/blank · /blank
+- StaticText "page /blank" [e4]
+- link "New tab page" (focused) [e5] -> SITE/slow20
+
+## case arrive
+  [server] GET /blank
+$ abx open SITE/blank  [exit 0] [1.2s]
+ok
+url=SITE/blank title=/blank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/blank · /blank
+- StaticText "page /blank" [e4]
+- link "New tab page" [e5] -> SITE/slow20
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.3s]
+ok
+new tab: SITE/slow20
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+  [raw after 21 s] target url='SITE/slow20' title='/slow20'; history currentIndex=0 entries=['SITE/slow20']
+$ abx snapshot  [exit 0] [0.2s]
+ok
+SITE/slow20 · /slow20
+- StaticText "page /slow20" [e3]
+$ abx text  [exit 0] [0.1s]
+ok
+page /slow20
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/blank · /blank
+  - SITE/slow20 · /slow20 (current)
+
+## case leave
+  [server] GET /blank
+$ abx open SITE/blank  [exit 0] [1.2s]
+ok
+url=SITE/blank title=/blank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/blank · /blank
+- StaticText "page /blank" [e4]
+- link "New tab page" [e5] -> SITE/slow20
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: SITE/slow20
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+  [server] GET /done
+$ abx open SITE/done  [exit 0] [1.1s]
+ok
+url=SITE/done title=/done
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/done · /done
+- StaticText "page /done" [e3]
+
+## case jsopen
+  [server] GET /jsopen
+$ abx open SITE/jsopen  [exit 0] [1.2s]
+ok
+url=SITE/jsopen title=/jsopen
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/jsopen · /jsopen
+- StaticText "page /jsopen" [e4]
+- button "New tab page" [e5]
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: 
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/jsopen · /jsopen
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: 
+url=SITE/jsopen title=/jsopen
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/jsopen · /jsopen
+- StaticText "page /jsopen" [e4]
+- button "New tab page" (focused) [e5]
+
+## case opener
+  [server] GET /opener
+$ abx open SITE/opener  [exit 0] [1.2s]
+ok
+url=SITE/opener title=/opener
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/opener · /opener
+- StaticText "page /opener" [e4]
+- link "New tab page" [e5] -> SITE/slow20
+  [server] GET /slow20
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: SITE/slow20
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/opener · /opener
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: SITE/slow20
+url=SITE/opener title=/opener
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/opener · /opener
+- StaticText "page /opener" [e4]
+- link "New tab page" (focused) [e5] -> SITE/slow20
+
+## case openset
+  [server] GET /openset
+$ abx open SITE/openset  [exit 0] [1.2s]
+ok
+url=SITE/openset title=/openset
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/openset · /openset
+- StaticText "page /openset" [e4]
+- button "New tab page" [e5]
+  [server] GET /slow20
+$ abx click e5  [exit 0] [5.5s]
+ok
+new tab: about:blank
+url=about:blank title=
+  [raw after click] target url='about:blank' title='about:blank'; history currentIndex=0 entries=['about:blank']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/openset · /openset
+  - about:blank · about:blank (current)
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.1s]
+ok
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: about:blank
+url=SITE/openset title=/openset
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/openset · /openset
+- StaticText "page /openset" [e4]
+- button "New tab page" (focused) [e5]
+
+## case openempty
+  [server] GET /openempty
+$ abx open SITE/openempty  [exit 0] [1.2s]
+ok
+url=SITE/openempty title=/openempty
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/openempty · /openempty
+- StaticText "page /openempty" [e4]
+- button "New tab page" [e5]
+$ abx click e5  [exit 0] [5.6s]
+ok
+new tab: about:blank
+url=about:blank title=
+  [raw after click] target url='about:blank' title='about:blank'; history currentIndex=0 entries=['about:blank']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/openempty · /openempty
+  - about:blank · about:blank (current)
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.1s]
+ok
+$ abx back  [exit 0] [0.3s]
+ok
+closed tab: about:blank
+url=SITE/openempty title=/openempty
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/openempty · /openempty
+- StaticText "page /openempty" [e4]
+- button "New tab page" (focused) [e5]
+
+## case linkblank
+  [server] GET /linkblank
+$ abx open SITE/linkblank  [exit 0] [1.2s]
+ok
+url=SITE/linkblank title=/linkblank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/linkblank · /linkblank
+- StaticText "page /linkblank" [e4]
+- link "New tab page" [e5] -> about:blank
+$ abx click e5  [exit 0] [5.6s]
+ok
+new tab: about:blank
+url=about:blank title=
+  [raw after click] target url='about:blank' title='about:blank'; history currentIndex=0 entries=['about:blank']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/linkblank · /linkblank
+  - about:blank · about:blank (current)
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.1s]
+ok
+$ abx back  [exit 0] [0.3s]
+ok
+closed tab: about:blank
+url=SITE/linkblank title=/linkblank
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/linkblank · /linkblank
+- StaticText "page /linkblank" [e4]
+- link "New tab page" (focused) [e5] -> about:blank
+
+## case download
+  [server] GET /download
+$ abx open SITE/download  [exit 0] [1.2s]
+ok
+url=SITE/download title=/download
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/download · /download
+- StaticText "page /download" [e4]
+- link "New tab page" [e5] -> SITE/file
+  [server] GET /file
+$ abx click e5  [exit 0] [2.5s]
+ok
+url=SITE/download title=/download
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/download · /download (current)
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/download · /download
+- StaticText "page /download" [e4]
+- link "New tab page" (focused) [e5] -> SITE/file
+$ abx text  [exit 0] [0.1s]
+ok
+page /download
+
+New tab page
+$ abx back  [exit 0] [1.1s]
+ok
+url=about:blank title=
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+
+## case dlslow
+  [server] GET /dlslow
+$ abx open SITE/dlslow  [exit 0] [1.2s]
+ok
+url=SITE/dlslow title=/dlslow
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/dlslow · /dlslow
+- StaticText "page /dlslow" [e4]
+- link "New tab page" [e5] -> SITE/fileslow
+  [server] GET /fileslow
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: SITE/fileslow
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/dlslow · /dlslow
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx tabs  [exit 0] [0.1s]
+ok
+closed tab: SITE/fileslow
+- SITE/dlslow · /dlslow (current)
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/dlslow · /dlslow
+- StaticText "page /dlslow" [e4]
+- link "New tab page" (focused) [e5] -> SITE/fileslow
+$ abx back  [exit 0] [1.1s]
+ok
+url=about:blank title=
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+
+## case refused
+  [server] GET /refused
+$ abx open SITE/refused  [exit 0] [1.2s]
+ok
+url=SITE/refused title=/refused
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/refused · /refused
+- StaticText "page /refused" [e4]
+- link "New tab page" [e5] -> http://127.0.0.1:8799/x
+$ abx click e5  [exit 0] [3.5s]
+ok
+new tab: http://127.0.0.1:8799/x
+url=http://127.0.0.1:8799/x title=127.0.0.1
+load failed: ERR_CONNECTION_REFUSED
+  [raw after click] target url='http://127.0.0.1:8799/x' title='127.0.0.1'; history currentIndex=0 entries=['http://127.0.0.1:8799/x']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/refused · /refused
+  - http://127.0.0.1:8799/x · 127.0.0.1 (current)
+$ abx snapshot  [exit 0] [0.1s]
+ok
+http://127.0.0.1:8799/x · 127.0.0.1
+- heading "This site can’t be reached" [e3]
+- StaticText "127.0.0.1" [e6]
+- StaticText "refused to connect." [e7]
+- StaticText "Try:" [e9]
+- StaticText "Checking the connection" [e12]
+- link "Checking the proxy and the firewall" [e14] -> chrome-error://chromewebdata/#buttons
+- StaticText "ERR_CONNECTION_REFUSED" [e16]
+- button "Reload" [e17]
+- button "Details" [e19]
+$ abx text  [exit 0] [0.1s]
+ok
+This site can’t be reached
+
+127.0.0.1 refused to connect.
+
+Try:
+
+Checking the connection
+Checking the proxy and the firewall
+ERR_CONNECTION_REFUSED
+Reload
+Details
+$ abx back  [exit 0] [0.2s]
+ok
+closed tab: http://127.0.0.1:8799/x
+url=SITE/refused title=/refused
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/refused · /refused
+- StaticText "page /refused" [e4]
+- link "New tab page" (focused) [e5] -> http://127.0.0.1:8799/x
+
+## case nocontent
+  [server] GET /nocontent
+$ abx open SITE/nocontent  [exit 0] [1.2s]
+ok
+url=SITE/nocontent title=/nocontent
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/nocontent · /nocontent
+- StaticText "page /nocontent" [e4]
+- link "New tab page" [e5] -> SITE/204
+  [server] GET /204
+$ abx click e5  [exit 0] [3.6s]
+ok
+new tab: SITE/204
+url=? (page still loading; run snapshot)
+  [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+$ abx tabs  [exit 0] [0.1s]
+ok
+- SITE/nocontent · /nocontent
+  -  ·  (current)
+$ abx snapshot  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx text  [exit 1] [0.1s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx back  [exit 0] [0.3s]
+ok
+closed tab: SITE/204
+url=SITE/nocontent title=/nocontent
+$ abx snapshot  [exit 0] [0.1s]
+ok
+SITE/nocontent · /nocontent
+- StaticText "page /nocontent" [e4]
+- link "New tab page" (focused) [e5] -> SITE/204
+
+## case aboutblank
+$ abx open about:blank  [exit 0] [1.2s]
+ok
+url=about:blank title=
+$ abx snapshot  [exit 0] [0.1s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.1s]
+ok
+
+## case fresh
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx snapshot  [exit 0] [0.2s]
+ok
+about:blank · 
+$ abx text  [exit 0] [0.2s]
+ok
+$ abx text  [exit 0] [0.2s]
+ok
+$ abx text  [exit 0] [0.2s]
+ok
+$ abx text  [exit 0] [0.2s]
+ok
+# downloads in the run's folder: ['v336 (1).bin', 'v336.bin']; v336* in ~/Downloads: []
+# run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v336-z1k1x7cx
