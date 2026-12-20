@@ -8,10 +8,12 @@ text unchanged. Main printed `ok` there. A page that inserts the keys itself cha
 there, as main does.
 
 The code change is a new page question, `CHIP_CARET_JS` (`abx/abx/page.py`), and three lines in `cmd_type`
-(`abx/abx/cli.py`). After the end chord or the clear, `type` asks for the focused editor's text when its caret sits in
-such a part. It sends the keys, asks again, and refuses when the text reads the same. `skills/browser/SKILL.md` and
-`DESIGN-abx.md` describe the error, and `DECISIONS.md` records the choices made without the user. No CDP method is
-added, and `type` sends the same input as main.
+(`abx/abx/cli.py`). After the end chord or the clear, every `type` asks the page for the focused editor's text, which
+the page returns only when the caret sits in such a part. `type` then sends the keys. With the caret in such a part, it
+asks again and refuses when the text reads the same. Each `type` thus asks the page one isolated-world question more
+than main (a `DOM.resolveNode` and a `Runtime.callFunctionOn`), and two more with the caret in such a part
+(`rvf1-coder/calls.txt`). No CDP method is added, and `type` sends the same input as main. `skills/browser/SKILL.md`
+and `DESIGN-abx.md` describe the error, and `DECISIONS.md` records the choices made without the user.
 
 ## Fix wave rf1
 
@@ -56,8 +58,8 @@ pass when run alone (`rf1-coder/green/integration-green.txt`) and in the full ru
 
 The rf1 tests commit (`952ec866`) and a commit that teaches `test_frames.py`'s fake page the new question (`14b4cbf1`)
 add lines, and five lines of `stealth-check/t_abx.py` change: the texts of checks 266 and 268 and the two assertions
-that expected no key on a refusal (`rf1-coder/tests-diff.txt`). They await the r2 verifier's ruling, listed in
-`DECISIONS.md` under "#228 rf1 coder".
+that expected no key on a refusal (`rf1-coder/tests-diff.txt`). The verifier (r2) ruled the five lines accepted in
+`DECISIONS.md` (`r2-verifier/tests-diff.txt`).
 
 ## Decisions made without you
 

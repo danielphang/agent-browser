@@ -1,0 +1,33 @@
+{
+  "stage": "06-code-fix",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation; no-comments",
+    "dev-skills/crisp-writing/SKILL.md and check.py",
+    "gh issue view 228 (no comments); gh pr view 419 --json body,title,commits",
+    "evidence/issues/228-chip-type-drop/r1-review/verdict.json and calls-plain-type.txt; r2-verifier/verdict.json",
+    "abx/abx/cli.py cmd_type (725-752); git diff origin/main...HEAD -- abx DESIGN-abx.md skills DECISIONS.md; abx/tests/test_type.py FakeCDP, run_type, ChipCDP",
+    "evidence/issues/228-chip-type-drop/REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d4aff52f (cd abx && uv run pytest -q): 1037 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: this wave changes only evidence/issues/228-chip-type-drop (REPORT.md and rvf1-coder/); no file under abx, stealth-check or skills and no DESIGN-abx.md, DECISIONS.md, README.md or TELLS.md line changes; the code under test is rf1's 14b4cbf1; no merge commits; the only test commits since 9d3947b0 are 952ec866 and 14b4cbf1, whose five changed t_abx.py lines the r2 verifier ruled accepted in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "this wave changes no code, test, fixture or doc (tests-diff.txt: git diff 14b4cbf1 HEAD -- abx stealth-check skills DESIGN-abx.md is empty); the code is the one rf1-coder/integration.txt and r2-verifier/integration.txt ran"
+    }
+  ],
+  "findings": [],
+  "summary": "Fixed R1-228-1 in prose; no code change. Reproduced the reviewer's claim (calls.txt, a throwaway count with each tree's own FakeCDP): a plain `type` with the caret in editable text asks CHIP_CARET_JS once at HEAD d4aff52f (12 Runtime.callFunctionOn, 12 DOM.resolveNode) and main af9ed17a asks it zero times (11 and 11); with the caret in a contenteditable=false part HEAD asks it twice (13 and 13). The first read cannot be dropped: it must run after the chord or the clear, where the caret ends up, and the compare needs the text before the keys (the reviewer's mutation that reads only after the keys fails the unit tests, r1-review/mutations.txt). The fix therefore goes in the PR body. PR #419 body: Blast Radius now says every `type` asks the page one more isolated-world question than main after the chord or the clear and before the first key (a DOM.resolveNode and a Runtime.callFunctionOn), and asks again after the keys with the caret in a contenteditable=false part; Scope says inputs, textareas and editors with the caret in editable text get the same keys and print the same result as on main; Verification's stale 'await the verifier's ruling' now says the verifier (r2) ruled the five lines accepted (pr-body-before.md, pr-body-after.md). REPORT.md's What changed states the same call counts, and its stale 'await the r2 verifier's ruling' sentence now cites the ruling. Not addressed, outside this wave's list: nits R1-228-2 (name `stuck`), R1-228-3 (unreproduced stale ref after the keys) and V2-228-1 (INTENT.md still says no key). The Gates tables in REPORT.md were not regenerated. no-comments: this wave adds no code, so nothing to review."
+}
