@@ -1,24 +1,46 @@
 # #165 A click on a card ref never presses the card's own button
 
-## Status: review fix wave done, the verifier rules next (r3vf1 coder, burn-down loop 5)
+## Status: left open as a draft, one blocking finding (gatekeeper, burn-down loop 5)
 
-This round fixes the two should-fix findings of the r3 review and changes no code under `abx/abx`
-(`r3vf1-coder/code-diff.txt`).
+The PR goes back to draft at fc77f55. The Done-when holds, every check passes, and every changed test line is ruled.
+One blocking finding from the second code review of loop 5 (review2, R4-B1) stays open, so merge rule (1) fails. The
+loop cap was not reached.
 
-- **The merge of main 319c655 (R3-S1).** Main's calendar checks (#358) took `ALL_CHECKS[250..253]`. The merge keeps
-  them there and moves the 17 #165 checks to 254-270. The verifier still has to rule on that changed test line
-  (below, and the coder's note in DECISIONS.md).
-- **The gridcell exception in DESIGN-abx.md (R3-S2).** The design now says a gridcell is part of its row, as
-  `COVER_JS` already treats it.
+- **An image card that shares its button's text presses that button (R4-B1, Severity b).** `COVER_JS` treats a
+  control with the element's name as the element itself (`abx/abx/page.py:234`). The name is the `aria-label`, else
+  `innerText`, and `innerText` leaves out images. On `samename.html`, 10 clicks per card on a fresh page each, abx
+  printed `ok` every time and pressed the card's own button: an image card holding "Add to cart" 6 of 10, an image
+  card holding an unnamed icon button 7 of 10, and a native link card holding "Buy now" 7 of 10
+  (`review2/samename-HEAD.txt`). Main 319c655 pressed them 4, 7 and 7 of 10 (`review2/samename-main.txt`). The
+  r1 verifier's V4 named the same class; the aria-label change closed it only for labelled cards.
+- **Next round: the reviewer's fix.** Keep the same-name exemption only for a non-empty name on a control that holds
+  all of the element's images, and add the three `samename.html` cards to `card.html` with a `t_abx` check that no
+  click presses their buttons (`review2/verdict.json`, R4-B1 `fix`).
 
-| check at eb311953 | result | evidence file |
+The gatekeeper's spot-check of both last verdicts is in `gatekeeper-l5/spot-check.txt`; every gate is in
+`gatekeeper-l5/gates.txt`.
+
+## Checks at the final code head
+
+Code under `abx/abx` last changed in 0c07c038. Commits after it add evidence, the merge of main 319c655 and a
+DESIGN-abx.md line.
+
+| check | result | evidence file |
 |---|---|---|
-| unit suite on the merged tree | pass, 1086 passed | `r3vf1-coder/unit.txt` |
-| integration `t_abx.py` | pass: 268 PASS, 0 FAIL, 11 results not exercised (screen locked); all 17 #165 checks and main's 4 calendar checks pass | `r3vf1-coder/integration.txt` |
-| the issue's proof (t_abx checks 254-257 on `card.html`) | pass: 8 of 8 clicks on the card, the filled card refused naming "Buy now", Add to cart pressed by its own ref | `r3vf1-coder/integration.txt` |
-| the branch's added `t_abx.py` lines survive the merge with only the 17 indices moved; its 17 check names follow main's 254 unchanged | pass | `r3vf1-coder/t_abx-renumber-check.txt` |
-| test lines changed in this round | the 17 renumbered `check()` lines wait for the verifier's ruling | `r3vf1-coder/tests-diff.txt` |
-| focus, frontmost and prerender results in `t_abx.py` (11) | not exercised, screen locked | `r3vf1-coder/screen-state.txt` |
+| unit suite at 8d4c7bd3 | pass, 1086 passed | `review2/unit.txt` |
+| integration `t_abx.py` at a6144220 | pass: 267 PASS, 1 FAIL ruled a flake by the 0-of-3 rule (check 138, #182 strip), 11 results not exercised (screen locked) | `r3vf1-verifier/integration.txt`, `r3vf1-verifier/strip-flake.txt` |
+| the issue's proof (t_abx checks 254-256 on `card.html`) at a6144220 | pass: 8 of 8 clicks on the card, the filled card refused naming "Buy now", Add to cart pressed by its own ref | `r3vf1-verifier/integration.txt` |
+| main and the branch on the same forced points, dpr 1 and 2, at code head 0c07c038 | pass, 56 of 56 the same | `c2-coder/edges-table.txt`, `r4-verifier/repro-HEAD.txt`, `r4-verifier/repro-main.txt` |
+| tests untouched at fc77f55: every removed or changed test line since tests commit b289a91, in the branch's commits and in both merges' conflict resolutions, is ruled in DECISIONS.md; against main the branch removes or changes 0 test lines | pass | `gatekeeper-l5/tests-diff.txt` |
+| focus, frontmost and prerender results in `t_abx.py` (11) | not exercised, screen locked | `r3vf1-verifier/screen-state.txt` |
+
+## Test changes
+
+Every changed test line has a ruling in DECISIONS.md. The r4 verifier accepted the dropped hit-list pin (85293674)
+and the move of the 15 checks of that time from `ALL_CHECKS[115..129]` to `[250..264]` in the merge 8d4d3177. The
+r3vf1 verifier accepted the move of the 17 #165 checks from `[250..266]` to `[254..270]` in the merge af39d475, made
+because main's calendar checks (#358) use 250-253 (`r3vf1-verifier/renumber-audit.txt`). The loop-4 verifiers ruled
+the `test_frames.py:222-223` changes (rf1 and rvf1). Every other test line since b289a91 is an added line.
 
 ## Fix wave c2 (burn-down loop 5)
 
@@ -71,19 +93,8 @@ fixed one regression the merge brought in. The r4 verifier and the r3 review che
 | B2 and gridcell checks: red with each regression put back, green at the fix | pass | `c2-coder/card2-red.txt`, `c2-coder/card2-probe.txt` |
 | main 6d55cbd and the branch on the same forced points, dpr 1 and 2 | pass, 56 of 56 the same | `c2-coder/edges-table.txt` |
 | main and the branch on a row of gridcells, a tree item and a menu item | pass, no shape worse than main | `c2-coder/role-rows.txt`, `c2-coder/role-rows-after.txt` |
-| test lines changed since tests commit b289a91 | two changes wait for the verifier's ruling | `c2-coder/tests-diff-summary.txt` |
+| test lines changed since tests commit b289a91 | two changes, both ruled accepted by the r4 verifier (DECISIONS.md) | `c2-coder/tests-diff-summary.txt` |
 | focus, frontmost and prerender results in `t_abx.py` (11) | not exercised, screen locked | `c2-coder/screen-state.txt` |
-
-## Test changes
-
-The verifier still has to rule on one change. The merge of main 319c655 (af39d475) moves the 17 #165 `check()` calls
-in `t_abx.py` from `ALL_CHECKS[250..266]` to `[254..270]`, because main's calendar checks (#358) use 250-253. No
-other test line changes in that merge (`r3vf1-coder/tests-diff.txt`, `r3vf1-coder/t_abx-renumber-check.txt`).
-
-The r4 verifier ruled the two earlier changes accepted (DECISIONS.md, "Ruling: the c2 coder's changed test lines in
-#165"): commit 85293674 drops the hit-list pin `and cdp.hits == [20]`, and the merge 8d4d3177 moved the 15 checks of
-that time from `ALL_CHECKS[115..129]` to `[250..264]`. Every other test line since b289a91 is an added line. The
-`test_frames.py` lines that the loop-4 fix wave (rvf1) changed are ruled in DECISIONS.md.
 
 ## Decisions made without the user
 
@@ -94,23 +105,28 @@ that time from `ALL_CHECKS[115..129]` to `[250..264]`. Every other test line sin
   presses a row through its cells.
 - The DECISIONS.md entry is shortened to the rule plus one evidence line per decision (r2 N4). The verifiers'
   test-change rulings are kept word for word.
+- The gatekeeper left the PR open as a draft on one blocking finding that main shares at about the same rate
+  (R4-B1). Severity (b) makes a false `ok` blocking whether or not main does better.
 
 ## Not exercised, inferred and deferred
 
-- 11 results in `t_abx.py` were not exercised because the screen was locked (`c2-coder/screen-state.txt`): the
-  focus and frontmost checks, and the prerender check, whose hidden window prerenders nothing. The diff does not
+- 11 results in `t_abx.py` were not exercised because the screen was locked (`r3vf1-verifier/screen-state.txt`):
+  the focus and frontmost checks, and the prerender check, whose hidden window prerenders nothing. The diff does not
   touch launch or focus code.
-- Inferred from the rule and not run: a card with no `aria-label` whose only text is its button's is pressed, as on
-  main. A handler attached by script, with no role and no `onclick` attribute, is not seen, as on main.
+- Inferred from the rule and not run: a handler attached by script, with no role and no `onclick` attribute, is not
+  seen, as on main. The earlier inferred item, a card with no `aria-label` whose only text is its button's, is now
+  reproduced as the blocking finding above.
 - Problems main already has, filed in loop 4: a flaky key-window check that catches the previous key-up (#209), a
   menu item's shortcut hint pressed about 1 in 6 times (#210), an onclick span that calls preventDefault inside a
   native link card (#211), and a press within a pixel of a classic scrollbar that lands on it while abx prints ok
   (#212).
 - Left from the r2 review: the docstring at `abx/tests/test_nested_control.py:155` still names the "nearest whole
   pixel" model (N2), because changing it is a test-line change. One cold-start refusal stays unreproduced (N3).
-  The c2 fix wave split the dense ternary in `COVER_JS` into two `if`s (N1) and shortened DECISIONS.md (N4).
-- Left from the r3 review: seven nits (R3-N1 to R3-N7) were outside the r3vf1 brief and stay open
-  (`r3-review/verdict.json`).
+- Left from the r3 review: seven nits (R3-N1 to R3-N7) stay open (`r3-review/verdict.json`).
+- The review2 nit about stale "waits for the verifier's ruling" text (R4-N1) is fixed in this REPORT.md and the PR
+  body.
+- No follow-up issue yet: the loop cap was not reached, so the open nits go to the next fix wave or to a follow-up
+  issue at the cap.
 
 ## Earlier proof (loop 4, still the rule at this head)
 
@@ -348,3 +364,32 @@ gate: `{"gate": "pass", "stage": "07-review-fix-wave", "round": 1, "role": "code
 | tests-untouched diff for this round | not-exercised | a changed test line waits for the verifier's ruling (a coder never rules): the merge af39d475 renumbers the 17 #165 check() lines from ALL_CHECKS[250..266] to [254..270]; the 11 other removed lines in its remerge diff are main's #358 names moved above the #165 names, unchanged; no non-merge commit of this round touches a test; against main 319c655 the branch removes or changes 0 test lines (raw: tests-diff.txt; coder's note in DECISIONS.md under the c2 ruling) |
 | main-vs-branch regression run | not-exercised | this round changes no code: git diff 0c07c038 HEAD -- abx/abx is empty and main 319c655 changed nothing under abx/ since 6d55cbd (code-diff.txt); the r4 verifier's main-vs-branch runs cover code head 0c07c038; main's own t_abx checks all pass on the branch (integration.txt) |
 | t_abx.py focus/frontmost/prerender results (11) | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines; this round touches no launch or focus code |
+
+### r3vf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-wave", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "t_abx.py focus/frontmost/prerender results (11)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at a6144220: 1086 passed, exit 0 | pass | `r3vf1-verifier/unit.txt` |
+| integration t_abx.py at a6144220 (CDP 9343, web 8783): 267 PASS, 1 FAIL, 11 not exercised (screen locked); the one FAIL is check 138 (#182 strip, Dec 25), a flake by the 0-of-3 rule: it passed 3 of 3 runs on its own at a6144220 and 3 of 3 on main 319c655, and in a second full run at a6144220 stopped after about 120 checks; the 17 #165 checks (254-270) and main's 4 calendar checks (250-253) all PASS | pass | `r3vf1-verifier/integration.txt` |
+| strip check 138 repeated after the FAIL: HEAD 3 of 3 PASS alone, main 319c655 3 of 3 PASS alone, HEAD PASS in a partial full rerun; check_strip is byte-identical to main's | pass | `r3vf1-verifier/strip-flake.txt` |
+| the issue's proof at a6144220: 8 card clicks all land on the card, the filled card is refused naming 'Buy now', Add to cart by its own ref is pressed (t_abx checks 254-256) | pass | `r3vf1-verifier/integration.txt` |
+| tests-untouched diff for this wave: no non-merge commit since 4000b6a4 touches abx/tests or t_abx.py; the merge af39d475 changes only the 17 #165 check() indices 250..266 -> 254..270 (AST audit RESULT PASS), ruled accepted in DECISIONS.md by this verifier; against main the branch removes or changes 0 test lines | pass | `r3vf1-verifier/renumber-audit.txt` |
+| main-vs-branch regression run | not-exercised | this wave changes no code: git diff 4000b6a4 HEAD -- abx/abx and git diff 0c07c038 HEAD -- abx/abx are empty (tests-diff.txt); the r4 verifier's main-vs-branch runs cover code head 0c07c038. The one check that failed here was run against main too (strip-repeat-main.txt). |
+| t_abx.py focus/frontmost/prerender results (11) | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines |
+
+### review2 — code-reviewer round 2
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py at this head", "main-vs-branch regression run"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite (cd abx && uv run pytest -q) at 8d4c7bd3: 1086 passed, exit 0 | pass | `review2/unit.txt` |
+| tests untouched: against merge base 319c655 (= origin/main) the branch removes or changes 0 lines under abx/tests and stealth-check/t_abx.py; no test commit since the r3vf1 verifier's ruling; HEAD merges cleanly with origin/main | pass | `review2/tests-diff.txt` |
+| the issue's proof (t_abx checks 254-256 on card.html): 8 of 8 clicks on the card, the filled card refused naming 'Buy now', Add to cart pressed by its own ref; run by the r3vf1 verifier at a6144220, and git diff a6144220 HEAD -- abx stealth-check skills DESIGN-abx.md is empty | pass | `review2/../r3vf1-verifier/integration.txt` |
+| integration t_abx.py at this head | not-exercised | reviewer round, not rerun; code and tests are unchanged since the r3vf1 verifier's run at a6144220 (../r3vf1-verifier/integration.txt: 267 PASS, 1 FAIL ruled a flake, 11 not exercised, screen locked) |
+| main-vs-branch regression run | not-exercised | reviewer round; code unchanged since the r4 verifier's main-vs-branch runs (../r4-verifier/repro-HEAD.txt, repro-main.txt). samename-*.txt is finding R4-B1's reproduction, not this check |
+
+Findings:
+- **R4-B1** (blocking) Severity (b), not a regression (main fails at the same rate). The 'same name means the control is the element' exemption compares innerText, which leaves out images, so a card whose only text is its own button's text, or a card and icon button that both have no text, counts its button as itself. abx then presses the button and prints ok. samename.html, 10 clicks per card on a fresh page each, at HEAD: an image card <div role=link> holding 'Add to cart' (snapshot: link "Red shoe Add to cart") pressed Add to cart 6 of 10; an image card holding an unnamed icon button (snapshot: link "Blue shoe", button "") pressed the icon button 7 of 10; a native <a href> image card holding 'Buy now' pressed Buy now 7 of 10. Every click printed ok. Main 319c655: 4, 7 and 7 of 10. This is the r1 verifier's V4 (blocking, an image tile whose text equals its icon button's), closed then only for a card with an aria-label. The PR title, DESIGN-abx.md and SKILL.md:254 ('abx never presses a control inside the element you named') promise these cards are safe. — samename-HEAD.txt (RESULT lines), samename-main.txt; page tools/samename.html; tool tools/samename.py

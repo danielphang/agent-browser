@@ -1,0 +1,25 @@
+Gatekeeper spot-check, #165, burn-down loop 5, branch HEAD fc77f55 (code under abx/abx last changed in 0c07c038;
+review2 ran at 8d4c7bd3, and fc77f55 adds only review2's evidence).
+
+Last verifier: r3vf1-verifier (gate pass). Last reviewer: review2 (gate fail, 1 blocking R4-B1, 1 nit R4-N1).
+
+1. review2 R4-B1 -> review2/samename-HEAD.txt
+   Snapshot lists link "Red shoe Add to cart" [e21] > button "Add to cart"; link "Blue shoe" [e22] > button "";
+   link "Green shoe Buy now" [e14] > button "Buy now".
+   RESULT lines, 10 clicks on the card link each, fresh page each:
+     'Red shoe Add to cart': 6x (0, 'ok', ..., ('imgcart',)) -> the card's own button pressed, abx printed ok
+     'Blue shoe':            7x (0, 'ok', ..., ('iconfav',)) -> the icon button pressed, abx printed ok
+     'Green shoe Buy now':   7x (0, 'ok', ..., ('abuy',))    -> Buy now pressed, abx printed ok
+   review2/head.txt = 8d4c7bd3. samename-main.txt holds the same three RESULT lines for main.
+   Confirms the verdict: Severity (b), abx reports success for a press that happened to a different element.
+   Not a regression against main (main fails at about the same rate), and Severity (b) does not need one.
+
+2. r3vf1-verifier -> r3vf1-verifier/integration.txt:1485 "SUMMARY: 267 PASS, 1 FAIL, 11 not exercised, 1202 INFO; exit 1".
+   The one FAIL is line 107, check 138 (#182 strip); r3vf1-verifier/strip-flake.txt holds the 0-of-3 repeats.
+   r3vf1-verifier/screen-state.txt: bundleID="com.apple.loginwindow" (locked), so the 11 not-exercised are the
+   focus, frontmost and prerender results. Confirms the verdict's integration row.
+
+3. review2/tests-diff.txt: 0 removed or changed test lines against merge base 319c655 (= origin/main), no test
+   commit since 8d4c7bd3. Re-run at fc77f55 in gatekeeper-l5/tests-diff.txt.
+
+Result: one blocking finding (R4-B1) is real and open at HEAD. Merge rule (1) fails. Loop cap not reached.
