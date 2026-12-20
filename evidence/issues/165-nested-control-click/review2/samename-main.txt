@@ -1,0 +1,35 @@
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rv2-165/main/abx  run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rv2-165-39ia02zd  clicks per case: 10
+$ abx open http://127.0.0.1:8792/samename.html?tag=rv2
+[exit 0]
+ok
+url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename
+warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-165/abx/.venv` does not match the project environment path `main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.13
+Creating virtual environment at: main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rv2-165/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rv2-165/main/abx
+Installed 7 packages in 6ms
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8792/samename.html?tag=rv2 · samename
+- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e24]
+- link "Red shoe Add to cart" [e21]
+  - button "Add to cart" [e9]
+- link "Blue shoe" [e22]
+  - button "" [e12]
+- link "Green shoe Buy now" [e14] -> http://127.0.0.1:8792/samename.html?tag=rv2#opened
+  - button "Buy now" [e16]
+- StaticText "hits:" [e19]
+warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-165/abx/.venv` does not match the project environment path `main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+links in snapshot: [('Red shoe Add to cart', 'e21'), ('Blue shoe', 'e22'), ('Green shoe Buy now', 'e14')]
+RESULT link 'Red shoe Add to cart': click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    6x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('imgcard',), 'hits: imgcard')
+    4x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('imgcart',), 'hits: imgcart')
+RESULT link 'Blue shoe': click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    7x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('iconfav',), 'hits: iconfav')
+    3x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('iconcard',), 'hits: iconcard')
+RESULT link 'Green shoe Buy now': click x10 on a fresh page each: (exit, line1, url line, mousedowns, page hits) -> count
+    3x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2#opened title=samename', ('acard',), 'hits:')
+    7x (0, 'ok', 'url=http://127.0.0.1:8792/samename.html?tag=rv2 title=samename', ('abuy',), 'hits: abuy')
+main = 319c655c34cc26467542b5b6942d411813f106d2

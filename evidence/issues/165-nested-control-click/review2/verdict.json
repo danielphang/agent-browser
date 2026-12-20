@@ -1,0 +1,70 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "opus (pstack poteto-agent; lenses: minimize reader load, test behavior not implementation)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 (body, comments)",
+    "gh pr view 208 (body, commits)",
+    "git diff origin/main...HEAD -- abx/abx/page.py skills/browser/SKILL.md DESIGN-abx.md DECISIONS.md stealth-check/t_abx.py abx/tests",
+    "abx/abx/page.py:211-241 (COVER_JS), :910-1061 (click_node, cover, hit_at, hit_cover, own_beside)",
+    "abx/tests/test_nested_control.py",
+    "stealth-check/www/card.html, card2.html",
+    "evidence/issues/165-nested-control-click/r3-review/verdict.json, r3vf1-verifier/verdict.json, r3vf1-verifier/integration.txt (#165 lines 142-158, FAIL 107)",
+    "evidence/issues/165-nested-control-click/r1-verifier/verdict.json (V4), r1-verifier/hunt.html, r4-verifier/repro-HEAD.txt, r4-verifier/tools/repro.py",
+    "evidence/issues/165-nested-control-click/REPORT.md:1-60"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q) at 8d4c7bd3: 1086 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched: against merge base 319c655 (= origin/main) the branch removes or changes 0 lines under abx/tests and stealth-check/t_abx.py; no test commit since the r3vf1 verifier's ruling; HEAD merges cleanly with origin/main",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "the issue's proof (t_abx checks 254-256 on card.html): 8 of 8 clicks on the card, the filled card refused naming 'Buy now', Add to cart pressed by its own ref; run by the r3vf1 verifier at a6144220, and git diff a6144220 HEAD -- abx stealth-check skills DESIGN-abx.md is empty",
+      "result": "pass",
+      "evidence": "../r3vf1-verifier/integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at this head",
+      "result": "not-exercised",
+      "evidence": "reviewer round, not rerun; code and tests are unchanged since the r3vf1 verifier's run at a6144220 (../r3vf1-verifier/integration.txt: 267 PASS, 1 FAIL ruled a flake, 11 not exercised, screen locked)"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "reviewer round; code unchanged since the r4 verifier's main-vs-branch runs (../r4-verifier/repro-HEAD.txt, repro-main.txt). samename-*.txt is finding R4-B1's reproduction, not this check"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-B1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:234 (`if (!c || name(c) === name(this)`) with :224 (`name` = aria-label, else innerText)",
+      "claim": "Severity (b), not a regression (main fails at the same rate). The 'same name means the control is the element' exemption compares innerText, which leaves out images, so a card whose only text is its own button's text, or a card and icon button that both have no text, counts its button as itself. abx then presses the button and prints ok. samename.html, 10 clicks per card on a fresh page each, at HEAD: an image card <div role=link> holding 'Add to cart' (snapshot: link \"Red shoe Add to cart\") pressed Add to cart 6 of 10; an image card holding an unnamed icon button (snapshot: link \"Blue shoe\", button \"\") pressed the icon button 7 of 10; a native <a href> image card holding 'Buy now' pressed Buy now 7 of 10. Every click printed ok. Main 319c655: 4, 7 and 7 of 10. This is the r1 verifier's V4 (blocking, an image tile whose text equals its icon button's), closed then only for a card with an aria-label. The PR title, DESIGN-abx.md and SKILL.md:254 ('abx never presses a control inside the element you named') promise these cards are safe.",
+      "evidence": "samename-HEAD.txt (RESULT lines), samename-main.txt; page tools/samename.html; tool tools/samename.py",
+      "reproduced": true,
+      "fix": "Keep the exemption only for a control that holds all of the element: a non-empty name, and no image or other replaced content of the element outside it, e.g. `name(c) && name(c) === name(this) && ![...this.querySelectorAll('img, svg, video, canvas, [role=img]')].some(m => !c.contains(m))`. The link that only wraps its button and the menu item that only wraps its link still match. Add samename.html's three cards to card.html with a t_abx check that no click presses their buttons (each lands on the card or is refused by the button's name)."
+    },
+    {
+      "id": "R4-N1",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/165-nested-control-click/REPORT.md:3 and its table row 'test lines changed in this round'; PR #208 body, Tradeoffs third bullet",
+      "claim": "REPORT.md says 'the verifier rules next' and that the 17 renumbered check() lines 'wait for the verifier's ruling'; the PR body says the same. The r3vf1 verifier ruled the renumber accepted (DECISIONS.md, 'r3vf1 verifier's ruling on the merge of main 319c655: accepted'; ../r3vf1-verifier/verdict.json).",
+      "evidence": "REPORT.md:3 '## Status: review fix wave done, the verifier rules next'; REPORT.md row 'the 17 renumbered `check()` lines wait for the verifier's ruling'",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md with scripts/report.py in the next fix wave and point the PR's Tradeoffs bullet at the ruling."
+    }
+  ],
+  "summary": "Code review of PR #208 at 8d4c7bd3 (round 2 of loop 5; folder review2). One blocking finding. The same-name rule in COVER_JS (page.py:234) compares aria-label or innerText, and innerText leaves out images. So an image card whose only text is its own button's text, or an image card with an unnamed icon button, counts that button as the card. abx presses it and prints ok: 6, 7 and 7 of 10 clicks at HEAD on three such cards (main: 4, 7, 7). That is Severity (b) and the same class as the r1 verifier's blocking V4, which the aria-label change closed only for labelled cards. The fix is small: keep the exemption only for a non-empty name on a control that holds all of the element's images. The rest holds. The Done-when passes in raw output (t_abx 254-256 at a6144220, code unchanged since). Unit tests: 1086 passed here. The branch removes or changes 0 test lines against main and merges cleanly. There is no new CDP method: own_beside uses DOM.getNodeForLocation, DOM.resolveNode and Runtime.callFunctionOn. Docs describe the rule. One nit: REPORT.md and the PR body still say the renumber awaits a ruling. The r3 review's nits R3-N1 to N7 are unchanged and stay on the follow-up list. Main already has #212."
+}
