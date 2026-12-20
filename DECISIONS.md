@@ -4748,3 +4748,30 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   and the last reviewer have no blocking finding and no failed check, and the merge rule sends only `should-fix`
   findings to a fix wave (`evidence/issues/309-ref-check-after-wait/gatekeeper/gates.txt`, `spot-check.txt`).
 - **Undo.** Work #424, or reopen #309.
+
+## #357: the slider journey's fixture, its fourth check and the keys it presses (2026-12-20, #357, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/slider.html` puts its sliders below a block taller than the window, so `click` wheels
+  the page down to them. A fourth check, past the issue's Done-when, asserts that Home and PageUp on a focused slider
+  scroll nothing there (no scroll without a wheel, page at scrollY > 0). Each of the 3 loads sets all three sliders:
+  Max price to 200, Minimum distance to 100, Maximum distance to 400. The fixture's thumbs also take ArrowUp and
+  ArrowDown, as the native range does. SKILL.md's `press` entry says a focused slider moves on Home, End, PageUp,
+  PageDown and the arrows.
+- **Why.** SKILL.md says `Home` and `End` scroll the page on a Mac, even in a field, and the recipe tells agents to
+  press them on a slider, so the run shows they move the slider on a page that can scroll. The fix that makes `click`
+  press a native range's thumb is merged (#346, dd3b3f3b), so the journey uses it and records the value the click
+  left. From Home, PageUp alone reaches 200, 100 and 400, so the gated checks never press ArrowRight; the two spikes
+  press ArrowRight, ArrowLeft, End and PageDown on all three sliders.
+- **Evidence.** `evidence/issues/357-slider-journey/r1-coder/integration.txt` (checks 274 to 277),
+  `r1-coder/spike.txt`, `r1-coder/spike2.txt`.
+- **Undo.** Revert the #357 squash commit.
+
+## Merge of #357 with four nits deferred to #426 (2026-12-20, #357, burn-down loop 5, gatekeeper)
+- **What.** The gatekeeper merged `origin/main` into the branch and kept both `DECISIONS.md` appends, #309's first
+  (R357-2). It gzipped the two integration transcripts (R357-4) and, in `REPORT.md`, cited the verifier's load v3 for
+  the keys the gated checks never press, since `r1-coder/spike.txt` ran on a draft of the fixture (V357-1). Four nits
+  go to follow-up issue #426: the `press` sentence on sliders (R357-1), the id and short-name coupling in check 276
+  (R357-3), the 1 s wheel window in check 277 (V357-2) and the keys the checks never press (C357-1). The reviewer's
+  observation of three equal key holds goes to #425.
+- **Why.** The last verifier and the last reviewer have no blocking finding, no should-fix and no failed check, so
+  no fix wave is due (`evidence/issues/357-slider-journey/gatekeeper/gates.txt`, `spot-check.txt`).
+- **Undo.** Work #426, or reopen #357.

@@ -731,6 +731,20 @@ ALL_CHECKS = [
     "autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed "
     "characters and the keys pressed, and the page logged no pick in the snapshot before the click, the Enter or the "
     "full value, and exactly one pick at the end (#356)",
+    "slider: on slider.html, `click` the Minimum distance thumb (a role=slider div), `press Home`, then `press PageUp` "
+    "while 100 or more short and `ArrowRight` while less until its snapshot value reads 100; the same on Maximum "
+    "distance up to 400: every command exits 0, the snapshot reads 100 and 400, and the page shows min=100 max=400, 3 "
+    "of 3 fresh loads (#357)",
+    "slider: in those loads, `click` Max price (a native range), `press Home`, then `PageUp` and `ArrowRight` the same "
+    "way until its snapshot value reads 200: every command exits 0 and the page shows price=200, the value the "
+    "snapshot reads, 3 of 3 fresh loads (#357)",
+    "slider: in those loads the probe saw only trusted input; the page's keydowns are the keys pressed, in order, each "
+    "on the slider being set, each with its own keyup 30 to 250 ms later, no repeat, the hold times varying (sd > 5 "
+    "ms); and the page logged one value change per key, each by a trusted keydown of that key, none by a click "
+    "(#357)",
+    "slider: slider.html's sliders sit below the first screen, so in those loads `click` wheels the page down to them "
+    "(scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe counts no scroll "
+    "without a wheel (#357)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2315,6 +2329,74 @@ def check_autocomplete():
           "#356 autocomplete journey; C1")
 
 
+def check_slider():
+    """#357: below a block taller than the window, slider.html has Max price, a native range (0-1000, step 10, at 500),
+    and Distance, two role=slider thumbs: Minimum distance (at 200) and Maximum distance (at 800). The page moves a
+    thumb 10 on an arrow key, 100 on PageUp or PageDown, and to the end of its range on Home or End; each thumb's range
+    ends at the other's value. 300 ms after the last change the page shows `State: price=<n> min=<n> max=<n>`, and it
+    lists each change as `<price|min|max> <from> -> <to> by <the event that caused it>`. Each slider is set as SKILL.md
+    says: `click` its thumb, `press Home`, then PageUp while 100 or more short of the goal and ArrowRight while less,
+    reading the value from a `snapshot` after each key."""
+    sliders = [("Max price", "price", 200), ("Minimum distance", "min", 100), ("Maximum distance", "max", 400)]
+
+    def value(out, name):
+        m = re.search(rf'^\s*- slider "{name}" = "(\d+)"', out, re.M)
+        return m and int(m[1])
+
+    loads = []
+    for i in range(3):
+        tag = f"slider{i}"
+        cmds = [abx("open", f"{BASE}/slider.html?tag={tag}"), abx("snapshot")]
+        thumbs = {name: ref(cmds[1].out, "slider", name) or "e0" for name, _, _ in sliders}
+        clicked, pressed = {}, []
+        for name, short, goal in sliders:
+            cmds += [abx("click", thumbs[name]), abx("snapshot")]
+            clicked[short] = value(cmds[-1].out, name)
+            key = "Home"
+            for _ in range(12):
+                cmds += [abx("press", key), abx("snapshot")]
+                pressed.append((short, key))
+                now = value(cmds[-1].out, name)
+                if now is None or now >= goal:
+                    break
+                key = "PageUp" if goal - now >= 100 else "ArrowRight"
+        last = cmds[-1].out
+        state = re.search(r'"State: price=(\d+) min=(\d+) max=(\d+)"', last)
+        loads.append({"tag": tag, "failed": [[c.argv[0], c.code] for c in cmds if c.code], "clicked": clicked,
+                      "read": [value(last, name) for name, _, _ in sliders],
+                      "state": state and [int(v) for v in state.groups()], "pressed": pressed,
+                      "log": re.findall(r'^\s*- StaticText "(price|min|max) \d+ -> \d+ by (.*?)" \[', last, re.M)})
+    check(ALL_CHECKS[274], all(not r["failed"] and r["read"][1:] == [100, 400] and (r["state"] or [])[1:] == [100, 400]
+                               for r in loads),
+          f"runs={[{k: r[k] for k in ('tag', 'failed', 'clicked', 'read', 'state', 'pressed')} for r in loads]}",
+          "#357 slider journey, ARIA thumbs")
+    check(ALL_CHECKS[275], all(not r["failed"] and r["read"][0] == 200 and (r["state"] or [None])[0] == 200
+                               for r in loads),
+          f"runs={[(r['tag'], r['failed'], r['clicked'].get('price'), r['read'][0], r['state']) for r in loads]}",
+          "#357 slider journey, native range")
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        line = page_line("slider.html", r["tag"]) or {}
+        x = line.get("x") or {}
+        ks = x.get("keys", [])
+        r["seen"] = [(k["key"], k["el"]) for k in ks if k["ty"] == "d"]
+        r["holds"] = [round(u["t"] - d["t"], 1) for d, u in zip(ks[::2], ks[1::2])
+                      if (d["ty"], u["ty"], d["key"]) == ("d", "u", u["key"]) and not d["rep"]]
+        r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+            and all(e["trusted"] for e in x.get("changes", []))
+        r["scroll"] = [line.get("scrollY"), x.get("wheels"), x.get("scrollNoWheel"), x.get("noWheelLog")]
+    holds = [h for r in loads for h in r["holds"]]
+    check(ALL_CHECKS[276], all(r["trusted"] and r["seen"] == [(k, s) for s, k in r["pressed"]]
+                               and len(r["holds"]) == len(r["pressed"]) and all(30 <= h <= 250 for h in r["holds"])
+                               and r["log"] == [(s, f"keydown {k}") for s, k in r["pressed"]] for r in loads)
+          and len(holds) > 1 and statistics.pstdev(holds) > 5,
+          f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'holds', 'log')} for r in loads]}",
+          "#357 slider journey; C1, C6")
+    check(ALL_CHECKS[277], all((r["scroll"][0] or 0) > 0 and r["scroll"][2] == 0 and r["pressed"] for r in loads),
+          f"runs={[(r['tag'], r['scroll']) for r in loads]} (scrollY, wheels, scrollNoWheel, noWheelLog)",
+          "#357 slider journey; C7/C11")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -3821,6 +3903,7 @@ def run_checks():
     check_wizard()
     check_shop()
     check_autocomplete()
+    check_slider()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
