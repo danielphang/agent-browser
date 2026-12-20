@@ -4713,6 +4713,42 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   result line, 266 to 269 under the #228 tag and 270 to 273 under the #356 tags (`gatekeeper/labels-run.txt`).
 - **Undo.** Revert the #356 squash commit.
 
+## A ref act checks its documents again after the pacing wait (2026-12-20, #309, burn-down loop 5, r1 coder)
+- **What.** `check_ref` checks the page's document and each out-of-process frame this command has attached so far
+  (`frame_tabs`), and sets `Run.ref_checked`. `act` calls `check_ref` again right after `pacer.before` when that flag
+  is set. `frame_tab` still checks each frame as it attaches it. `click` and `hover` attach the ref's frames inside the
+  act's function, after the wait, so that check covers them.
+- **Why.** The ref was checked before the pacing wait, which can sleep for seconds. When the same URL loaded in a new
+  renderer process during the wait, the old backend id named another node, and main pressed it and printed `ok`. In
+  a real Chrome, main pressed `Cancel 8:10 AM` for the snapshot's `Cancel 9:20 AM` in 3 of 3 runs, and the branch
+  refused in 3 of 3. A control run with the same 7.9 s wait and no load clicked `Cancel 9:20 AM` on both
+  (`evidence/issues/309-ref-check-after-wait/r1-coder/main-vs-branch.txt`). `type`, `select` and `upload` attach the
+  ref's frame before the wait, to read the node, so their frame refs had the same gap (`r1-coder/red.txt`: main's
+  `type` pressed step 2's `Cancel booking`).
+- **Choices made without you.** (1) Both checks stay. The check before the wait refuses before any wait, and before
+  `type`, `select` and `upload` read the node; the check after the wait closes the gap. (2) The check after the wait
+  reads the page's identity once more: one more isolated-world eval per ref act. The issue suggested reusing the
+  identity `act` reads next (`DOC_JS`); that was considered and not done, so one function holds the whole rule.
+  (3) `check_ref` sets the flag itself, so every command that checks a ref gets the second check.
+- **Residual.** The time between the check after the wait and the press is not covered: the pointer's move to the node
+  (`human.mouse_path`, about 250 ms and more with distance, `abx/tests/CONTRACT.md`).
+- **Not a tell.** No new CDP method. The check is the abx isolated-world eval (`Page.createIsolatedWorld`,
+  `Runtime.evaluate`) that `check_ref` and `frame_tab` already ran; a ref act now runs it once more for the page and
+  for each out-of-process frame attached before the wait.
+- **Undo.** Revert the #309 squash commit.
+
+## Merge of #309 with the review's report finding fixed and three nits deferred to #424 (2026-12-20, #309, burn-down loop 5, gatekeeper)
+- **What.** The second code review left one should-fix finding (R2-1): REPORT.md and the PR body said only frame
+  refs of `select` and `upload` lacked a unit test. The gatekeeper rewrote that item in `REPORT.md` and the PR body
+  with the reviewer's wording: `select` has no unit test on a page ref or a frame ref, `upload` has none in the suite,
+  a reviewer probe of an `upload` page ref was refused, and an `upload` on a cross-site frame ref is refused before
+  the wait. The four empty `r1-verifier/*.log` files are deleted (R2-4). Three nits go to follow-up issue #424: a
+  refused ref act keeps its pacing slot (R2-5), the `ref_checked` name (R2-2) and the DESIGN-abx.md wording (R2-3).
+- **Why.** R2-1 is about the report text, which the gatekeeper writes, and no code changes for it. The last verifier
+  and the last reviewer have no blocking finding and no failed check, and the merge rule sends only `should-fix`
+  findings to a fix wave (`evidence/issues/309-ref-check-after-wait/gatekeeper/gates.txt`, `spot-check.txt`).
+- **Undo.** Work #424, or reopen #309.
+
 ## #357: the slider journey's fixture, its fourth check and the keys it presses (2026-12-20, #357, burn-down loop 5, r1 coder)
 - **What.** `stealth-check/www/slider.html` puts its sliders below a block taller than the window, so `click` wheels
   the page down to them. A fourth check, past the issue's Done-when, asserts that Home and PageUp on a focused slider

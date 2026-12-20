@@ -1,0 +1,167 @@
+# case page; abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx; pages /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 14:25:17 2026
+## run 1
+$ ABX_AGENT=run1 abx open http://a.localhost:8794/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run1 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8794/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8794/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8794/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# during the wait (2.1s after the act started): http://a.localhost:8794/rows.html rows=4
+$ ABX_AGENT=run1 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run1 abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 8:10 AM
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+## run 2
+$ ABX_AGENT=run2 abx open http://a.localhost:8794/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run2 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8794/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8794/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8794/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# during the wait (2.1s after the act started): http://a.localhost:8794/rows.html rows=4
+$ ABX_AGENT=run2 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run2 abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 8:10 AM
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+## run 3
+$ ABX_AGENT=run3 abx open http://a.localhost:8794/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run3 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/rows.html · Tee times
+- heading "Your tee times" [e4]
+- link "8:10 AM details" [e8] -> http://b.localhost:8794/rows.html
+- button "Cancel 8:10 AM" [e10]
+- link "9:20 AM details" [e13] -> http://b.localhost:8794/rows.html
+- button "Cancel 9:20 AM" [e15]
+- link "10:30 AM details" [e3] -> http://b.localhost:8794/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# during the wait (2.1s after the act started): http://a.localhost:8794/rows.html rows=4
+$ ABX_AGENT=run3 abx click e15   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run3 abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: nothing
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+## run 4 (control: nothing loads during the wait)
+$ ABX_AGENT=run4 abx open http://a.localhost:8794/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run4 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8794/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8794/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8794/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run4 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8794/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run4 abx text
+[exit 0]
+ok
+Your tee times
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 9:20 AM
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+

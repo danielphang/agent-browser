@@ -1,0 +1,155 @@
+# abx = main cb1bcdd0 (scratch copy: the branch's abx/ with origin/main's abx/abx/cli.py); pages = /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 13:03:49 PST 2026
+## run 1
+$ ABX_AGENT=run1 abx open http://a.localhost:8793/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+
+$ ABX_AGENT=run1 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8793/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8793/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8793/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8793/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+
+# during the wait (2.1s after the click started): the tab shows http://a.localhost:8793/rows.html rows=4
+$ ABX_AGENT=run1 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run1 abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 8:10 AM
+
+## run 2
+$ ABX_AGENT=run2 abx open http://a.localhost:8793/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+
+$ ABX_AGENT=run2 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8793/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8793/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8793/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8793/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+
+# during the wait (2.1s after the click started): the tab shows http://a.localhost:8793/rows.html rows=4
+$ ABX_AGENT=run2 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run2 abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 8:10 AM
+
+## run 3
+$ ABX_AGENT=run3 abx open http://a.localhost:8793/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+
+$ ABX_AGENT=run3 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8793/rows.html · Tee times
+- heading "Your tee times" [e3]
+- link "8:10 AM details" [e7] -> http://b.localhost:8793/rows.html
+- button "Cancel 8:10 AM" [e9]
+- link "9:20 AM details" [e12] -> http://b.localhost:8793/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8793/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+
+# during the wait (2.2s after the click started): the tab shows http://a.localhost:8793/rows.html rows=4
+$ ABX_AGENT=run3 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run3 abx text
+[exit 0]
+ok
+Your tee times
+7:00 AM details Cancel 7:00 AM
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 8:10 AM
+
+## run 4 (control: nothing loads during the wait)
+$ ABX_AGENT=run4 abx open http://a.localhost:8793/rows.html
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+
+$ ABX_AGENT=run4 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8793/rows.html · Tee times
+- heading "Your tee times" [e4]
+- link "8:10 AM details" [e8] -> http://b.localhost:8793/rows.html
+- button "Cancel 8:10 AM" [e10]
+- link "9:20 AM details" [e3] -> http://b.localhost:8793/rows.html
+- button "Cancel 9:20 AM" [e14]
+- link "10:30 AM details" [e17] -> http://b.localhost:8793/rows.html
+- button "Cancel 10:30 AM" [e19]
+- button "Show 9:20 AM only" [e21]
+- StaticText "clicked: nothing" [e24]
+
+$ ABX_AGENT=run4 abx click e14   (the snapshot's Cancel 9:20 AM)
+[exit 0]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run4 abx text
+[exit 0]
+ok
+Your tee times
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 9:20 AM
+
