@@ -1,0 +1,56 @@
+field     text                   flags    names              main branch  main first line -> value || branch first line -> value
+Season    '03/2028'              --clear  2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Tee when  '02/16/2029 10:30 AM'  --clear  2029-02-16T10:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T10:30
+Vmonth    '03/2028'                       2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Vmonth    'mar 2028'             --clear  2028-03            0/3   3/3   ok -> 2027-02; ok -> 2027-03 || ok -> 2028-03
+Vmonth    '  03/2028'            --clear  2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Vwhen     '2/16/2029 9:05 pm'    --clear  2029-02-16T21:05   0/3   3/3   ok -> 202990-02-16T05:05 || ok -> 2029-02-16T21:05
+Vwhen     '02/16/2029 1:05 PM'   --clear  2029-02-16T13:05   0/3   3/3   ok -> 202910-02-16T05:05 || ok -> 2029-02-16T13:05
+Vwhen     '02/16/2029 10:30PM'   --clear  2029-02-16T22:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T22:30
+Vwhen     '021620291030AM'       --clear  None               0/3   3/3   ok -> 202910-02-16T03:00 || error: the Minutes part of e4023 shows "00" after "0AM" was typed into -> 202910-02-16T03:00; error: the Minutes part of e4217 shows "00" after "0AM" was typed into -> 202910-02-16T03:00; error: the Minutes part of e4411 shows "00" after "0AM" was typed into -> 202910-02-16T03:00
+Vwhen     '2029-02-16 10:30'     --clear  None               0/3   3/3   ok -> 90216-02-02T10:30 || error: e4605 has no part after AM/PM for "30" -> 0009-02-02T02:16; error: e4799 has no part after AM/PM for "30" -> 0009-02-02T02:16; error: e4993 has no part after AM/PM for "30" -> 0009-02-02T02:16
+Vempty    '02/16/2029 10:30'              None               0/3   3/3   ok ->  || error: e5226 has no value after "02/16/2029 10:30" (a part is empty, o -> ; error: e5420 has no value after "02/16/2029 10:30" (a part is empty, o -> ; error: e5614 has no value after "02/16/2029 10:30" (a part is empty, o -> 
+Vweek     '5/2028'               --clear  2028-W05           0/3   3/3   ok -> 0028-W52 || ok -> 2028-W05
+Vweek     'W05 2028'             --clear  2028-W05           3/3   3/3   ok -> 2028-W05 || ok -> 2028-W05
+Vsecs     '10:30:15 PM'          --clear  22:30:15           3/3   3/3   ok -> 22:30:15 || ok -> 22:30:15
+Vdate     '1/5/2028'             --clear  2028-01-05         0/3   3/3   ok -> 0028-12-20 || ok -> 2028-01-05
+Vdate     '02/31/2029'           --clear  None               0/3   3/3   ok ->  || error: e8063 has no value after "02/31/2029" (a part is empty, or the  -> ; error: e8255 has no value after "02/31/2029" (a part is empty, or the  -> ; error: e8449 has no value after "02/31/2029" (a part is empty, or the  -> 
+Vtime     '01/15/2028'           --clear  None               0/3   3/3   ok -> 13:15 || error: the AM/PM part of e8687 shows "PM" after "2028" was typed into  -> 13:15; error: the AM/PM part of e8881 shows "PM" after "2028" was typed into  -> 13:15; error: the AM/PM part of e9075 shows "PM" after "2028" was typed into  -> 13:15
+Vtime     '1:15 PM'              --clear  13:15              0/3   3/3   ok -> 11:05 || ok -> 13:15
+Fmonth    '03/2028'              --clear  2028-03            0/3   3/3   ok -> 2027-03 || ok -> 2028-03
+Fwhen     '02/16/2029 10:30 AM'  --clear  2029-02-16T10:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T10:30
+Vweek     'Week 05, 2028'        --clear  2028-W05           3/3   3/3   ok -> 2028-W05 || ok -> 2028-W05
+Vweek     'W5 2028'              --clear  2028-W05           0/3   3/3   ok -> 0028-W52 || ok -> 2028-W05
+Vtime     '10:30 a.m.'           --clear  10:30              3/3   3/3   ok -> 10:30 || ok -> 10:30
+Vtime     '1:15 P.M.'            --clear  13:15              0/3   3/3   ok -> 11:05 || ok -> 13:15
+Vtime     '1:5 pm'               --clear  13:05              0/3   3/3   ok -> 15:05 || ok -> 13:05
+Vwhen     '02/16/2029 at 10:30 PM' --clear  2029-02-16T22:30   0/3   3/3   ok -> 202910-02-16T03:00 || ok -> 2029-02-16T22:30
+Vdate     '02/28/2029'           --clear  2029-02-28         3/3   3/3   ok -> 2029-02-28 || ok -> 2029-02-28
+Vempty    '02/16/2029 10:30 AM'           2029-02-16T10:30   0/3   3/3   ok ->  || ok -> 2029-02-16T10:30
+Vsecs     '10:30 PM'             --clear  None               0/3   3/3   ok -> 10:30:09 || error: the Seconds part of e14739 shows "09" after "PM" was typed into -> 10:30:09; error: the Seconds part of e14933 shows "09" after "PM" was typed into -> 10:30:09; error: the Seconds part of e15127 shows "09" after "PM" was typed into -> 10:30:09
+Eweek     'Week 05, 2028'                 2028-W05           3/3   3/3   ok -> 2028-W05 || ok -> 2028-W05
+Eweek     'W05 2028'                      2028-W05           3/3   3/3   ok -> 2028-W05 || ok -> 2028-W05
+Eweek     '5/2028'                        2028-W05           0/3   3/3   ok -> 0028-W52 || ok -> 2028-W05
+Etime     '10:30 a.m.'                    10:30              3/3   3/3   ok -> 10:30 || ok -> 10:30
+Etime     '1:15 P.M.'                     13:15              0/3   3/3   ok ->  || ok -> 13:15
+Etime     '1:5 pm'                        13:05              0/3   3/3   ok ->  || ok -> 13:05
+Emonth    '03/2028'                       2028-03            0/3   3/3   ok ->  || ok -> 2028-03
+Emonth    '1/2028'                        2028-01            0/3   3/3   ok ->  || ok -> 2028-01
+Emonth    'mar 2028'                      2028-03            0/3   3/3   ok ->  || ok -> 2028-03
+Edate     '02/28/2029'                    2029-02-28         3/3   3/3   ok -> 2029-02-28 || ok -> 2029-02-28
+Edate     '02/31/2029'                    None               0/3   3/3   ok ->  || error: e21055 has no value after "02/31/2029" (a part is empty, or the -> ; error: e21247 has no value after "02/31/2029" (a part is empty, or the -> ; error: e21441 has no value after "02/31/2029" (a part is empty, or the -> 
+Edate     '02/28'                         None               0/3   3/3   ok ->  || error: e21635 has no value after "02/28" (a part is empty, or the part -> ; error: e21829 has no value after "02/28" (a part is empty, or the part -> ; error: e22023 has no value after "02/28" (a part is empty, or the part -> 
+Vempty    '02/16/2029 at 10:30 PM'          2029-02-16T22:30   0/3   3/3   ok ->  || ok -> 2029-02-16T22:30
+Vmonth    '1/2028'               --clear  2028-01            0/3   3/3   ok -> 2027-01 || ok -> 2028-01
+Vtime     '10:30 AM EST'         --clear  10:30              3/3   0/3   ok -> 10:30 || error: the AM/PM part of e23411 shows "AM" after "AMEST" was typed int -> 10:30; error: the AM/PM part of e23605 shows "AM" after "AMEST" was typed int -> 10:30; error: the AM/PM part of e23799 shows "AM" after "AMEST" was typed int -> 10:30
+cases where main is right more often than the branch: [('Vtime', '10:30 AM EST', '--clear')]
+
+r2 verifier ruling on the one row above (Vtime '10:30 AM EST'): not a regression under Severity (a).
+The r2 verifier added this case and set its expected value to 10:30. Both trees leave the field at 10:30. Main
+prints ok and drops "EST". The branch exits 1 (`the AM/PM part of … shows "AM" after "AMEST" was typed into it`).
+skills/browser/SKILL.md on this branch says `type` exits 1 "when the text has more parts than the field", and a
+time field has no part for a time zone, so the branch follows its documented rule. The error names AM/PM where
+"has no part after AM/PM for \"EST\"" would be clearer: a nit, proposed as a follow-up. The same exit 1 happens at
+the r1 fix a25b2849 by its code (a letter after a separator moved on from AM/PM there; inferred, not run), so the
+fix wave did not cause it.
+Every other row: the branch is right 3 of 3, and main is never right more often.
