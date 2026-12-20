@@ -35,7 +35,7 @@
 <script>
 const form = document.forms[0], steps = form.querySelectorAll('section'), $ = id => document.getElementById(id);
 const emailMe = $('email-me');
-let step = 0;
+let step = 0, emailChecked = Promise.resolve();
 form.country.addEventListener('change', () => { $('state-row').hidden = form.country.value !== 'United States'; });
 for (const radio of form.heard) radio.addEventListener('change', () => { $('other-row').hidden = form.heard.value !== 'Other'; });
 emailMe.addEventListener('click', () => {
@@ -44,14 +44,17 @@ emailMe.addEventListener('click', () => {
 });
 form.email.addEventListener('blur', () => {
   const sent = form.email.value;
-  setTimeout(() => {
-    if (form.email.value !== sent) return;
-    const error = sent === 'taken@example.test' ? 'This email is already registered' : '';
-    form.email.setCustomValidity(error);
-    $('email-error').textContent = error;
-  }, 500);
+  emailChecked = new Promise(done => setTimeout(() => {
+    if (form.email.value === sent) {
+      const error = sent === 'taken@example.test' ? 'This email is already registered' : '';
+      form.email.setCustomValidity(error);
+      $('email-error').textContent = error;
+    }
+    done();
+  }, 500));
 });
-$('next').addEventListener('click', () => {
+$('next').addEventListener('click', async () => {
+  await emailChecked;
   const fields = [...steps[step].querySelectorAll('input, select')].filter(el => !el.closest('[hidden]'));
   $('step-error').textContent = fields.every(el => el.checkValidity()) ? '' : 'Complete this step to continue';
   if ($('step-error').textContent) return;
