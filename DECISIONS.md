@@ -4040,7 +4040,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Revert the #363 squash commit.
 
 ## A click point is drawn from the part of the element its containers show (2026-12-07, #181, burn-down loop 4, r1 coder)
-- **What.** `CLIPS_JS` replaces `SCROLLER_JS`: for the element it lists every ancestor whose `overflow` is not
+- **What** (superseded in part by coder round c2 below: `SCROLLER_JS` and `Tab.clips` stay as on main, and the rows come from `Tab.cuts`). `CLIPS_JS` replaces `SCROLLER_JS`: for the element it lists every ancestor whose `overflow` is not
   `visible` on either axis, as its padding box less scrollbars plus whether it scrolls vertically. `Tab.clips` adds each
   frame's viewport (scrolls) and the frame's own clipping ancestors. `_shown` cuts the box on the axes no wheel can
   change, and `click_node` draws its point from what is left. Those axes are each clip's width and the height of each
@@ -4072,7 +4072,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `test_sticky_click.py:49,232`, and in the dict key at `test_type.py:22`. `FakeScroller` (`test_sticky_click.py:148-149`)
   answered the old rect `[0, 300, 300, 300]` and now answers the row `[[0, 300, 300, 300, True]]`: the same pane, as one
   clip that scrolls vertically. No assertion changed. Diff: `r1-coder/tests-untouched.txt`.
-- **Undo.** Revert the #181 squash commit. Only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change.
+- **Undo.** Revert the #181 squash commit. Only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change (since coder round c2 below: `CLIPS_JS`, `_shown`, `Tab.cuts` and `Tab.click_node`).
 - Test-change ruling (r1 verifier, #181, 2026-12-07): **accepted**. Seven existing lines changed after tests commit
   `c6348fb`, all in fakes and none in an assertion (`r1-verifier/tests-untouched.txt`, the `---` block at its end). Six
   rename `page.SCROLLER_JS`, which the fix deletes, to `page.CLIPS_JS` in `test_click_guard.py`, `test_frames.py`,
@@ -4173,3 +4173,10 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
     show it. Measured at HEAD 9ab87ce: Beyond lands 3 of 3 on the branch and on main; Past end is refused 3 of 3 on
     both, the branch with 0 wheels and main with `covered by body` after 5 wheels (`r4-verifier/clipped-*.txt`);
     `t_abx.py` check 239 passes (`r4-verifier/integration.txt`).
+- **Gatekeeper (burn-down loop 5, 2026-12-19): three nits deferred to #402.** The last verifier (r4) and reviewer
+  (r3) pass with no blocking or should-fix finding, and the loop cap is not reached. Three nits go to follow-up #402
+  with no fix wave: three ancestor walks per click step (R3-N1), a `getattr` in `test_clipped_click.py` that hides a
+  rename (R3-N4), and a strip that scrolls sideways lifting the cut of a clip inside it, as on main (R4-N2). R3-N3 is
+  fixed above with pointers from the r1 entry to coder round c2. Evidence: `r3-review/verdict.json`,
+  `r4-verifier/verdict.json`, `evidence/issues/181-clipped-click-point/REPORT.md` (Deferred). Undo: close #402 or work
+  it.

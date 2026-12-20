@@ -1,20 +1,18 @@
 # #181: the click point comes from the part of the element its containers show
 
-## Status (coder c2, burn-down loop 5, head 05a6d35): ready for the narrowed re-verify
-- The branch now holds origin/main d5b01e1 (merge 2f0d73d). Main had changed the same click loop: a strip that scrolls
-  sideways is wheeled across (#182), a wheel goes only from a point that moves the target's container (#287), and a
-  range input is pressed on its thumb (#346). The merge keeps main's wheel path, `Tab.clips` and `SCROLLER_JS` as
-  they are, and cuts the box before that path draws its point.
-- The open blocking finding (R2-1, the same defect as RVF1V-1) is fixed in 8e5aeba. A clipping box mirrored by
-  `scaleX(-1)`, `scale:-1 1` or `rotateY(180deg)` now gives its bounding rect, so a button it shows whole is clicked.
-  clipped.html's three mirrored cards were refused 3 of 3 at the tests commit f6e43c2 and land 3 of 3 after the fix,
-  as on main (`c2-coder/mirror-red.txt`, `mirror-green.txt`, `mirror-main.txt`).
-- At 05a6d35: the unit suite passes 931 (`c2-coder/unit.txt`). `t_abx.py` at the fix has 243 PASS, 1 FAIL and 11 not
-  exercised (screen locked); the FAIL is the wait-popup flake tracked in #149, and 0 of 3 repeats fail
-  (`c2-coder/integration.txt`, `c2-coder/flake34/repeats.txt`). The Done-when checks (237-239) pass.
-- Test lines this round changed need the c2 verifier's ruling (DECISIONS.md #181, coder round c2): main's text in
-  four fakes, the #181 checks renumbered 237-245, and check 239 moved to a strip that does not scroll.
-- Next: the narrowed re-verify (R2-1, the merge and its test lines), one reviewer round, then the merge rule.
+## Status (gatekeeper, burn-down loop 5, head 3d6cbd1): ready to merge
+- Merge rule. The last verifier (r4-verifier) and the last reviewer (r3-review) both pass, with no blocking or
+  should-fix finding and no failed check (`gates.txt`). The reviewer read the whole diff at dc801a45; the only later
+  commit adds its own evidence. The branch is even with origin/main d5b01e1, and the full unit suite passes 931 there
+  (`g5-gatekeeper/rebased-tests.txt`). The Done-when checks pass in real Chrome (`r4-verifier/integration.txt`).
+- Every test line changed after the tests commit c6348fb has a ruling in DECISIONS.md #181: the seven fake renames by
+  the r1 verifier, and the merge's test lines and check 239's four lines by the r4 verifier
+  (`g5-gatekeeper/tests-untouched.txt`). The other test commits add lines only.
+- The last two verdicts hold six nits. Three go to follow-up #402 (R3-N1, R3-N4, R4-N2). Two are fixed here: the
+  stale "needs the verifier's ruling" text in this report and the PR body (R3-N2), and the r1 entry in DECISIONS.md,
+  which now points to the c2 entry (R3-N3). The last is the wait-popup flake tracked in #149 (R4-N1).
+- Not exercised: the focus/frontmost checks, since the screen was locked in every integration run. The diff touches
+  no launch or focus code.
 
 ## What changed
 `Tab.click_node` (abx/abx/page.py) used to draw its point from the element's whole, unclipped box. A link cut by an
@@ -108,17 +106,25 @@ that scrolls and clips. Docs (05a6d35): SKILL.md, DESIGN-abx.md, TELLS.md D9, DE
   main wheels in 2 of its 3 tries while the branch wheels in none. Past end is refused on both: main says `covered by
   body` after 4 or 5 wheels, the branch `scrolled out of its container` with none (`mirror-main.txt`,
   `mirror-green.txt`). Main does better on no target.
+- r4 verifier, real Chrome at 9ab87ce: `t_abx.py` has 243 PASS, 1 FAIL and 11 not exercised; checks 237-246 pass
+  (`r4-verifier/integration.txt` lines 132-141). Six more mirrors on `r4-verifier/pages/r4-mirror.html` land 3 of 3 each
+  on the branch and on main and 0 of 3 each on the pre-fix code f6e43c2, so the page tells the fix apart
+  (`r4mirror-branch.txt`, `r4mirror-main.txt`, `r4mirror-prefix.txt`). In the same script on clipped.html and that
+  page, main lands no target the branch misses (`clipped-main.txt`, `clipped-branch.txt`).
+- r3 review read the whole diff at dc801a45 and found no blocking or should-fix finding; the unit suite passes 931
+  there (`r3-review/unit.txt`).
 
 ## Unproven / not-exercised
 - The focus/frontmost checks: the screen was locked in every run (`r1-coder/screen-state.txt`,
-  `rf1-coder/screen-state.txt`, `rvf1-coder/screen-state.txt`, `c2-coder/screen-state.txt`). The diff touches no
-  launch or focus code. In c2 the prerender check is not exercised for the same reason.
+  `rf1-coder/screen-state.txt`, `rvf1-coder/screen-state.txt`, `c2-coder/screen-state.txt`,
+  `r4-verifier/screen-state.txt`). The diff touches no launch or focus code. In c2 and r4 the prerender check is not
+  exercised for the same reason.
 - Test lines changed after the tests commit c6348fb: 7 lines in 4 existing fakes (`page.SCROLLER_JS` renamed to
-  `page.CLIPS_JS`, FakeScroller's rect turned into a row), ruled accepted by the r1 verifier in DECISIONS.md #181. The
-  rf1 and rvf1 waves add test lines only (`rf1-coder/tests-untouched.txt`, `rvf1-coder/tests-untouched.txt`). In c2
-  the merge puts those seven lines back to main's text and renumbers the #181 checks 137-145 to 237-245, and f6e43c2
-  changes four lines to move check 239 to Past end. These need the c2 verifier's ruling (DECISIONS.md #181, coder
-  round c2; `c2-coder/tests-untouched.txt`). Against main the branch adds 349 test lines and removes none.
+  `page.CLIPS_JS`, FakeScroller's rect turned into a row), ruled accepted by the r1 verifier. The rf1 and rvf1 waves
+  add test lines only. In c2 the merge puts those seven lines back to main's text and renumbers the #181 checks
+  137-145 to 237-245, and f6e43c2 changes four lines to move check 239 to Past end; the r4 verifier ruled both accepted
+  (DECISIONS.md #181; `r4-verifier/tests-untouched.txt`, `g5-gatekeeper/tests-untouched.txt`). Against main the
+  branch adds 349 test lines and removes none.
 - Not modelled (nit C1): a transformed, filtered or `contain` ancestor as the containing block of an absolute or fixed
   box (such a box is not cut by it, as on main), and `clip-path`. A clipping box that is scaled or zoomed, or sits in
   one, is measured as rendered (rvf1). One that is rotated, skewed or mirrored, or sits in one, counts as its bounding
@@ -143,6 +149,8 @@ rerun at the same code passed (`rvf1-coder/integration.txt`).
 In c2 the full run failed one check, `wait: tab the page opened during wait --text is adopted by the next command
 (#34)` (`new tab=False`), the flake tracked in #149. Its 3 repeats with the check's own function pass
 (`c2-coder/flake34/repeats.txt`), with load averages between 5.3 and 6.5 (`c2-coder/loadavg.txt`).
+The r4 verifier's full run failed the same check once. Its 3 repeats fail 1 of 3 on the branch and 1 of 3 on main
+d5b01e1 (`r4-verifier/flake34-repeats.txt`, `flake34-main.txt`), so main does no better and the diff does not cause it.
 
 Also on main, found by the r2 verifier: a link below the fold of an inner scroller, inside a box that clips, inside an
 outer scroller, is refused `off-screen` 3/3 on main and on the branch (`r2-verifier/vrepro2-main.txt`,
@@ -150,7 +158,10 @@ outer scroller, is refused `off-screen` 3/3 on main and on the branch (`r2-verif
 #209, so no new issue was filed for it.
 
 ## Deferred
-Nothing is deferred. The loop cap is not reached.
+Follow-up #402 holds three nits, each with its evidence and a suggested fix: three ancestor walks per click step
+(R3-N1), a `getattr` in `test_clipped_click.py` that hides a rename (R3-N4), and a strip that scrolls sideways lifting
+the cut of a clip inside it, as on main (R4-N2). The loop cap was not reached; none of the three is blocking or
+should-fix. The deferral is recorded in DECISIONS.md #181.
 
 ## Decisions made without the user
 - Earlier rounds, each recorded in DECISIONS.md #181: the vertical scrollers' height is kept on the wheel path; the
@@ -162,6 +173,10 @@ Nothing is deferred. The loop cap is not reached.
 - Coder c2 (DECISIONS.md #181, coder round c2): main's wheel path, `Tab.clips` and `SCROLLER_JS` stay as on main,
   and the cut moves to `Tab.cuts`; a width no clip shows stays whole when a strip scrolls sideways around the
   element; check 239 moves to a strip that does not scroll.
+- Gatekeeper (loop 5): the three nits above go to #402 and get no fix wave, since the merge rule sends only
+  should-fix findings to one. R3-N3 (the r1 entry in DECISIONS.md still describes `CLIPS_JS` replacing `SCROLLER_JS`) is fixed with a
+  pointer to the c2 entry.
+
 
 ## Checks by round
 ### r1-coder — coder round 1
@@ -297,3 +312,27 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 4, "role": "coder (fresh, b
 | R2-1 / RVF1V-1 proof: clipped.html's mirrored cards (scaleX(-1), scale:-1 1, rotateY(180deg), 30 px left border) refused 3/3 each at the tests commit f6e43c2 (mirror-red.txt), land 3/3 each after the fix (mirror-green.txt) and on main (mirror-main.txt); the r2 reviewer's rv2-mirror.html lands One/Two/Three 3/3 (rv2-mirror-fix.txt) and the rvf1 verifier's vf-extra.html lands Half/Iscale/Upside/M 4/4 (vf-extra-fix.txt); t_abx.py check 246 passes (integration.txt line 141) | pass | `c2-coder/mirror-green.txt` |
 | main-vs-branch regression run, same script (repro.py, fresh load per try) on clipped.html: mirrored cards main 9/9 vs branch 9/9; Past end refused on both (main 'covered by body' after 4-5 wheels, branch 'scrolled out of its container' with 0 wheels); Beyond 3/3 both (sideways wheel); Edge 3/3 both (main wheels in 2 of 3, branch 0); li/td/Badge/Dropdown: main 3/4, 0/4, 0/4, 4/4 vs branch 4/4 each (issue-repro-main.txt, issue-repro-branch.txt). Main does better on no target | pass | `c2-coder/issue-repro-branch.txt` |
 | tests-untouched: the branch's own commits since tests commit c6348fb remove 4 test lines in f6e43c2 (check 239's text, its ref name, one docstring line) beside the 7 fake renames ruled in r1; the merge's remerge-diff restores main's text in 4 fakes and renumbers the #181 checks 137-145 to 237-245. Net against main: 349 test lines added, none removed. The changed lines since the last ruling need the c2 verifier's ruling (DECISIONS.md #181, coder round c2) | pass | `c2-coder/tests-untouched.txt` |
+
+### r4-verifier — verifier (narrowed: c2 fix wave for R2-1 = RVF1V-1, the merge of origin/main d5b01e1, regression run) round 4
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 4, "role": "verifier (narrowed: c2 fix wave for R2-1 = RVF1V-1, the merge of origin/main d5b01e1, regression run)", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py (launch front restored, no focus steal, frontmost restored after new-tab clicks, tabs front kept) and the prerender check"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 9ab87ce (cd abx && uv run pytest -q): 931 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| integration run, full t_abx.py at HEAD 9ab87ce (lane A, 9335/8771): 243 PASS, 1 FAIL, 11 not exercised. Every #181 check 237-246 passes (lines 132-141). The one FAIL is the #34 wait-popup check (#149), which the diff does not touch; repeated 3 times it fails 1 of 3 on the branch and 1 of 3 on main d5b01e1 (finding R4-N1, not caused by this PR) (repeats: flake34-repeats.txt, flake34-main.txt) | pass | `r4-verifier/integration.txt` |
+| focus/frontmost checks in t_abx.py (launch front restored, no focus steal, frontmost restored after new-tab clicks, tabs front kept) and the prerender check | not-exercised | screen locked: frontmost was com.apple.loginwindow before the integration run (screen-state.txt); integration.txt lines 4, 203, 207, 258, 267-273 |
+| tests-untouched: against origin/main the branch's test diff adds 349 lines and removes none; the merge 2f0d73d only renumbers the #181 checks 137-145 -> 237-245 (texts identical) and restores main's text in 4 fakes; f6e43c2 changes 4 lines (check 239 Beyond -> Past end, same assertion). All ruled accepted by this verifier in DECISIONS.md | pass | `r4-verifier/tests-untouched.txt` |
+| issue proof (Done-when) at HEAD: t_abx.py 237 (li/td ellipsis links 6/6 each), 238 (strip button a third shown 6/6), 239 (a button no wheel can show refused with no wheel and no mousedown) pass | pass | `r4-verifier/integration.txt` |
+| R2-1 / RVF1V-1 fix: clipped.html's mirrored cards (scaleX(-1), scale:-1 1, rotateY(180deg)) land 3/3 each on the branch and on main; 6 further mirrors on r4-mirror.html (scaleY(-1), scale:1 -1, rotateX(180deg) with a top border; a scaleX(-1) wrapper around an untransformed card; matrix(-1,0,0,1,0,0); scale(-1)) land 3/3 each on the branch and on main, and 0/3 each on the pre-fix code f6e43c2, so the page tells the fix apart (branch and main: clipped-branch.txt, clipped-main.txt, r4mirror-branch.txt, r4mirror-main.txt) | pass | `r4-verifier/r4mirror-prefix.txt` |
+| main-vs-branch regression run, same script (repro.py, fresh open per try, 3 tries): main lands no target the branch misses. clipped.html: mirrors 9/9 both, Beyond 3/3 both (sideways wheel), Edge 3/3 both (branch 0 wheels, main 2), Past end refused 3/3 both (branch 0 wheels, main 'covered by body' after 5). r4-mirror.html: 21/21 both; a mirrored vertical scroller's button below the fold 3/3 both; a button an overflow:hidden box inside a scrolling strip hides refused 'off-screen' 3/3 both with no mousedown (raw: clipped-branch.txt, clipped-main.txt, r4mirror-branch.txt, r4mirror-main.txt) | pass | `r4-verifier/r4mirror-main.txt` |
+
+### r3-review — correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4) round 3
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 3, "role": "correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4)", "failed_checks": [], "not_exercised": ["integration run (t_abx.py) by this reviewer: not run; the r4 verifier ran it at 9ab87ce, whose code equals HEAD (tests-untouched.txt), and its #181 checks 237-246 pass (r4-verifier/integration.txt lines 132-141)"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD dc801a45 (cd abx && uv run pytest -q): 931 passed, exit 0 | pass | `r3-review/unit.txt` |
+| tests-untouched: against origin/main (d5b01e1, an ancestor of HEAD) the branch's test diff adds 216 lines to test_clipped_click.py and 133 to t_abx.py and removes or changes none; no code or test file changed after 9ab87ce, the head the r4 verifier ruled (only DECISIONS.md, its ruling) | pass | `r3-review/tests-untouched.txt` |
+| integration run (t_abx.py) by this reviewer: not run; the r4 verifier ran it at 9ab87ce, whose code equals HEAD (tests-untouched.txt), and its #181 checks 237-246 pass (r4-verifier/integration.txt lines 132-141) | not-exercised | reviewer role; code at HEAD equals 9ab87ce per tests-untouched.txt, so the r4 verifier's run covers it |
