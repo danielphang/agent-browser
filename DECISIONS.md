@@ -4401,3 +4401,13 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`evidence/issues/165-nested-control-click/r3vf1-coder/t_abx-renumber-check.txt`, `tests-diff.txt`). The unit
   suite passes 1086 on the merged tree (`r3vf1-coder/unit.txt`). Undo: move the 17 checks back to indices 250 to 266
   (`test_it_check_ids.py` then fails on shared indices).
+- **r3vf1 verifier's ruling on the merge of main 319c655: accepted.** In the conflict resolution of af39d475
+  (`git show --remerge-diff af39d475`), the 17 #165 `check()` calls change only their index, from
+  `ALL_CHECKS[250..266]` to `[254..270]`. The 11 other lines it moves are main's four #358 check names, unchanged.
+  An AST comparison of 4000b6a4, origin/main 319c655 and HEAD finds main's 254 names first in HEAD, then the 17 #165
+  names in their old order, each #165 `check()` call equal to its pre-merge call apart from the index, every
+  `check()` call of main unchanged at its index, and no index used twice
+  (`evidence/issues/165-nested-control-click/r3vf1-verifier/renumber-audit.txt`, `remerge-tests.txt`). No other
+  commit of this wave touches a test, and against main the branch removes or changes 0 test lines
+  (`r3vf1-verifier/tests-diff.txt`). The unit suite passes 1086 at a6144220 (`r3vf1-verifier/unit.txt`). Undo: as in
+  the coder's note.

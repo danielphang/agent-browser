@@ -1,0 +1,14 @@
+$ diff <(git show origin/main:stealth-check/t_abx.py | sed -n "/^def check_strip/,/^def check_topbar/p") <(sed -n "/^def check_strip/,/^def check_topbar/p" stealth-check/t_abx.py)
+diff exit=0
+$ git diff --stat origin/main HEAD -- stealth-check/www/strip.html abx/abx
+ abx/abx/page.py | 97 +++++++++++++++++++++++++++++++++++++++++++++++----------
+ 1 file changed, 80 insertions(+), 17 deletions(-)
+$ grep -n "strip: .Dec 25" full-rerun1-partial-HEAD.txt strip-repeat-HEAD.txt strip-repeat-main.txt integration.txt | cut -c1-60
+strip-repeat-HEAD.txt:4:PASS strip: `Dec 25`, past the viewp
+strip-repeat-HEAD.txt:11:PASS strip: `Dec 25`, past the view
+strip-repeat-HEAD.txt:18:PASS strip: `Dec 25`, past the view
+strip-repeat-main.txt:4:PASS strip: `Dec 25`, past the viewp
+strip-repeat-main.txt:11:PASS strip: `Dec 25`, past the view
+strip-repeat-main.txt:18:PASS strip: `Dec 25`, past the view
+full-rerun1-partial-HEAD.txt:108:PASS strip: `Dec 25`, past 
+integration.txt:107:FAIL strip: `Dec 25`, past the viewport'

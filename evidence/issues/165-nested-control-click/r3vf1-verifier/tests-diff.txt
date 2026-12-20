@@ -1,0 +1,15 @@
+$ git log -p --first-parent --no-merges 4000b6a4..HEAD -- abx/tests stealth-check/t_abx.py
+(end; lines above this marker after the command are this wave's own test edits)
+
+$ git diff --stat 4000b6a4 HEAD -- abx/tests
+$ git diff --stat origin/main HEAD -- abx/tests
+ abx/tests/test_nested_control.py | 233 +++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 233 insertions(+)
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git diff --stat 4000b6a4 HEAD -- abx/abx
+$ git diff --stat 4000b6a4^2 HEAD -- abx/abx (none: 4000b6a4 has one parent)
+$ git diff --stat 0c07c038 HEAD -- abx/abx
+$ git diff --stat 4000b6a4 HEAD -- stealth-check/www
+ stealth-check/www/calendar.html | 107 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 107 insertions(+)

@@ -1,0 +1,30 @@
+{
+  "stage": "07-review-fix-wave",
+  "round": 1,
+  "role": "verifier",
+  "model": "opus (pstack poteto-agent, verifier: prove it works, explain the number)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md (Verifier)",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/165-nested-control-click/r3vf1-coder/verdict.json, commands.txt",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "gh pr view 208 (body)",
+    "git show --remerge-diff af39d475 -- abx/tests stealth-check/t_abx.py",
+    "stealth-check/t_abx.py (ALL_CHECKS, check_card*, check_strip, main, run_checks)",
+    "DECISIONS.md (#165 entries and the coder's note)",
+    "DESIGN-abx.md:250-266",
+    "abx/abx/page.py:216-241"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at a6144220: 1086 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at a6144220 (CDP 9343, web 8783): 267 PASS, 1 FAIL, 11 not exercised (screen locked); the one FAIL is check 138 (#182 strip, Dec 25), a flake by the 0-of-3 rule: it passed 3 of 3 runs on its own at a6144220 and 3 of 3 on main 319c655, and in a second full run at a6144220 stopped after about 120 checks; the 17 #165 checks (254-270) and main's 4 calendar checks (250-253) all PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "strip check 138 repeated after the FAIL: HEAD 3 of 3 PASS alone, main 319c655 3 of 3 PASS alone, HEAD PASS in a partial full rerun; check_strip is byte-identical to main's", "result": "pass", "evidence": "strip-flake.txt"},
+    {"name": "the issue's proof at a6144220: 8 card clicks all land on the card, the filled card is refused naming 'Buy now', Add to cart by its own ref is pressed (t_abx checks 254-256)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched diff for this wave: no non-merge commit since 4000b6a4 touches abx/tests or t_abx.py; the merge af39d475 changes only the 17 #165 check() indices 250..266 -> 254..270 (AST audit RESULT PASS), ruled accepted in DECISIONS.md by this verifier; against main the branch removes or changes 0 test lines", "result": "pass", "evidence": "renumber-audit.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "this wave changes no code: git diff 4000b6a4 HEAD -- abx/abx and git diff 0c07c038 HEAD -- abx/abx are empty (tests-diff.txt); the r4 verifier's main-vs-branch runs cover code head 0c07c038. The one check that failed here was run against main too (strip-repeat-main.txt)."},
+    {"name": "t_abx.py focus/frontmost/prerender results (11)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines"}
+  ],
+  "findings": [],
+  "summary": "Narrowed re-check of the r3 review's two should-fix findings for #165 (PR 208) after fix wave r3vf1, at a6144220. R3-S1 fixed: origin/main 319c655 is an ancestor of HEAD and git merge-tree HEAD origin/main is clean; an AST audit of 4000b6a4, main and HEAD shows main's 254 check names first, the 17 #165 names after them unchanged, each #165 check() call moved from index i to i+4 with no other change, every main check() call unchanged, no index used twice (renumber-audit.txt). DECISIONS.md now holds this verifier's ruling on that changed test line (accepted). REPORT.md and the PR body name 254-270. R3-S2 fixed: DESIGN-abx.md:255 reads 'an explicit role the snapshot lists other than gridcell, which is part of its row', matching COVER_JS's INTERACTIVE - {gridcell} at page.py:241. Regression: unit 1086 passed; t_abx 267 PASS, 1 FAIL (check 138, #182 strip; a flake: 0 of 3 repeats fail at HEAD, 0 of 3 on main; commented on #340), 11 not exercised (screen locked). Evidence is in r3vf1-verifier/ because rvf1-verifier/ holds the loop-4 fix-wave verifier's evidence."
+}
