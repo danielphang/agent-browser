@@ -4631,3 +4631,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `rf1-coder/unit.txt`, `rf1-coder/integration.txt`, `rf1-coder/hunt/` (main vs branch on the r1 verifier's hunt
   page), `rf1-coder/tests-diff.txt`.
 - **Undo.** Revert the #228 squash commit.
+
+## Ruling: the #228 rf1 coder's five changed lines in stealth-check/t_abx.py (2026-12-20, #228, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `9d3947b0`, the rf1 tests commit `952ec866` changes five lines of
+  `stealth-check/t_abx.py`: the `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines
+  of the `ALL_CHECKS[268]` text (`with no key and the field unchanged` → `once the page has seen the keys, with the
+  field unchanged`), and the two assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""`
+  → `" yo"` in check 268). Every other test change after `9d3947b0` adds lines only: check 269 and its Keys field,
+  two unit tests and one `FakeCDP` line in `abx/tests/test_type.py`, two `FakeChrome` lines in
+  `abx/tests/test_frames.py` (`14b4cbf1`). The branch has no merge commit
+  (`evidence/issues/228-chip-type-drop/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The lines follow the fix V228-1 asked for: on main the keys go out when the caret sits in a
+  chip, and an editor that inserts them itself takes them (keyins 10 of 10 on main and on the branch,
+  `r2-verifier/tally.txt`), so a refusal can only be judged after the keys. Each changed assertion is still an exact
+  match: exit 1, the same error line, the keys the page saw equal to the typed text, and the field unchanged. A
+  refusal with no key, or with only some keys, now fails the check. "No key on a refusal" was r1's own design, not
+  main's behaviour and not the issue's ask (the issue asks for an error instead of `ok` when the text did not land).
+  INTENT.md's Done-when still says "sends no key"; DECISIONS.md "#228 rf1 coder" supersedes that line.
+- **Undo.** Revert the #228 squash commit.
