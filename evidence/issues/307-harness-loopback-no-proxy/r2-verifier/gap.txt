@@ -1,0 +1,82 @@
+output                             pair       tail_ms between_ms  gap_ms in 300ms window  check result
+it-branch-proxied.txt              V1             224         72     296            True  FAIL
+it-branch-proxied.txt              RV1            351         71     422           False  PASS
+it-branch-proxied-repeat1.txt      V1             928         72    1000           False  PASS
+it-branch-proxied-repeat1.txt      RV1            350         74     424           False  PASS
+it-branch-proxied-repeat2.txt      V1             220         73     293            True  FAIL
+it-branch-proxied-repeat2.txt      RV1            244         78     322           False  PASS
+it-branch-proxied-repeat3.txt      V1             184         77     261            True  FAIL
+it-branch-proxied-repeat3.txt      RV1            342         89     431           False  PASS
+ab-1-branch.txt                    V1             295         68     363           False  PASS
+ab-1-branch.txt                    RV1            149         77     226            True  FAIL
+ab-2-branch.txt                    V1             254         65     319           False  PASS
+ab-2-branch.txt                    RV1            208         77     285            True  FAIL
+ab-3-branch.txt                    V1             229         68     297            True  FAIL
+ab-3-branch.txt                    RV1            314         72     386           False  PASS
+ab-4-branch.txt                    V1             194         72     266            True  FAIL
+ab-4-branch.txt                    RV1            442         78     520           False  PASS
+ab-5-branch.txt                    V1             280         70     350           False  PASS
+ab-5-branch.txt                    RV1            202         70     272            True  FAIL
+ab-6-branch.txt                    V1             209         71     280            True  FAIL
+ab-6-branch.txt                    RV1            253         85     338           False  PASS
+it-main-proxied.txt                V1             325         76     401           False  PASS
+it-main-proxied.txt                RV1            350         76     426           False  PASS
+it-main-proxied-repeat1.txt        V1             404         67     471           False  PASS
+it-main-proxied-repeat1.txt        RV1            266         74     340           False  PASS
+it-main-proxied-repeat2.txt        V1             264         71     335           False  PASS
+it-main-proxied-repeat2.txt        RV1            301         74     375           False  PASS
+it-main-proxied-repeat3.txt        V1             232         72     304           False  PASS
+it-main-proxied-repeat3.txt        RV1            217         76     293            True  FAIL
+it-main-proxied-repeat4.txt        V1             474         68     542           False  PASS
+it-main-proxied-repeat4.txt        RV1            324         69     393           False  PASS
+it-main-proxied-repeat5.txt        V1             233         80     313           False  PASS
+it-main-proxied-repeat5.txt        RV1            445         71     516           False  PASS
+ab-1-main.txt                      V1             194         80     274            True  FAIL
+ab-1-main.txt                      RV1            214         70     284            True  FAIL
+ab-2-main.txt                      V1             200         74     274            True  FAIL
+ab-2-main.txt                      RV1            209         84     293            True  FAIL
+ab-3-main.txt                      V1             247         66     313           False  PASS
+ab-3-main.txt                      RV1            267         76     343           False  PASS
+ab-4-main.txt                      V1             372         71     443           False  PASS
+ab-4-main.txt                      RV1            247         77     324           False  PASS
+ab-5-main.txt                      V1             399         75     474           False  PASS
+ab-5-main.txt                      RV1            289         79     368           False  PASS
+ab-6-main.txt                      V1             176         73     249            True  FAIL
+ab-6-main.txt                      RV1            282         77     359           False  PASS
+
+# summary (ms): side, n, abx tail after its last keyup [min median max], harness between commands [min median max], rows where (gap < 300) == (check FAIL)
+branch n=20 tail [149 248 928] between [65 72 89] agree 20/20
+main   n=24 tail [176 266 474] between [66 74 84] agree 24/24
+# The between-commands time is the only part of the gap harness code sets; the #307 diff changes no line that runs there (abx() and keys_in are unchanged). The tail is abx's own run after its last key; abx/abx is not in the #307 diff.
+
+$ git diff --stat b99fa780 HEAD -- abx/abx   # branch base to HEAD: abx unchanged (empty)
+$ git diff -U0 b99fa780 HEAD -- stealth-check/t_abx.py | grep '^@@'   # hunks: none inside abx() (lines 180-209), in_window/keys_in (222-235) or the #164 checks (~2534-2553)
+@@ -23,0 +24 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
+@@ -52,0 +54 @@ BASE = f"http://127.0.0.1:{WEB_PORT}"
+@@ -331 +333 @@ def main():
+@@ -709 +711 @@ def cdp_main_world_eval(url_part, expr):
+@@ -711 +713 @@ def cdp_main_world_eval(url_part, expr):
+@@ -720 +722 @@ def thumb_boxes(url_part):
+@@ -731 +733 @@ def thumb_boxes(url_part):
+@@ -775 +777 @@ def check_leave_guard():
+@@ -798 +800 @@ def check_leave_guard():
+@@ -800 +802 @@ def check_leave_guard():
+@@ -820 +822 @@ def check_leave_site_stays():
+@@ -962 +964 @@ def check_429_challenge():
+@@ -964 +966 @@ def check_429_challenge():
+@@ -996 +998 @@ def check_ordinary_title():
+@@ -998 +1000 @@ def check_ordinary_title():
+@@ -1083 +1085 @@ def check_cached_429():
+@@ -1090 +1092 @@ def crash_renderer(tid):
+@@ -1097 +1099 @@ def page_target(tid):
+@@ -1123 +1125 @@ def check_crashed_tab():
+@@ -1147 +1149 @@ def check_alert_blocks_open():
+@@ -1183 +1185 @@ def check_download():
+@@ -1217 +1219 @@ def check_prerender():
+@@ -1285 +1287 @@ def check_slow_page():
+@@ -1326 +1328 @@ def check_leave_loading():
+@@ -1671,2 +1673,2 @@ def check_tabs():
+@@ -1689,2 +1691,2 @@ def check_tabs():
+@@ -1715 +1717 @@ def check_tabs():
+@@ -1717 +1719 @@ def check_tabs():
+@@ -2620,2 +2622,2 @@ def run_checks():

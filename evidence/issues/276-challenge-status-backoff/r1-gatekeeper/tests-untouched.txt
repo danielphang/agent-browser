@@ -1,0 +1,7 @@
+tests commit afd9036e; HEAD 4b298cd7e9889ff546defa946602b5df56d3367b
+$ git log --merges --oneline afd9036e..HEAD
+$ git log -p --first-parent --no-merges afd9036e..HEAD -- abx/tests stealth-check/t_abx.py
+(empty = no test change after the tests commit)
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py   (added removed path, whole branch)
+62	0	abx/tests/test_challenge_count.py
+40	0	stealth-check/t_abx.py

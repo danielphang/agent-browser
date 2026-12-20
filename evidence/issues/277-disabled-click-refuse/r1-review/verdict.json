@@ -1,0 +1,48 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 277 (title, body, Done-when; no comments)",
+    "gh pr view 299 and gh pr diff 299 (code part: DESIGN-abx.md, abx/abx/page.py, abx/tests/test_click_guard.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/disabled.html)",
+    "abx/abx/page.py (STYLE_JS, BLOCKED_JS, DISABLED_JS, NO_TEXT_JS, Tab.call, hidden, blocked, click_at, press, hover_node, click_node)",
+    "abx/abx/cli.py (act, on_ref, click_ref, cmd_click, cmd_hover, cmd_type)",
+    "abx/abx/pace.py (sample_gap)",
+    "stealth-check/t_abx.py (clicks_in, page_line, ref, check_disabled)",
+    "stealth-check/www/probe.js (mousemove and mousedown counters)",
+    "evidence/issues/277-disabled-click-refuse/REPORT.md",
+    "evidence/issues/277-disabled-click-refuse/r1-coder/{red.txt,repro-main.txt,repro-branch.txt}",
+    "evidence/issues/277-disabled-click-refuse/r1-verifier/{verdict.json,repro-compare.txt,flakes.txt,unit.txt,integration.txt,integration-run2.txt}"
+  ],
+  "checks": [
+    {"name": "unit suite on the branch at 201b249c: 698 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no branch commit after the tests commit dc8d7b1a touches abx/tests or stealth-check/t_abx.py, no merge commits, the tests commit adds 77 lines and removes 0; no code change since the verified head d7c260c3; allowlist, TELLS.md and DECISIONS.md untouched; branch is on origin/main b846c647", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:688-689",
+      "claim": "The guard `hidden(...) or blocked(...) or press and await self.call(backend_id, DISABLED_JS)` is correct only because `and` binds tighter than `or`, and its value is `False` (not '') on a hover. A reader has to work out the precedence to see that hover skips the check.",
+      "evidence": "abx/abx/page.py:688-689",
+      "reproduced": true,
+      "fix": "Optional: parenthesise `(press and await self.call(backend_id, DISABLED_JS))`, or give the disabled check its own line after the first guard."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/277-disabled-click-refuse/REPORT.md:34-35; PR #299 body lines 13 and 25",
+      "claim": "REPORT.md and the PR body still say the main-vs-branch regression run is left to the verifier and that upload on a disabled file input was read from the code, not run. r1-verifier ran both: repro-compare.txt row 11 (upload: main presses and fails `no file chooser opened`, branch refuses `not clickable (disabled)` with no page event) and rows 1-14 (main does better on no row). REPORT.md's checks table also has only the r1-coder section. A reader of the report sees two things as unproven that are proven.",
+      "evidence": "evidence/issues/277-disabled-click-refuse/REPORT.md:34-35; evidence/issues/277-disabled-click-refuse/r1-verifier/repro-compare.txt rows 11-14",
+      "reproduced": true,
+      "fix": "When the report is regenerated before merge (report.py), drop those two lines from 'Unproven', cite r1-verifier/repro-compare.txt, and update the PR body's Scope and Verification to match."
+    }
+  ],
+  "summary": "The change does what #277 asks with 8 lines: click_node refuses a press on an element matching :disabled before any pointer input, as NotClickable('disabled') -> `error: not clickable (disabled)`, while hover (press=False) still moves onto it and aria-disabled is not checked. The check runs through Tab.call in the abx isolated world on the ref's own frame, like STYLE_JS and BLOCKED_JS, so no new CDP method and no new tell. Upload inherits the refusal, and type and select already refused disabled controls. Docs are updated (SKILL.md click and hover entries, DESIGN-abx.md refusal list). Tests judged as behaviour tests: the refusal case fails on main with DID NOT RAISE (r1-coder/red.txt) and would pass if the check were folded into BLOCKED_JS; the hover case catches an over-refusal; t_abx checks 179-181 measure page-observed moves and mousedowns. The raw evidence says what the verdicts claim: integration-run2.txt lines 114-116 PASS, 181 PASS 0 FAIL exit 0; repro-main.txt exits 0 on every disabled click where repro-branch.txt exits 1. No blocking or should-fix findings. Two nits: and/or precedence in the guard, and REPORT.md/PR body still listing as unproven what the verifier proved. I agree with the verifier's V1 nit (aria-disabled controls also show `(disabled)` in the snapshot but are clicked) and do not repeat it. Unit suite rerun here: 698 passed."
+}

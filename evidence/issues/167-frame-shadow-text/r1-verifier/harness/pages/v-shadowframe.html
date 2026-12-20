@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>Shadow frame</title>
+<body>
+<h1>Shadow frame</h1>
+<booking-widget></booking-widget>
+<script>
+// #167 verifier: a web component whose open shadow root holds a cross-site iframe; the frame's results come 1 s late.
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+customElements.define("booking-widget", class extends HTMLElement {
+  connectedCallback() {
+    this.attachShadow({mode: "open"}).innerHTML = `<p>Widget header</p><iframe title="Shadowed frame" style="width:400px;height:150px" src="${location.protocol}//${other}:${location.port}/frame.html?name=shadowed&late=1000"></iframe>`;
+  }
+});
+</script>
+</body>

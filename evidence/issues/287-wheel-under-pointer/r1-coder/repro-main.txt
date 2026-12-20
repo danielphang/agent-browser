@@ -1,0 +1,110 @@
+$ N=3 repro.sh   (abx from the worktree at the tests commit = main's code; throwaway headless Chrome 158 on 9387, pages from stealth-check/www served on 8837)
+HEAD 92289a1d 
+== grid run 1
+$ abx click e590
+ok
+url=http://127.0.0.1:8837/grid.html?tag=g1 title=grid
+exit=0
+$ abx click e987
+error: not clickable (off-screen)
+exit=1
+grid=499 page=0 clicked=r3
+== sidenav run 1
+$ abx click e1000
+ok
+url=http://127.0.0.1:8837/sidenav.html?tag=n1 title=sidenav
+exit=0
+$ abx click e1122
+error: not clickable (off-screen)
+exit=1
+nav=499 page=0 clicked=s3
+== longform run 1
+$ abx type e1127 12
+ok
+url=http://127.0.0.1:8837/longform.html?tag=l1 title=longform
+exit=0
+$ abx type e1128 Ana
+error: not clickable (off-screen)
+exit=1
+guests=6 name= page=0
+== map run 1
+$ abx click e1154
+ok
+url=http://127.0.0.1:8837/map.html?tag=m1 title=map
+exit=0
+$ abx click e1156
+error: not clickable (off-screen)
+exit=1
+zoom=5 page=0 clicked=zin
+== grid run 2
+$ abx click e1170
+ok
+url=http://127.0.0.1:8837/grid.html?tag=g2 title=grid
+exit=0
+$ abx click e1567
+error: not clickable (off-screen)
+exit=1
+grid=499 page=0 clicked=r3
+== sidenav run 2
+$ abx click e1580
+ok
+url=http://127.0.0.1:8837/sidenav.html?tag=n2 title=sidenav
+exit=0
+$ abx click e1702
+error: not clickable (off-screen)
+exit=1
+nav=499 page=0 clicked=s3
+== longform run 2
+$ abx type e1707 12
+ok
+url=http://127.0.0.1:8837/longform.html?tag=l2 title=longform
+exit=0
+$ abx type e1708 Ana
+error: not clickable (off-screen)
+exit=1
+guests=6 name= page=0
+== map run 2
+$ abx click e1734
+ok
+url=http://127.0.0.1:8837/map.html?tag=m2 title=map
+exit=0
+$ abx click e1736
+error: not clickable (off-screen)
+exit=1
+zoom=5 page=0 clicked=zin
+== grid run 3
+$ abx click e1750
+ok
+url=http://127.0.0.1:8837/grid.html?tag=g3 title=grid
+exit=0
+$ abx click e2147
+error: not clickable (off-screen)
+exit=1
+grid=499 page=0 clicked=r3
+== sidenav run 3
+$ abx click e2160
+ok
+url=http://127.0.0.1:8837/sidenav.html?tag=n3 title=sidenav
+exit=0
+$ abx click e2282
+error: not clickable (off-screen)
+exit=1
+nav=499 page=0 clicked=s3
+== longform run 3
+$ abx type e2287 12
+ok
+url=http://127.0.0.1:8837/longform.html?tag=l3 title=longform
+exit=0
+$ abx type e2288 Ana
+error: not clickable (off-screen)
+exit=1
+guests=6 name= page=0
+== map run 3
+$ abx click e2314
+ok
+url=http://127.0.0.1:8837/map.html?tag=m3 title=map
+exit=0
+$ abx click e2316
+error: not clickable (off-screen)
+exit=1
+zoom=5 page=0 clicked=zin

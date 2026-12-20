@@ -1,0 +1,29 @@
+$ git log -p --first-parent --no-merges 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
+commit c460f8c410149de4d22940df92787a75c201a561
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 12:50:46 2026 -0800
+
+    test(human): the letter-case pair for Meta+Shift uses K, a key no browser shortcut takes (#360)
+    
+    The tests commit paired Meta+Shift+t with Meta+Shift+T, which is one of the eight chords press refuses, so both
+    sides raise. Meta+Shift+k and Meta+Shift+K assert the same rule (after Meta a letter names its key, Shift makes it
+    a capital). test_press_refuses_browser_shortcuts_as_a_usage_error still covers Meta+Shift+t and Meta+Shift+T.
+    Awaiting the r1 verifier's ruling in DECISIONS.md.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index 76a95660..af935d72 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
+     assert _sent(spec) == sent
+ 
+ 
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
++@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                         ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                         ("Shift+1", "!"), ("Shift+?", "?")])
+ def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+$ git merge commits in 33361a38..HEAD:

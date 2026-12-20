@@ -1,0 +1,9 @@
+$ git diff --stat 1cdfdd9a HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_type.py | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+$ removed/changed lines vs tests commit:
+0
+$ git log --merges 1cdfdd9a..HEAD
+$ git log -p --first-parent --no-merges 1cdfdd9a..HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"
+-    cdp = HiddenPartsCDP("date", DATE_PARTS, {35})
+-    x, y, w, h = DATE_PARTS[2][2]

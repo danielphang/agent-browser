@@ -1,0 +1,21 @@
+# Per integration run: the two checks that differ between my main and branch runs, plus the #288 pane check.
+# Code: red/main runs = main 9ca14741's abx/abx (exports of the tests commit); others = the branch's fix. Known flakes: #149 (#34 check), #209 (#164 V1 check).
+r1-coder/integration-a7bebfb0-short-panes.txt           #34:PASS  #164V1:FAIL  pane:FAIL
+    $ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/288-scroll-keep-pointer/r1-coder/it   (HEAD a7bebfb0 = fix commit; screen locked, see screen-st
+r1-coder/integration-red-d530ed1f-short-panes.txt       #34:FAIL  #164V1:PASS  pane:FAIL
+    $ uv run --project abx python stealth-check/t_abx.py --out <evidence>/r1-coder/it-red   (export of d530ed1f = tests commit on main's code, run from /private/tmp/claude-50
+r1-coder/integration-red.txt                            #34:FAIL  #164V1:FAIL  pane:FAIL
+    $ uv run --project abx python stealth-check/t_abx.py --out <evidence>/r1-coder/it-red   (export of cd129630 = tests commit on main's code, run from /private/tmp/claude-50
+r1-coder/integration.txt                                #34:FAIL  #164V1:PASS  pane:PASS
+    $ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/288-scroll-keep-pointer/r1-coder/it   (HEAD 087721ca = fix commit; screen locked, see screen-st
+r1-verifier/integration-main.txt                        #34:PASS  #164V1:PASS  pane:FAIL
+    $ cd <scratch export of tests commit cd129630: main 9ca14741's abx code + #288 tests and panes.html> && uv run --project abx python stealth-check/t_abx.py --out /Users/dp
+r1-verifier/integration.txt                             #34:FAIL  #164V1:FAIL  pane:PASS
+    $ uv run --project abx python stealth-check/t_abx.py --out evidence/issues/288-scroll-keep-pointer/r1-verifier/it   (HEAD 5e2df86e, abx/abx changes: 0; screen: see screen
+
+# #164 V1 FAIL line on the branch (r1-verifier/integration.txt): keys begin with the previous check's keyup ('u','e','latefield'), #209's mechanism
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+
+# whole evidence corpus (evidence/issues/*): files with FAIL / PASS of each check
+#34:    FAIL 59  PASS 241
+#164V1: FAIL 56  PASS 165

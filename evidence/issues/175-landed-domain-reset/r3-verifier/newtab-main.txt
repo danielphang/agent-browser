@@ -1,0 +1,95 @@
+$ python3 r2-verifier/e2e_newtab.py --abx <origin/main b4c1679 git-archive>/abx --cdp 9376 --pa 8851 --pb 8853 --label main-newtab
+$ abx open http://x.localhost:8851/   [t0=1796493334.942 t1=1796493339.944 took=5.0s exit=0]
+--- stdout
+ok
+url=http://x.localhost:8851/ title=List
+--- stderr
+
+--- pacing.json backoff={} next-minus-t1={'x.localhost': 4.7}
+
+$ abx snapshot   [t0=1796493339.944 t1=1796493340.101 took=0.2s exit=0]
+--- stdout
+ok
+http://x.localhost:8851/ · List
+- heading "results" [e3]
+- link "result 1" [e6] -> http://[::1]:8853/r1
+- link "result 2" [e9] -> http://[::1]:8853/r2
+- link "result 3" [e12] -> http://[::1]:8853/r3
+--- stderr
+
+--- pacing.json backoff={} next-minus-t1={'x.localhost': 4.5}
+
+$ abx click e6   [t0=1796493340.101 t1=1796493348.192 took=8.1s exit=0]
+--- stdout
+ok
+new tab: http://[::1]:8853/r1
+url=http://[::1]:8853/r1 title=Y 429
+backoff: HTTP 429 from ::1; the next act there waits 126s
+--- stderr
+paced: waiting 4.4s
+--- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 125.8, '::1': 124.0}
+
+$ abx back   [t0=1796493348.192 t1=1796493348.533 took=0.3s exit=0]
+--- stdout
+ok
+closed tab: http://[::1]:8853/r1
+url=http://x.localhost:8851/ title=List
+--- stderr
+
+--- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 125.4, '::1': 123.7}
+
+$ abx snapshot   [t0=1796493348.533 t1=1796493348.689 took=0.2s exit=0]
+--- stdout
+ok
+http://x.localhost:8851/ · List
+- heading "results" [e3]
+- link "result 1" (focused) [e6] -> http://[::1]:8853/r1
+- link "result 2" [e9] -> http://[::1]:8853/r2
+- link "result 3" [e12] -> http://[::1]:8853/r3
+--- stderr
+
+--- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 125.3, '::1': 123.5}
+
+$ abx click e9   [t0=1796493348.689 t1=1796493476.931 took=128.2s exit=0]
+--- stdout
+ok
+new tab: http://[::1]:8853/r2
+url=http://[::1]:8853/r2 title=Y 200
+--- stderr
+paced: waiting 125.1s
+--- pacing.json backoff={} next-minus-t1={'x.localhost': 2.9, '::1': 2.9}
+
+$ abx back   [t0=1796493476.931 t1=1796493477.267 took=0.3s exit=0]
+--- stdout
+ok
+closed tab: http://[::1]:8853/r2
+url=http://x.localhost:8851/ title=List
+--- stderr
+
+--- pacing.json backoff={} next-minus-t1={'x.localhost': 2.6, '::1': 2.6}
+
+$ abx snapshot   [t0=1796493477.267 t1=1796493477.416 took=0.1s exit=0]
+--- stdout
+ok
+http://x.localhost:8851/ · List
+- heading "results" [e3]
+- link "result 1" [e6] -> http://[::1]:8853/r1
+- link "result 2" (focused) [e9] -> http://[::1]:8853/r2
+- link "result 3" [e12] -> http://[::1]:8853/r3
+--- stderr
+
+--- pacing.json backoff={} next-minus-t1={'x.localhost': 2.4, '::1': 2.4}
+
+$ abx click e12   [t0=1796493477.416 t1=1796493482.974 took=5.6s exit=0]
+--- stdout
+ok
+new tab: http://[::1]:8853/r3
+url=http://[::1]:8853/r3 title=Y 429
+backoff: HTTP 429 from ::1; the next act there waits 139s
+--- stderr
+paced: waiting 2.3s
+--- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 138.7, '::1': 133.0}
+
+y-server document hits: [(1796493345.67, '/r1', 429), (1796493474.395, '/r2', 200), (1796493480.427, '/r3', 429)]
+SUMMARY main-newtab: 429 waits=[126, None, 139]; streak after each click=[{'x.localhost': 1, '::1': 1}, {}, {'x.localhost': 1, '::1': 1}]; third click's 429 (first after a 200) waits 120-144 s: PASS
+exit=0

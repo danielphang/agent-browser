@@ -1,0 +1,18 @@
+# main-vs-branch. (1) t_abx.py: the same harness and www (this branch), abx code at main (main-abx-integration.txt) vs at the branch (integration.txt); gating results per check name. (2) the same reproduction of the B3 tell (repro.py --cross-site-first, fresh Chrome): repro-main.txt vs repro-branch.txt.
+(1) branch: [('NOT-EXERCISED', 3), ('PASS', 145)]  main abx: [('NOT-EXERCISED', 3), ('PASS', 145)]
+    checks with a different result: 0
+    checks where main does better than the branch: 0
+    note: 'frames: `open` of frames.html from a page on another site reports frames.html's …' is PASS with main's abx too: this run did not reproduce the tell main has
+(2) repro-main.txt, open of frames.html after localhost/page2.html:
+      $ abx open http://127.0.0.1:8787/frames.html
+        exit=0 line1='ok' url=http://127.0.0.1:8787/frame.html?tag=same&name=same title=Frame
+        same: foreign=9 hooked=13 samples=['innerText:     at <anonymous>:1:203', 'readyState:     at <anonymous>:1:154 |     at <anonymous>:1:172', 'innerText:     at <anonymo
+        cross: foreign=0 hooked=13 samples=[] inputs=0 inputUnfocused=0
+      final same-origin frame row:   same: foreign=9 hooked=13 samples=['innerText:     at <ano
+(2) repro-branch.txt, open of frames.html after localhost/page2.html:
+      $ abx open http://127.0.0.1:8787/frames.html
+        exit=0 line1='ok' url=http://127.0.0.1:8787/frames.html title=Frames
+        same: foreign=0 hooked=13 samples=[] inputs=0 inputUnfocused=0
+        cross: foreign=0 hooked=13 samples=[] inputs=0 inputUnfocused=0
+      final same-origin frame row:   same: foreign=0 hooked=13 samples=[] inputs=16 inputUnfocu
+    main does better than the branch: no (main prints the iframe url and the same-origin frame logs 9 foreign stack frames; the branch prints frames.html and 0)

@@ -1,0 +1,50 @@
+{
+ "stage": "issue-169-verify",
+ "round": 2,
+ "role": "verifier (narrowed: the rf1 fix wave's finding V1, its diff, the main-vs-branch regression run)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh pr view 223 (open, ready, head b136403); gh issue view 209 (open; the #164 RV1 flake signature)",
+  "evidence/issues/169-mac-editing-commands/INTENT.md, REPORT.md",
+  "evidence/issues/169-mac-editing-commands/r1-verifier/verdict.json, compare.txt, cli_regress.py, compare.py, flakes.txt, www/vkeys.html, rerun-*.jsonl",
+  "evidence/issues/169-mac-editing-commands/rf1-coder/verdict.json, homeend-compare.txt, homeend-run.txt, repro_home_end.py",
+  "git show 7b9e964 (DECISIONS.md, skills/browser/SKILL.md, REPORT.md); git diff --stat 7b9e964 b136403 (evidence only); git diff --stat 03a5f67 HEAD -- abx stealth-check (empty)",
+  "skills/browser/SKILL.md press section, TELLS.md C19, abx/tests/CONTRACT.md press_key_events row"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite on the branch at b136403 (cd abx && uv run pytest -q): 589 passed, exit 0",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "integration t_abx.py at b136403 (lane A, screen locked): run 2, alone, 124 PASS, 0 FAIL, 5 not exercised, exit 0, the three #169 checks PASS. Run 1, made while this verifier's two headless regression Chromes were busy, had 123 PASS and 1 FAIL = #164 RV1 with the open #209 signature, the same line r1 and the #166/#167 runs had before this change (integration.txt, flakes.txt)",
+   "result": "pass",
+   "evidence": "integration2.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state-integration.txt and screen-state-integration2.txt: frontmost com.apple.loginwindow (screen locked); integration2.txt NOT-EXERCISED lines"
+  },
+  {
+   "name": "tests-untouched diff: no merge commits; no line under abx/tests or in stealth-check/t_abx.py changed after the tests commit 4e2a186, which adds lines only (0 removed). No DECISIONS.md ruling needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof, real CLI, local pages: after scroll down 2000, press Meta+ArrowUp -> scrollY 0; Meta+ArrowLeft in a textarea -> line start (11->0 one line in t_abx; 22->11 in a two-line textarea); Meta+Enter -> keydown/keyup with metaKey, no keypress. Main on the same commands: scrollY stays 2000, caret stays, a keypress",
+   "result": "pass",
+   "evidence": "proof.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, real CLI, same commands, same local pages (r1's cli_regress.py, main b095b8b vs branch b136403, 80 rows each, 0 timeouts): 46 same, 34 changed, the same changed set r1 classified as intended (r1's 35th, page Shift+Space, was a timeout there and is the same on both trees here); both trees reproduce r1's rows exactly, 80/80 (r1-vs-r2.txt). Plus the rf1 doc claims run on both trees (claims-compare.txt); r1 rows vs these: r1-vs-r2.txt",
+   "result": "pass",
+   "evidence": "compare.txt"
+  }
+ ],
+ "findings": [],
+ "summary": "V1 (should-fix, r1) is fixed. The rf1 wave changed docs only (DECISIONS.md, skills/browser/SKILL.md, REPORT.md; no abx or stealth-check change since the r1-verified 03a5f67, head.txt). Every new claim holds on the real CLI against local pages (claims-compare.txt, main b095b8b vs branch b136403). (1) 'Home/End scroll the page as on a Mac, even in a field': End in a textarea, caret 3, page at top, branch y 0->5324 with the caret left at 3 (main moves it to 10); Home with the page scrolled, branch caret stays 22 (main 11). (2) 'move the caret only when nothing scrolls': with the page already at the bottom, End moves the caret 3->10 in the textarea and 3->11 in the input; with the page at the top, Home moves it 22->11; both match main exactly. (3) 'Shift+Home/Shift+End select to the start/end of the whole text': Shift+End 3->[3,22], Shift+Home 22->[0,22]. (4) SKILL.md 'use the Meta chords above (with Shift+ to select)': Shift+Meta+ArrowDown/Right/Up/Left select [3,22], [3,10], [0,22], [11,22] in the textarea and [3,11], [0,3], [0,3], [3,11] in the input; main does none of these. DECISIONS.md's list of plain keys that did not change (ArrowLeft, ArrowUp, ArrowDown, Backspace, PageUp, PageDown) matches r1's compare.txt: the only plain-key rows that changed are End and Shift+Home. Regression: the 80-row run gives 46 same, 34 changed. Both trees reproduce r1's rows exactly (80/80). The only difference from r1's 35 changed is page Shift+Space, which timed out in r1's branch run and is the same on both trees here. Unit 589 passed. Integration run 2 at this head: 124 PASS, 0 FAIL. Run 1 had the #209 #164-RV1 flake while two headless Chromes ran beside it, and main already has that flake (open #209). Focus checks were not exercised (screen locked). Tests are untouched since the tests commit, so no ruling is needed. r1's nits V2 (one-line integration caret check) and V3 (Option+Space residual) were outside this wave and stay as r1 recorded them. No new findings."
+}

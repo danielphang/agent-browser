@@ -1,0 +1,28 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves: prove-it-works, explain-the-number",
+    "gh issue view 235 --comments",
+    "../r1-review/probe_count.py, ../r1-review/probe-count.txt",
+    "../rvf1-coder/verdict.json, ../rvf1-coder/probe_count.py, ../rvf1-coder/probe-count.txt, ../rvf1-coder/red.txt",
+    "git show 6f03fdfb b9757c43 (abx/abx/page.py, abx/abx/cli.py, abx/tests/test_hung_page.py, DECISIONS.md, DESIGN-abx.md)",
+    "abx/abx/cdp.py (send, _read_until, event), abx/abx/cli.py (Run.main, act, error_shot, attach, every except/suppress site), abx/abx/page.py (Loading, Crashed, Tab.__init__, Tab.send, read)",
+    "abx/tests/test_slow_page.py (fake Tab)", "../REPORT.md (fix-wave lines)"
+  ],
+  "checks": [
+    {"name": "R235-1 fixed, reviewer's own script unchanged (r1-review/probe_count.py) on main ec78c30a vs head 3fb6848a: dialog-held `open` screenshots 2 (main) -> 1 (head), was 3 at r1; dialog-held `snapshot` 1 -> 1; still-loading `snapshot` 1 -> 2 (main exits 3 there, head exits 1 `still loading`). Coder's extended script: crashed `snapshot` 1 -> 1, crashed `open` 1 -> 1, dialog-held `open` (hung fake) 2 -> 1. Exit codes and first lines match main except the still-loading case the issue changes", "result": "pass", "evidence": "probe-count.txt"},
+    {"name": "R235-1 one judgment per timed-out call: Tab.send against a stub CDP raises Loading / Crashed / TimeoutError on the page's session and TimeoutError / Crashed / TimeoutError on an out-of-process frame's session (screenshot sent / refused / none), one screenshot on the page's session each; whole commands on the slow fake send exactly as many judgment screenshots as calls that timed out (1/1, 1/1, 2/2: the still-loading `snapshot`'s 2 are createIsolatedWorld and getFullAXTree, not one call judged twice)", "result": "pass", "evidence": "probe-per-call.txt"},
+    {"name": "unit suite at 3fb6848a: 774 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration run at 3fb6848a: 219 PASS, 0 FAIL, 5 not exercised, exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when and widening) at 3fb6848a: `click` to a 17 s page exits 0 (18.0 s); `back` to it exits 0 and the server sees it twice; `open` of a 33 s page exits 1 `still loading` (30.3 s) then `wait --text` exits 0; `open` leaves a never-answering page, exit 0 (31.3 s); a crashed tab's `snapshot` exits 1 `the tab crashed` and an alert during `wait` still hands off with exit 3 (integration.txt lines 179, 181, 184-187)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks of the integration run (5)", "result": "not-exercised", "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt); t_abx records them as NOT-EXERCISED"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (blank lines included), 288 added; this wave adds 15 lines to abx/tests/test_hung_page.py; no merge commits on the branch; origin/main is still ec78c30a, the merge base", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [],
+  "summary": "R235-1 is fixed. Tab.send judges an unanswered call once, with one screenshot of the page, and carries the verdict as the exception type (Loading, Crashed, or plain TimeoutError). act and Run.main no longer probe. Reproduced with the reviewer's own script: a dialog-held `open` sends 1 screenshot (main 2, r1 3), and every other case is at most main's count. The one exception is a still-loading `snapshot`, which sends 2 because 2 calls timed out (createIsolatedWorld and getFullAXTree). That is one judgment per call, the R235-2 nit. Out-of-process frame calls keep main's mapping: never Loading, Crashed when the page's renderer is gone, otherwise held. DECISIONS.md and DESIGN-abx.md describe the new shape, the counts match the measurements, and no stale why_silent reference remains. Regression: unit suite 774 passed; integration at 3fb6848a 219 PASS, 0 FAIL, 5 focus checks not exercised because the screen was locked. Tests untouched (0 removed lines). Inferred, not reproduced, not a finding: a TimeoutError from a browser-level call (Target.getTargets/attachToTarget) is no longer screenshot-probed in Run.main, but the browser answers those even when a tab crashes."
+}

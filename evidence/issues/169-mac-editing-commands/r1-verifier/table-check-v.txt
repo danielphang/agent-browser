@@ -1,0 +1,15 @@
+$ uv run --project abx python evidence/issues/169-mac-editing-commands/r1-verifier/table_check_v.py <patchright 1.64.3>/driver/package/lib/coreBundle.js
+Playwright rows parsed: 114
+chords compared (all modifier orders): 845
+mismatches: 8
+   ('Escape', [], ['cancelOperation'], None, None, 'rawKeyDown', [])
+   ('Shift+Escape', [], ['cancelOperation'], None, None, 'rawKeyDown', [])
+   ('Control+Tab', [], ['selectNextKeyView'], None, None, 'rawKeyDown', [])
+   ('Alt+Escape', [], ['complete'], None, None, 'rawKeyDown', [])
+   ('Shift+Control+Tab', [], ['selectPreviousKeyView'], None, None, 'rawKeyDown', [])
+   ('Shift+Alt+Escape', [], ['complete'], None, None, 'rawKeyDown', [])
+   ('Control+Shift+Tab', [], ['selectPreviousKeyView'], None, None, 'rawKeyDown', [])
+   ('Alt+Shift+Escape', [], ['complete'], None, None, 'rawKeyDown', [])
+clear_key_events selectAll: [['selectAll']] Playwright Meta+KeyA: ['selectAll']
+Escape/Tab rows abx does not send: {'Escape': ['cancelOperation:'], 'Shift+Escape': ['cancelOperation:'], 'Control+Tab': ['selectNextKeyView:'], 'Shift+Control+Tab': ['selectPreviousKeyView:'], 'Alt+Escape': ['complete:'], 'Shift+Alt+Escape': ['complete:']}
+[exit 0]

@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf-8><title>Account settings</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:16px} .row{margin:16px 4px}
+.toggle{display:inline-block;position:relative;width:44px;height:24px;border-radius:12px;background:#bbb;
+  vertical-align:middle;cursor:pointer}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff}
+.toggle[aria-checked=true]{background:#36c} .toggle[aria-checked=true]::after{left:22px}
+</style>
+<body>
+<h1>Account settings</h1>
+<div class=row><label><input type=checkbox role=switch id=weekly> Email me weekly</label></div>
+<div class=row><button type=button role=switch aria-checked=false id=news>Product news</button></div>
+<div class=row><div role=switch aria-checked=false tabindex=0 id=alerts class=toggle aria-labelledby=alerts-label></div>
+  <span id=alerts-label>Security alerts</span></div>
+<div class=row><button type=button id=save>Save</button></div>
+<p role=status id=status></p>
+<p id=saved>Stored settings: weekly=off news=off alerts=off</p>
+<script>
+const on = id => {
+  const el = document.getElementById(id);
+  return el.type === 'checkbox' ? el.checked : el.ariaChecked === 'true';
+};
+for (const el of document.querySelectorAll('[aria-checked]'))
+  el.addEventListener('click', () => { el.ariaChecked = String(el.ariaChecked !== 'true'); });
+const status = document.getElementById('status');
+let hide;
+document.getElementById('save').addEventListener('click', () => {
+  const sent = ['weekly', 'news', 'alerts'].map(id => `${id}=${on(id) ? 'on' : 'off'}`).join(' ');
+  setTimeout(() => {
+    document.getElementById('saved').textContent = `Stored settings: ${sent}`;
+    status.textContent = 'Saved';
+    clearTimeout(hide);
+    hide = setTimeout(() => { status.textContent = ''; }, 3000);
+  }, 400);
+});
+</script>
+<script src=probe.js></script>
+</body>

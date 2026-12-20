@@ -1,0 +1,36 @@
+# Mutation check of the fix-wave line (98e159b), on a scratch copy of HEAD 7a0beae (git archive HEAD abx), never the worktree.
+
+## M1: delete the fix line 'self.state.pop("challenge_doc", None)'
+diff --git a/Users/dphang/dev/agent-browser-wt/issue-166/abx/abx/cli.py b/abx/cli.py
+index 53f9674..3720205 100644
+--- a/Users/dphang/dev/agent-browser-wt/issue-166/abx/abx/cli.py
++++ b/abx/cli.py
+@@ -348,7 +348,6 @@ class Run:
+             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
+                                  f'then continue')
+             raise Fail("challenge", 3)
+-        self.state.pop("challenge_doc", None)
+ 
+     async def check_status(self, doc_before):
+         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
+$ uv run pytest -q tests/test_challenge_count.py
+FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
+1 failed, 5 passed in 5.64s
+[exit 1]
+
+## M2: forget on every look (pop before the challenge check), instead of only on a look with no challenge
+diff --git a/Users/dphang/dev/agent-browser-wt/issue-166/abx/abx/cli.py b/abx/cli.py
+index 53f9674..6a72cda 100644
+--- a/Users/dphang/dev/agent-browser-wt/issue-166/abx/abx/cli.py
++++ b/abx/cli.py
+@@ -336,6 +336,7 @@ class Run:
+         multiplier once per showing (#166): more looks at the same document while it still shows do not count; a new
+         document, a check that cleared and came back, and a document whose identity cannot be read do. Never where
+         pacing is off."""
++        self.state.pop("challenge_doc", None)
+         for tab in (self.tab, *tabs):
+             if kind := await tab.challenge():
+                 break
+$ uv run pytest -q tests/test_challenge_count.py
+FAILED tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again
+1 failed, 5 passed in 5.65s

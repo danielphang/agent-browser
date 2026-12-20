@@ -1,0 +1,32 @@
+$ python3 skew.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285r2/head-skew   # head, Tue Dec  8 14:37:40 PST 2026
+tree: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285r2/head-skew | DOC_JS: DOC_JS = "[performance.timeOrigin - (location.pathname.indexOf('skew') >= 0 ? 3600000 : 0), (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+   age rule present: True | order rule present: True
+
+# K0. a first 429 from ::1: held, streak 1
+$ abx open http://[::1]:8862/busy-ns   [exit 0, 1.5s]
+   out: ok
+   out: url=http://[::1]:8862/busy-ns title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 137s
+   err:       Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285r2/head-skew/abx
+   err: Installed 7 packages in 6ms
+   pacing.json: {'next (s from now)': {'::1': 137}, 'backoff': {'::1': 1}}
+   (test) holds lifted; backoff kept: {'::1': 1}
+
+# K1. from an x.localhost page, click a link to a fresh no-store 429 on ::1 whose timeOrigin reads 1 h early
+$ abx open http://x.localhost:8862/list-ns   [exit 0, 1.1s]
+   out: ok
+   out: url=http://x.localhost:8862/list-ns title=list
+$ abx snapshot   [exit 0, 0.1s]
+   out: ok
+   out: http://x.localhost:8862/list-ns · list
+   out: - link "Next page" [e3] -> http://[::1]:8862/busy-skew-ns
+   link ref: e3
+   (test) holds lifted; backoff kept: {'::1': 1}
+$ abx click e3   [exit 0, 2.7s]
+   out: ok
+   out: url=http://[::1]:8862/busy-skew-ns title=busy
+   out: backoff: HTTP 429 from ::1; the next act there waits 275s
+   server hits during click: ['/busy-skew-ns']
+   pacing.json: {'next (s from now)': {'::1': 275, 'x.localhost': 125}, 'backoff': {'::1': 2, 'x.localhost': 1}}
+   VERDICT K1: backoff line=True streak=2 ::1 held=True -> site held (correct)
+exit 0

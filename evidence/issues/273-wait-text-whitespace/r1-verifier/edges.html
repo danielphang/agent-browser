@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>Edges</title>
+<!-- #273 verifier: whitespace-like characters JS \s and Python str.split() disagree on, pre-wrapped double space,
+     a no-break space inside a same-origin iframe, and two blocks next to each other. -->
+<body>
+<p>Gift&#xFEFF;card</p>
+<p>Nextline</p>
+<p>Unit&#x1F;sep</p>
+<p style="white-space:pre">Two  spaces</p>
+<p>Total 4&nbsp;spots</p><p>Book now</p>
+<iframe src="edges-frame.html" width=300 height=60></iframe>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,29 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/c2-coder/repro.py <scratchpad>/main-d5b01e1/abx clipped.html --tries 4 lilink:link:Quarterly… tdlink:link:Members… badge:link:Badge\ link ddlink:link:Dropdown\ item   (main: origin/main d5b01e1 via git archive; load { 6.95 6.93 6.41 })
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-d5b01e1/abx; page.py sha1: 4e9e24f47fc79cd7eda84c0bd30ca32d981adfd5; page: clipped.html
+
+== lilink (link 'Quarterly report for the golf course bookings, with every tee time we sold this season.pdf')
+  try 1: ref=e8 exit=0 'ok' landed on lilink=1 at=[(212, 27)] page wheels=0
+  try 2: ref=e137 exit=1 'error: not clickable (covered by body)' landed on lilink=0 at=[] page wheels=7
+  try 3: ref=e266 exit=0 'ok' landed on lilink=1 at=[(238, 26)] page wheels=0
+  try 4: ref=e395 exit=0 'ok' landed on lilink=1 at=[(177, 25)] page wheels=0
+
+== tdlink (link 'Members list exported from the booking system in December.csv')
+  try 1: ref=e529 exit=1 'error: not clickable (covered by LayoutTableCell "2 MB")' landed on tdlink=0 at=[] page wheels=7
+  try 2: ref=e658 exit=1 'error: not clickable (covered by LayoutTableCell "2 MB")' landed on tdlink=0 at=[] page wheels=7
+  try 3: ref=e787 exit=1 'error: not clickable (covered by body)' landed on tdlink=0 at=[] page wheels=7
+  try 4: ref=e916 exit=1 'error: not clickable (covered by LayoutTableCell "2 MB")' landed on tdlink=0 at=[] page wheels=7
+
+== badge (link 'Badge link')
+  try 1: ref=e1065 exit=1 'error: not clickable (covered by body)' landed on badge=0 at=[] page wheels=5
+  try 2: ref=e1194 exit=1 'error: not clickable (covered by body)' landed on badge=0 at=[] page wheels=5
+  try 3: ref=e1323 exit=1 'error: not clickable (covered by body)' landed on badge=0 at=[] page wheels=5
+  try 4: ref=e1452 exit=1 'error: not clickable (covered by body)' landed on badge=0 at=[] page wheels=5
+
+== ddlink (link 'Dropdown item')
+  try 1: ref=e1620 exit=0 'ok' landed on ddlink=1 at=[(51, 735)] page wheels=0
+  try 2: ref=e1749 exit=0 'ok' landed on ddlink=1 at=[(80, 738)] page wheels=0
+  try 3: ref=e1878 exit=0 'ok' landed on ddlink=1 at=[(87, 735)] page wheels=0
+  try 4: ref=e2007 exit=0 'ok' landed on ddlink=1 at=[(71, 744)] page wheels=0
+
+SUMMARY landed of 4: {"lilink": 3, "tdlink": 0, "badge": 0, "ddlink": 4}
+exit=0

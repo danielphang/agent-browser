@@ -1,0 +1,785 @@
+$ ABX_AGENT=s1-0 abx open http://127.0.0.1:8773/selfclose.html
+[exit 0] [4.65s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/selfclose.html title=Seat
+--- stderr
+
+$ ABX_AGENT=s1-0 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/selfclose.html · Seat
+- heading "Seat" [e4]
+- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
+- textbox "Notes" [e2]
+- button "Choose seat" [e10]
+- StaticText "picked: none" [e13]
+--- stderr
+
+$ ABX_AGENT=s1-0 abx type e2 aisle please
+[exit 0] [5.36s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/selfclose.html title=Seat
+--- stderr
+
+$ ABX_AGENT=s1-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/selfclose.html · Seat
+- heading "Seat" [e4]
+- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
+- textbox "Notes" = "aisle please" (focused) [e2]
+- button "Choose seat" [e10]
+- StaticText "picked: none" [e13]
+--- stderr
+
+$ ABX_AGENT=s1-0 abx click e10
+[exit 0] [3.16s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/selfclose-popup.html
+url=http://127.0.0.1:8773/selfclose-popup.html title=Pick a seat
+--- stderr
+
+$ ABX_AGENT=s1-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/selfclose-popup.html · Pick a seat
+- heading "Pick a seat" [e18]
+- StaticText "#146: a seat button writes the seat into the page that opened this tab, then closes this tab: at once, or 6 s later (after the click's command has returned)." [e21]
+- button "Seat 12A" [e22]
+- button "Seat 14C" [e24]
+--- stderr
+
+# /json/list pages (3): [('CE7E3C6D75DCBA2324FE152D666DC514', 'http://127.0.0.1:8773/selfclose-popup.html'), ('ED81258A14AED8DC8755419863F761AA', 'http://127.0.0.1:8773/selfclose.html'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s1-0 abx click e22
+[exit 0] [1.07s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/selfclose-popup.html
+url=http://127.0.0.1:8773/selfclose.html title=Seat
+--- stderr
+PROBE TabClosed raised at:
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 482, in read
+    return await self.eval(expr)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 462, in eval
+    return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 456, in _world
+    return await self.send(method, {**params, ctx_key: self.ctx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 438, in send
+    raise TabClosed(str(e)) from e
+abx.page.TabClosed: Runtime.evaluate: Session with given id not found.
+
+$ ABX_AGENT=s1-0 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/selfclose.html · Seat
+- heading "Seat" [e4]
+- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
+- textbox "Notes" = "aisle please" [e2]
+- button "Choose seat" (focused) [e10]
+- StaticText "picked: 12A" [e28]
+--- stderr
+
+# /json/list pages (2): [('ED81258A14AED8DC8755419863F761AA', 'http://127.0.0.1:8773/selfclose.html'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s1-0 abx back
+[exit 0] [1.52s]
+--- stdout
+ok
+url=about:blank title=
+--- stderr
+
+# RESULT S1.0: {"click_exit": 0, "click_s": 1.07, "click_out": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose.html title=Seat"], "snap_exit": 0, "snap_head": ["ok", "http://127.0.0.1:8773/selfclose.html \u00b7 Seat"], "picked": true, "notes": true, "pages": [3, 2], "back_after": [0, "ok", "url=about:blank title="]}
+$ ABX_AGENT=s2 abx open http://127.0.0.1:8773/selfclose.html
+[exit 0] [1.64s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/selfclose.html title=Seat
+--- stderr
+
+$ ABX_AGENT=s2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/selfclose.html · Seat
+- heading "Seat" [e4]
+- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
+- textbox "Notes" [e2]
+- button "Choose seat" [e10]
+- StaticText "picked: none" [e13]
+--- stderr
+
+$ ABX_AGENT=s2 abx click e10
+[exit 0] [3.47s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/selfclose-popup.html
+url=http://127.0.0.1:8773/selfclose-popup.html title=Pick a seat
+--- stderr
+
+$ ABX_AGENT=s2 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/selfclose-popup.html · Pick a seat
+- heading "Pick a seat" [e17]
+- StaticText "#146: a seat button writes the seat into the page that opened this tab, then closes this tab: at once, or 6 s later (after the click's command has returned)." [e20]
+- button "Seat 12A" [e21]
+- button "Seat 14C" [e23]
+--- stderr
+
+$ ABX_AGENT=s2 abx click e23
+[exit 0] [2.23s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/selfclose-popup.html title=Pick a seat
+--- stderr
+
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (4): [('EF58CE6978D26BDAA03BA0FCDEAFB2B1', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (3): [('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (3): [('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s2 abx snapshot
+[exit 0] [0.19s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/selfclose-popup.html
+http://127.0.0.1:8773/selfclose.html · Seat
+- heading "Seat" [e4]
+- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
+- textbox "Notes" [e2]
+- button "Choose seat" (focused) [e10]
+- StaticText "picked: 14C" [e27]
+--- stderr
+
+# /json/list pages (3): [('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s2 abx click e10
+[exit 0] [3.24s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/selfclose-popup.html
+url=http://127.0.0.1:8773/selfclose-popup.html title=Pick a seat
+--- stderr
+
+# RESULT S2: {"click_exit": 0, "click_s": 2.23, "closed_in_click": false, "popup_gone": true, "snap_exit": 0, "snap_s": 0.19, "snap_head": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "http://127.0.0.1:8773/selfclose.html \u00b7 Seat"], "picked": true, "pages": [3, 3], "click_in_opener": [0, "ok", "new tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose-popup.html title=Pick a seat"]}
+$ ABX_AGENT=s3 abx open http://127.0.0.1:8773/chain.html
+[exit 0] [1.63s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html title=Chain 0
+--- stderr
+
+$ ABX_AGENT=s3 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html · Chain 0
+- heading "Chain 0" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s3 abx click e13
+[exit 0] [3.44s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=1
+url=http://127.0.0.1:8773/chain.html?d=1 title=Chain 1
+--- stderr
+
+$ ABX_AGENT=s3 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=1 · Chain 1
+- heading "Chain 1" [e28]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e31]
+- textbox "Note" [e25]
+- textbox "Code" [e26]
+- button "Open next" [e36]
+- button "Close me" [e38]
+- button "Close me later" [e40]
+- StaticText "clicks: 0" [e43]
+- StaticText "got: none" [e45]
+--- stderr
+
+$ ABX_AGENT=s3 abx click e40
+[exit 0] [2.22s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=1 title=Chain 1
+--- stderr
+
+# /json/list pages (6): [('F1C0020C771DA9B5F5423486FBB61C98', 'http://127.0.0.1:8773/chain.html?d=1'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (6): [('F1C0020C771DA9B5F5423486FBB61C98', 'http://127.0.0.1:8773/chain.html?d=1'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (6): [('F1C0020C771DA9B5F5423486FBB61C98', 'http://127.0.0.1:8773/chain.html?d=1'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (6): [('F1C0020C771DA9B5F5423486FBB61C98', 'http://127.0.0.1:8773/chain.html?d=1'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (6): [('F1C0020C771DA9B5F5423486FBB61C98', 'http://127.0.0.1:8773/chain.html?d=1'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (5): [('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# /json/list pages (5): [('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s3 abx click e36
+[exit 1] [0.24s]
+--- stdout
+error: stale ref, run snapshot
+closed tab: http://127.0.0.1:8773/chain.html?d=1
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-6tn5bo1o/home/runs/2026-12-06/075829-click.png
+--- stderr
+
+# /json/list pages (5): [('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s3 abx text
+[exit 0] [0.14s]
+--- stdout
+ok
+Chain 0
+
+#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later).
+
+Open next Close me Close me later
+
+clicks: 1
+
+got: none
+--- stderr
+
+# RESULT S3: {"popup_gone": true, "stale_click": [1, "error: stale ref, run snapshot", "closed tab: http://127.0.0.1:8773/chain.html?d=1", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-6tn5bo1o/home/runs/2026-12-06/075829-click.png"], "pages": [5, 5], "opener_clicks": ["clicks: 1"], "text_head": ["ok", "Chain 0", ""]}
+$ ABX_AGENT=s4 abx open http://127.0.0.1:8773/chain.html
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html title=Chain 0
+--- stderr
+
+$ ABX_AGENT=s4 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html · Chain 0
+- heading "Chain 0" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s4 abx click e13
+[exit 0] [3.68s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=1
+url=http://127.0.0.1:8773/chain.html?d=1 title=Chain 1
+--- stderr
+
+$ ABX_AGENT=s4 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=1 · Chain 1
+- heading "Chain 1" [e28]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e31]
+- textbox "Note" [e25]
+- textbox "Code" [e26]
+- button "Open next" [e36]
+- button "Close me" [e38]
+- button "Close me later" [e40]
+- StaticText "clicks: 0" [e43]
+- StaticText "got: none" [e45]
+--- stderr
+
+$ ABX_AGENT=s4 abx click e36
+[exit 0] [3.05s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=2
+url=http://127.0.0.1:8773/chain.html?d=2 title=Chain 2
+--- stderr
+
+$ ABX_AGENT=s4 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=2 · Chain 2
+- heading "Chain 2" [e51]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e54]
+- textbox "Note" [e48]
+- textbox "Code" [e49]
+- button "Open next" [e59]
+- button "Close me" [e61]
+- button "Close me later" [e63]
+- StaticText "clicks: 0" [e66]
+- StaticText "got: none" [e68]
+--- stderr
+
+# /json/list pages (8): [('72D8BEAE84C4984A97F09C246FA259A1', 'http://127.0.0.1:8773/chain.html?d=1'), ('30C5779114C5128546E28DE3DA1B0A72', 'http://127.0.0.1:8773/chain.html?d=2'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s4 abx click e61
+[exit 0] [1.02s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=2
+url=http://127.0.0.1:8773/chain.html?d=1 title=Chain 1
+--- stderr
+PROBE TabClosed raised at:
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 482, in read
+    return await self.eval(expr)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 462, in eval
+    return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 456, in _world
+    return await self.send(method, {**params, ctx_key: self.ctx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 438, in send
+    raise TabClosed(str(e)) from e
+abx.page.TabClosed: Runtime.evaluate: Session with given id not found.
+
+$ ABX_AGENT=s4 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=1 · Chain 1
+- heading "Chain 1" [e28]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e31]
+- textbox "Note" [e25]
+- textbox "Code" [e26]
+- button "Open next" (focused) [e36]
+- button "Close me" [e38]
+- button "Close me later" [e40]
+- StaticText "clicks: 1" [e71]
+- StaticText "got: none" [e45]
+--- stderr
+
+$ ABX_AGENT=s4 abx click e38
+[exit 0] [1.02s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=1
+url=http://127.0.0.1:8773/chain.html title=Chain 0
+--- stderr
+PROBE TabClosed raised at:
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 482, in read
+    return await self.eval(expr)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 462, in eval
+    return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 456, in _world
+    return await self.send(method, {**params, ctx_key: self.ctx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 438, in send
+    raise TabClosed(str(e)) from e
+abx.page.TabClosed: Runtime.evaluate: Session with given id not found.
+
+$ ABX_AGENT=s4 abx snapshot
+[exit 0] [0.19s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html · Chain 0
+- heading "Chain 0" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" (focused) [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 1" [e72]
+- StaticText "got: none" [e22]
+--- stderr
+
+# /json/list pages (6): [('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# RESULT S4: {"close_C": [0, 1.02, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=2", "url=http://127.0.0.1:8773/chain.html?d=1 title=Chain 1"], "snap_after_C": ["ok", "http://127.0.0.1:8773/chain.html?d=1 \u00b7 Chain 1"], "close_B": [0, 1.02, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=1", "url=http://127.0.0.1:8773/chain.html title=Chain 0"], "snap_after_B": ["ok", "http://127.0.0.1:8773/chain.html \u00b7 Chain 0"], "pages": [8, 6]}
+$ ABX_AGENT=s5 abx open http://127.0.0.1:8773/chain.html?d=10
+[exit 0] [1.61s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=10 title=Chain 10
+--- stderr
+
+$ ABX_AGENT=s5 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=10 · Chain 10
+- heading "Chain 10" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s5 abx click e13
+[exit 0] [3.55s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=11
+url=http://127.0.0.1:8773/chain.html?d=11 title=Chain 11
+--- stderr
+
+$ ABX_AGENT=s5 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=11 · Chain 11
+- heading "Chain 11" [e28]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e31]
+- textbox "Note" [e25]
+- textbox "Code" [e26]
+- button "Open next" [e36]
+- button "Close me" [e38]
+- button "Close me later" [e40]
+- StaticText "clicks: 0" [e43]
+- StaticText "got: none" [e45]
+--- stderr
+
+# /json/list pages (8): [('9530C322C3E3C9D3EDAB83F12A010BF8', 'http://127.0.0.1:8773/chain.html?d=11'), ('FBF6213ADA9395E16D3FEC61E0DFB546', 'http://127.0.0.1:8773/chain.html?d=10'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# harness closed FBF6213ADA9395E16D3FEC61E0DFB546 (chain.html?d=10)
+$ ABX_AGENT=s5 abx click e38
+[exit 1] [1.02s]
+--- stdout
+error: this tab closed and no tab that opened it is open; the next command opens a new window
+--- stderr
+PROBE TabClosed raised at:
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 482, in read
+    return await self.eval(expr)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 462, in eval
+    return _value(await self._world("Runtime.evaluate", {"expression": expr, "returnByValue": True}, "contextId"))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 456, in _world
+    return await self.send(method, {**params, ctx_key: self.ctx})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 438, in send
+    raise TabClosed(str(e)) from e
+abx.page.TabClosed: Runtime.evaluate: Session with given id not found.
+
+# /json/list pages (6): [('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s5 abx snapshot
+[exit 0] [0.27s]
+--- stdout
+ok
+about:blank · 
+--- stderr
+
+# /json/list pages (7): [('96123A0D53FAC331D99A2CBFB5DF1F7A', 'about:blank'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# RESULT S5: {"click": [1, 1.02, "error: this tab closed and no tab that opened it is open; the next command opens a new window"], "next_snap": [0, "ok", "about:blank \u00b7 "], "pages": [6, 7]}
+$ ABX_AGENT=s6 abx open http://127.0.0.1:8773/chain.html?d=20
+[exit 0] [1.61s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=20 title=Chain 20
+--- stderr
+
+$ ABX_AGENT=s6 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=20 · Chain 20
+- heading "Chain 20" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s6 abx type e2 kept
+[exit 0] [2.95s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=20 title=Chain 20
+--- stderr
+
+$ ABX_AGENT=s6 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=20 · Chain 20
+- heading "Chain 20" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" = "kept" (focused) [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 1" [e26]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s6 abx click e13
+[exit 0] [3.31s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=21
+url=http://127.0.0.1:8773/chain.html?d=21 title=Chain 21
+--- stderr
+
+# /json/list pages (9): [('7A2BFDB4AFEC25A43E85931A0CCFB331', 'http://127.0.0.1:8773/chain.html?d=21'), ('588A6D5AD7B2560C96E79840E93B5F75', 'http://127.0.0.1:8773/chain.html?d=20'), ('96123A0D53FAC331D99A2CBFB5DF1F7A', 'about:blank'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# harness closed 7A2BFDB4AFEC25A43E85931A0CCFB331 (chain.html?d=21)
+# /json/list pages (8): [('588A6D5AD7B2560C96E79840E93B5F75', 'http://127.0.0.1:8773/chain.html?d=20'), ('96123A0D53FAC331D99A2CBFB5DF1F7A', 'about:blank'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s6 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=21
+http://127.0.0.1:8773/chain.html?d=20 · Chain 20
+- heading "Chain 20" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" = "kept" [e2]
+- textbox "Code" [e3]
+- button "Open next" (focused) [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 2" [e49]
+- StaticText "got: none" [e22]
+--- stderr
+
+# /json/list pages (8): [('588A6D5AD7B2560C96E79840E93B5F75', 'http://127.0.0.1:8773/chain.html?d=20'), ('96123A0D53FAC331D99A2CBFB5DF1F7A', 'about:blank'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# RESULT S6: {"snap": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=21", "http://127.0.0.1:8773/chain.html?d=20 \u00b7 Chain 20"], "note_kept": true, "pages": [8, 8]}
+$ ABX_AGENT=s7 abx open http://127.0.0.1:8773/chain.html?d=30
+[exit 0] [1.66s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=30 title=Chain 30
+--- stderr
+
+$ ABX_AGENT=s7 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=30 · Chain 30
+- heading "Chain 30" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s7 abx click e13
+[exit 0] [3.43s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=31
+url=http://127.0.0.1:8773/chain.html?d=31 title=Chain 31
+--- stderr
+
+$ ABX_AGENT=s7 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=31 · Chain 31
+- heading "Chain 31" [e28]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e31]
+- textbox "Note" [e25]
+- textbox "Code" [e26]
+- button "Open next" [e36]
+- button "Close me" [e38]
+- button "Close me later" [e40]
+- StaticText "clicks: 0" [e43]
+- StaticText "got: none" [e45]
+--- stderr
+
+$ ABX_AGENT=s7 abx type e26 hello
+[exit 0] [0.93s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=31
+url=http://127.0.0.1:8773/chain.html?d=30 title=Chain 30
+--- stderr
+PROBE TabClosed raised at:
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/cli.py", line 281, in act
+    await fn()
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/cli.py", line 585, in go
+    await self.tab.type_text(self.args.text)
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 742, in type_text
+    await self.keys(ev[down + 1:], gap_ms=(15, 45))
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 729, in keys
+    await self.send("Input.dispatchKeyEvent", e)
+  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v146/probe/abx/abx/page.py", line 438, in send
+    raise TabClosed(str(e)) from e
+abx.page.TabClosed: Input.dispatchKeyEvent: Session with given id not found.
+
+$ ABX_AGENT=s7 abx text
+[exit 0] [0.14s]
+--- stdout
+ok
+Chain 30
+
+#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later).
+
+Open next Close me Close me later
+
+clicks: 1
+
+got: he
+--- stderr
+
+# RESULT S7: {"type": [0, 0.93, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=31", "url=http://127.0.0.1:8773/chain.html?d=30 title=Chain 30"], "opener_got": ["got: he"], "text_head": ["ok", "Chain 30"]}
+$ ABX_AGENT=s8 abx open http://127.0.0.1:8773/chain.html?d=40
+[exit 0] [1.62s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=40 title=Chain 40
+--- stderr
+
+$ ABX_AGENT=s8 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=40 · Chain 40
+- heading "Chain 40" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s8 abx click e13
+[exit 0] [3.65s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=41
+url=http://127.0.0.1:8773/chain.html?d=41 title=Chain 41
+--- stderr
+
+$ ABX_AGENT=s8 abx snapshot
+[exit 0] [0.15s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=41 · Chain 41
+- heading "Chain 41" [e28]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e31]
+- textbox "Note" [e25]
+- textbox "Code" [e26]
+- button "Open next" [e36]
+- button "Close me" [e38]
+- button "Close me later" [e40]
+- StaticText "clicks: 0" [e43]
+- StaticText "got: none" [e45]
+--- stderr
+
+$ ABX_AGENT=s8 abx click e40
+[exit 0] [2.24s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=41 title=Chain 41
+--- stderr
+
+$ ABX_AGENT=s8 abx wait --text never appears --timeout 12
+[exit 1] [2.62s]
+--- stdout
+error: TabClosed: Runtime.evaluate: Session with given id not found.
+--- stderr
+
+# /json/list pages (10): [('84AC70246FF6E6492F37351BD8C38FE1', 'http://127.0.0.1:8773/chain.html?d=40'), ('F51C90CE135E5433BAB89B87DAD7B60A', 'http://127.0.0.1:8773/chain.html?d=30'), ('588A6D5AD7B2560C96E79840E93B5F75', 'http://127.0.0.1:8773/chain.html?d=20'), ('96123A0D53FAC331D99A2CBFB5DF1F7A', 'about:blank'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+$ ABX_AGENT=s8 abx snapshot
+[exit 0] [0.16s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=41
+http://127.0.0.1:8773/chain.html?d=40 · Chain 40
+- heading "Chain 40" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" (focused) [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 1" [e48]
+- StaticText "got: none" [e22]
+--- stderr
+
+# /json/list pages (10): [('84AC70246FF6E6492F37351BD8C38FE1', 'http://127.0.0.1:8773/chain.html?d=40'), ('F51C90CE135E5433BAB89B87DAD7B60A', 'http://127.0.0.1:8773/chain.html?d=30'), ('588A6D5AD7B2560C96E79840E93B5F75', 'http://127.0.0.1:8773/chain.html?d=20'), ('96123A0D53FAC331D99A2CBFB5DF1F7A', 'about:blank'), ('CCE63A6CB1AF35E40988F2D5B32ADB7E', 'http://127.0.0.1:8773/chain.html'), ('A0744DB75A8EF7AC6821CF2547158F58', 'http://127.0.0.1:8773/chain.html'), ('42F61EB3D15FF077DFF33633A55A9540', 'http://127.0.0.1:8773/selfclose-popup.html'), ('461255655B16663221168A31A18109D9', 'http://127.0.0.1:8773/selfclose.html'), ('ED81258A14AED8DC8755419863F761AA', 'about:blank'), ('460CA38F5E83120802E5492D9D1E10FE', 'chrome://newtab/')]
+# RESULT S8: {"wait": [1, 2.62, "error: TabClosed: Runtime.evaluate: Session with given id not found."], "next_snap": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=41", "http://127.0.0.1:8773/chain.html?d=40 \u00b7 Chain 40"], "pages": [10, 10]}
+$ ABX_AGENT=s9 abx open http://127.0.0.1:8773/chain.html?d=50
+[exit 0] [1.64s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50
+--- stderr
+
+$ ABX_AGENT=s9 abx open http://127.0.0.1:8773/chain.html?d=51
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=51 title=Chain 51
+--- stderr
+
+$ ABX_AGENT=s9 abx back
+[exit 0] [1.48s]
+--- stdout
+ok
+url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50
+--- stderr
+
+$ ABX_AGENT=s9 abx snapshot
+[exit 0] [0.14s]
+--- stdout
+ok
+http://127.0.0.1:8773/chain.html?d=50 · Chain 50
+- heading "Chain 50" [e5]
+- StaticText "#146 verifier page: depth from ?d=; each tab can open the next one and close itself (now or 4 s later)." [e8]
+- textbox "Note" [e2]
+- textbox "Code" [e3]
+- button "Open next" [e13]
+- button "Close me" [e15]
+- button "Close me later" [e17]
+- StaticText "clicks: 0" [e20]
+- StaticText "got: none" [e22]
+--- stderr
+
+$ ABX_AGENT=s9 abx click e13
+[exit 0] [3.70s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8773/chain.html?d=51
+url=http://127.0.0.1:8773/chain.html?d=51 title=Chain 51
+--- stderr
+
+$ ABX_AGENT=s9 abx back
+[exit 0] [0.34s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8773/chain.html?d=51
+url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50
+--- stderr
+
+# RESULT S9: {"history_back": [0, "ok", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"], "back_closes_adopted": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=51", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"]}

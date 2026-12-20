@@ -1,0 +1,36 @@
+$ git rev-parse HEAD  # extraction commit = main's step-14 logic
+c06b6ee2d0a0a755adab6bfc0f170401bc745d15
+$ uv run --project abx python evidence/issues/168-newtab-focus-checks/r1-coder/replay.py evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt 
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: n/a
+FAIL focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556  [DESIGN v2.2 focus restore]
+SUMMARY: 1 PASS, 1 FAIL, 0 not exercised, 2 INFO; exit 1
+[exit 0]
+
+$ git rev-parse HEAD  # extraction commit = main's step-14 logic
+c06b6ee2d0a0a755adab6bfc0f170401bc745d15
+$ uv run --project abx python evidence/issues/168-newtab-focus-checks/r1-coder/replay.py evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt --left 0
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: click e19 #0
+FAIL focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556  [DESIGN v2.2 focus restore]
+SUMMARY: 1 PASS, 1 FAIL, 0 not exercised, 2 INFO; exit 1
+[exit 0]
+
+$ git rev-parse HEAD  # extraction commit = main's step-14 logic
+c06b6ee2d0a0a755adab6bfc0f170401bc745d15
+$ uv run --project abx python evidence/issues/168-newtab-focus-checks/r1-coder/replay.py evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt --left 1
+replayed 101 commands, 1441 samples from evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt
+new-tab clicks: [('click e19', 65.9), ('click e8', 189.9), ('click e8', 194.2)]; #34 wait at 182.9 s; left in front after: click e8 #1
+FAIL focus: no focus steal during commands (lsappinfo) — samples=1441 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
+INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [633, 633] chrome=73556  [DESIGN v2.2 focus restore]
+SUMMARY: 1 PASS, 1 FAIL, 0 not exercised, 2 INFO; exit 1
+[exit 0]
+

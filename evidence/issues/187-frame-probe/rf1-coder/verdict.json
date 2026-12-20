@@ -1,0 +1,25 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md; docs/harness/claude-code.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments (SKILL.md each)",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 187 (body, no comments)",
+    "evidence/issues/187-frame-probe/INTENT.md, REPORT.md, r1-verifier/verdict.json, main-vs-branch.txt, repro-main.txt, main-abx-integration.txt (check 145 line, transcript around framesprev), count-frames-url.txt; r1-coder/repro.py, mechanism.py, mechanism.txt",
+    "git diff origin/main..HEAD (abx/abx/page.py, abx/tests, stealth-check/t_abx.py, www, DECISIONS.md, TELLS.md, DESIGN-abx.md)",
+    "abx/abx/cli.py (act, cmd_open, settle), abx/abx/page.py (_world, settle); stealth-check/t_abx.py (header, abx(), run_checks order, check_429, check_frames), www/frames.html, frame.html, page2.html, server.py"
+  ],
+  "checks": [
+    {"name": "full unit suite (cd abx && uv run pytest -q) at 75abc6ba: 688 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 75abc6ba (lane A, screen locked): 145 PASS, 0 FAIL, 5 not exercised, exit 0; check 145 PASS (url=.../frames.html?tag=frames) after the new page2, about:blank, page2 precondition", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when): the same run shows probe rows from both frame documents ('frames: the same-origin and the cross-site iframe documents each post probe rows ...' PASS) and every probe-wide gate passes with them (B1, C1, B2, B5, C7/C11, buttons/moves, C10, A4, A11, B3)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch: the branch's t_abx.py and www at 75abc6ba with abx/abx at origin/main 5cf7abb8 FAILs check 145 (url=.../frame.html?name=same) and B3 (same-origin frame row foreign 9), plus the known flakes #209 and #149; the branch passes all four; main better on none. Focused reproduction from five prior pages (a 429 page on [::1], a 404, two index pages, frames.html): main's abx shows the tell 5/5 with the new precondition and 0/5 with page2 alone; the branch 0/5 for every precondition", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests-untouched: this round adds 3 lines and a 2-line comment to t_abx.py check_frames and removes or changes no test line; the only removed lines since the tests commit d2c9bb08 are test_frames.py's two lines, ruled accepted by the r1 verifier", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)", "result": "not-exercised", "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before both integration runs; t_abx.py printed NOT-EXERCISED for them. This round changes only t_abx.py's frames precondition and docs."}
+  ],
+  "findings": [],
+  "summary": "Fix wave rf1 for #187. V1 (should-fix) reproduced and fixed. With only page2.html on localhost first, main's abx passed check 145 (precondition-main.txt: page2 alone, 0/5). The context map shows why (ctxmap.txt): in a fresh renderer page2's abx world is 5, and on frames.html the live ids are 1 (top), 4 (same-origin iframe) and 8 (abx), so main's kept 5 names nothing and its retry recovers. The tell needs a kept 4, which page2 gets when it reuses a renderer that about:blank started. about:blank gets a fresh renderer only after an ordinary 200 page: after t_abx's 429 page it stayed in that page's renderer (long-run-ctxmap.txt, a full t_abx run with main's abx and the about:blank-then-page2 variant, still PASS). The cause is inferred to be the back/forward cache. check_frames now opens page2, about:blank, page2, then frames.html, and this adds lines only. Main's abx: tell 5/5 from five prior pages, including a 429 and a 404 page; its full t_abx run FAILs check 145 and B3 (main-abx-integration.txt). Branch: 0/5, and its full run is 145 PASS, 0 FAIL (integration.txt). Unit: 688 passed. DECISIONS.md: the 'independent of order' claim is corrected, and an rf1 entry gives the mechanism and its limit, which is that the precondition matches Chrome 158's numbering, with test_world.py as the guard that does not depend on Chrome. TELLS B3 names check 145. V2 (nit) is fixed: the count is now 109 of 156 distinct transcripts. no-comments was applied as a lens only, because this session has no Agent tool for Comment Sicko. The one added comment explains a precondition set by Chrome's process model, which abx cannot change."
+}

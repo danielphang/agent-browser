@@ -1,0 +1,96 @@
+#167 r1 verifier: main's code (9a22d50) vs the branch (d52c862) on the same reproductions, same machine,
+Chrome 158 throwaway profile, screen locked (screen-state-*.txt). One run per row unless noted.
+
+## A. Reproduction rows (repro/{main,branch}/results.json, transcript.txt, cdp.jsonl)
+- launch
+    main:   exit=0 4.43s AX=0 attach=1 isoWorld=2 | 'url=http://127.0.0.1:8773/index.html?tag=v167 title=probe'
+    branch: exit=0 4.71s AX=0 attach=1 isoWorld=2 | 'url=http://127.0.0.1:8773/index.html?tag=v167 title=probe'
+- R0 wait top-only text
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/frames.html?tag=v0 title=Frames'
+    branch: exit=0 0.15s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/frames.html?tag=v0 title=Frames'
+- R0 text frames.html
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Frames'
+    branch: exit=0 0.16s AX=3 attach=2 isoWorld=3 | 'Frames'
+- R1 wait late frame
+    main:   exit=1 10.52s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 1.41s AX=7 attach=4 isoWorld=6 | 'url=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames'
+- R1 wait late same text
+    main:   exit=1 10.23s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.17s AX=4 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames'
+- R1 text
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Frames'
+    branch: exit=0 0.16s AX=4 attach=3 isoWorld=4 | 'Frames'
+- R2 wait shadow
+    main:   exit=1 10.2s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.78s AX=1 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow'
+- R2 wait nested shadow
+    main:   exit=1 10.5s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow'
+- R2 text
+    main:   exit=0 0.15s AX=0 attach=1 isoWorld=1 | 'Tee times'
+    branch: exit=0 0.14s AX=1 attach=1 isoWorld=1 | 'Tee times'
+- R3 wait shadowed frame late text
+    main:   exit=1 10.21s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.15s AX=2 attach=2 isoWorld=2 | 'url=http://127.0.0.1:8773/v-shadowframe.html?tag=v3 title=Shadow frame'
+- R3 text
+    main:   exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Shadow frame'
+    branch: exit=0 0.15s AX=2 attach=2 isoWorld=2 | 'Shadow frame'
+- R4 text slots
+    main:   exit=0 0.13s AX=0 attach=1 isoWorld=1 | 'Slots'
+    branch: exit=0 0.15s AX=1 attach=1 isoWorld=1 | 'Slots'
+- R4 wait slotted fallback
+    main:   exit=1 3.21s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/v-slot.html?tag=v4 title=Slots'
+- R5 wait through nav loop
+    main:   exit=1 4.47s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=1 4.26s AX=12 attach=5 isoWorld=9 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+- R5 wait through nav loop, frame text
+    main:   exit=1 6.27s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.15s AX=3 attach=2 isoWorld=3 | 'url=http://127.0.0.1:8773/v-navloop.html?n=60 title=Nav loop'
+- R6 wait across navigation, late frame
+    main:   exit=1 12.32s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.16s AX=4 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?late=700 title=Frames'
+- R7 text 12 frames
+    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Many frames'
+    branch: exit=0 0.19s AX=13 attach=13 isoWorld=13 | 'Many frames'
+- R7 wait last frame
+    main:   exit=1 10.5s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=0 0.16s AX=13 attach=13 isoWorld=13 | 'url=http://127.0.0.1:8773/v-many.html?tag=v7 title=Many frames'
+- R7 wait never (5 s)
+    main:   exit=1 5.38s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=1 5.41s AX=65 attach=61 isoWorld=61 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+- R8 text heavy (before)
+    main:   exit=0 0.17s AX=0 attach=1 isoWorld=1 | 'longtasks=0 sum=0 max=0'
+    branch: exit=0 1.26s AX=1 attach=1 isoWorld=1 | 'longtasks=0 sum=0 max=0'
+- R8 wait never (5 s)
+    main:   exit=1 5.5s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+    branch: exit=1 5.37s AX=4 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scrat'
+- R8 text heavy (after wait)
+    main:   exit=0 0.15s AX=0 attach=1 isoWorld=1 | 'longtasks=0 sum=0 max=0'
+    branch: exit=0 1.22s AX=1 attach=1 isoWorld=1 | 'longtasks=0 sum=0 max=0'
+- R8 text heavy again
+    main:   exit=0 0.15s AX=0 attach=1 isoWorld=1 | 'longtasks=0 sum=0 max=0'
+    branch: exit=0 1.24s AX=1 attach=1 isoWorld=1 | 'longtasks=0 sum=0 max=0'
+
+## B. Heavy frameless page (v-heavy2.html: 4000 rows, ~16 000 elements, no iframe), 5 trials each (lag/{main,branch}/results.json)
+main:
+  6 s wait for absent text: page main-thread gaps >250 ms inside the wait = [0, 0, 0, 0, 0], stalled ms = [0, 0, 0, 0, 0], max gap ms = [0, 0, 0, 0, 0]; AX reads = [0, 0, 0, 0, 0]; page text polls = [23, 23, 23, 23, 23]
+  wait for text the page itself adds 2.5-3.7 s after load: returned after the text appeared (s) = [0.167, 0.053, 0.077, 0.11, 0.238]; exits = [0, 0, 0, 0, 0]; AX reads = [0, 0, 0, 0, 0]
+  Accessibility.getFullAXTree round trip: {'n': 0, 'min': None, 'median': None, 'max': None}
+branch:
+  6 s wait for absent text: page main-thread gaps >250 ms inside the wait = [5, 5, 6, 5, 5], stalled ms = [4522, 4777, 4817, 4610, 4674], max gap ms = [915, 1011, 932, 966, 1016]; AX reads = [5, 5, 5, 5, 5]; page text polls = [7, 7, 7, 7, 7]
+  wait for text the page itself adds 2.5-3.7 s after load: returned after the text appeared (s) = [1.335, 0.559, 0.568, 1.379, 0.561]; exits = [0, 0, 0, 0, 0]; AX reads = [2, 2, 2, 3, 3]
+  Accessibility.getFullAXTree round trip: {'n': 47, 'min': 977.3, 'median': 1027.5, 'max': 1141.9}
+  alignment: lag/branch/alignment.txt -> every page-logged gap overlaps one abx AX read (26/26)
+
+## C. Full t_abx.py (same file, the branch's) on main's code vs the branch
+integration-main.txt: SUMMARY: 116 PASS, 5 FAIL, 3 not exercised, 183 INFO; exit 1
+    FAIL frames: wait --text finds each iframe's click result, which only that iframe shows (#167)
+    FAIL frames: wait --text finds an iframe the page adds 1.5 s after loading, and late text in another (#167)
+    FAIL frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167)
+    FAIL shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167)
+    FAIL shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167)
+integration.txt: SUMMARY: 120 PASS, 1 FAIL, 3 not exercised, 183 INFO; exit 1
+    FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)
+integration-2.txt: SUMMARY: 120 PASS, 1 FAIL, 3 not exercised, 183 INFO; exit 1
+    FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34)

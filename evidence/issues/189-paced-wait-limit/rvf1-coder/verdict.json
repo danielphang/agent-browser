@@ -1,0 +1,23 @@
+{
+  "stage": "issue-189-coder",
+  "round": 3,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh pr view 204 (title, body, state)",
+    "evidence/issues/189-paced-wait-limit/INTENT.md", "evidence/issues/189-paced-wait-limit/REPORT.md",
+    "evidence/issues/189-paced-wait-limit/r1-review/verdict.json, gate.txt (RV1)",
+    "evidence/issues/189-paced-wait-limit/r2-verifier/verdict.json, gate.txt",
+    "evidence/issues/189-paced-wait-limit/rf1-coder/verdict.json",
+    "evidence/issues/189-paced-wait-limit/r1-coder/killed_wait.py, killed-wait-*.txt"],
+  "checks": [
+    {"name": "full unit suite at 2cd6073 (code unchanged by this wave, which edits only evidence): 511 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commits in 9cc503a..HEAD; git log -p --first-parent --no-merges 9cc503a..HEAD -- abx/tests stealth-check/t_abx.py has 0 removed or changed lines (only the rf1 parametrized bad-value test, added), so no ruling is needed; the tests commit's CONTRACT.md rows were ruled in r1", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (Done when), fake-clock killed-wait reproduction on the branch (cap 1 per 1h, retry every 600 s, kill at 600 s): refused at once with the time left in 6 attempts, hist stays [0], acts at +3600 s with hist [0, 3600]", "result": "pass", "evidence": "killed-wait-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproduction on main 8d4086f (= origin/main): asks 3600, 6600 ... 24600 s, hist grows one slot per killed attempt, never acts in 8 attempts (branch does better)", "result": "pass", "evidence": "killed-wait-main.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports), unit tests only. This wave changes only REPORT.md and adds this evidence folder; no code, test or doc outside evidence/ changed."}
+  ],
+  "findings": [],
+  "summary": "RV1 fixed: REPORT.md was stale at the PR head (status still said verifier round 1 gate fail, awaiting r2; no r2-verifier or r1-review gate sections), reproduced in repro-before.txt. Rewrote the status and prose to the current state (V1 fixed in rf1, r2-verifier pass, r1-review pass-with-fixes with RV1 fixed here, open nits V2, V4, R2-1, RV2, RV3, RV4 listed) and regenerated the gate sections with report.py, which now include r2-verifier, r1-review and this round (repro-after.txt). Deleted the hand-written 'Verifier round 1: end-to-end proof' subsection: it repeated the r1-verifier gate table. No code changed; unit suite 511 passed and the killed-wait reproduction still refuses on the branch and never acts on main. Left alone, outside RV1: the nits RV2-RV4 and R2-1, and the PR body, which is not stale (it states no round status) and links REPORT.md."
+}

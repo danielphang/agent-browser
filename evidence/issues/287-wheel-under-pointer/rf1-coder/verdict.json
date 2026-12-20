@@ -1,0 +1,96 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder (fix wave rf1)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 287 (body; no comments), gh issue view 209",
+  "evidence/issues/287-wheel-under-pointer/r1-verifier/{verdict.json,regression-main-vs-branch.txt,repro.py,repro.jsonl,www-extra/*.html,compare_it.py,integration*.txt}",
+  "evidence/issues/287-wheel-under-pointer/{INTENT.md,REPORT.md}, r1-coder/{verdict.json,repro.sh,up.sh}",
+  "abx/abx/page.py (click_node, _wheel_toward, _wheel_point, wheel, hit_at, hit_cover, box, call, SCROLLER_JS, WHEEL_JS), abx/abx/human.py, abx/abx/cdp.py",
+  "abx/tests/test_wheel_point.py, abx/tests/test_it_coverage.py, abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py (ALL_CHECKS, check, check_wheel_point, check_upload, check_wait_popup), stealth-check/www/{grid,sidenav,longform,map,upload,waitpopup}.html, stealth-check/server.py",
+  "DESIGN-abx.md, TELLS.md (C7, C11), DECISIONS.md"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 4cc60df5 (working tree = HEAD for abx/): 748 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "new tests red before the fix: the 5 tests this wave adds to test_wheel_point.py fail on r1 HEAD 8aca9a50 (r1's own 4 pass); on main 8 of 9 fail (the keep-the-pointer guard passes); on the fix 9 passed in 10 of 10 repeats",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "each part of the fix removed (6 mutants: no fallback stop after a lost step, no step check, first-step check only, no path check, no edge points, lost node not kept) fails at least one new test",
+   "result": "pass",
+   "evidence": "mutants.txt"
+  },
+  {
+   "name": "integration t_abx.py at 4cc60df5 (lane A, screen locked): 205 PASS, 1 FAIL, 5 not exercised. The FAIL is #164 V1 with open #209's signature (its keys start with the previous command's keyup ('u','e','latefield')); checks 199-206 (#287) all PASS, 3 of 3 runs each; probe-wide 'no scroll without wheel' and C10 PASS",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost com.apple.loginwindow before the run (screen-state.txt); 5 checks NOT-EXERCISED in integration.txt"
+  },
+  {
+   "name": "tests untouched since the r1 tests commit: git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py has 81 added lines and 0 removed or changed (7015f5e2 only); no merges, so no ruling is due",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof (Done-when), end to end: real CLI, headless Chrome 158, 1200x800 and 1440x900, 3 fresh loads each: grid, sidenav, longform and map far acts land 24 of 24 (grid=0, nav=0, guests=12 name=Ana, zoom 11 -> 10) vs main 0 of 30; t_abx checks 199-202 PASS",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "issue proof (Done-when), unit: a fake page whose wheel scrolls a side pane under the resting pointer, the click lands (test_wheel_point.py, 9 passed)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "verifier findings closed on the same reproduction: V287-1 gridfull (no point wheels the page): grid moves one step (87-119) and off-screen, vs main 499/569 and r1 998/1138; V287-2 skipmain 6 of 6 (r1 0 of 9); V287-3 grid90 6 of 6 with grid=0 (r1 6 of 9, misses at grid=998); V287-4 map and map.html?tall zoom 11 -> 10 in 12 of 12 (main 5 or 6 on both; r1 5 or 6 on map, -7 to -4 on map.html?tall); t_abx checks 203-206 PASS",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "main vs branch regression: on all 13 scenarios x 2 sizes the fix lands every far act main or r1 lands and moves less than either where anything else moves; in t_abx no gating check PASS on main (r1-coder/it-red) fails at 4cc60df5 except the #209 flake; far.html timing interleaved n=8: median 5.54 s fix vs 5.51 s main vs 5.44 s r1 (main sd 0.32 s)",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "t_abx comparison main vs both runs of this wave (compare_it.py)",
+   "result": "pass",
+   "evidence": "compare-it.txt"
+  },
+  {
+   "name": "far-act timing, interleaved, n=8 per code",
+   "result": "pass",
+   "evidence": "timing.txt"
+  },
+  {
+   "name": "no new automation tell: no CDP method name and no input event on a changed line in 8aca9a50..4cc60df5; the new reads are DOM.getContentQuads, DOM.getNodeForLocation, DOM.resolveNode, Runtime.callFunctionOn (all allowlisted, test_allowlist.py 5 passed), WHEEL_JS in the abx isolated world",
+   "result": "pass",
+   "evidence": "tells.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C287-RF1-1",
+   "severity": "nit",
+   "lens": "fit (Done-when)",
+   "location": "issue #287 Done-when ('the map's zoom ... stay unchanged'); stealth-check/t_abx.py check 205",
+   "claim": "Where the map lies under the first point tried, the zoom now moves one wheel step (11 -> 10), not zero: a listener that takes the wheel is invisible without DOMDebugger.getEventListeners (off the allowlist). Check 202 (map.html in the t_abx window) keeps zoom 11; check 205 (map.html?tall) asserts one step at most. The orchestrator may amend the Done-when; recorded in DECISIONS.md '#287 fix wave'.",
+   "evidence": "regression-main-vs-branch.txt rows map and maptall; integration.txt checks 202 and 205"
+  }
+ ],
+ "summary": "Fix wave for verifier r1's V287-1..4, plus two faults the fix work surfaced. The target's box is re-read after every wheel step: a step that left it in place ends the burst, and the node that took it is never wheeled from again in that act; after such a step the pointer wheels only from a point that passes the hit test, else off-screen (V287-1: gridfull moves one step, main 499, r1 998). WHEEL_JS counts a focused element only when it does not hold the target (V287-2: skipmain 6 of 6). Points just inside the area's edges follow the target's column, and each candidate is first judged with the content the wheel will carry under it, because a CDP wheel step goes to whatever is under the pointer when it fires (a first-step-only check left maptall at zoom 3-4 and grid90 at grid=401, superseded-first-step-probe/). V287-4: the map's zoom moves one step at most (11 -> 10, 12 of 12). The first integration run (1f216743) exposed an r1 fault: a hit shadow root reached getComputedStyle (check 171, TypeError; r1 fails the same in headless, upload-shadowroot.txt); fixed in 4cc60df5, and that run's #34 FAIL passed in the rerun (flake). Unit 748 passed; t_abx at 4cc60df5 205 PASS, 1 FAIL (#209 flake), 5 not exercised (screen locked). Test lines only added. Remaining gap: a map drawn as many tile nodes ends off-screen after two lost steps (main: after a burst), proposed as a follow-up issue."
+}

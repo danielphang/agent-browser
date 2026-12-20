@@ -1,0 +1,541 @@
+$ abx open http://127.0.0.1:8871/shortcuts.html?tag=sc-keys
+[exit 0] [3.87s] [t0=1797713560.979]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx press k
+[exit 0] [1.93s] [t0=1797713564.885]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713566.849]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:k:KeyK:75,keypress:k:KeyK:107,keyup:k:KeyK:75 focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+
+$ abx press ?
+[exit 0] [2.18s] [t0=1797713567.005]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713569.223]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Shift:ShiftLeft:16@1+shift,keydown:?:Slash:191+shift,keyup:?:Slash:191+shift,keyup:Shift:ShiftLeft:16@1 focus=body search= palette=closed help=open rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+
+/ search, ? help, Meta+k palette, Delete removes the row
+--- stderr
+
+$ abx press /
+[exit 0] [1.85s] [t0=1797713569.380]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.14s] [t0=1797713571.271]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:/:Slash:191,keyup:/:Slash:191 focus=search search= palette=closed help=open rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+
+/ search, ? help, Meta+k palette, Delete removes the row
+--- stderr
+
+$ abx press Meta+k
+[exit 0] [2.11s] [t0=1797713571.446]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797713573.596]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Meta:MetaLeft:91@1+meta,keydown:k:KeyK:75+meta,keyup:k:KeyK:75+meta,keyup:Meta:MetaLeft:91@1 focus=command search= palette=open help=open rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+Command 
+
+/ search, ? help, Meta+k palette, Delete removes the row
+--- stderr
+
+$ abx press Delete
+[exit 0] [1.96s] [t0=1797713573.761]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713575.762]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Delete:Delete:46,keyup:Delete:Delete:46 focus=command search= palette=open help=open rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+Command 
+
+/ search, ? help, Meta+k palette, Delete removes the row
+--- stderr
+
+$ abx press Control+Shift+T
+[exit 0] [2.37s] [t0=1797713575.923]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-keys title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713578.330]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Control:ControlLeft:17@1+ctrl,keydown:Shift:ShiftLeft:16@1+ctrl+shift,keydown:T:KeyT:84+ctrl+shift,keyup:T:KeyT:84+ctrl+shift,keyup:Shift:ShiftLeft:16@1+ctrl,keyup:Control:ControlLeft:17@1 focus=command search= palette=open help=open rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+Command 
+
+/ search, ? help, Meta+k palette, Delete removes the row
+--- stderr
+
+$ abx open http://127.0.0.1:8871/shortcuts.html?tag=sc-slash
+[exit 0] [1.16s] [t0=1797713578.490]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-slash title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713579.688]
+--- stdout
+ok
+Shortcuts page
+
+chord= focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+
+$ abx press /
+[exit 0] [1.92s] [t0=1797713579.847]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-slash title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797713581.805]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:/:Slash:191,keyup:/:Slash:191 focus=search search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+
+$ abx open http://127.0.0.1:8871/shortcuts.html?tag=sc-help
+[exit 0] [1.13s] [t0=1797713581.975]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-help title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713583.146]
+--- stdout
+ok
+Shortcuts page
+
+chord= focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+
+$ abx press ?
+[exit 0] [2.00s] [t0=1797713583.310]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-help title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797713585.350]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Shift:ShiftLeft:16@1+shift,keydown:?:Slash:191+shift,keyup:?:Slash:191+shift,keyup:Shift:ShiftLeft:16@1 focus=body search= palette=closed help=open rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+
+/ search, ? help, Meta+k palette, Delete removes the row
+--- stderr
+
+$ abx open http://127.0.0.1:8871/shortcuts.html?tag=sc-palette
+[exit 0] [1.12s] [t0=1797713585.514]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-palette title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713586.667]
+--- stdout
+ok
+Shortcuts page
+
+chord= focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+
+$ abx press Meta+k
+[exit 0] [2.15s] [t0=1797713586.825]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-palette title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713589.018]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Meta:MetaLeft:91@1+meta,keydown:k:KeyK:75+meta,keyup:k:KeyK:75+meta,keyup:Meta:MetaLeft:91@1 focus=command search= palette=open help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+Command 
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797713589.181]
+--- stdout
+ok
+http://127.0.0.1:8871/shortcuts.html?tag=sc-palette · Shortcuts
+- heading "Shortcuts page" [e66]
+- StaticText "chord=keydown:Meta:MetaLeft:91@1+meta,keydown:k:KeyK:75+meta,keyup:k:KeyK:75+meta,keyup:Meta:MetaLeft:91@1 focus=command search= palette=open help=closed rows=Inbox|Drafts|Sent bold= italic= end" [e87]
+- StaticText "Search" [e71]
+- searchbox "Search" [e62]
+- listbox "Messages" [e73]
+  - option "Inbox" [e74]
+  - option "Drafts" (selected) [e76]
+  - option "Sent" [e78]
+- textbox "Editor" [e80]
+- dialog "Command palette" [e81]
+  - StaticText "Command" [e93]
+  - textbox "Command" (focused) [e63]
+--- stderr
+
+$ abx open http://127.0.0.1:8871/shortcuts.html?tag=sc-delete
+[exit 0] [1.12s] [t0=1797713589.344]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-delete title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797713590.504]
+--- stdout
+ok
+Shortcuts page
+
+chord= focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+
+$ abx press Delete
+[exit 0] [2.00s] [t0=1797713590.670]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-delete title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713592.711]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Delete:Delete:46,keyup:Delete:Delete:46 focus=body search= palette=closed help=closed rows=Inbox|Sent bold= italic= end
+
+Search 
+
+Inbox
+Sent
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797713592.869]
+--- stdout
+ok
+http://127.0.0.1:8871/shortcuts.html?tag=sc-delete · Shortcuts
+- heading "Shortcuts page" [e101]
+- StaticText "chord=keydown:Delete:Delete:46,keyup:Delete:Delete:46 focus=body search= palette=closed help=closed rows=Inbox|Sent bold= italic= end" [e122]
+- StaticText "Search" [e106]
+- searchbox "Search" [e97]
+- listbox "Messages" [e108]
+  - option "Inbox" [e109]
+  - option "Sent" [e113]
+- textbox "Editor" [e115]
+--- stderr
+
+$ abx type e115 hello
+[exit 0] [2.19s] [t0=1797713593.039]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-delete title=Shortcuts
+--- stderr
+
+$ abx press Meta+Shift+ArrowLeft
+[exit 0] [2.31s] [t0=1797713595.269]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-delete title=Shortcuts
+--- stderr
+
+$ abx press Meta+b
+[exit 0] [2.13s] [t0=1797713597.617]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-delete title=Shortcuts
+--- stderr
+
+$ abx press Meta+i
+[exit 0] [2.08s] [t0=1797713599.789]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-delete title=Shortcuts
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713601.908]
+--- stdout
+ok
+Shortcuts page
+
+chord=keydown:Meta:MetaLeft:91@1+meta,keydown:i:KeyI:73+meta,keyup:i:KeyI:73+meta,keyup:Meta:MetaLeft:91@1 focus=editor search= palette=closed help=closed rows=Inbox|Sent bold=hello italic=hello end
+
+Search 
+
+Inbox
+Sent
+hello
+--- stderr
+
+$ abx open http://127.0.0.1:8871/shortcuts.html?tag=sc-refused
+[exit 0] [1.18s] [t0=1797713602.060]
+--- stdout
+ok
+url=http://127.0.0.1:8871/shortcuts.html?tag=sc-refused title=Shortcuts
+--- stderr
+
+$ abx press Meta+T
+[exit 2] [0.06s] [t0=1797713603.282]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+T is a browser shortcut; abx does not send it
+
+$ abx press Meta+W
+[exit 2] [0.07s] [t0=1797713603.380]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+W is a browser shortcut; abx does not send it
+
+$ abx press Meta+L
+[exit 2] [0.06s] [t0=1797713603.483]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+L is a browser shortcut; abx does not send it
+
+$ abx press Meta+N
+[exit 2] [0.06s] [t0=1797713603.583]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+N is a browser shortcut; abx does not send it
+
+$ abx press Meta+Q
+[exit 2] [0.06s] [t0=1797713603.680]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+Q is a browser shortcut; abx does not send it
+
+$ abx press Meta+R
+[exit 2] [0.06s] [t0=1797713603.779]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+R is a browser shortcut; abx does not send it
+
+$ abx press Meta+Shift+T
+[exit 2] [0.06s] [t0=1797713603.877]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+Shift+T is a browser shortcut; abx does not send it
+
+$ abx press Meta+,
+[exit 2] [0.06s] [t0=1797713603.979]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+, is a browser shortcut; abx does not send it
+
+$ abx press Meta+t
+[exit 2] [0.06s] [t0=1797713604.080]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+t is a browser shortcut; abx does not send it
+
+$ abx press Meta+w
+[exit 2] [0.06s] [t0=1797713604.181]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+w is a browser shortcut; abx does not send it
+
+$ abx press Meta+l
+[exit 2] [0.06s] [t0=1797713604.281]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+l is a browser shortcut; abx does not send it
+
+$ abx press Meta+n
+[exit 2] [0.06s] [t0=1797713604.379]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+n is a browser shortcut; abx does not send it
+
+$ abx press Meta+q
+[exit 2] [0.06s] [t0=1797713604.476]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+q is a browser shortcut; abx does not send it
+
+$ abx press Meta+r
+[exit 2] [0.06s] [t0=1797713604.573]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+r is a browser shortcut; abx does not send it
+
+$ abx press Meta+Shift+t
+[exit 2] [0.07s] [t0=1797713604.673]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: Meta+Shift+t is a browser shortcut; abx does not send it
+
+$ abx press Foo
+[exit 2] [0.06s] [t0=1797713604.779]
+--- stdout
+--- stderr
+usage: abx press [-h] [--dialog {accept,dismiss}] key
+abx press: error: argument key: unknown key 'Foo'
+
+$ abx text
+[exit 0] [0.12s] [t0=1797713604.881]
+--- stdout
+ok
+Shortcuts page
+
+chord= focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+--- stderr
+

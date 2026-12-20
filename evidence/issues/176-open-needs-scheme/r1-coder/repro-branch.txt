@@ -1,0 +1,13 @@
+# branch: tests commit 0857d83 + fix (abx/abx/cli.py url_arg, uncommitted at run time; same code as the fix commit)
+$ uv run --project abx python evidence/issues/176-open-needs-scheme/r1-coder/repro_open.py
+abx open example.com
+  -> exit 2 at parse time, Chrome untouched; stderr: abx open: error: argument url: expected a full URL like https://example.com/, got 'example.com'
+abx open www.example.com
+  -> exit 2 at parse time, Chrome untouched; stderr: abx open: error: argument url: expected a full URL like https://example.com/, got 'www.example.com'
+abx open localhost:8000
+  -> exit 2 at parse time, Chrome untouched; stderr: abx open: error: argument url: expected a full URL like https://example.com/, got 'localhost:8000'
+abx open 127.0.0.1:8000/x
+  -> exit 2 at parse time, Chrome untouched; stderr: abx open: error: argument url: expected a full URL like https://example.com/, got '127.0.0.1:8000/x'
+abx open https://b.test/
+  -> paced on 'b.test', slept []s, then ok; hist={'b.test': 1}; Page.navigate sent: True
+[exit 0]

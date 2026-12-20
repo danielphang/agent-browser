@@ -1,0 +1,19 @@
+$ cd abx && uv run pytest -v tests/test_paced_refusal.py tests/test_back_close.py   (HEAD f16916b8)
+tests/test_paced_refusal.py::test_open_on_a_site_held_for_an_hour_is_refused_at_once PASSED [  6%]
+tests/test_paced_refusal.py::test_abx_max_wait_sets_the_limit PASSED     [ 12%]
+tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[10m] PASSED [ 18%]
+tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[abc] PASSED [ 25%]
+tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[nan] PASSED [ 31%]
+tests/test_paced_refusal.py::test_a_bad_abx_max_wait_is_a_usage_error_before_chrome[-1] PASSED [ 37%]
+tests/test_paced_refusal.py::test_back_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold PASSED [ 43%]
+tests/test_paced_refusal.py::test_back_into_a_site_held_over_the_limit_is_refused_and_names_it PASSED [ 50%]
+tests/test_back_close.py::test_back_with_no_history_closes_the_adopted_tab_and_continues_in_its_opener PASSED [ 56%]
+tests/test_back_close.py::test_next_command_after_closing_stays_in_the_opener PASSED [ 62%]
+tests/test_back_close.py::test_back_with_history_navigates_in_the_tab_and_closes_nothing PASSED [ 68%]
+tests/test_back_close.py::test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing[no-opener] PASSED [ 75%]
+tests/test_back_close.py::test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing[opener-gone] PASSED [ 81%]
+tests/test_back_close.py::test_back_with_no_history_and_no_open_opener_refuses_and_closes_nothing[opener-not-a-page] PASSED [ 87%]
+tests/test_back_close.py::test_opener_reported_hidden_after_the_close_still_continues_there PASSED [ 93%]
+tests/test_back_close.py::test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed PASSED [100%]
+============================== 16 passed in 1.02s ==============================
+exit 0

@@ -1,0 +1,20 @@
+Integration FAILs outside #181's checks in this wave, and the same check failing on main
+
+integration-run1.txt (HEAD ababa3f, the fix):
+37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #
+475:SUMMARY: 144 PASS, 1 FAIL, 5 not exercised, 321 INFO; exit 1
+
+red-235e1b7.txt (tests commit, page.py before the fix):
+42:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #
+119:FAIL clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181) — open/snapshot=0/0 exits={'sbtn': [1, 1
+480:SUMMARY: 143 PASS, 2 FAIL, 5 not exercised, 321 INFO; exit 1
+
+Both non-#181 FAILs are check 114 (#164 RV1). Its key list starts with ('u', 'e', 'latefield2'): the last keyup of the previous command (check 113 types 'late' into latefield2), caught by keys_in's 300 ms pad. That is the #209 window (open issue #209, filed for check 113, the same helper). The click itself landed (clicks=1) and the custom select got its key (fruitpick='Banana').
+
+main, same check failing the same way:
+evidence/issues/173-lsof-timeout/r1-verifier/integration-main-1.txt (main repo, origin/main 363e48b) line 38:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #
+and on this branch before rvf1: r2-verifier/integration-rerun.txt line 37 (see r2-verifier/flakes.txt).
+
+$ git diff --stat 3a3423c ababa3f -- abx/abx   # rvf1 changes only CLIPS_JS; no key or type code
+ abx/abx/page.py | 24 +++++++++++++++++++-----
+ 1 file changed, 19 insertions(+), 5 deletions(-)

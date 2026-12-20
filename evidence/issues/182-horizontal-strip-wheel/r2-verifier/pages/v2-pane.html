@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>v2 pane</title>
+<!-- #182 verifier r2 (V2): a 700 px iframe holding strip.html inside a 350 px pane that scrolls vertically only
+     (overflow-y auto, overflow-x hidden), so the pane, not the frame, bounds the strip on x. -->
+<body style="margin:16px"><p id=outer>outer wheel dx=0 dy=0</p>
+<div id=pane style="width:350px;height:320px;overflow-y:auto;overflow-x:hidden;border:1px solid #999">
+ <iframe src="strip.html?tag=vp" style="width:700px;height:300px;border:0;display:block"></iframe>
+ <div style="height:600px">filler below the frame</div>
+</div>
+<script>
+ let dx = 0, dy = 0;
+ addEventListener('wheel', e => { dx += e.deltaX; dy += e.deltaY; outer.textContent = `outer wheel dx=${Math.round(dx)} dy=${Math.round(dy)}`; },
+                  {passive: true});
+</script>
+</body>

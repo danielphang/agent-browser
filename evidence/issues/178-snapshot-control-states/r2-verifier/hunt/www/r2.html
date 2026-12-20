@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>r2 hunt</title>
+<!-- r2 verifier (#178 rf1): the "a valued control hides all text under it" rule, on controls whose value Chrome may
+     set while other visible text sits under them, plus aria-labelled controls with visible text the issue wants kept. -->
+<body>
+<h1>R2 hunt</h1>
+<p><a href="/slot/1" aria-label="View details">$45 · 2:30 PM · 4 spots</a></p>
+<p><button aria-label="Book" name=slot value="14:30">2:30 PM tee</button></p>
+<p><div role=combobox aria-label="Party" aria-expanded=true tabindex=0>2 players
+  <div role=listbox><div role=option aria-selected=true>2 players</div><div role=option>4 players</div></div></div></p>
+<p><div role=combobox aria-label="Search courses" aria-expanded=false><input aria-label="Course query" value="pebble"></div></p>
+<p><div contenteditable=true role=textbox aria-label="Message">Hi <b>there</b></div></p>
+<p><input type=file aria-label="Upload card"> <input type=color aria-label="Ball color" value="#ff0000"></p>
+<p><div role=slider aria-label="Tee time" aria-valuenow=14 aria-valuetext="2 PM" tabindex=0>Afternoon slot</div></p>
+<table role=grid aria-label="Days"><tr><td role=gridcell aria-label="March 8, sold out" aria-disabled=true>8 Sold out</td>
+  <td role=gridcell aria-label="March 9">9 <span>$45</span></td></tr></table>
+<ul role=tree><li role=treeitem aria-label="Courses" aria-expanded=false>Courses (3)</li></ul>
+<div role=menu><div role=menuitemradio aria-label="Sort by price" aria-checked=true>Price: low to high</div></div>
+<details><summary aria-label="Filters">More filters (2 active)</summary><p>x</p></details>
+</body>

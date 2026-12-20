@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf-8><title>r4-mirror</title>
+<style>
+ /* r4 verifier, #181: mirrors the c2 fix (CLIPS_JS `tilted` catches m.a < 0, m.d < 0, a negative `scale`) must also
+    handle, beyond clipped.html's three scaleX-style cards.
+    #v1-#v3: overflow:hidden cards with a 30 px TOP border, mirrored vertically by transform:scaleY(-1), scale:1 -1 and
+    transform:rotateX(180deg). Each holds a 24 px tall button at the bottom of its 60 px padding box; mirrored, it shows
+    whole at the card's top. Unmirrored placement would cut its height to nothing.
+    #w4: a wrapper with transform:scaleX(-1) around an untransformed overflow:hidden card with a 30 px left border.
+    #m5: transform:matrix(-1,0,0,1,0,0). #m6: transform:scale(-1) (both axes). Both hold the button at the right end.
+    #s7: a vertical scroller (overflow-y:auto, styled 15 px scrollbar) mirrored by scaleX(-1), its button below the fold.
+    #n8: an overflow-x:auto strip whose second child is an overflow:hidden box that shows none of Hidden in strip (C2-N1):
+    no wheel can show it, so every abx run should refuse it and press nothing. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ .v{width:200px;height:60px;overflow:hidden;background:#eee;border-top:30px solid #888;margin-bottom:16px}
+ .v button{margin-top:36px;width:120px;height:24px;padding:0;font-size:10px;display:block}
+ #v1{transform:scaleY(-1)}
+ #v2{scale:1 -1}
+ #v3{transform:rotateX(180deg)}
+ .h{width:200px;height:40px;overflow:hidden;background:#eee;border-left:30px solid #888;margin-bottom:16px}
+ .h button{margin-left:176px;width:24px;height:30px;padding:0;font-size:10px}
+ #w4{transform:scaleX(-1);width:230px}
+ #m5{transform:matrix(-1,0,0,1,0,0)}
+ #m6{transform:scale(-1)}
+ #s7{width:200px;height:100px;overflow-y:auto;transform:scaleX(-1);background:#eee;margin-bottom:16px}
+ #s7::-webkit-scrollbar{width:15px}
+ #s7::-webkit-scrollbar-thumb{background:#999}
+ #s7 p{height:60px;margin:0}
+ #s7 button{width:80px;height:30px}
+ #n8{display:flex;width:280px;overflow-x:auto;margin-bottom:16px}
+ #n8 > button{flex:none;width:200px;height:30px}
+ #n8in{flex:none;width:200px;height:30px;overflow:hidden;display:flex}
+ #n8in button{flex:none;width:120px;height:30px;margin-left:220px}
+</style>
+<body>
+<div class=v id=v1><button id=vb1>Vert one</button></div>
+<div class=v id=v2><button id=vb2>Vert two</button></div>
+<div class=v id=v3><button id=vb3>Vert three</button></div>
+<div id=w4><div class=h><button id=wb4>Wrapped four</button></div></div>
+<div class=h id=m5><button id=mb5>Matrix five</button></div>
+<div class=h id=m6><button id=mb6>Both six</button></div>
+<div id=s7><p>row 1</p><p>row 2</p><p>row 3</p><p>row 4</p><p><button id=sb7>Scroller seven</button></p><p>row 6</p></div>
+<div id=n8><button id=n8a>Strip filler</button><div id=n8in><button id=nb8>Hidden in strip</button></div></div>
+<div style="height:200px"></div>
+<script src=probe.js></script>
+</body>

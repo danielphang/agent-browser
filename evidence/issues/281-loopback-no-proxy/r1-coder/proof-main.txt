@@ -1,0 +1,42 @@
+$ evidence/issues/281-loopback-no-proxy/r1-coder/proof.sh origin/main
+# abx code: origin/main = a30e58b1, exported to /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-main.BHsoQY
+-- mode=none abx code=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-main.BHsoQY/abx/abx
+   proxies urllib sees={} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:64063, its websocket on ws://127.0.0.1:64062/devtools/browser/fake
+ok
+warning: the Chrome on port 64063 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/tmpdsnncye0/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=403 abx code=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-main.BHsoQY/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:64069', 'https': 'http://127.0.0.1:64069'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:64068, its websocket on ws://127.0.0.1:64067/devtools/browser/fake
+error: port 64068 is in use by another program (pid 86374: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py 403); free it or use another port
+exit=1 after 0.0s
+proxy saw: [('GET', 'http://127.0.0.1:64068/json/version')]
+Chrome launches abx ran: []
+
+-- mode=down abx code=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-main.BHsoQY/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:64073', 'https': 'http://127.0.0.1:64073'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:64072, its websocket on ws://127.0.0.1:64071/devtools/browser/fake
+error: nothing answered on port 64072 within 15 s (pid 86378: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py down)
+exit=1 after 15.1s
+proxy saw: []
+Chrome launches abx ran: ['open -na Google Chrome --args --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/tmpheab76ue/profile --remote-debugging-port=64072 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check']
+
+-- mode=system abx code=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-main.BHsoQY/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:64155', 'https': 'http://127.0.0.1:64155'} system lookup patched=True; fake Chrome /json/version on 127.0.0.1:64154, its websocket on ws://127.0.0.1:64153/devtools/browser/fake
+error: port 64154 is in use by another program (pid 86390: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py system); free it or use another port
+exit=1 after 0.0s
+proxy saw: [('GET', 'http://127.0.0.1:64154/json/version')]
+Chrome launches abx ran: []
+
+-- mode=no_proxy abx code=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-main.BHsoQY/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:64159', 'https': 'http://127.0.0.1:64159', 'no': '127.0.0.1'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:64158, its websocket on ws://127.0.0.1:64157/devtools/browser/fake
+ok
+warning: the Chrome on port 64158 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/tmp0atdxb9j/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+exit=0

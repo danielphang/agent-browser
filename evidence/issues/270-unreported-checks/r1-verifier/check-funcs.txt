@@ -1,0 +1,47 @@
+$ python3 -I check_funcs.py stealth-check/t_abx.py   # branch head 1c0e2f22
+check_* functions called from run_checks: 38
+check_probe_controls: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_caps: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_cut_emoji: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_sticky: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_roles: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_strip: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_topbar: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_rest: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_required: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_disabled: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_stale_refs: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_wheel_point: 7 ALL_CHECKS check() call sites, 0 other gating call sites
+check_scroll_pane: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_scroll_focused_field: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_scroll_after_click: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_challenge_once: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_429: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_frames: 9 ALL_CHECKS check() call sites, 0 other gating call sites
+check_presentational_frame: 4 ALL_CHECKS check() call sites, 0 other gating call sites
+check_shadow_text: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_mac_keys: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_type_appends: 6 ALL_CHECKS check() call sites, 0 other gating call sites
+check_editors: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_date_field: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_type_settle: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_range_thumb: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_wait_popup: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_leave_guard: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_429_challenge: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_ordinary_title: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_leave_site_stays: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_cached_429: 3 ALL_CHECKS check() call sites, 0 other gating call sites
+check_crashed_tab: 2 ALL_CHECKS check() call sites, 0 other gating call sites
+check_alert_blocks_open: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_download: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_prerender: 1 ALL_CHECKS check() call sites, 0 other gating call sites
+check_upload: 27 ALL_CHECKS check() call sites, 0 other gating call sites
+check_focus: 1 ALL_CHECKS check() call sites, 2 other gating call sites
+    other gating: check_focus:2139 name='focus: frontmost app restored after new-tab click'
+    other gating: check_focus:2143 name='focus: frontmost app restored after new-tab click'
+UNCOVERED: []
+gating check() calls in run_checks body not named via ALL_CHECKS:
+    run_checks:2160 name=name
+[exit 0]
+# run_checks:2160 is the launch-failure loop 'for name in ALL_CHECKS[1:]: check(name, False, ...)': it names ALL_CHECKS too.

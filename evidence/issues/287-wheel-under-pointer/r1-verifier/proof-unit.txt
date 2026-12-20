@@ -1,0 +1,12 @@
+$ (branch HEAD 030ab4d9) cd abx && uv run pytest -q tests/test_wheel_point.py
+....                                                                     [100%]
+4 passed in 0.02s
+exit 0
+
+$ (main debea4a4 abx via git archive, + the branch's tests/test_wheel_point.py) uv run pytest -q -rf tests/test_wheel_point.py  (short summary only)
+=========================== short test summary info ============================
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_a_side_pane_that_scrolls_is_moved_off_it_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_the_focused_number_field_is_moved_off_it_and_its_value_is_kept
+FAILED tests/test_wheel_point.py::test_a_wheel_that_moved_nothing_is_tried_once_more_from_another_node_and_the_far_click_lands
+3 failed, 1 passed in 0.07s
+exit 1

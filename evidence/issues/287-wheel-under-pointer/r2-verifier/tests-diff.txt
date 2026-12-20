@@ -1,0 +1,35 @@
+$ git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---)" | cut -c1 | sort | uniq -c
+  81 +
+$ git log --oneline --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py
+7015f5e2 tests for #287 fix wave rf1
+$ git log --merges 92289a1d..HEAD (merge commits on the branch)
+(end)
+$ git diff 8aca9a50..HEAD --stat -- stealth-check/www
+ stealth-check/www/grid90.html   | 26 ++++++++++++++++++++++++++
+ stealth-check/www/gridfull.html | 29 +++++++++++++++++++++++++++++
+ stealth-check/www/map.html      |  4 +++-
+ stealth-check/www/skipmain.html | 32 ++++++++++++++++++++++++++++++++
+ 4 files changed, 90 insertions(+), 1 deletion(-)
+$ git diff 8aca9a50..HEAD -- stealth-check/www/map.html
+diff --git a/stealth-check/www/map.html b/stealth-check/www/map.html
+index da498a57..0c93f538 100644
+--- a/stealth-check/www/map.html
++++ b/stealth-check/www/map.html
+@@ -2,7 +2,8 @@
+ <style>
+  /* Issue #287: a store locator whose map (a plain div, 420 px tall, not focusable) zooms on a wheel over it and
+     cancels it, so the page does not scroll; `Show all stores` sits 200vh below. A click on the map's `Zoom in` button
+-    leaves the pointer resting over the map. #st shows the zoom, the page's scrollY and the last button clicked. */
++    leaves the pointer resting over the map. #st shows the zoom, the page's scrollY and the last button clicked.
++    With ?tall the map is 80vh tall, so the first point abx tries in any window is over it (verifier finding V287-4). */
+  body{font-family:-apple-system,sans-serif;margin:20px}
+  #map{height:420px;background:#cde;position:relative}
+  #zin{position:absolute;right:10px;top:10px}
+@@ -16,6 +17,7 @@
+ <button id=allstores>Show all stores</button>
+ <div style="height:60vh"></div>
+ <script>
++ if (/[?&]tall\b/.test(location.search)) map.style.height = '80vh';
+  let zoom = 10, clicked = 'none';
+  const show = () => st.textContent = `zoom=${zoom} page=${Math.round(scrollY)} clicked=${clicked}`;
+  map.addEventListener('wheel', e => { e.preventDefault(); zoom += e.deltaY > 0 ? -1 : 1; show(); }, {passive: false});

@@ -1,0 +1,14 @@
+# #289 main vs branch: the same real-CLI script (repro/e2e.py, headless Chrome 158 on 9556, local pages on 8899),
+# on main's abx code (git archive a154b241, e2e-main.txt) and on the branch d0450977 (e2e-branch.txt).
+step                                             main                                        branch
+S1 open page2                                    ok (1.2 s)                                  ok (1.2 s)
+-- harness crashes the tab (Page.crash) --
+S2 snapshot                                      exit 3 "page not responding (JS dialog..."  exit 1 "the tab crashed ("Aw, Snap!") — run abx open <url>..."
+                                                 15.1 s                                      15.1 s
+S3 open index.html?tag=after                     exit 3, 15.1 s, no request sent             ok, url=.../index.html?tag=after, 16.2 s, request sent
+S4 snapshot                                      exit 3, 15.1 s (tab still crashed)          ok, 0.1 s, reads index.html
+-- agent i289d: latealert.html, its alert comes during `wait` --
+S5 open latealert                                ok                                          ok
+S6 wait --text                                   exit 3 page not responding, 18.5 s          exit 3 page not responding, 19.8 s
+S7 open page2?tag=pastalert                      exit 3, 15.1 s, alert up, no request        exit 3, 17.1 s, alert up, no request
+Main does better on no step. The branch's dialog hand-offs take 1-2 s longer (the 1-s screenshot probe(s)).

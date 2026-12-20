@@ -1,0 +1,24 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves: prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 235 (body and comments)",
+    "../gates.txt", "../r2-review/verdict.json", "../c2-coder/verdict.json", "../c2-coder/mutation-oopif.txt", "../c2-coder/mutation-unready.txt", "../c2-coder/integration.txt (head, tail)", "../c2-coder/screen-state.txt",
+    "git show ebd4eadb (abx/tests/test_frames.py, abx/tests/test_slow_page.py)", "git show --remerge-diff 483e43fe", "DECISIONS.md #235 entry",
+    "abx/abx/page.py Tab.send (lines 545-560)", "abx/abx/cli.py Run.act (lines 320-345)", "abx/tests/test_hung_page.py test names"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 42a7f022 (origin/main 84774172 already merged as 483e43fe): 858 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "integration t_abx.py at HEAD 42a7f022, lane ports 9343/8781, screen locked, load { 2.46 3.41 3.92 } at start: 227 PASS, 0 FAIL, 9 not exercised, exit 0", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when) at HEAD: click to a page answering after 17 s exits 0 (18.2 s, url=/slow17); after the cookie page, back exits 0 in 17.2 s with `settle: timeout` and url=/slow17, server saw /slow17 twice (integration.txt line 194); open past 30 s exits 1 `still loading` then wait exits 0 (line 195); open leaves a never-answering site (line 196); a JS alert opened during `wait` still hands off with exit 3 (line 185); #185's test_hung_page_hands_off_with_exit_3 passes (hung-page-185.txt, 2 selected 2 passed)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run: the branch's t_abx.py run against origin/main 84774172's abx/ (git archive into scratch), same ports, screen locked: main 223 PASS 4 FAIL, branch 227 PASS 0 FAIL; the only differing checks are #235's four, which main fails with the issue's bug (click exit 3 at 16.4 s, back exit 3 at 15.6 s, open exit 3 at 31.7 s, open /after exit 3); main passes no check the branch fails", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests untouched: branch's own commits b6c6578e~1..HEAD add 398 test lines and remove or change none; the merge 483e43fe changes 5 #235-added lines of t_abx.py (ALL_CHECKS[216..219] -> [226..229] in four check() calls, run-order comment 12i -> 12k), keeps every line main added, and adds no other non-blank line; ALL_CHECKS[226..229] are the #235 texts; ruled accepted by this verifier in DECISIONS.md (#235 entry, 'Ruling on the merge's test changes')", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus and frontmost checks of the integration run (9: launch restore, focus steal, five new-tab restores, the #233 prerender check, the #350 frontmost check), in both the branch and the main run", "result": "not-exercised", "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-main.txt); t_abx.py records them NOT-EXERCISED"}
+  ],
+  "findings": [],
+  "summary": "Narrowed round 4 for #235 (PR #333): both r2-review should-fix findings are closed, the fix wave's diff is clean, and main does no better than the branch. R2-235-1: re-applying the reviewer's mutation (Tab.send `why = Loading` for every session) to a scratch copy of HEAD's abx/ fails exactly the new test_frames.py test with exit 1 `the page is still loading` against exit 3; unmutated, the same 56 tests pass (mutation-oopif.txt, mutation-head.txt). R2-235-2: readying only a crashed tab fails exactly the new test_slow_page.py test (Page.createIsolatedWorld follows Page.navigate instead of Emulation.setFocusEmulationEnabled) (mutation-unready.txt). Fix wave diff: ebd4eadb adds 54 test lines and changes no product code; the merge touched only DECISIONS.md, t_abx.py and an evidence file, and its t_abx.py changes are 4 index renumbers and 1 comment, ruled accepted in DECISIONS.md (merge-resolution.txt). The coder's DECISIONS.md note counted four changed lines and missed the comment; the ruling records all five. CDP: the only method on + lines of the branch's abx/abx diff is Page.captureScreenshot, already allowed; test_allowlist.py and TELLS.md equal main's (cdp-methods.txt). Unit 858 passed. Integration at HEAD 227 PASS 0 FAIL (check 113, the #209 flake that failed in c2, passed in both runs here, so nothing went to #340). One run per side; the comparison is per check pass/fail, not a timing, and the four differing checks fail on main with the issue's own exit-3 message. Focus checks not exercised (screen locked). No findings."
+}

@@ -1,0 +1,70 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 182 (body; no comments); gh pr view 260 (open, ready, head c8dc8d2a); gh pr diff 260 (code part saved as code-diff.txt; evidence part is raw run output)",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+    "abx/abx/page.py 100-125, 580-600, 615-817 at c8dc8d2a (STRIP_JS, wheel, frame_box, origin, clips, frame_clips, strip, click_node, _wheel_toward, _wheel_across); abx/abx/human.py click_point",
+    "abx/tests/test_strip_click.py (13 tests); stealth-check/t_abx.py check_strip + ALL_CHECKS 137-141; stealth-check/www/strip.html",
+    "DECISIONS.md #182 section; DESIGN-abx.md, TELLS.md C7/C11, skills/browser/SKILL.md diffs and SKILL.md 256-263",
+    "evidence: REPORT.md; r2-verifier/verdict.json, integration-run3.txt (strip lines 106-110, probe line 144, SUMMARY 141 PASS 0 FAIL), hunt-branch.txt (Done-when D: picked 25, dx 0->2352 dy 0), unit.txt, head.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at c8dc8d2a (code identical to the r2-verified 6473831): 678 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py since tests commit 24f540f7 (branch commits only, no merge commits); the strip.html fixture change f73fc05 is ruled in DECISIONS.md by verifier r1",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:118 (STRIP_JS overflowX test)",
+      "claim": "STRIP_JS takes the nearest ancestor whose computed overflow-x is auto|scroll with scrollWidth > clientWidth. A vertical list with only overflow-y:auto computes overflow-x to auto (CSS Overflow 3: visible computes to auto when the other axis is not visible/clip), so a board column's list with any horizontal overflow (a long word, a negative margin) is taken as 'the strip' instead of the board around it. When that column is off screen its on-screen part is empty, `_wheel_across` returns False and the card is refused `off-screen`, the board case DECISIONS.md rf1 says is handled. Main refuses it too, so not a regression.",
+      "evidence": "page-lines.txt (STRIP_JS 108-124, _wheel_across 802-804); inferred from the CSS computed-value rule, not run",
+      "reproduced": false,
+      "fix": "Reproduce first on a local page (overflow-x:auto board, overflow-y:auto columns with 1 px horizontal overflow, card in an off-screen column). If it holds: in STRIP_JS keep walking past a candidate whose box holds the element's box on x when an outer candidate exists, falling back to the nearest one (keeps the strip-wider-than-viewport case)."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:691-693, 712 vs 666-670",
+      "claim": "click_node now holds two rect shapes side by side: `clips` entries are [x, y, w, h] (`out`, line 692) while `strip` is [left, top, right, bottom] (`cut`, line 693, and `_wheel_across`). A reader has to check each name's docstring to read the containment tests, and `_wheel_toward` takes the other shape.",
+      "evidence": "page-lines.txt",
+      "reproduced": true,
+      "fix": "Return the strip's on-screen part as [x, y, w, h] like `clips`, so `cut` reads like `out` and `_wheel_across` unpacks the same shape as `_wheel_toward`'s `sc`."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "efficiency",
+      "location": "abx/abx/page.py:655, 666-668",
+      "claim": "In an iframe each click pass now computes the frame chain two more times: `clips` ends with `frame_clips()`, and `strip` calls `origin()` (frame_box) and `frame_clips()` again (frame_box plus the parent's `clips`, recursively). That is 3-4 FRAME_BOX_JS round trips per frame level per pass where one set would do; isolated-world calls, so latency only, not a tell.",
+      "evidence": "page-lines.txt (clips 648-655, frame_clips 657-659, strip 661-670, click_node 691)",
+      "reproduced": true,
+      "fix": "Compute the frame rects once per pass in click_node and pass them to `strip` (or have `clips` return its own scroller and the frame rects separately)."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:805-807",
+      "claim": "`_wheel_across` puts the pointer at a random point on the strip's row without checking what is under it. A fixed or sticky element over that row (a cookie bar, a fixed menu; the fixture's menu was moved off the row in f73fc05) takes the wheel, whose scroll chain then skips the strip: the strip stays put and the click ends `off-screen` at random, or a page that overflows sideways is wheeled sideways, against DESIGN-abx.md's 'The page itself is never wheeled sideways'. `_wheel_toward` (791-792) places the vertical pointer the same way, so the pattern is pre-existing; main refuses these items anyway.",
+      "evidence": "page-lines.txt (_wheel_across 805-807); stealth-check/www/strip.html #menu at top:200px, off the strip's row; inferred, not run",
+      "reproduced": false,
+      "fix": "Reproduce first (a fixed bar over part of the strip's row on a page wider than the viewport). If it holds, hit-test the chosen point (`hit_at`) and pick another point on the row when the node there is not inside the strip."
+    }
+  ],
+  "summary": "Code review r1 of PR #260 at c8dc8d2a (code identical to the r2-verified 6473831). No blocking or should-fix finding. The change is small and reads correctly: STRIP_JS finds the strip on the containing-block chain, Tab.strip bounds it by the viewport and the frames around the element, click_node skips the hit test for a point outside it and wheels it sideways with deltaX steps only once nothing cuts the point off vertically, and the 30-pass and same-box rules still end every loop. It adds no CDP method (Input.dispatchMouseEvent already carried deltaX), and the deltaX shape is recorded in TELLS.md C7/C11 and DECISIONS.md. DESIGN-abx.md and SKILL.md describe the new behaviour, and SKILL.md's snap-carousel advice matches its own 'look for the visible control' rule. The Done-when holds in the raw files: r2-verifier/integration-run3.txt lines 106-110 show Dec 8, Dec 25 (picked 25) and Dec 3 clicked with dy unchanged, Away button refused off-screen with dx unchanged, the fixed menu item clicked with no sideways wheel, probe 'no scroll without wheel' PASS, 141 PASS / 0 FAIL. As a test-behaviour lens, the 13 unit tests drive click_node through fake CDP and assert what a user sees (the press lands where the element shows, the strip moved, the page did not, the refusal text). They would catch a wrong wheel axis or a skipped swipe. Like the repo's other fakes they key on the script source, which is an existing pattern. Four nits: R1 (a vertical list's computed overflow-x can mask the board strip, unreproduced), R2 (two rect shapes in click_node), R3 (frame chain recomputed per pass), R4 (the swipe pointer is not hit-tested, unreproduced, pre-existing pattern). Unit 678 passed. No test line removed or changed."
+}

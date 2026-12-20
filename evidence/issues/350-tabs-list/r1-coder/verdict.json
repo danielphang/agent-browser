@@ -1,0 +1,103 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md (sections 1-3)",
+    "gh issue view 350 (body, no comments); gh issue view 149, 340 (flake trackers)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (whole file), abx/abx/chrome.py (whole file), abx/abx/cdp.py, abx/abx/pace.py (Pacer.before), abx/abx/page.py (Tab.__init__, location)",
+    "abx/tests/test_tabs.py, test_allowlist.py, test_it_coverage.py, test_skill_act_list.py, test_it_scripts.py, test_challenge_count.py (Run.main pattern), test_back_close.py (fakes)",
+    "stealth-check/t_abx.py (header, check, abx, monitor, page_line, ref, ALL_CHECKS, check_leave_guard, check_wait_popup, check_type_settle, check_range_thumb, check_focus, run_checks), server.py, www/tabs.html, page2.html, waitpopup.html, probe.js",
+    "skills/browser/SKILL.md (whole file); README.md command table; DESIGN-abx.md (Chrome lifecycle, Commands, back, Non-goals); DECISIONS.md (format, #106, #345, #346 entries); TELLS.md (B section)",
+    "evidence/issues/345-type-settle (INTENT.md, r1-coder/verdict.json, flakes.txt, tests-commit.txt); evidence/issues/346-range-thumb-click/rvf1-verifier/integration.txt (main's last recorded run)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the code: tests commit 6bf2a45f on main's abx code: the 5 new tests in test_tabs.py fail with `invalid choice: 'tabs'` (main has no such command); 841 others pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite at HEAD 108be077: 846 passed (includes test_allowlist.py unchanged, test_it_coverage.py now covering `tabs`, test_skill_act_list.py)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit (Done-when 4): with fake page targets, `abx tabs` prints ok and the chain root first with the current tab marked at three depths (three deep, after back closed the third, the window alone); a tab a chain tab opened is listed under it, while a tab only a sibling opened, a tab with no opener and another agent's window and its child are not; with the site held and ABX_MAX_WAIT=0 it still answers, pacing.json is unchanged, and Chrome gets only Target.getTargets and the session attach. Seven mutations of cmd_tabs (no chain filter, no siblings, whole subtree, no marker, current first, paced, a page read) each fail the tests; the unmutated copy passes 9 of 9",
+      "result": "pass",
+      "evidence": "mutation.txt"
+    },
+    {
+      "name": "issue proof, integration (Done-when 1, 2, 3): t_abx.py checks 222-224 at HEAD 108be077: after target=_blank clicks tabs.html -> tabs2.html -> tabs3.html, `abx tabs` prints the three lines root first with tabs3.html (current); after one `back` it prints two with tabs2.html (current); a /json/new tab is open during both listings and in neither; the probe on tabs3.html counts [inputs, mousemoves, wheels, keys] [0, 0, 0, 0] before and after `abx tabs`. Same result in the validation run",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 108be077, lane A: 222 PASS, 1 FAIL, 9 not exercised. The one FAIL is check 63 (#34 popup during wait, tracked in #149), load { 14.92 8.03 6.14 } at start: 0 of 3 repeats fail with its own commands, passed in the validation run (223 PASS, 0 FAIL), and the diff touches no wait or adoption code; a flake by the workflow's rule, commented on #340",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: per check name, main's last recorded run (8d914cf2, abx/abx and stealth-check equal to main dd3b3f3b) vs this branch's runs. Validation run: main passes nothing the branch does not. Final run: only check 63 (the flake above); the other differences are the 4 new #350 checks and 2 more new-tab focus-restore lines (not exercised, from check_tabs's clicks)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 6bf2a45f -- abx/tests stealth-check/t_abx.py` is empty at HEAD 108be077; the tests commit removes or changes 0 lines; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "allowlist: no CDP method added (cmd_tabs sends only Target.getTargets, already in ALLOW); abx/tests/test_allowlist.py has no diff against main and passes in the full suite",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "issue proof, docs (Done-when 5): SKILL.md has an `abx tabs` entry with an example and a pointer from `back`; README.md's observe row and DESIGN-abx.md's Commands list describe it; DESIGN-abx.md's non-goal line says switching tabs stays out; DECISIONS.md records the decision",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "focus checks: check 225 (frontmost app unchanged during `abx tabs`), launch frontmost restore, focus steal, five new-tab focus restores, and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt and proto/screen-state.txt show com.apple.loginwindow; integration.txt lists 9 NOT-EXERCISED. Check 225's detail still shows the frontmost pid unchanged (633, loginwindow) and never the test Chrome during both `abx tabs`"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C350-1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned and cursor-team-kit's /deslop is not installed: this session has no subagent tool. Both were applied by hand. cli.py adds one docstring, as every cmd_ method has, and no comment; test_tabs.py adds no comment; t_abx.py adds two short inline comments in the file's existing style (`# test cleanup only`, why a sleep) and one run_checks section line."
+    },
+    {
+      "id": "C350-2",
+      "severity": "nit",
+      "lens": "proof",
+      "location": "abx/abx/cli.py cmd_tabs (siblings); stealth-check/t_abx.py check_tabs",
+      "claim": "Siblings (a tab a chain tab opened without abx switching to it) are proven only with fake targets in the unit tests; the integration check builds a plain chain. Sibling order is Chrome's Target.getTargets order, which was not observed in a real browser with several siblings, so their order in the listing is unproven against the tab strip."
+    },
+    {
+      "id": "C350-3",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py check_wait_popup (check 63)",
+      "claim": "Tracked flake #149 failed once in the final run under load average 14.9 (wait 5.3 s, no popup); 0 of 3 repeats fail; commented on #340. No new issue.",
+      "evidence": "flakes.txt, flake63/repeats.txt",
+      "reproduced": true
+    }
+  ],
+  "deviations": [
+    {
+      "design_ref": "issue #350 Change: prints the chain root first, one line per tab (`url · title`), with the current tab marked",
+      "what": "Each line is `- <url> · <title>`, indented two spaces per level under the tab that opened it, and the current tab ends in ` (current)`",
+      "assessment": "accepted",
+      "reason": "The issue fixes the content, not the exact layout. The leading `- ` and the indentation follow snapshot's outline, so a sibling shows under its opener and the tab `back` closes into is the one a level up; the line still carries `url · title`. Recorded in DECISIONS.md (coder's choices a)."
+    }
+  ],
+  "summary": "Tests first (6bf2a45f, added lines only): five unit tests in test_tabs.py (red on main: invalid choice 'tabs'), t_abx.py checks 222-225 with check_tabs, pages tabs2.html and tabs3.html (probe), a link on tabs.html. Code (108be077): `abx tabs` in cli.py (+20 lines), one Target.getTargets, the opener chain root first with siblings under their opener and the current tab marked; no new CDP method, not paced, no page call. Proof: 846 unit tests pass; 7 of 7 mutations caught; checks 222-224 pass in both integration runs (three lines then two after `back`, the /json/new tab never listed, no input on tabs3.html); check 225 not exercised (screen locked) with its data showing no front change. The final run's one FAIL is tracked flake #149 (0 of 3 repeats fail, commented on #340). Docs: SKILL.md, README.md, DESIGN-abx.md (command and non-goal), DECISIONS.md."
+}

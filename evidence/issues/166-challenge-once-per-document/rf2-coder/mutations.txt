@@ -1,0 +1,42 @@
+# Mutation check of the rf2 fix (abx/abx/cli.py check_challenge), on scratch copies of the worktree's abx/ (HEAD 42d8fb8 + uncommitted fix), never the worktree.
+
+## M1: never forget (delete the forgetting block)
+--- abx/abx/cli.py	2026-12-05 20:44:15
++++ M1/abx/abx/cli.py	2026-12-05 20:45:40
+@@ -350,11 +350,6 @@
+             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
+                                  f'then continue')
+             raise Fail("challenge", 3)
+-        if counted := self.state.get("challenge_doc"):
+-            for tab in looked:
+-                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
+-                    del self.state["challenge_doc"]
+-                    break
+ 
+     async def check_status(self, doc_before):
+         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
+$ uv run pytest -q tests/test_challenge_count.py
+FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
+1 failed, 6 passed in 7.44s
+exit=1
+
+## M2: forget on any look that finds no challenge (round 1's self.state.pop line)
+--- abx/abx/cli.py	2026-12-05 20:44:15
++++ M2/abx/abx/cli.py	2026-12-05 20:45:48
+@@ -350,11 +350,7 @@
+             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
+                                  f'then continue')
+             raise Fail("challenge", 3)
+-        if counted := self.state.get("challenge_doc"):
+-            for tab in looked:
+-                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
+-                    del self.state["challenge_doc"]
+-                    break
++        self.state.pop("challenge_doc", None)
+ 
+     async def check_status(self, doc_before):
+         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
+$ uv run pytest -q tests/test_challenge_count.py
+FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
+1 failed, 6 passed in 7.32s
+exit=1

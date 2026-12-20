@@ -1,0 +1,48 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "gh issue view 182 (body, no comments); gh pr view 260 (open, ready, head 6473831); gh issue view 209; gh issue list --state all --limit 200 (dedup)",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, principle-prove-it-works/SKILL.md, principle-explain-the-number/SKILL.md",
+  "INTENT.md, r1-verifier/verdict.json, hunt.py, hunt2.py, pages/strip-frame-narrow.html; rf1-coder/verdict.json, v2.py, snap_proto.py, snap-before.txt, snap-proto.txt, snap-proto-vertical.txt, tests-untouched.txt, pages/",
+  "fix wave diff: git diff dca15f4a 060e1bdc -- abx/abx DECISIONS.md DESIGN-abx.md skills TELLS.md (Tab.frame_clips, Tab.strip, click_node `cut`, _wheel_across); git diff dca15f4a HEAD -- abx/tests stealth-check",
+  "abx/abx/page.py 640-815 at 6473831 (clips, frame_clips, strip, click_node, _wheel_toward, _wheel_across); stealth-check/www/strip.html"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at 6473831: 678 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at 6473831 (lane A, screen locked), run 3: 141 PASS, 0 FAIL, 5 not exercised; all five `strip:` checks and `probe: no scroll without wheel (C7/C11)` PASS. Runs 1 (140/1) and 2 (139/2) failed only the #164 V1 and RV1 type checks, each with the open #209 signature (the key list starts with the previous command's last keyup, e.g. ('u','e','latefield')); this diff does not touch typing. Base rate across every saved t_abx.py run in evidence/: V1 FAIL 22/110, RV1 FAIL 17/107, on main runs too (flakes.txt). Main's own run at f69465b: 136 PASS / 0 FAIL (integration-main.txt; 136 = 141 minus the 5 strip checks main lacks)",
+   "result": "pass",
+   "evidence": "integration-run3.txt"
+  },
+  {
+   "name": "issue proof (Done-when) end to end at 6473831: strip.html behind index.html; Dec 25 clicked, page shows `picked 25`, page wheel dx 0 -> 2352 with dy 0; `Away button` (off screen, no scroller) refused `off-screen` with dx unchanged and no mousedown; Dec 30 and Dec 1 clicked, URL still strip.html; probe scrollNoWheel=0, mousedowns d25, d30, d1. Same in t_abx.py run 3's five strip checks",
+   "result": "pass",
+   "evidence": "hunt-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same scripts and www (main = git archive origin/main f69465b): (1) r1's hunt.py, 15 click/hover commands lined up by compare.py: main does better on none; branch clicks 11 that main refuses, both refuse Away button and Blk 9 (V3 wording); (2) the V2 re-check v2r2.py (3 new frame geometries x 3 sequences x 3 trials): branch 27/27, main 8/27 and pre-fix dca15f4 9/27, all their successes being items already visible without a swipe (main's one miss is O Dec 3 half cut by the frame, the #181 clip path). The fix wave makes nothing worse than r1: r1 vs r2 branch differ only on N.1/N.3 (V2, now clicked) and H.3 (V1 snap, flaky)",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "tests-untouched: no merge commits on the branch; the fix wave's test commits db09d80 and f44d6d6 add 69 lines to abx/tests/test_strip_click.py and remove or change 0 (no ruling needed); the strip.html 5/5 diff since c5bfaa9 is f73fc05, ruled accepted in DECISIONS.md by r1. The two V2 tests fail on the pre-fix code with `off-screen` and the board guard test passes there (red-on-prefix.txt)",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "focus checks (front restored after launch, no focus steal, front restored after new-tab clicks)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; t_abx.py printed NOT-EXERCISED for these 5 checks in all three runs. The diff does not touch launch or focus code."
+  }
+ ],
+ "findings": [],
+ "summary": "Verifier r2 (narrowed), #182 at 6473831. Both r1 should-fix findings are resolved. V2 is fixed: Tab.strip now bounds the strip by the viewport and every frame around the element. On three new geometries (an offset frame with a leftward swipe, nested frames with the outer one narrower, a frame inside a narrow vertical pane) the branch clicks 27/27, the frame saw dx only with dy 0, and the outer page got no wheel. Main clicks 8/27 and the pre-fix code 9/27. The new V2 tests fail on the pre-fix code. V1 is closed as documented, with no code change. The verifier reran the coder's prototype: a 900 px full-width snap strip moved 0/12 at 0.7, 1.0 and 1.5 widths, and a 300 px strip moved 12/12. So no gesture size fixes it. SKILL.md now points agents at a carousel's next/previous buttons, and a follow-up issue is proposed. The fix-wave diff reads correctly: frame_clips is a behaviour-preserving extraction, and cut and _wheel_across use one [l,t,r,b] rect. It adds no CDP method and no change to wheel shape. Unit 678 passed. t_abx.py run 3 gave 141/0. Runs 1-2 failed only on the open #209 type-check flake, which main runs also show. Done-when holds end to end. Main does better on no case. The tests diff is added lines only. r1 nits V3 and V4 are still open and non-blocking. Focus checks are not exercised (screen locked)."
+}

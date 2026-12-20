@@ -1,0 +1,101 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 363 (no comments); gh issue view 348 (OPEN); gh pr view 399 (mergeable: CONFLICTING)",
+    "git diff origin/main...HEAD of DECISIONS.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/settings.html",
+    "git diff 68cbe694 origin/main -- abx/tests/test_it_check_ids.py stealth-check/t_abx.py (main's #44)",
+    "abx/abx/cli.py cmd_wait, cmd_click, settle; stealth-check/t_abx.py abx(), R, ref(), clicks_in, cdp_main_world_eval, thumb_boxes; stealth-check/www/probe.js mousedown/click records",
+    "evidence/issues/363-settings-saved-message: INTENT.md, REPORT.md, r1-coder/verdict.json, run_check.py, fixture_timing.py, fixture-timing.txt, green-check.txt, red.txt, mutation.txt, tests-untouched.txt, abx-vs-main.txt, integration.txt lines 1-12 and 175-176, after-knob/after-knob.txt, after-knob/settings-after.html",
+    "$TMPDIR/abx-it-363/run-20261219-101617/transcript.txt (the coder's timing run)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD bf98e47c: 915 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD bf98e47c, lane A2 (CDP 9350, web 8871), screen locked: 232 PASS, 0 FAIL, 11 not exercised, exit 0; checks 233 and 234 pass (lines 176-177)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, journey, own reproduction (proof.py journey, CDP 9351, web 8881): for each switch kind on 3 of 3 fresh loads, click it, snapshot shows it unmarked before and (checked) after, click Save, wait --text \"Saved\" prints ok in 0.11-0.15 s, text shows `Stored settings:` with only that switch on, and \"Saved\" is gone from text 2.23-3.44 s after the click on Save returns: 9 of 9",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "issue proof, no Save, own reproduction (proof.py nosave): after a click on each switch kind and none on Save, wait --text \"Saved\" --timeout 3 exits 1 with `error: timeout` in 3.26-3.29 s and #saved is unchanged: 3 of 3",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "issue proof, probe-wide gates: A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11, B3 pass in the full run; B5, A11 and B3 list all 10 settings.html loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md: the new page pattern says to confirm a save by its message with `abx wait --text \"Saved\"` as the next command after the click on Save",
+      "result": "pass",
+      "evidence": "skill-md-diff.txt"
+    },
+    {
+      "name": "issue proof, wait --gone returns after the message is removed",
+      "result": "not-exercised",
+      "evidence": "wait --gone (#348) is still open (gh issue view 348: OPEN); the issue says to skip this part until it lands"
+    },
+    {
+      "name": "tests-untouched: the tests commit 25ff6544 adds 42 lines to t_abx.py and removes 0; no test line touched after it; no merge commits; the branch changes nothing under abx/ (three-dot diff)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch: the same reproduction (proof.py all_) with main's abx at origin/main 7b34b0c6 against the branch fixture: main 9/9, 3/3, 15/15; branch 9/9, 3/3, 15/15; main does better on nothing",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V363-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py:1753 and :1761 (check_settings: ALL_CHECKS[233], ALL_CHECKS[234])",
+      "claim": "origin/main moved after the branch was cut: #44 (7b34b0c6) appended two pacing checks to ALL_CHECKS at the same place and reports them as ALL_CHECKS[233] and [234], and added abx/tests/test_it_check_ids.py, which fails when two call sites report one check. The PR is CONFLICTING (ALL_CHECKS list in t_abx.py, and DECISIONS.md). A merge that keeps both sides' list entries without renumbering leaves 233 and 234 each reported twice, and the unit test fails with `assert {233: 2, 234: 2} == {}`. The merge rule's unit gate (rebased-tests.txt) would fail, and the settings results would print under the pacing check names.",
+      "evidence": "trial-merge.txt, trial-merge-check-ids.txt",
+      "reproduced": true,
+      "fix": "git merge origin/main (no rebase); keep both ALL_CHECKS entries, main's pacing pair first, then the settings pair; renumber check_settings to ALL_CHECKS[235] and [236]; keep both DECISIONS.md entries; run the full unit suite and t_abx.py. The renumbering changes two test lines in a conflict resolution, so the next round's verifier rules it in DECISIONS.md."
+    },
+    {
+      "id": "V363-2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/363-settings-saved-message/REPORT.md (Proof, \"The message goes away\"); r1-coder/fixture-timing.txt",
+      "claim": "fixture-timing.txt was recorded at 10:16 on the ::after draft of the fixture, not the committed one: its click on 'Security alerts' exits 1 with the #124 TypeError, which only the ::after draft produces. The REPORT cites it as proof for the committed fixture without saying so. The 3 s timer code is the same in both drafts, and proof-branch.txt now shows the message going away on the committed fixture (9 of 9, 2.23-3.44 s after the click on Save returns).",
+      "evidence": "timing-draft.txt, proof-branch.txt",
+      "reproduced": true,
+      "fix": "In REPORT.md cite r1-verifier/proof-branch.txt for the message going away, or say that fixture-timing.txt ran on the ::after draft."
+    },
+    {
+      "id": "V363-3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "stealth-check/t_abx.py check_settings (ALL_CHECKS[233], `wait` < 1 s); REPORT.md Proof",
+      "claim": "Explaining the number: `wait --text \"Saved\"` returns in 0.11-0.15 s because \"Saved\" is already on the page when `click` Save returns (that click takes 2.17-2.35 s, its settle outlasting the page's 400 ms request), so the first read finds it. The 1 s bound measures uv start-up plus one read; check 233 never exercises wait's polling. The margin an agent has is what remains of the 3 s message after the click returns: \"Saved\" was last seen 1.66-2.85 s and gone 2.23-3.44 s after the click on Save returned. This supports the SKILL.md advice (wait as the very next command); it is not a defect.",
+      "evidence": "proof-branch.txt, main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Say in REPORT.md that the message is already shown when the click on Save returns, and give the measured margin."
+    }
+  ],
+  "summary": "The Done-when holds on local pages with raw output. Own reproduction (proof-branch.txt): for each switch kind (checkbox input, button, div, each role=switch) on 3 of 3 fresh loads, the switch is unmarked before and (checked) after the click, wait --text \"Saved\" prints ok in 0.11-0.15 s after the click on Save, text shows the change in #saved, and \"Saved\" is gone 2.23-3.44 s after the click returns; with no Save, wait --timeout 3 exits 1 (3 of 3). A path the tests miss, clicks landing on the div switch's child-span knob, works: 15 of 15 clicks turned it on, 8 of them on the knob. Main's abx (origin/main 7b34b0c6) gives the same results on the same reproduction (main-vs-branch.txt). Full unit suite 915 passed; full t_abx.py 232 PASS, 0 FAIL, 11 not exercised on a locked screen, settings checks 233-234 pass and the probe-wide checks read all 10 settings loads. No abx code, no new CDP method, no test line removed or changed, so nothing to rule in DECISIONS.md and no new tell. wait --gone stays not-exercised (#348 open). One should-fix: origin/main's #44 now also uses ALL_CHECKS[233]/[234] and adds test_it_check_ids.py; the PR conflicts, and a plain both-sides merge fails that unit test (trial-merge-check-ids.txt), so the coder merges main and renumbers to 235/236. Two nits on evidence wording."
+}

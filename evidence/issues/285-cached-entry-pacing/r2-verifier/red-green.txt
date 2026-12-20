@@ -1,0 +1,25 @@
+# V285-1 red/green: HEAD's abx/tests/test_status.py (sha1 65b0811e621f) run against three cli.py versions
+
+## prefix:e355b704 (r1 code, before the fix wave)   cli.py sha1 cde853b2ed45
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285r2/prefix/abx && uv run pytest -q tests/test_status.py
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+E       AssertionError: assert {'busy.test': 1} == {'busy.test': 2}
+FAILED tests/test_status.py::test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site
+1 failed, 16 passed in 0.20s
+
+## main:origin/main 10e374c1   cli.py sha1 a20728bb6b89
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285r2/main/abx && uv run pytest -q tests/test_status.py
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...usy.test': 2}) == ({'busy.test'...usy.test': 1})
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+FAILED tests/test_status.py::test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv0]
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv1]
+3 failed, 14 passed in 0.19s
+
+## HEAD c19571e9 (fix wave 0c5e7695)   cli.py sha1 0cf5ba9a6e2d
+$ cd abx && uv run pytest -q tests/test_status.py -v
+============================== 17 passed in 0.11s ==============================

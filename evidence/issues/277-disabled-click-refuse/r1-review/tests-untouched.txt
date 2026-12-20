@@ -1,0 +1,14 @@
+$ git log -p --first-parent --no-merges dc8d7b1a..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log --merges --oneline dc8d7b1a..HEAD | wc -l
+       0
+$ git show --numstat --format= dc8d7b1a  (added removed path)
+30	0	abx/tests/test_click_guard.py
+36	0	stealth-check/t_abx.py
+11	0	stealth-check/www/disabled.html
+$ git diff --stat d7c260c3 HEAD -- abx stealth-check skills DESIGN-abx.md  (code unchanged since the verified head)
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py | wc -l
+       0
+$ git rev-parse origin/main; git merge-base HEAD origin/main
+b846c6473d77d78cbd5c4d5045ba8015c59eddea
+b846c6473d77d78cbd5c4d5045ba8015c59eddea

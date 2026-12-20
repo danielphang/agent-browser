@@ -5,6 +5,7 @@ evidence/issues/9-iframes/r1-coder/spike-1.txt and spike-2.txt."""
 import asyncio
 import json
 import re
+import time
 
 import pytest
 
@@ -47,6 +48,8 @@ QUADS = {("S", 9): [25, 118.375, 152, 118.375, 152, 139.875, 25, 139.875],   # i
 class FakeChrome:
     def __init__(self, captcha=False, gone=()):
         self.captcha, self.gone, self.sent = captcha, set(gone), []
+        self.texts = {}  # #167: frame id -> the visible text the page reader finds in that document
+        self.shown = "10"  # #167 rf1: page.FRAMES_SEEN_JS: two rendered iframes, the first one same-origin
         self.frames = {"S": {None: MAIN, "FA": SAME}, "S-FB": {None: CROSS}, "S-FC": {None: CAPTCHA}}
         self.urls = {"T": MAIN_URL, "FA": SAME_URL, "FB": CROSS_URL, "FC": CAPTCHA_URL}
 
@@ -81,9 +84,15 @@ class FakeChrome:
             expr = params["expression"]
             if expr == cli.DOC_JS:
                 return {"result": {"value": [1.0, 200]}}
+            if expr == page.FRAMES_SEEN_JS:
+                return {"result": {"value": self.shown}}
             if expr.startswith("[document.title"):
                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
                 return {"result": {"value": ["Frame", frames]}}
+            if "innerText" in expr:  # #167: the page reader; with `.includes("<text>")` only whether it is there
+                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")', expr)
+                text = self.texts.get(fid, "")
+                return {"result": {"value": json.loads(m.group(1)) in text if m else text}}
             if "scroll" in expr:
                 return {"result": {"value": [0, 0]}}
             return {"result": {"value": [self.urls[fid], "Frames"]}}
@@ -177,7 +186,7 @@ def test_snapshot_lists_in_process_and_out_of_process_frames(tmp_path):
 def test_snapshot_records_frames_for_later_acts(tmp_path):
     run, code, _ = snapshot(tmp_path, FakeChrome())
     snap = run.state["snapshot"]
-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+    assert snap["targetId"] == "T" and snap["doc"] == 1.0
     frames = snap["frames"]
     assert [(f["frame"], f["owner"], f["parent"], f["oopif"]) for f in frames] == [("FA", 14, 0, False),
                                                                                   ("FB", 15, 0, True)]
@@ -202,9 +211,9 @@ def test_captcha_frame_never_listed_and_hands_off(tmp_path):
 
 
 # ---- act ----------------------------------------------------------------------------------------------------------
-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
+STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "doc": 1.0, "frames": [
     {"frame": "FA", "owner": 14, "parent": 0, "oopif": False},
-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
+    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True, "doc": 1.0}]}}
 
 
 def pressed(fake):
@@ -401,3 +410,228 @@ def test_page_ref_is_still_a_plain_node_id():
     ref = cli.ref_arg("e12")
     assert ref == 12 and 12 == ref and ref != cli.Ref(1, 12) and cli.Ref(1, 12) != 12
     assert str(ref) == "e12" and str(cli.Ref(1, 12)) == "f1e12" and json.dumps(cli.Ref(1, 12).node) == "12"
+
+
+# ---- text and wait --text see the frames snapshot lists (#167) -------------------------------------------------------
+TEXTS = {"T": "Frames\nTop button", "FA": "same frame text", "FB": "cross frame text"}
+TEXT_OUT = ["Frames", "Top button", f'- iframe "Same-origin frame" -> {SAME_URL}', "same frame text",
+            f'- iframe "Cross-site frame" -> {CROSS_URL}', "cross frame text"]
+
+
+def observe(tmp_path, argv, fake):
+    """Run an observe command as `abx` would: (exit code, output lines)."""
+    run = run_with(tmp_path, argv, fake)
+    try:
+        asyncio.run(getattr(run, "cmd_" + argv[0])())
+        code = 0
+    except cli.Fail as e:
+        code, run.lines = e.code, [f"error: {e}"] + run.lines
+    return code, "\n".join(run.lines).split("\n")
+
+
+def listings(fake):
+    """The page's own AX reads: each is one listing of its frames (a frame's read names the frame or its session)."""
+    return [p for s, m, p in fake.sent if m == "Accessibility.getFullAXTree" and s == "S" and not p]
+
+
+def test_text_prints_each_frames_text_under_its_iframe_line(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["text"], fake) == (0, TEXT_OUT)
+
+
+def test_text_gives_no_line_to_a_frame_with_no_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = {"T": "Frames", "FB": "cross frame text"}
+    assert observe(tmp_path, ["text"], fake) == (0, ["Frames", f'- iframe "Cross-site frame" -> {CROSS_URL}',
+                                                     "cross frame text"])
+
+
+def test_text_max_caps_the_frames_text_too(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    full = "\n".join(TEXT_OUT)
+    assert observe(tmp_path, ["text", "--max", "40"], fake) == (
+        0, (full[:40] + f"\n… truncated ({len(full) - 40} more chars; use --max)").split("\n"))
+
+
+def test_text_never_reads_a_captcha_frame(tmp_path):
+    fake = FakeChrome(captcha=True)
+    fake.texts = dict(TEXTS, FC="I'm not a robot")
+    code, out = observe(tmp_path, ["text"], fake)
+    assert code == 0 and out == TEXT_OUT
+    assert not any(s == "S-FC" for s, _, _ in fake.sent), "never attach to or read a captcha frame"
+
+
+@pytest.mark.parametrize("needle", ["same frame text", "cross frame text"])
+def test_wait_finds_text_only_in_a_frame(tmp_path, needle):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", needle, "--timeout", "3"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+
+
+def test_wait_finds_a_frame_the_page_adds_late(tmp_path):
+    """A booking widget's iframe often comes after the page has loaded: the frames are listed again while waiting."""
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    with_frames = fake.frames["S"][None]
+    fake.frames["S"][None] = [n(1, "RootWebArea", "Frames", 2, [2], MAIN_URL), n(2, "button", "Top button", 7)]
+    orig = fake.send
+
+    async def send(method, params=None, *, session_id=None, timeout=None):
+        r = await orig(method, params, session_id=session_id, timeout=timeout)
+        if method == "Accessibility.getFullAXTree" and session_id == "S" and not params:
+            fake.frames["S"][None] = with_frames  # the iframes are in the page from the next listing on
+        return r
+    fake.send = send
+    t0 = time.monotonic()
+    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "5"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+    assert time.monotonic() - t0 < 2.5 and len(listings(fake)) == 2
+
+
+def test_wait_lists_no_frames_when_the_page_has_the_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", "Top button"], fake) == (0, [f"url={MAIN_URL} title=Frames"])
+    assert not [m for _, m, _ in fake.sent if m in ("Accessibility.getFullAXTree", "DOM.describeNode",
+                                                    "Target.getTargets")]
+
+
+def test_wait_lists_frames_about_once_a_second_then_times_out(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
+        1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
+    assert 2 <= len(listings(fake)) <= 4
+
+
+# ---- listing frames costs nothing on a page with none, and little on a big one (#167 rf1: r1-verifier V1, V2) --------
+FRAMELESS = [n(1, "RootWebArea", "Frames", 2, [2], MAIN_URL), n(2, "button", "Top button", 7)]
+
+
+def frameless():
+    """A page with no frame, as page script and the AX tree both see it."""
+    fake = FakeChrome()
+    fake.texts, fake.shown, fake.frames["S"][None] = {"T": "Frames\nTop button"}, "", FRAMELESS
+    return fake
+
+
+def slow_listing(fake, secs):
+    """Each of the page's own AX reads takes `secs`, as on a big page (~1 s at 16 000 elements, r1-verifier lag/)."""
+    send = fake.send
+
+    async def slow(method, params=None, *, session_id=None, timeout=None):
+        if method == "Accessibility.getFullAXTree" and session_id == "S" and not params:
+            await asyncio.sleep(secs)
+        return await send(method, params, session_id=session_id, timeout=timeout)
+    fake.send = slow
+    return fake
+
+
+def ax_reads(fake):
+    return [p for _, m, p in fake.sent if m == "Accessibility.getFullAXTree"]
+
+
+def test_text_reads_no_ax_tree_on_a_page_with_no_frame(tmp_path):
+    fake = frameless()
+    assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
+    assert ax_reads(fake) == []
+
+
+def test_wait_reads_no_ax_tree_on_a_page_with_no_frame(tmp_path):
+    fake = frameless()
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
+        1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
+    assert ax_reads(fake) == []
+
+
+def test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings(tmp_path):
+    """A 0.3 s listing is repeated after 2.7 s, not every second (which would list 4 times in 4 s)."""
+    fake = slow_listing(FakeChrome(), 0.3)
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "4"], fake)[0] == 1
+    assert 1 <= len(listings(fake)) <= 2
+
+
+def test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one(tmp_path):
+    """On a big page a widget's iframe that comes late is found at once: listed at 0 s, the next periodic listing of
+    a 0.4 s listing is due at 4 s, the widget comes at 2 s."""
+    fake = slow_listing(FakeChrome(), 0.4)
+    fake.texts = dict(TEXTS)
+    fake.shown, fake.frames["S"][None] = "1", [n(1, "RootWebArea", "Frames", 2, [2, 3], MAIN_URL), MAIN[1], MAIN[2]]
+    send, t0 = fake.send, time.monotonic()
+
+    async def widget_at_2_s(method, params=None, *, session_id=None, timeout=None):
+        if time.monotonic() - t0 > 2:
+            fake.shown, fake.frames["S"][None] = "10", MAIN
+        return await send(method, params, session_id=session_id, timeout=timeout)
+    fake.send = widget_at_2_s
+    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "6"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+    assert time.monotonic() - t0 < 3.5 and len(listings(fake)) == 2
+
+
+def test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists(tmp_path):
+    fake = FakeChrome()
+    fake.texts, attached, attach = dict(TEXTS), [], fake.attach
+
+    async def counted(tid):
+        attached.append(tid)
+        return await attach(tid)
+    fake.attach = counted
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake)[0] == 1
+    worlds = sorted({(s, p["frameId"]) for s, m, p in fake.sent if m == "Page.createIsolatedWorld"})
+    assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == [("S", "FA"), ("S", "T"), ("S-FB", "FB")]
+
+
+# ---- an <iframe role="presentation"> is listed like any iframe (#278) ------------------------------------------------
+def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
+    """Chrome gives <iframe role="presentation"> and role="none" the AX role IframePresentational, with no name
+    (evidence/issues/278-presentational-iframe/r1-coder/ax-roles.txt): snapshot, text and wait --text see inside it."""
+    fake = FakeChrome()
+    fake.texts, fake.frames["S"][None] = dict(TEXTS), [*MAIN[:2], n(3, "IframePresentational", "", 14), MAIN[3]]
+    line = f'- iframe "" -> {SAME_URL}'
+    out = snapshot(tmp_path, fake)[2]
+    assert ref_of(out, "button", "same frame button").group(4) == "f1e9" and line in out.split("\n"), out
+    assert observe(tmp_path, ["text"], fake) == (0, [*TEXT_OUT[:2], line, *TEXT_OUT[3:]])
+    assert observe(tmp_path, ["wait", "--text", "same frame text", "--timeout", "2"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+
+
+# ---- only the page's own calls can be held for a pending navigation (#235) --------------------------------------------
+class HeldFrame(FakeChrome):
+    """The page "T" on session "S", whose renderer still draws, so Chrome sends its screenshot; a script keeps the
+    out-of-process frame FB's renderer busy, so nothing on FB's session answers before the client's call timeout."""
+
+    def __init__(self):
+        super().__init__()
+        self.handlers = {}
+
+    async def attach(self, tid):
+        return "S" if tid == "T" else await super().attach(tid)
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        if session_id == "S-FB":
+            raise TimeoutError(f"{method}: no answer")
+        if method == "Page.captureScreenshot":
+            return {"data": ""}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading(monkeypatch, tmp_path):
+    """#235 R2-235-1: the page's screenshot says nothing about an out-of-process frame's renderer, so a frame that
+    stops answering is a hung frame: the exit-3 hand-off, never `the page is still loading`, which an agent waits out."""
+    fake = HeldFrame()
+
+    async def connect(url, **kw):
+        return fake
+    monkeypatch.setattr(cli.chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(cli.CDP, "connect", connect)
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "agents" / "it.json").write_text(json.dumps({"targetId": "T"}))
+    run = cli.Run(cli.parser().parse_args(["text"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", "ABX_AGENT": "it"})
+    lines, code = asyncio.run(run.main())
+    assert code == 3, lines
+    assert lines[0].startswith("error: page not responding (JS dialog open, or page hung)")

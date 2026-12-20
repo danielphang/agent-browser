@@ -1,0 +1,22 @@
+# reviewer mutant check at HEAD e2a5cb5f: the 4 #281 cases with each call site reverted to origin/main a30e58b1, in a scratch copy (git archive HEAD abx). Paths in tracebacks are the scratch copy.
+## HEAD as is (from origin/main: none)
+4 passed, 13 deselected in 1.25s
+## chrome.py reverted (from origin/main: abx/abx/chrome.py)
+E   Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 53806 is in use by another program (pid 14298: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281review/w/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281review/w/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line -p no:cacheprovider); free it or use another port
+2 failed, 2 passed, 13 deselected in 1.12s
+## cdp.py reverted (from origin/main: abx/abx/cdp.py)
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 53822)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 53822)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+2 failed, 2 passed, 13 deselected in 1.23s
+## both reverted (= main code) (from origin/main: abx/abx/chrome.py abx/abx/cdp.py)
+E   Failed: abx launched Chrome while one answers on the port
+E   abx.chrome.Unavailable: port 53833 is in use by another program (pid 14323: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281review/w/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r281review/w/abx/.venv/bin/pytest -q tests/test_launch.py -k proxy --tb=line -p no:cacheprovider); free it or use another port
+E   ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 53835)
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/selector_events.py:685: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 53835)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 501
+4 failed, 13 deselected in 1.13s
+## check: scratch abx/abx vs origin/main abx/abx after the last case
+chrome.py identical to origin/main
+cdp.py identical to origin/main

@@ -1,0 +1,38 @@
+Spot check, gatekeeper, Tue Dec  8 02:40:26 PST 2026
+HEAD 4b298cd7e9889ff546defa946602b5df56d3367b
+
+## r1-verifier integration-branch.txt: check 178 and summary
+147:PASS 429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff line; pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276) — exit=3 out='error: challenge\nchallenge: block page (Just a moment...) — ask the user to solve it in the "chal429" window, then continue\nurl=http://[::1]:8775/chal429 title=Just a moment...\nbackoff: HTTP 429 from ::1; the next act there waits 136s\nscreenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-' backoff={'::1': 1} held 136s after exit log statuses=[429]  [Issue #276; TELLS D12]
+SUMMARY: 178 PASS, 0 FAIL, 5 not exercised, 334 INFO; exit 0
+[exit 0]
+
+## r1-verifier integration-main.txt: check 178 fails on main
+146:FAIL 429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff line; pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276) — exit=3 out='error: challenge\nchallenge: block page (Just a moment...) — ask the user to solve it in the "chal429" window, then continue\nurl=http://[::1]:8775/chal429 title=Just a moment...\nscreenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261208-022228/home-429chal/runs/2026-12-08/023019' backoff=None held 7s after exit log statuses=[None]  [Issue #276; TELLS D12]
+522:SUMMARY: 175 PASS, 3 FAIL, 5 not exercised, 334 INFO; exit 1
+
+## r1-verifier e2e-branch.txt: 503 hold and 403 no hold
+url=http://[::1]:8791/blk503 title=Just a moment...
+backoff: HTTP 503 from ::1; the next act there waits 132s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-tjh9k0ph/home-b/runs/2026-12-08/023305-open.png
+  pacing.json backoff={'::1': 1} mult=2.0 ::1 held 132s after exit
+  actions.jsonl (command, status, result)=[('open', 503, 'error: challenge')]
+
+=== c: abx open http://[::1]:8791/blk403  (403, 'Just a moment...')
+$ abx open http://[::1]:8791/blk403
+[exit 3] [1.2s]
+error: challenge
+challenge: block page (Just a moment...) — ask the user to solve it in the "vc" window, then continue
+url=http://[::1]:8791/blk403 title=Just a moment...
+HTTP 403
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v276-e2e-tjh9k0ph/home-c/runs/2026-12-08/023307-open.png
+  pacing.json backoff={} mult=2.0 ::1 held 5s after exit
+
+## r1-review unit.txt
+696 passed in 66.01s (0:01:06)
+[exit 0]
+
+## code diff since the reviewer's head c7b28bd6 (expect evidence/ only)
+ .../r1-review/unit.txt                             |  14 ++
+ .../r1-review/verdict.json                         |  62 ++++++
+ 5 files changed, 350 insertions(+)
+(no file outside evidence/)

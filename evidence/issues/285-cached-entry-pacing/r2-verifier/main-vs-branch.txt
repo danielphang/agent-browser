@@ -1,0 +1,19 @@
+# r2 verifier: main (export of origin/main 10e374c1, cli.py sha1 a20728bb6b89) vs branch (HEAD c19571e9, cli.py sha1 0cf5ba9a6e2d), same scripts, run this round
+# e2e-{main,branch}.txt: r1-coder/repro/e2e.py (real CLI, headless Chrome on 9348, local servers 8842, pacing on)
+# extra-{main,branch}-{bfc,nobfc}.txt: r1-verifier/extra.py (real CLI, headless Chrome on 9350, servers 8852)
+# skew-{main,prefix,head}.txt: r2-verifier/skew.py (real CLI, headless Chrome on 9352, servers 8862), each tree's DOC_JS
+#   patched to read timeOrigin 1 h early on a "skew" path; prefix = e355b704, the code before the fix wave (V285-1)
+
+step                                                   main                     branch                   verdict
+S1 back to an HTTP-cached 429 (no request)             {::1: 2}, holds 255 s    {::1: 1}, no hold         branch better
+S2 back restores a 200 from bfcache (no request)       {}  streak ended         {::1: 1} kept             branch better
+S3 page's own history.back() restores a 200            {}                       {::1: 1}                  branch better
+S4 fresh empty-body 429 (guard, request sent)          holds 125 s, {::1: 1}    holds 243 s, {::1: 2}     both hold
+P1 back to an HTTP-cached 200, bfcache off             {}                       {::1: 1}                  branch better
+P2 open of a max-age 200 Chrome holds (no request)     {}                       {::1: 1}                  branch better
+P3 open of a fetched no-store 200 (guard)              {}                       {}                        same
+P4 page script history.forward() (out of scope)        {}                       {}                        same (nit V285-3)
+K1 fresh 429 in a renderer reading 1 h early (V285-1)  backoff, {::1: 2}, held  backoff, {::1: 2}, held   same; prefix e355b704: no backoff line, {::1: 1}, NOT held
+   (server hits during K1 click: ['/busy-skew-ns'] in all three trees: the site did answer 429)
+
+Main does better on no step. Identical to r1-verifier/main-vs-branch.txt on S1-S4 and P1-P4.

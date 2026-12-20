@@ -1,0 +1,10 @@
+# after renumbering, at merge commit 62d3fe72
+$ grep -n "ALL_CHECKS\[23[3-6]\]" stealth-check/t_abx.py
+1755:    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+1763:    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+3074:    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+3081:    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+$ cd abx && uv run pytest -q tests/test_it_check_ids.py
+.                                                                        [100%]
+1 passed in 0.05s
+exit=0

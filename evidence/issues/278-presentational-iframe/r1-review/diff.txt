@@ -1,0 +1,132 @@
+$ git diff origin/main...HEAD -- . ":!evidence"   (origin/main 424462d6, HEAD dcbe0caa)
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 134abb94..4c609d74 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -129,9 +129,10 @@ Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` /
+ `site_notes` list does not have that host yet — #109):
+ - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target or its main-frame URL differs from the
+   last snapshot's (agent state stores `snapshot: {targetId, url, frames}`).
+-- **Iframes (#9).** An AX `Iframe` node → `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe`
+-  target with that id the frame is out of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on
+-  that session; otherwise `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
++- **Iframes (#9).** An AX `Iframe` node (`IframePresentational` for `role="presentation"` or `"none"`, #278) →
++  `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe` target with that id the frame is out
++  of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise
++  `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
+   frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
+   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
+   stores `frames: [{frame, owner, parent, oopif}]` (only when there are frames) and each act re-attaches. Frame
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index aeb2f1aa..c3511371 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -454,8 +454,8 @@ class Run:
+         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
+         for key, tab, ns in queue:
+             for node in ns:
+-                if node.get("role", {}).get("value") != "Iframe" or node.get("ignored") or \
+-                        "backendDOMNodeId" not in node:
++                if node.get("role", {}).get("value") not in ("Iframe", "IframePresentational") or \
++                        node.get("ignored") or "backendDOMNodeId" not in node:
+                     continue
+                 owner = node["backendDOMNodeId"]
+                 with suppress(CDPError, KeyError, IndexError):
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 5fc2245b..b519c5af 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -584,3 +584,17 @@ def test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_list
+     assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake)[0] == 1
+     worlds = sorted({(s, p["frameId"]) for s, m, p in fake.sent if m == "Page.createIsolatedWorld"})
+     assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == [("S", "FA"), ("S", "T"), ("S-FB", "FB")]
++
++
++# ---- an <iframe role="presentation"> is listed like any iframe (#278) ------------------------------------------------
++def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
++    """Chrome gives <iframe role="presentation"> and role="none" the AX role IframePresentational, with no name
++    (evidence/issues/278-presentational-iframe/r1-coder/ax-roles.txt): snapshot, text and wait --text see inside it."""
++    fake = FakeChrome()
++    fake.texts, fake.frames["S"][None] = dict(TEXTS), [*MAIN[:2], n(3, "IframePresentational", "", 14), MAIN[3]]
++    line = f'- iframe "" -> {SAME_URL}'
++    out = snapshot(tmp_path, fake)[2]
++    assert ref_of(out, "button", "same frame button").group(4) == "f1e9" and line in out.split("\n"), out
++    assert observe(tmp_path, ["text"], fake) == (0, [*TEXT_OUT[:2], line, *TEXT_OUT[3:]])
++    assert observe(tmp_path, ["wait", "--text", "same frame text", "--timeout", "2"], fake) == (
++        0, [f"url={MAIN_URL} title=Frames"])
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 4d4aeeb0..45c665ad 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -497,6 +497,10 @@ ALL_CHECKS = [
+     "`not clickable (disabled)`; the page sees no mousemove and no mousedown during it (#277)",
+     "disabled: hover on the disabled button prints ok and the page sees the pointer move (#277)",
+     "disabled: a click on an aria-disabled link still navigates (#277)",
++    "frames: wait --text finds the text inside a role=presentation iframe (Chrome role IframePresentational) (#278)",
++    "frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line (#278)",
++    "frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278)",
++    "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1110,6 +1114,31 @@ def check_frames():
+           f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
+ 
+ 
++def check_presentational_frame():
++    """#278: frames.html's role=presentation iframe, which Chrome gives the AX role IframePresentational."""
++    head = f'- iframe "" -> {BASE}/frame.html?name=pres'
++    o = abx("open", BASE + "/frames.html?tag=framepres")
++    w = abx("wait", "--text", "pres frame button", "--timeout", "5")
++    check(ALL_CHECKS[182], o.code == 0 and w.code == 0,
++          f"open exit={o.code} wait exit={w.code} {round(w.secs, 1)}s out={w.out[:200]!r}",
++          "#278 wait --text inside a role=presentation iframe")
++    s = abx("snapshot")
++    pres = fref(s.out, "button", "pres frame button")
++    check(ALL_CHECKS[183], s.code == 0 and pres is not None and head in s.out.splitlines(),
++          f"exit={s.code} ref={pres} out={s.out[:900]!r}", "#278 snapshot inside a role=presentation iframe")
++    tx = abx("text")
++    sec = text_sections(tx.out)
++    check(ALL_CHECKS[184], tx.code == 0 and "pres frame button" in sec.get(head, "")
++          and "pres frame button" not in sec.get("", ""),
++          f"exit={tx.code} sections={ {h[:70]: v[:80] for h, v in sec.items()} }",
++          "#278 text inside a role=presentation iframe")
++    c = abx("click", pres or "e0")
++    after = abx("snapshot")
++    check(ALL_CHECKS[185], c.code == 0 and "pres clicked trusted=true" in after.out,
++          f"click exit={c.code} out={c.out[:200]!r} after={after.out[:900]!r}",
++          "#278 click inside a role=presentation iframe")
++
++
+ def check_shadow_text():
+     """#167: shadow.html renders its results into an open shadow root 1.5 s after loading, with a nested component."""
+     o = abx("open", BASE + "/shadow.html?tag=shadow")
+@@ -2008,6 +2037,7 @@ def run_checks():
+     check_429()
+     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
+     check_frames()
++    check_presentational_frame()
+     check_shadow_text()
+     check_mac_keys()
+     check_type_appends()
+diff --git a/stealth-check/www/frames.html b/stealth-check/www/frames.html
+index f6e2978a..4056d63c 100644
+--- a/stealth-check/www/frames.html
++++ b/stealth-check/www/frames.html
+@@ -5,11 +5,13 @@
+ <button id=top>Top button</button>
+ <iframe id=same title="Same-origin frame"></iframe>
+ <iframe id=cross title="Cross-site frame"></iframe>
++<iframe role=presentation src="frame.html?name=pres"></iframe>
+ <script>
+ // #9. Same-origin child: this server. Cross-site child: the same server under the other loopback host name, so Chrome
+ // runs it in its own process (out-of-process iframe). ?captcha=1 makes the cross-site frame embed a fake captcha frame.
+-// #167: ?late=<ms> gives the same-origin frame a late line of text and adds a third, cross-site iframe that long after
+-// loading (a booking widget that arrives after the page).
++// #167: ?late=<ms> gives the same-origin frame a late line of text and adds another, cross-site iframe that long
++// after loading (a booking widget that arrives after the page).
++// #278: the role=presentation iframe is one Chrome gives the AX role IframePresentational, as a payment widget's is.
+ const q = new URLSearchParams(location.search), late = q.get("late");
+ const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+ const captcha = q.get("captcha") ? "&captcha=1" : "";
+exit=0

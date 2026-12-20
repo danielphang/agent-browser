@@ -1,0 +1,47 @@
+$ cd abx && uv run pytest -q   (HEAD 09d71e7f + tests for #284, cli.py unchanged)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................FF.............. [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_leave_site_keeps_the_page_and_hands_off_to_the_user[back] ________
+
+page = <test_leave_site.GuardedPage object at 0x107ab2510>
+capsys = <_pytest.capture.CaptureFixture object at 0x107c895a0>, argv = ['back']
+
+    @pytest.mark.parametrize("argv", [["back"], ["open", NEXT]], ids=["back", "open"])
+    def test_leave_site_keeps_the_page_and_hands_off_to_the_user(page, capsys, argv):
+        code, out = run_abx(argv, capsys)
+    
+>       assert code == 3, out
+E       AssertionError: ['ok', 'dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with --dialog accept)', 'url=http://shop.test/booking title=Booking']
+E       assert 0 == 3
+
+tests/test_leave_site.py:105: AssertionError
+________ test_leave_site_keeps_the_page_and_hands_off_to_the_user[open] ________
+
+page = <test_leave_site.GuardedPage object at 0x107ff7c50>
+capsys = <_pytest.capture.CaptureFixture object at 0x107e178b0>
+argv = ['open', 'http://shop.test/next']
+
+    @pytest.mark.parametrize("argv", [["back"], ["open", NEXT]], ids=["back", "open"])
+    def test_leave_site_keeps_the_page_and_hands_off_to_the_user(page, capsys, argv):
+        code, out = run_abx(argv, capsys)
+    
+>       assert code == 3, out
+E       AssertionError: ['error: navigation failed: net::ERR_ABORTED', 'dialog: beforeunload "" -> dismissed (to answer OK instead, rerun with...1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1808/test_leave_site_keeps_the_page1/runs/2026-12-08/114924-open.png']
+E       assert 1 == 3
+
+tests/test_leave_site.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_leave_site.py::test_leave_site_keeps_the_page_and_hands_off_to_the_user[back]
+FAILED tests/test_leave_site.py::test_leave_site_keeps_the_page_and_hands_off_to_the_user[open]
+2 failed, 726 passed in 67.73s (0:01:07)
+exit=1

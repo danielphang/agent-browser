@@ -1,0 +1,42 @@
+# Fix wave = ac025ae3..6dfa6ff0 (review evidence commit .. head)
+$ git diff --stat ac025ae3..HEAD
+ abx/tests/test_wait_text.py                        |  5 +++
+ evidence/issues/273-wait-text-whitespace/REPORT.md | 51 +++++++++++++++++++---
+ .../rvf1-coder/code-unchanged.txt                  |  3 ++
+ .../273-wait-text-whitespace/rvf1-coder/gate.txt   |  1 +
+ .../rvf1-coder/red-no-trim.txt                     | 48 ++++++++++++++++++++
+ .../rvf1-coder/tests-diff.txt                      | 21 +++++++++
+ .../273-wait-text-whitespace/rvf1-coder/unit.txt   | 14 ++++++
+ .../rvf1-coder/verdict.json                        | 39 +++++++++++++++++
+ 8 files changed, 176 insertions(+), 6 deletions(-)
+$ git diff ac025ae3..HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_wait_text.py b/abx/tests/test_wait_text.py
+index 6846681d..21fba7e1 100644
+--- a/abx/tests/test_wait_text.py
++++ b/abx/tests/test_wait_text.py
+@@ -52,6 +52,11 @@ def test_wait_finds_text_with_other_whitespace_between_the_words(tmp_path, text)
+     assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+ 
+ 
++@pytest.mark.parametrize("text", ["\nTee times Monday", "7:05 AM $45\n"])
++def test_wait_finds_text_copied_with_a_line_break_at_the_page_edge(tmp_path, text):
++    assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
++
++
+ @pytest.mark.parametrize("text", ["Price: $46", "Booknow", "7:05 AM $45 Book"])
+ def test_wait_still_times_out_on_text_not_on_the_page(tmp_path, text):
+     assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
+$ git diff ac025ae3..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed test lines in this wave
+0
+# Whole branch since the tests commit 67ce3d98, branch commits only (no merge commits on the branch):
+$ git log --merges --oneline 67ce3d98..HEAD
+(end merges)
+$ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^(commit|-[^-])"
+commit 4543af71cc95111341abf32d7ee135f2ebbd1baa
+commit 2a11bfc2db619981557f419e4ff136d4908c1b08
+-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+commit 4914be1e3fdcfb9000a6fc01e859f64ae2449764
+$ grep -n "test_frames.py" DECISIONS.md | tail -3
+2151:  and title …" (ALL_CHECKS[145]; its precondition is the rf1 entry below). **Changed, for the verifier to rule:** `abx/tests/test_frames.py::
+2162:- Changed after the tests commit `d2c9bb08` (in fix commit `612e3bf4`): `abx/tests/test_frames.py::
+2250:- **Test-line ruling (r2-verifier, burn-down loop 4, 2026-12-07): accepted.** `abx/tests/test_frames.py:93`, one

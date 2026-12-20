@@ -1,0 +1,10 @@
+$ git diff 694f6d7 -- abx/tests stealth-check/t_abx.py   # at 1964824; empty = untouched since the tests commit
+[exit 0]
+
+$ git diff --numstat origin/main 694f6d7 -- abx/tests stealth-check/t_abx.py   # the tests commit vs main: added, removed
+101	0	abx/tests/test_frames.py
+1	0	abx/tests/test_output.py
+52	0	stealth-check/t_abx.py
+
+$ git diff origin/main 694f6d7 -- abx/tests stealth-check/t_abx.py | grep '^-' | grep -v '^---'   # removed or changed test lines (none expected)
+[grep exit 1 (1 = none)]

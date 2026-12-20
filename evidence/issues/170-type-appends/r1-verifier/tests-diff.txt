@@ -1,0 +1,16 @@
+$ git diff c51947c HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+[exit 0]
+
+$ git show --numstat --format=%H%n%s c51947c
+c51947c2517aca300151361fef9c9794cf462070
+test(abx): tests for #170, type appends to a filled field and holds --clear keys 50-120 ms
+
+89	0	abx/tests/test_type.py
+45	0	stealth-check/t_abx.py
+21	0	stealth-check/www/fields.html
+$ git log --oneline c51947c..HEAD
+69d9877 evidence(abx): #170 r1 coder: intent, red/green runs, repro main vs branch, integration, report
+8941d96 fix(abx): type appends to what a field holds; chord keys 50-120 ms apart (#170)
+$ git merge-base --is-ancestor origin/main HEAD
+[exit 0]
+(merges above, none if empty)

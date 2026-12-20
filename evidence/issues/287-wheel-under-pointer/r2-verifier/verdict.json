@@ -1,0 +1,87 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 287 (body, no comments); gh issue view 209; gh issue list --state all --limit 200 (dedup: #262 scroll-snap)",
+  "evidence/issues/287-wheel-under-pointer/r1-verifier/verdict.json (V287-1..5)",
+  "evidence/issues/287-wheel-under-pointer/rf1-coder/{verdict.json,regression-main-vs-branch.txt,latency.txt,timing.txt,repro.py,table.py}",
+  "git diff 8aca9a50..4cc60df5 (abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, stealth-check/www/{map,grid90,gridfull,skipmain}.html); git diff 4cc60df5 3fa1af8a (DECISIONS.md only)",
+  "git show 7015f5e2 (abx/tests/test_wheel_point.py, stealth-check/t_abx.py checks 203-206)",
+  "abx/abx/page.py at HEAD: Tab._object, call, box, hit_at, hit_cover, click_node, _wheel_toward, _wheel_point, SCROLLER_JS, WHEEL_JS, wheel"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite on branch HEAD 3fa1af8a (clean tree): 748 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at HEAD 3fa1af8a (lane A, screen locked): 205 PASS, 1 FAIL, 5 NOT-EXERCISED. The one FAIL is #164 V1 with open issue #209's signature: the command typed into latefield2 correctly and only the first key in the window is the previous command's keyup ('u','e','latefield'), the 300 ms lead pad #209 describes (pre-existing on main). Checks 199-206 (#287) all PASS 3 of 3: grid=0, nav=0, guests=12, map zoom 11 (check 202), skipmain and grid90 grid=0, maptall zoom 10, gridfull off-screen with grid 81-107 (one step)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus and frontmost checks in t_abx.py",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost com.apple.loginwindow before the run (screen-state.txt); 5 checks NOT-EXERCISED in integration.txt"
+  },
+  {
+   "name": "tests untouched: git log -p --first-parent --no-merges 92289a1d..HEAD -- abx/tests stealth-check/t_abx.py has 81 added lines and 0 removed or changed (7015f5e2 only); no merge commits on the branch, so no DECISIONS.md ruling is due. map.html's one changed line is a CSS comment in a fixture page",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof, unit (Done-when): HEAD's test_wheel_point.py 9 passed on the branch; against main debea4a4's abx 8 failed (1 passed: the keep-the-pointer guard); against r1 8aca9a50 the 5 fix-wave tests fail",
+   "result": "pass",
+   "evidence": "proof-unit.txt"
+  },
+  {
+   "name": "issue proof, end to end (Done-when): real CLI, headless Chrome 158, local pages, 1200x800 and 1440x900, 3 fresh loads each: grid, sidenav, longform, map far acts land 24 of 24 on the branch (grid=0, nav=0, guests=12 name=Ana, zoom 10) vs 0 of 24 on main (off-screen; grid/nav 499 or 569, guests 6-7, zoom 5-6); t_abx checks 199-202 PASS",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "main vs branch regression, same reproduction, 15 scenarios x 2 sizes x 3 runs each code: every far act main lands the branch lands (far, farjank, farbusy: 6 of 6 each on both); no scenario where main moves less of the wrong thing; t_abx: the only gating check PASS on main (r1-coder/it-red) and not PASS here is the #209 flake line",
+   "result": "pass",
+   "evidence": "regression-main-vs-branch.txt"
+  },
+  {
+   "name": "t_abx per-check comparison main (r1-coder/it-red) vs this run",
+   "result": "pass",
+   "evidence": "compare-it.txt"
+  },
+  {
+   "name": "no new automation tell in the fix wave: no CDP method name or input event type on a changed line of 8aca9a50..4cc60df5 abx/abx; the new reads (DOM.getContentQuads per step, DOM.getNodeForLocation, DOM.resolveNode, Runtime.callFunctionOn in the abx world) are allowlisted; test_allowlist.py 5 passed",
+   "result": "pass",
+   "evidence": "tells.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V287-R2-1",
+   "severity": "nit",
+   "lens": "efficiency",
+   "location": "abx/abx/page.py Tab.click_node moved() (per-step DOM.getContentQuads, up to 8 polls 40 ms apart)",
+   "claim": "On a page whose main thread is busy most of the time the far click is slower than on main, though it lands: farbusy.html (main thread busy 400 ms of every 450 ms) median 19.80 s vs 16.20 s at 1200x800 and 21.60 s vs 17.10 s at 1440x900 (n=3 each, all ok; branch spread 5.4 s, main 0.9-3.6 s). farjank.html (350 ms non-passive wheel listener) +0.3 to +1.1 s median; far.html within noise (5.35 vs 5.24, 5.43 vs 5.24). Limiter inferred, not profiled: the per-step box read waits for the page's long task before it answers. Not a Severity (a) regression: outcome and side effects match main; the page is an extreme synthetic case.",
+   "evidence": "farbusy-stats.txt; raw rows in repro.jsonl (scenarios farbusy, farjank, far); pages www-extra/farbusy.html, www-extra/farjank.html",
+   "reproduced": true,
+   "fix": "None required for merge. If wanted: skip the per-step read when the step's pointer node was already approved by _wheel_point for this burst, or read only after the first step."
+  },
+  {
+   "id": "V287-R2-2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "issue #287 Done-when ('the map's zoom ... stay unchanged'); stealth-check/t_abx.py checks 202, 205",
+   "claim": "V287-4 is closed as far as it can be without DOMDebugger.getEventListeners (off the allowlist): the map now takes one wheel step (zoom 11 -> 10) where main and r1 took a burst (5-6, r1 -7 to -4). The Done-when's literal 'unchanged' holds in the t_abx window (check 202 zoom 11, 3 of 3) but not in a headless 1200x800 or 1440x900 window (zoom 10, 12 of 12 across map and maptall). Same as the coder's C287-RF1-1; the orchestrator should amend the Done-when to 'one wheel step at most' or accept it.",
+   "evidence": "regression-main-vs-branch.txt rows map, maptall; integration.txt checks 202 (zoom 11) and 205 (zoom 10)",
+   "reproduced": true,
+   "fix": "Amend the issue's Done-when wording; record in DECISIONS.md (already recorded under '#287 fix wave')."
+  }
+ ],
+ "summary": "Narrowed round 2 for #287 at HEAD 3fa1af8a (code = fix wave 4cc60df5). The fix wave closes the r1 findings on the same reproduction, re-run here: V287-1 (blocking) closed: gridfull.html, where no point wheels the page, takes one step into the grid then off-screen (grid 86-109) where main gives a burst (499/569) and r1 gave two (998/1138). V287-2 closed: skipmain.html 6 of 6 land, grid=0. V287-3 closed: grid90.html 6 of 6 land, grid=0. V287-4: the map takes one step (zoom 10) instead of a burst; the literal Done-when 'unchanged' holds only in the t_abx window (nit V287-R2-2). The issue's proof holds: 24 of 24 far acts land on the branch vs 0 of 24 on main; unit proof 9 passed vs 8 failed on main. Unit 748 passed. t_abx 205 PASS, 1 FAIL (#164 V1, open #209 flake signature, pre-existing), 5 not exercised (screen locked). Regression: no scenario where main does better; new probes for the per-step box read (janky listener, busy main thread) land 6 of 6 on both, the busy page about 20-25% slower (nit V287-R2-1). Fix-wave diff: test lines only added (no ruling due), no new CDP method or input event. Pre-existing on main: scroll-snap page off-screen on both (#262). Not re-checked (narrowed): V287-5 detached-node nit, which the wave did not address."
+}

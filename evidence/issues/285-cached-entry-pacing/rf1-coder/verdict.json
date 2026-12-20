@@ -1,0 +1,71 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave rf1, after r1 verifier)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 285 --comments; gh pr view 317",
+    "evidence/issues/285-cached-entry-pacing/INTENT.md, r1-coder/verdict.json, r1-coder/repro/entries.py + entries.txt, r1-coder/repro/e2e.py, r1-verifier/verdict.json, r1-verifier/e2e-main.txt, r1-verifier/e2e-branch.txt, r1-verifier/integration.txt",
+    "git diff origin/main...HEAD (cli.py, test_status.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+    "abx/abx/cli.py (DOC_JS, TRANSFER_JS, doc_of, Run.__init__, Run.act, check_status, cmd_open, cmd_back, cmd_click), abx/abx/page.py (Tab.read, Tab.eval, Tab.settle)",
+    "abx/tests/test_status.py; how the eval fakes of test_challenge_count, test_open_url, test_paced_refusal, test_world, test_stale_ref, test_type, test_frames, test_site_notes answer unknown expressions"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with the fix (733 passed: the 732 of r1 plus the new V285-1 case)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py full run at HEAD 0c5e7695, lane A, screen locked: 196 PASS, 0 FAIL, 5 not exercised; the issue's proof checks 194 (`back` to a cached [::1] 429: no request, `HTTP 429 (from Chrome's cache; nothing was sent)`, no backoff line, backoff {::1: 1} kept), 195 (`back` to a page the back/forward cache restored, its pageshow says so: no request, streak {::1: 1} kept) and 196 (fresh empty-body 429 still holds, streak 1 -> 2, held 251 s) pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, real CLI (r1-coder/repro/e2e.py): branch better on S1-S3, both hold on S4, main better on no step; the branch's backoff sequence is unchanged from before this fix wave",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: this wave changes 3 test lines in abx/tests/test_status.py (EntryCDP docstring line and signature, and the restored-page test's EntryCDP call gains age=60_000) and adds 20; t_abx.py untouched; no merge commits. The coder may not rule these; the rf1 verifier does (finding C285-R1)",
+      "result": "not-exercised",
+      "evidence": "tests-diff.txt; ruling belongs to the rf1 verifier, not the coder"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists the 5 focus checks NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C285-R1",
+      "severity": "blocking",
+      "lens": "test-change rule (Severity e)",
+      "location": "abx/tests/test_status.py EntryCDP and test_a_page_restored_from_the_back_forward_cache_keeps_the_streak (commit 5cdb075c)",
+      "claim": "Test lines changed after the tests commit, with no ruling yet. The restored-page test's fake told a restore only by an older timeOrigin, which is the cross-process order V285-1 says not to trust. A restore is now also told by its own clock, so the fake has to answer the age read: EntryCDP gains `age` (default 0; docstring and signature changed), and the restored-page call passes age=60_000. Its assertions are unchanged. Every honest rule that drops the order alone needs this change: with the old fake, a fresh document and a restore differ only in that order. The coder may not rule this.",
+      "evidence": "tests-diff.txt (3 removed or changed lines, listed at its end); DECISIONS.md #285 fix-wave entry",
+      "reproduced": true,
+      "fix": "The rf1 verifier rules in DECISIONS.md."
+    },
+    {
+      "id": "C285-R2",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "abx/abx/cli.py Run.check_status",
+      "claim": "Design choice: the order stays as the first test, and only a document that reads older is timed. A rule on the age alone would also catch a restore going forward through a page script (repro/age.txt J: age 3623 ms against a 1208 ms step, yet it reads newer, so it still counts, as on main and as r1 nit V285-3 says). It would also need the eval fakes of five more test files, which answer unknown reads with non-numbers, to answer the age read. Left as on main; recorded in DECISIONS.md.",
+      "evidence": "repro/age.txt J; DECISIONS.md #285 fix-wave entry",
+      "reproduced": true
+    },
+    {
+      "id": "C285-R3",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole fix-wave diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments was applied by hand. The wave adds one # comment (AGE_JS: why timeOrigin cannot be ordered across processes, a Chrome behaviour abx cannot change), one trailing attribute comment in the style of its neighbours, and docstring sentences."
+    }
+  ],
+  "summary": "Fix wave for V285-1 (r1 verifier, should-fix), now fixed; the rf1 verifier re-checks it. Both premises measured. Premise 1: each renderer process fixes the wall-clock offset in performance.timeOrigin once. Tabs opened on new sites 20 to 90 s after a first one read later than it by the wall-vs-monotonic drift measured when each opened (95/163/242/320 us against 90/169/248/326 us) and then keep that offset; a control tab opened with the first reads 1-4 us off (repro/skew-short.txt). Premise 2: this Mac's wall clock drifts 3.65 ppm against mach_absolute_time now (about 315 ms a day) and 1.5 s since boot, and mach_absolute_time, which time.monotonic reads, stops in a sleep (repro/clocks.txt; no sleep since boot here). So ordering two documents' timeOrigins across processes is unsound: after days of uptime or a sleep, a fresh 429 could read older than the page the act left and set no hold (D12). Not reproduced end to end, since that needs processes days apart or a machine sleep, which this run may not cause on the shared machine. Fix (0c5e7695): the order stays only as a first test. A document that reads older counts as restored only if its own performance.now() (AGE_JS, one more isolated-world read on that path only, no new CDP method) exceeds the time abx's time.monotonic() saw pass since the command began (Run.started), so the order can only ever count a document as sent. Real Chrome: fetched pages are younger than the step (1203 vs 1211 ms), restores older (3618 vs 1208 ms) (repro/age.txt). Test first (5cdb075c): the new case is red on the unfixed code, with the streak left at {busy.test: 1} and no hold (red.txt), and green after (green.txt). Unit: 733 pass. t_abx.py: 196 PASS, 0 FAIL, 5 focus checks not exercised (screen locked). Real CLI, main vs branch: the branch is better on S1-S3, both hold on S4, and nothing changed from before the wave. Blocking until ruled: 3 changed test lines (C285-R1), for the rf1 verifier to rule. Docs: DESIGN-abx.md Pacing, DECISIONS.md. Problems main already has: none hit in this run."
+}

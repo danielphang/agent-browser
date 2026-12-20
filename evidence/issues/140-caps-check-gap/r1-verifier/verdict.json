@@ -1,0 +1,31 @@
+{
+  "stage": "issue-140-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "gh issue view 140 (body; no comments)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "stealth-check/t_abx.py (check_caps, abx(), module setup, run_checks order)",
+    "abx/abx/pace.py",
+    "abx/tests/test_it_caps.py",
+    "abx/tests/test_pace.py (cap tests)",
+    "DECISIONS.md (#140 entry, prior verifier rulings)",
+    "evidence/issues/140-caps-check-gap/INTENT.md, REPORT.md, r1-coder/ (integration.txt, recorded-caps.txt, recorded_caps.py)",
+    "evidence/issues/12-pacing-window-caps/r1-coder/integration-flaky-20s-window.txt",
+    "git show 330d30a8:evidence/issues/72-probe-key-location/loop3-r1-verifier/mutation-run.txt lines 60-68"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch (cd abx && uv run pytest -q) at 996cd136: 915 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py): abx/tests untouched; t_abx.py removes 4 and adds 9 lines in check_caps and two comments; no merge commits; ruled accepted in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, deterministic: the new tests on main's harness (origin/main 7d09915b) fail the 26 s gap case (first caps check FAIL, log cap2 26.0/None, cap3 26.0/None, server check PASS); on the branch all 3 pass (cap3 waits 28.0 s under 2/30s at 5 s and 26 s gaps; the no-pacing control fails both checks)", "result": "pass", "evidence": "red-main.txt"},
+    {"name": "issue proof on the branch's harness: tests/test_it_caps.py 3 passed", "result": "pass", "evidence": "green-branch.txt"},
+    {"name": "main-vs-branch regression run of the same live reproduction (real abx, throwaway Chrome on 9352, [::1] server on 8883, harness check_caps, pacing.json next['::1'] set to 26 s after cap1 ended, the gap cap1 drew in the #72 mutation run): main FAIL+PASS (cap2 waited 25.858 s no cap, cap3 6.377 s no cap), branch PASS+PASS (cap2 0 s, cap3 27.657 s cap 2/30s, server first->third 30.0 s); screen locked, load 4.27 / see loadavg-repro-*.txt", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main side of the live reproduction (expected to fail the first caps check; it does, as in the issue)", "result": "pass", "evidence": "repro-main.txt"},
+    {"name": "integration t_abx.py at 996cd136 on lane A2 (CDP 9350, web 8871): 230 PASS, 0 FAIL, 11 not exercised (all screen lock), 788 INFO, exit 0; both caps checks PASS (cap3 waited 27.699 s with cap 2/30s; server first->third 30.0 s)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks in the integration run (11 lines)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow (load in loadavg.txt); t_abx.py reports these 11 checks NOT-EXERCISED. The diff touches no launch or focus code"}
+  ],
+  "findings": [],
+  "summary": "The fix holds. The new unit test fails on main's harness for the issue's reason and passes on the branch; two harness mutations (also clearing hist['::1'], popping the wrong domain) make it fail, so it pins both the dropped gap and the kept cap history (mutation-unit.txt). Live on a throwaway Chrome, with the issue's 26 s gap written after cap1, main's harness fails the first caps check exactly as in the #72 mutation run and the branch's harness passes both. The full unit suite (915) and the lane A2 integration run (230 PASS, 0 FAIL, exit 0) pass. abx code, the skill, TELLS.md and the CDP allowlist are unchanged (no-abx-change.txt), so there is no new tell. The changed t_abx.py lines are ruled accepted in DECISIONS.md. Explain-the-number: the issue's 26.152 s draw is about 4 sigma for the open gap (lognormal, median 5 s, sigma 0.4); 429 recorded cap2 waits on main peak at 19.81 s (r1-coder/recorded-caps.txt), so main's flake is rare, which is why the live comparison injects the gap instead of waiting for a draw. No findings."
+}

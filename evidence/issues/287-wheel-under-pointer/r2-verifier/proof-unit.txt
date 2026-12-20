@@ -1,0 +1,37 @@
+=== branch: HEAD's abx/tests/test_wheel_point.py against branch's abx/abx (/Users/dphang/dev/agent-browser-wt/issue-287/abx)
+$ (cd /Users/dphang/dev/agent-browser-wt/issue-287/abx && uv run pytest -q tests/test_wheel_point.py)
+9 passed in 0.02s
+=== r1-8aca9a50: HEAD's abx/tests/test_wheel_point.py against r1-8aca9a50's abx/abx (/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v287/r1/abx)
+$ (cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v287/r1/abx && uv run pytest -q tests/test_wheel_point.py)
+E       AssertionError: assert (['pane', 'pan..., 'pane', ...] == ['pane']
+tests/test_wheel_point.py:127: AssertionError
+E               abx.page.NotClickable: off-screen
+tests/test_wheel_point.py:145: AssertionError
+tests/test_wheel_point.py:155: AssertionError
+tests/test_wheel_point.py:164: AssertionError
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+FAILED tests/test_wheel_point.py::test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it
+FAILED tests/test_wheel_point.py::test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+FAILED tests/test_wheel_point.py::test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst
+5 failed, 4 passed in 0.12s
+=== main-debea4a4: HEAD's abx/tests/test_wheel_point.py against main-debea4a4's abx/abx (/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v287/main/abx)
+$ (cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v287/main/abx && uv run pytest -q tests/test_wheel_point.py)
+E               abx.page.NotClickable: off-screen
+E               abx.page.NotClickable: off-screen
+E               abx.page.NotClickable: off-screen
+E       AssertionError: assert (['pane', 'pan...pane', 'pane'] == ['pane']
+tests/test_wheel_point.py:127: AssertionError
+E               abx.page.NotClickable: off-screen
+E               abx.page.NotClickable: off-screen
+E               abx.page.NotClickable: off-screen
+E               abx.page.NotClickable: off-screen
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_a_side_pane_that_scrolls_is_moved_off_it_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_the_focused_number_field_is_moved_off_it_and_its_value_is_kept
+FAILED tests/test_wheel_point.py::test_a_wheel_that_moved_nothing_is_tried_once_more_from_another_node_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_with_no_point_that_wheels_the_page_the_act_is_off_screen_after_one_wheel_step_into_the_pane
+FAILED tests/test_wheel_point.py::test_a_pane_across_every_row_of_the_target_column_is_wheeled_around_from_the_page_below_it
+FAILED tests/test_wheel_point.py::test_a_node_that_takes_the_wheel_unseen_gets_one_wheel_step_not_a_burst
+FAILED tests/test_wheel_point.py::test_the_wheel_does_not_start_above_a_map_the_page_would_carry_under_the_pointer
+FAILED tests/test_wheel_point.py::test_a_scroll_box_the_page_carries_under_the_pointer_mid_burst_ends_that_burst
+8 failed, 1 passed in 0.20s

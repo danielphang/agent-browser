@@ -1,0 +1,12 @@
+$ uv run pytest -q -s tests/probe_per_call.py -p no:cacheprovider --rootdir=.   # head 3fb6848a via git archive
+Tab.send frame=page screenshot=sent: raised=Loading screenshots=1 on=['S-top']
+Tab.send frame=oopif screenshot=sent: raised=TimeoutError screenshots=1 on=['S-top']
+Tab.send frame=page screenshot=refused: raised=Crashed screenshots=1 on=['S-top']
+Tab.send frame=oopif screenshot=refused: raised=Crashed screenshots=1 on=['S-top']
+Tab.send frame=page screenshot=none: raised=TimeoutError screenshots=1 on=['S-top']
+Tab.send frame=oopif screenshot=none: raised=TimeoutError screenshots=1 on=['S-top']
+snapshot dialog=True: exit=3 timed-out calls=['Page.createIsolatedWorld'] judgment screenshots=1
+open http://127.0.0.1:8771/next.html dialog=True: exit=3 timed-out calls=['Page.createIsolatedWorld'] judgment screenshots=1
+snapshot dialog=False: exit=1 timed-out calls=['Page.createIsolatedWorld', 'Accessibility.getFullAXTree'] judgment screenshots=2
+9 passed in 2.90s
+exit 0

@@ -1,0 +1,14 @@
+# Done-when raw lines, opened by r2 reviewer (not rerun): integration at ad69c4e (code == HEAD)
+128:PASS close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146) — click exit=0 (1.0s) out='ok\nclosed tab: http://127.0.0.1:8771/selfclose-popup.html\nurl=http://127.0.0.1:8771/selfclose.html title=Seat'; next snapshot exit=0 header='http://127.0.0.1:8771/selfclose.html · Seat' picked=True notes=True; pages 5 -> 4, added=[]  [#146 TabClosed in act]
+129:PASS close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its opener with the picked seat, and no page was added (#146) — click exit=0 (2.3s) closed in click=False; popup gone=True; next snapshot exit=0 out='ok\nclosed tab: http://127.0.0.1:8771/selfclose-popup.html\nhttp://127.0.0.1:8771/selfclose.html · Seat\n- heading "Seat" [e4]\n- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a sea'; added=[]  [#146 attach continues in the opener]
+399:SUMMARY: 132 PASS, 0 FAIL, 7 not exercised, 256 INFO; exit 0
+
+# main vs branch, S1.0 (closing click), same script
+5:== S1.0
+6-main   {"click_exit": 0, "click_s": 26.19, "click_out": ["ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "snap_exit": 0, "snap_head": ["ok", "about:blank · "], "picked": false, "notes": false, "pages": [3, 3], "back_after": [1, "error: no previous page in this tab", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-ybvv_ahu/home/runs/2026-12-06/085153-back.png"]}
+7-branch {"click_exit": 0, "click_s": 1.12, "click_out": ["ok", "closed tab: http://127.0.0.1:8773/selfclose-popup.html", "url=http://127.0.0.1:8773/selfclose.html title=Seat"], "snap_exit": 0, "snap_head": ["ok", "http://127.0.0.1:8773/selfclose.html · Seat"], "picked": true, "notes": true, "pages": [3, 2], "back_after": [0, "ok", "url=about:blank title="]}
+
+# unit Done-when cases (test_tabs.py)
+108:def test_tab_closed_since_the_last_command_continues_in_its_opener(home):
+125:def test_tab_closed_with_its_opener_gone_too_opens_a_new_window(home):
+137:def test_tabs_closing_one_by_one_go_back_up_the_chain_of_openers(home):

@@ -1,0 +1,51 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 280 (json)",
+    "gh pr view 304 (title, body, files); gh pr diff 304; git diff a36d9e70..8d084bc1 excluding evidence/",
+    "abx/abx/page.py:15-21, 422-430, 495-514 (BLOCK_TITLES, detect_challenge, location/challenge callers: title is document.title)",
+    "abx/tests/test_snapshot.py:470-500",
+    "abx/tests/CONTRACT.md:51",
+    "stealth-check/t_abx.py:501-506, 720-827, 2100-2106 (ALL_CHECKS[186], check_ordinary_title and its sibling challenge checks)",
+    "DESIGN-abx.md:315-324",
+    "DECISIONS.md #280 entry and both CONTRACT.md:51 rulings",
+    "skills/browser/SKILL.md:113, 274 and README.md:85 (challenge wording, still accurate)",
+    "evidence/issues/280-block-title-match/REPORT.md",
+    "evidence/issues/280-block-title-match/r2-verifier/verdict.json, gate.txt, regression-e2e.txt, integration-rerun.txt (line 154 check 186, line 545 summary), screen-state.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at PR head 8d084bc1: 703 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit f5a8ad4c, no merge commits: the only changed test line after it is CONTRACT.md:51 (ruled in DECISIONS.md by the r2 verifier); the tests commit's own changed line is CONTRACT.md:51 (ruled by the r1 verifier); test_snapshot.py and t_abx.py only gain lines", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue's proof: the three ordinary titles return None and Akamai/PerimeterX return a block page (unit, in the 703); t_abx check 186 opens the [::1] Stack Overflow-titled page with exit 0, mult 1.0, existing challenge checks pass (read in r2-verifier/integration-rerun.txt:154,545, not rerun here)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run t_abx.py (not rerun by the reviewer; the r2 verifier's rerun at 4f0442ff is 186 PASS 0 FAIL, and 8d084bc1 adds only evidence and a DECISIONS.md ruling)", "result": "not-exercised", "evidence": "reviewer role reads the diff; one integration lane at a time, and r2-verifier/integration-rerun.txt already covers this code"}
+  ],
+  "findings": [
+    {
+      "id": "R1-N1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/280-block-title-match/REPORT.md:3, REPORT.md:47; PR #304 body Verification bullet 'Test changes'",
+      "claim": "REPORT.md and the PR body still describe the state before the r2 verifier: REPORT.md:3 says 'Re-verify, reviewer and gatekeeper to follow', REPORT.md:47 and the PR body say the fix-wave CONTRACT.md:51 change 'awaits' the r2 verifier's ruling, and the checks table has no r2-verifier section. DECISIONS.md already holds that ruling and r2-verifier/gate.txt is pass, so a reader of the report sees an open item that is closed.",
+      "evidence": "REPORT.md:3 'Status: coder fix wave 1 done ... Re-verify, reviewer and gatekeeper to follow.'; REPORT.md:47 'It awaits this round's verifier ruling'; DECISIONS.md '## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 fix wave rf1 ... Ruling: accepted.'",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate the tables with report.py (adds r2-verifier and r1-review), drop the 'awaits' bullet and the status line, and update the PR body's Test changes bullet to 'both CONTRACT.md:51 changes ruled (r1, r2)'."
+    },
+    {
+      "id": "R1-N2",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_snapshot.py:485-488",
+      "claim": "No unit row covers PerimeterX's title without its final period, though the regex (page.py:20 `denied\\.?`), DESIGN-abx.md:320 and CONTRACT.md:51 all promise it. Dropping the `?` from page.py:20 keeps every test green; only the evidence probes (titles-branch.txt, titles-edge.txt) show the behaviour.",
+      "evidence": "r1-review/titles-edge.txt row 'Access to this page has been denied' -> block page on the branch; test_akamai_and_perimeterx_block_titles lists only the titled-with-period form",
+      "reproduced": true,
+      "fix": "Add 'Access to this page has been denied' to the list in test_akamai_and_perimeterx_block_titles (an added line, no ruling needed), or drop `\\.?` and the 'final . optional' wording if the period form is the only one wanted."
+    }
+  ],
+  "summary": "The fix is correct and small: page.py swaps `.search` for `.fullmatch` with re.I over the vendors' whole titles (4 lines added, 2 removed). document.title is whitespace-stripped, so fullmatch is safe (page.py:505,512). Unit 703 passed at the PR head. Tests drive the public detect_challenge with titles from the issue and fail on each plausible revert (search instead of fullmatch, no re.I, an open ` | .*` suffix). The t_abx check mirrors the #276 check (own agent and ABX_HOME, port WEB_PORT+5, ALL_CHECKS[186] is the new last row) and passed in the r2 rerun (integration-rerun.txt:154). The main-vs-branch run (r2-verifier/regression-e2e.txt) differs only where the issue asks, plus two recorded tradeoffs: a site's own `Access denied | Example Shop` page and a bare `Attention Required!` title stop handing off (DECISIONS.md #280). No new CDP method and no new page-side expression, so no new tell. DESIGN-abx.md and CONTRACT.md state the new rule. SKILL.md and README wording stays accurate. Both changed test lines (CONTRACT.md:51) are ruled. No blocking or should-fix findings. Two nits: REPORT.md and the PR body show the CONTRACT ruling as pending, and no unit row covers the PerimeterX title without its period. No new issues."
+}

@@ -1,0 +1,121 @@
+code: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main (363e48b34f639f04188297e49e77ff7d24f69dfd)
+chrome_pid source:
+def chrome_pid(port):
+    """PID of the browser process listening on the debugging port (our Chrome, not the user's daily one)."""
+    out = subprocess.run(["lsof", "-nP", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"], capture_output=True, text=True)
+    return int(out.stdout.split()[0]) if out.stdout.split() else None
+
+
+scratch: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o  port=9353 web=8795
+
+#1 launch with the real lsof
+
+$ /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx open http://127.0.0.1:8795/index.html
+ok
+url=http://127.0.0.1:8795/index.html title=probe
+real 4.67
+user 0.67
+sys 0.59
+tree lines: 0
+exit=0
+real lsof -b pid=41796
+--user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/prof
+
+$ /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx snapshot
+ok
+http://127.0.0.1:8795/index.html · probe
+real 0.15
+user 0.08
+sys 0.05
+tree lines: 29
+exit=0
+
+#2 stalled lsof (the issue's Done-when)
+
+== fake lsof: stall (exec sleep 20;)
+
+$ env PATH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/stall:$PATH /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx snapshot
+ok
+http://127.0.0.1:8795/index.html · probe
+real 20.13
+user 0.07
+sys 0.02
+tree lines: 29
+exit=0
+
+== fake lsof: stall (exec sleep 20;)
+
+$ env PATH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/stall:$PATH /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx scroll down 100
+ok
+url=http://127.0.0.1:8795/index.html title=probe
+real 41.27
+user 0.11
+sys 0.08
+tree lines: 0
+exit=0
+
+#3 lsof whose child outlives it
+
+== fake lsof: grandchild (sleep 20 &;exec sleep 20;)
+
+$ env PATH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/grandchild:$PATH /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx snapshot
+ok
+http://127.0.0.1:8795/index.html · probe
+real 20.19
+user 0.08
+sys 0.03
+tree lines: 29
+exit=0
+
+== fake lsof: noexec (sleep 20;echo 1;)
+
+$ env PATH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/noexec:$PATH /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx snapshot
+ok
+warning: the Chrome on port 9353 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/prof; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1:8795/index.html · probe
+real 20.17
+user 0.08
+sys 0.04
+tree lines: 29
+exit=0
+
+#4 lsof answers with no pid
+
+== fake lsof: empty (exit 1;)
+
+$ env PATH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/empty:$PATH /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx snapshot
+ok
+http://127.0.0.1:8795/index.html · probe
+real 0.11
+user 0.06
+sys 0.02
+tree lines: 29
+exit=0
+
+#5 real lsof again, ABX_PROFILE names another dir: check_profile must warn
+
+$ env ABX_PROFILE=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/other /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx snapshot
+ok
+warning: the Chrome on port 9353 runs profile /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/prof, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/other; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1:8795/index.html · probe
+real 0.15
+user 0.08
+sys 0.05
+tree lines: 29
+exit=0
+
+#6 relaunch with the stalled lsof (ensure -> restore_front loop)
+
+== fake lsof: stall (exec sleep 20;)
+
+$ env PATH=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/stall:$PATH /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx173v.fncR7o/bin/abx open http://127.0.0.1:8795/index.html
+ok
+url=http://127.0.0.1:8795/index.html title=probe
+real 82.36
+user 0.15
+sys 0.16
+tree lines: 0
+exit=0
+evidence/issues/173-lsof-timeout/r1-verifier/proof.sh: line 58: 41776 Terminated: 15          python3 "$ROOT/stealth-check/server.py" "$ROOT/stealth-check/www" "$S/probe.log" "$WEB"
+
+cleanup: chrome left=0 server left=0

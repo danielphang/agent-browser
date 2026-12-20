@@ -1,0 +1,29 @@
+$ abx/abx/cli.py replaced by main's (git show 9ca14741:abx/abx/cli.py); cd abx && uv run pytest -q tests/test_move.py
+ abx/abx/cli.py | 9 ++-------
+ 1 file changed, 2 insertions(+), 7 deletions(-)
+....F...                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_scroll_after_hover_wheels_where_hover_left_the_pointer __________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1897/test_scroll_after_hover_wheels0')
+hoverable = <test_move.Hoverable object at 0x10b3acad0>
+
+    def test_scroll_after_hover_wheels_where_hover_left_the_pointer(tmp_path, hoverable):
+        """`hover` a row of a list in its own pane, then `scroll`: the wheel goes over that row with no move, so the pane
+        scrolls and a map beside it is not wheeled (evidence/issues/288-scroll-keep-pointer). So does the next scroll."""
+        moves, _ = pointer_input(tmp_path, hoverable, "hover", "e7")
+        rest = moves[-1]
+        assert 20 <= rest[0] <= 180 and 600 <= rest[1] <= 640
+        for px in ("600", "300"):
+            moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", px)
+>           assert moves == []
+E           assert [(119.0739914...7812302), ...] == []
+E             
+E             Left contains 66 more items, first extra item: (119.07399143107195, 616.7945793629056)
+E             Use -v to get more diff
+
+tests/test_move.py:198: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_where_hover_left_the_pointer
+1 failed, 7 passed in 2.12s
+exit=1

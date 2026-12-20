@@ -1,0 +1,106 @@
+$ git show --remerge-diff 62d3fe72 -- abx/tests stealth-check/t_abx.py DECISIONS.md
+commit 62d3fe721bd424a02ac46444ad029626ac5c37bd
+Merge: 788857b9 7b34b0c6
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 11:26:31 2026 -0800
+
+    Merge origin/main into issue/363-settings-saved-message (#363)
+    
+    Main's #44 (7b34b0c6) appends two pacing checks to ALL_CHECKS and reports
+    them as 233 and 234. Both sides' entries are kept, main's first, and
+    check_settings now reports 235 and 236, so test_it_check_ids.py finds no
+    index used twice. DECISIONS.md keeps both sides' entries, main's first.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/DECISIONS.md b/DECISIONS.md
+remerge CONFLICT (content): Merge conflict in DECISIONS.md
+index 0b39eb09..75b48bcb 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -3981,22 +3981,6 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+ - **Undo.** Close #397 and make the edits on a branch of their own.
+ 
+-<<<<<<< 788857b9 (test(stealth-check): r1 verifier evidence for the settings journey (#363))
+-## #363: the settings fixture's div switch draws its knob with a child element (2026-12-19, #363, burn-down loop 5, r1 coder)
+-- **What.** `stealth-check/www/settings.html` has three switches: a checkbox input with `role=switch`, a button with
+-  `role=switch` and `aria-checked`, and a styled `<div role=switch>`. The div draws its knob with a child `<span>`.
+-  A first draft drew the knob with `::after`. On that draft, `abx click` on the div switch exited 1 with
+-  `error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in 2 of 6 fresh loads,
+-  whenever the random click point fell on the knob. An open bug reports this error (#124): a hit on a CSS
+-  pseudo-element throws in `COVER_JS`.
+-- **Why.** The issue asks for no abx code, and its fixture names only "a styled `<div role=switch>`". A fix for the
+-  pseudo-element hit changes the click guard, which the workflow rates tier high, and it sits next to an open
+-  honeypot gap (#125). The settings checks stay gating and pass with the child-element knob.
+-- **Evidence.** `evidence/issues/363-settings-saved-message/r1-coder/after-knob/` (`settings-after.html`, the
+-  `::after` draft; `after-knob.txt`, the 6 loads).
+-- **Undo.** Once the pseudo-element bug (#124) is fixed, draw the knob with `.toggle::after` again
+-  (`after-knob/settings-after.html` has the CSS) and rerun t_abx.py.
+-=======
+ ## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
+ - **What.** After tests commit 8ad7668c, the branch changes test lines in two places
+   (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
+@@ -4025,4 +4009,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+ - **Evidence.** `evidence/issues/17-pacing-check/gates.txt`, `loop5-gatekeeper/spot-check.txt`,
+   `loop5-gatekeeper/rebased-tests.txt`, `loop5-gatekeeper/tests-diff-merge.txt`, `r2-review/verdict.json`.
+ - **Undo.** Close #398 and make the edits on a branch of their own.
+->>>>>>> 7b34b0c6 (feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44))
++
++## #363: the settings fixture's div switch draws its knob with a child element (2026-12-19, #363, burn-down loop 5, r1 coder)
++- **What.** `stealth-check/www/settings.html` has three switches: a checkbox input with `role=switch`, a button with
++  `role=switch` and `aria-checked`, and a styled `<div role=switch>`. The div draws its knob with a child `<span>`.
++  A first draft drew the knob with `::after`. On that draft, `abx click` on the div switch exited 1 with
++  `error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in 2 of 6 fresh loads,
++  whenever the random click point fell on the knob. An open bug reports this error (#124): a hit on a CSS
++  pseudo-element throws in `COVER_JS`.
++- **Why.** The issue asks for no abx code, and its fixture names only "a styled `<div role=switch>`". A fix for the
++  pseudo-element hit changes the click guard, which the workflow rates tier high, and it sits next to an open
++  honeypot gap (#125). The settings checks stay gating and pass with the child-element knob.
++- **Evidence.** `evidence/issues/363-settings-saved-message/r1-coder/after-knob/` (`settings-after.html`, the
++  `::after` draft; `after-knob.txt`, the 6 loads).
++- **Undo.** Once the pseudo-element bug (#124) is fixed, draw the knob with `.toggle::after` again
++  (`after-knob/settings-after.html` has the CSS) and rerun t_abx.py.
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index ceb13353..3dacb8ae 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -634,15 +634,12 @@ ALL_CHECKS = [
+     "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+     "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+     "opener with the picked seat, and no page was added (#146)",
+-<<<<<<< 788857b9 (test(stealth-check): r1 verifier evidence for the settings journey (#363))
++    "pacing: back-to-back acts on one site wait (waited_s > 0)",
++    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+     "settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), then "
+     "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
+     "change in #saved, 3 of 3 fresh loads per switch (#363)",
+     "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+-=======
+-    "pacing: back-to-back acts on one site wait (waited_s > 0)",
+-    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+->>>>>>> 7b34b0c6 (feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44))
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1755,7 +1752,7 @@ def check_settings():
+             runs.append({"switch": name, "exits": [x.code for x in (o, s, c, a, v, w, t)],
+                          "before": states(s.out, name), "after": states(a.out, name),
+                          "wait": [w.line1, round(w.secs, 2)], "stored": stored in t.out})
+-    check(ALL_CHECKS[233], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
++    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+                                and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
+                                and r["wait"][1] < 1 and r["stored"] for r in runs),
+           f"runs={runs}", "#363 settings journey")
+@@ -1763,7 +1760,7 @@ def check_settings():
+     s = abx("snapshot")
+     c = abx("click", ref(s.out, "switch", switches["weekly"]) or "e0")
+     w = abx("wait", "--text", "Saved", "--timeout", "3")
+-    check(ALL_CHECKS[234], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
++    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+           f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
+           "#363 settings journey")
+ 
+exit=0

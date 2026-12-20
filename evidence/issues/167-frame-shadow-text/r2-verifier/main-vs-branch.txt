@@ -1,0 +1,38 @@
+#167 r2 verifier: main's code (9a22d50 abx/abx/cli.py + page.py; every other abx/abx file is identical) vs branch HEAD
+9ed4cf1, same machine, Chrome 158 throwaway profiles on 9335, local pages on 127.0.0.1:8773 only, screen locked
+(screen-state-*.txt). Trees: `git archive HEAD` twice, main's two files put back in one (harness/README.txt).
+Decision written before running: blocking if main does better on any row where both trees do the same work; noise
+floor = page gaps of ~250-350 ms that main shows in 1 of 5 trials with no abx AX read (r1 lag/main, rf1 bench S1).
+
+## A. r1-verifier's reproductions, unchanged script (repro/summary.txt, one run each)
+Every row: branch exit 0 where main times out (R1, R2, R3, R4 wait, R5 frame text, R6, R7 wait), or both equal.
+- V1 rows (heavy frameless page, R8): text 0.20/0.17/0.14 s main vs 0.21/0.17/0.15 s branch; wait 5 s: AX reads 0 vs 0.
+- V2 row (R7 wait never, 12 cross-site iframes, 5 s): attach 1 / 13, isolated worlds 1 / 13 (r1 head: 61 / 61).
+  Page and frame AX reads 0 / 65 (r1 head: 65): each listing still reads every frame's (light) AX tree once a second.
+
+## B. Heavy frameless page (lag/summary.txt, r1-verifier's lag167.py unchanged, 5 trials each)
+- 6 s wait for absent text: AX reads main [0,0,0,0,0] branch [0,0,0,0,0]; page-logged gaps > 250 ms in the wait:
+  main [0,0,1,0,0] (352 ms), branch [0,0,1,2,0] (359 ms; 326+259 ms). r1 head: 5-6 gaps, 4.5-4.8 s per wait.
+  Limiter of the remaining gaps: not abx's reads. No AX read; the branch's longest Runtime.evaluate round trip is
+  81 ms (main 70 ms) and abx's total evaluate time is 1.86 s vs 1.15 s over the five 6 s waits
+  (lag/evaluate-cost.txt: the branch evaluates FRAMES_SEEN_JS after each TEXT_JS miss, 47 vs 23 evaluates per wait).
+  Same size of gap as main's, inside the noise floor written above.
+- wait for text the page adds late: returned after it appeared main [0.09,0.164,0.109,0.161,0.096] s, branch
+  [0.199,0.371,0.084,0.163,0.196] s; AX reads 0 both. Ranges overlap; spread = 0.3 s poll phase (r1 head: 0.56-1.38 s).
+
+## C. Fix wave's own new paths (probe/summary.txt, harness/r2probe.py)
+- Frames listed by a running wait that then navigate (kept Tabs whose world died): same->same, cross->cross,
+  same->cross, cross->same: branch exit 0, 0.41-0.48 s after the navigation, 4/4; main times out 4/4.
+- A cross-site iframe added inside an existing same-origin frame (FRAMES_SEEN_JS on the top page cannot see it):
+  light page: branch 0.74 s after it is added; heavy page (~16 000 elements): 9.2-10.2 s (3/3), from the periodic
+  relisting after 9 x a ~1.05 s listing; main times out on all 4. Not a regression vs main; filed as new_issues.
+
+## D. Heavy page with one rendered iframe (coder's RF1, measured independently: heavyframe/, 3 trials each)
+- 6 s wait for absent text: page stall main [0,0,273] ms, branch [972,981,944] ms (one gap per wait, AX reads 2:
+  page + frame); `text` main 0.17-0.18 s without the frame's text, branch 1.30-1.32 s with it (text_prints_frame).
+  Ruling: not Severity (a). Main does not do the same work here (its `text` omits the frame, its `wait` cannot see
+  frame text at all); the cost is one AX read per listing, the read main's own `snapshot` makes (main cli.py:448), now
+  once per wait instead of once a second, which is the fix r1-verifier V1 asked for. Recorded in TELLS.md B14 and
+  DECISIONS.md #167 rf1 as accepted cost.
+
+Result: main does not do better than the branch on any row where both do the same work.

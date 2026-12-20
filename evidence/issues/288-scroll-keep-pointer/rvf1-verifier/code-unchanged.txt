@@ -1,0 +1,13 @@
+$ git rev-parse HEAD origin/issue/288-scroll-keep-pointer origin/main
+bbd5824a9b987ee50805560811bfa1116da00827
+bbd5824a9b987ee50805560811bfa1116da00827
+9ca14741fad34bd6aeffca028948a0f3618b88e2
+$ git merge-base --is-ancestor origin/main HEAD
+exit=0
+
+$ git diff --stat d60740b6 HEAD -- . ':(exclude)evidence'   (d60740b6 = code the r3 verifier ran t_abx.py and main-vs-branch on)
+ skills/browser/SKILL.md | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+exit=0
+$ git diff --stat d60740b6 HEAD -- . ':(exclude)evidence' ':(exclude)skills/browser/SKILL.md'   (empty = no code/test/page change)
+exit=0

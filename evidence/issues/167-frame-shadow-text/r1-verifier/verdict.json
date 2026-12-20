@@ -1,0 +1,89 @@
+{
+ "stage": "issue-167-verify",
+ "round": 1,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 167",
+  "gh issue view 209",
+  "gh issue view 149",
+  "git diff 9a22d50..d52c862 (abx/abx/cli.py, abx/abx/page.py, stealth-check/www/*, TELLS.md, DESIGN-abx.md, skills/browser/SKILL.md, DECISIONS.md)",
+  "git diff 9a22d50 694f6d7 -- abx/tests stealth-check/t_abx.py",
+  "abx/abx/cdp.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/t_abx.py (abx(), check_wait_popup)",
+  "stealth-check/server.py",
+  "stealth-check/www/waitpopup.html",
+  "evidence/issues/167-frame-shadow-text/INTENT.md",
+  "evidence/issues/167-frame-shadow-text/REPORT.md",
+  "evidence/issues/167-frame-shadow-text/r1-coder/verdict.json"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at d52c862: 536 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py on the branch, two runs: all 5 #167 checks PASS in both (120 PASS each); the one FAIL in each run is a known flake that passes in the other run and on main's code: #164 RV1 (#209 key-window mechanism) in run 1, #34 popup-during-wait (#149: the popup page was never requested, headers.jsonl) in run 2; neither touches code this diff changes",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "tests untouched after the tests commit 694f6d7 (empty diff to d52c862); the tests commit only adds lines vs 9a22d50 (101+1+52, 0 removed), so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof (Done-when): frames.html wait --text on each frame's text exits 0 (0.1 s); a late cross-site iframe and late same-origin frame text exit 0 in 1.4 s / 0.2 s; shadow.html wait --text on shadow and nested shadow text exits 0 within the 1.5 s render delay; text prints frame text under each `- iframe` line and shadow text without CSS; also an iframe inside an open shadow root (v-shadowframe.html). Main's code: every one of these waits times out",
+   "result": "pass",
+   "evidence": "proof.txt"
+  },
+  {
+   "name": "main-vs-branch regression run (repro/, lag/, integration-main.txt): main does better on a heavy frameless page: wait returns 0.56-1.38 s after page text appears (main 0.05-0.24 s) and the page's main thread is frozen 4.5-4.8 s of a 6 s wait (main 0 ms), 5 trials each",
+   "result": "fail",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "focus checks (launch restore, no focus steal, restore after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state-integration.txt, screen-state-integration-2.txt, screen-state-integration-main.txt show com.apple.loginwindow; t_abx lists them NOT-EXERCISED. The diff touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "V1",
+   "severity": "blocking",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py cmd_wait (relist via listed_frames) and cmd_text; Run.listed_frames",
+   "claim": "Severity (a): main does better on the same reproduction. `wait --text` takes a full Accessibility.getFullAXTree of the page about once a second for as long as the page's own text misses, even on a page with no iframe. On v-heavy2.html (~16 000 elements, no iframe) each read takes 977-1142 ms (n=47, median 1028) on the renderer main thread, so reads run nearly back to back: in a 6 s wait for absent text the page's main thread is frozen 4.5-4.8 s (5-6 gaps of 0.9-1.0 s; 5/5 trials; main: 0 gaps, 5/5), every gap overlapping one abx AX read (26/26), and page polls drop from 23 to 7. When the page itself adds the awaited text, wait returns 0.56-1.38 s after it appears vs 0.05-0.24 s on main (5 trials each, ranges do not overlap). `text` on the same page goes 0.15 s -> 1.22-1.26 s (3 runs each) with one ~1 s freeze per call. The issue's proposed fix required that pages without frames cost nothing more; DECISIONS.md #167 says listing once a second 'bounds the AX reads', which does not hold once a read takes ~1 s. The freezes are page-visible (a page can time its own event loop); TELLS.md has no row for AX-read stalls.",
+   "evidence": "main-vs-branch.txt section B; lag/branch/results.json, lag/main/results.json, lag/branch/alignment.txt; repro/branch/results.json and repro/main/results.json rows 'R8 ...'",
+   "reproduced": true,
+   "fix": "Skip the AX listing when the document has no frame: a check in the isolated world that walks the document and its open shadow roots for iframe/frame elements, as TEXT_JS already walks them (prove it with an iframe inside a shadow root, harness/pages/v-shadowframe.html); and in wait, do not re-take the full AX read every second: relist only when that in-page frame count changes (or reuse frame Tabs), so a heavy page with one widget iframe is not frozen either. Add a unit test that wait and text send no Accessibility.getFullAXTree on a page with no frame, and record the AX-read stall in TELLS.md."
+  },
+  {
+   "id": "V2",
+   "severity": "should-fix",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py cmd_wait -> read_frames (new frame Tabs per listing)",
+   "claim": "Each relisting attaches anew to every out-of-process frame and creates a new isolated world in every frame, and none is released until the command ends. In a 5 s wait for absent text on a page with 12 cross-site iframes: 61 Target.attachToTarget, 61 Page.createIsolatedWorld, 65 AX reads, 223 Runtime.evaluate (main: 1, 1, 0, 20). This grows linearly with --timeout (a 60 s wait would make ~720 sessions and worlds). The coder's C3 called it unmeasured; this is the measurement. Not page-visible as far as known.",
+   "evidence": "repro/branch/results.json and repro/main/results.json row 'R7 wait never (5 s)'; repro/branch/cdp.jsonl",
+   "reproduced": true,
+   "fix": "Keep the frame Tabs keyed by frame id across listings in one wait (the V1 fix may remove most relistings anyway)."
+  },
+  {
+   "id": "V3",
+   "severity": "nit",
+   "lens": "readability",
+   "location": "abx/abx/page.py TEXT_JS (block text wrapped in '\\n' + t + '\\n')",
+   "claim": "Shadow text comes out with runs of empty lines: on v-slot.html `text` prints 'Unfilled fallback shows', three empty lines, then 'Shadow inline bold and italic words' (the hidden <p>s still add their '\\n' separators). Content is right: no fallback of a filled slot, no display:none or visibility:hidden text, no CSS, slotted light text once.",
+   "evidence": "repro/branch/transcript.txt block '$ abx text' after v-slot.html",
+   "reproduced": true,
+   "fix": "Collapse runs of blank lines in the shadow part (e.g. replace /\\n{3,}/g with '\\n\\n') or join non-empty pieces only."
+  }
+ ],
+ "summary": "The Done-when holds: on local pages `wait --text` finds text only in a same-origin iframe, a cross-site iframe, an iframe the page adds 1.5 s late, an iframe inside an open shadow root, and open/nested shadow roots, exiting 0 within the render delay where main's code times out; `text` prints each frame's text under its `- iframe` line and shadow text without CSS (proof.txt; t_abx #167 checks PASS in two branch runs and FAIL on main's code). Unit 536 passed; the tests commit only adds lines; no CDP method outside the allowlist in real traffic (repro/*/cdp-methods.txt); a page navigating every 250 ms during wait times out cleanly, no crash. Blocking V1: the frame listing takes a full AX read about once a second even on frameless pages, which on a ~16 000-element page freezes the page's main thread 4.5-4.8 s of each ~6.7 s wait (main 0 ms) and makes wait return 0.56-1.38 s after page text appears (main 0.05-0.24 s) (5 trials each, limiter = Accessibility.getFullAXTree ~1 s on the renderer main thread, alignment 26/26). Should-fix V2: per-listing re-attach and new isolated worlds grow with the timeout (61 each in 5 s on 12 frames). Integration FAILs outside #167 are the known flakes #209 and #149 (flakes.txt). Focus checks not exercised (screen locked)."
+}

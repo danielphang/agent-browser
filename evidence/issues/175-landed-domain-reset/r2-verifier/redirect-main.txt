@@ -1,0 +1,34 @@
+$ python3 r1-verifier/e2e_redirect.py --abx <main 8027dd3 git-archive>/abx --cdp 9362 --pa 8805 --pb 8807 --label main-redirect
+$ abx open http://r.localhost:8805/   [t0=1796492103.098 t1=1796492107.893 took=4.8s exit=0]
+--- stdout
+ok
+url=http://[::1]:8807/go title=B 429
+backoff: HTTP 429 from ::1; the next act there waits 134s
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r2/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r2/main/abx
+Installed 7 packages in 6ms
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 121.6, '::1': 134.2}
+
+$ abx open http://r.localhost:8805/   [t0=1796492107.893 t1=1796492230.941 took=123.0s exit=0]
+--- stdout
+ok
+url=http://[::1]:8807/go title=B 200
+--- stderr
+paced: waiting 121.5s
+--- pacing.json backoff={} next-minus-t1={'r.localhost': 3.0, '::1': 11.2}
+
+$ abx open http://r.localhost:8805/   [t0=1796492230.941 t1=1796492235.377 took=4.4s exit=0]
+--- stdout
+ok
+url=http://[::1]:8807/go title=B 429
+backoff: HTTP 429 from ::1; the next act there waits 141s
+--- stderr
+paced: waiting 2.9s
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 141.5, '::1': 130.9}
+
+b-server document hits: [(1796492106.567, '/go', 429), (1796492229.588, '/go', 200), (1796492234.026, '/go', 429)]
+SUMMARY main-redirect: 429 waits=[134, None, 141]; streak after={'r.localhost': 1, '::1': 1}; third act's 429 (first after a 200) waits 120-144 s: PASS
+exit=0

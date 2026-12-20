@@ -90,6 +90,10 @@ class FakeTab(page.Tab):
     async def location(self):
         return URL, "Select page"
 
+    async def eval(self, expr):
+        assert expr == cli.DOC_JS, expr
+        return [1.0, 200]
+
 
 class ChromeTab(FakeTab):
     """Blink's type-ahead (third_party/blink/renderer/core/html/forms/type_ahead.cc), on a clock advanced by sleeps:
@@ -134,7 +138,7 @@ def run_select(monkeypatch, tab, option):
     monkeypatch.setattr(cli.Run, "settle", settle)
     monkeypatch.setattr(page.asyncio, "sleep", tab.sleep if isinstance(tab, ChromeTab) else no_sleep)
     run = cli.Run(cli.parser().parse_args(["select", "e4", option]), {"ABX_HOME": "/nonexistent"})
-    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
+    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
     try:
         asyncio.run(run.cmd_select())
         return run.lines, None

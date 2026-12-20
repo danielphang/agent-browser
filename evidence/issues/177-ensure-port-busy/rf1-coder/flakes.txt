@@ -1,0 +1,32 @@
+# rf1 coder integration runs at bcd4ccb (3) and main e794d31 (1): every FAIL, and the same check's result in the other runs
+
+## integration.txt: # integration at bcd4ccb; screen: bundleID="com.apple.loginwindow"
+SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latef
+
+## integration-rerun.txt: # integration rerun at bcd4ccb after the known #209 flake in integration.txt; screen: bund
+SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latef
+
+## integration-run3.txt: # integration run 3 at bcd4ccb, after main passed in integration-main.txt; screen: bundleI
+SUMMARY: 132 PASS, 1 FAIL, 5 not exercised, 252 INFO; exit 1
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.5s) new tab=False; wait exit=0 (5
+
+## integration-main.txt: # integration on main e794d31 (git archive into scratch), same machine minutes after the b
+SUMMARY: 133 PASS, 0 FAIL, 5 not exercised, 252 INFO; exit 0
+
+## check 'a focusable icon that focuses its field 100 ms after the click' (#164 V1; open flake #209)
+integration-main.txt:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1
+integration-rerun.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line
+integration-run3.txt:PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1
+integration.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok'
+
+## check 'tab the page opened during `wait --text` is adopted' (#34; open flake #149)
+integration-main.txt:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.5s) new tab=False; wai
+integration-main.txt:INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=False  [#34; DECISIONS Known gaps (measured)]
+integration-rerun.txt:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wa
+integration-rerun.txt:INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=False  [#34; DECISIONS Known gaps (measured)]
+integration.txt:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exi
+integration.txt:INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=False  [#34; DECISIONS Known gaps (measured)]
+integration-run3.txt:FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.5s) new tab=False; wai
+integration-run3.txt:INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=False  [#34; DECISIONS Known gaps (measured)]

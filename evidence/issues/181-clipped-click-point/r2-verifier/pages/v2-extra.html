@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><title>v2-extra</title>
+<style>
+ /* r2 verifier, #181: two layouts that exercise the rf1 fix wave's own change beyond the r1 findings.
+    #side clips only its y axis (overflow-y:clip, overflow-x stays visible): its absolute flyout hangs to the right,
+    fully visible. The mirror of r1's F3 (overflow-x:clip header, dropdown below).
+    #outer scrolls; below its fold sits #mid, a box that clips and does not scroll, holding #inner, which scrolls;
+    "Nested deep" sits below #inner's fold. Two wheel rows with a non-wheel clip between them. */
+ body{font-family:-apple-system,sans-serif;margin:10px}
+ #side{position:relative;overflow-y:clip;height:60px;width:120px;background:#ddd}
+ #fly{position:absolute;left:120px;top:0;width:160px;background:#fff;border:1px solid #999;padding:6px}
+ #outer{margin-top:16px;height:200px;width:320px;overflow-y:auto;border:1px solid #999}
+ #mid{height:180px;overflow:hidden;border:1px solid #c66}
+ #inner{height:180px;overflow-y:auto}
+ #inner p,#outer>p{height:36px;margin:0}
+</style>
+<body>
+<div id=side>Side<div id=fly><a id=flyout href="#fly">Flyout item</a></div></div>
+<div id=outer>
+<p>outer 1</p><p>outer 2</p><p>outer 3</p><p>outer 4</p><p>outer 5</p><p>outer 6</p><p>outer 7</p>
+<div id=mid><div id=inner>
+<p>inner 1</p><p>inner 2</p><p>inner 3</p><p>inner 4</p><p>inner 5</p><p>inner 6</p><p>inner 7</p><p>inner 8</p>
+<p><a id=ndeep href="#ndeep">Nested deep</a></p>
+</div></div>
+<p>outer 8</p>
+</div>
+<div style="height:120px"></div>
+<script>
+ document.addEventListener('click', ev => { if (ev.target.closest('a')) ev.preventDefault(); });
+</script>
+<script src=probe.js></script>
+</body>

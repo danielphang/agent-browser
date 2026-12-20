@@ -1,0 +1,44 @@
+{
+  "stage": "issue-166-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 166 (json: title, body, comments)", "gh pr view 213 (title, body: 35 lines)",
+    "git diff origin/main...HEAD (f56745b) for DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/cli.py, abx/tests/test_challenge_count.py, stealth-check/t_abx.py",
+    "abx/abx/cli.py:180-300 (Run init/main/close/attach/act), 334-357 (check_challenge), 446-457 (cmd_snapshot)",
+    "abx/abx/page.py:359-392 (Tab, isolated world per frame), 407-430 (Tab.read, Tab.challenge)",
+    "abx/abx/pace.py:23-30 (domain_of, pace_skipped), 140-153 (Pacer._mult, challenge)",
+    "stealth-check/t_abx.py:411-418, 615-655, 1300-1315",
+    "skills/browser/SKILL.md, README.md (grep: no pacing-multiplier text that the change makes wrong)",
+    "evidence/.../REPORT.md", "evidence/.../r3-verifier/{verdict.json,unit.txt,proof-unit.txt,repro-branch.txt,integration-rerun.txt}"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD f56745b (clean tree): 527 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 3c1f1bc: 0 removed or changed lines (60 added, test_challenge_count.py only); no merge commits; origin/main 8495ad2 (ls-remote) is the merge-base; test_allowlist.py untouched and no new CDP call in the abx/abx diff; no ruling needed", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (Done-when) read from raw files, not re-run here: unit 7/7 (open + 2 snapshots 2.0, new document 4.0, 127.0.0.1 and ABX_PACE=0 1.0) in r3-verifier/proof-unit.txt; real Chrome [::1] open + snapshot pacing.json mult=2.0 (S1), 127.0.0.1 and ABX_PACE=0 no mult (S2, S3) in r3-verifier/repro-branch.txt; t_abx.py #166 checks PASS at lines 101-103 of r3-verifier/integration-rerun.txt (116/0/3)", "result": "pass", "evidence": "../r3-verifier/repro-branch.txt"}
+  ],
+  "findings": [
+    {"id": "RV1-1", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/cli.py:341-357",
+     "claim": "check_challenge walks the looked-at tabs twice: once for tab.challenge() (title + FRAMES_JS), then, while challenge_doc is set, again for a DOC_JS read per tab. Line 345 also uses the for-loop variable `tab` after `break` to mean 'the tab that showed the challenge', so a reader has to trace the leaked loop variable. The same `(await tab.read(DOC_JS, [None, 0], 0))[0]` expression now appears three times (cli.py:267, 345, 355). Behaviour is correct; this is reader load and one extra isolated-world eval per looked tab (the cost r3-verifier V3-2 notes).",
+     "evidence": "cli.py:341-345 (`for tab in looked: if kind := await tab.challenge(): break` then `doc = (await tab.read(DOC_JS, ...))`); cli.py:353-357 second loop",
+     "reproduced": true,
+     "fix": "Optional: have Tab.challenge read performance.timeOrigin in the same eval it already makes ([document.title, FRAMES_JS, performance.timeOrigin]) and return (kind, doc); one loop then yields the counted doc and the looked-at docs, the second loop and its extra evals go away, and no loop variable leaks. Same isolated-world Runtime.evaluate, no new CDP method."},
+    {"id": "RV1-2", "severity": "nit", "lens": "readability",
+     "location": "abx/abx/cli.py:335-339; DESIGN-abx.md:230-238",
+     "claim": "The check_challenge docstring restates DESIGN-abx.md's Pacing paragraph almost clause for clause (once per showing, new document, cleared-and-returned, unreadable identity, act's look blind to frames, other tab, pacing off). Two prose copies of one rule must now be kept in sync; the next change to the rule will likely update one.",
+     "evidence": "cli.py:335-339 vs DESIGN-abx.md 'A challenge counts once per showing (#166) ...' paragraph",
+     "reproduced": true,
+     "fix": "Shorten the docstring to the contract (exit 3 every look; counts once per showing, see DESIGN-abx.md Pacing) and keep the case list in DESIGN only."},
+    {"id": "RV1-3", "severity": "nit", "lens": "evidence",
+     "location": "evidence/issues/166-challenge-once-per-document/REPORT.md",
+     "claim": "REPORT.md's tables stop at rf2-coder: the final verifier round (r3-verifier, gate pass at d944f3b) and this review are not in it, so the report the PR links does not show the last verifier's runs on the final code.",
+     "evidence": "REPORT.md has sections r1-coder, r1-verifier, rf1-coder, r2-verifier, rf2-coder only; r3-verifier/verdict.json exists",
+     "reproduced": true,
+     "fix": "Regenerate with `python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/166-challenge-once-per-document` before merge."}
+  ],
+  "summary": "Correct and scoped to the issue. check_challenge (cli.py:334-357) counts a challenge once per showing keyed on the challenged document's performance.timeOrigin via the existing DOC_JS isolated-world read, skips the count where pace_skipped (judged on the page URL), keeps the challenge line and exit 3 on every look, and forgets challenge_doc only when a look reads the counted document and finds no challenge, so the V1 (SPA re-challenge) and R2-1 (frame captcha + blind act) cases hold. Traced the edge paths: unreadable identity stores None and counts (errs slower, D7); attach() on a lost tab resets state; frame Tabs evaluate in their own frame's isolated world (page.py:385), so a frame's doc is its own. No new CDP method (allowlist untouched, no new send in the diff), so no new tell. Tests drive whole commands through Run.main + Run.close on a fake Chrome and assert exit codes and the pacing multiplier, i.e. observable behaviour; each was shown red then green and the mutations pin each branch except the frame-tab half of the forgetting loop (already V3-1). Tests diff after 3c1f1bc is additions only. Docs updated where behaviour changed (DESIGN-abx.md Pacing and Challenge, TELLS D7, DECISIONS.md with the global-multiplier decision); SKILL.md/README need no change since the agent sees the same output. Evidence opened: r3-verifier unit 527 passed, proof-unit 7/7, repro S1 mult=2.0 / S2-S3 none, integration-rerun 116/0/3 with the three #166 checks PASS. Unit suite re-run here at f56745b: 527 passed. Three nits only (double tab walk and leaked loop variable, docstring duplicating DESIGN, REPORT.md missing r3). Principles: minimize-reader-load shaped RV1-1 (one walk instead of two, no leaked loop variable) and RV1-2 (state the rule once); test-behavior-not-implementation was the lens for accepting the tests (CLI in, exit code and pacing.json out)."
+}

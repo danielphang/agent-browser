@@ -1,0 +1,16 @@
+# main's abx code (f988e02ebaa5ced509aefa1a678f2e40dd3df470) with the branch's test_frames/select/snapshot/type/stale_ref.py; PYTHONDONTWRITEBYTECODE=1
+$ uv run pytest -q -p no:cacheprovider tests/test_frames.py tests/test_select.py tests/test_snapshot.py tests/test_type.py tests/test_stale_ref.py
+FAILED tests/test_frames.py::test_snapshot_records_frames_for_later_acts - Ke...
+FAILED tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state
+FAILED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[click]
+FAILED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[hover]
+FAILED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[type]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[click]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[hover]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[type]
+FAILED tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[page]
+FAILED tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame]
+FAILED tests/test_stale_ref.py::test_ref_still_clicks_after_a_click_that_only_replaced_the_url
+FAILED tests/test_stale_ref.py::test_refs_are_refused_while_the_page_identity_cannot_be_read
+12 failed, 160 passed in 21.61s
+[exit 1]

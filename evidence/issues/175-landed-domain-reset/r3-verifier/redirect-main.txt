@@ -1,0 +1,34 @@
+$ python3 r1-verifier/e2e_redirect.py --abx <origin/main b4c1679 git-archive>/abx --cdp 9374 --pa 8843 --pb 8845 --label main-redirect
+$ abx open http://r.localhost:8843/   [t0=1796493334.942 t1=1796493339.695 took=4.8s exit=0]
+--- stdout
+ok
+url=http://[::1]:8845/go title=B 429
+backoff: HTTP 429 from ::1; the next act there waits 126s
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r3/main/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r3/main/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v175r3/main/abx
+Installed 7 packages in 6ms
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 122.5, '::1': 125.9}
+
+$ abx open http://r.localhost:8843/   [t0=1796493339.695 t1=1796493463.532 took=123.8s exit=0]
+--- stdout
+ok
+url=http://[::1]:8845/go title=B 200
+--- stderr
+paced: waiting 122.3s
+--- pacing.json backoff={} next-minus-t1={'r.localhost': 4.7, '::1': 4.7}
+
+$ abx open http://r.localhost:8843/   [t0=1796493463.532 t1=1796493469.594 took=6.1s exit=0]
+--- stdout
+ok
+url=http://[::1]:8845/go title=B 429
+backoff: HTTP 429 from ::1; the next act there waits 131s
+--- stderr
+paced: waiting 4.6s
+--- pacing.json backoff={'r.localhost': 1, '::1': 1} next-minus-t1={'r.localhost': 125.5, '::1': 131.0}
+
+b-server document hits: [(1796493338.363, '/go', 429), (1796493462.232, '/go', 200), (1796493468.279, '/go', 429)]
+SUMMARY main-redirect: 429 waits=[126, None, 131]; streak after={'r.localhost': 1, '::1': 1}; third act's 429 (first after a 200) waits 120-144 s: PASS
+exit=0

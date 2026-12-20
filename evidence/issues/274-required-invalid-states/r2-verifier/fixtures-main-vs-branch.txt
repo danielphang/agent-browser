@@ -1,0 +1,13 @@
+# format_snapshot of every captured AX fixture, main ce6ca774 vs branch b79b86ae; script r1-verifier/fixtures.py
+$ uv run --project <main abx> python r1-verifier/fixtures.py abx/tests > fx-main
+exit 0
+$ uv run --project abx python r1-verifier/fixtures.py abx/tests > fx-branch
+exit 0
+$ wc -l; cmp
+      78
+      78
+===== ax_dates.json
+===== ax_fields.json
+===== ax_roles.json
+byte-identical
+cmp exit 0

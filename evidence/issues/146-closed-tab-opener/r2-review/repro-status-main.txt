@@ -1,0 +1,10 @@
+$ PYTHONPATH=<git archive origin/main abx/abx> uv run pytest -q -s repro_status.py   (origin/main 826c34a)
+# module check, run from the scratch dir so cwd does not shadow PYTHONPATH:
+abx.cli from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx/abx/cli.py | has TabClosed: False
+OUT ["ok", "settle: timeout", "url=? (page still loading; run snapshot)"]
+FROW {"ts": 1796578454.324034, "agent": "shopper", "command": "press", "args": {"dialog": "dismiss", "key": "Enter"}, "domain": "site.test", "waited_s": 0, "cap": null, "duration_s": 25.66, "result": "ok", "url": "", "status": null}
+E       AssertionError: assert (0 == 0 and 'closed tab: http://site.test/picker' in ['ok', 'settle: timeout', 'url=? (page still loading; run snapshot)'])
+        print("ROW", json.dumps(press))
+E       assert None == 404
+2 failed in 51.48s
+exit=1

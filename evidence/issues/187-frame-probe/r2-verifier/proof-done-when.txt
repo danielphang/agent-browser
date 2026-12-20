@@ -1,0 +1,33 @@
+$ python3 -I ../r1-verifier/proof_frames.py integration   (cwd r2-verifier; run at HEAD 25f6225d)
+probe lines=684 page loads=40 frame.html loads=8 frame.html lines=80
+- pid=0msmlaob f='sameTyped' clicks=[('b', 40, 1), ('f', 57, 1)] f-keydowns=10 inputs=16
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=uambuhyv f='crossTyped' clicks=[('b', 8, 1), ('f', 16, 1)] f-keydowns=11 inputs=17
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=s05xg9up f='(no text typed)' clicks=[] f-keydowns=0 inputs=0
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=050ny07h f='(no text typed)' clicks=[] f-keydowns=0 inputs=0
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=ftwbt61p f='(no text typed)' clicks=[] f-keydowns=0 inputs=0
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=1nkpvel0 f='(no text typed)' clicks=[] f-keydowns=0 inputs=0
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=jejsp9xs f='(no text typed)' clicks=[] f-keydowns=0 inputs=0
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+- pid=r6u1shhz f='(no text typed)' clicks=[] f-keydowns=0 inputs=0
+    webdriver false (A1)=ok, no cdpNow/cdpEver (B1)=ok, no untrusted (C1)=ok, no globals (B2)=ok, hidden/unfocused 0 (B5)=ok, scrollNoWheel 0 (C7/C11)=ok, mousedown buttons==1=ok, zeroMoves 0 (C10)=ok, A4=ok, A11 ctx diff []=ok, B3 hooked>=10 foreign 0=ok
+rows from both frame documents with clicks on b and f=ok
+  PASS  frames: the same-origin and the cross-site iframe documents each post probe rows showing abx's clicks and keys  (lists /frame.html: False)
+  PASS  probe: webdriver false everywhere  (lists /frame.html: False)
+  PASS  probe: no cdpNow/cdpEver  (lists /frame.html: False)
+  PASS  probe: no untrusted input  (lists /frame.html: False)
+  PASS  probe: no automation globals  (lists /frame.html: False)
+  PASS  probe: no input while hidden/unfocused (B5)  (lists /frame.html: True)
+  PASS  probe: no scroll without wheel (C7/C11)  (lists /frame.html: False)
+  PASS  probe: every mousedown preceded by >=10 moves, buttons==1  (lists /frame.html: False)
+  PASS  probe: never a mousemove at (0,0) (C10)  (lists /frame.html: False)
+  PASS  probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications consistent  (lists /frame.html: False)
+  PASS  probe: iframe and worker agree with the main frame (A11)  (lists /frame.html: True)
+  PASS  probe: no foreign stack frames in hooked DOM APIs (B3)  (lists /frame.html: True)
+RESULT: Done-when holds
+[exit 0]

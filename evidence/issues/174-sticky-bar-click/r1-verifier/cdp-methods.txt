@@ -1,0 +1,6 @@
+$ git diff origin/main -- abx/abx | grep -E "^\+" | grep -oE "\"[A-Z][A-Za-z]+\.[a-zA-Z]+\"" | sort -u   (CDP method names on added lines)
+(end)
+$ git diff origin/main --stat -- abx/tests/test_allowlist.py
+(empty = allowlist unchanged)
+$ grep -c "test_allowlist" unit run:
+12:618 passed in 41.34s

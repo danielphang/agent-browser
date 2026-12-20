@@ -1,0 +1,11 @@
+$ HEAD d944f3b
+$ cd abx && uv run pytest -v tests/test_challenge_count.py
+tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again PASSED [ 14%]
+tests/test_challenge_count.py::test_a_new_challenge_document_counts_again PASSED [ 28%]
+tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[127.0.0.1] PASSED [ 42%]
+tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[ABX_PACE=0] PASSED [ 57%]
+tests/test_challenge_count.py::test_a_challenge_whose_document_cannot_be_read_counts PASSED [ 71%]
+tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again PASSED [ 85%]
+tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it PASSED [100%]
+============================== 7 passed in 7.29s ===============================
+[exit 0]

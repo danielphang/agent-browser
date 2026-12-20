@@ -139,6 +139,59 @@ def test_zero_length_move_does_not_crash():
     assert p[0][2] == 0 and math.hypot(p[-1][0] - 400, p[-1][1] - 300) <= 0.5
 
 
+# ---- viewport (#183) -------------------------------------------------------
+VIEW = (1280, 800)
+
+
+def near_edge(edge, r):
+    """A random point 1-45 px in from one edge of VIEW (0 top, 1 right, 2 bottom, 3 left), anywhere along it."""
+    w, h = VIEW
+    d = r.uniform(1, 45)
+    return [(r.uniform(1, w - 1), d), (w - d, r.uniform(1, h - 1)), (r.uniform(1, w - 1), h - d),
+            (d, r.uniform(1, h - 1))][edge]
+
+
+def test_paths_between_edge_points_stay_inside_viewport():
+    r = random.Random(183)
+    for i in range(2000):
+        edge = i % 4
+        a, b = near_edge(edge, r), near_edge(edge if r.random() < 0.75 else r.randrange(4), r)
+        for x, y, _ in human.mouse_path(a, b, r.uniform(20, 200), r, viewport=VIEW):
+            assert 0 <= x < VIEW[0] and 0 <= y < VIEW[1], (i, a, b, (x, y))
+
+
+def test_top_bar_path_still_curves_inside_viewport():
+    a, b = (180, 30), (1080, 30)
+    devs = []
+    for r in rngs():
+        p = human.mouse_path(a, b, 60, r, viewport=VIEW)
+        assert all(0 <= y < VIEW[1] for _, y, _ in p)
+        devs.append(max(perp_dev((x, y), a, b) for x, y, _ in p))
+    assert min(devs) >= 2 and statistics.median(devs) >= 0.02 * math.dist(a, b), "the bow flips, it is not dropped"
+    assert len({round(v, 1) for v in devs}) > 30
+
+
+def test_zero_length_move_is_one_point():
+    for r in rngs():
+        assert human.mouse_path((400, 300), (400, 300), 50, r) == [(400, 300, 0.0)]
+        assert human.mouse_path((400, 300), (400, 300), 50, r, viewport=VIEW) == [(400, 300, 0.0)]
+
+
+def test_top_bar_bow_as_large_as_mid_screen():
+    def median_bow(row):
+        a, b = (180, row), (1080, row)
+        return statistics.median(max(perp_dev((x, y), a, b) for x, y, _ in human.mouse_path(a, b, 60, r, viewport=VIEW))
+                                 for r in rngs())
+    assert median_bow(30) >= 0.9 * median_bow(400), "near an edge the bow changes side, not size"
+
+
+def test_path_in_a_short_viewport_flattens_to_stay_inside():
+    short = (1400, 200)
+    for r in rngs():
+        for x, y, _ in human.mouse_path((50, 100), (1350, 100), 60, r, viewport=short):
+            assert 0 <= x < short[0] and 0 <= y < short[1], (x, y)
+
+
 def test_hold_40_to_140_ms():
     hs = [human.hold_ms(r) for r in rngs()]
     assert all(40 <= h <= 140 for h in hs)
@@ -313,6 +366,162 @@ def test_press_with_modifiers():
 def test_press_unknown_raises(bad):
     with pytest.raises(ValueError):
         human.press_key_events(bad)
+
+
+# #169: Chrome on a Mac sends, with a key's down, the editing commands macOS binds to the chord (Cocoa's standard key
+# bindings, as Playwright's macEditingCommands lists them); Blink scrolls and moves the caret by them, so a Cmd chord
+# sent without them does nothing.
+def _main_down(spec):
+    code = PRESS[spec.split("+")[-1]][1]
+    return next(e for e in human.press_key_events(spec) if e["code"] == code and e["type"] != "keyUp")
+
+
+@pytest.mark.parametrize("spec, commands", [
+    ("Meta+ArrowUp", ["moveToBeginningOfDocument"]), ("Meta+ArrowDown", ["moveToEndOfDocument"]),
+    ("Meta+ArrowLeft", ["moveToLeftEndOfLine"]), ("Meta+ArrowRight", ["moveToRightEndOfLine"]),
+    ("Meta+Backspace", ["deleteToBeginningOfLine"]),
+    ("Shift+Meta+ArrowUp", ["moveToBeginningOfDocumentAndModifySelection"]),
+    ("Meta+Shift+ArrowUp", ["moveToBeginningOfDocumentAndModifySelection"]),
+    ("Alt+ArrowLeft", ["moveWordLeft"]), ("Alt+Backspace", ["deleteWordBackward"]),
+    ("Alt+ArrowUp", ["moveBackward", "moveToBeginningOfParagraph"]),
+    ("Alt+Shift+ArrowRight", ["moveWordRightAndModifySelection"]),
+    ("Control+ArrowLeft", ["moveToLeftEndOfLine"]), ("Alt+Control+Backspace", ["deleteWordBackward"]),
+    ("ArrowUp", ["moveUp"]), ("Backspace", ["deleteBackward"]), ("Home", ["scrollToBeginningOfDocument"]),
+    ("End", ["scrollToEndOfDocument"]), ("PageDown", ["scrollPageDown"]),
+    ("Shift+Home", ["moveToBeginningOfDocumentAndModifySelection"]),
+])
+def test_press_sends_the_mac_editing_commands_with_the_main_down(spec, commands):
+    down = _main_down(spec)
+    assert down["commands"] == commands
+    assert [e for e in human.press_key_events(spec) if e.get("commands")] == [down]
+
+
+@pytest.mark.parametrize("spec", ["Enter", "Shift+Enter", "Meta+Enter", "Control+Enter", "Alt+Enter", "Space",
+                                  "Meta+Space", "Tab", "Shift+Tab", "Control+Alt+ArrowLeft"])
+def test_press_chord_with_no_editing_command_sends_none(spec):
+    assert not any(e.get("commands") for e in human.press_key_events(spec))
+
+
+@pytest.mark.parametrize("spec, bits", [("Meta+Enter", 4), ("Control+Enter", 2), ("Alt+Enter", 1), ("Meta+Space", 4),
+                                        ("Control+Space", 2), ("Alt+Space", 1), ("Shift+Meta+Enter", 12)])
+def test_press_with_alt_control_or_meta_sends_no_text(spec, bits):
+    assert not any("text" in e for e in human.press_key_events(spec))
+    down = _main_down(spec)
+    assert down["type"] == "rawKeyDown" and down["modifiers"] == bits
+
+
+@pytest.mark.parametrize("spec, text", [("Shift+Enter", "\r"), ("Shift+Space", " ")])
+def test_press_with_shift_alone_keeps_the_text(spec, text):
+    down = _main_down(spec)
+    assert down["type"] == "keyDown" and down["text"] == text and down["modifiers"] == 8
+
+
+# #360: one printable character, alone or after modifiers, goes on its US-keyboard key with Shift held when the
+# character needs it. With Shift in the chord a key reports its shifted character, as on a real keyboard; after Meta,
+# Control or Alt a letter names its key (Meta+K is Cmd+K). Delete is a named key. Eight chords Chrome keeps for itself
+# are refused before anything is sent.
+def _sent(spec):
+    return [(e["type"], e["key"], e["code"], e["windowsVirtualKeyCode"], e["modifiers"], e.get("text"))
+            for e in human.press_key_events(spec)]
+
+
+SHIFT_DOWN, SHIFT_UP = ("rawKeyDown", "Shift", "ShiftLeft", 16, 8, None), ("keyUp", "Shift", "ShiftLeft", 16, 0, None)
+
+
+@pytest.mark.parametrize("spec, sent", [
+    ("/", [("keyDown", "/", "Slash", 191, 0, "/"), ("keyUp", "/", "Slash", 191, 0, None)]),
+    ("k", [("keyDown", "k", "KeyK", 75, 0, "k"), ("keyUp", "k", "KeyK", 75, 0, None)]),
+    ("?", [SHIFT_DOWN, ("keyDown", "?", "Slash", 191, 8, "?"), ("keyUp", "?", "Slash", 191, 8, None), SHIFT_UP]),
+    ("K", [SHIFT_DOWN, ("keyDown", "K", "KeyK", 75, 8, "K"), ("keyUp", "K", "KeyK", 75, 8, None), SHIFT_UP]),
+    ("+", [SHIFT_DOWN, ("keyDown", "+", "Equal", 187, 8, "+"), ("keyUp", "+", "Equal", 187, 8, None), SHIFT_UP]),
+    ("Delete", [("rawKeyDown", "Delete", "Delete", 46, 0, None), ("keyUp", "Delete", "Delete", 46, 0, None)]),
+    ("Meta+k", [("rawKeyDown", "Meta", "MetaLeft", 91, 4, None), ("rawKeyDown", "k", "KeyK", 75, 4, None),
+                ("keyUp", "k", "KeyK", 75, 4, None), ("keyUp", "Meta", "MetaLeft", 91, 0, None)]),
+    ("Control+Shift+T", [("rawKeyDown", "Control", "ControlLeft", 17, 2, None),
+                         ("rawKeyDown", "Shift", "ShiftLeft", 16, 10, None), ("rawKeyDown", "T", "KeyT", 84, 10, None),
+                         ("keyUp", "T", "KeyT", 84, 10, None), ("keyUp", "Shift", "ShiftLeft", 16, 2, None),
+                         ("keyUp", "Control", "ControlLeft", 17, 0, None)]),
+    ("Meta++", [("rawKeyDown", "Meta", "MetaLeft", 91, 4, None), ("rawKeyDown", "Shift", "ShiftLeft", 16, 12, None),
+                ("rawKeyDown", "+", "Equal", 187, 12, None), ("keyUp", "+", "Equal", 187, 12, None),
+                ("keyUp", "Shift", "ShiftLeft", 16, 4, None), ("keyUp", "Meta", "MetaLeft", 91, 0, None)]),
+])
+def test_press_printable_characters_and_delete(spec, sent):
+    assert _sent(spec) == sent
+
+
+@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                        ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                        ("Shift+1", "!"), ("Shift+?", "?")])
+def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+    assert _sent(spec) == _sent(same)
+
+
+@pytest.mark.parametrize("spec", ["Meta+k", "Meta+K", "Control+Shift+T", "Alt+a", "Meta+?", "Control+/", "Meta+Delete"])
+def test_press_character_chord_with_meta_control_or_alt_sends_no_text(spec):
+    ev = human.press_key_events(spec)
+    assert not any("text" in e for e in ev)
+    assert {e["type"] for e in ev} == {"rawKeyDown", "keyUp"}
+
+
+@pytest.mark.parametrize("spec", ["/", "?", "k", "Delete", "Meta+k", "Meta+b", "Meta+i", "Control+Shift+T",
+                                  "Shift+Delete", "Alt+Delete", "Meta+Delete"])
+def test_press_new_keys_send_no_editing_command(spec):
+    assert not any("commands" in e for e in human.press_key_events(spec))
+
+
+def test_press_meta_a_sends_the_select_all_that_type_clear_sends():
+    assert human.press_key_events("Meta+a")[1] == human.clear_key_events()[1]
+
+
+RESERVED = ["Meta+T", "Meta+W", "Meta+L", "Meta+N", "Meta+Q", "Meta+R", "Meta+Shift+T", "Meta+,"]
+
+
+@pytest.mark.parametrize("spec", RESERVED + ["Meta+t", "Meta+w", "Meta+l", "Meta+n", "Meta+q", "Meta+r",
+                                             "Meta+Shift+t", "Shift+Meta+T"])
+def test_press_refuses_browser_shortcuts_as_a_usage_error(spec, capsys):
+    from abx import cli
+    with pytest.raises(ValueError):
+        human.press_key_events(spec)
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "browser shortcut" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("spec", ["Meta+k", "Meta+b", "Meta+i", "Control+t", "Control+w", "Alt+t", "Meta+Shift+k", "/",
+                                  "Delete"])
+def test_cli_accepts_page_shortcuts(spec):
+    from abx import cli
+    assert cli.parser().parse_args(["press", spec]).key == spec
+
+
+@pytest.mark.parametrize("bad", ["Foo", "Meta+Foo", "Meta+", "comma", "ab", "Hyper+k", "F1"])
+def test_cli_refuses_unknown_keys(bad, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", bad])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
+                                  "Meta+Meta+ArrowUp"])
+def test_cli_refuses_a_repeated_modifier(spec, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
+def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
+    assert human.press_key_events(ch) == human.char_key_events(ch)
 
 
 def test_clear_sequence_select_all_without_text():

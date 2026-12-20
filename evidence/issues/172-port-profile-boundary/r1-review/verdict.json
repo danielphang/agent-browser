@@ -1,0 +1,76 @@
+{
+  "stage": "issue-172-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "gh issue view 172 (body; no comments)",
+    "gh pr view 237 (title, body)",
+    "git diff origin/main...HEAD (826c34a...95b9f2d) excluding evidence/: abx/abx/cli.py, abx/tests/test_profiles.py, README.md, DESIGN-abx.md, DECISIONS.md",
+    "abx/abx/cli.py (resolved, is_default_data_dir, profile_settings, Run.__init__, Run.check_profile, main)",
+    "abx/tests/test_profiles.py (helpers registry, run_with, usage_error)",
+    "skills/browser/SKILL.md (Configuration, exit codes)",
+    "evidence/issues/172-port-profile-boundary/REPORT.md",
+    "evidence/issues/172-port-profile-boundary/r1-coder/verdict.json, deviation-check-profile.txt",
+    "evidence/issues/172-port-profile-boundary/r2-verifier/verdict.json, real-cli-chrome.txt, main-code-branch-tests.txt, tests-diff.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on branch HEAD 95b9f2d (cd abx && uv run pytest -q): 608 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: origin/main...HEAD touches only abx/tests/test_profiles.py, 40 added and 0 removed lines, in the two test commits 6791b76 and facfe00; no merge commits; origin/main 826c34a is still the merge base. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Reviewer round, no code change since the r2 verifier ran it at b3561c1 (130 PASS, 0 FAIL, ../r2-verifier/integration.txt); 95b9f2d adds evidence files only. Screen locked (screen-state.txt: com.apple.loginwindow)."
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "The verifier's check, done at the current code in ../r2-verifier/main-vs-branch.txt (28 cases, no case where main does better); the reviewer re-read it, did not rerun it."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:178 (Path(profile).expanduser().absolute()) for a profiles.json entry; README.md:120-121",
+      "claim": "A relative profiles.json \"dir\" is now resolved against abx's working directory, so one named profile becomes a different Chrome profile in every directory the agent runs abx from. `--profile work` with {\"dir\": \"work-chrome\"} gives <repoA>/work-chrome from repoA and <repoB>/work-chrome from repoB. A named profile exists to be one persistent set of logins (#19): from the second repo, either the Chrome already on the port gets a check_profile warning, or a fresh profile with no logins is created inside that repo (the same harm as V1, a Chrome profile written into the user's working tree). The cwd rule fits ABX_PROFILE, an env var set per shell. It does not fit a value in a config file under $ABX_HOME. Main was broken differently (Chrome resolved it against /), so this is not a main-vs-branch regression, but this PR is where the meaning of a relative dir gets set and documented.",
+      "evidence": "named-relative.txt (script named_relative.py: real cli.profile_settings, no Chrome; the same profiles.json from two cwds gives two dirs)",
+      "reproduced": true,
+      "fix": "Resolve a relative profiles.json dir against the folder that holds profiles.json: in the named branch, `profile = str(home / Path(entry[\"dir\"]).expanduser())` (an absolute or ~ dir still wins the join, so every absolute dir keeps today's argv). Or refuse a relative dir in profiles.json with exit 2. Add one test (same entry from two cwds gives one dir), update README.md:120-121 and the DESIGN-abx.md sentence, and add a line to the DECISIONS.md #172 entry. The ABX_PROFILE contradiction check (cli.py:174) must compare against the same resolved dir."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_profiles.py:152-154 (test_default_chrome_data_dir_is_refused_relative_to_the_working_directory)",
+      "claim": "This Done-when test passes on main's code as well: main's guard already resolved the relative spelling against the cwd. So it pins the guard, not the #172 fix. The fix itself is pinned by test_relative_dir_is_taken_from_the_working_directory, which is red on main. Nothing to change in the code. Noted so REPORT.md does not count this test as proof of the fix.",
+      "evidence": "../r2-verifier/main-code-branch-tests.txt (branch tests on main's code: 9 failed, 34 passed; this test is not among the failures)",
+      "reproduced": true,
+      "fix": "None required."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:68",
+      "claim": "The Chrome lifecycle line still says `--user-data-dir=$ABX_PROFILE`. Chrome now gets the absolute dir from profile_settings, which can differ from the raw ABX_PROFILE (relative, ~, or a named profile's dir). The new sentence at DESIGN-abx.md:61-62 is correct, so the two sections disagree.",
+      "evidence": "DESIGN-abx.md:68 vs abx/abx/cli.py:178",
+      "reproduced": true,
+      "fix": "Write `--user-data-dir=<profile dir>` (the absolute dir from cli.profile_settings)."
+    }
+  ],
+  "summary": "Code review round 1 of PR 237 (#172) at 95b9f2d. The diff is small and correct for the issue: one port check at the top of profile_settings using isdecimal (it accepts the same Unicode Nd digits int() accepts, so the two int() calls after it cannot raise), one empty-dir guard, and `.absolute()` so the guard, check_profile and --user-data-dir name one dir. It changes no CDP method, adds no launch flag and adds no new tell. The tests were added before the fix with no removals, drive the public Run and cli.main, and catch the bug: 9 of them are red on main's code. README.md, DESIGN-abx.md and DECISIONS.md are updated, and skills/browser/SKILL.md needs no change (exit 2 already means usage error). The evidence proves the Done-when: I opened r2-verifier/real-cli-chrome.txt (exit 2 lines, a real Chrome on 9335 with --user-data-dir=<cwd>/relprof and cwd /) and main-code-branch-tests.txt. Unit suite rerun here: 608 passed. One should-fix (RV1): a relative profiles.json dir now follows abx's cwd, so one named profile splits into a different Chrome profile per repo. The fix is to resolve it against the profiles.json folder, or refuse it. Two nits: RV2 (a Done-when test that also passes on main) and RV3 (a stale DESIGN-abx.md line). The verifier's open nits V2 and V5 stand and are not repeated here. Proposed new issue: validate the ABX_PORT range."
+}

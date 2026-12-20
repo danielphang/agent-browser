@@ -1,0 +1,5119 @@
+$ [main] abx open http://127.0.0.1:8773/index.html?tag=rf1
+[exit 0] [4.40s] [t0=1796540441.755 t1=1796540446.159]
+--- stdout
+ok
+url=http://127.0.0.1:8773/index.html?tag=rf1 title=probe
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s10
+[exit 0] [1.54s] [t0=1796540446.159 t1=1796540447.696]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s10 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.54s] [t0=1796540449.699 t1=1796540456.239]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230056-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.15s] [t0=1796540456.239 t1=1796540456.385]
+--- stdout
+ok
+lag: {"ticks":57,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500
+[exit 0] [1.54s] [t0=1796540456.385 t1=1796540457.922]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.02s] [t0=1796540457.922 t1=1796540459.945]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500 title=Heavy lag
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540459.946 t1=1796540460.112]
+--- stdout
+ok
+needle top 1796540459748
+
+lag: {"ticks":19,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s30
+[exit 0] [1.54s] [t0=1796540460.113 t1=1796540461.652]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s30 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.52s] [t0=1796540463.652 t1=1796540470.175]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230110-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.17s] [t0=1796540470.175 t1=1796540470.344]
+--- stdout
+ok
+lag: {"ticks":56,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b7--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500
+[exit 0] [1.61s] [t0=1796540470.344 t1=1796540471.954]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.02s] [t0=1796540471.954 t1=1796540473.970]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500 title=Heavy frame
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540473.970 t1=1796540474.142]
+--- stdout
+ok
+needle top 1796540473757
+
+lag: {"ticks":19,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+… truncated (96542 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500
+[exit 0] [1.52s] [t0=1796540474.142 t1=1796540475.662]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.54s] [t0=1796540475.662 t1=1796540491.199]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230131-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540491.199 t1=1796540491.367]
+--- stdout
+ok
+lag: {"ticks":92,"gaps":[]}
+
+widget added 1796540477661
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+… truncated (96526 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-many.html?tag=s60
+[exit 0] [1.51s] [t0=1796540491.367 t1=1796540492.879]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s60 title=Many frames
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 5
+[exit 1] [5.45s] [t0=1796540494.380 t1=1796540499.832]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230139-wait.png
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500
+[exit 0] [1.56s] [t0=1796540499.832 t1=1796540501.389]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.39s] [t0=1796540501.389 t1=1796540516.782]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230156-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.16s] [t0=1796540516.782 t1=1796540516.944]
+--- stdout
+ok
+lag: {"ticks":93,"gaps":[]}
+
+widget added 1796540501684 widget src set 1796540503710
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Ro
+… truncated (96555 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s10
+[exit 0] [1.51s] [t0=1796540516.944 t1=1796540518.454]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s10 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.81s] [t0=1796540520.455 t1=1796540527.264]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230207-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.20s] [t0=1796540527.264 t1=1796540528.467]
+--- stdout
+ok
+lag: {"ticks":218,"gaps":[[1796540521484,1049],[1796540522858,987],[1796540524201,914],[1796540525528,830],[1796540526878,825]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 lin--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500
+[exit 0] [1.52s] [t0=1796540528.467 t1=1796540529.989]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.98s] [t0=1796540529.989 t1=1796540532.968]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500 title=Heavy lag
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.29s] [t0=1796540532.968 t1=1796540534.256]
+--- stdout
+ok
+needle top 1796540532391
+
+lag: {"ticks":96,"gaps":[[1796540530923,929],[1796540531502,410],[1796540532383,878]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 
+… truncated (96583 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s30
+[exit 0] [1.53s] [t0=1796540534.256 t1=1796540535.791]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s30 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.71s] [t0=1796540537.801 t1=1796540544.513]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230224-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.23s] [t0=1796540544.514 t1=1796540545.741]
+--- stdout
+ok
+lag: {"ticks":222,"gaps":[[1796540538791,955],[1796540540131,864],[1796540541472,917],[1796540542806,970],[1796540544139,933]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link --- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500
+[exit 0] [1.55s] [t0=1796540545.741 t1=1796540547.292]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [1.95s] [t0=1796540547.293 t1=1796540549.240]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.21s] [t0=1796540549.241 t1=1796540550.449]
+--- stdout
+ok
+needle top 1796540548798
+
+lag: {"ticks":52,"gaps":[[1796540548246,942]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6
+… truncated (96670 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500
+[exit 0] [1.54s] [t0=1796540550.449 t1=1796540551.989]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [3.87s] [t0=1796540551.989 t1=1796540555.859]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.20s] [t0=1796540555.859 t1=1796540557.055]
+--- stdout
+ok
+lag: {"ticks":121,"gaps":[[1796540552927,926],[1796540554273,802],[1796540555610,911]]}
+
+widget added 1796540554276
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row
+… truncated (96818 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-many.html?tag=s60
+[exit 0] [1.52s] [t0=1796540557.055 t1=1796540558.579]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s60 title=Many frames
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 5
+[exit 1] [5.40s] [t0=1796540560.086 t1=1796540565.482]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230245-wait.png
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500
+[exit 0] [1.54s] [t0=1796540565.483 t1=1796540567.018]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [3.80s] [t0=1796540567.018 t1=1796540570.823]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.25s] [t0=1796540570.823 t1=1796540572.076]
+--- stdout
+ok
+lag: {"ticks":126,"gaps":[[1796540567927,918],[1796540569271,930],[1796540570574,835]]}
+
+widget added 1796540567929 widget src set 1796540569727
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 
+… truncated (96847 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s10
+[exit 0] [1.96s] [t0=1796540572.076 t1=1796540574.039]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s10 title=Heavy lag
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1/trees/after/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1/trees/after/abx
+Installed 7 packages in 6ms
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.46s] [t0=1796540576.047 t1=1796540582.508]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230302-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [0.17s] [t0=1796540582.508 t1=1796540582.676]
+--- stdout
+ok
+lag: {"ticks":57,"gaps":[[1796540581568,284]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500
+[exit 0] [1.55s] [t0=1796540582.676 t1=1796540584.226]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [1.80s] [t0=1796540584.226 t1=1796540586.027]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s20&late=2500 title=Heavy lag
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [0.18s] [t0=1796540586.027 t1=1796540586.203]
+--- stdout
+ok
+needle top 1796540585659
+
+lag: {"ticks":20,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s30
+[exit 0] [1.57s] [t0=1796540586.203 t1=1796540587.773]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s30 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.57s] [t0=1796540589.773 t1=1796540596.346]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230316-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [1.28s] [t0=1796540596.347 t1=1796540597.628]
+--- stdout
+ok
+lag: {"ticks":89,"gaps":[[1796540590819,941]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b7--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500
+[exit 0] [1.52s] [t0=1796540597.628 t1=1796540599.147]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [1.98s] [t0=1796540599.147 t1=1796540601.124]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s40&late=2500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.26s] [t0=1796540601.124 t1=1796540602.381]
+--- stdout
+ok
+needle top 1796540600753
+
+lag: {"ticks":60,"gaps":[[1796540600188,886]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6
+… truncated (96670 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500
+[exit 0] [1.61s] [t0=1796540602.381 t1=1796540603.988]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [2.95s] [t0=1796540603.988 t1=1796540606.934]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s50&wlate=2500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.31s] [t0=1796540606.934 t1=1796540608.244]
+--- stdout
+ok
+lag: {"ticks":95,"gaps":[[1796540604961,981],[1796540606675,984]]}
+
+widget added 1796540605693
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 li
+… truncated (96797 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-many.html?tag=s60
+[exit 0] [1.51s] [t0=1796540608.244 t1=1796540609.759]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s60 title=Many frames
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 5
+[exit 1] [5.55s] [t0=1796540611.264 t1=1796540616.809]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230336-wait.png
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500
+[exit 0] [1.55s] [t0=1796540616.809 t1=1796540618.354]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.69s] [t0=1796540618.354 t1=1796540623.041]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s90&wlate=1500&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.21s] [t0=1796540623.041 t1=1796540624.252]
+--- stdout
+ok
+lag: {"ticks":139,"gaps":[[1796540619304,941],[1796540620678,809],[1796540622778,992]]}
+
+widget added 1796540619307 widget src set 1796540621787
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 
+… truncated (96847 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s11
+[exit 0] [1.51s] [t0=1796540624.252 t1=1796540625.758]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s11 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.42s] [t0=1796540627.761 t1=1796540634.178]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230354-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [0.17s] [t0=1796540634.178 t1=1796540634.347]
+--- stdout
+ok
+lag: {"ticks":56,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800
+[exit 0] [1.53s] [t0=1796540634.347 t1=1796540635.882]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.11s] [t0=1796540635.882 t1=1796540637.995]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800 title=Heavy lag
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [0.18s] [t0=1796540637.995 t1=1796540638.178]
+--- stdout
+ok
+needle top 1796540637639
+
+lag: {"ticks":17,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s31
+[exit 0] [1.55s] [t0=1796540638.178 t1=1796540639.729]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s31 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.55s] [t0=1796540641.734 t1=1796540648.287]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230408-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [1.26s] [t0=1796540648.287 t1=1796540649.548]
+--- stdout
+ok
+lag: {"ticks":91,"gaps":[[1796540642719,912]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b7--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800
+[exit 0] [1.55s] [t0=1796540649.548 t1=1796540651.097]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [1.88s] [t0=1796540651.097 t1=1796540652.978]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.27s] [t0=1796540652.978 t1=1796540654.250]
+--- stdout
+ok
+needle top 1796540652817
+
+lag: {"ticks":51,"gaps":[[1796540652043,941]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6
+… truncated (96670 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800
+[exit 0] [1.55s] [t0=1796540654.250 t1=1796540655.796]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [2.93s] [t0=1796540655.796 t1=1796540658.731]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.27s] [t0=1796540658.731 t1=1796540659.998]
+--- stdout
+ok
+lag: {"ticks":92,"gaps":[[1796540656783,976],[1796540658476,885]]}
+
+widget added 1796540657669
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 li
+… truncated (96797 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-many.html?tag=s61
+[exit 0] [1.51s] [t0=1796540659.998 t1=1796540661.503]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s61 title=Many frames
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 5
+[exit 1] [5.85s] [t0=1796540663.013 t1=1796540668.864]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230428-wait.png
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500
+[exit 0] [1.56s] [t0=1796540668.865 t1=1796540670.426]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.57s] [t0=1796540670.426 t1=1796540674.999]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.26s] [t0=1796540674.999 t1=1796540676.260]
+--- stdout
+ok
+lag: {"ticks":138,"gaps":[[1796540671382,945],[1796540672738,946],[1796540674762,1007]]}
+
+widget added 1796540671798 widget src set 1796540673756
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3
+… truncated (96848 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s11
+[exit 0] [1.54s] [t0=1796540676.260 t1=1796540677.803]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s11 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.74s] [t0=1796540679.809 t1=1796540686.546]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230446-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.34s] [t0=1796540686.546 t1=1796540687.886]
+--- stdout
+ok
+lag: {"ticks":221,"gaps":[[1796540680804,938],[1796540682161,937],[1796540683493,918],[1796540684822,837],[1796540686170,938]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800
+[exit 0] [1.53s] [t0=1796540687.886 t1=1796540689.412]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.93s] [t0=1796540689.412 t1=1796540692.345]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800 title=Heavy lag
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.28s] [t0=1796540692.345 t1=1796540693.624]
+--- stdout
+ok
+needle top 1796540691746
+
+lag: {"ticks":90,"gaps":[[1796540690380,975],[1796540691745,922]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link
+… truncated (96563 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s31
+[exit 0] [1.54s] [t0=1796540693.624 t1=1796540695.165]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s31 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.77s] [t0=1796540697.175 t1=1796540703.942]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230503-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.21s] [t0=1796540703.942 t1=1796540705.149]
+--- stdout
+ok
+lag: {"ticks":220,"gaps":[[1796540698171,919],[1796540699534,947],[1796540700880,926],[1796540702232,792],[1796540703576,831]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link --- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800
+[exit 0] [1.55s] [t0=1796540705.149 t1=1796540706.697]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.93s] [t0=1796540706.697 t1=1796540709.628]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.28s] [t0=1796540709.628 t1=1796540710.911]
+--- stdout
+ok
+needle top 1796540709029
+
+lag: {"ticks":98,"gaps":[[1796540707642,935],[1796540709029,801]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 li
+… truncated (96690 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800
+[exit 0] [1.51s] [t0=1796540710.911 t1=1796540712.424]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [3.92s] [t0=1796540712.424 t1=1796540716.346]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.21s] [t0=1796540716.346 t1=1796540717.559]
+--- stdout
+ok
+lag: {"ticks":123,"gaps":[[1796540713379,940],[1796540714741,861],[1796540716091,921]]}
+
+widget added 1796540714742
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row
+… truncated (96818 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-many.html?tag=s61
+[exit 0] [1.51s] [t0=1796540717.559 t1=1796540719.069]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s61 title=Many frames
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 5
+[exit 1] [5.54s] [t0=1796540720.570 t1=1796540726.114]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230526-wait.png
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500
+[exit 0] [1.61s] [t0=1796540726.114 t1=1796540727.722]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.03s] [t0=1796540727.722 t1=1796540731.751]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.30s] [t0=1796540731.751 t1=1796540733.048]
+--- stdout
+ok
+lag: {"ticks":141,"gaps":[[1796540726938,357],[1796540728726,1001],[1796540730084,933],[1796540731503,1016]]}
+
+widget added 1796540728729 widget src set 1796540730646
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+
+… truncated (96869 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s11
+[exit 0] [1.55s] [t0=1796540733.048 t1=1796540734.595]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s11 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.40s] [t0=1796540736.600 t1=1796540743.000]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230542-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.16s] [t0=1796540743.000 t1=1796540743.165]
+--- stdout
+ok
+lag: {"ticks":53,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800
+[exit 0] [1.54s] [t0=1796540743.165 t1=1796540744.706]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.06s] [t0=1796540744.706 t1=1796540746.765]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s21&late=2800 title=Heavy lag
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540746.765 t1=1796540746.933]
+--- stdout
+ok
+needle top 1796540746655
+
+lag: {"ticks":20,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s31
+[exit 0] [1.57s] [t0=1796540746.933 t1=1796540748.500]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s31 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.53s] [t0=1796540750.500 t1=1796540757.035]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230556-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.17s] [t0=1796540757.035 t1=1796540757.203]
+--- stdout
+ok
+lag: {"ticks":54,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b7--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800
+[exit 0] [1.54s] [t0=1796540757.204 t1=1796540758.741]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.07s] [t0=1796540758.741 t1=1796540760.814]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s41&late=2800 title=Heavy frame
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.18s] [t0=1796540760.814 t1=1796540760.990]
+--- stdout
+ok
+needle top 1796540760642
+
+lag: {"ticks":19,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+… truncated (96542 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800
+[exit 0] [1.57s] [t0=1796540760.990 t1=1796540762.561]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s51&wlate=2800 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.31s] [t0=1796540762.561 t1=1796540777.871]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230617-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.18s] [t0=1796540777.872 t1=1796540778.049]
+--- stdout
+ok
+lag: {"ticks":96,"gaps":[[1796540774309,451]]}
+
+widget added 1796540764803
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7
+… truncated (96545 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-many.html?tag=s61
+[exit 0] [1.52s] [t0=1796540778.049 t1=1796540779.566]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s61 title=Many frames
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 5
+[exit 1] [5.47s] [t0=1796540781.075 t1=1796540786.542]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230626-wait.png
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500
+[exit 0] [1.54s] [t0=1796540786.542 t1=1796540788.081]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s91&wlate=1800&blank=1500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.49s] [t0=1796540788.081 t1=1796540803.572]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230643-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540803.572 t1=1796540803.745]
+--- stdout
+ok
+lag: {"ticks":90,"gaps":[]}
+
+widget added 1796540788766 widget src set 1796540790698
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Ro
+… truncated (96555 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s12
+[exit 0] [1.55s] [t0=1796540803.745 t1=1796540805.297]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s12 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.31s] [t0=1796540807.306 t1=1796540813.617]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230653-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.17s] [t0=1796540813.617 t1=1796540813.790]
+--- stdout
+ok
+lag: {"ticks":58,"gaps":[[1796540812846,337]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100
+[exit 0] [1.56s] [t0=1796540813.790 t1=1796540815.348]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.65s] [t0=1796540815.348 t1=1796540818.003]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100 title=Heavy lag
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540818.003 t1=1796540818.170]
+--- stdout
+ok
+needle top 1796540817660
+
+lag: {"ticks":23,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s32
+[exit 0] [1.56s] [t0=1796540818.170 t1=1796540819.730]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s32 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.54s] [t0=1796540821.731 t1=1796540828.271]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230708-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.16s] [t0=1796540828.271 t1=1796540828.434]
+--- stdout
+ok
+lag: {"ticks":59,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b7--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100
+[exit 0] [1.59s] [t0=1796540828.434 t1=1796540830.024]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [3.00s] [t0=1796540830.025 t1=1796540833.023]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100 title=Heavy frame
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540833.023 t1=1796540833.189]
+--- stdout
+ok
+needle top 1796540832674
+
+lag: {"ticks":24,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+… truncated (96542 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100
+[exit 0] [1.54s] [t0=1796540833.189 t1=1796540834.730]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.31s] [t0=1796540834.730 t1=1796540850.037]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230729-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540850.037 t1=1796540850.205]
+--- stdout
+ok
+lag: {"ticks":93,"gaps":[]}
+
+widget added 1796540836640
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+… truncated (96526 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-many.html?tag=s62
+[exit 0] [1.50s] [t0=1796540850.205 t1=1796540851.706]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s62 title=Many frames
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 5
+[exit 1] [5.49s] [t0=1796540853.208 t1=1796540858.700]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230738-wait.png
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500
+[exit 0] [1.56s] [t0=1796540858.700 t1=1796540860.256]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.30s] [t0=1796540860.256 t1=1796540875.552]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230755-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796540875.552 t1=1796540875.722]
+--- stdout
+ok
+lag: {"ticks":97,"gaps":[]}
+
+widget added 1796540861652 widget src set 1796540863730
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Ro
+… truncated (96555 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s12
+[exit 0] [1.55s] [t0=1796540875.722 t1=1796540877.272]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s12 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.87s] [t0=1796540879.275 t1=1796540886.149]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230806-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.25s] [t0=1796540886.149 t1=1796540887.397]
+--- stdout
+ok
+lag: {"ticks":226,"gaps":[[1796540880284,1006],[1796540881692,869],[1796540882133,441],[1796540883029,896],[1796540884422,962],[1796540885787,908]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 li--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100
+[exit 0] [1.56s] [t0=1796540887.397 t1=1796540888.952]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.94s] [t0=1796540888.952 t1=1796540891.893]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100 title=Heavy lag
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.24s] [t0=1796540891.893 t1=1796540893.138]
+--- stdout
+ok
+needle top 1796540891695
+
+lag: {"ticks":94,"gaps":[[1796540889916,972],[1796540891298,974]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link
+… truncated (96563 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s32
+[exit 0] [1.53s] [t0=1796540893.138 t1=1796540894.665]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s32 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.81s] [t0=1796540896.665 t1=1796540903.472]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230823-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.25s] [t0=1796540903.472 t1=1796540904.724]
+--- stdout
+ok
+lag: {"ticks":222,"gaps":[[1796540896662,441],[1796540897707,948],[1796540899052,895],[1796540900428,972],[1796540901761,846],[1796540903138,897]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100
+[exit 0] [1.56s] [t0=1796540904.724 t1=1796540906.286]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.90s] [t0=1796540906.286 t1=1796540909.187]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.20s] [t0=1796540909.187 t1=1796540910.391]
+--- stdout
+ok
+needle top 1796540908789
+
+lag: {"ticks":86,"gaps":[[1796540907227,833],[1796540908582,934]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 li
+… truncated (96690 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100
+[exit 0] [2.52s] [t0=1796540910.392 t1=1796540912.909]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [3.87s] [t0=1796540912.909 t1=1796540916.779]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.19s] [t0=1796540916.779 t1=1796540917.969]
+--- stdout
+ok
+lag: {"ticks":133,"gaps":[[1796540911547,268],[1796540913839,940],[1796540915194,820],[1796540916532,923]]}
+
+widget added 1796540915196
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+… truncated (96838 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-many.html?tag=s62
+[exit 0] [1.51s] [t0=1796540917.969 t1=1796540919.481]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s62 title=Many frames
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 5
+[exit 1] [5.56s] [t0=1796540920.992 t1=1796540926.555]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230846-wait.png
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500
+[exit 0] [1.54s] [t0=1796540926.555 t1=1796540928.094]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [5.30s] [t0=1796540928.094 t1=1796540933.398]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.21s] [t0=1796540933.398 t1=1796540934.613]
+--- stdout
+ok
+lag: {"ticks":175,"gaps":[[1796540929053,957],[1796540930422,907],[1796540931781,807],[1796540933146,999]]}
+
+widget added 1796540930424 widget src set 1796540933147
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Ro
+… truncated (96867 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s12
+[exit 0] [1.56s] [t0=1796540934.613 t1=1796540936.172]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s12 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.55s] [t0=1796540938.180 t1=1796540944.732]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230904-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [0.19s] [t0=1796540944.732 t1=1796540944.918]
+--- stdout
+ok
+lag: {"ticks":57,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100
+[exit 0] [1.55s] [t0=1796540944.918 t1=1796540946.465]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.47s] [t0=1796540946.465 t1=1796540948.939]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s22&late=3100 title=Heavy lag
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [0.18s] [t0=1796540948.939 t1=1796540949.117]
+--- stdout
+ok
+needle top 1796540948666
+
+lag: {"ticks":21,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s32
+[exit 0] [1.60s] [t0=1796540949.117 t1=1796540950.717]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s32 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.62s] [t0=1796540952.723 t1=1796540959.345]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230919-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [1.24s] [t0=1796540959.345 t1=1796540960.584]
+--- stdout
+ok
+lag: {"ticks":94,"gaps":[[1796540953702,793]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b7--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100
+[exit 0] [1.55s] [t0=1796540960.584 t1=1796540962.132]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.82s] [t0=1796540962.132 t1=1796540964.954]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s42&late=3100 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.30s] [t0=1796540964.954 t1=1796540966.255]
+--- stdout
+ok
+needle top 1796540964714
+
+lag: {"ticks":57,"gaps":[[1796540963069,944]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6
+… truncated (96670 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100
+[exit 0] [1.55s] [t0=1796540966.255 t1=1796540967.801]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [3.23s] [t0=1796540967.801 t1=1796540971.034]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s52&wlate=3100 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.34s] [t0=1796540971.035 t1=1796540972.378]
+--- stdout
+ok
+lag: {"ticks":92,"gaps":[[1796540968761,958],[1796540970774,854]]}
+
+widget added 1796540969708
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 li
+… truncated (96797 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-many.html?tag=s62
+[exit 0] [1.51s] [t0=1796540972.378 t1=1796540973.890]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s62 title=Many frames
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 5
+[exit 1] [5.41s] [t0=1796540975.396 t1=1796540980.808]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230940-wait.png
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500
+[exit 0] [1.57s] [t0=1796540980.808 t1=1796540982.377]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.59s] [t0=1796540982.377 t1=1796540986.964]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s92&wlate=2100&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.29s] [t0=1796540986.965 t1=1796540988.256]
+--- stdout
+ok
+lag: {"ticks":134,"gaps":[[1796540983323,936],[1796540984693,938],[1796540986717,928]]}
+
+widget added 1796540983759 widget src set 1796540985790
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 
+… truncated (96847 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s13
+[exit 0] [1.54s] [t0=1796540988.256 t1=1796540989.791]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s13 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.47s] [t0=1796540991.795 t1=1796540998.268]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/230958-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [0.18s] [t0=1796540998.268 t1=1796540998.446]
+--- stdout
+ok
+lag: {"ticks":54,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400
+[exit 0] [1.53s] [t0=1796540998.446 t1=1796540999.977]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [3.09s] [t0=1796540999.977 t1=1796541003.063]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400 title=Heavy lag
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [0.17s] [t0=1796541003.063 t1=1796541003.235]
+--- stdout
+ok
+needle top 1796541002695
+
+lag: {"ticks":24,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s33
+[exit 0] [1.55s] [t0=1796541003.235 t1=1796541004.787]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s33 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.35s] [t0=1796541006.795 t1=1796541013.148]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231012-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [1.30s] [t0=1796541013.148 t1=1796541014.451]
+--- stdout
+ok
+lag: {"ticks":88,"gaps":[[1796541007865,906]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b7--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400
+[exit 0] [1.56s] [t0=1796541014.452 t1=1796541016.016]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.90s] [t0=1796541016.016 t1=1796541018.915]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.22s] [t0=1796541018.915 t1=1796541020.136]
+--- stdout
+ok
+needle top 1796541018710
+
+lag: {"ticks":61,"gaps":[[1796541016971,947]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6
+… truncated (96670 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400
+[exit 0] [1.55s] [t0=1796541020.136 t1=1796541021.689]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.25s] [t0=1796541021.689 t1=1796541025.942]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.24s] [t0=1796541025.943 t1=1796541027.187]
+--- stdout
+ok
+lag: {"ticks":95,"gaps":[[1796541022620,938],[1796541024909,506],[1796541025698,789]]}
+
+widget added 1796541024915
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 
+… truncated (96817 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-many.html?tag=s63
+[exit 0] [1.51s] [t0=1796541027.187 t1=1796541028.699]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s63 title=Many frames
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 5
+[exit 1] [5.34s] [t0=1796541030.207 t1=1796541035.547]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231035-wait.png
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500
+[exit 0] [1.54s] [t0=1796541035.548 t1=1796541037.087]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.92s] [t0=1796541037.087 t1=1796541042.005]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.29s] [t0=1796541042.005 t1=1796541043.299]
+--- stdout
+ok
+lag: {"ticks":134,"gaps":[[1796541038038,965],[1796541039718,978],[1796541041754,873]]}
+
+widget added 1796541038745 widget src set 1796541040698
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 
+… truncated (96847 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s13
+[exit 0] [1.53s] [t0=1796541043.299 t1=1796541044.830]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s13 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [7.00s] [t0=1796541046.838 t1=1796541053.842]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231053-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.23s] [t0=1796541053.842 t1=1796541055.076]
+--- stdout
+ok
+lag: {"ticks":240,"gaps":[[1796541047858,1012],[1796541049221,947],[1796541050584,937],[1796541051943,953],[1796541053299,807]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 lin--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400
+[exit 0] [1.56s] [t0=1796541055.076 t1=1796541056.633]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [4.21s] [t0=1796541056.633 t1=1796541060.841]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400 title=Heavy lag
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.20s] [t0=1796541060.841 t1=1796541062.036]
+--- stdout
+ok
+needle top 1796541060241
+
+lag: {"ticks":130,"gaps":[[1796541057574,927],[1796541058895,901],[1796541060241,969]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5
+… truncated (96584 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s33
+[exit 0] [1.53s] [t0=1796541062.036 t1=1796541063.570]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s33 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.86s] [t0=1796541065.580 t1=1796541072.444]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231112-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.24s] [t0=1796541072.444 t1=1796541073.685]
+--- stdout
+ok
+lag: {"ticks":219,"gaps":[[1796541066580,838],[1796541067199,410],[1796541067997,790],[1796541069328,920],[1796541070720,944],[1796541072070,855]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400
+[exit 0] [1.64s] [t0=1796541073.685 t1=1796541075.323]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.86s] [t0=1796541075.323 t1=1796541078.182]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.21s] [t0=1796541078.182 t1=1796541079.394]
+--- stdout
+ok
+needle top 1796541077797
+
+lag: {"ticks":91,"gaps":[[1796541076238,923],[1796541077583,910]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 li
+… truncated (96690 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400
+[exit 0] [1.57s] [t0=1796541079.394 t1=1796541080.961]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.00s] [t0=1796541080.961 t1=1796541084.958]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.29s] [t0=1796541084.958 t1=1796541086.249]
+--- stdout
+ok
+lag: {"ticks":132,"gaps":[[1796541081937,977],[1796541083366,1024],[1796541084706,935]]}
+
+widget added 1796541083709
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Ro
+… truncated (96819 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-many.html?tag=s63
+[exit 0] [1.52s] [t0=1796541086.249 t1=1796541087.765]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s63 title=Many frames
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 5
+[exit 1] [5.59s] [t0=1796541089.265 t1=1796541094.857]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231134-wait.png
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500
+[exit 0] [1.53s] [t0=1796541094.857 t1=1796541096.384]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [3.99s] [t0=1796541096.384 t1=1796541100.377]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.24s] [t0=1796541100.377 t1=1796541101.618]
+--- stdout
+ok
+lag: {"ticks":136,"gaps":[[1796541097320,945],[1796541098750,832],[1796541100135,984]]}
+
+widget added 1796541097765 widget src set 1796541100135
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 
+… truncated (96847 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s13
+[exit 0] [1.54s] [t0=1796541101.618 t1=1796541103.162]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s13 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.60s] [t0=1796541105.168 t1=1796541111.766]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231151-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.17s] [t0=1796541111.766 t1=1796541111.933]
+--- stdout
+ok
+lag: {"ticks":58,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400
+[exit 0] [1.55s] [t0=1796541111.933 t1=1796541113.480]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.37s] [t0=1796541113.480 t1=1796541115.855]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s23&late=3400 title=Heavy lag
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.16s] [t0=1796541115.855 t1=1796541116.018]
+--- stdout
+ok
+needle top 1796541115659
+
+lag: {"ticks":20,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s33
+[exit 0] [1.56s] [t0=1796541116.018 t1=1796541117.580]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s33 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.36s] [t0=1796541119.588 t1=1796541125.949]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231205-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.17s] [t0=1796541125.949 t1=1796541126.116]
+--- stdout
+ok
+lag: {"ticks":52,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b7--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400
+[exit 0] [1.54s] [t0=1796541126.116 t1=1796541127.660]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [3.30s] [t0=1796541127.660 t1=1796541130.957]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s43&late=3400 title=Heavy frame
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796541130.957 t1=1796541131.132]
+--- stdout
+ok
+needle top 1796541130662
+
+lag: {"ticks":26,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+… truncated (96542 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400
+[exit 0] [1.56s] [t0=1796541131.132 t1=1796541132.695]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s53&wlate=3400 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.34s] [t0=1796541132.695 t1=1796541148.036]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231227-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796541148.036 t1=1796541148.203]
+--- stdout
+ok
+lag: {"ticks":97,"gaps":[]}
+
+widget added 1796541135657
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+… truncated (96526 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-many.html?tag=s63
+[exit 0] [1.51s] [t0=1796541148.203 t1=1796541149.713]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s63 title=Many frames
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 5
+[exit 1] [5.49s] [t0=1796541151.221 t1=1796541156.713]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231236-wait.png
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500
+[exit 0] [1.61s] [t0=1796541156.713 t1=1796541158.328]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s93&wlate=2400&blank=1500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.40s] [t0=1796541158.328 t1=1796541173.726]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231253-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796541173.727 t1=1796541173.892]
+--- stdout
+ok
+lag: {"ticks":90,"gaps":[[1796541166357,298]]}
+
+widget added 1796541159682 widget src set 1796541161653
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+… truncated (96574 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s14
+[exit 0] [1.56s] [t0=1796541173.892 t1=1796541175.450]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s14 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.57s] [t0=1796541177.455 t1=1796541184.023]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231303-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.17s] [t0=1796541184.023 t1=1796541184.190]
+--- stdout
+ok
+lag: {"ticks":56,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b77
+Row 78 link 78 b--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700
+[exit 0] [1.56s] [t0=1796541184.190 t1=1796541185.746]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700 title=Heavy lag
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [3.31s] [t0=1796541185.746 t1=1796541189.056]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700 title=Heavy lag
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796541189.056 t1=1796541189.224]
+--- stdout
+ok
+needle top 1796541188717
+
+lag: {"ticks":26,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s34
+[exit 0] [1.56s] [t0=1796541189.224 t1=1796541190.783]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s34 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 6
+[exit 1] [6.61s] [t0=1796541192.790 t1=1796541199.396]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231319-wait.png
+--- stderr
+
+$ [main] abx text --max 3000
+[exit 0] [0.16s] [t0=1796541199.396 t1=1796541199.556]
+--- stdout
+ok
+lag: {"ticks":58,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b7--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700
+[exit 0] [1.55s] [t0=1796541199.556 t1=1796541201.109]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.70s] [t0=1796541201.109 t1=1796541203.807]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700 title=Heavy frame
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796541203.807 t1=1796541203.973]
+--- stdout
+ok
+needle top 1796541203711
+
+lag: {"ticks":22,"gaps":[]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+… truncated (96542 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700
+[exit 0] [1.56s] [t0=1796541203.973 t1=1796541205.532]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.40s] [t0=1796541205.532 t1=1796541220.932]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231340-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.16s] [t0=1796541220.932 t1=1796541221.095]
+--- stdout
+ok
+lag: {"ticks":95,"gaps":[[1796541212942,329],[1796541214243,251]]}
+
+widget added 1796541208695
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 li
+… truncated (96565 more chars; use --max)
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-many.html?tag=s64
+[exit 0] [1.52s] [t0=1796541221.095 t1=1796541222.611]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s64 title=Many frames
+--- stderr
+
+$ [main] abx wait --text 'never there' --timeout 5
+[exit 1] [5.52s] [t0=1796541224.117 t1=1796541229.637]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231349-wait.png
+--- stderr
+
+$ [main] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500
+[exit 0] [1.55s] [t0=1796541229.637 t1=1796541231.190]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500 title=Heavy frame
+--- stderr
+
+$ [main] abx wait --text 'widget frame button' --timeout 15
+[exit 1] [15.40s] [t0=1796541231.190 t1=1796541246.585]
+--- stdout
+error: timeout: text 'widget frame button' not on the page after 15 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231406-wait.png
+--- stderr
+
+$ [main] abx text --max 200
+[exit 0] [0.17s] [t0=1796541246.585 t1=1796541246.752]
+--- stdout
+ok
+lag: {"ticks":98,"gaps":[]}
+
+widget added 1796541232777 widget src set 1796541234691
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Ro
+… truncated (96555 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s14
+[exit 0] [1.56s] [t0=1796541246.752 t1=1796541248.307]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s14 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.97s] [t0=1796541250.317 t1=1796541257.283]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231417-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.25s] [t0=1796541257.283 t1=1796541258.534]
+--- stdout
+ok
+lag: {"ticks":230,"gaps":[[1796541251373,1034],[1796541251676,303],[1796541252726,844],[1796541254139,995],[1796541255501,952],[1796541256921,982]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 li--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700
+[exit 0] [1.53s] [t0=1796541258.534 t1=1796541260.064]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700 title=Heavy lag
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.82s] [t0=1796541260.065 t1=1796541262.883]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700 title=Heavy lag
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.20s] [t0=1796541262.883 t1=1796541264.083]
+--- stdout
+ok
+needle top 1796541262691
+
+lag: {"ticks":92,"gaps":[[1796541260986,926],[1796541262291,873]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link
+… truncated (96563 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s34
+[exit 0] [1.51s] [t0=1796541264.083 t1=1796541265.589]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s34 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 6
+[exit 1] [6.85s] [t0=1796541267.599 t1=1796541274.445]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231434-wait.png
+--- stderr
+
+$ [before] abx text --max 3000
+[exit 0] [1.54s] [t0=1796541274.445 t1=1796541275.985]
+--- stdout
+ok
+lag: {"ticks":240,"gaps":[[1796541268647,888],[1796541269990,942],[1796541270571,382],[1796541271402,831],[1796541272736,923],[1796541274130,954]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700
+[exit 0] [1.50s] [t0=1796541275.985 t1=1796541277.484]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'needle top' --timeout 15
+[exit 0] [4.12s] [t0=1796541277.484 t1=1796541281.603]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.19s] [t0=1796541281.603 t1=1796541282.790]
+--- stdout
+ok
+needle top 1796541281044
+
+lag: {"ticks":130,"gaps":[[1796541278416,930],[1796541279729,916],[1796541281043,901]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row
+… truncated (96711 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700
+[exit 0] [1.50s] [t0=1796541282.790 t1=1796541284.294]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [5.26s] [t0=1796541284.294 t1=1796541289.553]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.26s] [t0=1796541289.553 t1=1796541290.812]
+--- stdout
+ok
+lag: {"ticks":167,"gaps":[[1796541285260,852],[1796541286596,914],[1796541287969,972],[1796541289326,935]]}
+
+widget added 1796541287973
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+… truncated (96838 more chars; use --max)
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-many.html?tag=s64
+[exit 0] [1.49s] [t0=1796541290.812 t1=1796541292.299]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s64 title=Many frames
+--- stderr
+
+$ [before] abx wait --text 'never there' --timeout 5
+[exit 1] [5.40s] [t0=1796541293.803 t1=1796541299.200]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231459-wait.png
+--- stderr
+
+$ [before] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500
+[exit 0] [1.51s] [t0=1796541299.200 t1=1796541300.709]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [5.29s] [t0=1796541300.710 t1=1796541305.998]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500 title=Heavy frame
+--- stderr
+
+$ [before] abx text --max 200
+[exit 0] [1.23s] [t0=1796541305.998 t1=1796541307.230]
+--- stdout
+ok
+lag: {"ticks":172,"gaps":[[1796541301660,960],[1796541303010,959],[1796541304343,876],[1796541305740,985]]}
+
+widget added 1796541303013 widget src set 1796541304737
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Ro
+… truncated (96867 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s14
+[exit 0] [1.50s] [t0=1796541307.230 t1=1796541308.731]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s14 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.32s] [t0=1796541310.740 t1=1796541317.065]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231516-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [0.15s] [t0=1796541317.065 t1=1796541317.220]
+--- stdout
+ok
+lag: {"ticks":58,"gaps":[[1796541316007,276]]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b76
+Row 77 link 77 b--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700
+[exit 0] [1.49s] [t0=1796541317.220 t1=1796541318.712]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700 title=Heavy lag
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [3.33s] [t0=1796541318.712 t1=1796541322.045]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavy2.html?tag=s24&late=3700 title=Heavy lag
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [0.15s] [t0=1796541322.045 t1=1796541322.196]
+--- stdout
+ok
+needle top 1796541321700
+
+lag: {"ticks":25,"gaps":[]}
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+R
+… truncated (96524 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s34
+[exit 0] [1.49s] [t0=1796541322.196 t1=1796541323.690]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s34 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 6
+[exit 1] [6.58s] [t0=1796541325.700 t1=1796541332.279]
+--- stdout
+error: timeout: text 'never there' not on the page after 6 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231532-wait.png
+--- stderr
+
+$ [after] abx text --max 3000
+[exit 0] [1.25s] [t0=1796541332.279 t1=1796541333.534]
+--- stdout
+ok
+lag: {"ticks":99,"gaps":[[1796541326714,851]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6 b6
+Row 7 link 7 b7
+Row 8 link 8 b8
+Row 9 link 9 b9
+Row 10 link 10 b10
+Row 11 link 11 b11
+Row 12 link 12 b12
+Row 13 link 13 b13
+Row 14 link 14 b14
+Row 15 link 15 b15
+Row 16 link 16 b16
+Row 17 link 17 b17
+Row 18 link 18 b18
+Row 19 link 19 b19
+Row 20 link 20 b20
+Row 21 link 21 b21
+Row 22 link 22 b22
+Row 23 link 23 b23
+Row 24 link 24 b24
+Row 25 link 25 b25
+Row 26 link 26 b26
+Row 27 link 27 b27
+Row 28 link 28 b28
+Row 29 link 29 b29
+Row 30 link 30 b30
+Row 31 link 31 b31
+Row 32 link 32 b32
+Row 33 link 33 b33
+Row 34 link 34 b34
+Row 35 link 35 b35
+Row 36 link 36 b36
+Row 37 link 37 b37
+Row 38 link 38 b38
+Row 39 link 39 b39
+Row 40 link 40 b40
+Row 41 link 41 b41
+Row 42 link 42 b42
+Row 43 link 43 b43
+Row 44 link 44 b44
+Row 45 link 45 b45
+Row 46 link 46 b46
+Row 47 link 47 b47
+Row 48 link 48 b48
+Row 49 link 49 b49
+Row 50 link 50 b50
+Row 51 link 51 b51
+Row 52 link 52 b52
+Row 53 link 53 b53
+Row 54 link 54 b54
+Row 55 link 55 b55
+Row 56 link 56 b56
+Row 57 link 57 b57
+Row 58 link 58 b58
+Row 59 link 59 b59
+Row 60 link 60 b60
+Row 61 link 61 b61
+Row 62 link 62 b62
+Row 63 link 63 b63
+Row 64 link 64 b64
+Row 65 link 65 b65
+Row 66 link 66 b66
+Row 67 link 67 b67
+Row 68 link 68 b68
+Row 69 link 69 b69
+Row 70 link 70 b70
+Row 71 link 71 b71
+Row 72 link 72 b72
+Row 73 link 73 b73
+Row 74 link 74 b74
+Row 75 link 75 b75
+Row 76 link 76 b7--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700
+[exit 0] [1.50s] [t0=1796541333.534 t1=1796541335.037]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'needle top' --timeout 15
+[exit 0] [2.78s] [t0=1796541335.037 t1=1796541337.816]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s44&late=3700 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.19s] [t0=1796541337.816 t1=1796541339.006]
+--- stdout
+ok
+needle top 1796541337688
+
+lag: {"ticks":55,"gaps":[[1796541335981,952]]}
+
+widget not added
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 link 6
+… truncated (96670 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700
+[exit 0] [1.52s] [t0=1796541339.006 t1=1796541340.530]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.42s] [t0=1796541340.530 t1=1796541344.955]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s54&wlate=3700 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.23s] [t0=1796541344.955 t1=1796541346.183]
+--- stdout
+ok
+lag: {"ticks":96,"gaps":[[1796541341478,939],[1796541344723,861]]}
+
+widget added 1796541343689
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3 link 3 b3
+Row 4 link 4 b4
+Row 5 link 5 b5
+Row 6 li
+… truncated (96797 more chars; use --max)
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-many.html?tag=s64
+[exit 0] [1.47s] [t0=1796541346.183 t1=1796541347.658]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-many.html?tag=s64 title=Many frames
+--- stderr
+
+$ [after] abx wait --text 'never there' --timeout 5
+[exit 1] [5.48s] [t0=1796541349.168 t1=1796541354.652]
+--- stdout
+error: timeout: text 'never there' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rf1bench-1ns20k8b/home/runs/2026-12-05/231554-wait.png
+--- stderr
+
+$ [after] abx open http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500
+[exit 0] [1.50s] [t0=1796541354.653 t1=1796541356.149]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx wait --text 'widget frame button' --timeout 15
+[exit 0] [4.87s] [t0=1796541356.149 t1=1796541361.014]
+--- stdout
+ok
+url=http://127.0.0.1:8773/v-heavyframe.html?tag=s94&wlate=2700&blank=1500 title=Heavy frame
+--- stderr
+
+$ [after] abx text --max 200
+[exit 0] [1.28s] [t0=1796541361.014 t1=1796541362.295]
+--- stdout
+ok
+lag: {"ticks":138,"gaps":[[1796541357112,973],[1796541358764,914],[1796541360788,1035]]}
+
+widget added 1796541357639 widget src set 1796541359754
+
+Row 0 link 0 b0
+Row 1 link 1 b1
+Row 2 link 2 b2
+Row 3
+… truncated (96848 more chars; use --max)
+--- stderr
+

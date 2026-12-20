@@ -1,0 +1,23 @@
+$ git rev-parse --short HEAD  # main code, before any change
+7f3c0e4
+$ uv run --project abx python evidence/issues/176-open-needs-scheme/r1-coder/repro_open.py
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-176/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-176/abx
+Installed 7 packages in 6ms
+paced: waiting 140.0s
+paced: waiting 140.0s
+paced: waiting 140.0s
+paced: waiting 140.0s
+abx open example.com
+  -> paced on 'held.test', slept [140]s, then CDPError: Page.navigate: Cannot navigate to invalid URL; hist={'held.test': 1}; Page.navigate sent: True
+abx open www.example.com
+  -> paced on 'held.test', slept [140]s, then CDPError: Page.navigate: Cannot navigate to invalid URL; hist={'held.test': 1}; Page.navigate sent: True
+abx open localhost:8000
+  -> paced on 'held.test', slept [140]s, then CDPError: Page.navigate: Cannot navigate to invalid URL; hist={'held.test': 1}; Page.navigate sent: True
+abx open 127.0.0.1:8000/x
+  -> paced on 'held.test', slept [140]s, then CDPError: Page.navigate: Cannot navigate to invalid URL; hist={'held.test': 1}; Page.navigate sent: True
+abx open https://b.test/
+  -> paced on 'b.test', slept []s, then ok; hist={'b.test': 1}; Page.navigate sent: True
+[exit 0]

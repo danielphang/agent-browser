@@ -1,0 +1,16 @@
+git HEAD: 82833ab; abx/abx changes vs HEAD: none
+
+== strip-gaps.html: E Fixed in pane, F Slot card 7 (slotted carousel), G Cell 3 (under a sticky column)
+$ abx open http://127.0.0.1:8783/strip-gaps.html
+  exit=0 line1='ok'
+$ abx snapshot
+  exit=0 line1='ok'
+$ abx click e7
+  exit=1 line1='error: not clickable (off-screen)'
+  page: picked=none wheel=None  (1.3 s)
+$ abx click e22
+  exit=1 line1='error: not clickable (covered by x-carousel)'
+  page: picked=none wheel=None  (1.4 s)
+$ abx click e42
+  exit=0 line1='ok'
+  page: picked=t3 wheel=None  (2.6 s)

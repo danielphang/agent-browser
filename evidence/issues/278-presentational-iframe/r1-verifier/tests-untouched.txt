@@ -1,0 +1,12 @@
+$ git log -p --first-parent --no-merges 6a48fc9b..HEAD -- abx/tests stealth-check/t_abx.py   (HEAD f910f893)
+exit=0 (empty above = no test line touched after the tests commit)
+
+$ git log --merges --oneline 6a48fc9b..HEAD
+(empty = no merge commits)
+
+$ git diff --numstat 424462d6 6a48fc9b -- abx/tests stealth-check/t_abx.py   (tests commit vs its base, origin/main 424462d6)
+14	0	abx/tests/test_frames.py
+30	0	stealth-check/t_abx.py
+
+$ git diff 424462d6 6a48fc9b -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'
+0

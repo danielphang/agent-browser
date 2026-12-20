@@ -1,0 +1,69 @@
+$ git log -p --first-parent --no-merges c51947c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (HEAD 69fb1c9)
+commit da9036c157f588885730092997733dc7c2a36b22
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 06:21:08 2026 -0800
+
+    test(abx): #170 V1, type into right-to-left inputs appends after the text
+    
+    Adds one t_abx.py check and two fields to www/fields.html (lines added
+    only): a dir=rtl input and an input that is right-to-left by CSS alone.
+    Cmd+ArrowRight moves the caret visually, so in these fields it lands at
+    the start of the text and `type` prepends. The real-CLI reproduction at
+    3595a99 (rf1-coder/repro-before.txt): every field whose computed
+    direction is rtl got the text at its start in 3 of 3 runs.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7040660..18d7a1d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -425,6 +425,8 @@ ALL_CHECKS = [
+     "type: three runs of `0` into a number field holding 1234567 each read back 12345670, never stepped (#170)",
+     "type: three runs into an ARIA combobox whose ArrowDown picks a suggestion each append, no suggestion picked (#170)",
+     "type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
++    "type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the text, "
++    "not before it (#170)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -844,6 +846,17 @@ def check_type_appends():
+     check(ALL_CHECKS[129], all(t.code == 0 for t in typed) and value(a.out, "textbox", "Empty box") == "hello world",
+           f"type exits={[t.code for t in typed]} value={value(a.out, 'textbox', 'Empty box')!r}",
+           "abx type appends; #170")
++    rtl = []
++    for _ in range(3):
++        o = abx("open", BASE + "/fields.html")
++        s = abx("snapshot")
++        typed = [abx("type", ref(s.out, "textbox", name) or "e0", " ok") for name in ("Hebrew name", "Hebrew city")]
++        a = abx("snapshot")
++        rtl.append({"exits": [o.code, s.code, *[t.code for t in typed], a.code],
++                    "values": [value(a.out, "textbox", name) for name in ("Hebrew name", "Hebrew city")]})
++    check(ALL_CHECKS[130], all(c == 0 for r in rtl for c in r["exits"])
++          and all(r["values"] == ["שלום עולם טוב מאוד ok", "תל אביב יפו מרכז ok"] for r in rtl),
++          f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
+ 
+ 
+ def check_focus(launch_end):
+diff --git a/stealth-check/www/fields.html b/stealth-check/www/fields.html
+index 37bda3f..5382d93 100644
+--- a/stealth-check/www/fields.html
++++ b/stealth-check/www/fields.html
+@@ -15,6 +15,10 @@
+ <p><label>Count <input id=count type=number value=1234567 style="width:4.5em"></label></p>
+ <p><label>City <input id=city role=combobox aria-autocomplete=list aria-expanded=false value="San Jose"
+    style="width:4em"></label></p>
++<!-- Right-to-left: the end of the text is on the left. Hebrew name is rtl by its dir attribute, Hebrew city by CSS
++     alone, which `:dir(rtl)` does not match. -->
++<p><label>Hebrew name <input id=hename dir=rtl value="שלום עולם טוב מאוד" style="width:5em"></label></p>
++<p><label>Hebrew city <input id=hecity value="תל אביב יפו מרכז" style="direction:rtl;width:5em"></label></p>
+ <p><label>Password <input id=pw type=password value="hunter2"></label></p>
+ <p><label>Notes <textarea id=notes>line one
+ line two</textarea></label></p>
+[exit 0]
+
+$ removed or changed test lines (- lines other than ---):
+       0
+$ merge commits in c51947c..HEAD:
+       0

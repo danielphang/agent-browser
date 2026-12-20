@@ -1,0 +1,46 @@
+$ git show --stat 9cc503a
+commit 9cc503a0983c60d212dbd168de7896d18e4e1821
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 11:22:58 2026 -0800
+
+    tests for #189
+    
+    FakeTime tests in test_pace.py: a pacing wait over the Pacer's max_wait raises
+    pace.TooLong naming the domain, seconds and reason (cap, or backoff after
+    HTTP 429/503) and leaves pacing.json byte-identical with no sleep; a wait at
+    the limit sleeps as before; a backoff wait's line names the backoff; the
+    issue's killed-wait reproduction (cap 1 per 1h, retries every 600 s) no
+    longer grows hist. test_paced_refusal.py drives cli.main against a fake
+    Chrome: open on a held site is refused on line 1 with exit 1, nothing sent
+    to the page, no screenshot, pacing.json unchanged; ABX_MAX_WAIT sets the limit.
+    CONTRACT.md: the Pacer and Pacer.before rows state the #189 rule.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/CONTRACT.md           |  4 +-
+ abx/tests/test_pace.py          | 72 +++++++++++++++++++++++++++++++++
+ abx/tests/test_paced_refusal.py | 89 +++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 163 insertions(+), 2 deletions(-)
+
+$ git diff 8d4086f 9cc503a -- abx/tests/CONTRACT.md
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 183031c..5f4357b 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -27,8 +27,8 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `domain_of` | `(url: str) -> str` | lower-cased host without port, leading `www.` removed |
+ | `pace_skipped` | `(domain: str, env: Mapping[str,str] \| None = None) -> bool` | True for `localhost`/`127.0.0.1` or when `env["ABX_PACE"] == "0"` (`env` defaults to `os.environ`) |
+ | `sample_gap` | `(kind: str, multiplier: float, rng) -> float` | seconds; `kind` `"open"` (median 5) or `"act"` (median 2.5), log-normal σ 0.4, × multiplier |
+-| `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state |
+-| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)` and until every window in `caps(domain)` holds fewer than its cap of recorded slots newer than `slot − window`; records the slot; prints `paced: waiting {s:.1f}s` to stderr first (plus ` (cap {n} per {w} on {domain})` when a cap set it; `Pacer.cap` = `"{n}/{w}"`, else None); returns seconds waited; 0 and no sleep call when `pace_skipped` |
++| `Pacer` | `(state_path, *, clock=time.time, sleep=time.sleep, rng=None, env=None, max_wait=math.inf)` | state persisted in `state_path` (JSON, `fcntl` lock); every instance on the same path sees the same state; `max_wait`: longest wait `before` sleeps (issue #189; the CLI passes `ABX_MAX_WAIT`, default `MAX_WAIT_S` = 540) |
++| `Pacer.before` | `(domain: str) -> float` | sleeps (via `sleep`) until `next_allowed(domain)` and until every window in `caps(domain)` holds fewer than its cap of recorded slots newer than `slot − window`; records the slot; prints `paced: waiting {s:.1f}s` to stderr first (plus ` (cap {n} per {w} on {domain})` when a cap set it, else ` (backoff after HTTP 429/503 on {domain})` during a 429/503 streak; `Pacer.cap` = `"{n}/{w}"`, else None); returns seconds waited; 0 and no sleep call when `pace_skipped`. A wait over `max_wait` → `TooLong` `paced: next act on {domain} allowed in {s:.0f}s ({reason}); not waiting` (reason as above without ` on {domain}`, the parentheses dropped when there is none), with no sleep and `pacing.json` unchanged (issue #189) |
+ | `Pacer.after` | `(kind: str, domain: str, landed_domain: str \| None = None) -> float` | samples gap × `multiplier()`, sets `next_allowed = clock() + gap` for `domain` and, if different, `landed_domain` (also recorded as a slot there) without shortening a later slot already there, e.g. a 429/503 hold or another agent's turn; the one value it may shorten is the `next_allowed` this Pacer's last `before(domain)` left (issue #114); returns gap |
+ | `Pacer.caps` | `(domain: str) -> dict[str, int]` | issue #12: `DEFAULT_CAPS` ← `pacing.json` `caps["*"]` ← `caps[domain]`, `null` entries dropped; a value that is not a positive int → `ValueError` mentioning `pacing.json caps` |
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+
+$ git diff --numstat 8d4086f 9cc503a -- abx/tests  (removed lines per file)
+2	2	abx/tests/CONTRACT.md
+72	0	abx/tests/test_pace.py
+89	0	abx/tests/test_paced_refusal.py

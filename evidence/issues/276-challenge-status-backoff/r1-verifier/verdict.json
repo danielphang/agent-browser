@@ -1,0 +1,82 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 276 (body; no comments)",
+    "git diff origin/main..HEAD (abx/abx/cli.py, abx/tests/test_challenge_count.py, stealth-check/t_abx.py, DESIGN-abx.md, skills/browser/SKILL.md, DECISIONS.md)",
+    "abx/abx/cli.py (Run.main Fail handling, Run.act, check_challenge, check_status, log_row)",
+    "abx/abx/pace.py (pace_skipped, Pacer.before, after, response, challenge, MAX_WAIT_S)",
+    "abx/abx/page.py (Tab.read, eval, location, challenge, detect_challenge)",
+    "TELLS.md D12",
+    "evidence/issues/276-challenge-status-backoff/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/integration.txt:152, r1-coder/proof-fake-main.txt, r1-coder/it-tree.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 6c6a04c4: 696 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit), red on main: the branch's test_challenge_count.py run against main's abx code (git archive of HEAD with abx/abx/cli.py from origin/main eace4515) fails the 3 new tests for the bug itself (429 and 503 block pages print no backoff line; the 403 block page prints no HTTP 403); the other 7 pass. Green on the branch in unit.txt",
+      "result": "pass",
+      "evidence": "red-main-unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 6c6a04c4: 178 PASS, 0 FAIL, 5 not exercised (screen lock only), exit 0",
+      "result": "pass",
+      "evidence": "integration-branch.txt"
+    },
+    {
+      "name": "issue proof (integration check 178, branch): [::1] 429 page titled `Just a moment...`, pacing on: exit 3, line 1 `error: challenge`, `backoff: HTTP 429 from ::1; the next act there waits 136s`, backoff {'::1': 1}, ::1 held 136 s after exit, log statuses [429]",
+      "result": "pass",
+      "evidence": "integration-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, integration: the same t_abx.py with main's cli.py: check 178 FAILs on main (no backoff line, backoff=None, held 7 s, log statuses [None]); it passes on the branch. Main's run also FAILed #164 V1 and #34, code the diff does not touch; both PASS on the branch, so no check is better on main",
+      "result": "pass",
+      "evidence": "integration-main.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, end to end: repro_e2e.py, real abx CLI on a throwaway Chrome (port 9341) and local [::1]/127.0.0.1 servers, same script on both trees. Branch: 429 and 503 `Just a moment...`, 429 `Access denied | ... Cloudflare ...` and a click from a 127.0.0.1 page onto the [::1] 429 block page all exit 3 with the hand-off first, a backoff line, backoff {'::1': 1}, ::1 held 122-140 s, status logged; the next open on ::1 with ABX_MAX_WAIT=30 is refused (`backoff after HTTP 429/503`); a 403 block page prints `HTTP 403`, logs 403, no hold. Main: every block page logs status None, no backoff, ::1 held 3-6 s, and the next open goes out after 4.1 s. The non-block 429 control is the same on both (held 124/137 s)",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits after tests commit afd9036e; git log -p --first-parent --no-merges afd9036e..HEAD -- abx/tests stealth-check/t_abx.py is empty; afd9036e adds 102 test lines and removes 0, so there is nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore x3) in both integration runs",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt, screen-state-it-branch.txt and screen-state-it-main.txt show com.apple.loginwindow; integration-branch.txt lists the 5 focus checks as NOT-EXERCISED. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1-N1",
+      "severity": "nit",
+      "lens": "claims",
+      "location": "evidence/issues/276-challenge-status-backoff/REPORT.md 'What changed' bullet 1; PR #297 body",
+      "claim": "'check_status never raises' is not exact: it calls Tab.read and Tab.location, and Tab.read raises a timeout when the page does not answer (abx/abx/page.py:487-489). The outcome is unchanged from main, because check_challenge's own read would raise the same timeout first on main, giving the same exit-3 `page not responding`; only the wording is off.",
+      "evidence": "abx/abx/page.py:487-497 (docstring: 'A timeout (page not answering, e.g. a JS dialog is open) is raised.')",
+      "reproduced": false,
+      "fix": "Say 'check_status raises no Fail of its own' or 'never raises on a page that answers'."
+    },
+    {
+      "id": "V1-N2",
+      "severity": "nit",
+      "lens": "decisions",
+      "location": "DECISIONS.md #276 entry",
+      "claim": "The entry records the 403 side effect but not the cost on the 503 side: a block page served with 503 now holds the site 120-144 s even after the user clears it (e2e-branch.txt scenario b: held 132 s), and a third 429/503 in a row (n=3, 480-576 s) can pass the 540 s default ABX_MAX_WAIT, so that act is refused instead of slept. This is DESIGN's 429/503 rule working as specified and SKILL.md now tells the agent; whether real challenge pages are served with 503 is not checked here.",
+      "evidence": "e2e-branch.txt (=== b); abx/abx/pace.py MAX_WAIT_S = 540.0 and Pacer.response",
+      "reproduced": true,
+      "fix": "One sentence in the #276 DECISIONS entry naming the 503 case and its cost."
+    }
+  ],
+  "summary": "The fix does what issue #276 asks, and main does worse than the branch on every reproduction run. The change swaps two awaits in Run.act so check_status reads the new document's HTTP status before check_challenge raises. Unit suite: 696 passed (unit.txt). The 3 new unit tests fail on main's code for the bug itself (red-main-unit.txt). Integration on the branch: 178 PASS, 0 FAIL, 5 focus checks not exercised on a locked screen (integration-branch.txt). Check 178 fails on main (held 7 s, status None) and passes on the branch (held 136 s, status 429) (integration-main.txt). My own end-to-end run used the real CLI on a throwaway Chrome against local pages, the same script on both trees (e2e-main.txt, e2e-branch.txt). It covers paths the tests miss: 503, the `Access denied | ... Cloudflare` title, a click whose landed domain differs from the act's, and the follow-up act. The follow-up open on ::1 is refused with `backoff after HTTP 429/503` on the branch and goes out after 4.1 s on main. The hold numbers (122-140 s) fit BACKOFF_S 120 x uniform(1.0, 1.2) minus elapsed time, and main's 3-6 s is the ordinary act gap at multiplier 2. No new CDP method and no new tell: the runtime diff only swaps the two calls, names no CDP method, and the reads stay in the isolated world. The allowlist test passes (tells.txt). Test changes are added lines only, so there is nothing to rule. Main's integration run also FAILed #164 V1 and #34, in code this diff does not touch; both pass on the branch. Two nits: the 'never raises' wording, and the 503 cost missing from DECISIONS. The coder's proposed follow-up (an act whose fn raises after a navigation skips the status read) is still unreproduced and is passed on in new_issues."
+}

@@ -1,0 +1,45 @@
+$ git show --stat 57aecf45
+57aecf45d34f9ae69b2eb73d1ab7f8476957b550 tests for #188: t_abx.py must run every abx command
+
+ abx/tests/test_it_coverage.py                      | 18 +++++++++++++++
+ abx/tests/test_upload.py                           |  2 +-
+ evidence/issues/188-upload-in-t-abx/INTENT.md      | 26 ++++++++++++++++++++++
+ .../issues/188-upload-in-t-abx/r1-coder/red.txt    | 25 +++++++++++++++++++++
+ 4 files changed, 70 insertions(+), 1 deletion(-)
+$ git show 57aecf45 -- abx/tests
+diff --git a/abx/tests/test_it_coverage.py b/abx/tests/test_it_coverage.py
+new file mode 100644
+index 00000000..3fa529cd
+--- /dev/null
++++ b/abx/tests/test_it_coverage.py
+@@ -0,0 +1,18 @@
++"""#188: the gated integration run (stealth-check/t_abx.py) runs every abx command, so no command's only real-Chrome
++proof is a side script that no workflow step runs, as stealth-check/t_upload.py was for `upload`."""
++import ast
++import re
++from pathlib import Path
++
++from abx import cli
++
++HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
++
++
++def test_t_abx_runs_every_abx_command():
++    commands = set(re.search(r"\{(.+?)\}", cli.parser().format_usage()).group(1).split(","))
++    run = {node.args[0].value for node in ast.walk(ast.parse(HARNESS.read_text()))
++           if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "abx" and node.args
++           and isinstance(node.args[0], ast.Constant)}
++    assert {"open", "upload"} <= commands
++    assert sorted(commands - run) == []
+diff --git a/abx/tests/test_upload.py b/abx/tests/test_upload.py
+index fad6922f..9e45b568 100644
+--- a/abx/tests/test_upload.py
++++ b/abx/tests/test_upload.py
+@@ -1,6 +1,6 @@
+ """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
+ with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C18). Fakes stand in for Chrome; the
+-real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
++real-Chrome proof is stealth-check/t_abx.py "upload: ..." on www/upload.html and www/upframes.html (#188)."""
+ import asyncio
+ 
+ import pytest

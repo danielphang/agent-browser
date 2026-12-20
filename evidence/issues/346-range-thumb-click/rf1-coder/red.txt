@@ -1,0 +1,1903 @@
+$ git rev-parse --short HEAD: e6eaaee4 (fix wave 1 tests added, page.py as the branch had it)
+$ cd abx && uv run pytest -q tests/test_range_click.py
+.....FFF.FFFFF.....FF.F.FFFF.FFFFF.....FF.F.F                            [100%]
+=================================== FAILURES ===================================
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[0] _
+
+seed = 0
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b075d90>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[1] _
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10aefa690>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[2] _
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10afeaad0>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[4] _
+
+seed = 4
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0a5150>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[5] _
+
+seed = 5
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10af788c0>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[6] _
+
+seed = 6
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b01dc70>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[7] _
+
+seed = 7
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b06b150>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[8] _
+
+seed = 8
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b101a90>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[14] _
+
+seed = 14
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f0e10>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[15] _
+
+seed = 15
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f1020>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[17] _
+
+seed = 17
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f1e90>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[19] _
+
+seed = 19
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.click_node(INPUT))
+
+tests/test_range_click.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f22b0>, backend_id = 7, text = True
+press = True, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[0] __
+
+seed = 0
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f24c0>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[1] __
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f1e90>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[2] __
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f2620>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[4] __
+
+seed = 4
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f2570>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[5] __
+
+seed = 5
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f2af0>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[6] __
+
+seed = 6
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f1e90>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[7] __
+
+seed = 7
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b0f3070>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[8] __
+
+seed = 8
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b118ec0>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[14] _
+
+seed = 14
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b118890>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[15] _
+
+seed = 15
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b119b20>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[17] _
+
+seed = 17
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b118aa0>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+_ test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[19] _
+
+seed = 19
+
+    @pytest.mark.parametrize("seed", range(20))
+    def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
+        cdp = ClippedRangeCDP()
+        tab = Tab(cdp, "T", "S")
+        tab.rng = random.Random(seed)
+>       asyncio.run(tab.hover_node(INPUT))
+
+tests/test_range_click.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/page.py:791: in hover_node
+    await self.click_node(backend_id, press=False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.page.Tab object at 0x10b119180>, backend_id = 7, text = True
+press = False, file_ok = False
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
+        until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
+        toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
+        point, or the last wheel left the point under the same cover: the box stopped, or the cover moved with it
+        (#174). A point outside a strip that scrolls sideways is wheeled across it once nothing cuts it off
+        vertically (#182). A wheel step that leaves the box where it was ends the burst, and the node under the pointer
+        is not wheeled from again in this act; after that, the pointer wheels only from a point `_wheel_toward`
+        approves, else `off-screen` (#287). `file_ok`
+        (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
+        (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
+        point comes from `thumb`'s box; every check still judges the element (#346)."""
+        if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                      or press and await self.call(backend_id, DISABLED_JS)):
+            raise NotClickable(reason)
+        part = await self.thumb(backend_id)
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        anchor, f = backend_id, self
+        while f.parent:
+            anchor, f = f.owner, f.parent
+    
+        async def moved():
+            """Whether the box left `seen` (re-read every 16 ms, a frame, for a burst's 0.3 s settle); if not, the node
+            under the pointer took the step and goes in `ate`."""
+            nonlocal seen
+            for _ in range(20):
+                if (now := (await self.box(backend_id))[:2]) != seen:
+                    seen = now
+                    return True
+                await asyncio.sleep(0.016)
+            ate.add((await top.hit_at(*top.mouse))[0])
+            return False
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(part)
+            px, py = x + fx * w, y + fy * h
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            cut = strip and not strip[0] <= px < strip[2]
+            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
+                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
+                if reason:
+                    if not cover or cover == held or not await top._wheel_toward(
+                            py, clips[0] if clips else None, vw, vh, px, anchor, cover):
+>                       raise NotClickable(reason)
+E                       abx.page.NotClickable: covered by body
+
+abx/page.py:839: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[0]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[1]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[2]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[4]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[5]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[6]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[7]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[8]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[14]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[15]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[17]
+FAILED tests/test_range_click.py::test_click_on_a_range_whose_thumb_is_cropped_presses_where_the_thumb_shows[19]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[0]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[1]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[2]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[4]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[5]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[6]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[7]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[8]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[14]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[15]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[17]
+FAILED tests/test_range_click.py::test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows[19]
+24 failed, 21 passed in 0.49s
+exit 1

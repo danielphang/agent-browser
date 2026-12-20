@@ -1,0 +1,14 @@
+# gatekeeper tests-untouched at 763542a7; tests commit 39bb134d
+$ git show 39bb134d --stat -- abx/tests stealth-check/t_abx.py; removed/changed lines in the tests commit:
+ abx/tests/test_type.py | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 77 insertions(+)
+       0
+$ git log --merges --oneline 39bb134d..HEAD
+763542a7 Merge origin/main into issue/345-type-settle
+$ git log -p --first-parent --no-merges 39bb134d..HEAD -- abx/tests stealth-check/t_abx.py | removed/changed lines:
+       0
+  added lines:
+      10
+$ git show --remerge-diff 763542a7 -- abx/tests stealth-check/t_abx.py   (empty = conflict resolution touched no test line)
+# verdict: no test line removed or changed by this branch; no ruling needed

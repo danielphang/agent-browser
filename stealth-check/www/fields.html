@@ -5,6 +5,20 @@
 <h1>Fields page</h1>
 <p><label>Date <input id=date value="12/07/2026"></label></p>
 <p><label>Empty box <input id=empty></label></p>
+<!-- Issue #170: `type` without --clear appends to what a field holds. Each text fills its box, so a click lands
+     inside the text. Count must not be stepped (the snapshot shows its value rounded to a float32, so it stays
+     under 2^24). City is an ARIA combobox whose ArrowDown, with any modifier, puts the next suggestion in the box,
+     as the WAI-ARIA APG combobox pattern describes. -->
+<p><label>Search box <input id=search value="San Francisco golf courses"></label></p>
+<p><label>Reply <textarea id=reply rows=2 cols=14>tee times at baylands golf course</textarea></label></p>
+<p><span id=msg contenteditable role=textbox aria-label="Message" style="display:inline-block">Hello there</span></p>
+<p><label>Count <input id=count type=number value=1234567 style="width:4.5em"></label></p>
+<p><label>City <input id=city role=combobox aria-autocomplete=list aria-expanded=false value="San Jose"
+   style="width:4em"></label></p>
+<!-- Right-to-left: the end of the text is on the left. Hebrew name is rtl by its dir attribute, Hebrew city by CSS
+     alone, which `:dir(rtl)` does not match. -->
+<p><label>Hebrew name <input id=hename dir=rtl value="שלום עולם טוב מאוד" style="width:5em"></label></p>
+<p><label>Hebrew city <input id=hecity value="תל אביב יפו מרכז" style="direction:rtl;width:5em"></label></p>
 <p><label>Password <input id=pw type=password value="hunter2"></label></p>
 <p><label>Notes <textarea id=notes>line one
 line two</textarea></label></p>
@@ -20,5 +34,23 @@ line two</textarea></label></p>
 <p><input type=range id=vol aria-label="Volume" min=0 max=10 value=3></p>
 <p><a id=lnk href="page2.html">Page two</a></p>
 <p><input id=focusme aria-label="Focus box" value="typed" autofocus></p>
+<!-- Issue #286: rich-text editors with no ARIA role, which Chrome lists as `generic`. A bare contenteditable div that
+     holds text, Quill's empty editor, and an iframe whose body is the editor, as TinyMCE and CKEditor 4 build it. -->
+<div id=bare contenteditable style="border:1px solid #888;min-height:2em;width:14em;font-size:20px">has text</div>
+<div class=ql-container style="border:1px solid #888;width:14em;margin-top:8px;font-size:20px"><div class=ql-editor
+  contenteditable=true style="min-height:2em"><p><br></p></div></div>
+<iframe id=rte title="Rich Text Area" style="width:14em;height:4em;margin-top:8px;font-size:20px" srcdoc="<!doctype html>
+  <body contenteditable aria-label='Rich Text Area' style='margin:4px;min-height:2em'><p><br></p></body>"></iframe>
 <script>document.getElementById('mixed').indeterminate = true;</script>
+<script>
+const city = document.getElementById('city'), cities = ['Santa Clara', 'Sunnyvale'];
+let at = -1;
+city.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  at = Math.min(at + 1, cities.length - 1);
+  city.setAttribute('aria-expanded', 'true');
+  city.value = cities[at];
+});
+</script>
 </body>

@@ -1,0 +1,28 @@
+# gatekeeper spot check of the last verifier (rvf1-verifier) and last reviewer (r2-review) verdicts
+
+rvf1-verifier/tests-untouched.txt
+  Claim: only 4283f3c7 (CONTRACT.md:50) and 619fbfaa (test_snapshot.py RV2) change test lines; no merge commits.
+  File says: `git log --merges` empty; the two commits' diffs are exactly the CONTRACT.md states-list line and the
+  removed Notes node / docstring sentence / expected line. Matches.
+
+rvf1-verifier/main-vs-branch.txt (tail)
+  Claim: main prints no state the branch lacks; issue proof live after the refused submit; exit 0.
+  File says: "PASS main prints no state the branch lacks []", four "PASS after the refused submit, branch prints ..."
+  lines (Name (required, focused), Email = "abc" (required, invalid), Phone unmarked, I agree (invalid)),
+  "RESULT pass", "exit 0". Matches.
+
+rvf1-verifier/screen-state.txt
+  Claim: focus checks not-exercised because the screen was locked.
+  File says: bundleID="com.apple.loginwindow". Matches.
+
+r2-review/proof-unit.txt
+  Claim: unit proof and fixture tests pass at 174f6809.
+  File says: test_required_and_invalid_fields_are_marked, test_required_and_invalid_come_before_focused,
+  test_existing_fixture_lines_unchanged, test_a_date_or_time_fields_parts_list_their_value_once PASSED; exit=0. Matches.
+
+r2-verifier/integration-run3.txt (cited by r2-review for check 176)
+  Line 114: check 176 PASS with Name (required, focused), Email = "abc" (required, invalid), Phone, I agree (invalid),
+  "Refused: name email agree". Line 517: "SUMMARY: 176 PASS, 0 FAIL, 5 not exercised, 331 INFO; exit 0". Matches.
+
+Code since that integration run: `git diff --stat acfbd773..HEAD` touches only DECISIONS.md and evidence; abx/abx
+and stealth-check unchanged since b79b86ae per rvf1-verifier/code-unchanged.txt and r2-review/code-since-last-integration.txt.

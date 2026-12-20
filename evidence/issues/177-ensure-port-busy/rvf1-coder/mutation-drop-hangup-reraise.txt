@@ -1,0 +1,75 @@
+# mutation: drop-hangup-reraise
+--- <worktree>/abx/abx/chrome.py	2026-12-06 22:29:37
++++ <scratch>/mut-drop-hangup-reraise/abx/abx/chrome.py	2026-12-06 22:30:00
+@@ -116,8 +116,6 @@
+         if isinstance(e.reason, ConnectionRefusedError):
+             return None
+         raise
+-    except http.client.RemoteDisconnected:
+-        raise
+     except (ValueError, KeyError, TypeError, http.client.HTTPException):
+         pass
+     raise Unavailable(f"port {port} is in use by another program{listener(port)}; free it or use another port")
+
+$ cd <scratch>/mut-drop-hangup-reraise/abx && uv run pytest -q -p no:cacheprovider tests/test_launch.py
+........F....                                                            [100%]
+=================================== FAILURES ===================================
+_ test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched _
+
+calls = [['lsof', '-b', '-nP', '-t', '-iTCP:59591', '-sTCP:LISTEN'], ['ps', '-ww', '-o', 'command=', '-p', '33040']]
+
+    def test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched(calls):
+        """A listener that reads the request and closes the connection gives http.client.RemoteDisconnected, which is an
+        HTTPException as well as an OSError. Nothing answered, so abx waits as for any other OSError (DECISIONS.md #177)."""
+        port = free_port()
+        body, ws = devtools(port)
+        with socket.socket() as server:
+            server.bind(("127.0.0.1", port))
+            server.listen()
+    
+            def hang_up_twice_then_answer():
+                with suppress(OSError):
+                    for n in itertools.count():
+                        conn, _ = server.accept()
+                        with conn:
+                            if conn.recv(65536) and n >= 2:
+                                conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\n\r\n%s" % (len(body), body))
+            threading.Thread(target=hang_up_twice_then_answer, daemon=True).start()
+>           assert chrome.ensure(port, "/no/such/profile") == ws
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_launch.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+abx/chrome.py:142: in ensure
+    if url := ws_url(port):
+              ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+port = 59591
+
+    def ws_url(port):
+        """Browser websocket URL of the Chrome on `port`; None if nothing listens there. OSError if something listens but
+        gave no answer: slow, hung up (RemoteDisconnected, also an HTTPException), or not accepting (macOS resets
+        connections to a full listen queue, surfacing as a reset, a broken pipe or EINVAL). Unavailable if what answered
+        is not Chrome's /json/version."""
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1) as r:
+                url = json.load(r)["webSocketDebuggerUrl"]
+            if isinstance(url, str) and url:
+                return url
+        except urllib.error.HTTPError:
+            pass
+        except urllib.error.URLError as e:
+            if isinstance(e.reason, ConnectionRefusedError):
+                return None
+            raise
+        except (ValueError, KeyError, TypeError, http.client.HTTPException):
+            pass
+>       raise Unavailable(f"port {port} is in use by another program{listener(port)}; free it or use another port")
+E       abx.chrome.Unavailable: port 59591 is in use by another program (pid 33040: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-drop-hangup-reraise/abx/.venv/bin/python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut-drop-hangup-reraise/abx/.venv/bin/pytest -q -p no:cacheprovider tests/test_launch.py); free it or use another port
+
+abx/chrome.py:121: Unavailable
+=========================== short test summary info ============================
+FAILED tests/test_launch.py::test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched
+1 failed, 12 passed in 15.25s
+exit=1

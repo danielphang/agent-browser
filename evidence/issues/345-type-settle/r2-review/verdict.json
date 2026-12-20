@@ -1,0 +1,57 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load and test-behavior-not-implementation (as review lenses)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 345 (body, Done-when; no comments)",
+    "gh pr view 369 (body); git diff origin/main...HEAD outside evidence/ (whole code and docs diff)",
+    "abx/abx/cli.py (parser type args, Run.settle, cmd_type, cmd_press); abx/abx/page.py Tab.settle",
+    "abx/tests/test_type.py #345 block; stealth-check/t_abx.py check_type_settle, ALL_CHECKS[217..218]; stealth-check/www/typesettle.html",
+    "skills/browser/SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md (#345 entry)",
+    "evidence/issues/345-type-settle/REPORT.md, INTENT.md",
+    "r1-coder/red.txt, r1-coder/measure/settle-flag.txt; r1-verifier/verdict.json, integration.txt, screen-state.txt, repro/summary.txt; r1-review/verdict.json; rvf1-verifier/verdict.json"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at branch HEAD 2c0f8e72: 773 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "unit suite on HEAD merged with current origin/main 2c4ac472 in a scratch clone (DECISIONS.md append conflict resolved keeping both; cli.py, test_type.py and SKILL.md auto-merge; #367's SKILL.md act-list test included): 775 passed, exit 0",
+      "result": "pass",
+      "evidence": "merged-unit.txt"
+    },
+    {
+      "name": "tests-untouched: the tests commit 39bb134d removes 0 lines; after it, abx/tests and t_abx.py change only by 10 added lines (24ff1bdf); 0 removed or changed lines; no merge commits, so no ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof, opened raw: red on main (`unrecognized arguments: --settle`), main's snapshot after `type` lists 0 of 10 vs branch `type --settle` 10 of 10 with keys 'San F' and one press each, medians +1.31/+1.32 s over 1 s so the flag ships; checks 217 and 218 PASS in r1-verifier/integration.txt (exit 0, screen locked); production code unchanged since that run (only test_type.py +10 lines)",
+      "result": "pass",
+      "evidence": "code-since-r1-verifier.txt"
+    },
+    {
+      "name": "focus checks and the #233 prerender check in t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Not rerun by this reviewer; r1-verifier/screen-state.txt shows com.apple.loginwindow (screen locked). The diff touches no launch, focus or prerender code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-345-1",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/345-type-settle/REPORT.md:50-75; PR #369 body lines 9 and 24",
+      "claim": "REPORT.md and the PR body describe round 1 only. REPORT.md's checks table has the r1-coder section alone (report.py now yields r1-verifier, r1-review, rvf1-coder and rvf1-verifier too), its only unit row says 771 passed, and 'Nothing deferred' at :52 lists three r1-coder nits while V345-1, V345-2, R345-2 and R345-3 are open and unlisted. The PR body says 'two tests in abx/tests/test_type.py' and 'Unit: 771 passed'; the branch has three #345 tests (four cases, one parametrized at 1250/1500 ms from the review fix wave) and 773 passed (775 merged with main). A reader of the merged PR gets stale counts and no sign of the review round.",
+      "evidence": "report-stale.txt, pr-body-stale.txt, unit.txt, merged-unit.txt",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md's tables with `python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/345-type-settle`, list the open nits under Deferred (or fix R345-2 at REPORT.md:52 and R345-3 at INTENT.md:11, both one-line edits), and update the PR body: three tests, the 1250/1500 ms floor test from the review, unit 773 (775 merged with main)."
+    }
+  ],
+  "summary": "The code change is right and minimal: `--settle` on the type parser and `if self.args.settle: await self.settle(nav_s=1.5)` after type_text (cli.py:141-142, 667-668), the same call press makes; Tab.settle's floor and 10 s cap match what SKILL.md says ('1.5 s or more, at most 10 s'). The flag form follows the issue's own 1 s rule and the raw measurement backs it. Docs name the flag in SKILL.md (pattern and type entry), README, DESIGN-abx.md, and DECISIONS.md records the decision. No CDP method is added; settle reuses the allowlisted isolated-world read. The review fix wave's test (test_type.py, parametrized 1250/1500 ms) asserts what Chrome is asked and when, so it catches a dropped nav_s and survives internal changes (rvf1-verifier mutation rates). Tests-untouched holds: added lines only, no merges. Unit 773 at HEAD and 775 merged with current main (DECISIONS.md append conflict only). One should-fix: REPORT.md and the PR body still describe round 1 (771 passed, two tests, Nothing deferred) and omit four later rounds and four open nits. Earlier nits V345-1, V345-2 (verifier) and R345-2, R345-3 (review r1) are still open and not repeated here. Nothing blocking."
+}

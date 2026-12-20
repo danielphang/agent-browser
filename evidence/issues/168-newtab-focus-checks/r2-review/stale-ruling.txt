@@ -1,0 +1,19 @@
+$ grep -n "^### \|ruling" REPORT.md
+44:#149 (`rvf1-coder/flake.txt`). The two changed `t_abx.py` lines need the next verifier's ruling.
+53:ruling"). `DECISIONS.md` "Harness focus checks fail on samples with no front pid" (rvf1): the two changed gates, and the
+59:### r1-coder — coder round 1
+71:| tests-untouched diff since the tests commit 8c18cf0: abx/tests unchanged after it (test_it_focus.py added only); stealth-check/t_abx.py changed, it is the subject of the issue (check_focus, restore by PID, HARNESS_RESTORES) - needs the r1 verifier's ruling in DECISIONS.md | pass | `r1-coder/tests-diff.txt` |
+76:### r1-verifier — verifier round 1
+83:| tests-untouched diff since tests commit 8c18cf0: abx/tests additions only (test_it_focus.py, 116/0); removed/changed lines only in stealth-check/t_abx.py (c06b6ee verbatim move, ccc45c1 fix), no merge commits; ruled in DECISIONS.md '#168 test-change ruling' by this verifier | pass | `r1-verifier/tests-diff.txt` |
+96:### rf1-coder — coder round 1
+104:| tests-untouched diff for this fix wave (939014a..9140894): abx/tests/test_it_focus.py +4 lines, 0 removed or changed lines, no merge commits; no abx/abx, allowlist, pyproject or stealth-check change, so no ruling needed and no new tell possible | pass | `rf1-coder/tests-diff.txt` |
+108:### r2-verifier — verifier round 2
+116:| tests-untouched diff: fix wave 939014a..HEAD adds 4 lines to abx/tests/test_it_focus.py, 0 removed or changed, no stealth-check or abx/abx change; whole branch since tests commit 8c18cf0 has no merge commits, its changed t_abx.py lines are already ruled in DECISIONS.md '#168 test-change ruling'; no new ruling needed this round | pass | `r2-verifier/tests-diff.txt` |
+123:### r1-review — correctness-reviewer round 1
+130:| tests-untouched diff 8c18cf0..HEAD: abx/tests additions only (test_it_focus.py +4 after the tests commit), no merge commits; the removed/changed lines are all in stealth-check/t_abx.py and ruled accepted by the r1 verifier in DECISIONS.md '#168 test-change ruling'; no abx/abx, allowlist, pyproject or TELLS.md change, so no new CDP method or tell | pass | `r1-review/tests-diff.txt` |
+136:### rvf1-coder — coder round 2
+147:| tests-untouched diff for this wave (a2c720a..313acb1, no merge commits): abx/tests/test_it_focus.py +10/-0; stealth-check/t_abx.py +4/-2 (the no-steal gate and the restored gate in check_focus) - changed harness lines, recorded in DECISIONS.md 'Harness focus checks fail on samples with no front pid' and needing this round's verifier's ruling; no abx/abx, allowlist, pyproject or TELLS.md change, so no new CDP method or tell | pass | `rvf1-coder/tests-diff.txt` |
+$ git log -1 --format="%h %s" -- REPORT.md
+3ba5e23 docs(harness): #168 rvf1 coder evidence for R168-1
+$ gh pr view 221 --json body (lines mentioning ruling)
+34:- Not exercised: the operator's Chrome coming back by PID (screen locked), left for #158. R168-1 gate lines await a ruling.

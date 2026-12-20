@@ -1,0 +1,71 @@
+{
+ "stage": "issue-170-code (fix wave rf1)",
+ "round": 2,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 170",
+  "evidence/issues/170-type-appends/INTENT.md",
+  "evidence/issues/170-type-appends/REPORT.md",
+  "evidence/issues/170-type-appends/r1-verifier/verdict.json",
+  "evidence/issues/170-type-appends/r1-verifier/analysis.txt",
+  "evidence/issues/170-type-appends/r1-verifier/rtl-probe.txt",
+  "evidence/issues/170-type-appends/r1-verifier/rtl_probe.py",
+  "evidence/issues/170-type-appends/r1-verifier/www/edges.html",
+  "git diff origin/main (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_type.py, stealth-check/t_abx.py, www/fields.html, DESIGN-abx.md, TELLS.md, DECISIONS.md, skills/browser/SKILL.md)",
+  "abx/abx/human.py (_MAC_COMMANDS, press_key_events)",
+  "stealth-check/server.py"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) on da9036c + the rf1 fix, the tree committed as 69fb1c9: 596 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "integration t_abx.py at 69fb1c9 (lane A, screen locked): 130 PASS, 0 FAIL, 5 not exercised (all lock-forced focus checks); the five r1 #170 checks still pass",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "V1 proof, real CLI (t_abx.py at 69fb1c9): three runs of ' ok' into the dir=rtl 'Hebrew name' and the CSS-only direction:rtl 'Hebrew city' on www/fields.html each read back the text followed by ' ok'",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "V1 proof, real CLI on rf1-coder/www/dir.html at 69fb1c9's abx: ' abc' appended at the logical end in 3/3 runs in all 11 fields (dir=rtl, CSS direction:rtl, inherited dir=rtl, dir=auto Hebrew/Latin/digits/mixed, LTR with Hebrew, unicode-bidi:plaintext, rtl combobox, rtl textarea); before the fix every field with computed direction rtl was 0/3 (repro-before.txt)",
+   "result": "pass",
+   "evidence": "repro-after.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same dirprobe.py on dir.html: main 93da2a6 (git archive) 0/3 in all 11 fields, branch 3/3 in all 11; t_abx.py's other #170 checks pass at 69fb1c9",
+   "result": "pass",
+   "evidence": "repro-main.txt"
+  },
+  {
+   "name": "tests-untouched diff: git log -p --first-parent --no-merges c51947c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www shows only da9036c, 0 removed or changed lines, no merge commits; nothing to rule",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, front restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked); integration.txt NOT-EXERCISED lines. The diff touches no launch or focus code."
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "docs",
+   "location": "skills/browser/SKILL.md:201 (from #169, same on main 93da2a6)",
+   "claim": "SKILL.md says `Meta+ArrowLeft`/`Meta+ArrowRight` go to the start/end of the line. In a right-to-left field they go to its end/start (Chrome moves to the visual left/right end), so an agent pressing Meta+ArrowRight there to reach the end of a Hebrew or Arabic field lands at the start. Pre-existing; this PR's `type` no longer depends on it.",
+   "evidence": "r1-verifier/rtl-probe.txt: dir=rtl input, press Meta+ArrowRight -> selectionStart 0 of 18 (3/3), Meta+ArrowLeft -> 18 of 18 (3/3)",
+   "reproduced": true,
+   "fix": "Say 'to the left/right end of the line (start/end in left-to-right text)'."
+  }
+ ],
+ "summary": "Fix wave for verifier r1 V1 (should-fix). Reproduced first through the real CLI: before the fix `type` prepended in every one-line field whose computed CSS direction is rtl, 0/3 each (repro-before.txt). Root cause: Chrome's moveToRightEndOfLine goes to the line's visual right end, the start of right-to-left text. Fix (page.py END_KEY_JS, one line plus the comment): a one-line field or combobox whose getComputedStyle(el).direction is 'rtl' gets Meta+ArrowLeft (moveToLeftEndOfLine, already in _MAC_COMMANDS); textarea/contenteditable keep Meta+ArrowDown. Chose computed direction over the verifier's :dir(rtl): it matched the caret in all 11 measured fields, and :dir(rtl) misses CSS-only direction:rtl (repro-before.txt BEFORE rows). After: 11/11 fields 3/3; main 0/3 in all 11. Tests first in da9036c (lines added only: one t_abx.py check, two fields in www/fields.html); its red run was not repeated in t_abx.py, the real-CLI repro-before.txt shows the same fields prepending. Docs: DESIGN-abx.md, TELLS.md C19, DECISIONS.md. No new CDP method. Comment Sicko could not be spawned (no subagent tool in this role); the no-comments lens was applied by hand. One pre-existing doc nit (C1)."
+}

@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>cleartime</title>
+<!-- #170 repro: the page's own timestamps of every keydown/keyup, shown as EV[type:code:ms,...]VE. -->
+<body>
+<p><label>Box <input id=box value="abc"></label></p>
+<p id=st></p>
+<script>
+const ev = [], st = document.getElementById('st');
+for (const t of ['keydown', 'keyup']) addEventListener(t, e => {
+  ev.push(`${t}:${e.code}:${e.timeStamp.toFixed(1)}`); st.textContent = `EV[${ev.join(',')}]VE`; }, true);
+</script>
+</body>

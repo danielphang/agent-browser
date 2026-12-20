@@ -1,0 +1,99 @@
+{
+ "stage": "issue-168-code",
+ "round": 1,
+ "role": "coder",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue view 168",
+  "gh issue view 149",
+  "gh issue view 209",
+  "stealth-check/t_abx.py",
+  "abx/abx/chrome.py",
+  "abx/tests/test_it_status.py",
+  "abx/tests/test_it_scripts.py",
+  "abx/tests/test_focus.py",
+  "DECISIONS.md",
+  "DESIGN-abx.md",
+  "TESTS.md",
+  "evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/transcript.txt",
+  "evidence/issues/106-close-tab-opener/r2-verifier/it-branch-run/focus-samples.json",
+  "evidence/issues/4-prove-focus-restore/REPORT.md"
+ ],
+ "checks": [
+  {
+   "name": "tests first: abx/tests/test_it_focus.py committed alone (8c18cf0), 8 of 9 red at the tests commit",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "red for the issue's reasons on main's step-14 logic moved verbatim (c06b6ee): 7 of 9 fail, e.g. stolen during=['click e8', 'click e8'], one restored line not three, `open -b com.google.Chrome`",
+   "result": "pass",
+   "evidence": "red-main-logic.txt"
+  },
+  {
+   "name": "full unit suite green at the fix ccc45c1 (cd abx && uv run pytest -q): 550 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, dry check on recorded data: the #106 run's 101 commands with Chrome frontmost during each new-tab click; main's logic FAIL stolen during=['click e8', 'click e8'], branch PASS with 3 INFO and 3 restored lines; Chrome left in front until the harness restore after click N: main PASS, branch FAIL for that click",
+   "result": "pass",
+   "evidence": "replay-branch.txt"
+  },
+  {
+   "name": "issue proof, harness restore by PID: with the operator's Chrome recorded before launch the harness runs chrome.activate_cmd(pid) and never `open -b com.google.Chrome` (unit, test_harness_gives_the_front_back_to_the_app_recorded_before_launch)",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "issue proof, unlocked machine: operator's Chrome really brought back by PID, focus checks exercised",
+   "result": "not-exercised",
+   "evidence": "screen-state.txt, screen-state-run2.txt: frontmost com.apple.loginwindow (screen locked); left for #158 as the issue says"
+  },
+  {
+   "name": "tests-untouched diff since the tests commit 8c18cf0: abx/tests unchanged after it (test_it_focus.py added only); stealth-check/t_abx.py changed, it is the subject of the issue (check_focus, restore by PID, HARNESS_RESTORES) - needs the r1 verifier's ruling in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py at ccc45c1 (lane A, screen locked), three runs: run 3 121 PASS, 0 FAIL, 5 not exercised (lock only; 3 restored lines, one per new-tab click), exit 0, INFO lines name click e23, click e8, click e8; runs 1-2 FAILed only on known flakes, #34 popup (#149, popup never requested) in both and #164 V1 (#209 keyup signature) in run 2; main's harness on the same abx code: 121 PASS, 0 FAIL, 3 not exercised",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "known flakes in runs 1-2 are #149 and #209, not this change: popup never requested (headers.jsonl), the same check FAILs on main's harness in recorded runs; main-harness baseline run",
+   "result": "pass",
+   "evidence": "flakes.txt"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "The verifier's check; the coder ran main's harness once only to see whether the flakes are the branch's (integration-main.txt)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "test-change",
+   "location": "stealth-check/t_abx.py (check_focus, restore_front_if_chrome, HARNESS_RESTORES; commits c06b6ee, ccc45c1)",
+   "claim": "Every changed line after the tests commit 8c18cf0 is in the integration harness, which is the fix itself. Needs the r1 verifier's ruling in DECISIONS.md (test-change rule); unruled at the gatekeeper it is blocking.",
+   "evidence": "tests-diff.txt",
+   "reproduced": true,
+   "fix": "Verifier rules. c06b6ee is a verbatim move; ccc45c1 widens the steal exemption from the first new-tab click to every one and adds a restored check per click plus the harness-restore condition, so no gating check is dropped."
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "stealth-check/t_abx.py HARNESS_RESTORES",
+   "claim": "Not in the issue's proposal: the harness records its own restores and a restore within 1 s after a new-tab click fails that click's check. Without it, the harness restore right after the click made the 0.7-1.0 s samples look restored whether or not abx gave the front back, and the PID restore makes that true on every machine.",
+   "evidence": "replay-main-logic.txt (--left 0: main PASS with Chrome left in front), replay-branch.txt (--left 0/1/2: FAIL for that click)",
+   "reproduced": true,
+   "fix": "Kept; recorded in DECISIONS.md. Undo: drop HARNESS_RESTORES and by_harness."
+  }
+ ],
+ "summary": "stealth-check/t_abx.py: step 14 moved verbatim into check_focus(launch_end) (c06b6ee), then every click printing 'new tab:' is exempt from the steal list, gets its own INFO line and its own 'frontmost app restored after new-tab click' line; a restore the harness itself made within 1 s after the click fails that line (HARNESS_RESTORES). The harness restores the pre-launch app with chrome.frontmost()/activate_cmd() (by PID for the operator's Chrome); front_info() and open -b deleted. Tests first (test_it_focus.py, 8c18cf0), red on main's logic for the issue's reasons, green at ccc45c1; 550 unit tests pass; replay of the recorded #106 run proves the dry-check Done-when. Unlocked proof not exercised (screen locked) -> #158. Changed t_abx.py lines need the r1 verifier's ruling. Not done: Comment Sicko pass (no subagent tool in this role; no-comments applied by hand)."
+}

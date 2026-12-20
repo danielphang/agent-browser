@@ -1,0 +1,260 @@
+$ git diff --stat d5b01e16 43bb79e9
+ DECISIONS.md                     | 28 +++++++++++++
+ DESIGN-abx.md                    | 21 ++++++----
+ TELLS.md                         |  2 +-
+ abx/abx/human.py                 | 46 ++++++++++++++++-----
+ abx/tests/test_human.py          | 86 ++++++++++++++++++++++++++++++++++++++++
+ skills/browser/SKILL.md          | 11 ++++-
+ stealth-check/t_abx.py           | 74 ++++++++++++++++++++++++++++++++++
+ stealth-check/www/shortcuts.html | 50 +++++++++++++++++++++++
+ 8 files changed, 298 insertions(+), 20 deletions(-)
+$ git diff d5b01e16 43bb79e9 -- abx/abx skills/browser/SKILL.md DESIGN-abx.md TELLS.md DECISIONS.md stealth-check/www/shortcuts.html
+diff --git a/DECISIONS.md b/DECISIONS.md
+index fc97d60b..853fa257 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4038,3 +4038,31 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+   names, each used once (`r2-verifier/check-ids.txt`). The unit suite passes 919 and both pairs pass in the full
+   `t_abx.py` run at 503c3243 (`r2-verifier/unit.txt`, `r2-verifier/integration.txt` lines 136-137 and 175-176).
+ - **Undo.** Revert the #363 squash commit.
++
++## #360: how `press` reads a character chord, and which chords it refuses (2026-12-19, #360, burn-down loop 5, r1 coder)
++- **What.** (1) After Meta, Control or Alt a letter names its key: `Meta+K` sends Cmd with the K key (`key` "k"),
++  and Shift comes only from `Shift+` in the chord. A lone `K` or `?` is pressed with Shift, as `type` types it. With
++  Shift in the chord a key reports its shifted character: `Shift+k` sends `K`, `Shift+/` sends `?`. (2) The chord
++  name that keys `human._MAC_COMMANDS` and `human._RESERVED` ends in the main key's `code` (`Meta+KeyA`), so
++  `press Meta+a` sends the `selectAll` that `type --clear` sends. No row is added. (3) `_RESERVED` holds the issue's
++  eight chords and nothing else: Cmd+Shift+W, Cmd+Shift+N and Cmd+1 go out. (4) A `+` with nothing after it is the
++  key itself (`+`, `Meta++`). (5) Delete sends no editing command.
++- **Why.** (1) The issue lists `Meta+T` and `Meta+Shift+T` as two different chords, which holds only when a letter's
++  case after Meta says nothing about Shift. If a capital letter added Shift there, `Meta+W` would send Cmd+Shift+W
++  and `Meta+A` Cmd+Shift+A. (2) One chord name serves both tables, and Cmd+A selects all in a Mac text field.
++  (3) On a throwaway Chrome with the screen locked, raw `Input.dispatchKeyEvent` chords Cmd+T, Cmd+N, Cmd+R,
++  Cmd+Shift+T, Cmd+1, Cmd+Shift+W and Cmd+W left the tab list as it was, and the page saw each keydown and keyup;
++  after Cmd+R the page still showed the chord, so it had not reloaded. The refusal guards against something that did
++  not happen here, so the list stays as the issue wrote it. (4) The issue asks for any one printable character, and
++  splitting on every `+` cannot express `+`. (5) The issue asks for no new editing command. With the caret between
++  `a` and `b` in `abc`, `press Delete` left `ac`, so Delete deletes forward in a text field without one.
++- **Test change, awaiting the r1 verifier's ruling.** After tests commit 33361a38, commit c460f8c4 changes one line
++  of `abx/tests/test_human.py`: the pair (`Meta+Shift+t`, `Meta+Shift+T`) in
++  `test_press_letter_case_and_shift_follow_the_keyboard` becomes (`Meta+Shift+k`, `Meta+Shift+K`). Meta+Shift+T is
++  one of the eight refused chords, so both sides of the first pair raised (`r1-coder/wrong-test-pair.txt`).
++  `test_press_refuses_browser_shortcuts_as_a_usage_error` still covers `Meta+Shift+t` and `Meta+Shift+T`.
++- **Evidence.** `evidence/issues/360-press-chords/r1-coder/chord-reach.txt` (both measurements; the script is
++  `chord_reach.py` beside it), `r1-coder/green-check.txt`, `r1-coder/unit.txt`.
++- **Undo.** (1) Drop the `name.lower()` step in `human.press_key_events`, so a capital letter adds Shift in every
++  chord, and refuse the Shift forms of the reserved letters. (3) Add chords to `human._RESERVED`. Or revert the #360
++  squash commit.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 380bda9b..b969ab57 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -324,13 +324,20 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
+   shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
+   about 1.5 s per `type` (DECISIONS.md, #345).
+-- `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
+-  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
+-  chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
+-  (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home, End, PageUp,
+-  PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink ignores a Cmd
+-  chord; Enter and Space carry `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no text (no
+-  `keypress`).
++- `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, Delete (`code:"Delete"`, keyCode 46), ArrowUp/Down/Left/Right, PageDown/Up,
++  Home, End, Space, or one printable character (#360); optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then
++  settle. A character goes on the key `human.key_for_char` gives it (the US-layout table `type` uses), with ShiftLeft
++  added after the written modifiers when the character needs Shift; with Shift in the chord the key reports its
++  shifted character (`Shift+/` is `?`), and after Meta, Control or Alt a letter names its key, lowercase unless Shift
++  is in the chord (`Meta+K` is Cmd+K). The chord's name, its modifiers in Shift, Control, Alt, Meta order then the
++  main key's `code` (`Meta+KeyA`), keys both tables below. Eight chords in `human._RESERVED` (Meta+T, Meta+W, Meta+L,
++  Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+comma) are refused as a usage error (exit 2) before anything is sent.
++  As Chrome on a Mac sends a chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands
++  macOS binds to it (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home,
++  End, PageUp, PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink
++  ignores a Cmd chord; the main key carries `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no
++  text (no `keypress`). #360 adds no row: Delete and the printable characters send no editing command, except
++  `Meta+a`, which sends the `Meta+KeyA` row's `selectAll`.
+ - `abx scroll <down|up> [px]` → wheel steps. Where `hover` left the pointer (agent state `"hovered"`, the point it
+   saved, still equal to `"mouse"`) on a document that has seen it there, from that point with no move, so a list in
+   its own pane that was hovered is what scrolls (#288). Only when a wheel there scrolls a pane, a container of the
+diff --git a/TELLS.md b/TELLS.md
+index ba0f8d7c..4f3f31c0 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -60,7 +60,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | C16 | Native `<select>` changed with no key or click behind it (script sets `value`/`selectedIndex`, synthetic `change`) | `abx select`: click, type-ahead with trusted keys, click to close (#6) | t_abx `select:` checks (trusted keydowns on the select, trusted `input`+`change`, no programmatic focus); unit `test_no_script_value_setting` | PROBE (passes on the local page, screen locked) |
+ | C17 | `abx select` side effects a page could see (#6): (a) the click that opens the menu shows a 1–10 ms mousedown→mouseup on the select (measured, screen locked; the 40–140 ms hold is sent, the page sees it compressed — on a real Mac the menu would swallow the mouseup instead); (b) type-ahead passes through options sharing the first letters, one trusted `change` each, including an empty placeholder (`Choose…`, value `''`) when its first letter matches (United States → Canada: `''` then `ca`, verifier r1 `verify.txt`); when typing stops on a look-alike, abx waits >1 s and presses the first letter again, one `change` per option walked (`2` with `10` selected: 20, 21 … 29, 2) (a keyboard user on Windows/Linux does the same; a Mac mouse user makes one) | none yet; `abx select` types only until the option is selected | `evidence/issues/6-native-select/r1-coder/proof.txt` | RESEARCH |
+ | C18 | File chosen with no chooser interaction (#8): `DOM.setFileInputFiles` alone gives trusted `input`/`change` with no mousedown/click on the page and no user activation, ever. A person always clicks something that opens the dialog | `abx upload` clicks the ref (human click, C2–C4, D9 guard) with the chooser intercepted, then sets the files on the input Chrome names after 1–3 s. Page sees: mousedown/click on the input (or the button that calls `input.click()`), then trusted input/change ~1–3 s later. Residuals: no window blur/focus around the dialog (a real file sheet takes focus; unmeasured, needs a real dialog on an unlocked screen); a refused upload leaves a click with no `cancel` event | t_abx.py "upload: ..." (`upload.html` logs click/input/change trust, user activation, the last mousedown, the files; `upframes.html` for iframes) | TESTED in the gated run (#188, `evidence/issues/188-upload-in-t-abx/r1-coder/integration.txt`); residuals RESEARCH |
+-| C19 | Key chords unlike a Mac keyboard's (#169). (a) Enter or Space with Cmd, Ctrl or Option held sent with `text`: the page sees a `keypress` carrying that modifier, which a real keyboard does not produce for those chords (Playwright sends no text for them either). (b) A Cmd chord sent without the editing commands macOS binds to it: keydown and keyup and nothing after them, where on a Mac `Meta+ArrowUp` scrolls to the top and `Meta+ArrowLeft` moves the caret (measured, headless Chrome 158: `evidence/issues/169-mac-editing-commands/r1-coder/repro-main.txt`) | `press` sends the main key's down with `commands` from `human._MAC_COMMANDS` (Playwright's `macEditingCommands` rows for Backspace, the arrows, Home, End, PageUp, PageDown, `insert*` dropped) and with `text` only when no modifier but Shift is held, otherwise a `rawKeyDown` with no text. `type` sends `Meta+ArrowRight` (one-line field or combobox; `Meta+ArrowLeft` when its CSS direction is rtl) or `Meta+ArrowDown` (textarea, contenteditable) from the same table before typing into a field that holds text, so the text goes at its end (#170). Residual: the Escape and Tab rows (`cancelOperation`, `complete`, `selectNextKeyView`) are not sent; a key released while Cmd is held still gets its keyUp (whether a real Mac shows the page that keyup is unmeasured); on a Mac Option+Space types a no-break space, which abx does not send (it sends no text for any Option chord, as Playwright does; unmeasured with a real keyboard) | t_abx.py "press: Meta+ArrowUp after `scroll down 2000` brings the page to the top (#169)", "press: Meta+ArrowLeft in a textarea moves the caret to the line start (#169)", "press: Meta+Enter shows the page keydown and keyup with metaKey, no keypress (#169)" (`www/keys.html`, no probe: a key scroll has no wheel); the six "type: … (#170)" checks on `www/fields.html`; unit `test_human.py::test_press_*` (#169), `test_type.py::test_field_holding_text_gets_the_chord_to_its_end_then_the_text` (#170); `r1-coder/repro-branch.txt` | TESTED locally (`evidence/issues/169-mac-editing-commands/r1-coder/integration.txt`) |
++| C19 | Key chords unlike a Mac keyboard's (#169). (a) Enter or Space with Cmd, Ctrl or Option held sent with `text`: the page sees a `keypress` carrying that modifier, which a real keyboard does not produce for those chords (Playwright sends no text for them either). (b) A Cmd chord sent without the editing commands macOS binds to it: keydown and keyup and nothing after them, where on a Mac `Meta+ArrowUp` scrolls to the top and `Meta+ArrowLeft` moves the caret (measured, headless Chrome 158: `evidence/issues/169-mac-editing-commands/r1-coder/repro-main.txt`) | `press` sends the main key's down with `commands` from `human._MAC_COMMANDS` (Playwright's `macEditingCommands` rows for Backspace, the arrows, Home, End, PageUp, PageDown, `insert*` dropped) and with `text` only when no modifier but Shift is held, otherwise a `rawKeyDown` with no text. `type` sends `Meta+ArrowRight` (one-line field or combobox; `Meta+ArrowLeft` when its CSS direction is rtl) or `Meta+ArrowDown` (textarea, contenteditable) from the same table before typing into a field that holds text, so the text goes at its end (#170). Delete and a printable character, alone or in a chord (#360), follow the same `text` rule; a character that needs Shift goes out wrapped in ShiftLeft, as `type` sends it. They send no editing command, except `Meta+a`, which sends the `Meta+KeyA` row's `selectAll`. Residual: the Escape and Tab rows (`cancelOperation`, `complete`, `selectNextKeyView`) are not sent; a key released while Cmd is held still gets its keyUp (whether a real Mac shows the page that keyup is unmeasured); on a Mac Option+Space types a no-break space, which abx does not send (it sends no text for any Option chord, as Playwright does; unmeasured with a real keyboard); which editing commands Chrome on a Mac sends with Delete and the character chords (#360) is unmeasured (#224) | t_abx.py "press: Meta+ArrowUp after `scroll down 2000` brings the page to the top (#169)", "press: Meta+ArrowLeft in a textarea moves the caret to the line start (#169)", "press: Meta+Enter shows the page keydown and keyup with metaKey, no keypress (#169)" (`www/keys.html`, no probe: a key scroll has no wheel); the six "type: … (#170)" checks on `www/fields.html`; unit `test_human.py::test_press_*` (#169), `test_type.py::test_field_holding_text_gets_the_chord_to_its_end_then_the_text` (#170); `r1-coder/repro-branch.txt`; t_abx.py "press: on shortcuts.html the page sees `k`, `?`, `/`, `Meta+k`, `Delete` and `Control+Shift+T` … (#360)" (`www/shortcuts.html`), unit `test_human.py::test_press_printable_characters_and_delete`, `test_press_character_chord_with_meta_control_or_alt_sends_no_text`, `test_press_new_keys_send_no_editing_command` (#360) | TESTED locally (`evidence/issues/169-mac-editing-commands/r1-coder/integration.txt`) |
+ | C20 | Pointer leaves the document between two on-screen points (#183): an unbounded bow took a move between two header links above y=0 (main: 5 of 10 alternating top-bar clicks), so the page saw a document/`<html>` mouseleave and a mouseout with no relatedTarget, which exit-intent overlays listen for (the overlay then covers the next click). A move to where the pointer rests sent ~20 `mousemove` at one position | `mouse_path` keeps both Bezier control points inside the viewport (`Page.getLayoutMetrics`, read on every move): the bow flips side, or flattens when neither side has room, and the curve stays in their hull. A move to the resting point sends no `mouseMoved` when the document has seen the pointer there (agent state `mouse_doc`, its `performance.timeOrigin`), else a 20-40 px approach (C2) | t_abx.py "topbar: ten clicks alternating between two links 12-32 px below the viewport's top edge …" (probe `leaves`); unit `test_human.py::test_paths_between_edge_points_stay_inside_viewport`, `…test_zero_length_move_is_one_point`, `test_move.py`; main vs branch `evidence/issues/183-mouse-path-viewport/r1-coder/repro-main.txt`, `repro-branch.txt` | TESTED (leave); resting point: unit + local repro |
+ | C8 | Event property oddities from CDP dispatch (`screenX/Y` vs `clientX/Y`, `movementX`, `pointerType`, `sourceCapabilities`) | match real values if a gap is found | compare a human click vs abx click field-by-field | RESEARCH |
+ 
+diff --git a/abx/abx/human.py b/abx/abx/human.py
+index 2fcbf731..0ba04b89 100644
+--- a/abx/abx/human.py
++++ b/abx/abx/human.py
+@@ -1,8 +1,10 @@
+ """Human-like input shapes: pointer paths, key events and timings, wheel steps. Pure (no I/O); ms and CSS px."""
+ import math
++import re
+ import unicodedata
+ 
+ _SHIFTED = dict(zip('~!@#$%^&*()_+{}|:"<>?', "`1234567890-=[]\\;',./"))
++_SHIFT_OF = {base: shifted for shifted, base in _SHIFTED.items()}
+ _PUNCT = {"`": ("Backquote", 192), "-": ("Minus", 189), "=": ("Equal", 187), "[": ("BracketLeft", 219),
+           "]": ("BracketRight", 221), "\\": ("Backslash", 220), ";": ("Semicolon", 186), "'": ("Quote", 222),
+           ",": ("Comma", 188), ".": ("Period", 190), "/": ("Slash", 191), " ": ("Space", 32)}
+@@ -10,7 +12,7 @@ _NAMED = {"Enter": ("Enter", 13, "\r"), "Tab": ("Tab", 9, None), "Escape": ("Esc
+           "Backspace": ("Backspace", 8, None), "ArrowUp": ("ArrowUp", 38, None), "ArrowDown": ("ArrowDown", 40, None),
+           "ArrowLeft": ("ArrowLeft", 37, None), "ArrowRight": ("ArrowRight", 39, None),
+           "PageUp": ("PageUp", 33, None), "PageDown": ("PageDown", 34, None), "Home": ("Home", 36, None),
+-          "End": ("End", 35, None), "Space": (" ", 32, " ")}
++          "End": ("End", 35, None), "Space": (" ", 32, " "), "Delete": ("Delete", 46, None)}
+ _MODS = {"Alt": ("AltLeft", 18, 1), "Control": ("ControlLeft", 17, 2), "Meta": ("MetaLeft", 91, 4),
+          "Shift": ("ShiftLeft", 16, 8)}
+ # The editing commands Chrome on a Mac sends with a key's down: macOS's standard key bindings for the chord, as
+@@ -49,6 +51,10 @@ _MAC_COMMANDS = {
+     "Shift+Meta+ArrowRight": "moveToRightEndOfLineAndModifySelection",
+     "Meta+KeyA": "selectAll",
+ }
++# Chrome's own shortcuts on a Mac (new tab, close tab, address bar, new window, quit, reload, reopen closed tab,
++# settings), which `press` refuses (#360).
++_RESERVED = {"Meta+KeyT", "Meta+KeyW", "Meta+KeyL", "Meta+KeyN", "Meta+KeyQ", "Meta+KeyR", "Shift+Meta+KeyT",
++             "Meta+Comma"}
+ 
+ _LEFT_MODIFIERS = {code for code, _, _ in _MODS.values()}
+ 
+@@ -161,25 +167,45 @@ def char_key_events(ch):
+ 
+ 
+ def press_key_events(spec):
+-    *mods, name = spec.split("+")
+-    if name not in _NAMED or any(m not in _MODS for m in mods):
++    """Key events for `abx press`: modifiers, then a named key (_NAMED) or one printable character on the key
++    key_for_char gives it, with Shift held when the character needs it. With Shift in the chord a key reports its
++    shifted character; after Meta, Control or Alt a letter names its key (Meta+K is Cmd+K). ValueError for an unknown
++    key or a chord in _RESERVED."""
++    *mods, name = re.split(r"\+(?=.)", spec)
++    if any(m not in _MODS for m in mods):
+         raise ValueError(f"unknown key {spec!r}")
++    if name in _NAMED:
++        key, kc, text = _NAMED[name]
++        code = name
++    else:
++        if name.isascii() and name.isalpha() and set(mods) - {"Shift"}:
++            name = name.lower()
++        if "Shift" in mods:
++            name = _SHIFT_OF.get(name, name.upper())
++        try:
++            k = key_for_char(name)
++        except ValueError:
++            raise ValueError(f"unknown key {spec!r}") from None
++        key, code, kc, text = name, k["code"], k["windowsVirtualKeyCode"], name
++        if k["shift"] and "Shift" not in mods:
++            mods.append("Shift")
++    chord = "+".join(sorted(mods, key=_MAC_ORDER.index) + [code])
++    if chord in _RESERVED:
++        raise ValueError(f"{spec} is a browser shortcut; abx does not send it")
+     out, bits = [], 0
+     for m in mods:
+-        code, kc, bit = _MODS[m]
++        mcode, mkc, bit = _MODS[m]
+         bits |= bit
+-        out.append(_ev("rawKeyDown", m, code, kc, bits))
+-    key, kc, text = _NAMED[name]
+-    main = (key, name, kc, bits)
+-    chord = "+".join(sorted(mods, key=_MAC_ORDER.index) + [name])
++        out.append(_ev("rawKeyDown", m, mcode, mkc, bits))
++    main = (key, code, kc, bits)
+     down = {"commands": _MAC_COMMANDS[chord].split()} if chord in _MAC_COMMANDS else {}
+     if text and set(mods) <= {"Shift"}:  # no keypress for a Cmd, Ctrl or Option chord (TELLS C19)
+         down["text"] = text
+     out += [_ev("keyDown" if "text" in down else "rawKeyDown", *main, **down), _ev("keyUp", *main)]
+     for m in reversed(mods):
+-        code, kc, bit = _MODS[m]
++        mcode, mkc, bit = _MODS[m]
+         bits &= ~bit
+-        out.append(_ev("keyUp", m, code, kc, bits))
++        out.append(_ev("keyUp", m, mcode, mkc, bits))
+     return out
+ 
+ 
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 3aea12be..a05e2bd0 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -277,8 +277,15 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   option (also one hidden by CSS, or in a disabled fieldset) is refused. So is an option whose text is empty or
+   starts with a non-ASCII character (`error: cannot select … by typing`), before anything is clicked; an option
+   sharing its typeable start with others may still not be reached (`error: could not select …`). Say so in your report.
+-- `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
+-  Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
++- `abx press <key>` — `Enter Tab Escape Backspace Delete ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home
++  End Space`, or one printable character (`/`, `?`, `k`), optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`,
++  `Meta+k`, `Control+Shift+T`, `Alt+…`. Goes to the focused element, or to the page when nothing has focus, so a
++  site's own shortcuts work: `/` to focus its search, `Meta+k` to open a command palette, `Delete` to remove a
++  selected row, `Meta+b` to bold a selected word. A character that needs Shift (`?`, `K`) is pressed with Shift, as
++  `type` types it. After `Meta`, `Control` or `Alt` a letter names its key (`Meta+K` is Cmd+K); add `Shift+` for
++  Shift. A chord with `Meta`, `Control` or `Alt` types no text. The browser's own shortcuts are refused, exit 2 and
++  nothing sent (`error: … is a browser shortcut; abx does not send it`): `Meta+T`, `Meta+W`, `Meta+L`, `Meta+N`,
++  `Meta+Q`, `Meta+R`, `Meta+Shift+T`, `Meta+,`. Any other key name is `unknown key`, also exit 2.
+   Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
+   `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
+   `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
+diff --git a/stealth-check/www/shortcuts.html b/stealth-check/www/shortcuts.html
+new file mode 100644
+index 00000000..ffe3342b
+--- /dev/null
++++ b/stealth-check/www/shortcuts.html
+@@ -0,0 +1,50 @@
++<!doctype html><meta charset=utf-8><title>Shortcuts</title>
++<!-- Issue #360: page shortcuts for `abx press`. The status line shows the events of the last chord, one token per
++     keydown/keypress/keyup (type:key:code:keyCode, @location when not 0, the modifier flags, ! when not trusted), what
++     has focus, what the search box holds, whether the palette and the help are open, the list's rows, and the bold and
++     italic text in the editor. With focus outside a text field, `/` focuses the search box, `?` opens the help and
++     Delete removes the selected row; Meta+k opens the palette anywhere; in the editor Meta+b bolds and Meta+i
++     italicises the selection. The page is short enough not to scroll. -->
++<style>body{margin:16px;font-family:-apple-system,sans-serif} li[aria-selected=true]{background:#cde}
++#editor{border:1px solid #888;min-height:2em;width:14em;font-size:20px}</style>
++<body>
++<h1>Shortcuts page</h1>
++<p id=st></p>
++<p><label>Search <input id=search type=search></label></p>
++<ul role=listbox aria-label=Messages id=rows>
++  <li role=option id=inbox>Inbox</li><li role=option aria-selected=true id=drafts>Drafts</li><li role=option id=sent>Sent</li>
++</ul>
++<div id=editor contenteditable role=textbox aria-label=Editor></div>
++<div role=dialog aria-label="Command palette" id=palette hidden><label>Command <input id=command></label></div>
++<div role=dialog aria-label="Keyboard help" id=help hidden><p>/ search, ? help, Meta+k palette, Delete removes the row</p></div>
++<script>
++const $ = id => document.getElementById(id), held = new Set();
++let chord = [];
++const texts = sel => [...$('editor').querySelectorAll(sel)].map(e => e.textContent).join('|');
++const show = () => $('st').textContent = `chord=${chord.join(',')} focus=${document.activeElement.id || 'body'} ` +
++  `search=${$('search').value} palette=${$('palette').hidden ? 'closed' : 'open'} ` +
++  `help=${$('help').hidden ? 'closed' : 'open'} rows=${[...$('rows').children].map(r => r.textContent).join('|')} ` +
++  `bold=${texts('b')} italic=${texts('i')} end`;
++for (const t of ['keydown', 'keypress', 'keyup']) addEventListener(t, e => {
++  if (t === 'keydown' && !held.size) chord = [];
++  if (t === 'keydown') held.add(e.code); else if (t === 'keyup') held.delete(e.code);
++  chord.push(`${t}:${e.key}:${e.code}:${e.keyCode}` + (e.location ? '@' + e.location : '') +
++    ['meta', 'ctrl', 'alt', 'shift'].filter(m => e[m + 'Key']).map(m => '+' + m).join('') + (e.isTrusted ? '' : '!'));
++  setTimeout(show); }, true);
++document.addEventListener('keydown', e => {
++  const typing = e.target.matches('input, [contenteditable]'), plain = !(e.metaKey || e.ctrlKey || e.altKey);
++  if (e.metaKey && e.key === 'k') { $('palette').hidden = false; $('command').focus(); }
++  else if (e.target === $('editor') && e.metaKey && (e.key === 'b' || e.key === 'i'))
++    document.execCommand(e.key === 'b' ? 'bold' : 'italic');
++  else if (typing || !plain) return;
++  else if (e.key === '/') $('search').focus();
++  else if (e.key === '?') $('help').hidden = false;
++  else if (e.key === 'Delete') $('rows').querySelector('[aria-selected=true]')?.remove();
++  else return;
++  e.preventDefault();
++});
++for (const t of ['focusin', 'focusout', 'input']) document.addEventListener(t, () => setTimeout(show), true);
++show();
++</script>
++<script src=probe.js></script>
++</body>

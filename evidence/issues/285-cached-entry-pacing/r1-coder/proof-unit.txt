@@ -1,0 +1,15 @@
+$ uv run pytest tests/test_status.py -v -k 'cache or fetched or restored'   (HEAD a9027aa2)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-285/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-285/abx
+configfile: pyproject.toml
+collecting ... collected 16 items / 12 deselected / 4 selected
+
+tests/test_status.py::test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold PASSED [ 25%]
+tests/test_status.py::test_back_to_a_429_page_fetched_again_doubles_the_streak PASSED [ 50%]
+tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv0] PASSED [ 75%]
+tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv1] PASSED [100%]
+
+======================= 4 passed, 12 deselected in 0.03s =======================
+exit 0

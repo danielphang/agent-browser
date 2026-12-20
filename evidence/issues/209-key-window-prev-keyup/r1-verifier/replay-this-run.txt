@@ -1,0 +1,38 @@
+$ uv run --project abx python evidence/issues/209-key-window-prev-keyup/r1-coder/replay_key_window.py main=<origin/main 31d5d8b6 stealth-check/t_abx.py> branch=stealth-check/t_abx.py -- evidence/issues/209-key-window-prev-keyup/r1-verifier/integration.txt
+harnesses: main vs branch
+
+## 1. The #164 type checks, recorded result and each harness's replay
+
+evidence/issues/209-key-window-prev-keyup/r1-verifier/integration.txt  (run dir run-20261219-070800)
+  check 112: recorded PASS  main PASS keys[:4]=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield')]  branch PASS keys[:4]=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield')]
+  check 113: recorded PASS  main PASS keys[:4]=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2')]  branch PASS keys[:4]=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2')]
+  check 114: recorded PASS  main PASS keys[:4]=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  branch PASS keys[:4]=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]
+
+runs replayed: 1
+
+tally (check, recorded, main, branch): count
+  ('112', 'PASS', 'PASS', 'PASS'): 1
+  ('113', 'PASS', 'PASS', 'PASS'): 1
+  ('114', 'PASS', 'PASS', 'PASS'): 1
+
+## 2. Events main counts toward a command and branch does not, over every command of every run
+run                    command                      kind  el           ty ms_vs_t0  in previous command's window
+run-20261219-070800    press Enter                  key   typebox      u      -276  True
+run-20261219-070800    text                         key   fullname     u      -284  True
+run-20261219-070800    type e1665 Ana               key   guests       u      -298  True
+run-20261219-070800    type e1686 Ana               key   guests       u      -276  True
+run-20261219-070800    hover e5639                  key   guests       u      -224  True
+run-20261219-070800    hover e5661                  key   guests       u      -297  True
+run-20261219-070800    hover e5776                  key   guests       u      -242  True
+run-20261219-070800    hover e5831                  key   guests       u      -198  True
+run-20261219-070800    hover e5886                  key   guests       u      -245  True
+run-20261219-070800    upload e169 /var/folders/c0/ click dir                 -240  True
+total: 10; in the previous command's window: 10
+
+## 3. Earliest event branch counts toward a command, ms after its t0 (5 smallest of 189)
+       150 ms  key   press Enter                              run-20261219-070800
+       370 ms  click upload e339 /var/folders/c0/mjgl3h3j1nsb run-20261219-070800
+       377 ms  click select e1663 'United States'             run-20261219-070800
+       389 ms  click type e4 'José Ñoño 東京' --clear           run-20261219-070800
+       394 ms  click click e117                               run-20261219-070800
+[exit 0]

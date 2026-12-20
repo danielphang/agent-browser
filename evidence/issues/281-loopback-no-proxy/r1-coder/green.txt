@@ -1,0 +1,28 @@
+# fix commit 566143ef; the same selection as red.txt, alone and inside the whole file
+$ cd abx && uv run pytest -q tests/test_launch.py -k proxy -rA
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+4 passed, 13 deselected in 1.06s
+exit=0
+$ cd abx && uv run pytest -q tests/test_launch.py -rA
+PASSED tests/test_launch.py::test_a_port_held_by_another_program_fails_at_once_and_launches_nothing[404-File not found]
+PASSED tests/test_launch.py::test_a_port_held_by_another_program_fails_at_once_and_launches_nothing[200-<html>someone's dev server</html>]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": null}]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[{"webSocketDebuggerUrl": ""}]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program[[]]
+PASSED tests/test_launch.py::test_json_that_is_not_chromes_answer_is_a_port_held_by_another_program["x"]
+PASSED tests/test_launch.py::test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again
+PASSED tests/test_launch.py::test_a_chrome_that_stopped_accepting_is_waited_for_and_not_launched_again
+PASSED tests/test_launch.py::test_a_program_that_hangs_up_without_answering_is_waited_for_and_not_launched
+PASSED tests/test_launch.py::test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing
+PASSED tests/test_launch.py::test_a_stale_profile_lock_does_not_stop_the_launch[exited]
+PASSED tests/test_launch.py::test_a_stale_profile_lock_does_not_stop_the_launch[another program]
+PASSED tests/test_launch.py::test_a_chrome_still_starting_is_launched_once
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[closed]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_hide_a_running_chrome[refusing]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[closed]
+PASSED tests/test_launch.py::test_a_proxy_in_the_environment_does_not_stop_the_cdp_websocket[refusing]
+17 passed in 16.82s
+exit=0

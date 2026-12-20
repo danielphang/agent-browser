@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><title>Booking step</title>
+<style>body{font-family:-apple-system,sans-serif;margin:8px} button{margin:2px}</style>
+<body>
+<script>
+// #282 booking.html's widget. Step 1 (?n=1, on c.localhost) links to step 2 on d.localhost. Both steps are built the
+// same way, with no id attributes (Chrome numbers elements with an id first), so a node number from step 1 names the
+// control in the same place in step 2's process. Every button shows its click.
+const step = new URLSearchParams(location.search).get("n") === "2" ? 2 : 1;
+const head = document.createElement("h2"), clicked = document.createElement("p");
+head.textContent = step === 1 ? "Step 1: your details" : "Step 2: payment";
+clicked.textContent = "clicked: nothing";
+document.body.append(head);
+const button = name => {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.addEventListener("click", () => { clicked.textContent = `clicked: ${name}`; });
+  document.body.append(b, " ");
+};
+if (step === 1) {
+  const a = document.createElement("a");
+  a.href = `${location.protocol}//d.localhost:${location.port}/step.html?n=2`;
+  a.textContent = "Continue to payment";
+  document.body.append(a, " ");
+  button("Help");
+} else {
+  button("Pay $450 now");
+  button("Cancel booking");
+}
+document.body.append(clicked);
+</script>
+</body>

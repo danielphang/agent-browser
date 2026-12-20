@@ -1,0 +1,25 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave 1, after the round 1 code review)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 346 (--comments printed nothing; --json body read, no comments)",
+    "r1-review/verdict.json, r1-review/repro-id-thumb.txt, r1-review/repro_id_thumb.py; rf1-coder/verdict.json, rf1-coder/edge/edge_run.py, rf1-coder/repro/*.txt; r2-verifier/integration.txt summary",
+    "abx/abx/page.py (_parts, _overlap, first_part, thumb, click_node); abx/tests/test_range_click.py; abx/tests/test_type.py (#283 DateFieldCDP and its tests); DECISIONS.md #346 entry; DESIGN-abx.md:244-252; TELLS.md C3"
+  ],
+  "checks": [
+    {"name": "tests red before the fix: the 21 new tests (20 seeded clicks on a range whose own id is thumb, 1 date field whose own role is spinbutton) fail on the unfixed page.py, each because the press lands outside the thumb or the Month part", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite with the fix (tree of 2d6db984): 841 passed (820 before + 21 new), test_allowlist.py among them and unchanged", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py adds 96 lines and removes or changes 0; no merge commits on the branch; nothing to rule in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof, integration: t_abx.py range checks (value kept with no input or change event, range focused, one trusted mousedown inside the thumb box, 5 ranges x 5 fresh loads) pass at 2d6db984", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration t_abx.py full run at 2d6db984, lane ports 9343/8783: 220 PASS, 0 FAIL, 6 not exercised, exit 0; the #283 date checks, which share the changed _parts walk, pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run on the R346-1 reproduction in real Chrome (repro/www/ownattr.html, 10 fresh loads, ports 9342/8782): after the fix, click on <input type=range id=thumb> exits 0 with the value kept 10 of 10 and type 01/15/2028 into <input type=date role=spinbutton> sets 2028-01-15 10 of 10; before the fix 1 of 10 and 4 of 10 (repro/before-fix.txt); main 1 of 10 and 3 of 10 (repro/main.txt). Main does better on nothing", "result": "pass", "evidence": "repro/after-fix.txt"},
+    {"name": "stealth: no CDP method added; the fix changes which describeNode nodes count, not what is sent", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore) and the #233 prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 6 NOT-EXERCISED. The diff touches no launch, focus or prerender code"}
+  ],
+  "findings": [],
+  "summary": "R346-1 fixed at its root. _parts tested the node it was given before that node's shadow tree, so <input type=range id=thumb> stood in for its own thumb; first_part shares the walk, so <input type=date role=spinbutton> stood in for its first part. Both reproduced in real Chrome before the fix: click printed ok and moved the value 9 of 10, type printed ok and left no date 6 of 10 (main: 9 of 10 and 7 of 10). _parts now yields only the nodes below the one it is given (5 lines changed, 0 added): after it, 10 of 10 kept the value and 10 of 10 set the date. Tests first (d568f582, added lines only, 21 of 21 red); fix 2d6db984. Unit 841 passed. Integration 220 PASS, 0 FAIL, 6 not exercised (screen locked). No CDP method added. DECISIONS.md #346 records the fix wave and the date-field side effect. comment-sicko (no-comments) not spawned: this session has no agent-spawning tool; the fix adds one docstring sentence and no code comments. Not done here: R346-2 (stale REPORT.md and PR Verification lines) was not in this wave's brief."
+}

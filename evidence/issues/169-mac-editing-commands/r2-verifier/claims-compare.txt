@@ -1,0 +1,51 @@
+# r2 verifier: the rf1 fix wave's doc claims, real CLI, r1-verifier/www/vkeys.html (textarea 'first line\nsecond line' = 22 chars,
+# line 1 ends at 10, line 2 starts at 11; input 'hello world' = 11 chars). Raw: claims-main.jsonl, claims-branch.jsonl (+ .transcript.txt)
+# columns: exit, scrollY before->after, textarea [selStart, selEnd] before->after, input [selStart, selEnd] before->after
+
+## textarea-caret-3-page-at-bottom: rf1 claim: Home/End move the caret only when nothing scrolls (page already at the bottom)
+End                      main   exit=0 y 5324->0  ta [3, 3]->[10, 10]  in [11, 11]->[11, 11]
+End                      branch exit=0 y 5324->0  ta [3, 3]->[10, 10]  in [11, 11]->[11, 11]   (same as main)
+Shift+End                main   exit=0 y 5324->0  ta [3, 3]->[3, 10]  in [11, 11]->[11, 11]
+Shift+End                branch exit=0 y 5324->0  ta [3, 3]->[3, 22]  in [11, 11]->[11, 11]   (CHANGED)
+
+## input-caret-3-page-at-bottom: same claim, input
+End                      main   exit=0 y 5324->0  ta [22, 22]->[22, 22]  in [3, 3]->[11, 11]
+End                      branch exit=0 y 5324->0  ta [22, 22]->[22, 22]  in [3, 3]->[11, 11]   (same as main)
+
+## textarea-caret-end-page-at-top: same claim, Home with the page already at the top
+Home                     main   exit=0 y 0->0  ta [22, 22]->[11, 11]  in [11, 11]->[11, 11]
+Home                     branch exit=0 y 0->0  ta [22, 22]->[11, 11]  in [11, 11]->[11, 11]   (same as main)
+
+## textarea-caret-3-page-at-top: rf1 claim: End scrolls the page even in a field; Shift+End selects to the end of the whole text
+End                      main   exit=0 y 0->0  ta [3, 3]->[10, 10]  in [11, 11]->[11, 11]
+End                      branch exit=0 y 0->5324  ta [3, 3]->[3, 3]  in [11, 11]->[11, 11]   (CHANGED)
+Shift+End                main   exit=0 y 0->0  ta [3, 3]->[3, 10]  in [11, 11]->[11, 11]
+Shift+End                branch exit=0 y 0->0  ta [3, 3]->[3, 22]  in [11, 11]->[11, 11]   (CHANGED)
+
+## textarea-caret-end-page-scrolled: rf1 claim: Home scrolls the page even in a field; Shift+Home selects to the start of the whole text
+Home                     main   exit=0 y 2000->0  ta [22, 22]->[11, 11]  in [11, 11]->[11, 11]
+Home                     branch exit=0 y 2000->0  ta [22, 22]->[22, 22]  in [11, 11]->[11, 11]   (CHANGED)
+Shift+Home               main   exit=0 y 2000->0  ta [22, 22]->[11, 22]  in [11, 11]->[11, 11]
+Shift+Home               branch exit=0 y 2000->0  ta [22, 22]->[0, 22]  in [11, 11]->[11, 11]   (CHANGED)
+
+## textarea-caret-3-shift-meta: SKILL.md: in a field use the Meta chords, with Shift+ to select
+Shift+Meta+ArrowDown     main   exit=0 y 0->0  ta [3, 3]->[3, 3]  in [11, 11]->[11, 11]
+Shift+Meta+ArrowDown     branch exit=0 y 0->0  ta [3, 3]->[3, 22]  in [11, 11]->[11, 11]   (CHANGED)
+Shift+Meta+ArrowRight    main   exit=0 y 0->0  ta [3, 3]->[3, 3]  in [11, 11]->[11, 11]
+Shift+Meta+ArrowRight    branch exit=0 y 0->0  ta [3, 3]->[3, 10]  in [11, 11]->[11, 11]   (CHANGED)
+
+## textarea-caret-end-shift-meta: same, textarea
+Shift+Meta+ArrowUp       main   exit=0 y 0->0  ta [22, 22]->[22, 22]  in [11, 11]->[11, 11]
+Shift+Meta+ArrowUp       branch exit=0 y 0->0  ta [22, 22]->[0, 22]  in [11, 11]->[11, 11]   (CHANGED)
+Shift+Meta+ArrowLeft     main   exit=0 y 0->0  ta [22, 22]->[22, 22]  in [11, 11]->[11, 11]
+Shift+Meta+ArrowLeft     branch exit=0 y 0->0  ta [22, 22]->[11, 22]  in [11, 11]->[11, 11]   (CHANGED)
+
+## input-caret-3-shift-meta: same, input
+Shift+Meta+ArrowRight    main   exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[3, 3]
+Shift+Meta+ArrowRight    branch exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[3, 11]   (CHANGED)
+Shift+Meta+ArrowLeft     main   exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[3, 3]
+Shift+Meta+ArrowLeft     branch exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[0, 3]   (CHANGED)
+Shift+Meta+ArrowUp       main   exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[3, 3]
+Shift+Meta+ArrowUp       branch exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[0, 3]   (CHANGED)
+Shift+Meta+ArrowDown     main   exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[3, 3]
+Shift+Meta+ArrowDown     branch exit=0 y 0->0  ta [22, 22]->[22, 22]  in [3, 3]->[3, 11]   (CHANGED)

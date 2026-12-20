@@ -1,0 +1,33 @@
+$ sed -n 136,137p r4-verifier/integration.txt
+PASS pacing: back-to-back acts on one site wait (waited_s > 0) — exits=[0, 0, 0] rows=[('open', 0), ('press', 7.77), ('press', 7.87)]  [D1; ACCEPTANCE 11]
+PASS pacing: acts on one site >= FLOOR_S apart (action log and page keydowns) — floor=1.0 log start gaps=[8.948, 9.806] page keydown gap=9.806  [D1; ACCEPTANCE 11]
+$ grep SUMMARY r4-verifier/integration.txt
+1038:SUMMARY: 232 PASS, 0 FAIL, 11 not exercised, 791 INFO; exit 0
+$ cat r4-verifier/floor-repro-main.txt r4-verifier/floor-repro-branch.txt
+$ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-7d09915/abx python floor_repro.py   (main 7d09915b, 2026-12-19T17:08:55Z)
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-7d09915/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-7d09915/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-7d09915/abx
+Installed 7 packages in 6ms
+paced: waiting 0.4s
+pace module: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-7d09915/abx/abx/pace.py
+FLOOR_S: absent
+low draw 0.4: back-to-back wait before 2nd act = 0.400s
+act: n=200000 min=0.331s under_1s=2206 (1.10%)
+open: n=200000 min=0.808s under_1s=5 (0.00%)
+exit=0
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-17/abx python floor_repro.py   (branch 3455b326, 2026-12-19T17:08:56Z)
+paced: waiting 1.0s
+pace module: /Users/dphang/dev/agent-browser-wt/issue-17/abx/abx/pace.py
+FLOOR_S: 1.0
+low draw 0.4: back-to-back wait before 2nd act = 1.000s
+act: n=200000 min=1.000s under_1s=0 (0.00%)
+open: n=200000 min=1.000s under_1s=0 (0.00%)
+exit=0
+$ cat r4-verifier/gate.txt
+{"gate": "pass", "stage": "issue-17-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (launch restore, focus steal, new-tab restore, tabs frontmost, prerender)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+gate exit=0
+$ grep paced r4-verifier/pace-transcript.txt
+15:paced: waiting 7.8s
+23:paced: waiting 7.9s

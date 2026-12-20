@@ -1,0 +1,15 @@
+$ cd abx && uv run pytest -v tests/test_snapshot.py -k "required or fixture or read_only"
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-274/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-274/abx
+configfile: pyproject.toml
+collecting ... collected 55 items / 51 deselected / 4 selected
+
+tests/test_snapshot.py::test_read_only_field_is_marked PASSED            [ 25%]
+tests/test_snapshot.py::test_required_and_invalid_fields_are_marked PASSED [ 50%]
+tests/test_snapshot.py::test_required_and_invalid_come_before_focused PASSED [ 75%]
+tests/test_snapshot.py::test_existing_fixture_lines_unchanged PASSED     [100%]
+
+======================= 4 passed, 51 deselected in 0.02s =======================
+exit 0

@@ -1,0 +1,20 @@
+--- main/abx/abx/page.py	2026-12-07 18:09:59
++++ mut23/abx/abx/page.py	2026-12-07 18:45:35
+@@ -74,7 +74,7 @@
+   g.selectNodeContents(this);
+   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+   let o = 1;
+-  const own = fileOk && el.type === 'file' ? el.parentElement || el.getRootNode().host : el;
++  const own = el;
+   for (let e = own; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
+   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
+ }"""
+@@ -144,7 +144,7 @@
+   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
+   const own = el?.closest?.('label')?.control, over = fileOk && this.type !== 'file';
+   for (let e = h; e; e = e.parentNode || e.host)
+-    if (e === this || over && e.type === 'file' && (!own || e === own)) return '';
++    if (e === this || over && e.type === 'file') return '';
+   return 'covered by ' + h.nodeName.toLowerCase();
+ }"""
+ # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the

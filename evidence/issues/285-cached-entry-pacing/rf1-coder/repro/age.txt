@@ -1,0 +1,11 @@
+$ cd abx && uv run python ../evidence/issues/285-cached-entry-pacing/rf1-coder/repro/age.py
+browser: Chrome/158.0.8127.108
+A cached 429, back: status 429 type back_forward transferSize 0; hits []; looks older than doc_before False; age 1203 ms vs step 1211 ms -> began during the step: fetched; new rule restored=False
+B no-store 429, back: status 429 type back_forward transferSize 324; hits ['[::1]:8863/busy-nostore']; looks older than doc_before False; age 1203 ms vs step 1212 ms -> began during the step: fetched; new rule restored=False
+C bfcache 200, back: status 200 type navigate transferSize 324; hits []; looks older than doc_before True; age 3618 ms vs step 1208 ms -> began before the step: restored; new rule restored=True
+D bfcache 200, page script history.back(): status 200 type navigate transferSize 324; hits []; looks older than doc_before True; age 3619 ms vs step 1209 ms -> began before the step: restored; new rule restored=True
+E cross-origin redirect to 429: status 429 type navigate transferSize 324; hits ['x.localhost:8862/redir-x', '[::1]:8863/busy-nostore?r']; looks older than doc_before False; age 1212 ms vs step 1220 ms -> began during the step: fetched; new rule restored=False
+H no-store 200, back: status 200 type navigate transferSize 324; hits []; looks older than doc_before True; age 3623 ms vs step 1208 ms -> began before the step: restored; new rule restored=True
+I forward link nav to cached 200: status 200 type navigate transferSize 324; hits ['[::1]:8863/list-c']; looks older than doc_before False; age 1204 ms vs step 1208 ms -> began during the step: fetched; new rule restored=False
+J bfcache forward, page script history.forward(): status 200 type navigate transferSize 324; hits []; looks older than doc_before False; age 3623 ms vs step 1208 ms -> began before the step: restored; new rule restored=False
+exit 0

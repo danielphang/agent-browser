@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>Guard form</title>
+<body><h1>Guard form</h1>
+<!-- #284 verifier scratch page (served from a copy of stealth-check/www, not a fixture): a form with one field, a link
+     away, and a beforeunload that cancels, so leaving after any user activation asks "Leave site?". #log records the non-character key events,
+     mouse buttons and beforeunload runs the page saw, so a keydown with no keyup is visible. -->
+<form action="page2.html"><input id=q name=q aria-label="Notes"></form>
+<p><a href="page2.html">Go to page two</a></p>
+<p id=log></p>
+<script>
+for (const t of ['keydown', 'keyup', 'mousedown', 'mouseup', 'click'])
+  addEventListener(t, e => { if (e.key !== undefined && e.key.length === 1) return;
+    document.getElementById('log').textContent += t + (e.key ? ':' + e.key : '') + ' '; }, true);
+addEventListener('beforeunload', e => { document.getElementById('log').textContent += 'BEFOREUNLOAD '; });
+addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });</script></body>

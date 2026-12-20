@@ -1,0 +1,110 @@
+{
+ "stage": "06-verify",
+ "round": 1,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "gh issue view 350 (body, no comments)",
+  "evidence/issues/350-tabs-list/INTENT.md",
+  "evidence/issues/350-tabs-list/REPORT.md",
+  "evidence/issues/350-tabs-list/r1-coder/ (verdict.json, integration.txt, main-vs-branch.txt, flakes.txt, mutation.txt, tests-untouched.txt)",
+  "git show 108be077 (abx/abx/cli.py, DECISIONS.md, DESIGN-abx.md, README.md, skills/browser/SKILL.md)",
+  "git show 6bf2a45f (abx/tests/test_tabs.py, stealth-check/t_abx.py check_tabs, www/tabs*.html)",
+  "abx/abx/cli.py Run.main/attach/switch_to/close",
+  "abx/abx/cdp.py",
+  "abx/abx/chrome.py pick_new_tab",
+  "stealth-check/t_abx.py helpers and the #164 V1 check",
+  "gh issue #209 (title, via search)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at c5f32e66: 846 passed (test_allowlist.py, test_it_coverage.py, test_skill_act_list.py included)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests red on main: the branch's test_tabs.py on origin/main dd3b3f3b code: the 5 new tests fail with invalid choice 'tabs', the 4 old ones pass",
+   "result": "pass",
+   "evidence": "red-on-main.txt"
+  },
+  {
+   "name": "tests-untouched: tests commit 6bf2a45f adds lines only (numstat 0 removed in every file); git diff 6bf2a45f HEAD -- abx/tests stealth-check/t_abx.py is empty; no merges; test_allowlist.py has no diff against main. No test line removed or changed, so no DECISIONS.md ruling is needed",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "integration t_abx.py at c5f32e66, lane A (9335/8771), screen locked, load { 6.61 5.77 5.09 }: 222 PASS, 1 FAIL, 9 not exercised. The one FAIL is check 113 (#164 V1), tracked as #209: repeated with its own commands it fails 7 of 10 on the branch and 7 of 10 on main (finding V350-4); the diff touches no type code",
+   "result": "pass",
+   "evidence": "it-branch/integration.txt"
+  },
+  {
+   "name": "issue proof, integration (Done-when 1, 2, 3 minus focus): checks 222-224 PASS: three lines root first with tabs3.html (current), two after one back with tabs2.html (current); the /json/new tab open during both listings and in neither; probe on tabs3.html [inputs, mousemoves, wheels, keys] [0,0,0,0] before and after",
+   "result": "pass",
+   "evidence": "it-branch/integration.txt"
+  },
+  {
+   "name": "issue proof, verifier's own end-to-end run (repro.py, throwaway Chrome 9340, web 8780): S1 the Done-when chain prints the same three then two lines, the /json/new tab and Chrome's chrome://newtab tab absent; S2 three tabs a list page opened are listed under it and `back` from the adopted one lands on the list, not a sibling; S3 another agent's window and its child tab are absent from v's listing and o lists only its own chain",
+   "result": "pass",
+   "evidence": "repro-branch.txt"
+  },
+  {
+   "name": "main-vs-branch, same reproduction: 28 abx calls each; every `abx tabs` exits 2 on main (invalid choice); of the other calls only #10 differs, where main's `back` prints the `new tab:` line that the branch's earlier `abx tabs` printed (same end state)",
+   "result": "pass",
+   "evidence": "main-vs-branch-repro.txt"
+  },
+  {
+   "name": "main-vs-branch, integration: per check against main's recorded run at 8d914cf2 (abx/abx and stealth-check equal to main): main passes nothing the branch does not except check 113, which fails at the same rate on main (flake113/repeats10-main.txt)",
+   "result": "pass",
+   "evidence": "main-vs-branch-it.txt"
+  },
+  {
+   "name": "issue proof, Done-when 3: the frontmost app does not change during `abx tabs` (check 225 and the verifier's before/after lsappinfo)",
+   "result": "not-exercised",
+   "evidence": "screen locked: it-branch/screen-state.txt and repro-screen-state.txt show com.apple.loginwindow; check 225 is NOT-EXERCISED and its detail shows the frontmost pid 633 before and during both `abx tabs`, never the test Chrome"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V350-1",
+   "severity": "should-fix",
+   "lens": "claims vs raw output",
+   "location": "DESIGN-abx.md:146-147 (`abx tabs` entry); DECISIONS.md #350 entry, Coder's choices (e); evidence/issues/350-tabs-list/INTENT.md Goal",
+   "claim": "The docs say a closed tab in the middle of the chain cuts it: DESIGN says the chain ends 'below [the agent's window] when a tab in between was closed', DECISIONS (e) says 'the tabs above it are not listed, and back cannot reach them either'. In real Chrome this is false. Once an opener closes, Chrome reports the nearest open ancestor as openerId. With tabs2.html closed, `abx tabs` in tabs3.html lists tabs.html then tabs3.html, and `back` closes tabs3.html and lands in tabs.html. The code is right; a reader of DESIGN or DECISIONS would expect a behaviour that does not happen.",
+   "evidence": "repro-branch.txt, section S4 (harness closes the middle tab; `abx tabs` prints `- .../tabs.html?tag=m · Tabs` / `  - .../tabs3.html · Tab three (current)`; `back` prints `url=.../tabs.html?tag=m`)",
+   "reproduced": true,
+   "fix": "Reword DESIGN-abx.md's entry and DECISIONS.md (e): Chrome reports the nearest open ancestor as openerId when an opener closes, so the chain still reaches the agent's window and `back` climbs it; `in pages` only stops at an opener that is not a page target."
+  },
+  {
+   "id": "V350-2",
+   "severity": "nit",
+   "lens": "paths the tests miss",
+   "location": "abx/abx/cli.py cmd_tabs (siblings in Target.getTargets order); skills/browser/SKILL.md `abx tabs`",
+   "claim": "Sibling order is neither opening order nor tab-strip order. A list page opened results 1, 2, 3; Target.getTargets returned 1, 3, 2 and `abx tabs` listed them so. DESIGN says getTargets order, which is accurate, but SKILL.md is silent and an agent comparing hotels may read the list as the order it opened them (C350-2, now observed).",
+   "evidence": "repro-branch.txt, section S2 (Target.getTargets order lines and the `abx tabs` listing)",
+   "reproduced": true,
+   "fix": "One clause in SKILL.md: tabs at the same level are in no set order; tell them apart by url and title."
+  },
+  {
+   "id": "V350-3",
+   "severity": "nit",
+   "lens": "paths the tests miss",
+   "location": "abx/abx/cli.py cmd_tabs (marker appended after the page title)",
+   "claim": "The current marker is plain text after a page-controlled title, so a page whose title ends in '(current)' reads as current: v-title.html printed `- .../v-title.html · line one line two (current) (current)`. A sibling with such a title would look like the current tab. Chrome collapses newlines in titles, so a title cannot add a line.",
+   "evidence": "repro-branch.txt, section S6",
+   "reproduced": true,
+   "fix": "Optional: put the marker where the title cannot reach, e.g. at the start of the line."
+  },
+  {
+   "id": "V350-4",
+   "severity": "nit",
+   "lens": "integration",
+   "location": "stealth-check/t_abx.py #164 V1 check (ALL_CHECKS[113])",
+   "claim": "Pre-existing, tracked as #209, not this PR's: check 113 failed in the branch run because its key window (t0 - 300 ms) catches the previous `type`'s last keyup on latefield. Repeated with its own commands: branch 2 of 3, main 1 of 3; then 7 of 10 on each. Same rate on main, so no regression.",
+   "evidence": "flake113/repeats.txt, flake113/repeats-main.txt, flake113/repeats10-branch.txt, flake113/repeats10-main.txt, it-branch/integration.txt",
+   "reproduced": true,
+   "fix": "None in this PR; #209 covers it."
+  }
+ ],
+ "summary": "The Done-when holds end to end on local pages, apart from the frontmost-app check, which could not run on the locked screen. In real Chrome `abx tabs` prints the three-deep chain root first with the current tab marked and two lines after one back. It never lists a /json/new tab, Chrome's own new-tab page, or another agent's window and child. Three tabs a list page opened appear under the list, and the probe counts no input. Unit 846 passed; the new tests fail on main; tests commit adds lines only; allowlist unchanged; no new CDP method or tell. Main-vs-branch, same reproduction: only `tabs` differs (exit 2 on main). The integration's one FAIL is pre-existing #209, at the same 7 of 10 rate on main. One should-fix: DESIGN-abx.md and DECISIONS.md claim a closed middle tab cuts the chain and back, which real Chrome contradicts (S4). Three nits."
+}

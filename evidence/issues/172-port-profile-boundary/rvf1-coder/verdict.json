@@ -1,0 +1,86 @@
+{
+  "stage": "issue-172-code",
+  "round": 3,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md",
+    "pstack principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 172 (body; no comments)",
+    "evidence/issues/172-port-profile-boundary/r1-review/verdict.json, named-relative.txt, named_relative.py",
+    "evidence/issues/172-port-profile-boundary/rf1-coder/verdict.json",
+    "evidence/issues/172-port-profile-boundary/r2-verifier/real_cli_chrome.sh",
+    "evidence/issues/172-port-profile-boundary/REPORT.md",
+    "abx/abx/cli.py (resolved, is_default_data_dir, profile_settings, Run.__init__, Run.main, check_profile, main)",
+    "abx/tests/test_profiles.py",
+    "README.md (Using a different Chrome profile)",
+    "DESIGN-abx.md (Configuration, Chrome lifecycle)",
+    "DECISIONS.md (#172 entry)",
+    "skills/browser/SKILL.md (grep profiles.json / relative: no relative-dir wording to change)",
+    "stealth-check/t_profiles.py (ports, profiles.json it writes)"
+  ],
+  "checks": [
+    {
+      "name": "tests first (fix wave rvf1): c470954 adds test_relative_registry_dir_is_taken_from_the_folder_of_profiles_json (11 lines, none removed). Red at b6ffcbc for both reasons RV1 names: from cwd repoA the profile is <tmp>/repoA/work-chrome, not <home>/work-chrome; and an ABX_PROFILE of <home>/work-chrome is refused as 'contradicts profile' (contradiction.py)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) with the fix: 609 passed, exit 0 (608 from rf1 plus the new test)",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "RV1 fix at 6c2620b: the r1 review's own reproduction (r1-review/named_relative.py, unchanged) gives <scratch>/home/work-chrome from both repoA and repoB; the matching ABX_PROFILE case is accepted; through the real profile_settings an absolute dir and a ~ dir are unchanged, an empty dir is still exit 2 'profile dir is empty', the everyday data dir spelled relative to $ABX_HOME is refused exit 2, a cwd-relative ABX_PROFILE against a relative dir is a contradiction (exit 2), and a relative ABX_HOME puts profiles.json and the dir in the same folder; repoA and repoB stay empty",
+      "result": "pass",
+      "evidence": "repro-after.txt"
+    },
+    {
+      "name": "RV1 fix, real CLI and real throwaway Chrome on 9335 (script real_cli_named.sh, local stealth-check page): profiles.json {\"work\": {\"dir\": \"work-chrome\", \"port\": 9335}}; from repoA `abx --profile work open http://127.0.0.1:8799/fields.html` exits 0 and ps shows --user-data-dir=<scratch>/home/work-chrome; from repoB `abx --profile work snapshot` exits 0 on the same page, no warning: line, same Chrome pid; the profile lands in <home>/work-chrome, repoA and repoB stay empty, /work-chrome does not exist; Chrome killed after (empty listener lines mean no listener)",
+      "result": "pass",
+      "evidence": "real-cli-named.txt"
+    },
+    {
+      "name": "tests-untouched diff: no merge commits, merge base is origin/main 826c34a; git log -p --first-parent --no-merges 6791b76..HEAD -- abx/tests stealth-check/t_abx.py shows facfe00 and c470954 only, 18 added and 0 removed lines; this wave adds 11 and removes 0. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py at 6c2620b (lane A, screen locked): SUMMARY 130 PASS, 0 FAIL, 5 not exercised, exit 0; 'launch: exact Chrome flags' passes with the absolute run dir unchanged",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "named-profile regression: stealth-check/t_profiles.py at 6c2620b (two throwaway Chromes on 9336/9337, absolute dirs): 16/16 passed, exit 0",
+      "result": "pass",
+      "evidence": "t_profiles.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the real-Chrome run, t_abx.py and t_profiles.py; integration.txt lists 5 NOT-EXERCISED lines, all focus checks"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "The verifier's check. RV1 is not a main-vs-branch regression (main handed Chrome the relative dir, which Chrome resolved from /); main was not launched with a relative dir because from Chrome's cwd / it could name the everyday data dir."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_profiles.py:137-142 (test_relative_dir_is_taken_from_the_working_directory, case {\"ABX_PROFILE_NAME\": \"work\"})",
+      "claim": "After rvf1 the named case of this test still passes, but only because its cwd and $ABX_HOME are the same tmp_path; its name says 'working directory', which now describes only the ABX_PROFILE case. The new test pins the named-profile rule with cwd != $ABX_HOME. Left unchanged: a coder does not edit tests, and changing it needs a verifier ruling.",
+      "evidence": "pytest.txt (both cases pass); red.txt (the new test is what separates cwd from $ABX_HOME)",
+      "reproduced": true,
+      "fix": "Optional, needs a ruling: drop the named case from the parametrize, or leave it."
+    }
+  ],
+  "summary": "RV1 fixed. In profile_settings' named branch a non-empty profiles.json dir is joined to $ABX_HOME (`home / Path(dir).expanduser()`) before the ABX_PROFILE contradiction check, so a relative dir is one folder next to profiles.json wherever abx runs, and the contradiction check, the everyday-Chrome guard and Chrome's --user-data-dir see that one dir. An absolute or ~ dir wins the join and is unchanged; an empty dir skips it and still exits 2. cli.py +2 lines. Chose the reviewer's first option over refusing a relative dir: refusing would turn the named case of an existing test red (a changed test needs a ruling), and a path relative to its config file is the common convention. Test first (red at b6ffcbc for both RV1 reasons), 609 unit tests pass, the review's own reproduction now gives one dir from two cwds, and a real throwaway Chrome on 9335 got --user-data-dir=<home>/work-chrome from repoA and was reused from repoB with no warning. t_abx.py 130/0/5 not exercised; t_profiles.py 16/16. Docs: README.md, DESIGN-abx.md (also RV3's --user-data-dir=<profile dir>, since RV1 makes the old $ABX_PROFILE wording more wrong), DECISIONS.md #172 entry. no-comments as a lens only: this session has no Agent tool, so Comment Sicko was not spawned; the diff adds no code comments or docstrings. /deslop (cursor-team-kit) is not available in this session. Out of scope, on main too: a '~name' profile dir (e.g. '~agent-chrome', missing slash) raises an uncaught RuntimeError from expanduser in profile_settings (out-of-scope-tilde.txt); proposed as a new issue."
+}

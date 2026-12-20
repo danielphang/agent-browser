@@ -1,0 +1,24 @@
+$ uv run python pacer_edges.py /Users/dphang/dev/agent-browser-wt/issue-189/abx   (branch 6c82482)
+paced: waiting 2126.9s (backoff after HTTP 429/503 on site.test)
+paced: waiting 2126.9s (backoff after HTTP 429/503 on site.test)
+paced: waiting 300.0s (cap 1 per 5m on site.test)
+paced: waiting 480.0s (cap 1 per 5m on site.test)
+paced: waiting 540.0s (cap 1 per 5m on site.test)
+paced: waiting 480.0s (cap 1 per 5m on site.test)
+1. odd ABX_MAX_WAIT values, first act on a fresh site (no wait due):
+    nan: first act waited 0s; after five 429s, next act waited 2127s (not refused)
+    inf: first act waited 0s; after five 429s, next act waited 2127s (not refused)
+ -> TooLong: paced: next act on site.test allowed in 0s; not waiting
+      0: first act waited 0s -> TooLong: paced: next act on site.test allowed in 2127s (backoff after HTTP 429/503); not waiting
+2. a 540.4 s wait under the 540 s default:
+   TooLong: paced: next act on site.test allowed in 540s; not waiting
+3. tool timeout 120 s (no timeout passed to Bash), default ABX_MAX_WAIT 540, cap 1 per 5m, retry every 120 s:
+   attempt 1 t=+0s: killed at +120 s while waiting 300s; hist=[0, 300]
+   attempt 2 t=+120s: killed at +120 s while waiting 480s; hist=[0, 300, 600]
+   attempt 3 t=+240s: refused: paced: next act on site.test allowed in 660s (cap 1 per 5m); not waiting; hist=[0, 300, 600]
+   attempt 4 t=+360s: killed at +120 s while waiting 540s; hist=[0, 300, 600, 900]
+   attempt 5 t=+480s: refused: paced: next act on site.test allowed in 720s (cap 1 per 5m); not waiting; hist=[0, 300, 600, 900]
+   attempt 6 t=+600s: refused: paced: next act on site.test allowed in 600s (cap 1 per 5m); not waiting; hist=[0, 300, 600, 900]
+   attempt 7 t=+720s: killed at +120 s while waiting 480s; hist=[0, 300, 600, 900, 1200]
+   attempt 8 t=+840s: refused: paced: next act on site.test allowed in 660s (cap 1 per 5m); not waiting; hist=[0, 300, 600, 900, 1200]
+exit=0

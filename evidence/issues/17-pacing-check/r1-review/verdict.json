@@ -1,0 +1,33 @@
+{
+  "stage": "issue-17-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 17", "gh pr diff 44",
+    "abx/abx/pace.py", "abx/abx/cli.py", "abx/tests/test_pace.py", "stealth-check/t_abx.py", "stealth-check/www/probe.js",
+    "ACCEPTANCE.md", "DECISIONS.md", "DESIGN-abx.md", "TELLS.md", "skills/browser/SKILL.md", "README.md",
+    "evidence/issues/17-pacing-check/r1-coder/{verdict.json,red.txt,tests-diff.txt}",
+    "evidence/issues/17-pacing-check/r1-verifier/{verdict.json,integration.txt,tests-diff.txt}"],
+  "checks": [
+    {"name": "unit suite re-run by reviewer: 115 passed", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "diff reviewed: only pace.py clamp in abx code, no new CDP method, tests unchanged since tests commit (verifier tests-diff re-read)", "result": "pass", "evidence": "pr-diff.txt"},
+    {"name": "coder red run is red for the right reason (AttributeError FLOOR_S on the 3 new tests)", "result": "pass", "evidence": "../r1-coder/red.txt"},
+    {"name": "integration evidence shows the new pacing checks pass on pace.localhost (press waited 7.515 s / 2.807 s; start gaps 8.664 / 4.753 s; keydown gap 4.755 s)", "result": "pass", "evidence": "../r1-verifier/integration.txt"},
+    {"name": "integration re-run by reviewer", "result": "not-exercised", "evidence": "reviewer is not lane A; only lane A runs integration, one at a time"}
+  ],
+  "findings": [
+    {"id": "R1", "severity": "nit", "lens": "correctness", "location": "ACCEPTANCE.md:70; abx/abx/cli.py:307-310,144-145,293",
+     "claim": "Check 11 measures an act's start as `ts + waited_s`, but `ts` is taken at process start, before the per-agent lock (cli.py:307-310) and before the CDP connect / tab.location() that precede pacer.before() (cli.py:144-145). The recorded start therefore under-reads the real start by that overhead. If an agent fires two commands concurrently (second blocks on the agent lock) and the second's slot is already past when it gets the lock (waited_s = 0), its recorded start equals its early ts, and the grader sees two acts < 1 s apart that were really seconds apart - the same letter-fail class this issue removes. abx itself guarantees end-of-act-1 to slot-of-act-2 >= floor (pace.py after()), which is stronger than start-to-start.",
+     "evidence": "code-refs.txt (cli.py 142-157, 289-296, 305-311; pace.py 51-67)", "reproduced": false,
+     "fix": "Either log the pacing slot itself (e.g. `ts` = time after before() returns, or an extra `start` field) and grade on that, or say in check 11 that the grader uses ts + waited_s as a lower bound and should treat sub-floor gaps where the second command overlapped the first's duration_s as abx-serialised, not a violation."},
+    {"id": "R2", "severity": "nit", "lens": "docs", "location": "ACCEPTANCE.md:70, ACCEPTANCE.md:11",
+     "claim": "Same as verifier V1, confirmed: check 11 names `abx/pace.py`, which does not exist (it is abx/abx/pace.py); line 11 is 168 chars where the prose wraps at 120.",
+     "evidence": "code-refs.txt (ls abx/pace.py -> No such file)", "reproduced": true,
+     "fix": "Write `abx/abx/pace.py`; rewrap line 11."},
+    {"id": "R3", "severity": "nit", "lens": "correctness", "location": "stealth-check/t_abx.py:502,514-532",
+     "claim": "The 11b pacing section depends on the challenge section having bumped the multiplier to 2 (its comment says so), yet the challenge section is still commented as 'last'. With multiplier 1 the press->press gap is floored at only 1 s against uv start-up + CDP connect, so 'waited_s > 0' could intermittently fail. Also the >= FLOOR_S assertion is half the guarantee in force (floor x 2), so it does not prove the clamp binds - that is only unit-tested (test_pace.py floor tests), which is adequate.",
+     "evidence": "code-refs.txt (t_abx.py 500-533)", "reproduced": false,
+     "fix": "Update the '# 11 challenge (last: ...)' comment to say 11b relies on it, or assert the multiplier (pace state) is 2 before 11b and report the precondition in the check detail."}
+  ],
+  "summary": "The change does what issue #17 asks: a one-line floor in pace.sample_gap (max(FLOOR_S, lognormal) x multiplier) makes 'no two acts on a site closer than 1 s' something abx guarantees, ACCEPTANCE check 11 is reworded to grade that from actions.jsonl (waited_s = 0 passes), Part A now allows skills/browser/sites/, and t_abx.py fires open + 2 presses back to back on pace.localhost and asserts waits and spacing (passed in the verifier's real run). Tests assert the promise and were red before; unit suite 115 passed on re-run. DESIGN-abx.md and DECISIONS.md record the floor and its possible D1 tell; SKILL.md/README need no change (pacing behaviour as described there is unchanged). No new CDP method. Only nits: the ts+waited_s start proxy can under-read starts (unreproduced edge case), a wrong doc path, and the integration check's reliance on the challenge multiplier."
+}

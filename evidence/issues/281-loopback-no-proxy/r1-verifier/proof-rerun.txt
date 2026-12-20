@@ -1,0 +1,92 @@
+$ evidence/issues/281-loopback-no-proxy/r1-coder/proof.sh origin/main   # coder's script, re-run by the verifier
+# abx code: origin/main = a30e58b1, exported to /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-main.4U0H9U
+-- mode=none abx code=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-main.4U0H9U/abx/abx
+   proxies urllib sees={} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51392, its websocket on ws://127.0.0.1:51391/devtools/browser/fake
+ok
+warning: the Chrome on port 51392 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpkti3evox/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=403 abx code=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-main.4U0H9U/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51399', 'https': 'http://127.0.0.1:51399'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51398, its websocket on ws://127.0.0.1:51397/devtools/browser/fake
+error: port 51398 is in use by another program (pid 643: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py 403); free it or use another port
+exit=1 after 0.0s
+proxy saw: [('GET', 'http://127.0.0.1:51398/json/version')]
+Chrome launches abx ran: []
+
+-- mode=down abx code=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-main.4U0H9U/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51403', 'https': 'http://127.0.0.1:51403'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51402, its websocket on ws://127.0.0.1:51401/devtools/browser/fake
+error: nothing answered on port 51402 within 15 s (pid 649: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py down)
+exit=1 after 15.1s
+proxy saw: []
+Chrome launches abx ran: ['open -na Google Chrome --args --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp__od2ru6/profile --remote-debugging-port=51402 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check']
+
+-- mode=system abx code=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-main.4U0H9U/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51535', 'https': 'http://127.0.0.1:51535'} system lookup patched=True; fake Chrome /json/version on 127.0.0.1:51534, its websocket on ws://127.0.0.1:51533/devtools/browser/fake
+error: port 51534 is in use by another program (pid 1410: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-coder/proxy_cli.py system); free it or use another port
+exit=1 after 0.0s
+proxy saw: [('GET', 'http://127.0.0.1:51534/json/version')]
+Chrome launches abx ran: []
+
+-- mode=no_proxy abx code=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-main.4U0H9U/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51539', 'https': 'http://127.0.0.1:51539', 'no': '127.0.0.1'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51538, its websocket on ws://127.0.0.1:51537/devtools/browser/fake
+ok
+warning: the Chrome on port 51538 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpgpm0v86r/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+exit=0
+
+$ evidence/issues/281-loopback-no-proxy/r1-coder/proof.sh branch   # coder's script, re-run by the verifier
+# abx code: this worktree at 4f1fc982 (+ uncommitted: 0 files)
+-- mode=none abx code=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   proxies urllib sees={} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51543, its websocket on ws://127.0.0.1:51542/devtools/browser/fake
+ok
+warning: the Chrome on port 51543 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp8g9u40ei/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=403 abx code=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51550', 'https': 'http://127.0.0.1:51550'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51549, its websocket on ws://127.0.0.1:51548/devtools/browser/fake
+ok
+warning: the Chrome on port 51549 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpbwr56on5/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=down abx code=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51555', 'https': 'http://127.0.0.1:51555'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51554, its websocket on ws://127.0.0.1:51553/devtools/browser/fake
+ok
+warning: the Chrome on port 51554 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpz_1exq9z/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=system abx code=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51560', 'https': 'http://127.0.0.1:51560'} system lookup patched=True; fake Chrome /json/version on 127.0.0.1:51559, its websocket on ws://127.0.0.1:51558/devtools/browser/fake
+ok
+warning: the Chrome on port 51559 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp1o6axfck/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=no_proxy abx code=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51567', 'https': 'http://127.0.0.1:51567', 'no': '127.0.0.1'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51566, its websocket on ws://127.0.0.1:51565/devtools/browser/fake
+ok
+warning: the Chrome on port 51566 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpzllawesn/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+exit=0
+

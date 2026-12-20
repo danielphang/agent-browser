@@ -1,0 +1,10 @@
+# rf2 coder: the verifier's suggested rule (refuse when a covered wheel leaves |py - mid| no smaller, by 1 px),
+# implemented in the working tree and traced on the new unit test's fake (VH 600, frame 400 tall at viewport y 100)
+# rerun: git apply evidence/issues/174-sticky-bar-click/rf2-coder/gap-rule-attempt.diff (on 9fe7b48), then
+$ cd abx && uv run python ../evidence/issues/174-sticky-bar-click/rf2-coder/gap_rule_trace.py
+  pass: py=146.7 area=[0, 100, 600, 400] prev_gap=inf -> returned 153.28651185090268 page scroll now 166.7
+  pass: py=300.0 area=[0, 253.28651185090268, 600, 400] prev_gap=153.3 -> returned 126.64325592545134 page scroll now 40.1
+  pass: py=426.6 area=[0, 379.929767776354, 600, 400] prev_gap=126.6 -> returned 63.3216279627257 page scroll now 0.0
+  pass: py=466.7 area=[0, 420, 600, 400] prev_gap=63.3 -> returned None page scroll now 0.0
+refused: covered by header final scroll 0
+exit=0

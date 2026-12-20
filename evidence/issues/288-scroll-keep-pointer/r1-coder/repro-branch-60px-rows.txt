@@ -1,0 +1,53 @@
+$ /Users/dphang/dev/agent-browser-wt/issue-288/evidence/issues/288-scroll-keep-pointer/r1-coder/repro.sh   (branch: hover-scoped fix, cli.py uncommitted)
+code: /Users/dphang/dev/agent-browser-wt/issue-288 2d64f941  M abx/abx/cli.py 
+== panes run 1
+$ abx hover e1547
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p1 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p1 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p1 title=panes
+exit=0
+list=3000 rows=80 zoom=10 mapwheels=0
+== panes run 2
+$ abx hover e1594
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p2 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p2 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p2 title=panes
+exit=0
+list=3000 rows=80 zoom=10 mapwheels=0
+== panes run 3
+$ abx hover e1641
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p3 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p3 title=panes
+exit=0
+list=1500 rows=40 zoom=10 mapwheels=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8838/panes.html?tag=p3 title=panes
+exit=0
+list=3000 rows=80 zoom=10 mapwheels=0
+== no saved pointer: keys.html
+$ abx scroll down 2000
+ok
+url=http://127.0.0.1:8838/keys.html title=keys
+exit=0
+scrollY=2000

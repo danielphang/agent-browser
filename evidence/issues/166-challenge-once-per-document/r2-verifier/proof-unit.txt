@@ -1,0 +1,17 @@
+$ cd abx && uv run pytest -v tests/test_challenge_count.py   (HEAD 7a0beae)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-166/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-166/abx
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again PASSED [ 16%]
+tests/test_challenge_count.py::test_a_new_challenge_document_counts_again PASSED [ 33%]
+tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[127.0.0.1] PASSED [ 50%]
+tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[ABX_PACE=0] PASSED [ 66%]
+tests/test_challenge_count.py::test_a_challenge_whose_document_cannot_be_read_counts PASSED [ 83%]
+tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again PASSED [100%]
+
+============================== 6 passed in 5.55s ===============================
+[exit 0]

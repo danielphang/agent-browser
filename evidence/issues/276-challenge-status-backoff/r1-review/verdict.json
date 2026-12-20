@@ -1,0 +1,62 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 276 (body, Done-when)",
+    "gh pr view 297 / gh pr diff 297",
+    "diff-reviewed.txt (git diff origin/main...HEAD excluding evidence/)",
+    "abx/abx/cli.py:21, 210-230, 289-315, 367-407, 744-753",
+    "abx/abx/pace.py:97-168",
+    "abx/abx/page.py:487-497",
+    "abx/tests/test_challenge_count.py (whole file)",
+    "stealth-check/t_abx.py:491-496, 502, 638, 664, 715, 746-783, 1997-2001",
+    "skills/browser/SKILL.md:90-113",
+    "DESIGN-abx.md:288-300",
+    "DECISIONS.md #276 entry",
+    "../REPORT.md",
+    "../r1-verifier/integration-branch.txt:147,523",
+    "../r1-verifier/integration-main.txt:37,142,146,522",
+    "../r1-verifier/red-main-unit.txt",
+    "../r1-verifier/tests-untouched.txt",
+    "../r1-verifier/unit.txt",
+    "../r1-verifier/screen-state.txt",
+    "../r1-verifier/e2e-branch.txt:30-48"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD c7b28bd6: 696 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched at HEAD c7b28bd6: no merges after tests commit afd9036e, no test line changed after it, afd9036e removes 0 test lines; origin/main is still the merge base and merge-tree with origin/main is clean",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-N1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:104",
+      "claim": "SKILL.md says any other error status is printed as `HTTP 404` etc. 'after the url line; the act itself succeeded'. With this PR a 403 block page prints `HTTP 403` after the url line under exit 3, so the act did not succeed. The exit-3 hand-off on line 1 still tells the agent to stop, so the cost is a slightly misleading sentence.",
+      "evidence": "quoted-lines.txt (SKILL.md:104); ../r1-verifier/e2e-branch.txt:34-42 (exit 3, then `HTTP 403`)",
+      "reproduced": true,
+      "fix": "End the sentence with 'the act itself succeeded unless it exited 3 (a block page)', or drop the clause."
+    },
+    {
+      "id": "R1-N2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #297 body lines 7 and 25",
+      "claim": "The body says `check_status` never raises (Tab.read raises a timeout on a hung page, page.py:487-489; the verifier noted the same) and lists 'check 178 on main (left to the verifier)' as not exercised, though the verifier ran it and it fails on main (../r1-verifier/integration-main.txt:146).",
+      "evidence": "quoted-lines.txt (PR body lines 7, 25; page.py:487-497)",
+      "reproduced": true,
+      "fix": "Gatekeeper: say 'check_status raises only on a hung page, as main does' and replace the stale not-exercised line with the verifier's main-vs-branch result."
+    }
+  ],
+  "summary": "The runtime change is the issue's proposed fix and nothing else: two calls swapped in Run.act (cli.py:313-314) plus the docstring. Pacer.response and Pacer.challenge touch separate keys (pace.py:138-168), so the order does not change the hold or the multiplier. The challenge line is inserted at index 0, so the hand-off stays first. No new CDP method and no tell: the test fake answers only existing calls, and t_abx's /json/close cleanup has a precedent at t_abx.py:638. The tests drive cli.main and assert exit code, stdout order, pacing.json and actions.jsonl, which an agent can observe. They fail on main for the bug itself (red-main-unit.txt: 3 failed) and survive internal changes. StatusChrome subclasses FakeChrome instead of editing its hardcoded 200, which keeps the test diff to added lines. DESIGN-abx.md, SKILL.md and DECISIONS.md cover the change and its one side effect (a non-429/503 block page resets the streak). The evidence proves the Done-when. Unit tests cover 429/503 `Just a moment...` with exit 3, backoff {shop.test: 1} and status 429, red on main. t_abx check 178 passes on the branch (integration-branch.txt:147, held 136 s, statuses [429]) and fails on main (integration-main.txt:146, backoff None, held 7 s, statuses [None]). Test changes are added lines only. Main's run also failed #164 V1 and #34, which the branch passes, so main is better on nothing. Two doc nits only. The coder's proposed follow-up (an act whose fn raises after a navigation skips the status read, cli.py:300-305) has the same root as open #207 (an error after a click skips new-tab adoption). Put it on #207 as a comment, not a new issue. Not reproduced here."
+}

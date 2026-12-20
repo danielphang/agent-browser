@@ -1,0 +1,35 @@
+{
+ "stage": "issue-146-verify",
+ "round": 3,
+ "role": "verifier (rvf1, re-check after review fix wave 1)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "dev-skills/devel-workflow/scripts/gate.py",
+  "gh issue view 146 --comments",
+  "gh pr view 232 (body, isDraft, headRefOid) -> pr-body-live.txt",
+  "evidence/issues/146-closed-tab-opener/r1-review/verdict.json",
+  "evidence/issues/146-closed-tab-opener/r1-review/pr-body.txt",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/verdict.json (V146-3)",
+  "evidence/issues/146-closed-tab-opener/r1-verifier/s10-branch.txt, s10-main.txt",
+  "evidence/issues/146-closed-tab-opener/r2-verifier/main-vs-branch.txt (S10), s10-branch.txt, s10-main.txt",
+  "evidence/issues/146-closed-tab-opener/rvf1-coder/verdict.json, pr-body.txt",
+  "DECISIONS.md 1655-1710, DESIGN-abx.md 84-100, git grep of V146-3 / 'next command' over DECISIONS.md DESIGN-abx.md TELLS.md skills/browser/SKILL.md"
+ ],
+ "checks": [
+  {"name": "R146-1: live PR #232 body no longer says V146-3 is unchanged; Scope now says rf1 fixed it in the same act (closed tab:, new tab:, url= of the new tab, 2.1 s; main 26.3 s then a blank window). Matches raw r2-verifier/s10-branch.txt (2.1 s, three lines in the click) and s10-main.txt (26.28 s, next snapshot about:blank, pages 3->4); 'by rf1' matches r1-verifier/s10-branch.txt (pre-rf1: new tab announced only on the next command). Old phrase count 0; body 38 lines; isDraft=false; head 23b87fe", "result": "pass", "evidence": "pr-body-live.txt"},
+  {"name": "R146-1, REPORT.md half: REPORT.md does not exist yet (written at the gatekeeper stage), so it cannot carry the wrong claim; the gatekeeper must carry the corrected Scope line, not r1-review/pr-body.txt line 16", "result": "not-exercised", "evidence": "no REPORT.md in evidence/issues/146-closed-tab-opener/ at 23b87fe; nothing to check until the gatekeeper writes it"},
+  {"name": "no code, test or doc change since 03e490d (fix) or ad69c4e (r2-verifier's measured head); the fix wave touched evidence only", "result": "pass", "evidence": "code-since-03e490d.txt"},
+  {"name": "unit suite at 23b87fe: 604 passed in 39.23s, exit 0", "result": "pass", "evidence": "unit.txt"},
+  {"name": "tests-untouched diff vs tests commit 3d15ce5 (first-parent, no merges; no merge commits on the branch): only removed/changed test line is t_abx.py check 132 (3fc62ab), ruled in DECISIONS.md '#146 test-change ruling' by the r1 verifier; nothing new in this wave", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "integration run (t_abx.py)", "result": "not-exercised", "evidence": "not re-run: browser behaviour unchanged in this wave (code-since-03e490d.txt is empty outside evidence/); last run at identical code r2-verifier/integration-4.txt, 132 PASS / 0 FAIL"},
+  {"name": "issue Done-when proof and main-vs-branch regression run", "result": "not-exercised", "evidence": "not re-run for the same reason; last runs at identical code r2-verifier/repro-branch.txt and r2-verifier/main-vs-branch.txt"}
+ ],
+ "findings": [
+  {"id": "VF1-1", "severity": "nit", "lens": "docs", "location": "PR #232 body, Evidence line", "claim": "The Evidence line lists INTENT.md, r1-coder/, r1-verifier/, rf1-coder/ but not r2-verifier/, which the corrected Scope line now cites (r2-verifier/main-vs-branch.txt S10). A reader following the list misses the folder the claim rests on.", "evidence": "pr-body-live.txt last section", "reproduced": true, "fix": "Gatekeeper: point the Evidence line at REPORT.md (which lists every round) when it rewrites the body."},
+  {"id": "VF1-2", "severity": "nit", "lens": "docs", "location": "DECISIONS.md:1691-1692", "claim": "The r1 coder's '#146' entry still says a read command whose tab closes ends with `error: TabClosed: …` (out of scope). The '#146 rf1' entry (DECISIONS.md:1731) replaced that with `error: this tab closed; …`. The old line is never marked superseded, so a cold reader sees two contradicting rules.", "evidence": "DECISIONS.md:1691 vs DECISIONS.md:1731 at 23b87fe", "reproduced": true, "fix": "Append '(superseded by #146 rf1, V146-2)' to the old line, or leave as a historical record."}
+ ],
+ "summary": "R146-1 is fixed in the live PR body. The Scope section now says rf1 fixed V146-3 within the same act, and the raw S10 runs support every number in that line (2.1 s branch, 26.3 s main then a blank window, attributed to rf1). The REPORT.md half has nothing to check yet: REPORT.md does not exist, and the gatekeeper writes it. This wave changed evidence only, nothing in code, tests or docs. Unit suite: 604 pass at 23b87fe. The test-change diff is unchanged: one ruled line. Integration, Done-when and main-vs-branch were not re-run because browser behaviour did not change; the last runs at identical code are in r2-verifier/. Two new nits for the gatekeeper (VF1-1, VF1-2)."
+}

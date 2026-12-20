@@ -1,0 +1,8 @@
+$ git log --oneline 6791b76^..HEAD -- abx/tests stealth-check/t_abx.py
+facfe00 test(abx): an empty ABX_PROFILE or profiles.json dir is a usage error (#172 V1)
+6791b76 test(abx): tests for #172: non-numeric ABX_PORT is exit 2, relative profile dir is absolute
+$ git log --merges --oneline origin/main..HEAD  (empty = none)
+$ git diff origin/main...HEAD --numstat -- abx/tests stealth-check/t_abx.py
+40	0	abx/tests/test_profiles.py
+$ removed/changed test lines in origin/main...HEAD (lines starting with '-' excluding ---):
+(end)

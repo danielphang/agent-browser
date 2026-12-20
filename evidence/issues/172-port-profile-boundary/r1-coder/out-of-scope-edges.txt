@@ -1,0 +1,9 @@
+# HEAD 26d322e. Out-of-scope edges, measured without launching Chrome.
+$ cd <scratch>/cwd3 && python: Run.profile for ABX_PROFILE='' and for profiles.json dir ''
+{'ABX_PROFILE': ''} -> Run.profile = /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i172/cwd3 (the cwd)
+{'ABX_PROFILE_NAME': 'blank'} -> Run.profile = /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i172/cwd3 (the cwd)
+exit=0
+
+$ python: chrome.ws_url(99999), the first thing ensure() does with an out-of-range ABX_PORT
+URLError | is OSError: True | <urlopen error [Errno 8] nodename nor servname provided, or not known>
+exit=0

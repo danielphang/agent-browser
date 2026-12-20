@@ -1,0 +1,75 @@
+{
+  "stage": "issue-167-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 167 --json title,body,comments (comments empty)",
+    "gh pr view 217 (body)",
+    "git diff origin/main...HEAD (f3e3cfa) -- abx/abx abx/tests stealth-check DECISIONS.md DESIGN-abx.md TELLS.md skills/browser/SKILL.md",
+    "abx/abx/cli.py:380-505 (frame_tab, read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait)",
+    "abx/abx/page.py (TEXT_JS, FRAMES_SEEN_JS, iframe_line, Tab.ax_tree/_world/read)",
+    "README.md, abx/tests/CONTRACT.md (grep for text/wait docs)",
+    "evidence/issues/167-frame-shadow-text/REPORT.md",
+    "evidence/issues/167-frame-shadow-text/r2-verifier/verdict.json, integration-2.txt, cdp-allowlist.txt, tests-diff.txt, main-vs-branch.txt, flakes.txt, screen-state-integration-2.txt",
+    "evidence/issues/167-frame-shadow-text/rf1-coder/bench/summary.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at PR head f3e3cfa (code 7e9bc3c): 541 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff: no merge of main into the branch; 0 removed or changed lines in abx/tests and stealth-check/t_abx.py after the tests commit 694f6d7 and vs origin/main (236 lines added only); no DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1-1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:193, :437-441, :455",
+      "claim": "Frame Tabs now live in two instance-level caches with different keys and lifetimes (`frame_tabs` by snapshot frame key, `listed` by (frame id, oopif)), and `read_frames` both reads and mutates `self.listed` as a side effect that only `wait` needs. `listed_frames` then picks the third element of `read_frames`' 3-tuple by position (`[2]`). A reader asking 'where does this frame's Tab come from' has to trace a hidden field across calls.",
+      "evidence": "cli.py:193 `self.listed = {}`; cli.py:437 `child = self.listed.pop((fid, oopif), None) or Tab(`; cli.py:441 `self.listed[fid, oopif] = child`; cli.py:455 `...))[2]`",
+      "reproduced": true,
+      "fix": "Optional: keep the cache local to cmd_wait and pass it to read_frames as a `keep` dict (snapshot and text pass none), or unpack `_, _, tabs = await self.read_frames(...)` in listed_frames."
+    },
+    {
+      "id": "RV1-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:499",
+      "claim": "`any([await tab.read(has, False, 0) for _, tab in frames])` builds a list, so every listed frame is evaluated on every 0.3 s tick even after one matches; the list brackets exist only because `any` cannot take an async generator. A plain `for` loop with `break` reads the same, evaluates less on many-frame pages (S6 bench: 230 evaluates per 5 s wait on 12 frames) and needs no explanation.",
+      "evidence": "cli.py:499; rf1-coder/bench/summary.txt S6 `evals=[231, 230, 230, 217, 245]`",
+      "reproduced": true,
+      "fix": "Optional: a found flag set in a for loop over frames that breaks on the first hit."
+    },
+    {
+      "id": "RV1-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:151",
+      "claim": "The `wait` line says it 'looks inside web components and every iframe the snapshot would list, including one that loads late', while the `text` line two bullets up (SKILL.md:145-146) correctly says 'open shadow roots'. Closed shadow roots, and an iframe inside one on a page with no other rendered frame, are never read (DECISIONS.md #167 Known limits and rf1 bullet), so an agent reading only SKILL.md can still wait out a timeout on text that `snapshot` shows.",
+      "evidence": "skills/browser/SKILL.md:145-146 and :151; DECISIONS.md '## `text` and `wait --text` read open shadow roots...' Known limits",
+      "reproduced": true,
+      "fix": "Say 'open web components (shadow roots)' and add: if it times out but `snapshot --find` shows the text, use that."
+    },
+    {
+      "id": "RV1-4",
+      "severity": "nit",
+      "lens": "correctness (cost)",
+      "location": "abx/abx/cli.py:493-497",
+      "claim": "`wait` lists frames at the first page-text miss (`relist` starts at 0.0 and `seen` at \"\"), so the most common flow (click, then wait for the page's own results) on a heavy page that has any rendered iframe (ads count; VENDORS skips only challenge vendors) pays a ~0.9 s renderer stall (TELLS B14) that main never makes, even when the text arrives in the page itself. Return latency is unchanged (bench S4 returned_after 0.13-0.37 s vs main 0.10-0.35 s), and DECISIONS #167 rf1 records the cost as accepted, so this is a suggestion, not a regression ruling.",
+      "evidence": "rf1-coder/bench/summary.txt S4 (page's own late text, one iframe): main ax_reads 0, rf1 ax_reads 2; S3: rf1 stalled_ms 793-941 per 6 s wait vs main 0",
+      "reproduced": true,
+      "fix": "Optional: seed `seen` with the first FRAMES_SEEN_JS value and `relist` with now + 1 s, so a frame already on the page is first listed after 1 s of misses, while a newly added iframe is still listed at once."
+    }
+  ],
+  "summary": "Reviewed the whole PR #217 diff at f3e3cfa (code 7e9bc3c) against #167. No blocking or should-fix finding. Correctness: TEXT_JS walks open shadow roots with box tests that keep <style>, hidden hosts and filled-slot fallback out; text prints each frame `read_frames` lists under the same `iframe_line` snapshot uses; wait checks the page first, lists frames only on a miss and only when FRAMES_SEEN_JS sees a rendered frame, relists on change or after max(1 s, 9x listing), and reuses frame Tabs (a Tab whose AX read fails is dropped, a dead world is recreated on the next read). No new CDP method (cdp-methods.txt: only Accessibility.getFullAXTree, already allowlisted; test_allowlist.py untouched). Tests only add lines (tests-diff.txt) and assert observable behaviour: command output, exit codes and what Chrome receives (AX reads, attaches, isolated worlds). Docs updated: SKILL.md, DESIGN-abx.md, TELLS B13/B14, DECISIONS.md. Evidence proves the Done-when: r2-verifier/integration-2.txt lines 109-114 show all 5 #167 checks PASS (121 PASS, 0 FAIL, exit 0), unit tests cover text and wait on frame-only text, t_abx frames block gained a wait --text check; r2-verifier main-vs-branch.txt shows main not better on any equal-work row. Unit suite rerun here: 541 passed. Four nits (reader load of the Tab cache, an any() over a list, SKILL.md wording on closed shadow roots, first-miss AX read on heavy pages with an iframe). The r2-verifier nit R2-N1 (FRAMES_SEEN_JS read twice per listing) and its proposed follow-up (late iframe inside a frame on a heavy page found after 9-10 s) stand; not repeated here. Integration was not rerun by the reviewer (lane A is the verifier's)."
+}

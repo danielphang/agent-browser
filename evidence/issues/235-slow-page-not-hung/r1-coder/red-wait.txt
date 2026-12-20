@@ -1,0 +1,9 @@
+$ cd abx && uv run pytest -q tests/test_slow_page.py -k 'within_one_held_read'   (at 603b1331 + the added test, before the wait fix)
+        assert code == 1
+        assert out[0] == "error: timeout: text 'took 17' not on the page after 0 s"
+>       assert time.monotonic() - t0 < 2.5
+E       assert (1166704.107763041 - 1166698.230598375) < 2.5
+E        +  where 1166704.107763041 = <built-in function monotonic>()
+E        +    where <built-in function monotonic> = time.monotonic
+1 failed, 6 deselected in 5.95s
+exit 

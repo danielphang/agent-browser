@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges 57aecf45..HEAD -- abx/tests stealth-check/t_abx.py | grep -cE '^-[^-]'  (HEAD ee36f5d5)
+0
+$ ... | grep -cE '^\+[^+]'
+172
+$ git log --merges 57aecf45..HEAD --oneline (merge commits)
+(none above = no merge commits)
+$ git show 57aecf45 -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]'  (tests commit's changed lines; ruled in DECISIONS.md #188 entry, r1-verifier)
+-real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""

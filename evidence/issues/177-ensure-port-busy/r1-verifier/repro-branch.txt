@@ -1,0 +1,52 @@
+$ repro.sh /Users/dphang/dev/agent-browser-wt/issue-177/abx   # branch d46cdcf
+# abx from /Users/dphang/dev/agent-browser-wt/issue-177/abx; scratch /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.t1IlKR; Sun Dec  6 21:16:10 PST 2026
+# frontmost: bundleID="com.apple.loginwindow"
+
+## 1. port 9381 held by python3 -m http.server
+$ ABX_PORT=9381 ABX_PROFILE=$BASE/p1 abx snapshot   # http.server pid 72903
+error: port 9381 is in use by another program (pid 72903: /opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -m http.server 9381 --bind 127.0.0.1); free it or use another port
+exit=1
+elapsed=0.15s (includes uv startup)
+SingletonLock: none
+chrome processes on profile: 0
+$ ABX_PORT=9381 ABX_PROFILE=$BASE/p1 abx snapshot   # server stopped
+ok
+about:blank · 
+exit=0
+elapsed=2.79s (includes uv startup)
+
+## 2. port 9382 held by a server answering {"webSocketDebuggerUrl": null}
+$ ABX_PORT=9382 ABX_PROFILE=$BASE/p2 abx snapshot   # server pid 72983
+error: nothing answered on port 9382 within 15 s (pid 72983: /opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python -c \012import http.server\012class H(http.server.BaseHTTPRequestHandler):\012    def do_GET(self):\012        self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()\012        self.wfile.write(b"{\"webSocketDebuggerUrl\": null}")\012    def log_message(self, *a): pass\012http.server.HTTPServer(("127.0.0.1", 9382), H).serve_forever())
+exit=1
+elapsed=15.21s (includes uv startup)
+SingletonLock: studio-72994
+72994 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.t1IlKR/p2 --r
+chrome processes on profile: 11
+
+## 3. a Chrome on the profile without the debugging port, abx on 9383
+SingletonLock -> studio-73067
+$ ABX_PORT=9383 ABX_PROFILE=$BASE/p3 abx snapshot
+error: Chrome pid 73067 already runs profile /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.t1IlKR/p3 but does not answer on port 9383; quit it and retry
+exit=1
+elapsed=0.14s (includes uv startup)
+SingletonLock: studio-73067
+73067 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v177.t1IlKR/p3 --n
+chrome processes on profile: 11
+
+## 4. an abx-launched Chrome on 9384 paused 3 s
+ok
+pages before: ['about:blank', 'chrome://newtab/']
+$ ABX_PORT=9384 ABX_PROFILE=$BASE/p4 abx snapshot   # Chrome pid 73144 stopped for 3 s
+ok
+exit=0
+elapsed=3.12s (includes uv startup)
+pages after:  ['about:blank', 'chrome://newtab/']
+
+## cleanup
+killed p1 browser pid 72933
+killed p2 browser pid 72994
+killed p3 browser pid 73067
+killed p4 browser pid 73144
+pgrep exit=1 (1 = nothing left)
+exit=0

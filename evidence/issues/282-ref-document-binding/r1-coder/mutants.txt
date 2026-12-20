@@ -1,0 +1,22 @@
+$ python mutants.py <scratch copy of the branch's abx/>   # copy taken after the fix, Tue Dec  8 08:39:50 PST 2026; bytecode cache off
+## mutant: check_ref compares the URL again (main's rule)
+[pytest exit 1] 2 failed, 9 passed in 0.07s
+  killed by test_ref_still_clicks_after_a_click_that_only_replaced_the_url
+  killed by test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document
+## mutant: frame_tab skips the out-of-process frame's identity check
+[pytest exit 1] 4 failed, 7 passed in 0.08s
+  killed by test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[click]
+  killed by test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[hover]
+  killed by test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[type]
+  killed by test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame]
+## mutant: cmd_snapshot reads the page identity after its AX tree
+[pytest exit 1] 1 failed, 10 passed in 0.07s
+  killed by test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[page]
+## mutant: read_frames reads a frame's identity after its AX tree
+[pytest exit 1] 1 failed, 10 passed in 0.07s
+  killed by test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame]
+## mutant: shows() lets two unknown identities match
+[pytest exit 1] 1 failed, 10 passed in 0.07s
+  killed by test_refs_are_refused_while_the_page_identity_cannot_be_read
+## unmutated copy
+[pytest exit 0] 11 passed in 0.06s

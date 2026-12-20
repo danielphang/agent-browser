@@ -1,0 +1,35 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r4-verifier/repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main181/abx clipped.html --tries 3 mb1:button:'Mirror one' mb2:button:'Mirror two' mb3:button:'Mirror three' pastend:button:'Past end' beyond:button:Beyond edge:button:Edge   (main; HEAD 9ab87ce9, origin/main d5b01e16; load { 4.36 4.57 5.00 })
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main181/abx; page.py sha1: 4e9e24f47fc79cd7eda84c0bd30ca32d981adfd5; page: clipped.html
+
+== mb1 (button 'Mirror one')
+  try 1: ref=e106 exit=0 'ok' landed on mb1=1 at=[(26, 1178)] page wheels=0 every mousedown since click=[('mb1', 'mb1', 26, 1178)]
+  try 2: ref=e235 exit=0 'ok' landed on mb1=1 at=[(25, 1176)] page wheels=0 every mousedown since click=[('mb1', 'mb1', 25, 1176)]
+  try 3: ref=e364 exit=0 'ok' landed on mb1=1 at=[(35, 1184)] page wheels=0 every mousedown since click=[('mb1', 'mb1', 35, 1184)]
+
+== mb2 (button 'Mirror two')
+  try 1: ref=e496 exit=0 'ok' landed on mb2=1 at=[(32, 1237)] page wheels=0 every mousedown since click=[('mb2', 'mb2', 32, 1237)]
+  try 2: ref=e625 exit=0 'ok' landed on mb2=1 at=[(28, 1249)] page wheels=0 every mousedown since click=[('mb2', 'mb2', 28, 1249)]
+  try 3: ref=e754 exit=0 'ok' landed on mb2=1 at=[(26, 1236)] page wheels=0 every mousedown since click=[('mb2', 'mb2', 26, 1236)]
+
+== mb3 (button 'Mirror three')
+  try 1: ref=e886 exit=0 'ok' landed on mb3=1 at=[(30, 1291)] page wheels=0 every mousedown since click=[('mb3', 'mb3', 30, 1291)]
+  try 2: ref=e1015 exit=0 'ok' landed on mb3=1 at=[(27, 1302)] page wheels=0 every mousedown since click=[('mb3', 'mb3', 27, 1302)]
+  try 3: ref=e1144 exit=0 'ok' landed on mb3=1 at=[(35, 1297)] page wheels=0 every mousedown since click=[('mb3', 'mb3', 35, 1297)]
+
+== pastend (button 'Past end')
+  try 1: ref=e1264 exit=1 'error: not clickable (covered by body)' landed on pastend=0 at=[] page wheels=5 every mousedown since click=[]
+  try 2: ref=e1393 exit=1 'error: not clickable (covered by body)' landed on pastend=0 at=[] page wheels=5 every mousedown since click=[]
+  try 3: ref=e1522 exit=1 'error: not clickable (covered by body)' landed on pastend=0 at=[] page wheels=5 every mousedown since click=[]
+
+== beyond (button 'Beyond')
+  try 1: ref=e1572 exit=0 'ok' landed on beyond=1 at=[(262, 97)] page wheels=2 every mousedown since click=[('beyond', 'beyond', 262, 97)]
+  try 2: ref=e1701 exit=0 'ok' landed on beyond=1 at=[(258, 108)] page wheels=2 every mousedown since click=[('beyond', 'beyond', 258, 108)]
+  try 3: ref=e1830 exit=0 'ok' landed on beyond=1 at=[(226, 113)] page wheels=3 every mousedown since click=[('beyond', 'beyond', 226, 113)]
+
+== edge (button 'Edge')
+  try 1: ref=e1957 exit=0 'ok' landed on edge=1 at=[(160, 103)] page wheels=2 every mousedown since click=[('edge', 'edge', 160, 103)]
+  try 2: ref=e2086 exit=0 'ok' landed on edge=1 at=[(160, 111)] page wheels=2 every mousedown since click=[('edge', 'edge', 160, 111)]
+  try 3: ref=e2215 exit=0 'ok' landed on edge=1 at=[(160, 111)] page wheels=2 every mousedown since click=[('edge', 'edge', 160, 111)]
+
+SUMMARY landed of 3: {"mb1": 3, "mb2": 3, "mb3": 3, "pastend": 0, "beyond": 3, "edge": 3}
+exit=0

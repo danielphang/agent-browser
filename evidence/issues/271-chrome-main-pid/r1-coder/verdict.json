@@ -1,0 +1,32 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 271",
+    "stealth-check/t_abx.py (docstring, chrome_main_pid, monitor, restore_front_if_chrome, cleanup pkill, the launch checks)",
+    "stealth-check/t_focus2.py, stealth-check/t_launch.py (their pgrep patterns)",
+    "abx/abx/chrome.py (chrome_pid, command_line, profile_pid, launch)",
+    "abx/tests/test_it_focus.py, abx/tests/test_it_status.py",
+    "evidence/issues/188-upload-in-t-abx/r1-verifier/mutation-cover-fileok.txt (the failing 'launch: exact Chrome flags' line)",
+    "evidence/issues/270-unreported-checks/INTENT.md, r1-coder/verdict.json, REPORT.md",
+    "DECISIONS.md (#270 entries, the #188 gatekeeper note naming #271)"
+  ],
+  "checks": [
+    {"name": "tests first: at tests commit 82eb6233 the new test fails because chrome_main_pid() returns the stand-in renderer's pid (92080) instead of the stand-in browser's (92081)", "result": "pass", "evidence": "red.txt"},
+    {"name": "full unit suite on the tests commit plus the one-line fix (the code of fix commit 6b4244c8): 863 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof, real Chrome: throwaway Chrome on port 9350 with three local pages; the old pattern matches the browser and 11 helpers (gpu-process, utility, renderer); the new pattern and t_abx.chrome_main_pid() return one pid, 93269, which is also the port's listener (lsof) and the SingletonLock pid; its flags are the five abx launches with, no --type=", "result": "pass", "evidence": "real-chrome-pids.txt"},
+    {"name": "issue proof, integration run t_abx.py on lane A2 (ports 9350/8871) at tests commit 82eb6233 plus the one-line fix: SUMMARY 227 PASS, 0 FAIL, 9 not exercised, 768 INFO, exit 0; 'launch: exact Chrome flags' PASS with exactly the five launch flags and no --type= anywhere in the output; the focus monitor sampled that same pid, 94596, in all 10019 samples after launch (it/focus-samples.json)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "the new test catches the old pattern and survives an internals change: in scratch copies with the bytecode cache cleared, the old pgrep pattern fails it (renderer pid returned) and a chrome_main_pid() that reads the SingletonLock passes it", "result": "pass", "evidence": "mutations.txt"},
+    {"name": "tests diff after tests commit 82eb6233 (git diff 82eb6233 6b4244c8 -- abx/tests stealth-check/t_abx.py): 1 added, 1 removed, the pgrep pattern in stealth-check/t_abx.py; the tests commit itself adds 25 lines to abx/tests/test_it_focus.py and removes none", "result": "not-exercised", "evidence": "tests-untouched.txt shows the one changed t_abx.py line; it awaits the r1 verifier's ruling (the coder may not rule). Reason: DECISIONS.md #271 entry"},
+    {"name": "focus and frontmost checks of the branch run", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-real-chrome.txt show com.apple.loginwindow; integration.txt lists the 9 lock NOT-EXERCISED rows"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "left to the verifier; the coder ran the branch only"}
+  ],
+  "findings": [],
+  "summary": "chrome_main_pid() in stealth-check/t_abx.py now runs pgrep -f 'MacOS/Google Chrome --.*user-data-dir=<profile>', which needs a flag right after the browser binary, so Chrome's helpers (binaries named 'Google Chrome Helper (...)') no longer match. The old pattern matched them because they carry the browser's --user-data-dir; pgrep lists pids in ascending order and pids wrap (pgrep-order.txt), so a helper started after a wrap stood in for the test Chrome in 'launch: exact Chrome flags', the focus monitor and restore_front_if_chrome(). Tests first: one test in abx/tests/test_it_focus.py, red at 82eb6233 (red.txt), green after (unit.txt, 863 passed). Real Chrome: old pattern 12 matches, new pattern 1, the CDP listener (real-chrome-pids.txt). Lane A2 integration run: 227 PASS, 0 FAIL, exact flags PASS with no --type= (integration.txt). One existing t_abx.py line changed after the tests commit and needs the r1 verifier's ruling (DECISIONS.md #271 entry). No abx code, no CDP method, no new tell. Skipped: the no-comments Comment Sicko spawn and /deslop, because this session has no Agent tool and no cursor-team-kit; the diff adds no code comments."
+}

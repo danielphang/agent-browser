@@ -1,0 +1,59 @@
+{
+  "stage": "issue-288-review",
+  "round": 1,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 288 (body, Done when)",
+    "gh pr view 325, gh pr diff 325; git diff origin/main...HEAD excluding evidence/ (DESIGN-abx.md, TELLS.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_move.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/panes.html, panefield.html, DECISIONS.md #288 sections)",
+    "abx/abx/cli.py close/attach/act (mouse, mouse_doc, new_doc), abx/abx/page.py Tab.move_to, wheel, click_node, _wheel_toward, hit_at, WHEEL_JS",
+    "evidence/issues/288-scroll-keep-pointer/REPORT.md, r3-verifier/verdict.json, r3-verifier/integration.txt, r3-verifier/regression-main-vs-branch.txt, r3-verifier/screen-state.txt, r3-verifier/unit.txt, r1-verifier/integration-main.txt, rf1-coder/repro.sh"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 9264e79c (cd abx && uv run pytest -q): 756 passed, exit 0, test_allowlist.py included",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py: 0 removed or changed lines, 91 added (0159e996, cb350365); the tests commit removes 0; no merge commits. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when) and main-vs-branch regression, from the r3 verifier's raw files: HEAD differs from the verified d60740b6 only under evidence/; panes.html check PASS on the branch (list 1500, rows 40, mapwheels 0, 3 of 3) and FAIL on main's code (list 0, rows 20, mapwheels 15-16); `scroll command: wheel steps` PASS on both; 0 checks PASS on main and not on the branch; branch base is origin/main 9ca14741",
+      "result": "pass",
+      "evidence": "evidence-spotcheck.txt"
+    },
+    {
+      "name": "integration run (t_abx.py) by this reviewer",
+      "result": "not-exercised",
+      "evidence": "reviewer holds no integration lane; the r3 verifier ran it at d60740b6, the same code as HEAD (evidence-spotcheck.txt, ../r3-verifier/integration.txt: 210 PASS, 0 FAIL, 5 not exercised, screen locked)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R288-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:75-76, skills/browser/SKILL.md:245-248 (code: abx/abx/page.py:843)",
+      "claim": "The shipped skill tells agents that after `abx hover <ref>` on an item of a list or pane that scrolls on its own, `scroll` wheels over that item, and recommends hover-then-scroll for any list in its own pane. For a pane inside an iframe the code never does that: Tab.off_pane returns 'frame' for any hit in another frame and scroll takes main's mid-page wheel. DECISIONS.md #288 rf1 records this (\"a hovered point in an iframe is not judged\"), but SKILL.md does not, so an agent on an iframe-embedded results list follows the recipe, sees the count stop growing and reports a partial list as complete, the exact #288 outcome, now with the skill saying it should have worked.",
+      "evidence": "page.py:843 `return \"frame\" if frame != self.target_id else await self.call(node, OFF_PANE_JS)`; test_move.py:228 parametrize case \"frame\" asserts the mid-page move; DECISIONS.md:2810 (#288 rf1); SKILL.md:245 \"Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own, it wheels over that item instead\" with no iframe exception",
+      "reproduced": false,
+      "fix": "Add the exception to both SKILL.md places, e.g. at 247: \"If a number field inside that pane has focus, or the pane is inside an iframe, it wheels mid-page as usual.\" The DESIGN-abx.md wording (\"a container of the page's ... in this frame\") already says it for maintainers."
+    },
+    {
+      "id": "R288-2",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_move.py:156 (Hoverable), abx/abx/cli.py:715",
+      "claim": "The happy-path test test_scroll_after_hover_wheels_where_hover_left_the_pointer passes only because the Hoverable fake answers every Runtime.callFunctionOn, OFF_PANE_JS included, with None, a value OFF_PANE_JS never returns ('' / 'page' / 'focused'), and cli.py:715 treats any falsy answer as 'over a pane'. An internals-only change with the same real-Chrome behaviour (e.g. `!= ''`) would fail it, so the test is pinned to the falsy-None coincidence rather than to the 'over a pane' answer it means to model.",
+      "evidence": "test_move.py:156-157 `if method == \"Runtime.callFunctionOn\": return {\"result\": {\"value\": None}}`; page.py OFF_PANE_JS returns only 'page', 'focused' or ''",
+      "reproduced": false,
+      "fix": "In Hoverable, answer '' when functionDeclaration is page.OFF_PANE_JS (a pane clear of a focused number field). A changed test line needs a verifier ruling in DECISIONS.md, so take it with the next test change or in the follow-up."
+    }
+  ],
+  "summary": "Correct, small and readable. `hover` saves `\"hovered\"`; `scroll` keeps that point only while `\"mouse\"` still equals it on the same document (derived by equality, never synced or cleared, so any move invalidates it) and OFF_PANE_JS finds a scroll pane around the hit node with no focused number field in it; every other scroll is main's mid-page path byte for byte. SCROLL_BOX_JS is split out of SCROLLER_JS with no change in behaviour. No new CDP method (DOM.getNodeForLocation and Runtime.callFunctionOn are already used by #287) and no new input event type; TELLS.md C7, DESIGN-abx.md, help text and SKILL.md are updated. Evidence proves the Done-when: the panes.html check passes 3 of 3 at the verified code (identical to HEAD) and fails 3 of 3 on main's code, the plain-scroll check passes on both, and no gating check regresses against main. Tests after cd129630 only add lines. Unit 756 passed at HEAD. One should-fix: SKILL.md promises hover-then-scroll for any pane but iframe panes get the mid-page wheel (R288-1, a one-clause doc fix). One nit on the happy-path unit test's fake (R288-2). Out of scope, proposed as a new issue: the issue's own 'inner panel' symptom (a plain scroll on a long page soaks into a large inner scroll panel) is not covered by this PR's Done-when and has no issue of its own."
+}
