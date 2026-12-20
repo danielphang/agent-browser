@@ -61,12 +61,14 @@ Common page patterns:
   gives them no role. Plain `type` returns at its last key, and a snapshot taken at once can miss a list the page
   shows a moment later. If the one you want is not listed yet, `abx wait --text "San Francisco"` (the words you
   expect), then `abx snapshot` again. Pick it with `abx click` on its line's ref, or `abx press ArrowDown` until a
-  `snapshot` marks its `option` line `(selected)`, then `abx press Enter`. Then `abx snapshot` and check that the
-  field holds the whole name (`- combobox "From" = "San Francisco, CA (SFO)"`, or the name on a `StaticText` line
-  just before the field), not the letters you typed. A dropdown that opens on a click: `abx click` it, `abx snapshot`,
-  then click the option's line. `abx select` works only on a native `<select>` (see Commands). A field that takes
-  its list from a `<datalist>` shows no suggestion in the snapshot, because Chrome draws that list outside the page:
-  type the full value with `--clear`.
+  `snapshot` marks its `option` line `(selected)`, then `abx press Enter`. Then `abx snapshot` and check the field.
+  It must hold the whole name (`- combobox "From" = "San Francisco, CA (SFO)"`, or the name on a `StaticText` line
+  just before the field), not the letters you typed. Its list must be gone: no suggestion line left, and no
+  `expanded` on the field's line. If the list is still open, pick the suggestion. A dropdown that opens on a click:
+  `abx click` it, `abx snapshot`, then click the option's line. `abx select` works only on a native `<select>` (see
+  Commands). If the snapshot lists nothing and `abx wait --text` times out, the field may take its list from a
+  `<datalist>`, which the snapshot does not show: type the full value with `--clear`, then `abx snapshot` and check
+  that the field holds it.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
