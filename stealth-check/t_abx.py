@@ -680,6 +680,9 @@ ALL_CHECKS = [
     "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
     "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
     "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
+    "click: 3 clicks each on a button in the outer part of a scroll container drawn 1.5x (zoom, transform: scale) "
+    "land on it (#165 B2)",
+    "click: 3 clicks on a row of gridcells by its snapshot --all ref each land in one of its cells (#165 c2)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2186,6 +2189,31 @@ def check_card_shapes_r2():
           and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
           seen, "#165 F3 a checkbox's own link")
 
+
+def check_card_c2():
+    """#165 c2, card2.html. A button in the outer part of a scroll container drawn 1.5 times its layout size (by zoom
+    and by transform: scale) is pressed 3 times out of 3, as on main; a clip read in layout pixels refused it
+    `off-screen` (B2). A row of gridcells clicked by its ref lands in a cell every time, as on main: a gridcell is
+    the row's content, not a control of its own."""
+    def downs():
+        return [c["el"] for l in latest_per_page() if l["page"].endswith("card2.html") for c in l["x"]["clicks"]]
+
+    abx("open", BASE + "/card2.html?tag=card4")
+    s = abx("snapshot")
+    zoomed, scaled = ref(s.out, "button", "Zoomed buy"), ref(s.out, "button", "Scaled buy")
+    rs = [abx("click", r or "e0") for r in (zoomed, scaled) for _ in range(3)]
+    got = wait_for(lambda: (lambda d: d if len(d) >= 6 else None)(downs())) or downs()
+    check(ALL_CHECKS[265], bool(zoomed and scaled) and all(r.code == 0 and r.line1 == "ok" for r in rs)
+          and got == ["zbuy"] * 3 + ["tbuy"] * 3,
+          f"zoomed={zoomed} scaled={scaled} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 B2")
+    before = len(downs())
+    row = ref(abx("snapshot", "--all").out, "row", "Invoice 43 Dec 6 $30")
+    rs = [abx("click", row or "e0") for _ in range(3)]
+    got = wait_for(lambda: (lambda d: d if len(d) >= 3 else None)(downs()[before:])) or downs()[before:]
+    check(ALL_CHECKS[266], bool(row) and all(r.code == 0 and r.line1 == "ok" for r in rs) and len(got) == 3
+          and set(got) <= {"g1", "g2", "g3"},
+          f"row={row} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 c2 a gridcell is its row's")
+
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
 
 
@@ -3390,6 +3418,7 @@ def run_checks():
     check_card()
     check_card_shapes()
     check_card_shapes_r2()
+    check_card_c2()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

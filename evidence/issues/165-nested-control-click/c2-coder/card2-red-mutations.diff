@@ -1,0 +1,10 @@
+115,116c115,116
+<   const r = c.getBoundingClientRect();
+<   return [r.x, r.y, r.width, r.height];
+---
+>   const r = c.getBoundingClientRect(), x = r.x + c.clientLeft, y = r.y + c.clientTop;
+>   return [x, y, Math.min(c.clientWidth, r.right - x), Math.min(c.clientHeight, r.bottom - y)];
+241c241
+< }""" % (json.dumps(sorted(INTERACTIVE - {"gridcell"})), OWN)
+---
+> }""" % (json.dumps(sorted(INTERACTIVE)), OWN)
