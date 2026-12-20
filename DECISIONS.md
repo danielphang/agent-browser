@@ -4402,3 +4402,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `r1-coder/red-text-held.txt`, and for the script-opened tab and the 204 tab `r1-verifier/repro/vprobe-branch.txt`
   and `rf1-coder/red.txt`.
 - **Undo.** Revert the #336 squash commit.
+
+## Ruling: #336 moved one assert out of an existing test_slow_page.py case (2026-12-20, #336, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `910c3b66`, `abx/tests` and `stealth-check/t_abx.py` gain 103 lines and lose none, and
+  the branch has no merge commits. Commit `ec531b80` (r1) inserted `test_text_of_a_page_still_on_its_way_says_it_is_still_loading`
+  above the last line of `test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading`, so that line,
+  `assert "not responding" not in out[0]`, now ends the new `text` case and no longer checks `snapshot`. The diff
+  shows only added lines, but the older case lost an assert
+  (`evidence/issues/336-newtab-about-blank/r2-verifier/tests-untouched.txt`). Accepted.
+- **Why.** The older case still asserts exit 1 and that the error starts with `error: the page is still loading`.
+  The message it guarded against starts `error: page not responding`, so the remaining assert already rules it out.
+  Both cases pass at `37c6978d` (`r2-verifier/unit.txt`). Putting the line back in the older case adds one line and
+  needs no ruling; the r2 verifier proposed it as a follow-up.
+- **Undo.** Revert the #336 squash commit.

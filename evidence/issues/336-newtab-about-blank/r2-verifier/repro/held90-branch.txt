@@ -1,0 +1,19 @@
+# tree /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/branch-37c6978d/abx (37c6978dae9a6b4c4d88a30b966c8c5caa6a5cb0); cases ['held90']
+
+## case held90
+  [server] GET /blank
+$ abx open SITE/blank  [exit 0] [4.0s]
+ok
+url=SITE/blank title=/blank
+  [server] GET /slow90
+$ abx open SITE/slow90  [exit 1] [30.3s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx text  [exit 1] [15.2s]
+error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+$ abx snapshot  [exit 1] [30.3s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+$ abx back  [exit 0] [15.3s]
+ok
+url=SITE/blank title=/blank
+# downloads in the run's folder: []; v336* in ~/Downloads: []
+# run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v336-_23g3zsi
