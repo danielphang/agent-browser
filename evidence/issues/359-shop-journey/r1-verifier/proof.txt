@@ -1,0 +1,1793 @@
+$ git rev-parse HEAD
+d65e959dca93bddeda99107e31acdcea997a6a6a
+$ ABX_IT_CDP_PORT=9352 ABX_IT_WEB_PORT=8873 ABX_IT_BASE=$TMPDIR/abx-it-359v uv run --project abx python evidence/issues/359-shop-journey/r1-coder/run_check.py . evidence/issues/359-shop-journey/r1-verifier/proof.py:proof
+$ abx open http://127.0.0.1:8873/shop/index.html?tag=verA
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- button "Show more" [e78]
+- StaticText "60 results" [e82]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Featured" [e28]
+  - option "Featured" (selected) [e193]
+  - option "Price: low to high" [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Alder Brook Low WP" [e86] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e89]
+- link "Dunlin Wayfarer Hi" [e91] -> http://127.0.0.1:8873/shop/product.html?id=2
+- StaticText "$149.00 · 3.8 out of 5 stars (668)" [e94]
+- link "Gorse Pinnacle Approach" [e96] -> http://127.0.0.1:8873/shop/product.html?id=3
+- StaticText "$170.00 · 4.6 out of 5 stars (1808)" [e99]
+- link "Basalt Swift Trail WP" [e101] -> http://127.0.0.1:8873/shop/product.html?id=4
+- StaticText "$79.00 · 4.7 out of 5 stars (359)" [e104]
+- link "Esker Bramble WP" [e106] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e109]
+- link "Heath Estuary Slide" [e111] -> http://127.0.0.1:8873/shop/product.html?id=6
+- StaticText "$40.00 · 3.4 out of 5 stars (244)" [e114]
+- link "Cairn Rowan Mid" [e116] -> http://127.0.0.1:8873/shop/product.html?id=7
+- StaticText "$62.00 · 4.2 out of 5 stars (938)" [e119]
+- link "Fell Wildfire Trail" [e121] -> http://127.0.0.1:8873/shop/product.html?id=8
+- StaticText "$120.00 · 4.1 out of 5 stars (66)" [e124]
+- link "Page 1" [e126] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=1
+- link "Page 2" [e128] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=2
+- link "Page 3" [e130] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=3
+- link "Page 4" [e132] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=4
+- link "Page 5" [e134] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=5
+- link "Page 6" [e136] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=6
+- link "Page 7" [e138] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=7
+- link "Page 8" [e140] -> http://127.0.0.1:8873/shop/index.html?tag=verA&page=8
+
+$ abx type e4 hiking boots
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA title=Example Outfitters
+
+$ abx press Enter
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" (focused) [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- button "Show more" [e78]
+- StaticText "30 results" [e198]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Featured" [e28]
+  - option "Featured" (selected) [e193]
+  - option "Price: low to high" [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Alder Brook Low WP" [e200] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e203]
+- link "Dunlin Wayfarer Hi" [e205] -> http://127.0.0.1:8873/shop/product.html?id=2
+- StaticText "$149.00 · 3.8 out of 5 stars (668)" [e208]
+- link "Esker Bramble WP" [e210] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e213]
+- link "Cairn Rowan Mid" [e215] -> http://127.0.0.1:8873/shop/product.html?id=7
+- StaticText "$62.00 · 4.2 out of 5 stars (938)" [e218]
+- link "Alder Scree Low WP" [e220] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e223]
+- link "Gorse Dale Walker" [e225] -> http://127.0.0.1:8873/shop/product.html?id=11
+- StaticText "$88.00 · 4.4 out of 5 stars (1032)" [e228]
+- link "Basalt Granite Classic" [e230] -> http://127.0.0.1:8873/shop/product.html?id=12
+- StaticText "$175.00 · 4.3 out of 5 stars (1680)" [e233]
+- link "Dunlin Saddle Mid WP" [e235] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e238]
+- link "Page 1" [e239] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&page=1
+- link "Page 2" [e241] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&page=2
+- link "Page 3" [e243] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&page=3
+- link "Page 4" [e245] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&page=4
+
+$ abx click e17
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" (checked, focused) [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- button "Show more" [e78]
+- StaticText "20 results" [e247]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Featured" [e28]
+  - option "Featured" (selected) [e193]
+  - option "Price: low to high" [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Alder Brook Low WP" [e249] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e252]
+- link "Esker Bramble WP" [e254] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e257]
+- link "Alder Scree Low WP" [e259] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e262]
+- link "Dunlin Saddle Mid WP" [e264] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e267]
+- link "Gorse Alpine Guide GTX" [e269] -> http://127.0.0.1:8873/shop/product.html?id=19
+- StaticText "$165.00 · 4.8 out of 5 stars (1825)" [e272]
+- link "Heath Gully WP" [e274] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e277]
+- link "Cairn Tarn Mid WP" [e279] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e282]
+- link "Alder Summit Pro WP" [e284] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e287]
+- link "Page 1" [e288] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&page=1
+- link "Page 2" [e290] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&page=2
+- link "Page 3" [e292] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&page=3
+
+$ abx click e78
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" (checked) [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- checkbox "10" [e24]
+- checkbox "11" [e25]
+- checkbox "12" [e26]
+- checkbox "13" [e27]
+- button "Show less" (expanded, focused) [e78]
+- StaticText "20 results" [e247]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Featured" [e28]
+  - option "Featured" (selected) [e193]
+  - option "Price: low to high" [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Alder Brook Low WP" [e249] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e252]
+- link "Esker Bramble WP" [e254] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e257]
+- link "Alder Scree Low WP" [e259] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e262]
+- link "Dunlin Saddle Mid WP" [e264] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e267]
+- link "Gorse Alpine Guide GTX" [e269] -> http://127.0.0.1:8873/shop/product.html?id=19
+- StaticText "$165.00 · 4.8 out of 5 stars (1825)" [e272]
+- link "Heath Gully WP" [e274] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e277]
+- link "Cairn Tarn Mid WP" [e279] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e282]
+- link "Alder Summit Pro WP" [e284] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e287]
+- link "Page 1" [e288] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&page=1
+- link "Page 2" [e290] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&page=2
+- link "Page 3" [e292] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&page=3
+
+$ abx click e24
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10 · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" (checked) [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- checkbox "10" (checked, focused) [e24]
+- checkbox "11" [e25]
+- checkbox "12" [e26]
+- checkbox "13" [e27]
+- button "Show less" (expanded) [e78]
+- StaticText "16 results" [e295]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Featured" [e28]
+  - option "Featured" (selected) [e193]
+  - option "Price: low to high" [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Esker Bramble WP" [e297] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e300]
+- link "Alder Scree Low WP" [e302] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e305]
+- link "Dunlin Saddle Mid WP" [e307] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e310]
+- link "Gorse Alpine Guide GTX" [e312] -> http://127.0.0.1:8873/shop/product.html?id=19
+- StaticText "$165.00 · 4.8 out of 5 stars (1825)" [e315]
+- link "Heath Gully WP" [e317] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e320]
+- link "Cairn Tarn Mid WP" [e322] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e325]
+- link "Alder Summit Pro WP" [e327] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e330]
+- link "Dunlin Glacier Trek GTX" [e332] -> http://127.0.0.1:8873/shop/product.html?id=26
+- StaticText "$189.00 · 4.4 out of 5 stars (179)" [e335]
+- link "Page 1" [e336] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&page=1
+- link "Page 2" [e338] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&page=2
+
+$ abx type e30 150
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10 title=Example Outfitters
+
+$ abx click e65
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150 · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" = "150" [e30]
+- button "Go" (focused) [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" (checked) [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- checkbox "10" (checked) [e24]
+- checkbox "11" [e25]
+- checkbox "12" [e26]
+- checkbox "13" [e27]
+- button "Show less" (expanded) [e78]
+- StaticText "12 results" [e342]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Featured" [e28]
+  - option "Featured" (selected) [e193]
+  - option "Price: low to high" [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Esker Bramble WP" [e344] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e347]
+- link "Alder Scree Low WP" [e349] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e352]
+- link "Dunlin Saddle Mid WP" [e354] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e357]
+- link "Heath Gully WP" [e359] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e362]
+- link "Cairn Tarn Mid WP" [e340] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e366]
+- link "Alder Summit Pro WP" [e368] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e371]
+- link "Gorse Heather Hike WP" [e373] -> http://127.0.0.1:8873/shop/product.html?id=35
+- StaticText "$95.00 · 3.6 out of 5 stars (477)" [e376]
+- link "Esker Ridgeline Mid WP" [e378] -> http://127.0.0.1:8873/shop/product.html?id=37
+- StaticText "$118.00 · 4.3 out of 5 stars (1055)" [e381]
+- link "Page 1" [e382] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&page=1
+- link "Page 2" [e384] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&page=2
+
+$ abx select e28 Price: low to high
+[exit 0]
+ok
+selected: "Price: low to high"
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" = "150" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" (checked) [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- checkbox "10" (checked) [e24]
+- checkbox "11" [e25]
+- checkbox "12" [e26]
+- checkbox "13" [e27]
+- button "Show less" (expanded) [e78]
+- StaticText "12 results" [e388]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Price: low to high" (focused) [e28]
+  - option "Featured" [e193]
+  - option "Price: low to high" (selected) [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Alder Scree Low WP" [e390] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e393]
+- link "Dunlin Pathway Mid WP" [e395] -> http://127.0.0.1:8873/shop/product.html?id=42
+- StaticText "$64.00 · 3.2 out of 5 stars (1138)" [e398]
+- link "Esker Bramble WP" [e400] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e403]
+- link "Dunlin Moorland Mid WP" [e405] -> http://127.0.0.1:8873/shop/product.html?id=50
+- StaticText "$74.00 · 2.7 out of 5 stars (1388)" [e408]
+- link "Fell Larch Trek WP" [e410] -> http://127.0.0.1:8873/shop/product.html?id=56
+- StaticText "$79.00 · 3.8 out of 5 stars (1435)" [e413]
+- link "Cairn Tarn Mid WP" [e415] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e418]
+- link "Heath Gully WP" [e420] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e423]
+- link "Gorse Heather Hike WP" [e425] -> http://127.0.0.1:8873/shop/product.html?id=35
+- StaticText "$95.00 · 3.6 out of 5 stars (477)" [e428]
+- link "Page 1" [e429] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=1
+- link "Page 2" [e431] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2
+
+$ abx click e431
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2 · Example Outfitters
+- heading "Example Outfitters" [e34]
+- searchbox "Search" = "hiking boots" [e4]
+- button "Search" [e38]
+- StaticText "Category" [e42]
+- checkbox "Hiking boots" [e5]
+- checkbox "Trail runners" [e6]
+- checkbox "Approach shoes" [e7]
+- checkbox "Sandals" [e8]
+- StaticText "Brand" [e48]
+- checkbox "Alder" [e9]
+- checkbox "Basalt" [e10]
+- checkbox "Cairn" [e11]
+- checkbox "Dunlin" [e12]
+- checkbox "Esker" [e13]
+- checkbox "Fell" [e14]
+- checkbox "Gorse" [e15]
+- checkbox "Heath" [e16]
+- StaticText "Price" [e58]
+- StaticText "$" [e59]
+- spinbutton "Minimum price" [e29]
+- StaticText "to $" [e62]
+- spinbutton "Maximum price" = "150" [e30]
+- button "Go" [e65]
+- StaticText "Features" [e68]
+- checkbox "Waterproof" (checked) [e17]
+- checkbox "Insulated" [e18]
+- checkbox "Vegan" [e19]
+- StaticText "Size" [e73]
+- checkbox "6" [e20]
+- checkbox "7" [e21]
+- checkbox "8" [e22]
+- checkbox "9" [e23]
+- checkbox "10" (checked) [e24]
+- checkbox "11" [e25]
+- checkbox "12" [e26]
+- checkbox "13" [e27]
+- button "Show less" (expanded) [e78]
+- StaticText "12 results" [e433]
+- StaticText "Sort by" [e33]
+- combobox "Sort by" = "Price: low to high" [e28]
+  - option "Featured" [e193]
+  - option "Price: low to high" (selected) [e194]
+  - option "Price: high to low" [e195]
+  - option "Avg. customer review" [e196]
+- link "Dunlin Saddle Mid WP" [e435] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e438]
+- link "Esker Ridgeline Mid WP" [e440] -> http://127.0.0.1:8873/shop/product.html?id=37
+- StaticText "$118.00 · 4.3 out of 5 stars (1055)" [e443]
+- link "Alder Summit Pro WP" [e445] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e448]
+- link "Gorse Corrie Trek WP" [e450] -> http://127.0.0.1:8873/shop/product.html?id=43
+- StaticText "$142.00 · 3.9 out of 5 stars (882)" [e453]
+- link "Page 1" [e454] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=1
+- link "Page 2" [e456] -> http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2
+
+$ abx click e440
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/product.html?id=37 title=Esker Ridgeline Mid WP | Example Outfitters
+
+$ abx open http://127.0.0.1:8873/shop/index.html?tag=verB
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- button "Show more" [e551]
+- StaticText "60 results" [e555]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Featured" [e500]
+  - option "Featured" (selected) [e666]
+  - option "Price: low to high" [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Alder Brook Low WP" [e559] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e562]
+- link "Dunlin Wayfarer Hi" [e564] -> http://127.0.0.1:8873/shop/product.html?id=2
+- StaticText "$149.00 · 3.8 out of 5 stars (668)" [e567]
+- link "Gorse Pinnacle Approach" [e569] -> http://127.0.0.1:8873/shop/product.html?id=3
+- StaticText "$170.00 · 4.6 out of 5 stars (1808)" [e572]
+- link "Basalt Swift Trail WP" [e574] -> http://127.0.0.1:8873/shop/product.html?id=4
+- StaticText "$79.00 · 4.7 out of 5 stars (359)" [e577]
+- link "Esker Bramble WP" [e579] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e582]
+- link "Heath Estuary Slide" [e584] -> http://127.0.0.1:8873/shop/product.html?id=6
+- StaticText "$40.00 · 3.4 out of 5 stars (244)" [e587]
+- link "Cairn Rowan Mid" [e589] -> http://127.0.0.1:8873/shop/product.html?id=7
+- StaticText "$62.00 · 4.2 out of 5 stars (938)" [e592]
+- link "Fell Wildfire Trail" [e594] -> http://127.0.0.1:8873/shop/product.html?id=8
+- StaticText "$120.00 · 4.1 out of 5 stars (66)" [e597]
+- link "Page 1" [e599] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=1
+- link "Page 2" [e601] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=2
+- link "Page 3" [e603] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=3
+- link "Page 4" [e605] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=4
+- link "Page 5" [e607] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=5
+- link "Page 6" [e609] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=6
+- link "Page 7" [e611] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=7
+- link "Page 8" [e613] -> http://127.0.0.1:8873/shop/index.html?tag=verB&page=8
+
+$ abx type e476 hiking boots
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB title=Example Outfitters
+
+$ abx click e511
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" (focused) [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- button "Show more" [e551]
+- StaticText "30 results" [e671]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Featured" [e500]
+  - option "Featured" (selected) [e666]
+  - option "Price: low to high" [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Alder Brook Low WP" [e673] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e676]
+- link "Dunlin Wayfarer Hi" [e678] -> http://127.0.0.1:8873/shop/product.html?id=2
+- StaticText "$149.00 · 3.8 out of 5 stars (668)" [e681]
+- link "Esker Bramble WP" [e683] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e686]
+- link "Cairn Rowan Mid" [e688] -> http://127.0.0.1:8873/shop/product.html?id=7
+- StaticText "$62.00 · 4.2 out of 5 stars (938)" [e691]
+- link "Alder Scree Low WP" [e693] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e696]
+- link "Gorse Dale Walker" [e698] -> http://127.0.0.1:8873/shop/product.html?id=11
+- StaticText "$88.00 · 4.4 out of 5 stars (1032)" [e701]
+- link "Basalt Granite Classic" [e703] -> http://127.0.0.1:8873/shop/product.html?id=12
+- StaticText "$175.00 · 4.3 out of 5 stars (1680)" [e706]
+- link "Dunlin Saddle Mid WP" [e708] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e711]
+- link "Page 1" [e712] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&page=1
+- link "Page 2" [e714] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&page=2
+- link "Page 3" [e716] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&page=3
+- link "Page 4" [e718] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&page=4
+
+$ abx click e489
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked, focused) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- button "Show more" [e551]
+- StaticText "20 results" [e720]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Featured" [e500]
+  - option "Featured" (selected) [e666]
+  - option "Price: low to high" [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Alder Brook Low WP" [e722] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e725]
+- link "Esker Bramble WP" [e727] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e730]
+- link "Alder Scree Low WP" [e732] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e735]
+- link "Dunlin Saddle Mid WP" [e737] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e740]
+- link "Gorse Alpine Guide GTX" [e742] -> http://127.0.0.1:8873/shop/product.html?id=19
+- StaticText "$165.00 · 4.8 out of 5 stars (1825)" [e745]
+- link "Heath Gully WP" [e747] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e750]
+- link "Cairn Tarn Mid WP" [e752] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e755]
+- link "Alder Summit Pro WP" [e757] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e760]
+- link "Page 1" [e761] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&page=1
+- link "Page 2" [e763] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&page=2
+- link "Page 3" [e765] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&page=3
+
+$ abx click e551
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded, focused) [e551]
+- StaticText "20 results" [e720]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Featured" [e500]
+  - option "Featured" (selected) [e666]
+  - option "Price: low to high" [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Alder Brook Low WP" [e722] -> http://127.0.0.1:8873/shop/product.html?id=1
+- StaticText "$105.00 · 4.1 out of 5 stars (1255)" [e725]
+- link "Esker Bramble WP" [e727] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e730]
+- link "Alder Scree Low WP" [e732] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e735]
+- link "Dunlin Saddle Mid WP" [e737] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e740]
+- link "Gorse Alpine Guide GTX" [e742] -> http://127.0.0.1:8873/shop/product.html?id=19
+- StaticText "$165.00 · 4.8 out of 5 stars (1825)" [e745]
+- link "Heath Gully WP" [e747] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e750]
+- link "Cairn Tarn Mid WP" [e752] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e755]
+- link "Alder Summit Pro WP" [e757] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e760]
+- link "Page 1" [e761] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&page=1
+- link "Page 2" [e763] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&page=2
+- link "Page 3" [e765] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&page=3
+
+$ abx click e496
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10 · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" (checked, focused) [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded) [e551]
+- StaticText "16 results" [e768]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Featured" [e500]
+  - option "Featured" (selected) [e666]
+  - option "Price: low to high" [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Esker Bramble WP" [e770] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e773]
+- link "Alder Scree Low WP" [e775] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e778]
+- link "Dunlin Saddle Mid WP" [e780] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e783]
+- link "Gorse Alpine Guide GTX" [e785] -> http://127.0.0.1:8873/shop/product.html?id=19
+- StaticText "$165.00 · 4.8 out of 5 stars (1825)" [e788]
+- link "Heath Gully WP" [e790] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e793]
+- link "Cairn Tarn Mid WP" [e795] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e798]
+- link "Alder Summit Pro WP" [e800] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e803]
+- link "Dunlin Glacier Trek GTX" [e805] -> http://127.0.0.1:8873/shop/product.html?id=26
+- StaticText "$189.00 · 4.4 out of 5 stars (179)" [e808]
+- link "Page 1" [e809] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&page=1
+- link "Page 2" [e811] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&page=2
+
+$ abx type e502 150
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10 title=Example Outfitters
+
+$ abx click e538
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150 · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" = "150" [e502]
+- button "Go" (focused) [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" (checked) [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded) [e551]
+- StaticText "12 results" [e814]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Featured" [e500]
+  - option "Featured" (selected) [e666]
+  - option "Price: low to high" [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Esker Bramble WP" [e816] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e819]
+- link "Alder Scree Low WP" [e821] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e824]
+- link "Dunlin Saddle Mid WP" [e826] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e829]
+- link "Heath Gully WP" [e831] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e834]
+- link "Cairn Tarn Mid WP" [e836] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e839]
+- link "Alder Summit Pro WP" [e841] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e844]
+- link "Gorse Heather Hike WP" [e846] -> http://127.0.0.1:8873/shop/product.html?id=35
+- StaticText "$95.00 · 3.6 out of 5 stars (477)" [e849]
+- link "Esker Ridgeline Mid WP" [e851] -> http://127.0.0.1:8873/shop/product.html?id=37
+- StaticText "$118.00 · 4.3 out of 5 stars (1055)" [e854]
+- link "Page 1" [e855] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&page=1
+- link "Page 2" [e857] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&page=2
+
+$ abx select e500 Price: low to high
+[exit 0]
+ok
+selected: "Price: low to high"
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" = "150" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" (checked) [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded) [e551]
+- StaticText "12 results" [e861]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Price: low to high" (focused) [e500]
+  - option "Featured" [e666]
+  - option "Price: low to high" (selected) [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Alder Scree Low WP" [e863] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e866]
+- link "Dunlin Pathway Mid WP" [e868] -> http://127.0.0.1:8873/shop/product.html?id=42
+- StaticText "$64.00 · 3.2 out of 5 stars (1138)" [e871]
+- link "Esker Bramble WP" [e873] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e876]
+- link "Dunlin Moorland Mid WP" [e878] -> http://127.0.0.1:8873/shop/product.html?id=50
+- StaticText "$74.00 · 2.7 out of 5 stars (1388)" [e881]
+- link "Fell Larch Trek WP" [e883] -> http://127.0.0.1:8873/shop/product.html?id=56
+- StaticText "$79.00 · 3.8 out of 5 stars (1435)" [e886]
+- link "Cairn Tarn Mid WP" [e888] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e891]
+- link "Heath Gully WP" [e893] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e896]
+- link "Gorse Heather Hike WP" [e898] -> http://127.0.0.1:8873/shop/product.html?id=35
+- StaticText "$95.00 · 3.6 out of 5 stars (477)" [e901]
+- link "Page 1" [e902] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=1
+- link "Page 2" [e904] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2
+
+$ abx click e904
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2 · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" = "150" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" (checked) [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded) [e551]
+- StaticText "12 results" [e906]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Price: low to high" [e500]
+  - option "Featured" [e666]
+  - option "Price: low to high" (selected) [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Dunlin Saddle Mid WP" [e908] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e911]
+- link "Esker Ridgeline Mid WP" [e913] -> http://127.0.0.1:8873/shop/product.html?id=37
+- StaticText "$118.00 · 4.3 out of 5 stars (1055)" [e916]
+- link "Alder Summit Pro WP" [e918] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e921]
+- link "Gorse Corrie Trek WP" [e923] -> http://127.0.0.1:8873/shop/product.html?id=43
+- StaticText "$142.00 · 3.9 out of 5 stars (882)" [e926]
+- link "Page 1" [e927] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=1
+- link "Page 2" [e929] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2
+
+$ abx click e913
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/product.html?id=37 title=Esker Ridgeline Mid WP | Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/product.html?id=37 · Esker Ridgeline Mid WP | Example Outfitters
+- link "Example Outfitters" [e936] -> http://127.0.0.1:8873/shop/index.html
+- heading "Esker Ridgeline Mid WP" [e938]
+- StaticText "$118.00 · 4.3 out of 5 stars (1055) · Hiking boots · Waterproof" [e941]
+- StaticText "Size" [e943]
+- combobox "Size" = "Choose a size" (invalid) [e932]
+  - option "Choose a size" (selected) [e953]
+  - option "7" [e954]
+  - option "8" [e955]
+  - option "9" [e956]
+  - option "10" [e957]
+  - option "11" [e958]
+  - option "12" [e959]
+- button "Add to cart" [e946]
+
+$ abx click e946
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/product.html?id=37 title=Esker Ridgeline Mid WP | Example Outfitters
+
+$ abx back
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2 title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2 · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" = "150" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" (checked) [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded) [e551]
+- StaticText "12 results" [e906]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Price: low to high" [e500]
+  - option "Featured" [e666]
+  - option "Price: low to high" (selected) [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Dunlin Saddle Mid WP" [e908] -> http://127.0.0.1:8873/shop/product.html?id=18
+- StaticText "$112.00 · 3.6 out of 5 stars (1584)" [e911]
+- link "Esker Ridgeline Mid WP" (focused) [e913] -> http://127.0.0.1:8873/shop/product.html?id=37
+- StaticText "$118.00 · 4.3 out of 5 stars (1055)" [e916]
+- link "Alder Summit Pro WP" [e918] -> http://127.0.0.1:8873/shop/product.html?id=25
+- StaticText "$129.00 · 4.5 out of 5 stars (1558)" [e921]
+- link "Gorse Corrie Trek WP" [e923] -> http://127.0.0.1:8873/shop/product.html?id=43
+- StaticText "$142.00 · 3.9 out of 5 stars (882)" [e926]
+- link "Page 1" [e927] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=1
+- link "Page 2" [e929] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2
+
+$ abx back
+[exit 0]
+ok
+url=http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc title=Example Outfitters
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc · Example Outfitters
+- heading "Example Outfitters" [e507]
+- searchbox "Search" = "hiking boots" [e476]
+- button "Search" [e511]
+- StaticText "Category" [e515]
+- checkbox "Hiking boots" [e477]
+- checkbox "Trail runners" [e478]
+- checkbox "Approach shoes" [e479]
+- checkbox "Sandals" [e480]
+- StaticText "Brand" [e521]
+- checkbox "Alder" [e481]
+- checkbox "Basalt" [e482]
+- checkbox "Cairn" [e483]
+- checkbox "Dunlin" [e484]
+- checkbox "Esker" [e485]
+- checkbox "Fell" [e486]
+- checkbox "Gorse" [e487]
+- checkbox "Heath" [e488]
+- StaticText "Price" [e531]
+- StaticText "$" [e532]
+- spinbutton "Minimum price" [e501]
+- StaticText "to $" [e535]
+- spinbutton "Maximum price" = "150" [e502]
+- button "Go" [e538]
+- StaticText "Features" [e541]
+- checkbox "Waterproof" (checked) [e489]
+- checkbox "Insulated" [e490]
+- checkbox "Vegan" [e491]
+- StaticText "Size" [e546]
+- checkbox "6" [e492]
+- checkbox "7" [e493]
+- checkbox "8" [e494]
+- checkbox "9" [e495]
+- checkbox "10" (checked) [e496]
+- checkbox "11" [e497]
+- checkbox "12" [e498]
+- checkbox "13" [e499]
+- button "Show less" (expanded) [e551]
+- StaticText "12 results" [e961]
+- StaticText "Sort by" [e506]
+- combobox "Sort by" = "Price: low to high" [e500]
+  - option "Featured" [e666]
+  - option "Price: low to high" (selected) [e667]
+  - option "Price: high to low" [e668]
+  - option "Avg. customer review" [e669]
+- link "Alder Scree Low WP" [e963] -> http://127.0.0.1:8873/shop/product.html?id=9
+- StaticText "$59.00 · 2.9 out of 5 stars (1842)" [e966]
+- link "Dunlin Pathway Mid WP" [e968] -> http://127.0.0.1:8873/shop/product.html?id=42
+- StaticText "$64.00 · 3.2 out of 5 stars (1138)" [e971]
+- link "Esker Bramble WP" [e973] -> http://127.0.0.1:8873/shop/product.html?id=5
+- StaticText "$69.00 · 3.5 out of 5 stars (2184)" [e976]
+- link "Dunlin Moorland Mid WP" [e978] -> http://127.0.0.1:8873/shop/product.html?id=50
+- StaticText "$74.00 · 2.7 out of 5 stars (1388)" [e981]
+- link "Fell Larch Trek WP" [e983] -> http://127.0.0.1:8873/shop/product.html?id=56
+- StaticText "$79.00 · 3.8 out of 5 stars (1435)" [e986]
+- link "Cairn Tarn Mid WP" [e988] -> http://127.0.0.1:8873/shop/product.html?id=23
+- StaticText "$85.00 · 3.4 out of 5 stars (2332)" [e991]
+- link "Heath Gully WP" [e993] -> http://127.0.0.1:8873/shop/product.html?id=22
+- StaticText "$89.00 · 3.9 out of 5 stars (1299)" [e996]
+- link "Gorse Heather Hike WP" [e998] -> http://127.0.0.1:8873/shop/product.html?id=35
+- StaticText "$95.00 · 3.6 out of 5 stars (477)" [e1001]
+- link "Page 1" [e1002] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=1
+- link "Page 2" [e1004] -> http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2
+
+FACTS {
+ "A": {
+  "start": "http://127.0.0.1:8873/shop/index.html?tag=verA",
+  "steps": [
+   [
+    "search",
+    [
+     "30 results"
+    ],
+    "ok"
+   ],
+   [
+    "waterproof",
+    [
+     "20 results"
+    ],
+    "ok"
+   ],
+   [
+    "show more",
+    [
+     "20 results"
+    ],
+    true
+   ],
+   [
+    "size 10",
+    [
+     "16 results"
+    ],
+    "ok"
+   ],
+   [
+    "max 150",
+    [
+     "12 results"
+    ],
+    "ok"
+   ],
+   [
+    "sort",
+    [
+     "12 results"
+    ],
+    [
+     "Alder Scree Low WP",
+     "Dunlin Pathway Mid WP",
+     "Esker Bramble WP",
+     "Dunlin Moorland Mid WP",
+     "Fell Larch Trek WP",
+     "Cairn Tarn Mid WP",
+     "Heath Gully WP",
+     "Gorse Heather Hike WP"
+    ]
+   ],
+   [
+    "page 2",
+    [
+     "12 results"
+    ],
+    [
+     "Dunlin Saddle Mid WP",
+     "Esker Ridgeline Mid WP",
+     "Alder Summit Pro WP",
+     "Gorse Corrie Trek WP"
+    ]
+   ]
+  ],
+  "final_url": "http://127.0.0.1:8873/shop/product.html?id=37",
+  "t0": 1797756836.564628,
+  "t1": 1797756870.096555,
+  "actions": [
+   [
+    "open",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA"
+   ],
+   [
+    "type",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA"
+   ],
+   [
+    "press",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10"
+   ],
+   [
+    "type",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150"
+   ],
+   [
+    "select",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verA&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/product.html?id=37"
+   ]
+  ]
+ },
+ "B": {
+  "start": "http://127.0.0.1:8873/shop/index.html?tag=verB",
+  "steps": [
+   [
+    "search",
+    [
+     "30 results"
+    ],
+    "ok"
+   ],
+   [
+    "waterproof",
+    [
+     "20 results"
+    ],
+    "ok"
+   ],
+   [
+    "show more",
+    [
+     "20 results"
+    ],
+    true
+   ],
+   [
+    "size 10",
+    [
+     "16 results"
+    ],
+    "ok"
+   ],
+   [
+    "max 150",
+    [
+     "12 results"
+    ],
+    "ok"
+   ],
+   [
+    "sort",
+    [
+     "12 results"
+    ],
+    [
+     "Alder Scree Low WP",
+     "Dunlin Pathway Mid WP",
+     "Esker Bramble WP",
+     "Dunlin Moorland Mid WP",
+     "Fell Larch Trek WP",
+     "Cairn Tarn Mid WP",
+     "Heath Gully WP",
+     "Gorse Heather Hike WP"
+    ]
+   ],
+   [
+    "page 2",
+    [
+     "12 results"
+    ],
+    [
+     "Dunlin Saddle Mid WP",
+     "Esker Ridgeline Mid WP",
+     "Alder Summit Pro WP",
+     "Gorse Corrie Trek WP"
+    ]
+   ]
+  ],
+  "final_url": "http://127.0.0.1:8873/shop/product.html?id=37",
+  "t0": 1797756870.1344562,
+  "t1": 1797756901.148273,
+  "actions": [
+   [
+    "open",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB"
+   ],
+   [
+    "type",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10"
+   ],
+   [
+    "type",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150"
+   ],
+   [
+    "select",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2"
+   ],
+   [
+    "snapshot",
+    "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2"
+   ],
+   [
+    "click",
+    "http://127.0.0.1:8873/shop/product.html?id=37"
+   ]
+  ]
+ },
+ "carts_after_journeys": [],
+ "add_without_size": {
+  "exit": 0,
+  "out": "ok\nurl=http://127.0.0.1:8873/shop/product.html?id=37 title=Esker Ridgeline Mid WP | Example Outfitters",
+  "carts": []
+ },
+ "back": [
+  {
+   "exit": 0,
+   "url": "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc&page=2",
+   "header": "ok",
+   "count": [
+    "12 results"
+   ],
+   "cards": [
+    "Dunlin Saddle Mid WP",
+    "Esker Ridgeline Mid WP",
+    "Alder Summit Pro WP",
+    "Gorse Corrie Trek WP"
+   ]
+  },
+  {
+   "exit": 0,
+   "url": "http://127.0.0.1:8873/shop/index.html?tag=verB&q=hiking+boots&feature=Waterproof&size=10&max=150&sort=price-asc",
+   "header": "ok",
+   "count": [
+    "12 results"
+   ],
+   "cards": [
+    "Alder Scree Low WP",
+    "Dunlin Pathway Mid WP",
+    "Esker Bramble WP",
+    "Dunlin Moorland Mid WP",
+    "Fell Larch Trek WP",
+    "Cairn Tarn Mid WP",
+    "Heath Gully WP",
+    "Gorse Heather Hike WP"
+   ]
+  }
+ ],
+ "probe": [
+  {
+   "page": "/shop/index.html",
+   "tag": "verA",
+   "clicked": [
+    "search",
+    "facets",
+    "more",
+    "more-sizes",
+    "facets",
+    "go",
+    "sort",
+    "pages",
+    "results"
+   ],
+   "changes": [
+    [
+     "change",
+     "search",
+     "hiking boots",
+     true
+    ],
+    [
+     "change",
+     "facets",
+     "Waterproof",
+     true
+    ],
+    [
+     "change",
+     "more-sizes",
+     "10",
+     true
+    ],
+    [
+     "change",
+     "facets",
+     "150",
+     true
+    ],
+    [
+     "change",
+     "sort",
+     "price-asc",
+     true
+    ]
+   ],
+   "wheels": 5,
+   "scrolls": 4,
+   "scrollNoWheel": 0
+  },
+  {
+   "page": "/shop/product.html",
+   "tag": "none",
+   "clicked": [],
+   "changes": [],
+   "wheels": 0,
+   "scrolls": 0,
+   "scrollNoWheel": 0
+  },
+  {
+   "page": "/shop/product.html",
+   "tag": "none",
+   "clicked": [
+    "button"
+   ],
+   "changes": [],
+   "wheels": 0,
+   "scrolls": 0,
+   "scrollNoWheel": 0
+  },
+  {
+   "page": "/shop/index.html",
+   "tag": "verB",
+   "clicked": [
+    "search",
+    "search",
+    "facets",
+    "more",
+    "more-sizes",
+    "facets",
+    "go",
+    "sort",
+    "pages",
+    "results"
+   ],
+   "changes": [
+    [
+     "change",
+     "search",
+     "hiking boots",
+     true
+    ],
+    [
+     "change",
+     "facets",
+     "Waterproof",
+     true
+    ],
+    [
+     "change",
+     "more-sizes",
+     "10",
+     true
+    ],
+    [
+     "change",
+     "facets",
+     "150",
+     true
+    ],
+    [
+     "change",
+     "sort",
+     "price-asc",
+     true
+    ]
+   ],
+   "wheels": 6,
+   "scrolls": 5,
+   "scrollNoWheel": 0
+  }
+ ]
+}
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-359v/run-20261220-005356
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-359v/run-20261220-005356/transcript.txt
+exit 0
