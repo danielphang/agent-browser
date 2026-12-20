@@ -665,6 +665,17 @@ ALL_CHECKS = [
     "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
     "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
     "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
+    "calendar: on calendar.html, `click` the read-only `Check-in – Check-out` field, `snapshot`, `click` Next month, "
+    "`snapshot`, then `click` the refs that snapshot gave `Choose Monday, February 15th, 2027` and `Choose Thursday, "
+    "February 18th, 2027`: the page shows checkin=2027-02-15 checkout=2027-02-18 and the field reads back "
+    "`Feb 15, 2027 – Feb 18, 2027`, 3 of 3 fresh loads (#358)",
+    "calendar: in those runs the page's click log holds the field, Next month and the two days, nothing else (no "
+    "disabled day), and the months changed once, through Next month (#358)",
+    "calendar: in those runs the snapshot after the field click marks Previous month and the past days (disabled), "
+    "not today, and `snapshot --find \"February 15\"` lists one button, `Choose Monday, February 15th, 2027`, with the "
+    "ref the full snapshot gave it (#358)",
+    "calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page shows "
+    "checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1854,6 +1865,64 @@ def check_shortcuts():
           and all("browser shortcut" in m for s, (_, m, _) in refused.items() if s != "Foo")
           and "unknown key" in refused["Foo"][1] and after.get("chord") == "",
           f"open exit={o.code} refused={refused} page chord after={after.get('chord')!r}", "abx press; #360")
+
+
+def check_calendar():
+    """#358: calendar.html fixes today at 2026-12-18. A click on its read-only `Check-in – Check-out` field opens a
+    popup with December 2026 and January 2027, Previous and Next month buttons, and one button per day named by its
+    full date (`Choose Monday, February 15th, 2027`; a past day is `Not available …` and aria-disabled). The second day
+    picked closes the popup, fills the field and writes the hidden checkin and checkout inputs, which the page shows
+    as `checkin=… checkout=…`. Its log line shows each click's target (field, next, prev, day:<date>,
+    disabled:<date> or other) and each pair of months shown (`views=2026-12,2027-01:next`). With ?typed the page shows
+    two MM/DD/YYYY text fields that write the same inputs."""
+    field = "Check-in – Check-out"
+    d15, d18 = "Choose Monday, February 15th, 2027", "Choose Thursday, February 18th, 2027"
+    past = ['- button "Previous month" (disabled) [',
+            '- button "Not available Thursday, December 17th, 2026" (disabled) [',
+            '- button "Choose Friday, December 18th, 2026" [']
+
+    def page(out):
+        m = re.search(r"checkin=(\S*) checkout=(\S*)\s+clicks=(\S*) views=(\S*) end", out)
+        return list(m.groups()) if m else [None] * 4
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?tag=cal{i}")
+        s = abx("snapshot")
+        f = abx("click", ref(s.out, "textbox", field) or "e0")
+        s1 = abx("snapshot")
+        n = abx("click", ref(s1.out, "button", "Next month") or "e0")
+        s2 = abx("snapshot")
+        found = abx("snapshot", "--find", "February 15")
+        c15 = abx("click", ref(s2.out, "button", d15) or "e0")
+        c18 = abx("click", ref(s2.out, "button", d18) or "e0")
+        t = abx("text")
+        a = abx("snapshot")
+        value = re.search(rf'^\s*- textbox "{field}" = "(.*?)"', a.out, re.M)
+        runs.append({"exits": [x.code for x in (o, s, f, s1, n, s2, found, c15, c18, t, a)], "page": page(t.out),
+                     "field": value and value[1], "past": [p for p in past if p in s1.out],
+                     "found": [(ro, na, rf) for ro, na, rf, _ in refs(found.out) if ro == "button"],
+                     "ref": ref(s2.out, "button", d15)})
+    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+                               and r["field"] == "Feb 15, 2027 – Feb 18, 2027" for r in runs),
+          f"runs={runs}", "#358 popup calendar journey")
+    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+                               for r in runs),
+          f"[clicks, views]={[r['page'][2:] for r in runs]}", "#358 popup calendar journey")
+    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+                               for r in runs),
+          f"[past lines, find buttons, full-snapshot ref]={[(r['past'], r['found'], r['ref']) for r in runs]}",
+          "#358 popup calendar journey")
+    typed = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?typed&tag=caltyped{i}")
+        s = abx("snapshot")
+        a = abx("type", ref(s.out, "textbox", "Check-in") or "e0", "02/15/2027")
+        b = abx("type", ref(s.out, "textbox", "Check-out") or "e0", "02/18/2027")
+        t = abx("text")
+        typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
+    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+          f"runs={typed}", "#358 typed date variant")
 
 
 def check_tabs():
@@ -3302,6 +3371,7 @@ def run_checks():
     check_range_thumb()
     check_settings()
     check_shortcuts()
+    check_calendar()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
