@@ -95,6 +95,13 @@ Common page patterns:
   from before the change can click another date and still print `ok`. For a range, click the first day, then the
   last; the calendar may close after the last. Then `abx snapshot` and read the dates the page took from the
   field's value: `- textbox "Check-in – Check-out" = "Feb 15, 2027 – Feb 18, 2027" (readonly) [e3]`.
+- **Sliders** (a price or distance filter): each thumb is a `slider` line with its value,
+  `- slider "Max price" = "500" [e7]`, and a range with two thumbs has one line per thumb. `abx click` the thumb's
+  ref; the next snapshot marks it `(focused)`. Set the value with keys: `abx press Home` moves it to its lowest value
+  and `End` to its highest, `PageUp` and `PageDown` move it a big step, and `ArrowRight` and `ArrowLeft` one small
+  step. After each key, `abx snapshot` and read the value on the thumb's line. Stop when it reads the value you want.
+  On a range with two thumbs, each thumb may stop at the other's value: `Home` on the upper thumb can leave it at the
+  lower thumb's value.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
   `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
@@ -335,7 +342,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
   `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
   `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field
-  use the Meta chords above (with `Shift+` to select).
+  use the Meta chords above (with `Shift+` to select). On a focused `slider`, `Home`, `End`, `PageUp`, `PageDown` and
+  the arrows move the slider (see Sliders).
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
   bottom of a long page quickly. Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own,
   it wheels over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
