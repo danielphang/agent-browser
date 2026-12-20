@@ -1,0 +1,218 @@
+$ git diff 279d5de56a909bfec78ad4b899814f3bb2ef6147 HEAD -- stealth-check/www skills DECISIONS.md   (HEAD d0f8910364599c080df51e6f2a53a712da5b804b)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 5e28fe5d..296105e9 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4508,3 +4508,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+ - **Evidence.** `evidence/issues/359-shop-journey/REPORT.md`, `r1-gatekeeper/spot-check.txt`,
+   `r1-gatekeeper/tests-changed.txt`.
+ - **Undo.** Edit `REPORT.md` and the PR body.
++
++## #356: the autocomplete journey's commands and the datalist advice (2026-12-20, #356, burn-down loop 5, r1 coder)
++- **What.** `stealth-check/www/autocomplete.html` has three airport fields: an ARIA 1.2 combobox whose listbox sits in
++  a portal at the end of `<body>`, a react-select style combobox whose options have no role, and an `<input list>`
++  with a `<datalist>`. The click journeys on the first two run the issue's commands: plain `type`, `wait --text "San
++  Francisco"`, `snapshot`, `click`. The keyboard journey types with `--settle`, the flag that the settle-after-type
++  issue (#345) shipped in 3ca93db0, and takes its snapshot at once. SKILL.md's recipe gives both: `type --settle`
++  and `snapshot` first, then `wait --text` when the suggestion is not listed yet. For a `<datalist>` field, SKILL.md
++  says to type the full value with `--clear`.
++- **Why.** The settle-after-type change landed as a flag, so plain `type` still returns at its last key, and this
++  issue's Done-when names plain `type` and `wait --text`. One journey per form proves each line of the recipe. On the
++  datalist field, the snapshot after `type San F --settle` listed no suggestion in 3 of 3 loads, so an agent has no
++  ref to pick.
++- **Evidence.** `evidence/issues/356-autocomplete-journey/r1-coder/integration.txt` (checks 265 to 268) and
++  `r1-coder/spike.txt`.
++- **Undo.** Revert the #356 squash commit.
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index c2a8a48a..5374b28a 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -54,11 +54,19 @@ Common page patterns:
+   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
+   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
+   `covered by …` error is usually a popup or banner to close, not something to scroll away.
+-- **Suggestion boxes** (a "Where to?" or search box that lists matches as you type): `abx type <ref> "San F"
+-  --settle`, then `abx snapshot`. With `--settle`, `type` waits after the last key until the page stops changing
+-  (1.5 s or more), so the snapshot lists the suggestions (`option` lines under a `listbox`). Plain `type` returns at
+-  its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
+-  than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
++- **Suggestion boxes and custom dropdowns** (a "Where to?" or search box that lists matches as you type, a dropdown
++  the page builds itself): `abx type <ref> "San F" --settle`, then `abx snapshot`. With `--settle`, `type` waits
++  after the last key until the page stops changing (1.5 s or more), so the snapshot lists the suggestions: `option`
++  lines under a `listbox`, which may come last in the snapshot, or `StaticText` lines by the field when the page
++  gives them no role. Plain `type` returns at its last key, and a snapshot taken at once can miss a list the page
++  shows a moment later. If the one you want is not listed yet, `abx wait --text "San Francisco"` (the words you
++  expect), then `abx snapshot` again. Pick it with `abx click` on its line's ref, or `abx press ArrowDown` until a
++  `snapshot` marks its `option` line `(selected)`, then `abx press Enter`. Then `abx snapshot` and check that the
++  field holds the whole name (`- combobox "From" = "San Francisco, CA (SFO)"`, or the name on a `StaticText` line
++  just before the field), not the letters you typed. A dropdown that opens on a click: `abx click` it, `abx snapshot`,
++  then click the option's line. `abx select` works only on a native `<select>` (see Commands). A field that takes
++  its list from a `<datalist>` shows no suggestion in the snapshot, because Chrome draws that list outside the page:
++  type the full value with `--clear`.
+ - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+@@ -289,8 +297,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   Typing does not submit: follow with `abx press Enter` or click the submit button.
+   `--settle` waits for the page to settle after the last key, as `press` does (1.5 s or more, at most 10 s), so the
+   next `snapshot` shows what the page lists or says a moment after typing: suggestions, a validation message.
+-- `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
+-  lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
++- `abx select <eN> "<option>"` — choose an option of a native `<select>` dropdown (a `combobox` in the snapshot,
++  with its `option` lines indented under it) by the option's text as the snapshot shows it (case doesn't matter).
++  Prints `selected: "<option>"`. Any other `combobox`, such as a suggestion box or a dropdown the page builds, gets
++  `error: cannot select (not a <select>)` before anything is clicked: see Suggestion boxes and custom dropdowns.
+   Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close
+   the menu; when typing lands on a look-alike (`11` stops at `10`), it waits a second and presses the first letter
+   again until the option is selected. Don't `click` the option lines (they are refused as hidden). On the way it passes
+diff --git a/stealth-check/www/autocomplete.html b/stealth-check/www/autocomplete.html
+new file mode 100644
+index 00000000..41fd100e
+--- /dev/null
++++ b/stealth-check/www/autocomplete.html
+@@ -0,0 +1,145 @@
++<!doctype html><meta charset=utf-8><title>Find flights</title>
++<style>
++body{margin:16px;font-family:-apple-system,sans-serif} label{display:block;margin:12px 4px 4px}
++input{font-size:18px;width:18em}
++#from-list{position:absolute;z-index:1;margin:0;padding:0;background:#fff;border:1px solid #888;list-style:none}
++#from-list li,.rs__option{padding:6px 10px;font-size:17px;cursor:default}
++#from-list li[aria-selected=true]{background:#cde}
++.rs{position:relative;width:18em;margin:0 4px} .rs__control{display:flex;border:1px solid #888;background:#fff}
++.rs__value{position:relative;flex:1;min-height:28px} .rs__single{position:absolute;left:4px;top:4px;font-size:18px}
++.rs__value input{border:0;outline:0;width:100%;background:transparent}
++.rs__menu{position:absolute;top:100%;left:0;right:0;z-index:1;background:#fff;border:1px solid #888}
++</style>
++<body>
++<h1>Find flights</h1>
++<label for=from>From</label>
++<input id=from role=combobox aria-autocomplete=list aria-expanded=false aria-controls=from-list autocomplete=off>
++<input type=hidden name=airport_id id=from-id>
++<label id=to-label>To</label>
++<div class=rs>
++  <div class=rs__control>
++    <div class=rs__value><div class=rs__single id=to-single></div><input id=to aria-labelledby=to-label
++      role=combobox aria-autocomplete=list aria-expanded=false autocomplete=off></div>
++  </div>
++  <div class=rs__menu id=to-menu hidden></div>
++</div>
++<input type=hidden name=to_airport_id id=to-id>
++<label for=via>Stopover</label>
++<input id=via list=airports>
++<datalist id=airports></datalist>
++<input type=hidden name=via_airport_id id=via-id>
++<div id=result><p id=res-from>From: none</p><p id=res-to>To: none</p><p id=res-via>Stopover: none</p>
++<p id=picks>Picks: none</p></div>
++<script>
++const $ = id => document.getElementById(id);
++const AIRPORTS = [['SFO', 'San Francisco, CA'], ['SFE', 'San Fernando, Philippines'], ['SFH', 'San Felipe, Mexico'],
++  ['SJC', 'San Jose, CA'], ['SAN', 'San Diego, CA'], ['LAX', 'Los Angeles, CA']];
++const label = ([id, city]) => `${city} (${id})`;
++const NAMES = {from: 'From', to: 'To', via: 'Stopover'}, picks = [];
++
++function commit(field, airport) {
++  $(`${field}-id`).value = airport ? airport[0] : '';
++  $(`res-${field}`).textContent = `${NAMES[field]}: ${airport ? `${airport[0]} / ${airport[1]}` : 'none'}`;
++  if (!airport) return;
++  picks.push(`${field}:${airport[0]}`);
++  $('picks').textContent = `Picks: ${picks.join(',')}`;
++}
++
++function suggest(input, show) {
++  let timer, asked = 0;
++  input.addEventListener('input', () => {
++    clearTimeout(timer);
++    show(null);
++    const q = input.value.toLowerCase(), n = ++asked;
++    if (q) timer = setTimeout(() => setTimeout(() => {
++      if (n === asked) show(AIRPORTS.filter(a => label(a).toLowerCase().startsWith(q)));
++    }, 400), 300);
++  });
++  input.addEventListener('blur', () => { ++asked; clearTimeout(timer); show(null); });
++}
++
++const from = $('from'), list = document.createElement('ul');
++list.id = 'from-list';
++list.setAttribute('role', 'listbox');
++list.setAttribute('aria-label', 'Airports');
++list.hidden = true;
++document.body.append(list);
++let fromShown = [], active = -1;
++function showFrom(found) {
++  fromShown = found || [];
++  active = -1;
++  from.removeAttribute('aria-activedescendant');
++  list.replaceChildren(...fromShown.map((a, i) => {
++    const li = document.createElement('li');
++    li.id = `from-opt-${i}`;
++    li.setAttribute('role', 'option');
++    li.setAttribute('aria-selected', 'false');
++    li.textContent = label(a);
++    return li;
++  }));
++  const r = from.getBoundingClientRect();
++  Object.assign(list.style, {left: `${r.left + scrollX}px`, top: `${r.bottom + scrollY}px`, width: `${r.width}px`});
++  list.hidden = !fromShown.length;
++  from.setAttribute('aria-expanded', String(!list.hidden));
++}
++function pickFrom(i) {
++  from.value = label(fromShown[i]);
++  commit('from', fromShown[i]);
++  showFrom(null);
++}
++suggest(from, showFrom);
++from.addEventListener('input', () => commit('from', null));
++from.addEventListener('keydown', e => {
++  if (list.hidden) return;
++  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
++    e.preventDefault();
++    active = (active + (e.key === 'ArrowDown' ? 1 : fromShown.length - 1)) % fromShown.length;
++    [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
++    from.setAttribute('aria-activedescendant', `from-opt-${active}`);
++  } else if (e.key === 'Enter' && active >= 0) {
++    e.preventDefault();
++    pickFrom(active);
++  } else if (e.key === 'Escape') {
++    showFrom(null);
++  }
++});
++list.addEventListener('mousedown', e => e.preventDefault());
++list.addEventListener('click', e => {
++  const li = e.target.closest('[role=option]');
++  if (li) pickFrom([...list.children].indexOf(li));
++});
++
++const to = $('to'), menu = $('to-menu');
++let toShown = [];
++function showTo(found) {
++  toShown = found || [];
++  menu.replaceChildren(...toShown.map(a => {
++    const div = document.createElement('div');
++    div.className = 'rs__option';
++    div.textContent = label(a);
++    return div;
++  }));
++  menu.hidden = !toShown.length;
++  to.setAttribute('aria-expanded', String(!menu.hidden));
++}
++suggest(to, showTo);
++to.addEventListener('input', () => {
++  $('to-single').textContent = '';
++  commit('to', null);
++});
++menu.addEventListener('mousedown', e => e.preventDefault());
++menu.addEventListener('click', e => {
++  const i = [...menu.children].findIndex(div => div.contains(e.target));
++  if (i < 0) return;
++  to.value = '';
++  $('to-single').textContent = label(toShown[i]);
++  commit('to', toShown[i]);
++  showTo(null);
++});
++
++const via = $('via');
++$('airports').replaceChildren(...AIRPORTS.map(a => Object.assign(document.createElement('option'), {value: label(a)})));
++via.addEventListener('input', () => commit('via', AIRPORTS.find(a => label(a) === via.value)));
++</script>
++<script src=probe.js></script>
++</body>

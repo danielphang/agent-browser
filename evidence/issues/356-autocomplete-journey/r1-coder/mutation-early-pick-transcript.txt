@@ -1,0 +1,1065 @@
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acfrom0
+[exit 0] [3.90s] [t0=1797781352.438]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781356.378]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 · Find flights
+- heading "Find flights" [e8]
+- StaticText "From" [e10]
+- combobox "From" [e3]
+- StaticText "To" [e12]
+- combobox "To" [e4]
+- StaticText "Stopover" [e14]
+- combobox "Stopover" [e5]
+- StaticText "From: none" [e17]
+- StaticText "To: none" [e19]
+- StaticText "Stopover: none" [e21]
+- StaticText "Picks: none" [e23]
+--- stderr
+
+$ abx type e3 'San F'
+[exit 0] [2.82s] [t0=1797781356.547]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 title=Find flights
+--- stderr
+
+$ abx wait --text 'San Francisco'
+[exit 0] [1.96s] [t0=1797781359.403]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797781361.399]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 · Find flights
+- heading "Find flights" [e8]
+- StaticText "From" [e10]
+- combobox "From" = "San F" (expanded, focused) [e3]
+- StaticText "To" [e12]
+- combobox "To" [e4]
+- StaticText "Stopover" [e14]
+- combobox "Stopover" [e5]
+- StaticText "From: SFO / San Francisco, CA" [e51]
+- StaticText "To: none" [e19]
+- StaticText "Stopover: none" [e21]
+- StaticText "Picks: from:SFO,from:SFO" [e52]
+- listbox "Airports" [e34]
+  - option "San Francisco, CA (SFO)" [e47]
+  - option "San Fernando, Philippines (SFE)" [e48]
+  - option "San Felipe, Mexico (SFH)" [e49]
+--- stderr
+
+$ abx click e47
+[exit 0] [2.16s] [t0=1797781361.577]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781363.770]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom0 · Find flights
+- heading "Find flights" [e8]
+- StaticText "From" [e10]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e3]
+- StaticText "To" [e12]
+- combobox "To" [e4]
+- StaticText "Stopover" [e14]
+- combobox "Stopover" [e5]
+- StaticText "From: SFO / San Francisco, CA" [e57]
+- StaticText "To: none" [e19]
+- StaticText "Stopover: none" [e21]
+- StaticText "Picks: from:SFO,from:SFO,from:SFO" [e58]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acfrom1
+[exit 0] [1.12s] [t0=1797781363.927]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781365.083]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 · Find flights
+- heading "Find flights" [e65]
+- StaticText "From" [e67]
+- combobox "From" [e59]
+- StaticText "To" [e69]
+- combobox "To" [e60]
+- StaticText "Stopover" [e71]
+- combobox "Stopover" [e61]
+- StaticText "From: none" [e74]
+- StaticText "To: none" [e76]
+- StaticText "Stopover: none" [e78]
+- StaticText "Picks: none" [e80]
+--- stderr
+
+$ abx type e59 'San F'
+[exit 0] [2.10s] [t0=1797781365.243]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 title=Find flights
+--- stderr
+
+$ abx wait --text 'San Francisco'
+[exit 0] [1.06s] [t0=1797781367.379]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781368.491]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 · Find flights
+- heading "Find flights" [e65]
+- StaticText "From" [e67]
+- combobox "From" = "San F" (expanded, focused) [e59]
+- StaticText "To" [e69]
+- combobox "To" [e60]
+- StaticText "Stopover" [e71]
+- combobox "Stopover" [e61]
+- StaticText "From: SFO / San Francisco, CA" [e108]
+- StaticText "To: none" [e76]
+- StaticText "Stopover: none" [e78]
+- StaticText "Picks: from:SFO" [e109]
+- listbox "Airports" [e91]
+  - option "San Francisco, CA (SFO)" [e104]
+  - option "San Fernando, Philippines (SFE)" [e105]
+  - option "San Felipe, Mexico (SFH)" [e106]
+--- stderr
+
+$ abx click e104
+[exit 0] [2.07s] [t0=1797781368.648]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781370.757]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom1 · Find flights
+- heading "Find flights" [e65]
+- StaticText "From" [e67]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e59]
+- StaticText "To" [e69]
+- combobox "To" [e60]
+- StaticText "Stopover" [e71]
+- combobox "Stopover" [e61]
+- StaticText "From: SFO / San Francisco, CA" [e114]
+- StaticText "To: none" [e76]
+- StaticText "Stopover: none" [e78]
+- StaticText "Picks: from:SFO,from:SFO" [e115]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acfrom2
+[exit 0] [1.13s] [t0=1797781370.914]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781372.080]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 · Find flights
+- heading "Find flights" [e122]
+- StaticText "From" [e124]
+- combobox "From" [e116]
+- StaticText "To" [e126]
+- combobox "To" [e117]
+- StaticText "Stopover" [e128]
+- combobox "Stopover" [e118]
+- StaticText "From: none" [e131]
+- StaticText "To: none" [e133]
+- StaticText "Stopover: none" [e135]
+- StaticText "Picks: none" [e137]
+--- stderr
+
+$ abx type e116 'San F'
+[exit 0] [2.70s] [t0=1797781372.235]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 title=Find flights
+--- stderr
+
+$ abx wait --text 'San Francisco'
+[exit 0] [1.37s] [t0=1797781374.978]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781376.391]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 · Find flights
+- heading "Find flights" [e122]
+- StaticText "From" [e124]
+- combobox "From" = "San F" (expanded, focused) [e116]
+- StaticText "To" [e126]
+- combobox "To" [e117]
+- StaticText "Stopover" [e128]
+- combobox "Stopover" [e118]
+- StaticText "From: SFO / San Francisco, CA" [e165]
+- StaticText "To: none" [e133]
+- StaticText "Stopover: none" [e135]
+- StaticText "Picks: from:SFO,from:SFO" [e166]
+- listbox "Airports" [e148]
+  - option "San Francisco, CA (SFO)" [e161]
+  - option "San Fernando, Philippines (SFE)" [e162]
+  - option "San Felipe, Mexico (SFH)" [e163]
+--- stderr
+
+$ abx click e161
+[exit 0] [2.18s] [t0=1797781376.562]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781378.779]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acfrom2 · Find flights
+- heading "Find flights" [e122]
+- StaticText "From" [e124]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e116]
+- StaticText "To" [e126]
+- combobox "To" [e117]
+- StaticText "Stopover" [e128]
+- combobox "Stopover" [e118]
+- StaticText "From: SFO / San Francisco, CA" [e171]
+- StaticText "To: none" [e133]
+- StaticText "Stopover: none" [e135]
+- StaticText "Picks: from:SFO,from:SFO,from:SFO" [e172]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acto0
+[exit 0] [1.12s] [t0=1797781378.933]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781380.092]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto0 · Find flights
+- heading "Find flights" [e179]
+- StaticText "From" [e181]
+- combobox "From" [e173]
+- StaticText "To" [e183]
+- combobox "To" [e174]
+- StaticText "Stopover" [e185]
+- combobox "Stopover" [e175]
+- StaticText "From: none" [e188]
+- StaticText "To: none" [e190]
+- StaticText "Stopover: none" [e192]
+- StaticText "Picks: none" [e194]
+--- stderr
+
+$ abx type e174 'San F'
+[exit 0] [3.15s] [t0=1797781380.248]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto0 title=Find flights
+--- stderr
+
+$ abx wait --text 'San Francisco'
+[exit 0] [1.98s] [t0=1797781383.435]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781385.464]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto0 · Find flights
+- heading "Find flights" [e179]
+- StaticText "From" [e181]
+- combobox "From" [e173]
+- StaticText "To" [e183]
+- combobox "To" = "San F" (expanded, focused) [e174]
+- StaticText "San Francisco, CA (SFO)" [e220]
+- StaticText "San Fernando, Philippines (SFE)" [e222]
+- StaticText "San Felipe, Mexico (SFH)" [e224]
+- StaticText "Stopover" [e185]
+- combobox "Stopover" [e175]
+- StaticText "From: none" [e188]
+- StaticText "To: none" [e225]
+- StaticText "Stopover: none" [e192]
+- StaticText "Picks: none" [e194]
+--- stderr
+
+$ abx click e220
+[exit 0] [2.11s] [t0=1797781385.623]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781387.772]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto0 · Find flights
+- heading "Find flights" [e179]
+- StaticText "From" [e181]
+- combobox "From" [e173]
+- StaticText "To" [e183]
+- StaticText "San Francisco, CA (SFO)" [e226]
+- combobox "To" (focused) [e174]
+- StaticText "Stopover" [e185]
+- combobox "Stopover" [e175]
+- StaticText "From: none" [e188]
+- StaticText "To: SFO / San Francisco, CA" [e227]
+- StaticText "Stopover: none" [e192]
+- StaticText "Picks: to:SFO" [e228]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acto1
+[exit 0] [1.13s] [t0=1797781387.930]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781389.097]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto1 · Find flights
+- heading "Find flights" [e235]
+- StaticText "From" [e237]
+- combobox "From" [e229]
+- StaticText "To" [e239]
+- combobox "To" [e230]
+- StaticText "Stopover" [e241]
+- combobox "Stopover" [e231]
+- StaticText "From: none" [e244]
+- StaticText "To: none" [e246]
+- StaticText "Stopover: none" [e248]
+- StaticText "Picks: none" [e250]
+--- stderr
+
+$ abx type e230 'San F'
+[exit 0] [1.77s] [t0=1797781389.248]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto1 title=Find flights
+--- stderr
+
+$ abx wait --text 'San Francisco'
+[exit 0] [1.36s] [t0=1797781391.058]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781392.465]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto1 · Find flights
+- heading "Find flights" [e235]
+- StaticText "From" [e237]
+- combobox "From" [e229]
+- StaticText "To" [e239]
+- combobox "To" = "San F" (expanded, focused) [e230]
+- StaticText "San Francisco, CA (SFO)" [e276]
+- StaticText "San Fernando, Philippines (SFE)" [e278]
+- StaticText "San Felipe, Mexico (SFH)" [e280]
+- StaticText "Stopover" [e241]
+- combobox "Stopover" [e231]
+- StaticText "From: none" [e244]
+- StaticText "To: none" [e281]
+- StaticText "Stopover: none" [e248]
+- StaticText "Picks: none" [e250]
+--- stderr
+
+$ abx click e276
+[exit 0] [2.21s] [t0=1797781392.624]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781394.873]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto1 · Find flights
+- heading "Find flights" [e235]
+- StaticText "From" [e237]
+- combobox "From" [e229]
+- StaticText "To" [e239]
+- StaticText "San Francisco, CA (SFO)" [e282]
+- combobox "To" (focused) [e230]
+- StaticText "Stopover" [e241]
+- combobox "Stopover" [e231]
+- StaticText "From: none" [e244]
+- StaticText "To: SFO / San Francisco, CA" [e283]
+- StaticText "Stopover: none" [e248]
+- StaticText "Picks: to:SFO" [e284]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acto2
+[exit 0] [1.14s] [t0=1797781395.024]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781396.195]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto2 · Find flights
+- heading "Find flights" [e291]
+- StaticText "From" [e293]
+- combobox "From" [e285]
+- StaticText "To" [e295]
+- combobox "To" [e286]
+- StaticText "Stopover" [e297]
+- combobox "Stopover" [e287]
+- StaticText "From: none" [e300]
+- StaticText "To: none" [e302]
+- StaticText "Stopover: none" [e304]
+- StaticText "Picks: none" [e306]
+--- stderr
+
+$ abx type e286 'San F'
+[exit 0] [2.28s] [t0=1797781396.357]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto2 title=Find flights
+--- stderr
+
+$ abx wait --text 'San Francisco'
+[exit 0] [0.75s] [t0=1797781398.671]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781399.465]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto2 · Find flights
+- heading "Find flights" [e291]
+- StaticText "From" [e293]
+- combobox "From" [e285]
+- StaticText "To" [e295]
+- combobox "To" = "San F" (expanded, focused) [e286]
+- StaticText "San Francisco, CA (SFO)" [e332]
+- StaticText "San Fernando, Philippines (SFE)" [e334]
+- StaticText "San Felipe, Mexico (SFH)" [e336]
+- StaticText "Stopover" [e297]
+- combobox "Stopover" [e287]
+- StaticText "From: none" [e300]
+- StaticText "To: none" [e337]
+- StaticText "Stopover: none" [e304]
+- StaticText "Picks: none" [e306]
+--- stderr
+
+$ abx click e332
+[exit 0] [2.26s] [t0=1797781399.626]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acto2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781401.922]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acto2 · Find flights
+- heading "Find flights" [e291]
+- StaticText "From" [e293]
+- combobox "From" [e285]
+- StaticText "To" [e295]
+- StaticText "San Francisco, CA (SFO)" [e338]
+- combobox "To" (focused) [e286]
+- StaticText "Stopover" [e297]
+- combobox "Stopover" [e287]
+- StaticText "From: none" [e300]
+- StaticText "To: SFO / San Francisco, CA" [e339]
+- StaticText "Stopover: none" [e304]
+- StaticText "Picks: to:SFO" [e340]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=ackeys0
+[exit 0] [1.12s] [t0=1797781402.073]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781403.224]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 · Find flights
+- heading "Find flights" [e347]
+- StaticText "From" [e349]
+- combobox "From" [e341]
+- StaticText "To" [e351]
+- combobox "To" [e342]
+- StaticText "Stopover" [e353]
+- combobox "Stopover" [e343]
+- StaticText "From: none" [e356]
+- StaticText "To: none" [e358]
+- StaticText "Stopover: none" [e360]
+- StaticText "Picks: none" [e362]
+--- stderr
+
+$ abx type e341 'San F' --settle
+[exit 0] [3.61s] [t0=1797781403.374]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797781407.024]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 · Find flights
+- heading "Find flights" [e347]
+- StaticText "From" [e349]
+- combobox "From" = "San F" (expanded, focused) [e341]
+- StaticText "To" [e351]
+- combobox "To" [e342]
+- StaticText "Stopover" [e353]
+- combobox "Stopover" [e343]
+- StaticText "From: SFO / San Francisco, CA" [e390]
+- StaticText "To: none" [e358]
+- StaticText "Stopover: none" [e360]
+- StaticText "Picks: from:SFO" [e391]
+- listbox "Airports" [e373]
+  - option "San Francisco, CA (SFO)" [e386]
+  - option "San Fernando, Philippines (SFE)" [e387]
+  - option "San Felipe, Mexico (SFH)" [e388]
+--- stderr
+
+$ abx press ArrowDown
+[exit 0] [1.90s] [t0=1797781407.205]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781409.139]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 · Find flights
+- heading "Find flights" [e347]
+- StaticText "From" [e349]
+- combobox "From" = "San F" (expanded, focused) [e341]
+- StaticText "To" [e351]
+- combobox "To" [e342]
+- StaticText "Stopover" [e353]
+- combobox "Stopover" [e343]
+- StaticText "From: SFO / San Francisco, CA" [e390]
+- StaticText "To: none" [e358]
+- StaticText "Stopover: none" [e360]
+- StaticText "Picks: from:SFO" [e391]
+- listbox "Airports" [e373]
+  - option "San Francisco, CA (SFO)" (selected) [e386]
+  - option "San Fernando, Philippines (SFE)" [e387]
+  - option "San Felipe, Mexico (SFH)" [e388]
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.93s] [t0=1797781409.309]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781411.277]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys0 · Find flights
+- heading "Find flights" [e347]
+- StaticText "From" [e349]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e341]
+- StaticText "To" [e351]
+- combobox "To" [e342]
+- StaticText "Stopover" [e353]
+- combobox "Stopover" [e343]
+- StaticText "From: SFO / San Francisco, CA" [e396]
+- StaticText "To: none" [e358]
+- StaticText "Stopover: none" [e360]
+- StaticText "Picks: from:SFO,from:SFO" [e397]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=ackeys1
+[exit 0] [1.13s] [t0=1797781411.439]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781412.606]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 · Find flights
+- heading "Find flights" [e404]
+- StaticText "From" [e406]
+- combobox "From" [e398]
+- StaticText "To" [e408]
+- combobox "To" [e399]
+- StaticText "Stopover" [e410]
+- combobox "Stopover" [e400]
+- StaticText "From: none" [e413]
+- StaticText "To: none" [e415]
+- StaticText "Stopover: none" [e417]
+- StaticText "Picks: none" [e419]
+--- stderr
+
+$ abx type e398 'San F' --settle
+[exit 0] [3.63s] [t0=1797781412.769]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797781416.439]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 · Find flights
+- heading "Find flights" [e404]
+- StaticText "From" [e406]
+- combobox "From" = "San F" (expanded, focused) [e398]
+- StaticText "To" [e408]
+- combobox "To" [e399]
+- StaticText "Stopover" [e410]
+- combobox "Stopover" [e400]
+- StaticText "From: SFO / San Francisco, CA" [e447]
+- StaticText "To: none" [e415]
+- StaticText "Stopover: none" [e417]
+- StaticText "Picks: from:SFO" [e448]
+- listbox "Airports" [e430]
+  - option "San Francisco, CA (SFO)" [e443]
+  - option "San Fernando, Philippines (SFE)" [e444]
+  - option "San Felipe, Mexico (SFH)" [e445]
+--- stderr
+
+$ abx press ArrowDown
+[exit 0] [1.96s] [t0=1797781416.613]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781418.610]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 · Find flights
+- heading "Find flights" [e404]
+- StaticText "From" [e406]
+- combobox "From" = "San F" (expanded, focused) [e398]
+- StaticText "To" [e408]
+- combobox "To" [e399]
+- StaticText "Stopover" [e410]
+- combobox "Stopover" [e400]
+- StaticText "From: SFO / San Francisco, CA" [e447]
+- StaticText "To: none" [e415]
+- StaticText "Stopover: none" [e417]
+- StaticText "Picks: from:SFO" [e448]
+- listbox "Airports" [e430]
+  - option "San Francisco, CA (SFO)" (selected) [e443]
+  - option "San Fernando, Philippines (SFE)" [e444]
+  - option "San Felipe, Mexico (SFH)" [e445]
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.90s] [t0=1797781418.774]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781420.711]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys1 · Find flights
+- heading "Find flights" [e404]
+- StaticText "From" [e406]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e398]
+- StaticText "To" [e408]
+- combobox "To" [e399]
+- StaticText "Stopover" [e410]
+- combobox "Stopover" [e400]
+- StaticText "From: SFO / San Francisco, CA" [e453]
+- StaticText "To: none" [e415]
+- StaticText "Stopover: none" [e417]
+- StaticText "Picks: from:SFO,from:SFO" [e454]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=ackeys2
+[exit 0] [1.13s] [t0=1797781420.881]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781422.047]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 · Find flights
+- heading "Find flights" [e461]
+- StaticText "From" [e463]
+- combobox "From" [e455]
+- StaticText "To" [e465]
+- combobox "To" [e456]
+- StaticText "Stopover" [e467]
+- combobox "Stopover" [e457]
+- StaticText "From: none" [e470]
+- StaticText "To: none" [e472]
+- StaticText "Stopover: none" [e474]
+- StaticText "Picks: none" [e476]
+--- stderr
+
+$ abx type e455 'San F' --settle
+[exit 0] [4.18s] [t0=1797781422.208]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797781426.432]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 · Find flights
+- heading "Find flights" [e461]
+- StaticText "From" [e463]
+- combobox "From" = "San F" (expanded, focused) [e455]
+- StaticText "To" [e465]
+- combobox "To" [e456]
+- StaticText "Stopover" [e467]
+- combobox "Stopover" [e457]
+- StaticText "From: SFO / San Francisco, CA" [e504]
+- StaticText "To: none" [e472]
+- StaticText "Stopover: none" [e474]
+- StaticText "Picks: from:SFO,from:SFO" [e505]
+- listbox "Airports" [e487]
+  - option "San Francisco, CA (SFO)" [e500]
+  - option "San Fernando, Philippines (SFE)" [e501]
+  - option "San Felipe, Mexico (SFH)" [e502]
+--- stderr
+
+$ abx press ArrowDown
+[exit 0] [1.93s] [t0=1797781426.605]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781428.577]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 · Find flights
+- heading "Find flights" [e461]
+- StaticText "From" [e463]
+- combobox "From" = "San F" (expanded, focused) [e455]
+- StaticText "To" [e465]
+- combobox "To" [e456]
+- StaticText "Stopover" [e467]
+- combobox "Stopover" [e457]
+- StaticText "From: SFO / San Francisco, CA" [e504]
+- StaticText "To: none" [e472]
+- StaticText "Stopover: none" [e474]
+- StaticText "Picks: from:SFO,from:SFO" [e505]
+- listbox "Airports" [e487]
+  - option "San Francisco, CA (SFO)" (selected) [e500]
+  - option "San Fernando, Philippines (SFE)" [e501]
+  - option "San Felipe, Mexico (SFH)" [e502]
+--- stderr
+
+$ abx press Enter
+[exit 0] [1.89s] [t0=1797781428.741]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797781430.671]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=ackeys2 · Find flights
+- heading "Find flights" [e461]
+- StaticText "From" [e463]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e455]
+- StaticText "To" [e465]
+- combobox "To" [e456]
+- StaticText "Stopover" [e467]
+- combobox "Stopover" [e457]
+- StaticText "From: SFO / San Francisco, CA" [e510]
+- StaticText "To: none" [e472]
+- StaticText "Stopover: none" [e474]
+- StaticText "Picks: from:SFO,from:SFO,from:SFO" [e511]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acvia0
+[exit 0] [1.15s] [t0=1797781430.848]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781432.033]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia0 · Find flights
+- heading "Find flights" [e518]
+- StaticText "From" [e520]
+- combobox "From" [e512]
+- StaticText "To" [e522]
+- combobox "To" [e513]
+- StaticText "Stopover" [e524]
+- combobox "Stopover" [e514]
+- StaticText "From: none" [e527]
+- StaticText "To: none" [e529]
+- StaticText "Stopover: none" [e531]
+- StaticText "Picks: none" [e533]
+--- stderr
+
+$ abx type e514 'San F' --settle
+[exit 0] [4.01s] [t0=1797781432.191]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781436.235]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia0 · Find flights
+- heading "Find flights" [e518]
+- StaticText "From" [e520]
+- combobox "From" [e512]
+- StaticText "To" [e522]
+- combobox "To" [e513]
+- StaticText "Stopover" [e524]
+- combobox "Stopover" = "San F" (focused) [e514]
+- StaticText "From: none" [e527]
+- StaticText "To: none" [e529]
+- StaticText "Stopover: none" [e558]
+- StaticText "Picks: none" [e533]
+--- stderr
+
+$ abx type e514 'San Francisco, CA (SFO)' --clear
+[exit 0] [8.31s] [t0=1797781436.395]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia0 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781444.739]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia0 · Find flights
+- heading "Find flights" [e518]
+- StaticText "From" [e520]
+- combobox "From" [e512]
+- StaticText "To" [e522]
+- combobox "To" [e513]
+- StaticText "Stopover" [e524]
+- combobox "Stopover" = "San Francisco, CA (SFO)" (focused) [e514]
+- StaticText "From: none" [e527]
+- StaticText "To: none" [e529]
+- StaticText "Stopover: SFO / San Francisco, CA" [e560]
+- StaticText "Picks: via:SFO" [e561]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acvia1
+[exit 0] [1.10s] [t0=1797781444.896]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781446.035]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia1 · Find flights
+- heading "Find flights" [e568]
+- StaticText "From" [e570]
+- combobox "From" [e562]
+- StaticText "To" [e572]
+- combobox "To" [e563]
+- StaticText "Stopover" [e574]
+- combobox "Stopover" [e564]
+- StaticText "From: none" [e577]
+- StaticText "To: none" [e579]
+- StaticText "Stopover: none" [e581]
+- StaticText "Picks: none" [e583]
+--- stderr
+
+$ abx type e564 'San F' --settle
+[exit 0] [3.65s] [t0=1797781446.200]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781449.886]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia1 · Find flights
+- heading "Find flights" [e568]
+- StaticText "From" [e570]
+- combobox "From" [e562]
+- StaticText "To" [e572]
+- combobox "To" [e563]
+- StaticText "Stopover" [e574]
+- combobox "Stopover" = "San F" (focused) [e564]
+- StaticText "From: none" [e577]
+- StaticText "To: none" [e579]
+- StaticText "Stopover: none" [e608]
+- StaticText "Picks: none" [e583]
+--- stderr
+
+$ abx type e564 'San Francisco, CA (SFO)' --clear
+[exit 0] [7.66s] [t0=1797781450.048]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia1 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781457.749]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia1 · Find flights
+- heading "Find flights" [e568]
+- StaticText "From" [e570]
+- combobox "From" [e562]
+- StaticText "To" [e572]
+- combobox "To" [e563]
+- StaticText "Stopover" [e574]
+- combobox "Stopover" = "San Francisco, CA (SFO)" (focused) [e564]
+- StaticText "From: none" [e577]
+- StaticText "To: none" [e579]
+- StaticText "Stopover: SFO / San Francisco, CA" [e610]
+- StaticText "Picks: via:SFO" [e611]
+--- stderr
+
+$ abx open http://127.0.0.1:8881/autocomplete.html?tag=acvia2
+[exit 0] [1.14s] [t0=1797781457.909]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781459.086]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia2 · Find flights
+- heading "Find flights" [e618]
+- StaticText "From" [e620]
+- combobox "From" [e612]
+- StaticText "To" [e622]
+- combobox "To" [e613]
+- StaticText "Stopover" [e624]
+- combobox "Stopover" [e614]
+- StaticText "From: none" [e627]
+- StaticText "To: none" [e629]
+- StaticText "Stopover: none" [e631]
+- StaticText "Picks: none" [e633]
+--- stderr
+
+$ abx type e614 'San F' --settle
+[exit 0] [4.64s] [t0=1797781459.245]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797781463.923]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia2 · Find flights
+- heading "Find flights" [e618]
+- StaticText "From" [e620]
+- combobox "From" [e612]
+- StaticText "To" [e622]
+- combobox "To" [e613]
+- StaticText "Stopover" [e624]
+- combobox "Stopover" = "San F" (focused) [e614]
+- StaticText "From: none" [e627]
+- StaticText "To: none" [e629]
+- StaticText "Stopover: none" [e658]
+- StaticText "Picks: none" [e633]
+--- stderr
+
+$ abx type e614 'San Francisco, CA (SFO)' --clear
+[exit 0] [8.54s] [t0=1797781464.088]
+--- stdout
+ok
+url=http://127.0.0.1:8881/autocomplete.html?tag=acvia2 title=Find flights
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797781472.661]
+--- stdout
+ok
+http://127.0.0.1:8881/autocomplete.html?tag=acvia2 · Find flights
+- heading "Find flights" [e618]
+- StaticText "From" [e620]
+- combobox "From" [e612]
+- StaticText "To" [e622]
+- combobox "To" [e613]
+- StaticText "Stopover" [e624]
+- combobox "Stopover" = "San Francisco, CA (SFO)" (focused) [e614]
+- StaticText "From: none" [e627]
+- StaticText "To: none" [e629]
+- StaticText "Stopover: SFO / San Francisco, CA" [e660]
+- StaticText "Picks: via:SFO" [e661]
+--- stderr
+
