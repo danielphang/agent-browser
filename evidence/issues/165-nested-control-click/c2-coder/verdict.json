@@ -1,0 +1,90 @@
+{
+ "stage": "06-code-fix-wave",
+ "round": 2,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "evidence/issues/165-nested-control-click/REPORT.md",
+  "evidence/issues/165-nested-control-click/gatekeeper/gates.txt",
+  "evidence/issues/165-nested-control-click/r2-review/verdict.json",
+  "evidence/issues/165-nested-control-click/rvf1-verifier/verdict.json",
+  "evidence/issues/165-nested-control-click/r2-review/proto/proto.diff",
+  "evidence/issues/165-nested-control-click/rvf1-verifier/tools/frame_edge.py",
+  "evidence/issues/165-nested-control-click/rvf1-verifier/tools/clip_shapes.py",
+  "evidence/issues/165-nested-control-click/rvf1-coder/tools/edge_click.py",
+  "abx/abx/page.py",
+  "abx/tests/test_nested_control.py",
+  "abx/tests/test_range_click.py",
+  "abx/tests/test_clipped_click.py",
+  "stealth-check/t_abx.py",
+  "stealth-check/www/card.html",
+  "dev-skills/crisp-writing/SKILL.md",
+  "gh issue view 165 --comments"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at 0c07c038 (after git merge origin/main 6d55cbd): 1086 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at 0c07c038: 264 PASS, 0 FAIL, 11 not exercised (screen locked), all 17 #165 checks 250-266 PASS",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "the issue's proof: 8 clicks on the Red shoe card land on the card 8 of 8, the Blue shoe card is refused naming 'Buy now', Add to cart by its own ref is pressed (t_abx checks 250-252)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "B1 unit test red at 35a517f (2 failed, 'covered by div'), green after the fix",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "B2 and gridcell t_abx checks fail with each regression put back (rvf1 SCROLLER_JS, gridcell a control role) and pass at the fix",
+   "result": "pass",
+   "evidence": "card2-red.txt"
+  },
+  {
+   "name": "main-vs-branch regression run: 56 forced points (frame scrollbar, scaled scroll container, last visible pixel) at dpr 1 and 2 on main 6d55cbd and the branch: 56 of 56 the same",
+   "result": "pass",
+   "evidence": "edges-table.txt"
+  },
+  {
+   "name": "main-vs-branch on a row of gridcells, a parent tree item and a menu item holding a menuitemcheckbox (10 clicks each, dpr 2): row 10 of 10 as main; tree and menu item never press the inner item where main did 8 of 10",
+   "result": "pass",
+   "evidence": "role-rows-after.txt"
+  },
+  {
+   "name": "tests-untouched diff since tests commit b289a91",
+   "result": "not-exercised",
+   "evidence": "Two changed test lines wait for the verifier's ruling (a coder never rules): test_nested_control.py:140 drops the cdp.hits == [20] pin that main's #174 wheel breaks, and the merge renumbers the 15 #165 t_abx check indices 115-129 to 250-264. tests-diff-summary.txt, raw tests-diff.txt"
+  },
+  {
+   "name": "t_abx.py focus/frontmost checks (11 results)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt is com.apple.loginwindow; integration.txt NOT-EXERCISED lines"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C2-N1",
+   "severity": "nit",
+   "lens": "test behavior not implementation",
+   "location": "abx/tests/test_nested_control.py:155",
+   "claim": "The docstring still states the disproved 'Chrome presses the nearest whole pixel' model (r2 N2). Left as is: changing it is a changed test line that needs a ruling."
+  },
+  {
+   "id": "C2-N2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py own_beside",
+   "claim": "At 1x a point 0.3 px from a classic scrollbar prints ok while the press lands on the scrollbar, as on main (#212, filed in loop 4). Main has it; not this PR's."
+  }
+ ],
+ "summary": "Fix wave for the loop-4 blockers, then git merge origin/main 6d55cbd. B1 and B2: the point's own whole pixel judges a cover as on main; own_beside hit-tests up to 3 pixels beside it only for the element's own control; edge and the client-area SCROLLER_JS are main's again. The merge kept main's click_node (#174 wheel, #181 shown part, #182, #277, #287, #346) and hit_cover; an OWN answer is redrawn or hovered and never wheeled. The merge brought gridcell into INTERACTIVE, which refused a row of gridcells 10 of 10 where main pressed it; COVER_JS now leaves gridcell out. At 0c07c038: unit 1086 passed, t_abx 264 PASS 0 FAIL (11 focus results not exercised, screen locked), 56 of 56 forced points the same as main. Two changed test lines need the verifier's ruling (tests-diff-summary.txt). r2 nits N1 and N4 done; N2's docstring and N3 left."
+}

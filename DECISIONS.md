@@ -4290,9 +4290,9 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   other inner control is separate, a checkbox's terms link included: pressed 10 of 10 on the checkbox, its link never
   (`rf2-coder/after-shapes.txt`; main followed the link 6 of 10).
 - **`[onclick]` and `summary` count, a bare `[onclick]` inside a native link does not (rf1 V5, rf2 F2).** A row's
-  Delete span was pressed 5 of 10 on main and 0 of 10 after rf1 (`rf1-coder/repro-after.txt`). Inside `<a href>` the
-  link's activation runs whatever an onclick does short of `preventDefault`, so a link whose content is an onclick div
-  is followed 10 of 10, as on main (`rf2-coder/after-shapes.txt`).
+  Delete span was pressed 5 of 10 on main and 0 of 10 after the first fix wave (`rf1-coder/repro-after.txt`). Inside
+  `<a href>` the link's activation runs whatever an onclick does short of `preventDefault`, so a link whose content is
+  an onclick div is followed 10 of 10, as on main (`rf2-coder/after-shapes.txt`).
 - **User-agent and closed shadow trees count as their host.** A hit on a file or date input can be its user-agent
   button or spinbutton, which would otherwise refuse the input (`r1-coder/ua-shadow-hits.txt`).
 - **10 points.** A button that fills half the area a click aims at is refused about once in 1000 clicks. In 100
@@ -4303,13 +4303,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Only the point's own pixel judges a cover; the pixels beside it look only for the element's own control (c2,
   loop 5).** A press meets the device pixel that starts at the point, which can reach into the next whole pixel: at
   2x, x 180.4 presses a button whose right edge is 180.5 (`rf2-coder/edges-dpr2.txt`, 80 of 80 presses predicted).
-  `own_beside` hit-tests the up to three whole pixels beside main's and counts only OWN there. rvf1 let those pixels
-  refuse on any foreign hit, which needed every edge that shows the point modelled. It missed a frame's classic
-  scrollbar (B1, `rvf1-verifier/frame-edge.txt`), and its `SCROLLER_JS` client area mixed layout and drawn pixels in a
-  scaled scroll container (B2, `rvf1-verifier/clip-shapes.txt`). Each refused where main presses. c2 removes `edge`
-  and the client area. 28 of 28 forced points then press where a raw press lands (`c2-coder/prefix-edges.txt`, and
-  `c2-coder/edges.txt` after the merge of main). The trade is main's: at 1x, a point 0.3 px from a classic scrollbar
-  prints ok while the press lands on the scrollbar (#212).
+  `own_beside` hit-tests the up to three whole pixels beside main's and counts only OWN there. The loop-4 fix wave
+  (rvf1) let those pixels refuse on any foreign hit, which needed every edge that shows the point modelled. It missed
+  a frame's classic scrollbar (B1, `rvf1-verifier/frame-edge.txt`), and its `SCROLLER_JS` client area mixed layout
+  and drawn pixels in a scaled scroll container (B2, `rvf1-verifier/clip-shapes.txt`). Each refused where main
+  presses. This round (c2) removes `edge` and the client area. Before the merge of main, 28 of 28 forced points press
+  where a raw press lands (`c2-coder/prefix-edges.txt`). After it, 56 of 56 do what they do on main
+  (`c2-coder/edges-table.txt`). The trade is main's: at 1x, a point 0.3 px from a classic scrollbar prints ok while
+  the press lands on the scrollbar (#212).
+- **A gridcell is its row's content (c2, loop 5).** Main added `gridcell` to `INTERACTIVE` (#178), and `COVER_JS`
+  reads that list as the roles of a separate control. After the merge a row of gridcells was refused
+  `covered by its own gridcell` 10 of 10 times where main pressed it 10 of 10 (`c2-coder/role-rows.txt`). `COVER_JS`
+  leaves `gridcell` out, and the row is pressed 10 of 10 (`c2-coder/role-rows-after.txt`). The other roles main added
+  stay. On a tree item holding its child items, main pressed a child 8 of 10 times and printed ok; the branch pressed
+  the parent 7 times and refused 3 by the child's name. On a menu item holding a menuitemcheckbox, main pressed the
+  checkbox 8 of 10 times; the branch pressed the item 5 times and refused 5.
 - **Undo.** Revert the #165 fix commits. A click then accepts any hit inside the element again.
 
 ## Test-change ruling: abx/tests/test_frames.py:222-223 in #165 (2026-12-05, burn-down loop 4, r2 verifier)

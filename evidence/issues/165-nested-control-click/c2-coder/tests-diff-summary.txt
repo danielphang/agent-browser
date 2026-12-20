@@ -1,0 +1,17 @@
+Changed or removed test lines (abx/tests, stealth-check/t_abx.py) in the c2 round, for the verifier's ruling.
+Raw: tests-diff.txt (git log -p --first-parent --no-merges b289a91..HEAD, then git show --remerge-diff 8d4d3177).
+
+1. 85293674 abx/tests/test_nested_control.py:140, test_a_foreign_cover_is_still_refused_at_once
+   -            assert str(e) == "covered by div" and presses(cdp) == [] and cdp.hits == [20]
+   +            assert str(e) == "covered by div" and presses(cdp) == []
+   Why: after the merge of main, click_node wheels toward a foreign cover before refusing it (#174), so the hit tests
+   at the refused point are [20, 10, 10, 20]. The pin was r2 N2. The reason and the empty press list stay; a redraw
+   around the overlay would press the card's free half, so the test still fails if a foreign cover is dodged.
+
+2. Merge 8d4d3177 (remerge-diff) stealth-check/t_abx.py: 15 lines check(ALL_CHECKS[115..129], ...) became
+   check(ALL_CHECKS[250..264], ...), each line otherwise unchanged, and the run_checks comment "# 10g a click on a
+   card ..." became "# 10t ...". Why: main's ALL_CHECKS holds 250 entries and uses 115-249 itself; the #165 entries
+   are appended after them, and abx/tests/test_it_check_ids.py fails when two call sites report one index.
+
+The rvf1 test_frames.py lines (22b9397, 5495a12) are ruled in DECISIONS.md. Every other line in tests-diff.txt is
+an added line.

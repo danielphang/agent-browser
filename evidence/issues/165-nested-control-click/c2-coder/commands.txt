@@ -1,0 +1,20 @@
+# #165 c2 coder, burn-down loop 5, from the worktree root /Users/dphang/dev/agent-browser-wt/issue-165.
+# Screen locked throughout (screen-state.txt). Throwaway headless Chromes on 9341-9343 and 9345 (forced-point tools),
+# t_abx harness on 9344/8780 (only_card2.py) and 9335/8771 (full run). Data: pages and stealth-check/www only.
+# <main abx> = git archive origin/main (6d55cbd) abx, in the session scratchpad.
+lsappinfo info -only bundleid "$(lsappinfo front)" ; sysctl -n vm.loadavg            # screen-state*.txt, loadavg*.txt
+cd abx && uv run pytest -q tests/test_nested_control.py                             # red.txt (B1 test at 35a517f)
+cd abx && uv run pytest -q                                                          # unit-prefix.txt (fix, pre-merge)
+uv run --project abx python -I c2-coder/tools/{frame_edge,clip_shapes}.py abx {1,2}  # prefix-edges.txt (pre-merge)
+git merge origin/main                                                               # 8d4d3177, conflicts resolved
+uv run --project abx python -I c2-coder/tools/role_rows.py {<main abx>,abx} 2        # role-rows.txt, role-rows-after.txt
+ABX_IT_CDP_PORT=9344 ABX_IT_WEB_PORT=8780 ABX_IT_BASE=<scratch> \
+  uv run --project abx python c2-coder/tools/only_card2.py                          # card2-probe.txt (HEAD)
+  (same, from a scratch copy with card2-red-mutations.diff applied)                 # card2-red.txt
+uv run --project abx python -I c2-coder/tools/{frame_edge,clip_shapes,edge_click}.py {<main abx>,abx} {1,2}  # edges.txt
+python3 c2-coder/tools/cmp_edges.py c2-coder/edges.txt                              # edges-table.txt
+cd abx && uv run pytest -q                                                          # unit.txt (HEAD)
+uv run --project abx python stealth-check/t_abx.py --out c2-coder/it                # integration.txt, it/
+git log -p --first-parent --no-merges b289a91..HEAD -- abx/tests stealth-check/t_abx.py; \
+  git show --remerge-diff 8d4d3177 -- abx/tests stealth-check/t_abx.py               # tests-diff.txt, tests-diff-summary.txt
+python3 dev-skills/devel-workflow/scripts/gate.py c2-coder/verdict.json             # gate.txt
