@@ -563,8 +563,7 @@ class TabClosed(Exception):
 
 class Loading(TimeoutError):
     """A call on the page's session that Chrome left unanswered while the page still draws: once a navigation has
-    started, Chrome holds the page's calls until the new page commits, so a slow site looks like a hung page (#235).
-    Also a read of a page that has no url yet, as a new tab's before its first page arrives (#336)."""
+    started, Chrome holds the page's calls until the new page commits, so a slow site looks like a hung page (#235)."""
 
 
 class Crashed(TimeoutError):

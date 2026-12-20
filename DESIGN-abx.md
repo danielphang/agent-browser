@@ -117,10 +117,11 @@ dir adds a `warning:` line (`Run.check_profile`).
   before Baylands' 302). Adopt a new `type:"page"` target only if its `openerId` == current target (set even for rel=noopener
   [TESTED, evidence/04-review-r2/opener-check.txt]); never adopt orphans (another agent's window or a user tab). Adopt = attach, send focus
   emulation, settle there, then report `new tab: <url>`; the agent's current target becomes it. `<url>` is the URL
-  Chrome lists the tab at. Until the tab's first page arrives, Chrome shows an empty document there that reads as
-  about:blank, and it answers reads at once instead of holding them (#235 holds them only in a tab whose page has
-  committed). That document's history entry has no URL, so `Tab.location` gives "" (the act prints `url=?`), and
-  `snapshot` and `text` exit 1 `the page is still loading` (#336).
+  Chrome lists the tab at, or `?` when it lists "" (a tab a page script opened, #336). Until the tab's first page
+  arrives, Chrome shows an empty document there that reads as about:blank, and it answers reads at once instead of
+  holding them (#235 holds them only in a tab whose page has committed). That document's history entry has no URL, so
+  `Tab.location` gives "" (the act prints `url=?`), and `snapshot` and `text` exit 1 `the page is still loading, or
+  the link that opened this tab led to no page` (#336): a link answered with 204 No Content leaves the tab the same way.
   Between commands: `close()` saves as `seen` the page targets open when the command attached plus its current tab;
   the next command's `attach()` adopts a page not in `seen` whose `openerId` is the current target (a late
   `window.open`, #4/#33, or one opened while a non-act command such as `wait` ran, #34).

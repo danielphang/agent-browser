@@ -4377,16 +4377,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   Chrome's error page, and gives that entry's URL. A new tab whose first page has not arrived has an entry with no
   URL, so its url is "". The act then prints `url=? (page still loading; run snapshot)`. The `new tab:` line, and the
   `closed tab:` line of `back`, fall back to the URL Chrome listed the tab at when abx adopted it, which is the URL
-  the tab is loading. `snapshot` and `text` exit 1 with `error: the page is still loading …` when the url is "".
+  the tab is loading. Chrome lists a tab a page script opened at "" from the start, so there both lines print `?`, as
+  `url=?` does (fix wave rf1; in round r1 both lines named no URL). `snapshot` and `text` exit 1 when the url is "", with
+  `error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment;
+  abx back closes a tab a link opened`.
 - **Why.** Chrome answers reads in a new tab's empty first document at once. It holds them only in a tab whose page
   has committed (#235). On main, a click on a target=_blank link to a page its site sent after 20 s printed
   `new tab: about:blank` and `url=about:blank title=`, and the next snapshot printed `about:blank · `. abx's own fresh
   window, and a popup its opener wrote into, have the history entry about:blank, so they read as before.
 - **Changed behaviour.** A new tab whose link answers 204 No Content never commits a page, and Chrome keeps the same
-  empty document and history entry there. abx says that tab is still loading until the agent leaves it with `back` or
-  `open`; main said about:blank. `snapshot` and `text` now exit 1 "still loading" whenever the page's url stays
-  unreadable for 5 s. For `text` that includes a page Chrome holds for a pending navigation (#235), where main printed
-  `ok` and no text. `snapshot` already exited 1 there, from its AX read.
+  empty document and history entry there, so abx cannot tell it from a tab whose page is on its way. `snapshot` and
+  `text` there give the error above, which names both and says `abx back` closes the tab; main said about:blank, and
+  round r1 said only that the site had not answered yet. `snapshot` and `text` give that error whenever the page's url
+  stays unreadable for 5 s. For `text` that includes a page Chrome holds for a pending navigation (#235), where main
+  printed `ok` and no text. `snapshot` exits 1 there from its AX read, with the #235 message.
 - **Not a tell.** No new CDP method. `Page.getNavigationHistory` is on the allowlist, and Chrome answers it at once
   even while it holds the page's calls (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.txt`, G).
   abx now also sends it when a page reads as about:blank.
@@ -4394,6 +4398,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `Page.getNavigationHistory`, which the fix sends for `open about:blank`; that fake accepted only evals before.
   `test_slow_page.py` has a new case for `text` on a held page. Added lines need no ruling.
 - **Evidence.** `evidence/issues/336-newtab-about-blank/r1-coder/repro/main-vs-branch.txt` (summary of
-  `probe-main-pending.txt`, `probe-main-edges.txt` and `probe-branch.txt`), `r1-coder/red.txt` and
-  `r1-coder/red-text-held.txt`.
+  `probe-main-pending.txt`, `probe-main-edges.txt` and `probe-branch.txt`), `r1-coder/red.txt`,
+  `r1-coder/red-text-held.txt`, and for the script-opened tab and the 204 tab `r1-verifier/repro/vprobe-branch.txt`
+  and `rf1-coder/red.txt`.
 - **Undo.** Revert the #336 squash commit.

@@ -33,6 +33,8 @@ LOAD_ERROR_JS = ("location.protocol == 'chrome-error:' && "
                  "((document.querySelector('.error-code') || {}).textContent || 'unknown error').trim()")
 # Per-host notes the skill keeps (skills/browser/SKILL.md "Site notes"); an act points at the file once per agent+host.
 SITES = Path(__file__).resolve().parents[2] / "skills" / "browser" / "sites"
+NO_PAGE = ("the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a "
+           "moment; abx back closes a tab a link opened")
 
 
 async def doc_of(tab):
@@ -435,8 +437,9 @@ class Run:
 
     def remember(self, info):
         """The page `info` describes is the agent's tab from now on: the last snapshot's refs were for another page.
-        Its opener and url are kept for when it closes (#146)."""
-        self.state.update(targetId=info["targetId"], opener=info.get("openerId"), url=info["url"])
+        Its opener and url are kept for when it closes (#146); `?` for a url Chrome does not list, as for a tab a page
+        script opened whose page has not arrived (#336)."""
+        self.state.update(targetId=info["targetId"], opener=info.get("openerId"), url=info["url"] or "?")
         self.state.pop("snapshot", None)
 
     async def to_opener(self):
@@ -606,7 +609,7 @@ class Run:
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
         if not self.url:
-            raise Loading("no page to read yet")
+            raise Fail(NO_PAGE, shot=False)
         frames, trees, tabs = await self.read_frames(nodes)
         self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc}
         if frames:
@@ -620,7 +623,7 @@ class Run:
         """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text)."""
         self.url, _ = await self.tab.location()
         if not self.url:
-            raise Loading("no page to read yet")
+            raise Fail(NO_PAGE, shot=False)
         parts = [await self.tab.read(TEXT_JS, "")]
         for line, tab in await self.listed_frames():
             if inner := await tab.read(TEXT_JS, "", 0):
