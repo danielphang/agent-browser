@@ -1,0 +1,128 @@
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+commit caf4b711e0e0629dd3e048980fd3618b19af70d7
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:36:30 2026 -0800
+
+    test(shop): type the maximum price with --clear so a spin-button step cannot prefix it (#359)
+    
+    abx's type click can land on the Maximum price field's spin-up arrow, which
+    steps the empty number field to 1 before the keys; type then appends 150
+    and prints ok, leaving 1150 (finding V1, abx defect #412). --clear selects
+    all and deletes after the click, so check 258 reads the value it typed.
+    abx code stays out of this issue's scope; #412 tracks the abx fix.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index b7af6b6f..a1909764 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -2042,7 +2042,7 @@ def check_shop():
+         s3 = abx("snapshot")
+         ten = abx("click", ref(s3.out, "checkbox", "10") or "e0")
+         s4 = abx("snapshot")
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150")
++        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+         go = abx("click", ref(s4.out, "button", "Go") or "e0")
+         s5 = abx("snapshot")
+         sort = abx("select", ref(s5.out, "combobox", "Sort by") or "e0", "Price: low to high")
+
+$ git show --remerge-diff ea00e946 -- abx/tests stealth-check/t_abx.py
+commit ea00e946eb3f72f3e24d7f0c2a74a7b1327c9f07
+Merge: 9c6fb08e 2f200b32
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 05:17:55 2026 -0800
+
+    Merge origin/main into issue/359-shop-journey; shop checks move to 261-264
+    
+    Main appends the hidden date field check (#312) and two new-tab checks (#336)
+    to ALL_CHECKS at 258 to 260. The resolution keeps main's labels first, then the
+    shop's four, and moves check_shop's four check() indices from 258-261 to
+    261-264. DECISIONS.md keeps main's entries, then the shop's, and records the
+    renumbering for a verifier's ruling.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 544bc4cd..988fa6d5 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -685,7 +685,13 @@ ALL_CHECKS = [
+     "application then sends one GET for it with the reviewed values (#362)",
+     "wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the "
+     "Email line (invalid) and lists `This email is already registered` on the next line (#362)",
+-<<<<<<< 9c6fb08e (docs(shop): #359 r1 code review evidence)
++    "type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
++    "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page "
++    "sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
++    "new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` "
++    "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
++    "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
++    "`wait --text` for its text exits 0 with its url= line (#336)",
+     "shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 "
+     "in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` "
+     "Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between them read 60, 30, 20, "
+@@ -697,15 +703,6 @@ ALL_CHECKS = [
+     "URL; each row whose url differs from the row before it is a click, press or select (#359)",
+     "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
+     "probe-wide checks cover them (#359)",
+-=======
+-    "type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
+-    "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page "
+-    "sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
+-    "new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` "
+-    "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
+-    "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
+-    "`wait --text` for its text exits 0 with its url= line (#336)",
+->>>>>>> 2f200b32 (fix(click): a new tab whose page has not arrived is still loading, not about:blank (#336) (#414))
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2151,14 +2148,14 @@ def check_shop():
+                      "errors": [f"{' '.join(c.argv)}: {c.line1}" for c in cmds if c.code],
+                      "start": start, "n": len(cmds), "rows": log_rows(o, pick)})
+     want = [[60], [30], [20], [20], [16], [12], [12], [12]]
+-    check(ALL_CHECKS[258], all(r["exits"] == [0] * 19 and r["counts"] == want
++    check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
+                                and r["url"] == f"{BASE}/shop/product.html?id=37" for r in runs),
+           f"runs={[{k: r[k] for k in ('exits', 'counts', 'url', 'errors')} for r in runs]}", "#359 shop journey")
+     held = carts()
+     s = abx("snapshot")
+     size = abx("select", ref(s.out, "combobox", "Size") or "e0", "10")
+     add = abx("click", ref(s.out, "button", "Add to cart") or "e0")
+-    check(ALL_CHECKS[259], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
++    check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+           and carts() == ["/shop/cart.html?product=37&size=10"],
+           f"before Add to cart={held} exits={[s.code, size.code, add.code]} after={carts()}", "#359 shop journey")
+ 
+@@ -2169,7 +2166,7 @@ def check_shop():
+         return {"rows": len(rows), "first": rows[0]["command"] if rows else None, "opens": opens, "moves": moves}
+ 
+     acts = [by_acts(r) for r in runs]
+-    check(ALL_CHECKS[260], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
++    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+                                and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
+                                for a, r in zip(acts, runs)),
+           f"runs={acts}", "#359 shop journey")
+@@ -2179,7 +2176,7 @@ def check_shop():
+         return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
+ 
+     loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
+-    check(ALL_CHECKS[261], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
++    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
+ 
+ 
+
+$ git log --merges --oneline cab03eb7..HEAD
+ea00e946 Merge origin/main into issue/359-shop-journey; shop checks move to 261-264
+
+$ git diff --stat origin/main HEAD -- abx stealth-check/server.py stealth-check/t_abx.py
+ stealth-check/t_abx.py | 91 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 91 insertions(+)
+$ git diff origin/main HEAD -- stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+origin/main=2f200b32d2e3f6eb842f0cd29848b1da93e987a0
