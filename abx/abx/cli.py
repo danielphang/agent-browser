@@ -425,11 +425,13 @@ class Run:
         await self.settle()
 
     async def switch_to(self, tid, announce=True):
+        """Make `tid` the agent's tab. `new tab:` names its page's url, or while its first page has not arrived the url
+        Chrome lists the tab at, which is the one it is loading (#336)."""
         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), self.tab.mouse)
         self.remember(next(t for t in infos if t["targetId"] == tid))
         if announce:
-            self.lines.append(f"new tab: {(await self.tab.location())[0]}")
+            self.lines.append(f"new tab: {(await self.tab.location())[0] or self.state['url']}")
 
     def remember(self, info):
         """The page `info` describes is the agent's tab from now on: the last snapshot's refs were for another page.
@@ -603,6 +605,8 @@ class Run:
         doc = await doc_of(self.tab)
         nodes = (await self.tab.send("Accessibility.getFullAXTree"))["nodes"]
         self.url, title = await self.tab.location()
+        if not self.url:
+            raise Loading("no page to read yet")
         frames, trees, tabs = await self.read_frames(nodes)
         self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc}
         if frames:
@@ -615,6 +619,8 @@ class Run:
     async def cmd_text(self):
         """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text)."""
         self.url, _ = await self.tab.location()
+        if not self.url:
+            raise Loading("no page to read yet")
         parts = [await self.tab.read(TEXT_JS, "")]
         for line, tab in await self.listed_frames():
             if inner := await tab.read(TEXT_JS, "", 0):
@@ -871,7 +877,7 @@ class Run:
         opener = next((t.get("openerId") for t in infos if t["targetId"] == self.tab.target_id), None)
         if not any(t["targetId"] == opener and t["type"] == "page" for t in infos):
             raise Fail("no previous page in this tab")
-        closed, front = (await self.tab.location())[0], chrome.frontmost()
+        closed, front = (await self.tab.location())[0] or self.state.get("url", "?"), chrome.frontmost()
         try:
             # Page.close runs the page's beforeunload first, as Cmd+W does; a browser-side close skips it (V106-1)
             await self.tab.send("Page.close")

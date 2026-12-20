@@ -180,7 +180,8 @@ the user to check the download in the agent window). A link that downloads throu
 saves the file with no `download:` line and the same `url=`: don't click it again; ask the user to check their
 downloads. `url=? (page still loading; run
 snapshot)` replaces the url line when the page was still loading after the action (a site that takes over 15 s to
-answer makes the act take that long too) — the action itself happened; don't repeat it, just snapshot.
+answer makes the act take that long too; after a click that opened a new tab, the act does not wait for that tab's
+page, and `new tab:` names the URL it is loading) — the action itself happened; don't repeat it, just snapshot.
 
 ## Commands
 

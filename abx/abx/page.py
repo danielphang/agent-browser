@@ -563,7 +563,8 @@ class TabClosed(Exception):
 
 class Loading(TimeoutError):
     """A call on the page's session that Chrome left unanswered while the page still draws: once a navigation has
-    started, Chrome holds the page's calls until the new page commits, so a slow site looks like a hung page (#235)."""
+    started, Chrome holds the page's calls until the new page commits, so a slow site looks like a hung page (#235).
+    Also a read of a page that has no url yet, as a new tab's before its first page arrives (#336)."""
 
 
 class Crashed(TimeoutError):
@@ -670,9 +671,11 @@ class Tab:
 
     async def location(self):
         """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
-        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain."""
+        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain. A tab
+        whose first page has not arrived reads as about:blank (Chrome answers there instead of holding the read) and
+        its history entry has no URL yet, so its url is "", as on a page still loading (#336)."""
         url, title = await self.read("[location.href, document.title]", ["", ""])
-        if url.startswith("chrome-error:"):
+        if url.startswith("chrome-error:") or url == "about:blank":
             h = await self.send("Page.getNavigationHistory")
             url = h["entries"][h["currentIndex"]]["url"]
         return [url, title]
