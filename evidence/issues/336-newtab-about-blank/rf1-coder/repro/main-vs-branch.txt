@@ -1,0 +1,93 @@
+# vprobe main (b9638e64) vs branch (37c6978d): cases jsopen,nocontent,blank,aboutblank,fresh
+# dropped before the diff: timings, tree line, run dir, ref numbers, empty lines, and uv's venv/build lines (uv printed them on main only: the probe ran under the branch's uv project, and main's tree is another)
+# diff -u main branch
+--- main
++++ branch
+@@ -11,21 +11,20 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: ?
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/jsopen · /jsopen
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
++$ abx text  [exit 1]
++error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: ?
+ url=SITE/jsopen title=/jsopen
+ $ abx snapshot  [exit 0]
+ ok
+@@ -45,21 +44,20 @@
+   [server] GET /204
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/204
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/nocontent · /nocontent
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
++$ abx text  [exit 1]
++error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: SITE/204
+ url=SITE/nocontent title=/nocontent
+ $ abx snapshot  [exit 0]
+ ok
+@@ -79,21 +77,20 @@
+   [server] GET /slow20
+ $ abx click e5  [exit 0]
+ ok
+-new tab: about:blank
+-url=about:blank title=
++new tab: SITE/slow20
++url=? (page still loading; run snapshot)
+   [raw after click] target url='' title=''; history currentIndex=0 entries=['']
+ $ abx tabs  [exit 0]
+ ok
+ - SITE/blank · /blank
+   -  ·  (current)
+-$ abx snapshot  [exit 0]
+-ok
+-about:blank · 
+-$ abx text  [exit 0]
+-ok
++$ abx snapshot  [exit 1]
++error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
++$ abx text  [exit 1]
++error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment; abx back closes a tab a link opened
+ $ abx back  [exit 0]
+ ok
+-closed tab: about:blank
++closed tab: SITE/slow20
+ url=SITE/blank title=/blank
+ $ abx snapshot  [exit 0]
+ ok
+# diff exit=1 (1 = outputs differ; every hunk above is a difference)
