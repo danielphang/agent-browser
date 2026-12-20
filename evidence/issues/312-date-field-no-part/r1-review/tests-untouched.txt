@@ -1,0 +1,73 @@
+$ git log -p --first-parent --no-merges d9a47551..HEAD -- abx/tests stealth-check/t_abx.py
+commit 24d7486d4ad741fbbddff01ada0fdfa1ee34be8b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:00:40 2026 -0800
+
+    test(#312): the hidden-field case names its main-vs-branch evidence
+    
+    Docstring only: a field inside a 0 px tall box is not hidden by
+    STYLE_JS (it reads the field's own box), so the case names opacity 0
+    and a 0 px tall field.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index 62ed20bd..b4a2b5e6 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -387,8 +387,9 @@ def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monke
+ 
+ 
+ def test_hidden_date_field_is_refused_as_hidden(monkeypatch, tmp_path):
+-    """A date field the page hides as a whole (opacity 0, or inside a box 0 px tall) hides its parts too. `type` names
+-    the field hidden, as `click` does and as main did, before any input."""
++    """A date field the page hides as a whole (opacity 0, or 0 px tall) hides its parts too. `type` names the field
++    hidden, as `click` does and as main did (evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt,
++    Gone date), before any input."""
+     cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
+     with pytest.raises(cli.Fail) as e:
+         run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+
+commit 82d1f02b9eb2225aee8f69b2dada58137fad2b65
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 00:27:07 2026 -0800
+
+    fix(type): a date field the page hides as a whole keeps its hidden refusal (#312)
+    
+    The no-part refusal applies only to a shown field. A hidden field goes
+    on to the click's 'not clickable (hidden)', as on main. The added test
+    covers it.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index cf9a04d5..62ed20bd 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -386,6 +386,16 @@ def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monke
+     assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+ 
+ 
++def test_hidden_date_field_is_refused_as_hidden(monkeypatch, tmp_path):
++    """A date field the page hides as a whole (opacity 0, or inside a box 0 px tall) hides its parts too. `type` names
++    the field hidden, as `click` does and as main did, before any input."""
++    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
++    with pytest.raises(cli.Fail) as e:
++        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
++    assert str(e.value) == "not clickable (hidden)"
++    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
++
++
+ class SpinbuttonDateFieldCDP(DateFieldCDP):
+     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+$ git diff --stat d9a47551 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_type.py | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+$ git diff -U0 d9a47551 HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]' (removed lines)
+grep-exit=1 (1 = no removed line)
+$ git log --merges origin/main..HEAD
+$ added lines in abx/abx matching send("Method")
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py
