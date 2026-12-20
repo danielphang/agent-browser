@@ -416,6 +416,114 @@ def test_press_with_shift_alone_keeps_the_text(spec, text):
     assert down["type"] == "keyDown" and down["text"] == text and down["modifiers"] == 8
 
 
+# #360: one printable character, alone or after modifiers, goes on its US-keyboard key with Shift held when the
+# character needs it. With Shift in the chord a key reports its shifted character, as on a real keyboard; after Meta,
+# Control or Alt a letter names its key (Meta+K is Cmd+K). Delete is a named key. Eight chords Chrome keeps for itself
+# are refused before anything is sent.
+def _sent(spec):
+    return [(e["type"], e["key"], e["code"], e["windowsVirtualKeyCode"], e["modifiers"], e.get("text"))
+            for e in human.press_key_events(spec)]
+
+
+SHIFT_DOWN, SHIFT_UP = ("rawKeyDown", "Shift", "ShiftLeft", 16, 8, None), ("keyUp", "Shift", "ShiftLeft", 16, 0, None)
+
+
+@pytest.mark.parametrize("spec, sent", [
+    ("/", [("keyDown", "/", "Slash", 191, 0, "/"), ("keyUp", "/", "Slash", 191, 0, None)]),
+    ("k", [("keyDown", "k", "KeyK", 75, 0, "k"), ("keyUp", "k", "KeyK", 75, 0, None)]),
+    ("?", [SHIFT_DOWN, ("keyDown", "?", "Slash", 191, 8, "?"), ("keyUp", "?", "Slash", 191, 8, None), SHIFT_UP]),
+    ("K", [SHIFT_DOWN, ("keyDown", "K", "KeyK", 75, 8, "K"), ("keyUp", "K", "KeyK", 75, 8, None), SHIFT_UP]),
+    ("+", [SHIFT_DOWN, ("keyDown", "+", "Equal", 187, 8, "+"), ("keyUp", "+", "Equal", 187, 8, None), SHIFT_UP]),
+    ("Delete", [("rawKeyDown", "Delete", "Delete", 46, 0, None), ("keyUp", "Delete", "Delete", 46, 0, None)]),
+    ("Meta+k", [("rawKeyDown", "Meta", "MetaLeft", 91, 4, None), ("rawKeyDown", "k", "KeyK", 75, 4, None),
+                ("keyUp", "k", "KeyK", 75, 4, None), ("keyUp", "Meta", "MetaLeft", 91, 0, None)]),
+    ("Control+Shift+T", [("rawKeyDown", "Control", "ControlLeft", 17, 2, None),
+                         ("rawKeyDown", "Shift", "ShiftLeft", 16, 10, None), ("rawKeyDown", "T", "KeyT", 84, 10, None),
+                         ("keyUp", "T", "KeyT", 84, 10, None), ("keyUp", "Shift", "ShiftLeft", 16, 2, None),
+                         ("keyUp", "Control", "ControlLeft", 17, 0, None)]),
+    ("Meta++", [("rawKeyDown", "Meta", "MetaLeft", 91, 4, None), ("rawKeyDown", "Shift", "ShiftLeft", 16, 12, None),
+                ("rawKeyDown", "+", "Equal", 187, 12, None), ("keyUp", "+", "Equal", 187, 12, None),
+                ("keyUp", "Shift", "ShiftLeft", 16, 4, None), ("keyUp", "Meta", "MetaLeft", 91, 0, None)]),
+])
+def test_press_printable_characters_and_delete(spec, sent):
+    assert _sent(spec) == sent
+
+
+@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                        ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                        ("Shift+1", "!"), ("Shift+?", "?")])
+def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+    assert _sent(spec) == _sent(same)
+
+
+@pytest.mark.parametrize("spec", ["Meta+k", "Meta+K", "Control+Shift+T", "Alt+a", "Meta+?", "Control+/", "Meta+Delete"])
+def test_press_character_chord_with_meta_control_or_alt_sends_no_text(spec):
+    ev = human.press_key_events(spec)
+    assert not any("text" in e for e in ev)
+    assert {e["type"] for e in ev} == {"rawKeyDown", "keyUp"}
+
+
+@pytest.mark.parametrize("spec", ["/", "?", "k", "Delete", "Meta+k", "Meta+b", "Meta+i", "Control+Shift+T",
+                                  "Shift+Delete", "Alt+Delete", "Meta+Delete"])
+def test_press_new_keys_send_no_editing_command(spec):
+    assert not any("commands" in e for e in human.press_key_events(spec))
+
+
+def test_press_meta_a_sends_the_select_all_that_type_clear_sends():
+    assert human.press_key_events("Meta+a")[1] == human.clear_key_events()[1]
+
+
+RESERVED = ["Meta+T", "Meta+W", "Meta+L", "Meta+N", "Meta+Q", "Meta+R", "Meta+Shift+T", "Meta+,"]
+
+
+@pytest.mark.parametrize("spec", RESERVED + ["Meta+t", "Meta+w", "Meta+l", "Meta+n", "Meta+q", "Meta+r",
+                                             "Meta+Shift+t", "Shift+Meta+T"])
+def test_press_refuses_browser_shortcuts_as_a_usage_error(spec, capsys):
+    from abx import cli
+    with pytest.raises(ValueError):
+        human.press_key_events(spec)
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "browser shortcut" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("spec", ["Meta+k", "Meta+b", "Meta+i", "Control+t", "Control+w", "Alt+t", "Meta+Shift+k", "/",
+                                  "Delete"])
+def test_cli_accepts_page_shortcuts(spec):
+    from abx import cli
+    assert cli.parser().parse_args(["press", spec]).key == spec
+
+
+@pytest.mark.parametrize("bad", ["Foo", "Meta+Foo", "Meta+", "comma", "ab", "Hyper+k", "F1"])
+def test_cli_refuses_unknown_keys(bad, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", bad])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
+                                  "Meta+Meta+ArrowUp"])
+def test_cli_refuses_a_repeated_modifier(spec, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+    from abx import cli
+    with pytest.raises(SystemExit) as e:
+        cli.parser().parse_args(["press", spec])
+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
+def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
+    assert human.press_key_events(ch) == human.char_key_events(ch)
+
+
 def test_clear_sequence_select_all_without_text():
     ev = human.clear_key_events()
     assert ev[0]["code"] == "MetaLeft" and ev[0]["type"] in ("keyDown", "rawKeyDown") and ev[0].get("modifiers") == 4

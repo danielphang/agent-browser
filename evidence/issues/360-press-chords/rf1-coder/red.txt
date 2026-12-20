@@ -1,0 +1,61 @@
+$ cd abx && uv run pytest -q tests/test_human.py -k 'no_key_types'   (HEAD 45b67164 + the new tests, human.py unchanged)
+FFFF...                                                                  [100%]
+=================================== FAILURES ===================================
+_____ test_cli_refuses_a_modifier_on_a_character_no_key_types[Meta+\u6f22] _____
+
+spec = 'Meta+漢', capsys = <_pytest.capture.CaptureFixture object at 0x107154ad0>
+
+    @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+    def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+        from abx import cli
+>       with pytest.raises(SystemExit) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests/test_human.py:508: Failed
+____ test_cli_refuses_a_modifier_on_a_character_no_key_types[Shift+\u6f22] _____
+
+spec = 'Shift+漢'
+capsys = <_pytest.capture.CaptureFixture object at 0x107202990>
+
+    @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+    def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+        from abx import cli
+>       with pytest.raises(SystemExit) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests/test_human.py:508: Failed
+_ test_cli_refuses_a_modifier_on_a_character_no_key_types[Control+\U0001f600] __
+
+spec = 'Control+😀'
+capsys = <_pytest.capture.CaptureFixture object at 0x107203110>
+
+    @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+    def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+        from abx import cli
+>       with pytest.raises(SystemExit) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests/test_human.py:508: Failed
+______ test_cli_refuses_a_modifier_on_a_character_no_key_types[Alt+\xa0] _______
+
+spec = 'Alt+\xa0'
+capsys = <_pytest.capture.CaptureFixture object at 0x1071fe190>
+
+    @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+    def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+        from abx import cli
+>       with pytest.raises(SystemExit) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests/test_human.py:508: Failed
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_cli_refuses_a_modifier_on_a_character_no_key_types[Meta+\u6f22]
+FAILED tests/test_human.py::test_cli_refuses_a_modifier_on_a_character_no_key_types[Shift+\u6f22]
+FAILED tests/test_human.py::test_cli_refuses_a_modifier_on_a_character_no_key_types[Control+\U0001f600]
+FAILED tests/test_human.py::test_cli_refuses_a_modifier_on_a_character_no_key_types[Alt+\xa0]
+4 failed, 3 passed, 187 deselected in 0.10s
+exit 1

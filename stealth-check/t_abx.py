@@ -640,6 +640,13 @@ ALL_CHECKS = [
     "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
     "change in #saved, 3 of 3 fresh loads per switch (#363)",
     "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+    "press: on shortcuts.html the page sees `k`, `?`, `/`, `Meta+k`, `Delete` and `Control+Shift+T` with the expected "
+    "key, code and keyCode, `?` wrapped in Shift, a keypress for `k` and none for the Meta and Control chords (#360)",
+    "press: with nothing focused, `/` focuses the empty search box, `?` opens the help, `Meta+k` opens the palette (a "
+    "dialog in the snapshot) and `Delete` removes the selected row; `Meta+b` and `Meta+i` bold and italicise a word "
+    "selected in the editor (#360)",
+    "press: the eight browser shortcuts (Meta+T, Meta+W, Meta+L, Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+,), their "
+    "lowercase forms and the unknown key `Foo` each exit 2 and send nothing: the page sees no keydown (#360)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1763,6 +1770,72 @@ def check_settings():
     check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
           f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
           "#363 settings journey")
+
+
+def check_shortcuts():
+    """#360: shortcuts.html's status line shows the events of the last chord, what has focus, what the search box holds,
+    whether the palette and the help are open, the list's rows and the editor's bold and italic text."""
+    fields = ("chord", "focus", "search", "palette", "help", "rows", "bold", "italic")
+
+    def status():
+        m = re.search(r"chord=(\S*) focus=(\S*) search=(\S*) palette=(\S+) help=(\S+) rows=(\S*) bold=(\S*) "
+                      r"italic=(\S*) end", abx("text").out)
+        return dict(zip(fields, m.groups())) if m else {}
+
+    want = {"k": ["keydown:k:KeyK:75", "keyup:k:KeyK:75"],
+            "?": ["keydown:Shift:ShiftLeft:16@1+shift", "keydown:?:Slash:191+shift", "keyup:?:Slash:191+shift",
+                  "keyup:Shift:ShiftLeft:16@1"],
+            "/": ["keydown:/:Slash:191", "keyup:/:Slash:191"],
+            "Meta+k": ["keydown:Meta:MetaLeft:91@1+meta", "keydown:k:KeyK:75+meta", "keyup:k:KeyK:75+meta",
+                       "keyup:Meta:MetaLeft:91@1"],
+            "Delete": ["keydown:Delete:Delete:46", "keyup:Delete:Delete:46"],
+            "Control+Shift+T": ["keydown:Control:ControlLeft:17@1+ctrl", "keydown:Shift:ShiftLeft:16@1+ctrl+shift",
+                                "keydown:T:KeyT:84+ctrl+shift", "keyup:T:KeyT:84+ctrl+shift",
+                                "keyup:Shift:ShiftLeft:16@1+ctrl", "keyup:Control:ControlLeft:17@1"]}
+    o = abx("open", BASE + "/shortcuts.html?tag=sc-keys")
+    got = {}
+    for spec in want:
+        p = abx("press", spec)
+        got[spec] = [p.code, status().get("chord", "").split(",")]
+    keys = {s: [t for t in c if not t.startswith("keypress:")] for s, (_, c) in got.items()}
+    presses = {s: [t for t in c if t.startswith("keypress:")] for s, (_, c) in got.items()}
+    check(ALL_CHECKS[237], o.code == 0 and all(code == 0 for code, _ in got.values()) and keys == want
+          and presses["k"] and not presses["Meta+k"] and not presses["Control+Shift+T"],
+          f"open exit={o.code} got={got}", "abx press; #360")
+
+    def journey(tag, spec):
+        o = abx("open", f"{BASE}/shortcuts.html?tag=sc-{tag}")
+        before = status()
+        p = abx("press", spec)
+        return dict(status(), before=before.get("focus"), exits=[o.code, p.code])
+
+    slash, help_, palette = journey("slash", "/"), journey("help", "?"), journey("palette", "Meta+k")
+    d = abx("snapshot")
+    dialog = bool(re.search(r'^\s*- dialog "Command palette"', d.out, re.M))
+    delete = journey("delete", "Delete")
+    s = abx("snapshot")
+    t = abx("type", ref(s.out, "textbox", "Editor") or "e0", "hello")
+    edits = [abx("press", k) for k in ("Meta+Shift+ArrowLeft", "Meta+b", "Meta+i")]
+    editor = dict(status(), exits=[s.code, t.code] + [e.code for e in edits])
+    runs = {"/": slash, "?": help_, "Meta+k": palette, "Delete": delete}
+    check(ALL_CHECKS[238], all(r["exits"] == [0, 0] and r["before"] == "body" for r in runs.values())
+          and slash.get("focus") == "search" and slash.get("search") == "" and help_.get("help") == "open"
+          and palette.get("palette") == "open" and d.code == 0 and dialog
+          and delete.get("rows") == "Inbox|Sent" and editor["exits"] == [0] * 5
+          and editor.get("bold") == "hello" and editor.get("italic") == "hello",
+          f"runs={runs} palette dialog in snapshot={dialog} editor={editor}", "abx press; #360")
+
+    o = abx("open", BASE + "/shortcuts.html?tag=sc-refused")
+    refused = {}
+    for spec in ("Meta+T", "Meta+W", "Meta+L", "Meta+N", "Meta+Q", "Meta+R", "Meta+Shift+T", "Meta+,", "Meta+t",
+                 "Meta+w", "Meta+l", "Meta+n", "Meta+q", "Meta+r", "Meta+Shift+t", "Foo"):
+        r = abx("press", spec)
+        refused[spec] = [r.code, (r.err.strip().splitlines() or [""])[-1][-90:], len(keys_in(r))]
+    after = status()
+    check(ALL_CHECKS[239], o.code == 0 and all(c == 2 and n == 0 for c, _, n in refused.values())
+          and all("browser shortcut" in m for s, (_, m, _) in refused.items() if s != "Foo")
+          and "unknown key" in refused["Foo"][1] and after.get("chord") == "",
+          f"open exit={o.code} refused={refused} page chord after={after.get('chord')!r}", "abx press; #360")
 
 
 def check_tabs():
@@ -3095,6 +3168,7 @@ def run_checks():
     check_type_settle()
     check_range_thumb()
     check_settings()
+    check_shortcuts()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

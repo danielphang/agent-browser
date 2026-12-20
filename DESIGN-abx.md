@@ -324,13 +324,21 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
   shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
   about 1.5 s per `type` (DECISIONS.md, #345).
-- `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, ArrowUp/Down/Left/Right, PageDown/Up,
-  Home, End, Space; optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then settle. As Chrome on a Mac sends a
-  chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands macOS binds to it
-  (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home, End, PageUp,
-  PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink ignores a Cmd
-  chord; Enter and Space carry `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no text (no
-  `keypress`).
+- `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, Delete (`code:"Delete"`, keyCode 46), ArrowUp/Down/Left/Right, PageDown/Up,
+  Home, End, Space, or one printable character (#360); optional `Shift+`/`Meta+`/`Alt+`/`Control+` prefixes. Then
+  settle. A character goes on the key `human.key_for_char` gives it (the US-layout table `type` uses), with ShiftLeft
+  added after the written modifiers when the character needs Shift; with Shift in the chord the key reports its
+  shifted character (`Shift+/` is `?`), and after Meta, Control or Alt a letter names its key, lowercase unless Shift
+  is in the chord (`Meta+K` is Cmd+K). A repeated modifier (`Meta+Meta+T`), and a modifier on a character
+  `key_for_char` puts on no key (code "", such as `Meta+漢`), are `unknown key`. The chord's name, its modifiers in
+  Shift, Control, Alt, Meta order then the main key's `code` (`Meta+KeyA`), keys both tables below. Eight chords in `human._RESERVED` (Meta+T, Meta+W, Meta+L,
+  Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+comma) are refused as a usage error (exit 2) before anything is sent.
+  As Chrome on a Mac sends a chord (#169, TELLS C19): the main key's down carries `commands`, the editing commands
+  macOS binds to it (`human._MAC_COMMANDS`: Playwright's `macEditingCommands` rows for Backspace, the arrows, Home,
+  End, PageUp, PageDown, `insert*` dropped; `type --clear` takes its `selectAll` from there), without which Blink
+  ignores a Cmd chord; the main key carries `text` only with no modifier but Shift, otherwise a `rawKeyDown` with no
+  text (no `keypress`). #360 adds no row: Delete and the printable characters send no editing command, except
+  `Meta+a`, which sends the `Meta+KeyA` row's `selectAll`.
 - `abx scroll <down|up> [px]` → wheel steps. Where `hover` left the pointer (agent state `"hovered"`, the point it
   saved, still equal to `"mouse"`) on a document that has seen it there, from that point with no move, so a list in
   its own pane that was hovered is what scrolls (#288). Only when a wheel there scrolls a pane, a container of the

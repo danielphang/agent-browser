@@ -4038,3 +4038,88 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   names, each used once (`r2-verifier/check-ids.txt`). The unit suite passes 919 and both pairs pass in the full
   `t_abx.py` run at 503c3243 (`r2-verifier/unit.txt`, `r2-verifier/integration.txt` lines 136-137 and 175-176).
 - **Undo.** Revert the #363 squash commit.
+
+## #360: how `press` reads a character chord, and which chords it refuses (2026-12-19, #360, burn-down loop 5, r1 coder)
+- **What.** (1) After Meta, Control or Alt a letter names its key: `Meta+K` sends Cmd with the K key (`key` "k"),
+  and Shift comes only from `Shift+` in the chord. A lone `K` or `?` is pressed with Shift, as `type` types it. With
+  Shift in the chord a key reports its shifted character: `Shift+k` sends `K`, `Shift+/` sends `?`. (2) The chord
+  name that keys `human._MAC_COMMANDS` and `human._RESERVED` ends in the main key's `code` (`Meta+KeyA`), so
+  `press Meta+a` sends the `selectAll` that `type --clear` sends. No row is added. (3) `_RESERVED` holds the issue's
+  eight chords and nothing else: Cmd+Shift+W, Cmd+Shift+N and Cmd+1 go out. (4) A `+` with nothing after it is the
+  key itself (`+`, `Meta++`). (5) Delete sends no editing command.
+- **Why.** (1) The issue lists `Meta+T` and `Meta+Shift+T` as two different chords, which holds only when a letter's
+  case after Meta says nothing about Shift. If a capital letter added Shift there, `Meta+W` would send Cmd+Shift+W
+  and `Meta+A` Cmd+Shift+A. (2) One chord name serves both tables, and Cmd+A selects all in a Mac text field.
+  (3) On a throwaway Chrome with the screen locked, raw `Input.dispatchKeyEvent` chords Cmd+T, Cmd+N, Cmd+R,
+  Cmd+Shift+T, Cmd+1, Cmd+Shift+W and Cmd+W left the tab list as it was, and the page saw each keydown and keyup;
+  after Cmd+R the page still showed the chord, so it had not reloaded. The refusal guards against something that did
+  not happen here, so the list stays as the issue wrote it. (4) The issue asks for any one printable character, and
+  splitting on every `+` cannot express `+`. (5) The issue asks for no new editing command. With the caret between
+  `a` and `b` in `abc`, `press Delete` left `ac`, so Delete deletes forward in a text field without one.
+- **Test change, awaiting the r1 verifier's ruling.** After tests commit 33361a38, commit c460f8c4 changes one line
+  of `abx/tests/test_human.py`: the pair (`Meta+Shift+t`, `Meta+Shift+T`) in
+  `test_press_letter_case_and_shift_follow_the_keyboard` becomes (`Meta+Shift+k`, `Meta+Shift+K`). Meta+Shift+T is
+  one of the eight refused chords, so both sides of the first pair raised (`r1-coder/wrong-test-pair.txt`).
+  `test_press_refuses_browser_shortcuts_as_a_usage_error` still covers `Meta+Shift+t` and `Meta+Shift+T`.
+- **Evidence.** `evidence/issues/360-press-chords/r1-coder/chord-reach.txt` (both measurements; the script is
+  `chord_reach.py` beside it), `r1-coder/green-check.txt`, `r1-coder/unit.txt`.
+- **Undo.** (1) Drop the `name.lower()` step in `human.press_key_events`, so a capital letter adds Shift in every
+  chord, and refuse the Shift forms of the reserved letters. (3) Add chords to `human._RESERVED`. Or revert the #360
+  squash commit.
+
+## Ruling: the #360 coder's changed line in abx/tests/test_human.py (2026-12-19, #360, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 33361a38, commit c460f8c4 changes one line of `abx/tests/test_human.py`: in
+  `test_press_letter_case_and_shift_follow_the_keyboard` the pair (`Meta+Shift+t`, `Meta+Shift+T`) becomes
+  (`Meta+Shift+k`, `Meta+Shift+K`). No other test line is removed or changed after 33361a38, and the branch has no
+  merge commit (`evidence/issues/360-press-chords/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The issue lists Meta+Shift+T among the eight chords `press` refuses, and the same tests commit
+  asserts that refusal for `Meta+Shift+t` and `Meta+Shift+T` in
+  `test_press_refuses_browser_shortcuts_as_a_usage_error`. At the branch code both sides of the old pair raise
+  `ValueError: … is a browser shortcut`, so the old line could not pass without breaking the refusal. The new pair
+  asserts the same rule (after Meta a letter's case adds nothing; Shift in the chord gives the capital) on K, which no
+  refused chord uses: both sides send Meta, Shift, `K`/KeyK with modifiers 12 (`r1-verifier/test-change-ruling.txt`).
+  The refusal case keeps both spellings. The unit suite passes 987 at b8affacf (`r1-verifier/unit.txt`).
+- **Undo.** Revert c460f8c4 (the test then errors on both sides of the pair).
+
+## #360 fix wave 1: a modifier on a character with no key is refused; Option with a character stays, as a residual (2026-12-19, #360, burn-down loop 5, rf1 coder)
+- **What.** (1) `human.press_key_events` raises `unknown key` when the chord has a modifier and `key_for_char`
+  gives the character no key (code ""): `Meta+漢`, `Shift+漢`, `Control+😀` and `Alt+` a no-break space exit 2.
+  A lone `漢` still sends what `type` sends. (2) `Alt` with a character keeps sending the key's own character as
+  `key` (`Alt+a` sends `a`) and no text. TELLS C19 records that a Mac types another character with Option
+  (Option+a types `å`), and that the `key` a Mac reports for Option and Cmd+Shift character chords is unmeasured (#224).
+- **Why.** (1) The r1 verifier found that `Meta+漢` went out as a keydown with metaKey, code "" and keyCode 0,
+  which no keyboard produces (finding RV1-2; `evidence/issues/360-press-chords/rf1-coder/repro-before.txt`).
+  (2) The r1 verifier found the Option+character `key` value missing from C19 (finding RV1-1), not measured on a
+  real keyboard. Refusing `Alt` with a character would contradict the issue ("one printable character, alone or
+  with modifiers"; "a chord with Meta, Control or Alt sends no text") and turn three cases of tests commit
+  33361a38 red (`Alt+a`, `Alt+B`, `Alt+t`; `rf1-coder/alt-character-tests.txt`), and only a verifier can rule on a
+  changed test line. The C19 residual is the smaller of the two fixes the verifier proposed, and C19 records
+  Option+Space the same way.
+- **Evidence.** `evidence/issues/360-press-chords/rf1-coder/repro-before.txt`, `repro-after.txt`, `red.txt`,
+  `unit.txt`.
+- **Undo.** (1) Delete the two lines after `key_for_char` in `press_key_events`. (2) To refuse `Alt` with a
+  character instead, raise `unknown key` when `"Alt" in mods` on the character branch, and have a verifier rule on
+  the three test cases above.
+
+## #360 review fix wave 1: `press` refuses a chord that repeats a modifier (2026-12-19, #360, burn-down loop 5, rvf1 coder)
+- **What.** `human.press_key_events` raises `unknown key` when a chord names a modifier twice. `Meta+Meta+T`,
+  `Shift+Shift+k` and `Meta+Meta+ArrowUp` exit 2 and send nothing. On `origin/main`, `Meta+Meta+ArrowUp` and
+  `Shift+Shift+Tab` sent the modifier's keydown twice with no keyup between them.
+- **Why.** The code review found that `Meta+Meta+T` got past `human._RESERVED` and went out as Cmd+T (finding RR1-1;
+  `evidence/issues/360-press-chords/r1-review/repeated-modifier.txt`). The chord's name kept the modifiers as
+  written (`Meta+Meta+KeyT`), and that name is in neither table. The reviewer proposed this one-condition fix.
+- **Evidence.** `evidence/issues/360-press-chords/rvf1-coder/repro-before.txt`, `repro-after.txt`, `red.txt`,
+  `unit.txt`, `old-keys-same.txt`.
+- **Undo.** Drop `len(set(mods)) < len(mods) or` from the first check in `press_key_events`, and delete
+  `test_cli_refuses_a_repeated_modifier`.
+
+## #360 gatekeeper: merged with three nits deferred to #401 (2026-12-19, #360, burn-down loop 5, gatekeeper)
+- **What.** PR #400 merges with three nits open: RV1-3 (after Meta an accented capital adds Shift), RR2-1
+  (DESIGN-abx.md's "both tables below") and RR1-2 (the TELLS C19 status cell cites only the #169 run). Follow-up
+  issue #401 holds each one's claim, evidence path and suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and a fix wave for three doc nits would cost another verify and review round.
+- **Evidence.** `evidence/issues/360-press-chords/gates.txt`, `rebased-tests.txt`, `r2-review/verdict.json`,
+  `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the three nits under #401.

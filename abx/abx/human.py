@@ -1,8 +1,10 @@
 """Human-like input shapes: pointer paths, key events and timings, wheel steps. Pure (no I/O); ms and CSS px."""
 import math
+import re
 import unicodedata
 
 _SHIFTED = dict(zip('~!@#$%^&*()_+{}|:"<>?', "`1234567890-=[]\\;',./"))
+_SHIFT_OF = {base: shifted for shifted, base in _SHIFTED.items()}
 _PUNCT = {"`": ("Backquote", 192), "-": ("Minus", 189), "=": ("Equal", 187), "[": ("BracketLeft", 219),
           "]": ("BracketRight", 221), "\\": ("Backslash", 220), ";": ("Semicolon", 186), "'": ("Quote", 222),
           ",": ("Comma", 188), ".": ("Period", 190), "/": ("Slash", 191), " ": ("Space", 32)}
@@ -10,7 +12,7 @@ _NAMED = {"Enter": ("Enter", 13, "\r"), "Tab": ("Tab", 9, None), "Escape": ("Esc
           "Backspace": ("Backspace", 8, None), "ArrowUp": ("ArrowUp", 38, None), "ArrowDown": ("ArrowDown", 40, None),
           "ArrowLeft": ("ArrowLeft", 37, None), "ArrowRight": ("ArrowRight", 39, None),
           "PageUp": ("PageUp", 33, None), "PageDown": ("PageDown", 34, None), "Home": ("Home", 36, None),
-          "End": ("End", 35, None), "Space": (" ", 32, " ")}
+          "End": ("End", 35, None), "Space": (" ", 32, " "), "Delete": ("Delete", 46, None)}
 _MODS = {"Alt": ("AltLeft", 18, 1), "Control": ("ControlLeft", 17, 2), "Meta": ("MetaLeft", 91, 4),
          "Shift": ("ShiftLeft", 16, 8)}
 # The editing commands Chrome on a Mac sends with a key's down: macOS's standard key bindings for the chord, as
@@ -49,6 +51,10 @@ _MAC_COMMANDS = {
     "Shift+Meta+ArrowRight": "moveToRightEndOfLineAndModifySelection",
     "Meta+KeyA": "selectAll",
 }
+# Chrome's own shortcuts on a Mac (new tab, close tab, address bar, new window, quit, reload, reopen closed tab,
+# settings), which `press` refuses (#360).
+_RESERVED = {"Meta+KeyT", "Meta+KeyW", "Meta+KeyL", "Meta+KeyN", "Meta+KeyQ", "Meta+KeyR", "Shift+Meta+KeyT",
+             "Meta+Comma"}
 
 _LEFT_MODIFIERS = {code for code, _, _ in _MODS.values()}
 
@@ -161,25 +167,47 @@ def char_key_events(ch):
 
 
 def press_key_events(spec):
-    *mods, name = spec.split("+")
-    if name not in _NAMED or any(m not in _MODS for m in mods):
+    """Key events for `abx press`: modifiers, then a named key (_NAMED) or one printable character on the key
+    key_for_char gives it, with Shift held when the character needs it. With Shift in the chord a key reports its
+    shifted character; after Meta, Control or Alt a letter names its key (Meta+K is Cmd+K). ValueError for an unknown
+    key, a repeated modifier, a modifier on a character no key types (code ""), or a chord in _RESERVED."""
+    *mods, name = re.split(r"\+(?=.)", spec)
+    if len(set(mods)) < len(mods) or any(m not in _MODS for m in mods):
         raise ValueError(f"unknown key {spec!r}")
+    if name in _NAMED:
+        key, kc, text = _NAMED[name]
+        code = name
+    else:
+        if name.isascii() and name.isalpha() and set(mods) - {"Shift"}:
+            name = name.lower()
+        if "Shift" in mods:
+            name = _SHIFT_OF.get(name, name.upper())
+        try:
+            k = key_for_char(name)
+        except ValueError:
+            raise ValueError(f"unknown key {spec!r}") from None
+        if mods and not k["code"]:
+            raise ValueError(f"unknown key {spec!r}")
+        key, code, kc, text = name, k["code"], k["windowsVirtualKeyCode"], name
+        if k["shift"] and "Shift" not in mods:
+            mods.append("Shift")
+    chord = "+".join(sorted(mods, key=_MAC_ORDER.index) + [code])
+    if chord in _RESERVED:
+        raise ValueError(f"{spec} is a browser shortcut; abx does not send it")
     out, bits = [], 0
     for m in mods:
-        code, kc, bit = _MODS[m]
+        mcode, mkc, bit = _MODS[m]
         bits |= bit
-        out.append(_ev("rawKeyDown", m, code, kc, bits))
-    key, kc, text = _NAMED[name]
-    main = (key, name, kc, bits)
-    chord = "+".join(sorted(mods, key=_MAC_ORDER.index) + [name])
+        out.append(_ev("rawKeyDown", m, mcode, mkc, bits))
+    main = (key, code, kc, bits)
     down = {"commands": _MAC_COMMANDS[chord].split()} if chord in _MAC_COMMANDS else {}
     if text and set(mods) <= {"Shift"}:  # no keypress for a Cmd, Ctrl or Option chord (TELLS C19)
         down["text"] = text
     out += [_ev("keyDown" if "text" in down else "rawKeyDown", *main, **down), _ev("keyUp", *main)]
     for m in reversed(mods):
-        code, kc, bit = _MODS[m]
+        mcode, mkc, bit = _MODS[m]
         bits &= ~bit
-        out.append(_ev("keyUp", m, code, kc, bits))
+        out.append(_ev("keyUp", m, mcode, mkc, bits))
     return out
 
 
