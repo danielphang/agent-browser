@@ -6,6 +6,7 @@ per test: `refuse`, why the element itself cannot take text (asked before any in
 would go after the click. Main asks neither (getattr gives None), so there the click and every key go out. Which
 elements Chrome refuses, and what it focuses, is proven in real Chrome by stealth-check/t_abx.py (#164 checks)."""
 import asyncio
+import calendar
 import types
 
 import pytest
@@ -552,6 +553,73 @@ def test_field_whose_parts_all_hidden_fails_before_any_key(monkeypatch, tmp_path
         run_type(monkeypatch, tmp_path, cdp, "02/16/2029", "--clear")
     assert str(e.value) == 'no part of e7 has focus (typed "")'
     assert "".join(k.get("text", "") for k in keys(cdp)) == ""
+
+
+# ---- #311 r1 verifier: letters a number part drops, the dots of a.m., and a field the parts leave with no value -------
+# Chrome drops a letter typed into a number part ("Week 05, 2028" reads the label Chrome draws before Week), and a named
+# part keeps its name through the dots of "a.m."; main sets 2028-W05 and 10:30 from these texts with `ok`
+# (evidence/issues/311-month-datetime-type/r1-verifier/probe/main-vs-branch.txt). The parts can each show what they took
+# while the input has no value: a day past its month's end, or an empty part the text never named. Chrome then answers
+# validity.badInput true (rf1-coder/probe/badinput-branch.txt). A sixth question to the page: BAD_INPUT_JS, run on the
+# input. ValueCDP answers it from ChromeParts.
+NUMBER_PARTS["Week"] = (1, 53)
+WEEK_PARTS = [(85, ["role", "spinbutton", "aria-label", "Week"], (104.0, 204.0, 24.0, 22.0)),
+              (86, SEPARATOR, (128.0, 204.0, 8.0, 22.0)),
+              (87, ["role", "spinbutton", "aria-label", "Year"], (136.0, 204.0, 48.0, 22.0))]
+BAD_INPUT = getattr(page, "BAD_INPUT_JS", None)
+
+
+@pytest.mark.parametrize("kind, parts, text, want", [
+    ("week", WEEK_PARTS, "W05 2028", {"Week": "5", "Year": "2028"}),
+    ("week", WEEK_PARTS, "Week 05, 2028", {"Week": "5", "Year": "2028"}),
+    ("week", WEEK_PARTS, "W5 2028", {"Week": "5", "Year": "2028"}),
+    ("time", TIME_PARTS, "10:30 a.m.", {"Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+    ("time", TIME_PARTS, "1:15 P.M.", {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+    ("time", TIME_PARTS, "1:5 pm", {"Hours": "1", "Minutes": "5", "AM/PM": "2"})])
+def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkeypatch, tmp_path, kind, parts, text,
+                                                                          want):
+    cdp = DateFieldCDP(kind, parts)
+    run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+    assert shown(cdp) == want
+    assert "".join(k.get("text", "") for k in keys(cdp)) == text
+
+
+class ValueCDP(DateFieldCDP):
+    """DateFieldCDP whose input answers BAD_INPUT_JS as Chrome does: true when some part has a value and the parts make
+    no value (a part is empty, or the day is past its month's end)."""
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == BAD_INPUT:
+            self.sent.append((method, params))
+            now = {label: value and int(value) for label, value, _ in self.chrome.read()[1]}
+            whole = None not in now.values() and now.get("Day", 1) <= calendar.monthrange(now.get("Year", 1),
+                                                                                         now.get("Month", 1))[1]
+            return {"result": {"value": not whole and any(v is not None for v in now.values())}}
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("kind, parts, text", [("date", DATE_PARTS, "02/31/2029"),
+                                               ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30")])
+def test_field_whose_parts_make_no_value_fails_after_the_last_key(monkeypatch, tmp_path, kind, parts, text):
+    cdp = ValueCDP(kind, parts)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, text)
+    assert str(e.value).startswith(f'e7 has no value after "{text}"'), str(e.value)
+    assert "".join(k.get("text", "") for k in keys(cdp)) == text
+
+
+def test_field_whose_parts_make_a_value_prints_ok(monkeypatch, tmp_path):
+    cdp = ValueCDP("date", DATE_PARTS)
+    run_type(monkeypatch, tmp_path, cdp, "02/28/2029", "--clear")
+    assert shown(cdp) == {"Month": "2", "Day": "28", "Year": "2029"}
+
+
+def test_empty_text_with_clear_is_not_held_to_a_value(monkeypatch, tmp_path):
+    """Chrome's Backspace empties only the focused part, so `type <ref> "" --clear` leaves the input with no value and
+    badInput true (rf1-coder/probe/badinput-branch.txt, Vtime); main prints ok there, and so does the branch."""
+    cdp = ValueCDP("date", DATE_PARTS)
+    cdp.chrome.values = {1: 16, 2: 2029}
+    run_type(monkeypatch, tmp_path, cdp, "", "--clear")
+    assert [k["key"] for k in keys(cdp) if k["type"] == "rawKeyDown"] == ["Meta", "a", "Backspace"]
 
 
 # ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
