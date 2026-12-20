@@ -213,7 +213,8 @@ FRAME_BOX_JS = """function () {
 # tree item when the control is its link or a control whose name begins the item's (a menu item's "Open" before its
 # "Ctrl+O"); nor in a combobox, textbox, searchbox or spinbutton when it is its field. A checkbox, option or card keeps
 # every other control separate. Inside a native link an `[onclick]` element alone is not a control: the link is
-# followed whatever its handler does short of preventDefault. A user-agent or closed shadow tree is its host's.
+# followed whatever its handler does short of preventDefault. A gridcell is part of its row, which a click on any cell
+# presses. A user-agent or closed shadow tree is its host's.
 OWN = "covered by its own "
 COVER_JS = """function (h, fileOk) {
   if (this.nodeType === 3 && h === this.parentNode) return '';
@@ -226,7 +227,8 @@ COVER_JS = """function (h, fileOk) {
   let c = null, e = h;
   for (; e && e !== this; e = e.parentNode || e.host) {
     if (over && e.type === 'file' && (!own || e === own)) return '';
-    c = e.nodeType === 11 && e.host.shadowRoot !== e ? null : e.matches?.(controls) || %s.includes(role(e)) ? e : c;
+    if (e.nodeType === 11 && e.host.shadowRoot !== e) c = null;
+    else if (e.matches?.(controls) || %s.includes(role(e))) c = e;
   }
   if (!e) return 'covered by ' + h.nodeName.toLowerCase();
   if (!c || name(c) === name(this)
@@ -236,7 +238,7 @@ COVER_JS = """function (h, fileOk) {
     return '';
   return '%s' + (role(c) || (c.localName === 'a' ? 'link' : c.localName))
     + (name(c) ? ` "${name(c).slice(0, 60)}"` : '');
-}""" % (json.dumps(sorted(INTERACTIVE)), OWN)
+}""" % (json.dumps(sorted(INTERACTIVE - {"gridcell"})), OWN)
 # Run on the node hit at a refused click point: true if its box covers this frame's whole viewport (a backdrop), the
 # scrollbar excluded (clientWidth, not innerWidth: r3 F3), with 1 px slack. In quirks mode scrollingElement is <body>.
 SPANS_JS = """function () {
