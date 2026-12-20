@@ -127,16 +127,35 @@ OFF_PANE_JS = """function () {
   for (let e = a.parentNode; e; e = e.parentNode || e.host) if (e === box) return 'focused';
   return '';
 }""" % SCROLL_BOX_JS
-# Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it):
-# 'focused' inside a focused element that does not hold the target (open shadow roots crossed: a focused number field
-# steps its value on a wheel over it; a focused <main> the target is in does not), else the rect of the scroll
-# container a wheel there moves, the node included (SCROLLER_JS), or null for the page.
+# Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it;
+# null for a plain `scroll`, #327): 'focused' inside a focused element that does not hold the target (open shadow roots
+# crossed: a focused number field steps its value on a wheel over it; a focused <main> the target is in does not), else
+# the rect of the scroll container a wheel there moves, the node included (SCROLLER_JS), or null for the page.
 WHEEL_JS = """function (t) {
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
   const holds = e => { for (; e; e = e.parentNode || e.host) if (e === a) return true; return false; };
   return a !== document.body && holds(this) && !holds(t) ? 'focused' : (%s).call(this, true);
 }""" % SCROLLER_JS
+# Evaluated for a plain `scroll` (#327): [how far a wheel can scroll the page itself up, how far down, the box of the
+# focused element (open shadow roots crossed) or null when only <body> has focus]. Both are 0 while the page holds its
+# scroll (overflow hidden or clip on the viewport: the root's, or <body>'s when the root's is visible), or while a modal
+# (`:modal`, or `[aria-modal=true]`) is shown on screen: a wheel over the page behind then moves nothing
+# (evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-modal-*.txt). The page carries the focused element
+# under the pointer as it scrolls, and a wheel over it can go to it.
+PAGE_ROOM_JS = """(() => {
+  const s = document.scrollingElement, v = getComputedStyle(document.documentElement).overflowY;
+  const shown = m => { const r = m.getBoundingClientRect();
+    return m.checkVisibility({opacityProperty: true, visibilityProperty: true})
+      && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; };
+  const held = /hidden|clip/.test(v === 'visible' && document.body ? getComputedStyle(document.body).overflowY : v)
+    || [...document.querySelectorAll(':modal, [aria-modal=true]')].some(shown);
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  const r = a && a !== document.body ? a.getBoundingClientRect() : null;
+  return [held ? 0 : s.scrollTop, held ? 0 : s.scrollHeight - s.clientHeight - s.scrollTop,
+          r && [r.x, r.y, r.width, r.height]];
+})()"""
 # Run on the element: rect of its nearest ancestor (crossing shadow roots) that scrolls sideways and carries it, or
 # null. Only its containing-block chain counts: an absolute box skips static ancestors and a fixed one escapes them
 # all, so a menu that escapes a strip, which neither clips nor scrolls it, is not swiped at.
@@ -1084,11 +1103,35 @@ class Tab:
         await asyncio.sleep(0.3)
         return True
 
+    async def page_wheel_point(self, dy):
+        """Where a plain `scroll` of `dy` px wheels from (#327): a random point in the viewport's central half, as
+        before, if a wheel there scrolls the page itself, else the first such point of a 5x5 grid over the viewport
+        (rows and columns at 0.5, 0.7, 0.3, 0.9 and 0.1 of it, each +-0.05). A point passes when the focused element's
+        box is outside the `dy` px of its column that the wheel carries under it, and `_wheel_point` passes the point
+        and that column's on-screen points, at most 40 px apart. With no point passing, or a page a wheel cannot scroll
+        that way (PAGE_ROOM_JS: an app shell whose content pane scrolls, a page that holds its scroll or shows a
+        modal), the random point stands."""
+        vw, vh = (await self.viewport())[:2]
+        first = human.initial_pointer(vw, vh, self.rng)
+        up, down, focus = await self.eval(PAGE_ROOM_JS)
+        if (down if dy > 0 else up) < 1:
+            return first
+        at = (0.5, 0.7, 0.3, 0.9, 0.1)
+        grid = [(vw * (fx + self.rng.uniform(-0.05, 0.05)), vh * (fy + self.rng.uniform(-0.05, 0.05)))
+                for fy in at for fx in at]
+        left, top, w, h = focus or (0, 0, 0, 0)
+        lo, hi = sorted((0, dy))
+        n = int(abs(dy) // 40) + 1
+        paths = [[(x, y + dy * k / n) for k in range(n + 1) if 0 <= y + dy * k / n < vh] for x, y in [first, *grid]
+                 if not (left <= x < left + w and top < y + hi and y + lo < top + h)]
+        return await self._wheel_point(None, paths, None) or first
+
     async def _wheel_point(self, sc, paths, target, avoid=()):
         """The first point of the first of `paths` at every point of which a wheel moves the scroll container `sc`
         (None: the page), else None: the node the browser hits there is in this frame, not in `avoid`, and WHEEL_JS
-        finds it outside a focused element that does not hold `target`, with `sc` as its scroll container (#287)."""
-        t = {"objectId": await self._object(target)}
+        finds it outside a focused element that does not hold `target` (None: any focused element), with `sc` as its
+        scroll container (#287)."""
+        t = {"objectId": await self._object(target)} if target else {"value": None}
         for path in paths:
             for x, y in path:
                 node, frame = await self.hit_at(x, y)

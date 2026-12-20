@@ -830,13 +830,15 @@ class Run:
 
     async def cmd_scroll(self):
         """Wheel where `hover` left the pointer on this document if a wheel there scrolls a pane that holds no focused
-        number field, so a list in its own pane scrolls (#288); else from mid-page, never where a click left it (a
-        sidebar item, a focused number field that steps on a wheel)."""
+        number field, so a list in its own pane scrolls (#288); else from a point where the wheel scrolls the page
+        itself (`Tab.page_wheel_point`, #327), never where a click left it (a sidebar item, a focused number field that
+        steps on a wheel)."""
         async def go():
+            dy = self.args.px if self.args.direction == "down" else -self.args.px
             if (self.tab.new_doc or list(self.tab.mouse or ()) != self.state.get("hovered")
                     or await self.tab.off_pane(*self.tab.mouse)):
-                await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
-            await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
+                await self.tab.move_to(*await self.tab.page_wheel_point(dy))
+            await self.tab.wheel(dy)
             await asyncio.sleep(0.3)
         await self.act("act", go)
 
