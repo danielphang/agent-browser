@@ -4700,3 +4700,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Why.** The last verifier and the last reviewer pass with nits only, and the merge rule sends only `should-fix`
   findings to a fix wave (`evidence/issues/356-autocomplete-journey/gatekeeper/gates.txt`, `REPORT.md` "Deferred").
 - **Undo.** Work #421, or reopen #356.
+
+## Ruling: the #356 second merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, gatekeeper)
+- **What.** Main moved to `cb1bcdd0` (#228) after the reviewer's round, and the merge of `origin/main` (merge commit
+  `baaffb0a`) conflicts in `ALL_CHECKS` and `DECISIONS.md`. The resolution keeps main's four chip labels at 266 to 269
+  and the four autocomplete labels after them, with no label text changed, and moves the four
+  `check(ALL_CHECKS[...])` calls of `check_autocomplete` from 266-269 to 270-273. Nothing under `abx/tests` changes
+  (`evidence/issues/356-autocomplete-journey/gatekeeper/remerge-diff.txt`).
+- **Ruling: accepted.** The four lines change only which label each autocomplete result prints under. Each check
+  keeps its condition, its detail and its tag. `ALL_CHECKS` holds 274 labels with no duplicate, and each literal index
+  from 258 to 273 is called once (`gatekeeper/labels.txt`). In a full lane A2 run at `baaffb0a`, every label gets a
+  result line, 266 to 269 under the #228 tag and 270 to 273 under the #356 tags (`gatekeeper/labels-run.txt`).
+- **Undo.** Revert the #356 squash commit.

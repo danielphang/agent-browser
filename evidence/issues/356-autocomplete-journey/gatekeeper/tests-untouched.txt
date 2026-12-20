@@ -1,16 +1,18 @@
 $ git rev-parse HEAD origin/main
-d9fe3ebde4a7e687ad45b39634490a33a9b94dac
-af9ed17af330010a3578c7e66bc9b1429d676639
+baaffb0a5e06e2c61bd2b828c6630f381549784c
+cb1bcdd062aaa16dde40c5d28f7f9c9174336cd5
 $ git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py
 exit=0
 $ git log --merges --oneline 279d5de5..HEAD
+baaffb0a Merge origin/main into issue/356-autocomplete-journey
 9d616906 Merge origin/main into issue/356-autocomplete-journey
+(each merge's conflict resolution: rvf1-verifier/remerge-diff.txt for 9d616906, gatekeeper/remerge-diff.txt for baaffb0a; both ruled in DECISIONS.md)
 $ git diff --stat origin/main...HEAD -- abx
 $ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
 108	0	stealth-check/t_abx.py
 $ git diff --stat origin/main...HEAD -- . ':!evidence'
- DECISIONS.md                        |  32 ++++++++
+ DECISIONS.md                        |  41 ++++++++++
  skills/browser/SKILL.md             |  26 +++++--
  stealth-check/t_abx.py              | 108 +++++++++++++++++++++++++++
  stealth-check/www/autocomplete.html | 145 ++++++++++++++++++++++++++++++++++++
- 4 files changed, 304 insertions(+), 7 deletions(-)
+ 4 files changed, 313 insertions(+), 7 deletions(-)
