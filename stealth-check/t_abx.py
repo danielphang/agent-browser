@@ -685,6 +685,9 @@ ALL_CHECKS = [
     "application then sends one GET for it with the reviewed values (#362)",
     "wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the "
     "Email line (invalid) and lists `This email is already registered` on the next line (#362)",
+    "type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
+    "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page "
+    "sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1702,6 +1705,31 @@ def check_date_field():
         part.append((text, flags, [o.code, s.code, t.code, a.code], value(a.out)))
     check(ALL_CHECKS[191], all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
           f"runs={part}", "abx type: a date field's Month part; #283")
+
+
+def check_hidden_date_field():
+    """#312: hiddendate.html hides every part of its date and time fields (::-webkit-datetime-edit display:none), as a
+    page that draws its own date text can. A click on such a field focuses no part, and the keys change nothing: main
+    printed `ok` and kept the value (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+    o = abx("open", BASE + "/hiddendate.html?tag=hdate")
+    s = abx("snapshot", "--all")
+    moves = lambda: ((page_line("hiddendate.html", "hdate") or {}).get("x") or {}).get("mmEv")
+    seen = []
+    for role, name, text in [("Date", "Trip date", "02/16/2029"), ("InputTime", "Trip time", "11:30 PM")]:
+        field = ref(s.out, role, name) or "e0"
+        m0 = moves()
+        t = abx("type", field, text, "--clear")
+        time.sleep(1.2)
+        seen.append((name, t.code, t.line1, f"error: cannot type into {field} (date or time field shows no part)", m0,
+                     moves(), clicks_in(t), keys_in(t)))
+    a = abx("snapshot", "--all")
+    values = re.findall(r'^\s*- (?:Date|InputTime) "Trip (?:date|time)" = "(.*?)"', a.out, re.M)
+    check(ALL_CHECKS[258], o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01-02", "10:05"]
+          and all(code == 1 and line1 == want and m0 is not None and m1 == m0 and not cl and not ks
+                  for _, code, line1, want, m0, m1, cl, ks in seen),
+          f"open exit={o.code} snapshots={s.code},{a.code} values after={values} "
+          f"(name, exit, line1, wanted line1, mousemoves before, after, mousedowns, keys)={seen}",
+          "abx type: a date or time field that shows no part; #312")
 
 
 def check_type_settle():
@@ -3441,6 +3469,7 @@ def run_checks():
     check_type_appends()
     check_editors()
     check_date_field()
+    check_hidden_date_field()
     check_type_settle()
     check_range_thumb()
     check_settings()

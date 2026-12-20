@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>hidden date</title>
+<!-- #312: a page that draws its own date text can hide every part of the native field (::-webkit-datetime-edit
+     display:none). A click on such a field focuses no part, and keys change nothing. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} input{font-size:20px;margin:4px}
+.noedit::-webkit-datetime-edit{display:none}</style>
+<body>
+<h1>Hidden date page</h1>
+<p><input type=date class=noedit aria-label="Trip date" value="2027-01-02">
+<input type=time class=noedit aria-label="Trip time" value="10:05"></p>
+<script src=probe.js></script>
+</body>
