@@ -386,6 +386,16 @@ def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monke
     assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
 
 
+def test_hidden_date_field_is_refused_as_hidden(monkeypatch, tmp_path):
+    """A date field the page hides as a whole (opacity 0, or inside a box 0 px tall) hides its parts too. `type` names
+    the field hidden, as `click` does and as main did, before any input."""
+    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    assert str(e.value) == "not clickable (hidden)"
+    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+
+
 class SpinbuttonDateFieldCDP(DateFieldCDP):
     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""

@@ -4338,9 +4338,11 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Fix the five nits under #407.
 
 ## #312: `type` refuses a date or time field whose page hides every part (2026-12-20, #312, burn-down loop 5, r1 coder)
-- **What.** When `STYLE_JS` calls every `role=spinbutton` part of a date or time `<input>` hidden, `type` exits 1
-  with `cannot type into <ref> (date or time field shows no part)` before any mouse or key input. A field whose
-  user-agent tree lists no part keeps the click on its box (#283's `test_date_field_with_no_part_is_pressed_in_its_box_then_typed`).
+- **What.** When `STYLE_JS` calls every `role=spinbutton` part of a shown date or time `<input>` hidden, `type`
+  exits 1 with `cannot type into <ref> (date or time field shows no part)` before any mouse or key input. Two cases
+  keep main's path. A field the page hides as a whole still gets the click's `not clickable (hidden)`
+  (`test_hidden_date_field_is_refused_as_hidden`). A field whose user-agent tree lists no part keeps the click on its
+  box (`test_date_field_with_no_part_is_pressed_in_its_box_then_typed`, #283).
 - **Why.** On main, `Tab.first_part` fell back to the input, the click on its box focused no part, and the keys
   changed nothing while abx printed `ok`. That held for `::-webkit-datetime-edit` with `display:none` and with
   `visibility:hidden`, and for Month, Day and Year each with `display:none`, 3 of 3 runs each. The issue also offered
