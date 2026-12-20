@@ -216,3 +216,18 @@ def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, poi
     cdp = EdgeCDP(scroller)
     click(cdp, 0)
     assert presses(cdp) == [pytest.approx(point)]
+
+
+@pytest.mark.parametrize("cover, point", [
+    ((260.0, 100.0, 160.0, 200.0), (259.7, 160.0)),  # a frame's vertical scrollbar starts at the next whole column
+    ((100.0, 200.0, 320.0, 100.0), (200.0, 199.6)),  # its horizontal scrollbar starts at the next whole row
+])
+def test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press(monkeypatch, cover, point):
+    """Only the point's own whole pixel, the one main hit-tests, judges a cover. A foreign node that starts at the next
+    whole pixel (an iframe's classic scrollbar, which Chrome hit-tests as the frame's <html>) does not refuse a point
+    beside it, and the press lands there as on main (#165 B1: r2-review/frame-edge.txt)."""
+    fraction = ((point[0] - CARD[0]) / CARD[2], (point[1] - CARD[1]) / CARD[3])
+    monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
+    cdp = FakeCDP(cover=cover)
+    click(cdp, 0)
+    assert presses(cdp) == [pytest.approx(point)]
