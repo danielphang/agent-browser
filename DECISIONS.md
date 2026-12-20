@@ -4274,3 +4274,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/360-press-chords/gates.txt`, `rebased-tests.txt`, `r2-review/verdict.json`,
   `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the three nits under #401.
+
+## #358: the calendar fixture keeps its day buttons across months and marks past days aria-disabled (2026-12-19, #358, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/calendar.html` builds its 84 day buttons (two months of six weeks) once. A click on
+  Next or Previous month, or on a day, rewrites their text, names and states in place. A past day is
+  `aria-disabled`, and the page ignores a click on it. No day button carries the `disabled` attribute.
+- **Why.** The issue's journey clicks both days by refs from one snapshot, so the first pick must leave the buttons
+  in place. abx refuses a click on a `disabled` button (`not clickable (disabled)`, #277), so the page's click log
+  could never show a click on a past day; a click on an `aria-disabled` one logs as `disabled:<date>`. Because Next
+  rewrites the buttons, a ref from the snapshot before Next clicks the button that now shows another date, and abx
+  prints `ok` (`r1-coder/old-ref-head.txt`: the ref of January 18th picked 2027-02-22, 3 of 3 fresh loads). An
+  open issue (#355) describes this case for a result list. This PR does not fix it; the new SKILL.md recipe says to
+  take a new snapshot after Next or Previous month.
+- **Evidence.** `evidence/issues/358-popup-calendar/r1-coder/old-ref-head.txt`, `old_ref.py`, `integration.txt`.
+- **Undo.** Rebuild the grids in `fill()` on a month change, keep the in-place update for a day pick, and give the
+  past days the `disabled` attribute; the click-log check (251) then checks nothing about disabled days.
