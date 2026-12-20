@@ -3,7 +3,9 @@
 The round 1 coder wrote this report at `21a6c303` (tests commit `cab03eb7`, branched from main at `72bf2f98`).
 The rf1 coder updated it after the r1 verifier found that abx's click on the price field can fail the journey check
 (finding V1). The fix is at `caf4b711`. The rvf1 coder merged `origin/main` at `2f200b32` into the branch (merge
-commit `ea00e946`) and updated the report for the r1 review's findings RV1 and RV2.
+commit `ea00e946`) and updated the report for the r1 review's findings RV1 and RV2. The gatekeeper (r1-gatekeeper)
+rewrote the stale lines the r2 review named (finding RV2-1) and added the tables of the last verifier and reviewer
+rounds. `origin/main` has not moved past `2f200b32` since the merge (`r1-gatekeeper/rebased-tests.txt`).
 
 The merge moved the four shop checks from 258 to 261 to 261 to 264, after the three checks main added at 258 to 260.
 Files from the rounds before rvf1, and the sentences below that cite them, use the old numbers.
@@ -57,21 +59,26 @@ that the journey ends on one product page and that nothing is added to the cart.
   A page that ignores Sort by fails 258, 259 and 261, since page 2 then lacks product 37. A product page that sends a
   GET for `cart.html` on load fails only 259. A search box that writes the URL on each key fails only 260. A
   product page without the probe fails only 261 (`r1-coder/mutation.txt`).
-- **Full integration run** after the merge of main, at `ea00e946`, lane A2, screen locked: 261 PASS, 1 FAIL, 12 not
-  exercised, exit 1 (`rvf1-coder/integration.txt`, raw output in `rvf1-coder/it/`). The four shop checks pass (lines
-  202 to 205), and B5, A11 and B3 list all 5 shop loads (lines 239, 245 and 246). Each label from 258 to 264 gets one
-  result line, under its own check's tag (`rvf1-coder/labels.txt`). The one FAIL is the wait-tab check (#34): the
-  server logged no request for `/waitpopup.html?popup=1`. Run 3 more times in the same lane, the shop check and then
-  the wait-tab check pass 3 of 3, so that FAIL is a flake by the workflow's rule (`rvf1-coder/flake34-repeats.txt`).
+- **Latest full integration run**, by the rvf1 verifier at `cebdee91` (after the merge of main), lane A2, screen
+  locked: 262 PASS, 0 FAIL, 12 not exercised, exit 0 (`rvf1-verifier/integration.txt`). The four shop checks pass
+  (lines 199 to 202), and B5, A11 and B3 pass (lines 236, 242 and 243). Each label from 258 to 264 gets one result
+  line, under its own check's tag (`rvf1-verifier/labels.txt`). The code at `cebdee91` matches the merge head: later
+  commits change only `DECISIONS.md` and `evidence/` (`r1-gatekeeper/spot-check.txt`).
+- **The coder's run after the merge**, at `ea00e946`: 261 PASS, 1 FAIL, 12 not exercised, exit 1
+  (`rvf1-coder/integration.txt`). The shop checks pass. The one FAIL is the wait-tab check (#34): the server logged
+  no request for `/waitpopup.html?popup=1`. Run 3 more times in the same lane, the wait-tab check passes 3 of 3, so
+  that FAIL is a flake by the workflow's rule (`rvf1-coder/flake34-repeats.txt`).
 - **Earlier full runs.** The r2 verifier ran the integration 4 times at `183fcb43`, and the shop checks passed in all
   4. The wait-tab check (#34) failed in 2 of the 4, and main fails it at the same rate in the same lane
   (`r2-verifier/fail-tally.txt`, open issue #149).
-- **Unit suite** after the merge of main: 1027 passed (`rvf1-coder/rebased-tests.txt`).
+- **Unit suite** after the gatekeeper's `git merge origin/main` (already up to date at `2f200b32`): 1027 passed,
+  exit 0 (`r1-gatekeeper/rebased-tests.txt`). The rvf1 coder, the rvf1 verifier and the r2 reviewer each got 1027 passed
+  (`rvf1-coder/rebased-tests.txt`, `rvf1-verifier/unit-tests.txt`, `r2-review/unit.txt`).
 - **Test changes.** The tests commit adds lines only. The rf1 fix changes one line of `t_abx.py`, the `--clear` on
   the price `type` (`caf4b711`), and the r2 verifier ruled it accepted in `DECISIONS.md`. The merge of main changes
-  four more lines, the indices in the shop checks' `check` calls (`ea00e946`). Those four lines need a verifier's
-  ruling. Nothing under `abx/tests` changes, and against main the branch adds 91 lines to `t_abx.py` and removes none
-  (`rvf1-coder/tests-changed.txt`).
+  four more lines, the indices in the shop checks' `check` calls (`ea00e946`), and the rvf1 verifier ruled them
+  accepted in `DECISIONS.md`. Nothing under `abx/tests` changes, and against main the branch adds 91 lines to
+  `t_abx.py` and removes none. The gatekeeper found no other changed test line (`r1-gatekeeper/tests-changed.txt`).
 
 ## abx errors met on the way
 
@@ -91,8 +98,12 @@ No command of the journey printed an error. #412 tracks the abx fix; this issue 
 
 ## Unproven or not exercised
 
-- The 12 not-exercised checks of the integration run (focus, frontmost and prerender): the screen was locked
-  (`rvf1-coder/screen-state.txt`).
+- The 12 not-exercised checks of the integration run (focus, frontmost and prerender): the screen was locked for
+  every run (`rvf1-verifier/screen-state.txt`). The diff touches no abx launch or focus code.
+- A main-vs-branch regression run at the final head. The rvf1 verifier did not run one: against `origin/main` the
+  branch changes no file under `abx/` and not `server.py`, and only adds lines to `t_abx.py`. The last one compared
+  main `b9638e64` with the branch at `183fcb43` and found no difference outside the shop checks
+  (`r2-verifier/main-vs-branch.txt`).
 - A page-level wheel on the shop page. The test Chrome's viewport is 1200 x 1459 CSS px and the shop page fits in it:
   `scrollY` stays 0, and only the facet pane gets wheels (`r1-coder/shrink.txt`). A draft of `index.html` kept the
   result list at the height of a full page, so that page 2's four cards could not shrink a scrolled page.
@@ -111,7 +122,20 @@ No command of the journey printed an error. #412 tracks the abx fix; this issue 
   check. The issue keeps abx code out of scope. The r2 verifier ruled the changed line accepted (`DECISIONS.md`).
 - The merge of main keeps main's three new checks at 258 to 260 and moves the shop checks to 261 to 264
   (`DECISIONS.md`). The two branches collided because each appended checks to the same list position. Open issue
-  #374 asks t_abx.py to look checks up by name.
+  #374 asks t_abx.py to look checks up by name. The rvf1 verifier ruled the four changed index lines accepted.
+- The gatekeeper fixed the r2 review's should-fix (RV2-1, stale report text) in this report and the PR body itself,
+  without a coder round: the finding names only the report and the PR text, and the gatekeeper writes both.
+
+## Deferred
+
+No follow-up issue: the verify loop did not reach its cap, and no `should-fix` finding stays open. Three nits stay:
+
+- The label of the shop journey check says `type` 150 without `--clear` (RV2-N1). Dropping `--clear` once the
+  number-field fix (#412) lands makes the label right again, as `DECISIONS.md` plans.
+- The journey check compares exits to `[0] * 19`, where `[0] * r["n"]` would spare the count (RV2-N2). Changing it
+  is a test-line change; it is not filed.
+- The stale ruling text in this report and the PR body (RVF1-N1) is fixed with RV2-1.
+
 
 ## Checks by round
 
@@ -205,3 +229,32 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder", "failed
 | RV1 renumbering at ea00e946: each ALL_CHECKS label from 258 to 264 gets exactly one result line, under its own check's tag (258 #312, 259 and 260 #336, 261 to 264 #359 shop journey); 265 labels, none never reported, no `not reported` FAIL; label 70 reports twice, as it does on main (#336 r2-verifier run) | pass | `rvf1-coder/labels.txt` |
 | tests-changed since tests commit cab03eb7: the branch's own commits change one test line (caf4b711, --clear; ruled accepted by the r2 verifier in DECISIONS.md); the merge commit ea00e946's remerge diff resolves the ALL_CHECKS conflict with main's three labels first, unchanged, and changes 4 lines of check_shop (ALL_CHECKS[258..261] to [261..264]), which need this round's verifier's ruling (recorded in DECISIONS.md); nothing under abx/tests changes; against origin/main the branch adds 91 lines to t_abx.py and removes none, and abx/ and server.py match main | pass | `rvf1-coder/tests-changed.txt` |
 | focus and frontmost checks, and the prerender check, of the integration run (12 lines: 7, 222, 226, 279, 289-296) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt; flake34-repeats.txt headers) |
+
+### rvf1-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "focus, frontmost and prerender lines of the integration run (12 lines: 4, 219, 223, 276, 286-293)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at cebdee91 (origin/main 2f200b32 merged), macOS: 1027 passed, exit 0 | pass | `rvf1-verifier/unit-tests.txt` |
+| integration t_abx.py at cebdee91, lane A2 (CDP 9350, web 8871), screen locked: 262 PASS, 0 FAIL, 12 not exercised, exit 0 | pass | `rvf1-verifier/integration.txt` |
+| issue proof at cebdee91: the four shop checks 261 to 264 PASS (integration.txt lines 199-202); B5, A11 and B3 PASS (lines 236, 242, 243) | pass | `rvf1-verifier/integration.txt` |
+| RV1: each ALL_CHECKS label from 258 to 264 gets exactly one result line under its own check's tag (258 #312, 259-260 #336, 261-264 #359 shop journey); 265 labels, none unreported, no `not reported` FAIL (label 70 reports twice, as on main) | pass | `rvf1-verifier/labels.txt` |
+| tests-untouched: branch's own commits since cab03eb7 change one test line (caf4b711, ruled by r2); merge ea00e946 remerge diff changes 4 index lines of check_shop and keeps every ALL_CHECKS label text; nothing under abx/tests; against origin/main 2f200b32 abx/ and server.py are identical and t_abx.py gains 91 lines, removes 0. The 4 index lines are ruled accepted in DECISIONS.md by this verifier | pass | `rvf1-verifier/tests-changed.txt` |
+| main-vs-branch regression run | not-exercised | not run this round: the branch's diff against origin/main 2f200b32 changes no file under abx/ and not server.py, and only adds lines to t_abx.py (tests-changed.txt), so main's checks run the same code on both; the branch run has 0 FAIL. r2-verifier/main-vs-branch.txt holds the last main run (b9638e64) |
+| focus, frontmost and prerender lines of the integration run (12 lines: 4, 219, 223, 276, 286-293) | not-exercised | screen locked: frontmost app com.apple.loginwindow (screen-state.txt) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run at this head"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 2b7fe72b (origin/main 2f200b32 merged), macOS: 1027 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched at 2b7fe72b: origin/main has not moved (2f200b32); the branch's own commits since tests commit cab03eb7 change t_abx.py only in caf4b711 (--clear, ruled accepted by the r2 verifier in DECISIONS.md); the merge ea00e946's four index lines are ruled accepted by the rvf1 verifier in DECISIONS.md; against main t_abx.py gains 91 lines and loses 0, abx/ and server.py are unchanged, so no CDP method is added; cebdee91..HEAD changes only DECISIONS.md outside evidence/ | pass | `r2-review/tests-changed.txt` |
+| issue proof, the data: the shop fixture is unchanged since 21a6c303, and the r1 reviewer's script on products.json at HEAD gives answer 37 ($118, 4.3), next 25 at $129, counts 60 30 20 16 12, page 2 by price 18 37 25 43, no 4-star item on page 1 | pass | `r2-review/fixture-unchanged.txt` |
+| issue proof, journey and probe-wide gates: read, not re-run. The last full run, at cebdee91 (code identical to HEAD apart from DECISIONS.md), passes checks 261-264 with counts [60],[30],[20],[20],[16],[12],[12],[12], url .../shop/product.html?id=37 in 2 of 2 runs, cart log empty before the one Add to cart click, one open and 7 url changes by press/click/select per run, 5 shop loads; B5, A11 and B3 pass; 262 PASS, 0 FAIL, 12 not exercised, exit 0 | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| integration run at this head | not-exercised | not run by the reviewer: HEAD 2b7fe72b differs from cebdee91 only in DECISIONS.md and evidence/ (tests-changed.txt), and the rvf1 verifier's run at cebdee91 is cited above |
+
+Findings:
+- **RV2-1** (should-fix) REPORT.md and the PR body still say the merge commit's four changed index lines in check_shop need or await a verifier's ruling. The rvf1 verifier ruled them accepted in DECISIONS.md (commit 2b7fe72b). Both also give the coder's run at ea00e946 (261 PASS, 1 FAIL) as the latest full run, while the rvf1 verifier's run at cebdee91 gives 262 PASS, 0 FAIL, and REPORT.md has no rvf1-verifier table. A gatekeeper or user who reads the report would take the test change as unruled, which the test-change rule counts as blocking. The r1 review raised the same staleness for the --clear line (RV2), and the rvf1 verifier noted this case as nit RVF1-N1. — pr-body.txt lines 15 ('those four changed index lines await a verifier's ruling'), 25 and 30 ('the merge's four index lines (`ea00e946`) await a verifier's ruling'); REPORT.md line 72 ('Those four lines need a verifier's ruling.'); DECISIONS.md 'Ruling: the #359 merge commit's four changed lines' (git diff cebdee91 2b7fe72b -- DECISIONS.md, tests-changed.txt); ../rvf1-verifier/integration.txt summary line

@@ -4498,3 +4498,13 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   under its own check's tag (258 #312, 259 and 260 #336, 261 to 264 #359), all 265 labels report, and no
   `not reported` FAIL appears (`rvf1-verifier/labels.txt`, `rvf1-verifier/integration.txt` lines 199 to 202).
 - **Undo.** Revert the #359 squash commit.
+
+## #359: the gatekeeper fixes the stale report text itself (2026-12-20, #359, burn-down loop 5, r1 gatekeeper)
+- **What.** The r2 review's should-fix (RV2-1) and the rvf1 verifier's nit (RVF1-N1) say `REPORT.md` and the PR body
+  still call the merge's four index lines unruled and cite an older integration run. The gatekeeper rewrote those
+  lines in `REPORT.md` and the PR body, without a coder round.
+- **Why.** Both findings name only the report and the PR text, and the gatekeeper writes both. No code or test line
+  changes.
+- **Evidence.** `evidence/issues/359-shop-journey/REPORT.md`, `r1-gatekeeper/spot-check.txt`,
+  `r1-gatekeeper/tests-changed.txt`.
+- **Undo.** Edit `REPORT.md` and the PR body.
