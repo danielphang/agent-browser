@@ -1,0 +1,33 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/309-ref-check-after-wait/REPORT.md at 869425e3",
+    "r1-review/pr-body.txt; rvf1-coder/verdict.json, pr-body.txt",
+    "r1-verifier/main-vs-branch.txt; r1-coder/red.txt",
+    "gh pr view 422 body and head (pr-body-live.txt)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 869425e3: 1047 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits after the tests commit 910bdf48; git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 72 lines to test_stale_ref.py and removes none; nothing outside evidence/ changed since the fix commit 6e1a0b43",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py and the main-vs-branch real-Chrome run at HEAD 869425e3",
+      "result": "not-exercised",
+      "evidence": "not run: this fix wave changed only REPORT.md and evidence files, and no code or doc outside evidence/ changed since 6e1a0b43 (tests-diff.txt); r1-verifier ran both on the same code at 17485f0d (r1-verifier/integration.txt, r1-verifier/main-vs-branch.txt)"
+    }
+  ],
+  "findings": [],
+  "summary": "R1 is fixed. REPORT.md no longer says the frame case has no real-Chrome run; its Unproven item now states the verifier's frame run, and each number in it matches r1-verifier/main-vs-branch.txt: branch exit 1 'stale ref, run snapshot' 3 of 3, main exit 1 3 of 3 ('not clickable (not an element)' once, 'stale ref' twice), nothing typed on either side, the no-load control typed 'hello' on both; the fake-Chrome 'Cancel booking' press it cites is in r1-coder/red.txt (report-diff.txt). The Checks by round tables now cover r1-coder, r1-verifier, r1-review and rvf1-coder, and they match a fresh report.py run line for line (report-regen.txt, report-tables-match.txt, diff exit 0). The live PR body's Not covered line drops 'and the frame case in a real Chrome' and states the 3 of 3 refusals on both sides; that is the only changed line against r1-review/pr-body.txt, and the body is 40 lines, PR ready (pr-body-check.txt, pr-body-live.txt at head 869425e3). Regression: unit suite 1047 passed; no code changed in the wave, so integration and the real-Chrome run were not repeated."
+}
