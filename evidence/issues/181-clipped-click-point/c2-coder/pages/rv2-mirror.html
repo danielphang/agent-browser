@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>rv2-mirror</title>
+<style>
+ /* r2 review, #181 (RVF1V-1 re-check, wider): three ways to mirror an overflow:hidden card with a 30 px left border.
+    Each holds a 24 px button at layout 176..200, the right end of its 200 px padding box; mirrored, it renders at the
+    left end of the card, wholly shown. CLIPS_JS's `tilted` misses each (DOMMatrix b = c = 0, `rotate` none), so the
+    row is [r.x + clientLeft, 200] while the rendered padding box is [r.x, 200]: the button falls in the 30 px gap.
+    #m1: transform:scaleX(-1). #m2: the individual property scale:-1 1 (not in `transform`). #m3: transform:rotateY(180deg). */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ .card{width:200px;height:40px;overflow:hidden;background:#eee;border-left:30px solid #888;margin-bottom:16px}
+ .card button{margin-left:176px;width:24px;height:30px;padding:0;font-size:10px}
+ #m1{transform:scaleX(-1)}
+ #m2{scale:-1 1}
+ #m3{transform:rotateY(180deg)}
+</style>
+<body>
+<div class=card id=m1><button id=b1>One</button></div>
+<div class=card id=m2><button id=b2>Two</button></div>
+<div class=card id=m3><button id=b3>Three</button></div>
+<div style="height:200px"></div>
+<script src=probe.js></script>
+</body>

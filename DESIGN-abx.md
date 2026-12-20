@@ -280,21 +280,31 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   which closes; then the same error, and nothing is pressed (#7). `hover` presses nothing, so after its move
   it only re-checks that the element is still rendered (`hidden` when a menu closed): what the hover reveals
   may cover the element, and that is the hover working.
-  Point: random inside inner 60 % of box. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
+  Point: random inside inner 60 % of the part of the box its clipping ancestors show (#181, `CLIPS_JS`): each
+  ancestor on its containing-block chain (an absolute box skips static ones, a fixed box escapes all) clips the axes
+  whose overflow is not `visible`, as does each frame's viewport. A clip is its padding box as rendered: scaled by its
+  rendered over its layout size, so scale and zoom on it or around it count; a rotated, skewed or mirrored one (a
+  negative scale, `rotateY(180deg)`), or one inside such a box, or an `<svg>`, is its bounding rect, which holds all
+  it shows. Every clip cuts the box's width; when that leaves nothing and a strip scrolls sideways around the element
+  (`STRIP_JS`), the width stays whole and the strip is wheeled across as above (#182). Only the clips inside the
+  innermost vertical scroller or frame viewport cut its height: the wheel moves the element past that one and the
+  clips around it (that axis is wheeled as above). Nothing left → `not clickable (scrolled out of its container)`
+  before any pointer input. The wheel path keeps `clips` (`SCROLLER_JS`'s container and the frames); the cut comes
+  from `Tab.cuts`. On a range `<input>` (`RANGE_JS`) the box is its thumb's, the DIV with id
   `thumb` in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce; Chrome 158): Chrome moves the thumb to
   a press anywhere else on the range and sets a new value, and a press on the thumb only focuses it (#346). The point
-  stays inside the input's own box: a custom thumb can overflow its range, and an `overflow:hidden` box around the
-  range can crop that part, where Chrome hit-tests what lies behind. With no overlap, the thumb's whole box. Every
-  guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a cover's
-  error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`; unknown →
-  random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms between moves,
-  duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the viewport (the bow
-  flips side, or flattens when neither side has room), so the path never leaves the document; no `mouseMoved` at all
-  when the pointer already rests on the point in a document that has seen it there (#183). A document that loaded
-  under the resting pointer has not: the agent state keeps `"mouse_doc"`, the `performance.timeOrigin` of the document
-  the pointer last moved in, and a click at the resting point on any other document arrives from 20–40 px away.
-  `mouseMoved` (buttons 0) … `mousePressed` (button left, buttons 1, clickCount 1), hold 40–140 ms, `mouseReleased`
-  (buttons 0, clickCount 1). Then settle.
+  stays inside the shown part of the input's own box: a custom thumb can overflow its range, and an `overflow:hidden`
+  box around the range can crop that part, where Chrome hit-tests what lies behind. With no overlap, the thumb's whole
+  box. Every guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a
+  cover's error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`;
+  unknown → random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms
+  between moves, duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the
+  viewport (the bow flips side, or flattens when neither side has room), so the path never leaves the document; no
+  `mouseMoved` at all when the pointer already rests on the point in a document that has seen it there (#183). A
+  document that loaded under the resting pointer has not: the agent state keeps `"mouse_doc"`, the
+  `performance.timeOrigin` of the document the pointer last moved in, and a click at the resting point on any other
+  document arrives from 20–40 px away. `mouseMoved` (buttons 0) … `mousePressed` (button left, buttons 1, clickCount
+  1), hold 40–140 ms, `mouseReleased` (buttons 0, clickCount 1). Then settle.
 - `abx hover <eN>` (#7) → the `click` path and guards above, ending with the last `mouseMoved` inside the element and
   no press; the pointer position is saved as for a click, and as `"hovered"` for `scroll` (#288). Then settle (a
   hover menu that renders late is in the page before the command returns). Refusals reuse the click wording

@@ -647,6 +647,24 @@ ALL_CHECKS = [
     "selected in the editor (#360)",
     "press: the eight browser shortcuts (Meta+T, Meta+W, Meta+L, Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+,), their "
     "lowercase forms and the unknown key `Foo` each exit 2 and send nothing: the page sees no keydown (#360)",
+    "clipped: 6 clicks each on a link cut by an ellipsis in its list item and one in a fixed-width table cell all land "
+    "on the link (#181)",
+    "clipped: 6 clicks on a button a third shown at the right end of a horizontal scroller all land on it (#181)",
+    "clipped: a button wholly past the end of a strip that clips and does not scroll (overflow:hidden) is refused "
+    "(`scrolled out of its container`) with no wheel and no mousedown (#181)",
+    "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
+    "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
+    "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
+    "clipped: 6 clicks on a link in an absolute dropdown below a header with overflow-x:clip (its overflow-y stays "
+    "visible) all land on it (#181)",
+    "clipped: a link below the fold of a scrolling list inside an overflow:hidden app shell is wheeled into view and "
+    "clicked, from 3 fresh loads (#181)",
+    "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
+    "from 3 fresh loads (#181)",
+    "clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a "
+    "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+    "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
+    "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1895,6 +1913,119 @@ def check_tabs():
             DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
+def check_clipped():
+    """#181: clipped.html cuts a link with an ellipsis in a list item and in a fixed-width table cell, shows a third of
+    the strip's Edge button, shows none of Past end in a strip that does not scroll, and holds, inside an
+    overflow:hidden box, buttons it does not cut
+    (absolute with the containing block outside it, fixed), beside a link two thirds outside its own positioned
+    overflow:hidden box. Each click point must come from what the containers show: every try lands on the element, and
+    what shows nothing is refused before any wheel or press."""
+    o = abx("open", BASE + "/clipped.html?tag=clip")
+    s = abx("snapshot")
+
+    def tries(role, name, n=6):
+        return [abx("click", ref(s.out, role, name) or "e0") for _ in range(n)]
+
+    def probe():
+        time.sleep(1.2)
+        return wait_for(lambda: page_line("clipped.html", "clip")) or {"x": {"clicks": [], "wheels": None}}
+
+    def downs(pl, el):
+        return [c for c in pl["x"]["clicks"] if c["el"] == el and c["clicked"] == el]
+
+    li = tries("link", "Quarterly report for the golf course bookings, with every tee time we sold this season.pdf")
+    td = tries("link", "Members list exported from the booking system in December.csv")
+    pl = probe()
+    check(ALL_CHECKS[240], o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
+          and len(downs(pl, "lilink")) == len(downs(pl, "tdlink")) == 6,
+          f"open/snapshot={o.code}/{s.code} exits li={[r.code for r in li]} td={[r.code for r in td]} "
+          f"refusals={sorted({r.line1 for r in li + td if r.code})} landed li/td={len(downs(pl, 'lilink'))}/"
+          f"{len(downs(pl, 'tdlink'))} press x li={[c['x'] for c in downs(pl, 'lilink')]} "
+          f"td={[c['x'] for c in downs(pl, 'tdlink')]}", "#181")
+
+    edge = tries("button", "Edge")
+    pl = probe()
+    check(ALL_CHECKS[241], all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
+          f"exits={[r.code for r in edge]} refusals={sorted({r.line1 for r in edge if r.code})} "
+          f"landed={len(downs(pl, 'edge'))} press x={[c['x'] for c in downs(pl, 'edge')]}", "#181")
+
+    r = abx("click", ref(s.out, "button", "Past end") or "e0")
+    after = probe()
+    check(ALL_CHECKS[242], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
+          and after["x"]["wheels"] == pl["x"]["wheels"] and len(after["x"]["clicks"]) == len(pl["x"]["clicks"])
+          and after["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} line1={r.line1!r} wheels {pl['x']['wheels']} -> {after['x']['wheels']} mousedowns "
+          f"{len(pl['x']['clicks'])} -> {len(after['x']['clicks'])} scrollNoWheel={after['x'].get('scrollNoWheel')}",
+          "#181; D9")
+
+    esc = abx("click", ref(s.out, "button", "Escaped") or "e0")
+    fix = abx("click", ref(s.out, "button", "Fixed") or "e0")
+    badge = tries("link", "Badge link")
+    pl = probe()
+    check(ALL_CHECKS[243], esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
+          and len(downs(pl, "escaped")) == len(downs(pl, "fixed")) == 1 and len(downs(pl, "badge")) == 6,
+          f"exits escaped/fixed={esc.code}/{fix.code} badge={[r.code for r in badge]} "
+          f"refusals={sorted({r.line1 for r in [esc, fix, *badge] if r.code})} landed escaped/fixed/badge="
+          f"{len(downs(pl, 'escaped'))}/{len(downs(pl, 'fixed'))}/{len(downs(pl, 'badge'))} "
+          f"badge press x={[c['x'] for c in downs(pl, 'badge')]}", "#181")
+
+    r = abx("click", ref(s.out, "link", "Inline wrapped link") or "e0")
+    pl = probe()
+    check(ALL_CHECKS[244], r.code == 0 and len(downs(pl, "inlink")) == 1,
+          f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
+
+    dd = tries("link", "Dropdown item")
+    pl = probe()
+    check(ALL_CHECKS[245], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
+          f"exits={[r.code for r in dd]} refusals={sorted({r.line1 for r in dd if r.code})} "
+          f"landed={len(downs(pl, 'ddlink'))} press y={[c['y'] for c in downs(pl, 'ddlink')]}", "#181")
+
+    deep, fdeep, said, wheels = [], [], [], []
+    for _ in range(3):  # a fresh load each time: the shell's list and the card's frame start scrolled to the top
+        o = abx("open", BASE + "/clipped.html?tag=clipdeep")
+        for _ in range(10):  # the iframe loads after the page
+            s = abx("snapshot")
+            if o.code or s.code or fref(s.out, "button", "Frame deep"):
+                break
+            time.sleep(0.5)
+        deep.append(abx("click", ref(s.out, "link", "Deep row link") or "e0"))
+        fdeep.append(abx("click", fref(s.out, "button", "Frame deep") or "e0"))
+        said.append(re.search(r"Frame deep clicked trusted=(\w+) wheels=(\d+)", abx("text").out))
+        time.sleep(1.2)
+        wheels.append((page_line("clipped.html", "clipdeep") or {"x": {}})["x"].get("wheels") or 0)
+    landed = [r for r in deep if r.code == 0 and any(c["el"] == c["clicked"] == "deep" for c in clicks_in(r))]
+    check(ALL_CHECKS[246], len(landed) == 3 and all(wheels),
+          f"exits={[r.code for r in deep]} refusals={sorted({r.line1 for r in deep if r.code})} "
+          f"landed={len(landed)} wheels per load={wheels}", "#181")
+    check(ALL_CHECKS[247], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
+          f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
+          f"frame text={[m and m[0] for m in said]}", "#181")
+
+    o = abx("open", BASE + "/clipped.html?tag=clipzoom")
+    s = abx("snapshot")
+    sized = {el: tries("button", name, 3) for el, name in
+             [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
+    time.sleep(1.2)
+    pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
+    check(ALL_CHECKS[248], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
+          and all(len(downs(pl, el)) == 3 for el in sized),
+          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
+          f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
+          f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
+
+    o = abx("open", BASE + "/clipped.html?tag=clipmirror")
+    s = abx("snapshot")
+    mirrored = {el: tries("button", name, 3) for el, name in
+                [("mb1", "Mirror one"), ("mb2", "Mirror two"), ("mb3", "Mirror three")]}
+    time.sleep(1.2)
+    pl = wait_for(lambda: page_line("clipped.html", "clipmirror")) or {"x": {"clicks": []}}
+    check(ALL_CHECKS[249], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
+          and all(len(downs(pl, el)) == 3 for el in mirrored),
+          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in mirrored.items()} } "
+          f"refusals={sorted({r.line1 for rs in mirrored.values() for r in rs if r.code})} "
+          f"landed={ {el: len(downs(pl, el)) for el in mirrored} }", "#181")
+
+
 def check_roles():
     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
     and two links named "View details" by aria-label whose visible text differs. The default snapshot lists each
@@ -3121,6 +3252,8 @@ def run_checks():
     check_scroll_focused_field()
     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
     check_scroll_after_click()
+    # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
+    check_clipped()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

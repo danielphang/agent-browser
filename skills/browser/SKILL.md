@@ -238,7 +238,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
   disabled button or field takes no click until the page enables it, often once the form is complete: look for an
   empty `(required)` or an `(invalid)` field rather than retrying);
-  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead.
+  `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead;
+  `(scrolled out of its container)` when a box around it that clips and does not scroll shows none of it (a
+  carousel that moves only by its arrows, a collapsed panel): use that box's own arrows or open the panel, then
+  `snapshot` again. An element partly shown (a title cut off with "…", the last card of a strip) is clicked on the
+  part you can see.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`, but a disabled one is

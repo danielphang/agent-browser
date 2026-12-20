@@ -154,6 +154,41 @@ STRIP_JS = """function () {
   }
   return null;
 }"""
+# Run on the element or a text node: [x, y, w, h, wheel] of each ancestor that clips it (overflow not visible on either
+# axis), innermost first: its padding box less scrollbars in rendered px, and whether it scrolls vertically (a wheel
+# can bring its content into view). The client box is scaled by the ancestor's rendered size over its layout size
+# (getBoundingClientRect over offsetWidth/offsetHeight), which carries any scale or zoom on it or around it. An ancestor
+# that is rotated, skewed or mirrored (a negative scale, rotateY(180deg)), or sits inside one, or has no layout size
+# (an <svg>) gives its bounding rect instead, which holds all it shows. An axis whose overflow stays `visible` (beside
+# `clip` on the other, CSS Overflow 3) clips nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the
+# containing-block chain clip: an absolute box skips static ones, a fixed box escapes them all. The walk follows the
+# flat tree (slots, shadow hosts) and stops at <body>. An ancestor with no client area (inline, display:contents, an SVG
+# element inside an <svg>) clips nothing.
+CLIPS_JS = """function () {
+  const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
+  const tilted = e => {
+    for (; e; e = up(e)) {
+      const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
+      if (t.rotate !== 'none' || m.b || m.c || m.a < 0 || m.d < 0 || /-/.test(t.scale)) return true;
+    }
+    return false;
+  };
+  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
+  for (let c = up(this); c && pos !== 'fixed' && c !== document.body && c !== document.documentElement; c = up(c)) {
+    const s = getComputedStyle(c);
+    if (pos === 'absolute' && s.position === 'static') continue;
+    pos = s.position;
+    if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
+    const r = c.getBoundingClientRect(), kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight;
+    const [x, y, w, h] = kx && ky && !tilted(c)
+      ? [r.x + c.clientLeft * kx, r.y + c.clientTop * ky, c.clientWidth * kx, c.clientHeight * ky]
+      : [r.x, r.y, r.width, r.height];
+    const clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';
+    out.push([clipX ? x : -1e9, clipY ? y : -1e9, clipX ? w : 2e9, clipY ? h : 2e9,
+              /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
+  }
+  return out;
+}"""
 # Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
 # element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
 FRAME_BOX_JS = """function () {
@@ -277,6 +312,21 @@ def _overlap(box, within):
     x, y = max(box[0], within[0]), max(box[1], within[1])
     right, bottom = min(box[0] + box[2], within[0] + within[2]), min(box[1] + box[3], within[1] + within[3])
     return (x, y, right - x, bottom - y) if x < right and y < bottom else box
+
+
+def _shown(box, clips, strip=None):
+    """`box` ([x, y, w, h]) cut to what `clips` (`Tab.cuts`) show on the axes no wheel can change: every clip's width,
+    and the height of each clip inside the innermost one a wheel scrolls. Those move with the element; the wheel moves
+    it past that one and the clips around it. With a `strip` around the element (`Tab.strip`), a width the clips show
+    none of stays whole: that strip is wheeled sideways to it (#182). None when nothing is left."""
+    x0, y0, x1, y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
+    for cx, cy, cw, ch, _ in clips:
+        x0, x1 = max(x0, cx), min(x1, cx + cw)
+    if strip and x1 <= x0:
+        x0, x1 = box[0], box[0] + box[2]
+    for cx, cy, cw, ch, _ in takewhile(lambda r: not r[4], clips):
+        y0, y1 = max(y0, cy), min(y1, cy + ch)
+    return (x0, y0, x1 - x0, y1 - y0) if x1 > x0 and y1 > y0 else None
 
 
 def iframe_line(node, sub):
@@ -786,6 +836,17 @@ class Tab:
         """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
         return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
 
+    async def cuts(self, backend_id):
+        """[x, y, w, h, wheel] of each box that clips the element, innermost first: the ancestors CLIPS_JS lists, then
+        each frame's viewport (which a wheel scrolls) and the ancestors that clip that frame's <iframe>."""
+        out = []
+        if rows := await self.call(backend_id, CLIPS_JS):
+            ox, oy = await self.origin()
+            out = [[x + ox, y + oy, w, h, wheel] for x, y, w, h, wheel in rows]
+        if self.parent:
+            out += [[*await self.frame_box(), True], *await self.parent.cuts(self.owner)]
+        return out
+
     async def strip(self, backend_id, vw, vh):
         """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
         viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
@@ -834,7 +895,9 @@ class Tab:
         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
         (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
         point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
-        box around the range can crop that part. Every check still judges the element (#346)."""
+        box around the range can crop that part. Every check still judges the element (#346). The element's box is
+        first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
+        nothing left, `scrolled out of its container`, before any input."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
@@ -860,9 +923,11 @@ class Tab:
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
-            ax, ay, aw, ah = (x, y, w, h) if part == backend_id else _overlap(await self.box(part), (x, y, w, h))
-            px, py = ax + fx * aw, ay + fy * ah
             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            if not (shown := _shown((x, y, w, h), await self.cuts(backend_id), strip)):
+                raise NotClickable("scrolled out of its container")
+            ax, ay, aw, ah = shown if part == backend_id else _overlap(await self.box(part), shown)
+            px, py = ax + fx * aw, ay + fy * ah
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             cut = strip and not strip[0] <= px < strip[2]
             if 0 <= px < vw and 0 <= py < vh and not out and not cut:
