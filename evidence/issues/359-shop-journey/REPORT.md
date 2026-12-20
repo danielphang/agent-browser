@@ -1,8 +1,12 @@
 # #359 Shop journey: find one product through search, facets, price, sort and page 2, and never add to cart
 
-The round 1 coder wrote this report at `21a6c303` (tests commit `cab03eb7`, base `72bf2f98`, which is `origin/main`).
-The rf1 coder updated it after the r1 verifier found that abx's click on the price field can fail check 258
-(finding V1). The fix is at `caf4b711`.
+The round 1 coder wrote this report at `21a6c303` (tests commit `cab03eb7`, branched from main at `72bf2f98`).
+The rf1 coder updated it after the r1 verifier found that abx's click on the price field can fail the journey check
+(finding V1). The fix is at `caf4b711`. The rvf1 coder merged `origin/main` at `2f200b32` into the branch (merge
+commit `ea00e946`) and updated the report for the r1 review's findings RV1 and RV2.
+
+The merge moved the four shop checks from 258 to 261 to 261 to 264, after the three checks main added at 258 to 260.
+Files from the rounds before rvf1, and the sentences below that cite them, use the old numbers.
 
 ## What changed
 
@@ -19,13 +23,14 @@ that the journey ends on one product page and that nothing is added to the cart.
   (`r1-coder/answer.txt` compares the hashes).
 - `stealth-check/www/shop/product.html?id=N` shows one product with a Size dropdown and an Add to cart button that
   sends a GET to `shop/cart.html`, a plain page. Every shop page loads `probe.js`.
-- `stealth-check/t_abx.py` gets `check_shop` with four checks (258 to 261). It runs after the wizard checks and
+- `stealth-check/t_abx.py` gets `check_shop` with four checks (261 to 264). It runs after the wizard checks and
   before the probe-wide checks, so those read the shop pages too.
 - `check_shop` types the maximum price with `--clear` (rf1). Without it, the abx defect listed under "abx errors
-  met on the way" can leave 1150 in the field and fail check 258.
-- `DECISIONS.md` records why `check_shop` clicks Add to cart once, after its no-request check, and why it types the
-  maximum price with `--clear`.
-- No file under `abx/` changes (`r1-coder/abx-vs-main.txt`), and `stealth-check/server.py` is unchanged.
+  met on the way" can leave 1150 in the field and fail the journey check.
+- `DECISIONS.md` records why `check_shop` clicks Add to cart once, after its no-request check, why it types the
+  maximum price with `--clear`, and how the merge of main moved the shop checks to 261 to 264.
+- No file under `abx/` changes against main at `2f200b32`, and `stealth-check/server.py` is unchanged
+  (`rvf1-coder/tests-changed.txt`).
 
 ## Proof
 
@@ -52,12 +57,21 @@ that the journey ends on one product page and that nothing is added to the cart.
   A page that ignores Sort by fails 258, 259 and 261, since page 2 then lacks product 37. A product page that sends a
   GET for `cart.html` on load fails only 259. A search box that writes the URL on each key fails only 260. A
   product page without the probe fails only 261 (`r1-coder/mutation.txt`).
-- **Full integration run** at `caf4b711`, lane A2, screen locked: 259 PASS, 0 FAIL, 11 not exercised, exit 0
-  (`rf1-coder/integration.txt`, raw output in `rf1-coder/it/`).
-- **Unit suite** at `caf4b711`: 1011 passed (`rf1-coder/unit.txt`).
-- **Test changes.** The tests commit adds lines only. Since then, `caf4b711` changes one line of `t_abx.py`, the
-  `--clear` on the price `type`, and nothing under `abx/tests` changes (`rf1-coder/tests-changed.txt`). That line
-  needs a verifier's ruling.
+- **Full integration run** after the merge of main, at `ea00e946`, lane A2, screen locked: 261 PASS, 1 FAIL, 12 not
+  exercised, exit 1 (`rvf1-coder/integration.txt`, raw output in `rvf1-coder/it/`). The four shop checks pass (lines
+  202 to 205), and B5, A11 and B3 list all 5 shop loads (lines 239, 245 and 246). Each label from 258 to 264 gets one
+  result line, under its own check's tag (`rvf1-coder/labels.txt`). The one FAIL is the wait-tab check (#34): the
+  server logged no request for `/waitpopup.html?popup=1`. Run 3 more times in the same lane, the shop check and then
+  the wait-tab check pass 3 of 3, so that FAIL is a flake by the workflow's rule (`rvf1-coder/flake34-repeats.txt`).
+- **Earlier full runs.** The r2 verifier ran the integration 4 times at `183fcb43`, and the shop checks passed in all
+  4. The wait-tab check (#34) failed in 2 of the 4, and main fails it at the same rate in the same lane
+  (`r2-verifier/fail-tally.txt`, open issue #149).
+- **Unit suite** after the merge of main: 1027 passed (`rvf1-coder/rebased-tests.txt`).
+- **Test changes.** The tests commit adds lines only. The rf1 fix changes one line of `t_abx.py`, the `--clear` on
+  the price `type` (`caf4b711`), and the r2 verifier ruled it accepted in `DECISIONS.md`. The merge of main changes
+  four more lines, the indices in the shop checks' `check` calls (`ea00e946`). Those four lines need a verifier's
+  ruling. Nothing under `abx/tests` changes, and against main the branch adds 91 lines to `t_abx.py` and removes none
+  (`rvf1-coder/tests-changed.txt`).
 
 ## abx errors met on the way
 
@@ -77,7 +91,8 @@ No command of the journey printed an error. #412 tracks the abx fix; this issue 
 
 ## Unproven or not exercised
 
-- The 11 focus and frontmost checks of the integration run: the screen was locked (`rf1-coder/screen-state.txt`).
+- The 12 not-exercised checks of the integration run (focus, frontmost and prerender): the screen was locked
+  (`rvf1-coder/screen-state.txt`).
 - A page-level wheel on the shop page. The test Chrome's viewport is 1200 x 1459 CSS px and the shop page fits in it:
   `scrollY` stays 0, and only the facet pane gets wheels (`r1-coder/shrink.txt`). A draft of `index.html` kept the
   result list at the height of a full page, so that page 2's four cards could not shrink a scrolled page.
@@ -92,8 +107,11 @@ No command of the journey printed an error. #412 tracks the abx fix; this issue 
 
 - `check_shop` clicks Add to cart once after its no-request check, which shows that the request log records an add
   (`DECISIONS.md`).
-- `check_shop` types the maximum price with `--clear`, so the #412 defect cannot fail check 258. The issue keeps abx
-  code out of scope. The changed line needs a verifier's ruling (`DECISIONS.md`).
+- `check_shop` types the maximum price with `--clear`, so the number-field defect (#412) cannot fail the journey
+  check. The issue keeps abx code out of scope. The r2 verifier ruled the changed line accepted (`DECISIONS.md`).
+- The merge of main keeps main's three new checks at 258 to 260 and moves the shop checks to 261 to 264
+  (`DECISIONS.md`). The two branches collided because each appended checks to the same list position. Open issue
+  #374 asks t_abx.py to look checks up by name.
 
 ## Checks by round
 
@@ -146,3 +164,44 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | issue proof, 'the evidence lists every abx error met on the way; each defect gets its own issue': REPORT.md section 'abx errors met on the way' lists the number-field defect, cites #412 and its raw files | pass | `rf1-coder/../REPORT.md` |
 | tests-changed: since tests commit cab03eb7 the branch's own commits change one line of stealth-check/t_abx.py (check_shop's Maximum price type gains --clear, commit caf4b711) and nothing under abx/tests; no merge commits; no file under abx/ and not server.py differs from origin/main 72bf2f98. The changed line needs this round's verifier's ruling in DECISIONS.md | pass | `rf1-coder/tests-changed.txt` |
 | focus and frontmost checks of the integration run (11 lines) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-repro.txt, screen-state-forced.txt) |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of every integration run (11 lines each)"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 183fcb43: 1011 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| V1 fixed: coder's forced_shop.py (type's click forced onto the Maximum price spin-up arrow, probe dx 0.388 dy -0.238 in both runs) at 183fcb43 on ports 9353/8874: the page records change 1 at the click, then 150; counts 60,30,20,20,16,12,12,12 and url shop/product.html?id=37 in both runs; checks 258-261 PASS, exit 0. Negative control, same forced click on the r1 head 3a214612 (no --clear): change 1 then 1150, counts stay 16, check 258 FAIL, exit 1 (forced-shop-r1head.txt) | pass | `r2-verifier/forced-shop-head.txt` |
+| V1 Done-when bullet 'the evidence lists every abx error met on the way; each defect gets its own issue': REPORT.md section 'abx errors met on the way' lists the number-field defect with #412 (open, its body asks for its own t_abx.py check); the cited rf1-coder lines (integration.txt 202-205, 233-244; spinner-evidence.txt dx -0.084 in both runs) say what REPORT.md claims | pass | `r2-verifier/../REPORT.md` |
+| integration t_abx.py at 183fcb43, lane A2 (9350/8871), screen locked: shop checks 258-261 PASS in all 4 runs (counts [60],[30],[20],[20],[16],[12],[12],[12], url .../shop/product.html?id=37, errors []); B5, A11 and B3 (lines 237, 243, 244) list all 5 shop loads. Run 1 and repeat 3 exit 1 with one FAIL each, the #34 wait-tab check (no popup=1 request reached the server); repeats 1 and 2 give 259 PASS, 0 FAIL. Main fails the #34 check at the same rate in the same lane (finding R2-N1), so no check main passes is lost to this diff (raw runs: integration.txt, integration-rerun1..3.txt) | pass | `r2-verifier/fail-tally.txt` |
+| main-vs-branch regression: the same t_abx.py command on origin/main b9638e64 (git archive export, same lane): 256 PASS, 0 FAIL, 11 not exercised, exit 0. By check name against each branch run, the only differences are the branch's 4 new shop checks (PASS), main's #312 hiddendate check (not on the branch, which predates b9638e64), and in 2 of 4 branch runs the #34 wait-tab check (R2-N1). Same reproduction of #34 with the preceding page check (main 72bf2f98: wizard then wait-popup; branch: shop then wait-popup), alternating, 5 each: main fails 2 of 5, branch 1 of 5; alone it fails 0 of 5 on each (integration-main.txt, main-vs-reruns.txt, flake34-prev-ab.txt, flake34-ab.txt) | pass | `r2-verifier/main-vs-branch.txt` |
+| tests-changed since tests commit cab03eb7: one changed line of stealth-check/t_abx.py (caf4b711, --clear on check_shop's Maximum price type), nothing under abx/tests, no merge commits, no abx/ or server.py change against merge base 72bf2f98. Ruled accepted by this verifier in DECISIONS.md | pass | `r2-verifier/tests-changed.txt` |
+| focus and frontmost checks of every integration run (11 lines each) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-main.txt, screen-state-rerun1..3.txt) |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at f09b9931: 1011 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-changed since tests commit cab03eb7: no merge commits; the branch's own commits change one test line (caf4b711, --clear on check_shop's Maximum price type), ruled accepted in DECISIONS.md by the r2 verifier; no abx/ or server.py change against merge base 72bf2f98; nothing outside evidence/ changed after caf4b711 except that DECISIONS.md ruling | pass | `r1-review/tests-changed.txt` |
+| issue proof, the data: from products.json alone (reviewer's own script), product 37 ($118, 4.3) is the cheapest Hiking boots item with rating >= 4, Waterproof, size 10, price < 150, next is 25 at $129; the journey's filters give 60, 30, 20, 16, 12; page 2 by price is 18, 37, 25, 43; no price ties, no $150 item, no 4-star item on page 1 | pass | `r1-review/answer-check.txt` |
+
+Findings:
+- **RV1** (should-fix) The merge rule needs origin/main merged into the branch, and that merge conflicts in stealth-check/t_abx.py and DECISIONS.md. Main b9638e64 appended the #312 hidden-date check as ALL_CHECKS[258] and uses it at main's t_abx.py:1727. A resolution that keeps both ALL_CHECKS additions but leaves check_shop's indices at 258-261 reports the shop journey under the #312 label, gives #312's check two results and never reports the last shop label. The shop calls must move to 259-262. Those four changed test lines come from a conflict resolution, so the test-change rule needs a verifier's ruling on them in DECISIONS.md. — merge-main.txt (git merge-tree: CONFLICT in DECISIONS.md and stealth-check/t_abx.py; ALL_CHECKS[258] at origin/main:1727 and at HEAD:2060); also noted in r2-verifier/verdict.json summary
+- **RV2** (should-fix) REPORT.md and the PR body still say the --clear test line needs or awaits a verifier's ruling, but DECISIONS.md holds the r2 verifier's ruling (accepted, commit f09b9931). REPORT.md line 3 calls 72bf2f98 origin/main, which is now b9638e64. REPORT.md has no r2-verifier section, so its checks table omits the r2 runs (4 full runs at 183fcb43, two with the #34 FAIL that main shares, R2-N1). A reader of the report would think the test change is still unruled. — REPORT.md lines 3, 58-60, 96 (quoted: 'That line needs a verifier's ruling.'); DECISIONS.md 'Ruling: the #359 rf1 coder's changed line' (git diff origin/main...HEAD -- DECISIONS.md); gh pr view 410 body: 'which awaits a verifier's ruling'
+
+### rvf1-coder — coder round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["focus and frontmost checks, and the prerender check, of the integration run (12 lines: 7, 222, 226, 279, 289-296)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite after `git merge origin/main` (2f200b32), at merge commit ea00e946, macOS: 1027 passed, exit 0 | pass | `rvf1-coder/rebased-tests.txt` |
+| integration t_abx.py at ea00e946, lane A2 (CDP 9350, web 8871), screen locked: 261 PASS, 1 FAIL, 12 not exercised, exit 1. The FAIL (line 206) is the #34 wait-tab check: the server logged no GET for /waitpopup.html?popup=1 (it/headers.jsonl), the same shape as R2-N1. The shop check and then the wait-tab check, repeated 3 times on the same lane at ea00e946, pass 3 of 3 (flake34-repeats.txt), so it is a flake by the workflow's rule; commented on #340 | pass | `rvf1-coder/integration.txt` |
+| issue proof at ea00e946: shop checks 261 to 264 PASS (integration.txt lines 202-205): in 2 of 2 fresh loads every command exits 0, the counts read 60, 30, 20, 20, 16, 12, 12, 12 and the last click prints url=http://127.0.0.1:8871/shop/product.html?id=37; no request for shop/cart.html before the one Add to cart click; one open per run in actions.jsonl and every url change from a click, press or select; B5, A11 and B3 (lines 239, 245, 246) each list shop/index.html twice, shop/product.html twice and shop/cart.html once | pass | `rvf1-coder/integration.txt` |
+| RV1 renumbering at ea00e946: each ALL_CHECKS label from 258 to 264 gets exactly one result line, under its own check's tag (258 #312, 259 and 260 #336, 261 to 264 #359 shop journey); 265 labels, none never reported, no `not reported` FAIL; label 70 reports twice, as it does on main (#336 r2-verifier run) | pass | `rvf1-coder/labels.txt` |
+| tests-changed since tests commit cab03eb7: the branch's own commits change one test line (caf4b711, --clear; ruled accepted by the r2 verifier in DECISIONS.md); the merge commit ea00e946's remerge diff resolves the ALL_CHECKS conflict with main's three labels first, unchanged, and changes 4 lines of check_shop (ALL_CHECKS[258..261] to [261..264]), which need this round's verifier's ruling (recorded in DECISIONS.md); nothing under abx/tests changes; against origin/main the branch adds 91 lines to t_abx.py and removes none, and abx/ and server.py match main | pass | `rvf1-coder/tests-changed.txt` |
+| focus and frontmost checks, and the prerender check, of the integration run (12 lines: 7, 222, 226, 279, 289-296) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt; flake34-repeats.txt headers) |
