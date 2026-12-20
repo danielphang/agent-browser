@@ -1,0 +1,20 @@
+# #165 r4 verifier (narrowed round after the c2 fix wave), burn-down loop 5, from the worktree root
+# /Users/dphang/dev/agent-browser-wt/issue-165 at HEAD 8eda7a0a (code = 0c07c038); main = origin/main 6d55cbd.
+# <main abx> = git archive origin/main abx, in the session scratchpad (r4v165/main/abx). Screen locked throughout.
+# Ports: headless throwaway Chromes 9341 (frame_edge), 9342 (clip_shapes), 9343 (role_rows), 9345 (edge_click),
+# 9346 (fold_click); repro.py abx Chrome 9347 + probe server 8798 (8797 is held by an orphaned server.py from the
+# r2/r3 verifier runs, pid 20258, up 14 days; left running); t_abx 9335/8771. Never 9222.
+lsappinfo info -only bundleid "$(lsappinfo front)" ; sysctl -n vm.loadavg      # screen-state*.txt, loadavg*.txt
+cd abx && uv run pytest -q                                                    # unit.txt
+tools/run-edges.sh <main abx> $PWD/abx                                         # edges.txt (frame_edge = V1/B1, clip_shapes = V2/B2, edge_click = R1 points; dpr 1 and 2)
+python3 tools/cmp_edges.py edges.txt                                          # edges-table.txt
+uv run --project abx python -I tools/fold_click.py <main abx | abx>            # fold.txt (r1 review's fold point)
+uv run --project abx python -I tools/role_rows.py <main abx | abx> <2|1>       # role-rows.txt (c2 gridcell change)
+python3 tools/repro.py <main abx | abx> <scratch copy of stealth-check/www + hunt.html + r3hunt.html> repro-<main|HEAD>.txt 20   # issue's proof + hunt shapes
+git log -p --first-parent --no-merges 35a517f..HEAD -- abx/tests stealth-check/t_abx.py; git show --remerge-diff 8d4d3177 -- ...   # tests-diff-c2.txt
+git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   # tests-diff-vs-main.txt (exit=1: no line)
+python3 (ast/line mapping of 35a517f vs HEAD t_abx.py)                         # t_abx-renumber-check.txt
+foreign-dodge-mutation.diff applied to a scratch copy; uv run pytest -q tests/test_nested_control.py -k foreign_cover   # foreign-dodge-mutation.txt
+uv run python <scratch>/hits_probe.py (in abx/)                                # foreign-cover-hits.txt
+uv run --project abx python stealth-check/t_abx.py --out <this>/it            # integration.txt, it/
+python3 dev-skills/devel-workflow/scripts/gate.py verdict.json                # gate.txt

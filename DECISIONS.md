@@ -4347,3 +4347,22 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `rvf1-verifier/tests-diff.txt`). `int` of these positive points is the floor, one of the pixels `cover()` tests, so
   the assertions check what they checked on main. The unit suite is green at 2074dda (593 passed,
   `rvf1-verifier/unit.txt`). The ruling above on `round` is moot. Undo: revert 5495a12's `test_frames.py` hunk.
+
+## Ruling: the c2 coder's changed test lines in #165 (2026-12-19, #165, burn-down loop 5, r4 verifier)
+- **What.** After the fix wave at 35a517f, two test changes remain. Commit 85293674 drops `and cdp.hits == [20]` from
+  the assertion in `test_a_foreign_cover_is_still_refused_at_once` (`abx/tests/test_nested_control.py:140`). The
+  merge of main (8d4d3177) moves the 15 #165 checks in `stealth-check/t_abx.py` from `ALL_CHECKS[115..129]` to
+  `ALL_CHECKS[250..264]` and renames the run comment `# 10g` to `# 10t`. Against main the branch removes or changes no
+  test line (`evidence/issues/165-nested-control-click/r4-verifier/tests-diff-vs-main.txt`; raw diff
+  `tests-diff-c2.txt`).
+- **Ruling on the dropped hit list: accepted.** The list pinned the number and order of hit tests, which the r2
+  reviewer flagged (N2). Main's wheel toward a foreign cover (#174) adds hit tests before the refusal. The assertion
+  keeps the refusal text `covered by div` and an empty press list. With foreign covers redrawn instead of refused, the
+  test fails (`r4-verifier/foreign-dodge-mutation.txt`, mutation in `foreign-dodge-mutation.diff`); at HEAD it passes.
+- **Ruling on the renumbered checks: accepted.** All 124 lines the branch added to `t_abx.py` before the merge appear
+  in HEAD unchanged once the 16 renumbered lines are mapped, and the 15 check names at `ALL_CHECKS[250:265]` equal
+  the old `ALL_CHECKS[115:130]` in order (`r4-verifier/t_abx-renumber-check.txt`). Main uses indices 115 to 249 itself.
+  The unit suite passes 1086 at 8eda7a0a (`r4-verifier/unit.txt`).
+- **Undo.** Restore `and cdp.hits == [20]` (the test then fails at HEAD, whose hit list is `[20, 10, 10, 20]`:
+  `r4-verifier/foreign-cover-hits.txt`), or move the 15 checks back to indices 115 to 129 (`test_it_check_ids.py`
+  then fails on shared indices).

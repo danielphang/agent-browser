@@ -1,0 +1,41 @@
+{
+  "stage": "06-verify-after-fix-wave",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5 (pstack poteto-agent, verifier lenses: prove it works, explain the number)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 --comments",
+    "evidence/issues/165-nested-control-click/rvf1-verifier/verdict.json (V1, V2)",
+    "evidence/issues/165-nested-control-click/r2-review/verdict.json (B1, B2, N1-N4)",
+    "evidence/issues/165-nested-control-click/gatekeeper/gates.txt",
+    "evidence/issues/165-nested-control-click/c2-coder/verdict.json, commands.txt, tests-diff-summary.txt, role-rows*.txt, edges-table.txt, tools/*.py",
+    "git log -p --first-parent --no-merges 35a517f..HEAD -- abx/abx; git diff origin/main HEAD -- abx/abx skills DESIGN-abx.md",
+    "abx/abx/page.py (COVER_JS, click_node, hit_at, hit_cover, own_beside)",
+    "abx/tests/test_nested_control.py, abx/tests/test_it_check_ids.py",
+    "DECISIONS.md #165 entries"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 8eda7a0a: 1086 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 8eda7a0a: 264 PASS, 0 FAIL, 11 not exercised (screen locked); all 17 #165 checks PASS, including the new B2 scaled scroll container and c2 gridcell row checks", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py (11)", "result": "not-exercised", "evidence": "screen locked: com.apple.loginwindow frontmost before every run (screen-state.txt, screen-state-integration.txt, screen-state-repro.txt)"},
+    {"name": "the issue's proof, main 6d55cbd vs HEAD, same www, the r3 verifier's repro.py: Red shoe card clicked 20x -> HEAD 20 ok, 20 mousedowns on the card, 0 on Add to cart (main: 12 card, 8 cart); Blue shoe refused 3/3 naming 'Buy now', nothing pressed (main pressed Buy now 3/3); Add to cart by its own ref pressed 3/3 on both", "result": "pass", "evidence": "repro-HEAD.txt"},
+    {"name": "V1/B1 and V2/B2 closed, main-vs-branch regression run: frame_edge (frame scrollbar), clip_shapes (scaled/zoomed scroll containers) and edge_click (R1's last-pixel points) at dpr 1 and 2, forced points, same tools on main 6d55cbd and HEAD: 56 of 56 cases do the same thing, 0 differ; every V1/V2 row presses #t as main and as a raw press does", "result": "pass", "evidence": "edges-table.txt"},
+    {"name": "main-vs-branch regression run, other shapes: r1 review fold point 1 mousedown on both (fold.txt); hunt shapes on HEAD never worse than main (tile 10/10 tile vs main 4/10, row 10/10 row vs main 7/10, tab 10/10 link vs main 9/10, menu item and combobox the same, repro-main.txt); role rows at dpr 1 and 2: gridcell row 10/10 as main, tree item and menu item press the parent/item or refuse by the child's name where main pressed the child 8/10 (role-rows.txt)", "result": "pass", "evidence": "role-rows.txt"},
+    {"name": "tests untouched: against main the branch removes or changes 0 test lines; the c2 round's two changed test lines (test_nested_control.py:140 drops the hit-list pin; merge renumbers the 15 #165 t_abx checks 115-129 -> 250-264) are ruled accepted in DECISIONS.md by this verifier; renumbering is the only change to the branch's 124 added t_abx lines and the check names map 1:1; the relaxed unit test still fails when a foreign cover is dodged", "result": "pass", "evidence": "tests-diff-vs-main.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V4-N1",
+      "severity": "nit",
+      "lens": "docs (the c2 fix wave's own diff)",
+      "location": "DESIGN-abx.md:255 ('or an explicit role the snapshot lists')",
+      "claim": "The c2 commit 0c07c038 leaves gridcell out of the roles COVER_JS treats as a separate control, and the COVER_JS comment says so, but DESIGN-abx.md still says any explicit role the snapshot lists counts. A reader of the design would expect a click on a row to be refused by its gridcells.",
+      "evidence": "git show 0c07c038 -- abx/abx/page.py (INTERACTIVE - {\"gridcell\"}); DESIGN-abx.md:255 unchanged by c2",
+      "fix": "Add 'except a gridcell, which is part of its row' after 'an explicit role the snapshot lists'."
+    }
+  ],
+  "summary": "Narrowed round 4 after the c2 fix wave, at 8eda7a0a (code 0c07c038, after git merge origin/main 6d55cbd). The two loop-4 blockers are closed: rerunning the same forced-point tools on main and HEAD at dpr 1 and 2 gives 56 of 56 identical outcomes, and every frame-scrollbar (V1/B1) and scaled scroll container (V2/B2) row presses #t as main and a raw press do. The fix wave's diff matches the r2 reviewer's design: the point's own pixel judges a cover as on main, own_beside counts only OWN at the up to 3 pixels beside it, and edge plus the SCROLLER_JS client area are main's again. The gridcell change restores main's row click (10/10); tree and menu items now press the item or refuse by the child's name where main pressed the child. The issue's proof holds against main (Red shoe 20/20 on the card vs main 8/20 on Add to cart; Blue shoe refused by name; Add to cart by its ref pressed). Unit 1086 passed; t_abx 264 PASS 0 FAIL, 11 focus results not exercised (screen locked). I ruled the c2 round's two changed test lines accepted in DECISIONS.md (hit-list pin dropped, mutation proves the test still catches a dodged foreign cover; t_abx renumber only). One nit: DESIGN-abx.md does not mention the gridcell exception. Main already has #212 (ok printed at 1x when a press 0.3 px from a classic scrollbar lands on it), visible again in edges-table.txt. An orphaned probe server from an earlier verifier run holds 127.0.0.1:8797 (pid 20258); repro.py used 8798."
+}

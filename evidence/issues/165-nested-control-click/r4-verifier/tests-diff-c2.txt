@@ -1,0 +1,491 @@
+$ git log -p --first-parent --no-merges 35a517f..HEAD -- abx/tests stealth-check/t_abx.py
+commit 958875332b74d84fce856146fa461ca5c69b4091
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 16:43:44 2026 -0800
+
+    test(stealth-check): #165 c2, a button in a scaled scroll container and a row of gridcells are pressed as on main
+    
+    card2.html: two scroll containers drawn 1.5x (zoom, transform: scale), each
+    with a button past what a clip read in layout pixels covers (B2), and a
+    role=row of three gridcells. Checks 265-266 click them through the CLI. With
+    rvf1's SCROLLER_JS and gridcell among the control roles both fail (off-screen;
+    covered by its own gridcell "Dec 6"), c2-coder/card2-red.txt; both pass at
+    the fix (card2-probe.txt). role-rows.txt: main presses the row 10 of 10, the
+    merge refused it 10 of 10.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 970573c5..5dc23612 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -680,6 +680,9 @@ ALL_CHECKS = [
+     "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
+     "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
+     "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
++    "click: 3 clicks each on a button in the outer part of a scroll container drawn 1.5x (zoom, transform: scale) "
++    "land on it (#165 B2)",
++    "click: 3 clicks on a row of gridcells by its snapshot --all ref each land in one of its cells (#165 c2)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2186,6 +2189,31 @@ def check_card_shapes_r2():
+           and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+           seen, "#165 F3 a checkbox's own link")
+ 
++
++def check_card_c2():
++    """#165 c2, card2.html. A button in the outer part of a scroll container drawn 1.5 times its layout size (by zoom
++    and by transform: scale) is pressed 3 times out of 3, as on main; a clip read in layout pixels refused it
++    `off-screen` (B2). A row of gridcells clicked by its ref lands in a cell every time, as on main: a gridcell is
++    the row's content, not a control of its own."""
++    def downs():
++        return [c["el"] for l in latest_per_page() if l["page"].endswith("card2.html") for c in l["x"]["clicks"]]
++
++    abx("open", BASE + "/card2.html?tag=card4")
++    s = abx("snapshot")
++    zoomed, scaled = ref(s.out, "button", "Zoomed buy"), ref(s.out, "button", "Scaled buy")
++    rs = [abx("click", r or "e0") for r in (zoomed, scaled) for _ in range(3)]
++    got = wait_for(lambda: (lambda d: d if len(d) >= 6 else None)(downs())) or downs()
++    check(ALL_CHECKS[265], bool(zoomed and scaled) and all(r.code == 0 and r.line1 == "ok" for r in rs)
++          and got == ["zbuy"] * 3 + ["tbuy"] * 3,
++          f"zoomed={zoomed} scaled={scaled} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 B2")
++    before = len(downs())
++    row = ref(abx("snapshot", "--all").out, "row", "Invoice 43 Dec 6 $30")
++    rs = [abx("click", row or "e0") for _ in range(3)]
++    got = wait_for(lambda: (lambda d: d if len(d) >= 3 else None)(downs()[before:])) or downs()[before:]
++    check(ALL_CHECKS[266], bool(row) and all(r.code == 0 and r.line1 == "ok" for r in rs) and len(got) == 3
++          and set(got) <= {"g1", "g2", "g3"},
++          f"row={row} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 c2 a gridcell is its row's")
++
+ FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+ 
+ 
+@@ -3390,6 +3418,7 @@ def run_checks():
+     check_card()
+     check_card_shapes()
+     check_card_shapes_r2()
++    check_card_c2()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+
+commit 85293674127a7099014ab46bf8a5dcd7f723fedc
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 16:39:20 2026 -0800
+
+    test(abx): #165 c2, a foreign cover is refused with nothing pressed; drop the hit-list pin (r2 N2)
+    
+    After the merge of main, click_node wheels the element out from under a
+    foreign cover before refusing it (#174), so the hit tests at a refused point
+    are [20, 10, 10, 20], not [20]. The test keeps what a user sees: the reason
+    "covered by div" and no press. A redraw around the overlay would press the
+    card's free half, so the test still fails if a foreign cover is dodged. This
+    changes a test line after the tests commit; the next verifier rules it.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_nested_control.py b/abx/tests/test_nested_control.py
+index 36effb2c..45040ea7 100644
+--- a/abx/tests/test_nested_control.py
++++ b/abx/tests/test_nested_control.py
+@@ -137,7 +137,7 @@ def test_a_foreign_cover_is_still_refused_at_once():
+         try:
+             asyncio.run(tab.click_node(10))
+         except NotClickable as e:
+-            assert str(e) == "covered by div" and presses(cdp) == [] and cdp.hits == [20]
++            assert str(e) == "covered by div" and presses(cdp) == []
+             return
+     raise AssertionError("no seed drew a first point under the overlay")
+ 
+
+commit 7484e1410cec5c3a3b6e66c0d00879a52ad3ce35
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 16:27:57 2026 -0800
+
+    test(abx): #165 c2, a foreign node at the next whole pixel does not refuse the press (B1)
+    
+    The pixel after the point refused on any foreign hit, so a point beside an
+    iframe's classic scrollbar was refused 'covered by html' where main presses.
+    Red at 35a517f: 2 failed (c2-coder/red.txt).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_nested_control.py b/abx/tests/test_nested_control.py
+index 5807d656..36effb2c 100644
+--- a/abx/tests/test_nested_control.py
++++ b/abx/tests/test_nested_control.py
+@@ -216,3 +216,18 @@ def test_a_point_in_the_last_visible_pixel_is_pressed(monkeypatch, scroller, poi
+     cdp = EdgeCDP(scroller)
+     click(cdp, 0)
+     assert presses(cdp) == [pytest.approx(point)]
++
++
++@pytest.mark.parametrize("cover, point", [
++    ((260.0, 100.0, 160.0, 200.0), (259.7, 160.0)),  # a frame's vertical scrollbar starts at the next whole column
++    ((100.0, 200.0, 320.0, 100.0), (200.0, 199.6)),  # its horizontal scrollbar starts at the next whole row
++])
++def test_a_foreign_node_at_the_next_whole_pixel_does_not_refuse_the_press(monkeypatch, cover, point):
++    """Only the point's own whole pixel, the one main hit-tests, judges a cover. A foreign node that starts at the next
++    whole pixel (an iframe's classic scrollbar, which Chrome hit-tests as the frame's <html>) does not refuse a point
++    beside it, and the press lands there as on main (#165 B1: r2-review/frame-edge.txt)."""
++    fraction = ((point[0] - CARD[0]) / CARD[2], (point[1] - CARD[1]) / CARD[3])
++    monkeypatch.setattr(page.human, "click_point", lambda box, rng: fraction)
++    cdp = FakeCDP(cover=cover)
++    click(cdp, 0)
++    assert presses(cdp) == [pytest.approx(point)]
+
+$ git show --remerge-diff 8d4d3177 -- abx/tests stealth-check/t_abx.py
+commit 8d4d31774f90fc7c09db895035c26db3cda2f512
+Merge: f8c1852f 6d55cbdd
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 16:39:10 2026 -0800
+
+    Merge origin/main 6d55cbd into issue/165-nested-control-click
+    
+    Conflicts resolved keeping both intents:
+    - page.py: main's click_node loop (#174 wheel from under a cover, #181 point
+      from the shown part, #182, #277, #287, #346) and hit_cover/hit_at, plus #165:
+      an OWN answer is drawn again (press) or hovered, never wheeled; hit_cover
+      returns OWN at main's pixel and from own_beside (the pixels beside it, OWN
+      only), which now compares frame_id as main does since #233.
+    - t_abx.py: main's ALL_CHECKS, then #165's 15, renumbered 115-129 -> 250-264
+      (main uses 115-249); main's check functions and run_checks calls first.
+    - SKILL.md, DESIGN-abx.md: main's text plus the #165 refusal and rule.
+    - DECISIONS.md: main's entries, then the #165 entry shortened to the rule
+      plus one evidence line per decision (r2 N4); the test-change rulings kept
+      word for word.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 53b7d5fb..970573c5 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -436,23 +436,6 @@ ALL_CHECKS = [
+     "type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)",
+     "type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)",
+     "type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)",
+-<<<<<<< f8c1852f (fix(abx): only the point's own pixel decides a cover; the pixels beside it look only for the element's own control (#165 c2))
+-    "click: 8 clicks on a card ref never press the card's own button; each lands on the card (#165)",
+-    "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
+-    "click: the card's own button clicked by its own ref is pressed (#165)",
+-    "click: a menu item that only wraps its link follows the link (#165)",
+-    "hover: a card whose own button fills every point a hover draws prints ok, nothing pressed (#165 V3)",
+-    "type: into an ARIA 1.1 combobox wrapper (input + toggle button) lands in its input each time, exit 0 (#165 V2)",
+-    "click: a menu item holding its link and a shortcut hint follows the link every time (#165 V1)",
+-    "click: an image tile whose only text is its icon cart button never presses that button (#165 V4)",
+-    "click: a row never presses its own Delete span (onclick, no role) (#165 V5)",
+-    "click: a tab holding its link and a close button follows the link every time, never closes (#165 V6)",
+-    "click: a menu item wrapping its own button and a shortcut hint presses that button every time (#165 rf1)",
+-    "click: a closable tab (its own onclick) never presses its close button (#165 rf1)",
+-    "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
+-    "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
+-    "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
+-=======
+     "challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off both times "
+     "and leaves the multiplier at 1 (#166)",
+     "challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts once: "
+@@ -682,7 +665,21 @@ ALL_CHECKS = [
+     "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+     "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
+     "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
+->>>>>>> 6d55cbdd (fix(click): draw the click point from the part of the element its containers show (#181) (#258))
++    "click: 8 clicks on a card ref never press the card's own button; each lands on the card (#165)",
++    "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
++    "click: the card's own button clicked by its own ref is pressed (#165)",
++    "click: a menu item that only wraps its link follows the link (#165)",
++    "hover: a card whose own button fills every point a hover draws prints ok, nothing pressed (#165 V3)",
++    "type: into an ARIA 1.1 combobox wrapper (input + toggle button) lands in its input each time, exit 0 (#165 V2)",
++    "click: a menu item holding its link and a shortcut hint follows the link every time (#165 V1)",
++    "click: an image tile whose only text is its icon cart button never presses that button (#165 V4)",
++    "click: a row never presses its own Delete span (onclick, no role) (#165 V5)",
++    "click: a tab holding its link and a close button follows the link every time, never closes (#165 V6)",
++    "click: a menu item wrapping its own button and a shortcut hint presses that button every time (#165 rf1)",
++    "click: a closable tab (its own onclick) never presses its close button (#165 rf1)",
++    "click: 30 clicks on a tile whose own button's top edge sits on a half pixel never press that button (#165 F1)",
++    "click: a native link whose content is a div with an inline onclick follows the link every time (#165 F2)",
++    "click: a custom checkbox never follows the terms link in its label; each click lands on the checkbox (#165 F3)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1461,124 +1458,6 @@ def check_cut_emoji():
+               f"stderr tail={[r.err.strip()[-120:] for r in rs.values() if r.code]}", "#163 lone surrogate in output")
+ 
+ 
+-<<<<<<< f8c1852f (fix(abx): only the point's own pixel decides a cover; the pixels beside it look only for the element's own control (#165 c2))
+-def check_card():
+-    """#165: card.html. A click on a card ref must never press a control inside the card (its own button), so every
+-    press lands on the card itself, or abx refuses naming that button; the button by its own ref still works; and a
+-    menu item whose only content is its link is not a card: clicking it follows the link, as on main."""
+-    def downs():
+-        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+-
+-    o = abx("open", BASE + "/card.html?tag=card")
+-    s = abx("snapshot")
+-    card, full, cart, item = (ref(s.out, "link", "Red shoe"), ref(s.out, "link", "Blue shoe"),
+-                              ref(s.out, "button", "Add to cart"), ref(s.out, "menuitem", "Products"))
+-    own = 'error: not clickable (covered by its own button "Add to cart")'
+-    rs = [abx("click", card or "e0") for _ in range(8)]
+-    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+-    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs())) or downs()
+-    check(ALL_CHECKS[115], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
+-          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+-          f"card={card} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 nested control")
+-    before = len(downs())
+-    r = abx("click", full or "e0")
+-    time.sleep(1.2)
+-    check(ALL_CHECKS[116], bool(full) and r.code == 1
+-          and r.line1 == 'error: not clickable (covered by its own button "Buy now")' and downs()[before:] == [],
+-          f"full={full} exit={r.code} line1={r.line1!r} new mousedowns={downs()[before:]}", "#165 nested control")
+-    before = len(downs())
+-    r = abx("click", cart or "e0")
+-    cl = wait_for(lambda: downs()[before:])
+-    check(ALL_CHECKS[117], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
+-          f"cart={cart} exit={r.code} line1={r.line1!r} new mousedowns={cl}", "#165 nested control")
+-    before = len(downs())
+-    r = abx("click", item or "e0")
+-    cl = wait_for(lambda: downs()[before:])
+-    check(ALL_CHECKS[118], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
+-          f"item={item} exit={r.code} line1={r.line1!r} new mousedowns={cl} url line="
+-          f"{next((ln for ln in r.out.splitlines() if ln.startswith('url=')), None)!r}", "#165 wrapper is not a card")
+-
+-
+-def check_card_shapes():
+-    """#165 rf1, the r1 verifier's shapes on card.html: a hover on a card's own button hovers the card; type into a
+-    combobox wrapper reaches its input; a menu item or tab holding its link follows the link; a tile, row or tab never
+-    presses its own icon button, Delete span or close button; a menu item wrapping its button presses it. Each passes
+-    on main except the never-presses ones.
+-    Following a link changes the URL, which makes refs stale, so each command reads its ref from a fresh snapshot."""
+-    def downs():
+-        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+-
+-    def repeat(cmd, role, name, *rest, n=6):
+-        before, rs, refs_ = len(downs()), [], []
+-        for _ in range(n):
+-            refs_.append(ref(abx("snapshot").out, role, name))
+-            rs.append(abx(cmd, refs_[-1] or "e0", *rest))
+-        time.sleep(1.2)
+-        return (all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs), rs, downs()[before:],
+-                f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={downs()[before:]}")
+-
+-    abx("open", BASE + "/card.html?tag=card2")
+-    ok, rs, got, seen = repeat("hover", "link", "Blue shoe", n=3)
+-    check(ALL_CHECKS[119], ok and got == [], seen, "#165 V3")
+-    ok, rs, got, seen = repeat("type", "combobox", "City", "Paris", "--clear", n=3)
+-    city = (page_line("card.html", "card2") or {"fields": {}})["fields"].get("cbin")
+-    check(ALL_CHECKS[120], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
+-    ok, rs, got, seen = repeat("click", "menuitem", "Save Ctrl+S")
+-    check(ALL_CHECKS[121], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
+-    ok, rs, got, seen = repeat("click", "link", "Green shoe")
+-    check(ALL_CHECKS[122], ok and got == ["tile"] * 6, seen, "#165 V4")
+-    ok, rs, got, seen = repeat("click", "link", "Invoice 42")
+-    check(ALL_CHECKS[123], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
+-    ok, rs, got, seen = repeat("click", "tab", "Inbox Close Inbox")
+-    check(ALL_CHECKS[124], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
+-    ok, rs, got, seen = repeat("click", "menuitem", "Open Ctrl+O")
+-    check(ALL_CHECKS[125], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
+-    ok, rs, got, seen = repeat("click", "tab", "Drafts Close Drafts")
+-    check(ALL_CHECKS[126], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
+-
+-
+-def check_card_shapes_r2():
+-    """#165 rf2, the r2 verifier's shapes on card.html. An 8 px tile whose own button's top edge sits on a half pixel:
+-    a press up to half a pixel above that edge lands on the button, so 30 clicks on the tile never press it (or abx
+-    refuses naming it). The tile is clicked first, on a fresh page, so no scroll moves its edge off the half pixel.
+-    A native link whose content is an onclick div is followed, as on main. A custom checkbox whose label holds a terms
+-    link never follows that link (or abx refuses naming it)."""
+-    def downs():
+-        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
+-
+-    def clicks(role, name):
+-        """6 clicks, each on a ref from a fresh snapshot: following a link makes refs stale."""
+-        before, rs, refs_ = len(downs()), [], []
+-        for _ in range(6):
+-            refs_.append(ref(abx("snapshot").out, role, name))
+-            rs.append(abx("click", refs_[-1] or "e0"))
+-        time.sleep(1.2)
+-        got = downs()[before:]
+-        urls = [next((ln for ln in r.out.splitlines() if ln.startswith("url=")), "") for r in rs]
+-        seen = f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={got} urls={urls}"
+-        return refs_, rs, got, urls, seen
+-
+-    abx("open", BASE + "/card.html?tag=card3")
+-    mini, before = ref(abx("snapshot").out, "link", "Mini shoe"), len(downs())
+-    own = 'error: not clickable (covered by its own button "Add mini to cart")'
+-    rs = [abx("click", mini or "e0") for _ in range(30)]
+-    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+-    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs()[before:])) or downs()[before:]
+-    check(ALL_CHECKS[127], bool(mini) and ok >= 1 and got == ["mini"] * ok
+-          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+-          f"mini={mini} printed={sorted((r.code, r.line1) for r in rs)} mousedowns={got}", "#165 F1 half-pixel edge")
+-
+-    refs_, rs, got, urls, seen = clicks("link", "Grey boot $20")
+-    check(ALL_CHECKS[128], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
+-          and all("#prod" in u for u in urls), seen, "#165 F2 an onclick inside a native link")
+-
+-    refs_, rs, got, urls, seen = clicks("checkbox", "I accept the terms of service and privacy policy")
+-    own = 'error: not clickable (covered by its own link "terms of service and privacy policy")'
+-    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
+-    check(ALL_CHECKS[129], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
+-          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
+-          seen, "#165 F3 a checkbox's own link")
+-=======
+ def check_sticky():
+     """#174: sticky.html has a 120 px sticky header and a 90 px fixed footer over rows. A click point under either bar
+     is wheeled toward mid-screen by abx itself, then pressed clear of the bar; under a full-page backdrop (?backdrop)
+@@ -2189,7 +2068,123 @@ def check_roles():
+           f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} lines={after}",
+           "abx snapshot: verify a <details> opened; #178")
+ 
+->>>>>>> 6d55cbdd (fix(click): draw the click point from the part of the element its containers show (#181) (#258))
++
++def check_card():
++    """#165: card.html. A click on a card ref must never press a control inside the card (its own button), so every
++    press lands on the card itself, or abx refuses naming that button; the button by its own ref still works; and a
++    menu item whose only content is its link is not a card: clicking it follows the link, as on main."""
++    def downs():
++        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
++
++    o = abx("open", BASE + "/card.html?tag=card")
++    s = abx("snapshot")
++    card, full, cart, item = (ref(s.out, "link", "Red shoe"), ref(s.out, "link", "Blue shoe"),
++                              ref(s.out, "button", "Add to cart"), ref(s.out, "menuitem", "Products"))
++    own = 'error: not clickable (covered by its own button "Add to cart")'
++    rs = [abx("click", card or "e0") for _ in range(8)]
++    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
++    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs())) or downs()
++    check(ALL_CHECKS[250], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
++          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
++          f"card={card} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 nested control")
++    before = len(downs())
++    r = abx("click", full or "e0")
++    time.sleep(1.2)
++    check(ALL_CHECKS[251], bool(full) and r.code == 1
++          and r.line1 == 'error: not clickable (covered by its own button "Buy now")' and downs()[before:] == [],
++          f"full={full} exit={r.code} line1={r.line1!r} new mousedowns={downs()[before:]}", "#165 nested control")
++    before = len(downs())
++    r = abx("click", cart or "e0")
++    cl = wait_for(lambda: downs()[before:])
++    check(ALL_CHECKS[252], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
++          f"cart={cart} exit={r.code} line1={r.line1!r} new mousedowns={cl}", "#165 nested control")
++    before = len(downs())
++    r = abx("click", item or "e0")
++    cl = wait_for(lambda: downs()[before:])
++    check(ALL_CHECKS[253], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
++          f"item={item} exit={r.code} line1={r.line1!r} new mousedowns={cl} url line="
++          f"{next((ln for ln in r.out.splitlines() if ln.startswith('url=')), None)!r}", "#165 wrapper is not a card")
++
++
++def check_card_shapes():
++    """#165 rf1, the r1 verifier's shapes on card.html: a hover on a card's own button hovers the card; type into a
++    combobox wrapper reaches its input; a menu item or tab holding its link follows the link; a tile, row or tab never
++    presses its own icon button, Delete span or close button; a menu item wrapping its button presses it. Each passes
++    on main except the never-presses ones.
++    Following a link changes the URL, which makes refs stale, so each command reads its ref from a fresh snapshot."""
++    def downs():
++        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
++
++    def repeat(cmd, role, name, *rest, n=6):
++        before, rs, refs_ = len(downs()), [], []
++        for _ in range(n):
++            refs_.append(ref(abx("snapshot").out, role, name))
++            rs.append(abx(cmd, refs_[-1] or "e0", *rest))
++        time.sleep(1.2)
++        return (all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs), rs, downs()[before:],
++                f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={downs()[before:]}")
++
++    abx("open", BASE + "/card.html?tag=card2")
++    ok, rs, got, seen = repeat("hover", "link", "Blue shoe", n=3)
++    check(ALL_CHECKS[254], ok and got == [], seen, "#165 V3")
++    ok, rs, got, seen = repeat("type", "combobox", "City", "Paris", "--clear", n=3)
++    city = (page_line("card.html", "card2") or {"fields": {}})["fields"].get("cbin")
++    check(ALL_CHECKS[255], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
++    ok, rs, got, seen = repeat("click", "menuitem", "Save Ctrl+S")
++    check(ALL_CHECKS[256], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
++    ok, rs, got, seen = repeat("click", "link", "Green shoe")
++    check(ALL_CHECKS[257], ok and got == ["tile"] * 6, seen, "#165 V4")
++    ok, rs, got, seen = repeat("click", "link", "Invoice 42")
++    check(ALL_CHECKS[258], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
++    ok, rs, got, seen = repeat("click", "tab", "Inbox Close Inbox")
++    check(ALL_CHECKS[259], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
++    ok, rs, got, seen = repeat("click", "menuitem", "Open Ctrl+O")
++    check(ALL_CHECKS[260], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
++    ok, rs, got, seen = repeat("click", "tab", "Drafts Close Drafts")
++    check(ALL_CHECKS[261], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
++
++
++def check_card_shapes_r2():
++    """#165 rf2, the r2 verifier's shapes on card.html. An 8 px tile whose own button's top edge sits on a half pixel:
++    a press up to half a pixel above that edge lands on the button, so 30 clicks on the tile never press it (or abx
++    refuses naming it). The tile is clicked first, on a fresh page, so no scroll moves its edge off the half pixel.
++    A native link whose content is an onclick div is followed, as on main. A custom checkbox whose label holds a terms
++    link never follows that link (or abx refuses naming it)."""
++    def downs():
++        return [c["el"] for l in latest_per_page() if l["page"].endswith("card.html") for c in l["x"]["clicks"]]
++
++    def clicks(role, name):
++        """6 clicks, each on a ref from a fresh snapshot: following a link makes refs stale."""
++        before, rs, refs_ = len(downs()), [], []
++        for _ in range(6):
++            refs_.append(ref(abx("snapshot").out, role, name))
++            rs.append(abx("click", refs_[-1] or "e0"))
++        time.sleep(1.2)
++        got = downs()[before:]
++        urls = [next((ln for ln in r.out.splitlines() if ln.startswith("url=")), "") for r in rs]
++        seen = f"refs={refs_} printed={[(r.code, r.line1) for r in rs]} mousedowns={got} urls={urls}"
++        return refs_, rs, got, urls, seen
++
++    abx("open", BASE + "/card.html?tag=card3")
++    mini, before = ref(abx("snapshot").out, "link", "Mini shoe"), len(downs())
++    own = 'error: not clickable (covered by its own button "Add mini to cart")'
++    rs = [abx("click", mini or "e0") for _ in range(30)]
++    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
++    got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs()[before:])) or downs()[before:]
++    check(ALL_CHECKS[262], bool(mini) and ok >= 1 and got == ["mini"] * ok
++          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
++          f"mini={mini} printed={sorted((r.code, r.line1) for r in rs)} mousedowns={got}", "#165 F1 half-pixel edge")
++
++    refs_, rs, got, urls, seen = clicks("link", "Grey boot $20")
++    check(ALL_CHECKS[263], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
++          and all("#prod" in u for u in urls), seen, "#165 F2 an onclick inside a native link")
++
++    refs_, rs, got, urls, seen = clicks("checkbox", "I accept the terms of service and privacy policy")
++    own = 'error: not clickable (covered by its own link "terms of service and privacy policy")'
++    ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
++    check(ALL_CHECKS[264], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
++          and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
++          seen, "#165 F3 a checkbox's own link")
+ 
+ FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
+ 
+@@ -3365,12 +3360,6 @@ def run_checks():
+           "issue #2 design R0: the hit node holds the target")
+     # 10f half an emoji in the page text or title (#163) ----------------------------------------------------------------
+     check_cut_emoji()
+-<<<<<<< f8c1852f (fix(abx): only the point's own pixel decides a cover; the pixels beside it look only for the element's own control (#165 c2))
+-    # 10g a click on a card never presses the card's own button (#165) -----------------------------------------------
+-    check_card()
+-    check_card_shapes()
+-    check_card_shapes_r2()
+-=======
+     # 10g a click point under a sticky header or fixed footer (#174) ---------------------------------------------------
+     check_sticky()
+     # 10h states and visible text the default snapshot lists (#178) ---------------------------------------------------
+@@ -3397,7 +3386,10 @@ def run_checks():
+     check_scroll_after_click()
+     # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
+     check_clipped()
+->>>>>>> 6d55cbdd (fix(click): draw the click point from the part of the element its containers show (#181) (#258))
++    # 10t a click on a card never presses the card's own button (#165) -----------------------------------------------
++    check_card()
++    check_card_shapes()
++    check_card_shapes_r2()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")

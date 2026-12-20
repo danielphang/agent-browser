@@ -1,0 +1,22 @@
+# HEAD abx with foreign covers redrawn (dodged) instead of refused: foreign-dodge-mutation.diff
+$ uv run pytest -q tests/test_nested_control.py -k foreign_cover
+            cdp = FakeCDP(cover=(100.0, 100.0, 320.0, 100.0))
+            tab = Tab(cdp, "T", "S")
+            tab.rng = random.Random(seed)
+            try:
+                asyncio.run(tab.click_node(10))
+            except NotClickable as e:
+                assert str(e) == "covered by div" and presses(cdp) == []
+                return
+>       raise AssertionError("no seed drew a first point under the overlay")
+E       AssertionError: no seed drew a first point under the overlay
+
+tests/test_nested_control.py:142: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_nested_control.py::test_a_foreign_cover_is_still_refused_at_once
+1 failed, 74 deselected in 0.10s
+exit=
+
+# HEAD abx, the same test, plus the hit list it now produces
+.                                                                        [100%]
+1 passed, 74 deselected in 0.02s
