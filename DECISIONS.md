@@ -4649,3 +4649,13 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   main's behaviour and not the issue's ask (the issue asks for an error instead of `ok` when the text did not land).
   INTENT.md's Done-when still says "sends no key"; DECISIONS.md "#228 rf1 coder" supersedes that line.
 - **Undo.** Revert the #228 squash commit.
+
+## #228 gatekeeper: merge with two review nits open, follow-up #420 (2026-12-20, #228, burn-down loop 5, gatekeeper)
+- **What.** PR #419 merges with the r2 review's two nits open. R2-228-1 (rename `stuck` in `cmd_type` to
+  `chip_text`) is carried in #420. R2-228-2 is closed by a superseded note in `INTENT.md` and a `REPORT.md` whose
+  tables cover every round.
+- **Why.** The last verifier (rvf1) and last reviewer (r2) gates pass with no blocking or should-fix finding, and the
+  merge rule holds (`evidence/issues/228-chip-type-drop/gates.txt`, `rebased-tests.txt`). V228-2's remaining case, an
+  editor whose chip covers the band a click lands in, refuses every run; fixing it changes where the click lands, so
+  it goes to #420 with a design note.
+- **Undo.** Revert the #228 squash commit; close #420.

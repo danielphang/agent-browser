@@ -17,6 +17,10 @@ retry the click elsewhere; text the page itself rejects after a key arrives (a c
 field); `<input>` and `<textarea>`; real websites; new CDP methods.
 
 **Done when / proof.**
+
+> Superseded in rf1: a refusal now comes after the keys, so the page sees them and the text stays. The "no key" in
+> the Goal and below is r1's design. See DECISIONS.md "#228 rf1 coder" and its r2 verifier ruling.
+
 - Integration (`stealth-check/t_abx.py`, new fixture `www/chip.html`, in the tests commit, red on main's code):
   `type` into an editor whose chip spans the band a click lands in, light DOM and open shadow root, exits 1 with
   that message, the page sees no key and the text stays, 3 of 3 fresh loads; an editor whose chip comes first still
