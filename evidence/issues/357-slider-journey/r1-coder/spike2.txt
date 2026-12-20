@@ -1,0 +1,111 @@
+== open exit 0
+== click Max price: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- StaticText "Max price" [e7]
+- slider "Max price" = "500" (focused) [e8]
+
+-- press End: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- StaticText "Max price" [e7]
+- slider "Max price" = "1000" (focused) [e8]
+
+-- press PageDown: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- StaticText "Max price" [e7]
+- slider "Max price" = "900" (focused) [e8]
+
+-- press ArrowLeft: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- StaticText "Max price" [e7]
+- slider "Max price" = "890" (focused) [e8]
+
+-- press Home: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- StaticText "Max price" [e7]
+- slider "Max price" = "0" (focused) [e8]
+
+== click Minimum distance: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Minimum distance" = "200" (focused) [e20]
+
+-- press End: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Minimum distance" = "800" (focused) [e20]
+
+-- press PageDown: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Minimum distance" = "700" (focused) [e20]
+
+-- press ArrowLeft: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Minimum distance" = "690" (focused) [e20]
+
+-- press Home: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Minimum distance" = "0" (focused) [e20]
+
+== click Maximum distance: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Maximum distance" = "800" (focused) [e21]
+
+-- press End: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Maximum distance" = "1000" (focused) [e21]
+
+-- press PageDown: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Maximum distance" = "900" (focused) [e21]
+
+-- press ArrowLeft: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Maximum distance" = "890" (focused) [e21]
+
+-- press Home: exit 0
+ok
+http://127.0.0.1:8881/slider.html?tag=spike2 · Filter rentals
+- slider "Maximum distance" = "0" (focused) [e21]
+
+== text
+ok
+Filter rentals
+
+48 rentals match. Narrow them with the filters below.
+
+Max price
+Distance
+
+State: price=0 min=0 max=0
+
+Changes:
+
+price 500 -> 1000 by keydown End
+price 1000 -> 900 by keydown PageDown
+price 900 -> 890 by keydown ArrowLeft
+price 890 -> 0 by keydown Home
+min 200 -> 800 by keydown End
+min 800 -> 700 by keydown PageDown
+min 700 -> 690 by keydown ArrowLeft
+min 690 -> 0 by keydown Home
+max 800 -> 1000 by keydown End
+max 1000 -> 900 by keydown PageDown
+max 900 -> 890 by keydown ArrowLeft
+max 890 -> 0 by keydown Home
+
+== probe: untrustedInput False scrollY 1241 wheels 14 scrolls 13 scrollNoWheel 0 noWheelLog []
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-357/run-20261220-135322
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-357/run-20261220-135322/transcript.txt

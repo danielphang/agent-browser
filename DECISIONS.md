@@ -4712,3 +4712,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   from 258 to 273 is called once (`gatekeeper/labels.txt`). In a full lane A2 run at `baaffb0a`, every label gets a
   result line, 266 to 269 under the #228 tag and 270 to 273 under the #356 tags (`gatekeeper/labels-run.txt`).
 - **Undo.** Revert the #356 squash commit.
+
+## #357: the slider journey's fixture, its fourth check and the keys it presses (2026-12-20, #357, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/slider.html` puts its sliders below a block taller than the window, so `click` wheels
+  the page down to them. A fourth check, past the issue's Done-when, asserts that Home and PageUp on a focused slider
+  scroll nothing there (no scroll without a wheel, page at scrollY > 0). Each of the 3 loads sets all three sliders:
+  Max price to 200, Minimum distance to 100, Maximum distance to 400. The fixture's thumbs also take ArrowUp and
+  ArrowDown, as the native range does. SKILL.md's `press` entry says a focused slider moves on Home, End, PageUp,
+  PageDown and the arrows.
+- **Why.** SKILL.md says `Home` and `End` scroll the page on a Mac, even in a field, and the recipe tells agents to
+  press them on a slider, so the run shows they move the slider on a page that can scroll. The fix that makes `click`
+  press a native range's thumb is merged (#346, dd3b3f3b), so the journey uses it and records the value the click
+  left. From Home, PageUp alone reaches 200, 100 and 400, so the gated checks never press ArrowRight; the two spikes
+  press ArrowRight, ArrowLeft, End and PageDown on all three sliders.
+- **Evidence.** `evidence/issues/357-slider-journey/r1-coder/integration.txt` (checks 274 to 277),
+  `r1-coder/spike.txt`, `r1-coder/spike2.txt`.
+- **Undo.** Revert the #357 squash commit.
