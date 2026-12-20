@@ -4112,3 +4112,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `unit.txt`, `old-keys-same.txt`.
 - **Undo.** Drop `len(set(mods)) < len(mods) or` from the first check in `press_key_events`, and delete
   `test_cli_refuses_a_repeated_modifier`.
+
+## #360 gatekeeper: merged with three nits deferred to #401 (2026-12-19, #360, burn-down loop 5, gatekeeper)
+- **What.** PR #400 merges with three nits open: RV1-3 (after Meta an accented capital adds Shift), RR2-1
+  (DESIGN-abx.md's "both tables below") and RR1-2 (the TELLS C19 status cell cites only the #169 run). Follow-up
+  issue #401 holds each one's claim, evidence path and suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and a fix wave for three doc nits would cost another verify and review round.
+- **Evidence.** `evidence/issues/360-press-chords/gates.txt`, `rebased-tests.txt`, `r2-review/verdict.json`,
+  `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the three nits under #401.
