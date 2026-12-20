@@ -703,6 +703,20 @@ ALL_CHECKS = [
     "URL; each row whose url differs from the row before it is a click, press or select (#359)",
     "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
     "probe-wide checks cover them (#359)",
+    "autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style "
+    "combobox whose options have no role), `wait --text \"San Francisco\"`, `snapshot`, then `click` the `San "
+    "Francisco, CA (SFO)` line that snapshot lists (an option, a StaticText): every command exits 0, the page shows "
+    "`SFO / San Francisco, CA` for the field, and the next snapshot shows the field holding `San Francisco, CA (SFO)` "
+    "with no suggestion left, 3 of 3 fresh loads each (#356)",
+    "autocomplete: on From, `type` San F --settle, then `snapshot` lists the three San F airports; `press ArrowDown`, "
+    "`snapshot` marks `San Francisco, CA (SFO)` (selected), and `press Enter` makes the page show `SFO / San "
+    "Francisco, CA` with From holding `San Francisco, CA (SFO)`, 3 of 3 fresh loads (#356)",
+    "autocomplete: on Stopover (an <input list> with a <datalist>), the snapshot after `type` San F --settle lists no "
+    "suggestion; `type` of the full `San Francisco, CA (SFO)` with --clear makes the page show `SFO / San Francisco, "
+    "CA`, 3 of 3 fresh loads (#356)",
+    "autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed "
+    "characters and the keys pressed, and the page logged no pick in the snapshot before the click, the Enter or the "
+    "full value, and exactly one pick at the end (#356)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2180,6 +2194,99 @@ def check_shop():
           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
 
 
+def check_autocomplete():
+    """#356: autocomplete.html has three airport fields. From is an ARIA 1.2 combobox: 300 ms after the last key and a
+    400 ms fake fetch, it lists the airports whose name starts with the text in a `role=listbox` popup at the end of
+    <body>, which closes on blur; ArrowDown marks the next option (selected) and Enter picks it. To is built from divs
+    in the style of react-select, its options with no role; a pick empties its input and shows the airport in text
+    before it. Stopover is an <input list> with a <datalist>, which Chrome draws as browser UI. A pick fills the
+    field's hidden input, and the page shows `<field>: <id> / <city>` and `Picks: <field>:<id>,…`, one entry per
+    pick."""
+    sfo, shows = "San Francisco, CA (SFO)", "SFO / San Francisco, CA"
+    san_f = [sfo, "San Fernando, Philippines (SFE)", "San Felipe, Mexico (SFH)"]
+    held = {"From": rf'^- combobox "From" = "{re.escape(sfo)}"(?: \([a-z, ]+\))? \[e\d+\]$',
+            "To": rf'^- StaticText "{re.escape(sfo)}" \[e\d+\]\n- combobox "To"(?: \([a-z, ]+\))? \[e\d+\]$'}
+
+    def page(out):
+        return dict(re.findall(r'\b(From|To|Stopover|Picks): ([^"\n]*)', out))
+
+    def selected(out):
+        return [na for na, st in re.findall(r'^\s*- option "(.*?)" \(([a-z, ]+)\) \[', out, re.M)
+                if "selected" in st.split(", ")]
+
+    clicked = []
+    for field, role in (("From", "option"), ("To", "StaticText")):
+        for i in range(3):
+            tag = f"ac{field.lower()}{i}"
+            o = abx("open", f"{BASE}/autocomplete.html?tag={tag}")
+            s = abx("snapshot")
+            t = abx("type", ref(s.out, "combobox", field) or "e0", "San F")
+            w = abx("wait", "--text", "San Francisco")
+            a = abx("snapshot")
+            c = abx("click", ref(a.out, role, sfo) or "e0")
+            z = abx("snapshot")
+            clicked.append({"tag": tag, "exits": [x.code for x in (o, s, t, w, a, c, z)],
+                            "shows": page(z.out).get(field), "held": bool(re.search(held[field], z.out, re.M)),
+                            "left": [na for _, na, _, _ in refs(z.out) if na in san_f[1:]],
+                            "before": page(a.out).get("Picks"), "after": page(z.out).get("Picks"),
+                            "pick": f"{field.lower()}:SFO", "keys": list("San F")})
+    check(ALL_CHECKS[265], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
+                               for r in clicked),
+          f"runs={[{k: r[k] for k in ('tag', 'exits', 'shows', 'held', 'left')} for r in clicked]}",
+          "#356 autocomplete journey")
+    keyed = []
+    for i in range(3):
+        tag = f"ackeys{i}"
+        o = abx("open", f"{BASE}/autocomplete.html?tag={tag}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "combobox", "From") or "e0", "San F", "--settle")
+        a = abx("snapshot")
+        down = abx("press", "ArrowDown")
+        m = abx("snapshot")
+        enter = abx("press", "Enter")
+        z = abx("snapshot")
+        keyed.append({"tag": tag, "exits": [x.code for x in (o, s, t, a, down, m, enter, z)],
+                      "listed": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "marked": selected(m.out),
+                      "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
+                      "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
+                      "keys": [*"San F", "ArrowDown", "Enter"]})
+    check(ALL_CHECKS[266], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
+                               and r["shows"] == shows and r["held"] for r in keyed),
+          f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'marked', 'shows', 'held')} for r in keyed]}",
+          "#356 autocomplete journey, keyboard")
+    via = []
+    for i in range(3):
+        tag = f"acvia{i}"
+        o = abx("open", f"{BASE}/autocomplete.html?tag={tag}")
+        s = abx("snapshot")
+        box = ref(s.out, "combobox", "Stopover") or "e0"
+        t = abx("type", box, "San F", "--settle")
+        a = abx("snapshot")
+        full = abx("type", box, sfo, "--clear")
+        z = abx("snapshot")
+        via.append({"tag": tag, "exits": [x.code for x in (o, s, t, a, full, z)],
+                    "listed": [ln.strip() for ln in a.out.splitlines()
+                               if re.match(r"\s*- (listbox|option) ", ln) or any(n in ln for n in san_f)],
+                    "shows": page(z.out).get("Stopover"), "before": page(a.out).get("Picks"),
+                    "after": page(z.out).get("Picks"), "pick": "via:SFO",
+                    "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
+    check(ALL_CHECKS[267], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+          f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'shows')} for r in via]}",
+          "#356 autocomplete journey, datalist")
+    time.sleep(1.5)  # the last load's probe post
+    loads = clicked + keyed + via
+    for r in loads:
+        line = page_line("autocomplete.html", r["tag"]) or {}
+        x = line.get("x") or {}
+        r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
+        r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+            and all(e["tr"] for e in x.get("inputEv", []))
+    check(ALL_CHECKS[268], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+                               and r["after"] == r["pick"] for r in loads),
+          f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
+          "#356 autocomplete journey; C1")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -3630,6 +3737,7 @@ def run_checks():
     check_calendar()
     check_wizard()
     check_shop()
+    check_autocomplete()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
