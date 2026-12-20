@@ -1,0 +1,468 @@
+$ ABX_IT_CDP_PORT=9353 ABX_IT_WEB_PORT=8883 ABX_IT_BASE=$TMPDIR/abx-it-a2c uv run --project abx python evidence/issues/356-autocomplete-journey/rf1-coder/run_check.py . evidence/issues/356-autocomplete-journey/rf1-coder/readback.py:readback   # SKILL.md at c95c70b6, before the fix
+
+===== rbfromclick: From
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick
+[exit 0] [3.86s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick · Find flights
+- heading "Find flights" [e8]
+- StaticText "From" [e10]
+- combobox "From" [e3]
+- StaticText "To" [e12]
+- combobox "To" [e4]
+- StaticText "Stopover" [e14]
+- combobox "Stopover" [e5]
+- StaticText "From: none" [e17]
+- StaticText "To: none" [e19]
+- StaticText "Stopover: none" [e21]
+- StaticText "Picks: none" [e23]
+
+$ abx type e3 San F --settle
+[exit 0] [4.37s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick · Find flights
+- heading "Find flights" [e8]
+- StaticText "From" [e10]
+- combobox "From" = "San F" (expanded, focused) [e3]
+- StaticText "To" [e12]
+- combobox "To" [e4]
+- StaticText "Stopover" [e14]
+- combobox "Stopover" [e5]
+- StaticText "From: none" [e51]
+- StaticText "To: none" [e19]
+- StaticText "Stopover: none" [e21]
+- StaticText "Picks: none" [e23]
+- listbox "Airports" [e34]
+  - option "San Francisco, CA (SFO)" [e47]
+  - option "San Fernando, Philippines (SFE)" [e48]
+  - option "San Felipe, Mexico (SFH)" [e49]
+
+$ abx click e47
+[exit 0] [2.20s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick · Find flights
+- heading "Find flights" [e8]
+- StaticText "From" [e10]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e3]
+- StaticText "To" [e12]
+- combobox "To" [e4]
+- StaticText "Stopover" [e14]
+- combobox "Stopover" [e5]
+- StaticText "From: SFO / San Francisco, CA" [e56]
+- StaticText "To: none" [e19]
+- StaticText "Stopover: none" [e21]
+- StaticText "Picks: from:SFO" [e57]
+
+$ abx text
+[exit 0] [0.12s]
+ok
+Find flights
+From
+To
+Stopover
+
+From: SFO / San Francisco, CA
+
+To: none
+
+Stopover: none
+
+Picks: from:SFO
+
+
+===== rbtoclick: To
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick
+[exit 0] [1.14s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick · Find flights
+- heading "Find flights" [e64]
+- StaticText "From" [e66]
+- combobox "From" [e58]
+- StaticText "To" [e68]
+- combobox "To" [e59]
+- StaticText "Stopover" [e70]
+- combobox "Stopover" [e60]
+- StaticText "From: none" [e73]
+- StaticText "To: none" [e75]
+- StaticText "Stopover: none" [e77]
+- StaticText "Picks: none" [e79]
+
+$ abx type e59 San F --settle
+[exit 0] [3.94s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick · Find flights
+- heading "Find flights" [e64]
+- StaticText "From" [e66]
+- combobox "From" [e58]
+- StaticText "To" [e68]
+- combobox "To" = "San F" (expanded, focused) [e59]
+- StaticText "San Francisco, CA (SFO)" [e105]
+- StaticText "San Fernando, Philippines (SFE)" [e107]
+- StaticText "San Felipe, Mexico (SFH)" [e109]
+- StaticText "Stopover" [e70]
+- combobox "Stopover" [e60]
+- StaticText "From: none" [e73]
+- StaticText "To: none" [e110]
+- StaticText "Stopover: none" [e77]
+- StaticText "Picks: none" [e79]
+
+$ abx click e105
+[exit 0] [2.18s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbtoclick · Find flights
+- heading "Find flights" [e64]
+- StaticText "From" [e66]
+- combobox "From" [e58]
+- StaticText "To" [e68]
+- StaticText "San Francisco, CA (SFO)" [e111]
+- combobox "To" (focused) [e59]
+- StaticText "Stopover" [e70]
+- combobox "Stopover" [e60]
+- StaticText "From: none" [e73]
+- StaticText "To: SFO / San Francisco, CA" [e112]
+- StaticText "Stopover: none" [e77]
+- StaticText "Picks: to:SFO" [e113]
+
+$ abx text
+[exit 0] [0.12s]
+ok
+Find flights
+From
+To
+San Francisco, CA (SFO)
+Stopover
+
+From: none
+
+To: SFO / San Francisco, CA
+
+Stopover: none
+
+Picks: to:SFO
+
+
+===== rbfromkeys: From
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys
+[exit 0] [1.11s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys title=Find flights
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys · Find flights
+- heading "Find flights" [e120]
+- StaticText "From" [e122]
+- combobox "From" [e114]
+- StaticText "To" [e124]
+- combobox "To" [e115]
+- StaticText "Stopover" [e126]
+- combobox "Stopover" [e116]
+- StaticText "From: none" [e129]
+- StaticText "To: none" [e131]
+- StaticText "Stopover: none" [e133]
+- StaticText "Picks: none" [e135]
+
+$ abx type e114 San F --settle
+[exit 0] [4.16s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys title=Find flights
+
+$ abx press ArrowDown
+[exit 0] [1.88s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys title=Find flights
+
+$ abx press Enter
+[exit 0] [1.86s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromkeys · Find flights
+- heading "Find flights" [e120]
+- StaticText "From" [e122]
+- combobox "From" = "San Francisco, CA (SFO)" (focused) [e114]
+- StaticText "To" [e124]
+- combobox "To" [e115]
+- StaticText "Stopover" [e126]
+- combobox "Stopover" [e116]
+- StaticText "From: SFO / San Francisco, CA" [e160]
+- StaticText "To: none" [e131]
+- StaticText "Stopover: none" [e133]
+- StaticText "Picks: from:SFO" [e161]
+
+$ abx text
+[exit 0] [0.12s]
+ok
+Find flights
+From
+To
+Stopover
+
+From: SFO / San Francisco, CA
+
+To: none
+
+Stopover: none
+
+Picks: from:SFO
+
+
+===== rbfromtyped: From
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbfromtyped
+[exit 0] [1.14s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromtyped title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromtyped · Find flights
+- heading "Find flights" [e168]
+- StaticText "From" [e170]
+- combobox "From" [e162]
+- StaticText "To" [e172]
+- combobox "To" [e163]
+- StaticText "Stopover" [e174]
+- combobox "Stopover" [e164]
+- StaticText "From: none" [e177]
+- StaticText "To: none" [e179]
+- StaticText "Stopover: none" [e181]
+- StaticText "Picks: none" [e183]
+
+$ abx type e162 San Francisco, CA (SFO) --settle
+[exit 0] [10.01s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbfromtyped title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbfromtyped · Find flights
+- heading "Find flights" [e168]
+- StaticText "From" [e170]
+- combobox "From" = "San Francisco, CA (SFO)" (expanded, focused) [e162]
+- StaticText "To" [e172]
+- combobox "To" [e163]
+- StaticText "Stopover" [e174]
+- combobox "Stopover" [e164]
+- StaticText "From: none" [e209]
+- StaticText "To: none" [e179]
+- StaticText "Stopover: none" [e181]
+- StaticText "Picks: none" [e183]
+- listbox "Airports" [e194]
+  - option "San Francisco, CA (SFO)" [e207]
+
+$ abx text
+[exit 0] [0.12s]
+ok
+Find flights
+From
+To
+Stopover
+
+From: none
+
+To: none
+
+Stopover: none
+
+Picks: none
+
+San Francisco, CA (SFO)
+
+
+===== rbtotyped: To
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbtotyped
+[exit 0] [1.11s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbtotyped title=Find flights
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbtotyped · Find flights
+- heading "Find flights" [e217]
+- StaticText "From" [e219]
+- combobox "From" [e211]
+- StaticText "To" [e221]
+- combobox "To" [e212]
+- StaticText "Stopover" [e223]
+- combobox "Stopover" [e213]
+- StaticText "From: none" [e226]
+- StaticText "To: none" [e228]
+- StaticText "Stopover: none" [e230]
+- StaticText "Picks: none" [e232]
+
+$ abx type e212 San Francisco, CA (SFO) --settle
+[exit 0] [9.82s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbtotyped title=Find flights
+
+$ abx snapshot
+[exit 0] [0.14s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbtotyped · Find flights
+- heading "Find flights" [e217]
+- StaticText "From" [e219]
+- combobox "From" [e211]
+- StaticText "To" [e221]
+- combobox "To" = "San Francisco, CA (SFO)" (expanded, focused) [e212]
+- StaticText "San Francisco, CA (SFO)" [e258]
+- StaticText "Stopover" [e223]
+- combobox "Stopover" [e213]
+- StaticText "From: none" [e226]
+- StaticText "To: none" [e259]
+- StaticText "Stopover: none" [e230]
+- StaticText "Picks: none" [e232]
+
+$ abx text
+[exit 0] [0.13s]
+ok
+Find flights
+From
+To
+San Francisco, CA (SFO)
+Stopover
+
+From: none
+
+To: none
+
+Stopover: none
+
+Picks: none
+
+
+===== rbvia: Stopover
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbvia
+[exit 0] [1.17s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbvia title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbvia · Find flights
+- heading "Find flights" [e266]
+- StaticText "From" [e268]
+- combobox "From" [e260]
+- StaticText "To" [e270]
+- combobox "To" [e261]
+- StaticText "Stopover" [e272]
+- combobox "Stopover" [e262]
+- StaticText "From: none" [e275]
+- StaticText "To: none" [e277]
+- StaticText "Stopover: none" [e279]
+- StaticText "Picks: none" [e281]
+
+$ abx type e262 San F --settle
+[exit 0] [4.69s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbvia title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbvia · Find flights
+- heading "Find flights" [e266]
+- StaticText "From" [e268]
+- combobox "From" [e260]
+- StaticText "To" [e270]
+- combobox "To" [e261]
+- StaticText "Stopover" [e272]
+- combobox "Stopover" = "San F" (focused) [e262]
+- StaticText "From: none" [e275]
+- StaticText "To: none" [e277]
+- StaticText "Stopover: none" [e306]
+- StaticText "Picks: none" [e281]
+
+$ abx wait --text San Francisco --timeout 5
+[exit 1] [5.44s]
+error: timeout: text 'San Francisco' not on the page after 5 s
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2c/run-20261220-095609/home/runs/2026-12-20/095713-wait.png
+
+$ abx type e262 San Francisco, CA (SFO) --clear
+[exit 0] [7.54s]
+ok
+url=http://127.0.0.1:8883/autocomplete.html?tag=rbvia title=Find flights
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8883/autocomplete.html?tag=rbvia · Find flights
+- heading "Find flights" [e266]
+- StaticText "From" [e268]
+- combobox "From" [e260]
+- StaticText "To" [e270]
+- combobox "To" [e261]
+- StaticText "Stopover" [e272]
+- combobox "Stopover" = "San Francisco, CA (SFO)" (focused) [e262]
+- StaticText "From: none" [e275]
+- StaticText "To: none" [e277]
+- StaticText "Stopover: SFO / San Francisco, CA" [e308]
+- StaticText "Picks: via:SFO" [e309]
+
+$ abx text
+[exit 0] [0.12s]
+ok
+Find flights
+From
+To
+Stopover
+
+From: none
+
+To: none
+
+Stopover: SFO / San Francisco, CA
+
+Picks: via:SFO
+
+
+===== ROWS
+{"tag": "rbfromclick", "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (focused) [e3]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+{"tag": "rbtoclick", "field_line": "- combobox \"To\" (focused) [e59]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+{"tag": "rbfromkeys", "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (focused) [e114]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+{"tag": "rbfromtyped", "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (expanded, focused) [e162]", "listed": ["- option \"San Francisco, CA (SFO)\" [e207]"], "before": true, "after": false, "page": "none", "page_picked": false}
+{"tag": "rbtotyped", "field_line": "- combobox \"To\" = \"San Francisco, CA (SFO)\" (expanded, focused) [e212]", "listed": ["- StaticText \"San Francisco, CA (SFO)\" [e258]"], "before": true, "after": false, "page": "none", "page_picked": false}
+{"tag": "rbvia", "field_line": "- combobox \"Stopover\" = \"San Francisco, CA (SFO)\" (focused) [e262]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+before agrees with the page: 4 of 6
+after agrees with the page: 6 of 6
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2c/run-20261220-095609
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2c/run-20261220-095609/transcript.txt
+[exit 0]

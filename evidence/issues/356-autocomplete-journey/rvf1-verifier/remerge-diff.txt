@@ -1,0 +1,80 @@
+$ git show --remerge-diff 9d616906 -- abx/tests stealth-check/t_abx.py
+commit 9d616906bc0c09df4851c552c7e568abd83825e5
+Merge: 1c292a53 af9ed17a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 11:24:38 2026 -0800
+
+    Merge origin/main into issue/356-autocomplete-journey
+    
+    Main's #334 appends its back-while-loading label to ALL_CHECKS at 265,
+    where this branch appended its four autocomplete labels. The resolution
+    keeps main's label first and the four autocomplete labels after it, keeps
+    both sets of DECISIONS.md entries (main's first), and moves the four
+    check(ALL_CHECKS[...]) calls of check_autocomplete from 265-268 to 266-269.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 9324a19e..babc0e3c 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -703,7 +703,8 @@ ALL_CHECKS = [
+     "URL; each row whose url differs from the row before it is a click, press or select (#359)",
+     "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
+     "probe-wide checks cover them (#359)",
+-<<<<<<< 1c292a53 (docs(autocomplete): #356 r1 review evidence)
++    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
++    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+     "autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style "
+     "combobox whose options have no role), `wait --text \"San Francisco\"`, `snapshot`, then `click` the `San "
+     "Francisco, CA (SFO)` line that snapshot lists (an option, a StaticText): every command exits 0, the page shows "
+@@ -718,10 +719,6 @@ ALL_CHECKS = [
+     "autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed "
+     "characters and the keys pressed, and the page logged no pick in the snapshot before the click, the Enter or the "
+     "full value, and exactly one pick at the end (#356)",
+-=======
+-    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
+-    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+->>>>>>> af9ed17a (fix(back): go back in a tab still loading or crashed (#334) (#417))
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2249,7 +2246,7 @@ def check_autocomplete():
+                             "left": [na for _, na, _, _ in refs(z.out) if na in san_f[1:]],
+                             "before": page(a.out).get("Picks"), "after": page(z.out).get("Picks"),
+                             "pick": f"{field.lower()}:SFO", "keys": list("San F")})
+-    check(ALL_CHECKS[265], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
++    check(ALL_CHECKS[266], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
+                                for r in clicked),
+           f"runs={[{k: r[k] for k in ('tag', 'exits', 'shows', 'held', 'left')} for r in clicked]}",
+           "#356 autocomplete journey")
+@@ -2269,7 +2266,7 @@ def check_autocomplete():
+                       "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
+                       "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
+                       "keys": [*"San F", "ArrowDown", "Enter"]})
+-    check(ALL_CHECKS[266], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
++    check(ALL_CHECKS[267], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
+                                and r["shows"] == shows and r["held"] for r in keyed),
+           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'marked', 'shows', 'held')} for r in keyed]}",
+           "#356 autocomplete journey, keyboard")
+@@ -2289,7 +2286,7 @@ def check_autocomplete():
+                     "shows": page(z.out).get("Stopover"), "before": page(a.out).get("Picks"),
+                     "after": page(z.out).get("Picks"), "pick": "via:SFO",
+                     "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
+-    check(ALL_CHECKS[267], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
++    check(ALL_CHECKS[268], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'shows')} for r in via]}",
+           "#356 autocomplete journey, datalist")
+     time.sleep(1.5)  # the last load's probe post
+@@ -2300,7 +2297,7 @@ def check_autocomplete():
+         r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
+         r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+             and all(e["tr"] for e in x.get("inputEv", []))
+-    check(ALL_CHECKS[268], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
++    check(ALL_CHECKS[269], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+                                and r["after"] == r["pick"] for r in loads),
+           f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
+           "#356 autocomplete journey; C1")
+exit 0
