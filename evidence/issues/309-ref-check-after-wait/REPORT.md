@@ -51,8 +51,10 @@ it (`r1-coder/tests-diff.txt`).
 
 ## Unproven
 
-- `select` and `upload` on a frame ref have no unit test: the fake Chrome does not answer their page questions. They
-  reach the same `check_ref` call in `act` as `type`.
+- `select` has no unit test, on a page ref or a frame ref: the fake Chrome does not answer `SELECT_JS`. `upload`
+  has none in the suite. A reviewer probe ran an `upload` page ref through the whole act with a load during the wait,
+  and abx refused it with `stale ref, run snapshot` and sent no input (`r2-review/probe-upload-page-ref.txt`). An
+  `upload` on a cross-site frame ref is refused before the wait (`abx/abx/cli.py:851`).
 - Only the fake-Chrome unit test shows main acting on another node through a frame ref: `type` presses step 2's
   `Cancel booking` (`r1-coder/red.txt`). A real Chrome did not show it. The verifier aimed `type` at the cross-site
   frame's field in `frames.html` and moved that frame to b.localhost during the wait. The branch refused with
@@ -73,6 +75,32 @@ From `DECISIONS.md`, "A ref act checks its documents again after the pacing wait
 2. The check after the wait reads the page's identity once more. The issue suggested reusing the identity `act` reads
    next; that was considered and not done, so one function holds the whole rule.
 3. `check_ref` sets the flag that asks `act` for the second check, so every command that checks a ref gets it.
+
+From `DECISIONS.md`, "Merge of #309 with the review's report finding fixed and three nits deferred to #424":
+
+4. The second review's should-fix finding (R2-1) concerned this report's account of `select` and `upload`. The
+   gatekeeper rewrote that Unproven item and the PR body's matching line, with no code change and no further fix
+   wave.
+5. The four empty `r1-verifier/*.log` files are deleted (R2-4).
+
+## Gatekeeper
+
+The gatekeeper merged `origin/main` (`a47d5775`) into the branch. `DECISIONS.md` conflicted because both sides
+appended entries; the resolution keeps main's entries and then this issue's. The merge changes no line under
+`abx/tests` or in `stealth-check/t_abx.py` (`gatekeeper/tests-untouched.txt`). After the merge, the full unit suite
+passed, 1047 tests (`gatekeeper/rebased-tests.txt`). Every round's gate is in `gatekeeper/gates.txt`, and the raw
+files the last verifier and reviewer cite say what their verdicts claim (`gatekeeper/spot-check.txt`). The
+integration run was not repeated on the merged branch: the screen was locked, and the merge rule's test gate is the
+unit suite.
+
+## Deferred
+
+Follow-up issue #424 holds three nits from the second review:
+
+- A ref that the check after the wait refuses keeps its pacing slot, so the domain's next act waits a gap although
+  nothing was sent (R2-5, not reproduced).
+- `if self.ref_checked: await self.check_ref()` reads as "if the ref was already checked, check it" (R2-2).
+- `DESIGN-abx.md:189` says "An act checks these documents", and only ref acts do (R2-3).
 
 ## Checks by round
 
@@ -123,3 +151,37 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "
 |---|---|---|
 | full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
 | tests-untouched: no merge commits after the tests commit 910bdf48; git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py is empty; the branch's diff under abx/ and stealth-check/ is still cli.py +12 -5 and test_stale_ref.py +72 | pass | `rvf1-coder/tests-diff.txt` |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py and the main-vs-branch real-Chrome run at HEAD 869425e3"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 869425e3: 1047 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched: no merge commits after the tests commit 910bdf48; git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 72 lines to test_stale_ref.py and removes none; nothing outside evidence/ changed since the fix commit 6e1a0b43 | pass | `rvf1-verifier/tests-diff.txt` |
+| integration t_abx.py and the main-vs-branch real-Chrome run at HEAD 869425e3 | not-exercised | not run: this fix wave changed only REPORT.md and evidence files, and no code or doc outside evidence/ changed since 6e1a0b43 (tests-diff.txt); r1-verifier ran both on the same code at 17485f0d (r1-verifier/integration.txt, r1-verifier/main-vs-branch.txt) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD eaffdf7c: 1047 passed | pass | `r2-review/unit.txt` |
+| tests-untouched: no merge commits after the tests commit 910bdf48; git log -p --first-parent --no-merges 910bdf48..HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 72 lines and removes none; no CDP method string added under abx/abx | pass | `r2-review/tests-diff.txt` |
+
+Findings:
+- **R2-1** (should-fix) REPORT.md's Unproven item says only frame refs of `select` and `upload` lack a unit test and that they 'reach the same `check_ref` call in `act` as `type`'. Both parts are off. ACTS (test_stale_ref.py:196) is click, hover and type, so page refs of `select` and `upload` have no unit test either, and the report and PR body do not say so. An `upload` on an out-of-process frame ref never reaches `act`: cmd_upload refuses it before the wait with 'upload inside a cross-site iframe is not supported' (cli.py:850-851), and an in-process frame ref has no frame for the second check to read. The code is right: a probe that runs an `upload` page ref through the whole act with a load during the wait gets 'stale ref, run snapshot', 0 inputs, nothing pressed. A reader of the report gets a wrong account of what is and is not covered. — probe-upload-page-ref.txt (probe_upload_page_ref.py at eaffdf7c); tests-diff.txt; pr-diff.txt (test_stale_ref.py hunk: no select or upload case)
+
+### gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "09-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["integration t_abx.py on the merged branch, focus checks included"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gates: every round's verdict.json gives pass or pass-with-fixes; the last verifier (rvf1-verifier) passes and the last reviewer (r2-review) gives pass-with-fixes with one should-fix about REPORT.md text, no blocking finding and no failed check | pass | `gatekeeper/gates.txt` |
+| spot check: the raw files the last verifier and reviewer cite say what their verdicts claim, and the issue's Done-when files (red, green, main-vs-branch) say what REPORT.md states | pass | `gatekeeper/spot-check.txt` |
+| full unit suite after git merge origin/main (DECISIONS.md conflict, both sides appended; kept both): 1047 passed, exit 0 | pass | `gatekeeper/rebased-tests.txt` |
+| tests-untouched: the branch's own commits change no test line after the tests commit 910bdf48; the merge commit's remerge-diff changes no test line; the tests commit adds 72 lines and removes none, so no ruling is needed | pass | `gatekeeper/tests-untouched.txt` |
+| integration t_abx.py on the merged branch, focus checks included | not-exercised | not run: the merge rule's test gate is the local unit suite, and the screen is locked now (com.apple.loginwindow frontmost), so the focus checks would not run. The integration runs at 6e1a0b43 and 17485f0d (r1-coder/integration.txt, r1-verifier/integration.txt) ran the same abx code as the branch side of the merge: 267 PASS, 0 FAIL, 12 not exercised for the locked screen |

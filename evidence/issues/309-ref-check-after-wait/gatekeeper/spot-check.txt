@@ -1,0 +1,28 @@
+Gatekeeper spot check: raw files the last verifier (rvf1-verifier) and last reviewer (r2-review) cite, opened and
+compared with what their verdict.json claims. Commands: tail/head/cat of each file at HEAD f248a317 (before the merge
+of origin/main).
+
+rvf1-verifier/unit.txt          last lines "1047 passed in 184.91s (0:03:04)" and "[exit 0]". Matches the check.
+rvf1-verifier/tests-diff.txt    no merge commits after 910bdf48; git diff 910bdf48 HEAD on abx/tests and t_abx.py
+                                prints nothing; the tests commit numstat is "72 0 abx/tests/test_stale_ref.py".
+                                Matches the check.
+rvf1-verifier/report-tables-match.txt  "[diff exit 0]": REPORT.md tables match a fresh report.py run. Matches.
+r2-review/unit.txt              "1047 passed in 184.96s"; exit line blank, the file explains why (zsh). Matches.
+r2-review/tests-diff.txt        first-parent no-merges log of test paths after 910bdf48 is empty; branch diff outside
+                                evidence/ is DECISIONS.md +24, DESIGN-abx.md +2, cli.py 17 (+12 -5),
+                                test_stale_ref.py +72; CDP-method grep exit 1 (none added). Matches.
+r2-review/probe-upload-page-ref.txt  "upload result: 'stale ref, run snapshot' inputs: 0 pressed: []", 22 passed.
+                                Matches R2-1's statement that the upload page ref is refused.
+
+R2-1 facts, checked in the code at f248a317:
+  abx/tests/test_stale_ref.py:196  ACTS = [["click", "{}"], ["hover", "{}"], ["type", "{}", "hi"]]  (no select, no upload)
+  abx/abx/cli.py:851               raise Fail("upload inside a cross-site iframe is not supported")
+Both as the reviewer says.
+
+Issue Done-when, raw files:
+  r1-verifier/red.txt    4 failed, 17 passed on main's abx: the page-ref cases of click, hover, type and the
+                         frame-ref case of type fail.
+  r1-verifier/green.txt  21 passed, "pytest exit=0".
+  r1-verifier/main-vs-branch.txt  page case: main exit 0 "ok" 3 of 3 (clicked "Cancel 8:10 AM" twice, nothing once);
+                         branch exit 1 "stale ref, run snapshot" 3 of 3, nothing clicked.
+All as REPORT.md and the verdicts state.

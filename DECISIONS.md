@@ -4736,3 +4736,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `Runtime.evaluate`) that `check_ref` and `frame_tab` already ran; a ref act now runs it once more for the page and
   for each out-of-process frame attached before the wait.
 - **Undo.** Revert the #309 squash commit.
+
+## Merge of #309 with the review's report finding fixed and three nits deferred to #424 (2026-12-20, #309, burn-down loop 5, gatekeeper)
+- **What.** The second code review left one should-fix finding (R2-1): REPORT.md and the PR body said only frame
+  refs of `select` and `upload` lacked a unit test. The gatekeeper rewrote that item in `REPORT.md` and the PR body
+  with the reviewer's wording: `select` has no unit test on a page ref or a frame ref, `upload` has none in the suite,
+  a reviewer probe of an `upload` page ref was refused, and an `upload` on a cross-site frame ref is refused before
+  the wait. The four empty `r1-verifier/*.log` files are deleted (R2-4). Three nits go to follow-up issue #424: a
+  refused ref act keeps its pacing slot (R2-5), the `ref_checked` name (R2-2) and the DESIGN-abx.md wording (R2-3).
+- **Why.** R2-1 is about the report text, which the gatekeeper writes, and no code changes for it. The last verifier
+  and the last reviewer have no blocking finding and no failed check, and the merge rule sends only `should-fix`
+  findings to a fix wave (`evidence/issues/309-ref-check-after-wait/gatekeeper/gates.txt`, `spot-check.txt`).
+- **Undo.** Work #424, or reopen #309.
