@@ -325,7 +325,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   it wheels over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
   or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels
   mid-page as usual. Not needed for targets a few screens away — `click` scrolls by itself.
-- `abx back` — previous page in this tab. In a tab a link opened (after `new tab:`) with no previous page left, it
+- `abx back` — previous page in this tab. While a page is still on its way (`url=?`, or `error: the page is still
+  loading`), the page a click or `open` was loading is not in the tab's history yet: `back` goes to the page before
+  the one you were on. After a `back` still on its way, the next `back` goes one page further back. Its `url=` line
+  names the page; it takes about 30 s there. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
   the list URL again — the one page you may `open` that the user did not give you. `abx tabs` shows the tabs `back`
@@ -364,7 +367,8 @@ opened it; part of the action may not have happened: snapshot and check before g
 have happened, so snapshot to check before you repeat it; your next command starts with `closed tab: <url>` in the tab
 that opened it),
 `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again` (a heavy page can crash the tab;
-`abx open` the URL from your last `url=` line, then snapshot. In a crashed tab each command takes about 15 s.),
+`abx open` the URL from your last `url=` line, then snapshot; `abx back` works there too and goes to the page before
+it. In a crashed tab each command takes about 15 s.),
 `error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment` (a slow site: an
 `open` it got no answer from in 30 s, or a command while a page is still on its way; the page still comes. Don't
 repeat an act; snapshot, or `abx wait --text "<expected>"`, in a moment. If it still says so after a minute or two,

@@ -1,0 +1,285 @@
+[branch] open
+$ abx open http://127.0.0.1:8795/a
+[exit 0] [3.79s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] open
+$ abx open http://127.0.0.1:8795/b
+[exit 0] [1.11s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/b title=/b
+--- stderr
+
+[branch] open
+$ abx open http://127.0.0.1:8795/never
+[exit 1] [30.32s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] open
+$ abx back
+[exit 0] [31.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] click
+$ abx open http://127.0.0.1:8795/a
+[exit 0] [1.25s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] click
+$ abx open http://127.0.0.1:8795/b
+[exit 0] [1.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/b title=/b
+--- stderr
+
+[branch] click
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8795/b · /b
+- StaticText "/b" [e10]
+- link "Never page" [e11] -> http://127.0.0.1:8795/never
+--- stderr
+
+[branch] click
+$ abx click e11
+[exit 0] [61.64s]
+--- stdout
+ok
+settle: timeout
+url=? (page still loading; run snapshot)
+--- stderr
+
+[branch] click
+$ abx back
+[exit 0] [31.33s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] pback
+$ abx open http://127.0.0.1:8795/a
+[exit 0] [1.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] pback
+$ abx open http://127.0.0.1:8795/once
+[exit 0] [1.17s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/once title=/once
+--- stderr
+
+[branch] pback
+$ abx open http://127.0.0.1:8795/c
+[exit 0] [1.10s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/c title=/c
+--- stderr
+
+[branch] pback
+$ abx back
+[exit 0] [60.84s]
+--- stdout
+ok
+settle: timeout
+url=? (page still loading; run snapshot)
+--- stderr
+
+[branch] pback
+$ abx back
+[exit 0] [31.29s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] crash
+$ abx open http://127.0.0.1:8795/a
+[exit 0] [1.23s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] crash
+$ abx open http://127.0.0.1:8795/b
+[exit 0] [1.11s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/b title=/b
+--- stderr
+
+[branch] crash
+$ abx back
+[exit 0] [16.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] samedoc
+$ abx open http://127.0.0.1:8795/a
+[exit 0] [1.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/a title=/a
+--- stderr
+
+[branch] samedoc
+$ abx open http://127.0.0.1:8795/h
+[exit 0] [1.11s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/h title=/h
+--- stderr
+
+[branch] samedoc
+$ abx open http://127.0.0.1:8795/h#x
+[exit 0] [1.14s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/h#x title=/h
+--- stderr
+
+[branch] samedoc
+$ abx open http://127.0.0.1:8795/never
+[exit 1] [30.29s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] samedoc
+$ abx back
+[exit 0] [31.31s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/h title=/h
+--- stderr
+
+[branch] newtab
+$ abx open http://127.0.0.1:8795/opener
+[exit 0] [1.23s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/opener title=/opener
+--- stderr
+
+[branch] newtab
+$ abx snapshot
+[exit 0] [0.12s]
+--- stdout
+ok
+http://127.0.0.1:8795/opener · /opener
+- link "Never tab" [e3] -> http://127.0.0.1:8795/never
+--- stderr
+
+[branch] newtab
+$ abx click e3
+[exit 0] [3.56s]
+--- stdout
+ok
+new tab: http://127.0.0.1:8795/never
+url=? (page still loading; run snapshot)
+--- stderr
+
+[branch] newtab
+$ abx back
+[exit 0] [0.20s]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8795/never
+url=http://127.0.0.1:8795/opener title=/opener
+--- stderr
+
+[branch] first
+$ abx open http://127.0.0.1:8795/never
+[exit 1] [30.37s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] first
+$ abx back
+[exit 1] [30.28s]
+--- stdout
+error: no previous page in this tab
+--- stderr
+
+[branch] streak
+$ abx open http://p.localhost:8795/bf/a
+[exit 0] [1.24s]
+--- stdout
+ok
+url=http://p.localhost:8795/bf/a title=/bf/a
+--- stderr
+
+[branch] streak
+$ abx open http://p.localhost:8795/bf/b
+[exit 0] [6.14s]
+--- stdout
+ok
+url=http://p.localhost:8795/bf/b title=/bf/b
+--- stderr
+paced: waiting 5.0s
+
+[branch] streak
+$ abx open http://p.localhost:8795/never
+[exit 1] [30.29s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[branch] streak
+$ abx back
+[exit 0] [36.78s]
+--- stdout
+ok
+url=http://p.localhost:8795/bf/a title=/bf/a
+--- stderr
+paced: waiting 5.5s (backoff after HTTP 429/503 on p.localhost)
+
+[branch] ctl
+$ abx open http://q.localhost:8795/bf/a
+[exit 0] [1.21s]
+--- stdout
+ok
+url=http://q.localhost:8795/bf/a title=/bf/a
+--- stderr
+
+[branch] ctl
+$ abx open http://q.localhost:8795/bf/b
+[exit 0] [2.62s]
+--- stdout
+ok
+url=http://q.localhost:8795/bf/b title=/bf/b
+--- stderr
+paced: waiting 1.5s
+
+[branch] ctl
+$ abx back
+[exit 0] [1.14s]
+--- stdout
+ok
+url=http://q.localhost:8795/bf/a title=/bf/a
+--- stderr
+

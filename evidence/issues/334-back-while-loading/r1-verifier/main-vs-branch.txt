@@ -1,0 +1,231 @@
+# #334 r1 verifier: main vs branch through the real CLI. Script: repro/repro.py then repro/repro_slowback.py, throwaway
+# Chrome on 9346, local server 127.0.0.1:8795, screen locked (repro/screen-state-*.txt). main = origin/main 2f200b32
+# (git archive); branch = the worktree's abx at 661c52da. Raw rows: repro/{repro,slowback}-{main,branch}.jsonl; transcripts beside them.
+# page = [location.href, document.hidden, outerWidth, outerHeight], read by the harness after abx exits (focus emulation off, so hidden is true on a locked screen).
+$ python3 repro/summarize.py repro/repro-main.jsonl repro/repro-branch.jsonl repro/slowback-main.jsonl repro/slowback-branch.jsonl
+
+## open
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 4.2s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 3.8s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/b
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8795/a title=/a
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.009], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/a", "page": ["http://127.0.0.1:8795/a", true, 1200, 1546], "history": [1, ["about:blank", "/a", "/b"]]}
+
+## click
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 1.3s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/b
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+- abx snapshot
+    main  : exit 0 in 0.1s  ok  
+    branch: exit 0 in 0.1s  ok  
+- abx click e11
+    main  : exit 0 in 61.7s  ok  settle: timeout
+    branch: exit 0 in 61.6s  ok  settle: timeout
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8795/a title=/a
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/b", "page": ["TIMEOUT", 5.011], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/a", "page": ["http://127.0.0.1:8795/a", true, 1200, 1546], "history": [1, ["about:blank", "/a", "/b"]]}
+
+## pback
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/once
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/once title=/once
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/once title=/once
+- abx open http://127.0.0.1:8795/c
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/c title=/c
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/c title=/c
+- abx back
+    main  : exit 0 in 60.8s  ok  settle: timeout
+    branch: exit 0 in 60.8s  ok  settle: timeout
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8795/a title=/a
+- harness: after second back
+    main  : {"json_list_url": "http://127.0.0.1:8795/c", "page": ["TIMEOUT", 5.005], "history": [2, ["about:blank", "/a", "/once", "/c"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/a", "page": ["http://127.0.0.1:8795/a", true, 1200, 1546], "history": [1, ["about:blank", "/a", "/once", "/c"]]}
+
+## crash
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/b
+    main  : exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/b title=/b
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+- harness: Page.crash
+    main  : {"result": ["TIMEOUT", 2.254]}
+    branch: {"result": ["TIMEOUT", 2.239]}
+- abx back
+    main  : exit 1 in 15.2s  error: the tab crashed ("Aw, Snap!") — run abx open <url> to  
+    branch: exit 0 in 16.2s  ok  url=http://127.0.0.1:8795/a title=/a
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/b", "page": ["TIMEOUT", 5.006], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/a", "page": ["http://127.0.0.1:8795/a", true, 1200, 1546], "history": [1, ["about:blank", "/a", "/b"]]}
+
+## samedoc
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 1.3s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/h
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/h title=/h
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/h title=/h
+- abx open http://127.0.0.1:8795/h#x
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/h#x title=/h
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/h#x title=/h
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 30.2s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+- harness: before back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.006], "history": [3, ["about:blank", "/a", "/h", "/h#x"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.006], "history": [3, ["about:blank", "/a", "/h", "/h#x"]]}
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8795/h title=/h
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.009], "history": [3, ["about:blank", "/a", "/h", "/h#x"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/h", "page": ["http://127.0.0.1:8795/h", true, 1200, 1546], "history": [2, ["about:blank", "/a", "/h", "/h#x"]]}
+- harness: 5 s after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.002], "history": [3, ["about:blank", "/a", "/h", "/h#x"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/h", "page": ["http://127.0.0.1:8795/h", true, 1200, 1546], "history": [2, ["about:blank", "/a", "/h", "/h#x"]]}
+
+## newtab
+- abx open http://127.0.0.1:8795/opener
+    main  : exit 0 in 1.3s  ok  url=http://127.0.0.1:8795/opener title=/opener
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/opener title=/opener
+- abx snapshot
+    main  : exit 0 in 0.1s  ok  
+    branch: exit 0 in 0.1s  ok  
+- abx click e3
+    main  : exit 0 in 3.6s  ok  url=? (page still loading; run snapshot)
+    branch: exit 0 in 3.6s  ok  url=? (page still loading; run snapshot)
+- harness: after click
+    main  : {"json_list_url": "", "page": ["about:blank", false, 1200, 1546], "history": [0, [""]]}
+    branch: {"json_list_url": "", "page": ["about:blank", false, 1200, 1546], "history": [0, [""]]}
+- abx back
+    main  : exit 0 in 0.2s  ok  closed tab: http://127.0.0.1:8795/never
+    branch: exit 0 in 0.2s  ok  closed tab: http://127.0.0.1:8795/never
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/opener", "page": ["http://127.0.0.1:8795/opener", true, 1200, 1546], "history": [1, ["about:blank", "/opener"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/opener", "page": ["http://127.0.0.1:8795/opener", true, 1200, 1546], "history": [1, ["about:blank", "/opener"]]}
+
+## first
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.4s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 30.3s  error: no previous page in this tab  
+    branch: exit 1 in 30.3s  error: no previous page in this tab  
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.008], "history": [0, ["about:blank"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.01], "history": [0, ["about:blank"]]}
+
+## streak
+- abx open http://p.localhost:8795/bf/a
+    main  : exit 0 in 1.3s  ok  url=http://p.localhost:8795/bf/a title=/bf/a
+    branch: exit 0 in 1.2s  ok  url=http://p.localhost:8795/bf/a title=/bf/a
+- abx open http://p.localhost:8795/bf/b
+    main  : exit 0 in 4.2s  ok  url=http://p.localhost:8795/bf/b title=/bf/b
+    branch: exit 0 in 6.1s  ok  url=http://p.localhost:8795/bf/b title=/bf/b
+- harness: pacing.json backoff[p.localhost] set to 2
+    main  : {"backoff": 2}
+    branch: {"backoff": 2}
+- abx open http://p.localhost:8795/never
+    main  : exit 1 in 30.2s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 40.5s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 36.8s  ok  url=http://p.localhost:8795/bf/a title=/bf/a
+- harness: pacing.json backoff[p.localhost]
+    main  : {"backoff": 2}
+    branch: {"backoff": null}
+- harness: after back
+    main  : {"json_list_url": "http://p.localhost:8795/never", "page": ["TIMEOUT", 5.002], "history": [2, ["about:blank", "http://p.localhost:8795/bf/a", "http://p.localhost:8795/bf/b"]]}
+    branch: {"json_list_url": "http://p.localhost:8795/bf/a", "page": ["http://p.localhost:8795/bf/a", true, 1200, 1546], "history": [1, ["about:blank", "http://p.localhost:8795/bf/a", "http://p.localhost:8795/bf/b"]]}
+
+## ctl
+- abx open http://q.localhost:8795/bf/a
+    main  : exit 0 in 1.2s  ok  url=http://q.localhost:8795/bf/a title=/bf/a
+    branch: exit 0 in 1.2s  ok  url=http://q.localhost:8795/bf/a title=/bf/a
+- abx open http://q.localhost:8795/bf/b
+    main  : exit 0 in 4.4s  ok  url=http://q.localhost:8795/bf/b title=/bf/b
+    branch: exit 0 in 2.6s  ok  url=http://q.localhost:8795/bf/b title=/bf/b
+- harness: pacing.json backoff[q.localhost] set to 2
+    main  : {"backoff": 2}
+    branch: {"backoff": 2}
+- abx back
+    main  : exit 0 in 1.1s  ok  url=http://q.localhost:8795/bf/a title=/bf/a
+    branch: exit 0 in 1.1s  ok  url=http://q.localhost:8795/bf/a title=/bf/a
+- harness: pacing.json backoff[q.localhost]
+    main  : {"backoff": 2}
+    branch: {"backoff": 2}
+- harness: after back
+    main  : {"json_list_url": "http://q.localhost:8795/bf/a", "page": ["http://q.localhost:8795/bf/a", true, 1200, 1546], "history": [1, ["about:blank", "http://q.localhost:8795/bf/a", "http://q.localhost:8795/bf/b"]]}
+    branch: {"json_list_url": "http://q.localhost:8795/bf/a", "page": ["http://q.localhost:8795/bf/a", true, 1200, 1546], "history": [1, ["about:blank", "http://q.localhost:8795/bf/a", "http://q.localhost:8795/bf/b"]]}
+
+## slowback
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 3.8s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 3.9s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/once
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/once title=/once
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/once title=/once
+- abx open http://127.0.0.1:8795/c
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/c title=/c
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/c title=/c
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 45.4s  error: the page is still loading (the site has not answered   
+- harness: after back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.01], "history": [3, ["about:blank", "/a", "/once", "/c"]]}
+    branch: {"json_list_url": "http://127.0.0.1:8795/c", "page": ["TIMEOUT", 5.001], "history": [2, ["about:blank", "/a", "/once", "/c"]]}
+- abx snapshot
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+
+## slowback2
+- abx open http://127.0.0.1:8795/a
+    main  : exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/b
+    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8795/b title=/b
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8795/a title=/a
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 60.4s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.2s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 30.2s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=about:blank title=
+- harness: after second back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.01], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "about:blank", "page": ["about:blank", true, 1200, 1546], "history": [0, ["about:blank", "/a", "/b"]]}
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 0.2s  error: no previous page in this tab  
+- harness: after third back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.007], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "about:blank", "page": ["about:blank", true, 1200, 1546], "history": [0, ["about:blank", "/a", "/b"]]}

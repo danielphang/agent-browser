@@ -4508,3 +4508,59 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/359-shop-journey/REPORT.md`, `r1-gatekeeper/spot-check.txt`,
   `r1-gatekeeper/tests-changed.txt`.
 - **Undo.** Edit `REPORT.md` and the PR body.
+
+## #334: `back` goes on in a tab still loading or crashed, to the entry before the one Chrome marks current (2026-12-20, #334, burn-down loop 5, r1 coder)
+- **What.** `Run.act` lets `back` go on when it cannot read or ready the tab, as it already let `open`: in a tab
+  Chrome holds for a pending navigation (`Loading`, #235) and in a crashed tab (`Crashed`, #289). `back` readies the
+  tab right after `Page.navigateToHistoryEntry`, as `open` does after `Page.navigate`. Every other act still exits 1
+  there: each needs the page.
+- **Decided without the user: where `back` goes while a navigation is pending.** `back` keeps its rule and goes to
+  the entry before `Page.getNavigationHistory`'s `currentIndex`. A page a link click or a typed navigation is loading
+  gets no entry until it commits, and `currentIndex` stays on the page the tab shows, so `back` lands on the page
+  before that one. During a pending back, `currentIndex` is the entry that back goes to, so the next `back` lands one
+  before it (`evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, cases L, T and H). The issue
+  says Chrome's GoBack during a pending new navigation goes back from the last committed entry, which is the same
+  entry. Staying on the page the tab shows would need another call, such as `Page.stopLoading`, which is off the
+  allowlist. The `url=` line names the page `back` lands on, and SKILL.md says where it goes.
+- **Why.** In both tabs Chrome answers `Page.getNavigationHistory`, `Page.navigateToHistoryEntry` and the
+  `Emulation.setFocusEmulationEnabled` sent right after it within 0.04 s, and the page `back` lands on reads
+  `document.hidden` false and a 1200 px `outerWidth` (`spike_back.txt`, cases L, T, H and K). On main, `back` there
+  exited 1 without navigating once its first calls timed out: after 30.3 s (two held calls) in a loading tab, after
+  15.2 s (one) in a crashed one (`r1-coder/main-vs-branch.txt`).
+- **Not a tell.** No new CDP method. `back` sends the history calls it sends in any tab, and `ready_tab`'s two calls
+  after the navigation, which `open` already sends in these tabs.
+- **Cost kept.** In a loading tab `back` still makes the act's two held calls before it navigates: 31.3 s in the
+  repro. `open` takes 31.4 s there (`evidence/issues/235-slow-page-not-hung/r1-coder/main-vs-branch.txt`, run 3).
+  The open issue about that wait (#335) covers both.
+- **Test files.** `abx/tests/test_slow_page.py`, `abx/tests/test_hung_page.py` and `stealth-check/t_abx.py` gain
+  lines and lose none (`r1-coder/tests-diff.txt`). Added lines need no ruling.
+- **Evidence.** `evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, `r1-coder/main-vs-branch.txt`
+  (from `repro/repro-{main,branch}.jsonl`), `r1-coder/red.txt`, `r1-coder/mutation-ready.txt`.
+- **Fix wave 1: a page restored after `back` from such a tab keeps the site's backoff streak (V334-1).** `act` cannot
+  read the document it leaves there, so `check_status` had nothing to order the landing page against and counted a
+  back/forward cache restore as the site's 200: the streak ended with no request sent
+  (`r1-verifier/main-vs-branch.txt`, ## streak; `rf1-coder/main-vs-branch.txt`). Now, when `open` or `back` went on
+  in such a tab (`Run.unready`), the page's own clock alone decides: a page that began before the command was
+  restored. A page `open` or `back` fetches begins during the act, so it still counts.
+- **Decided without the user: the restore test keys on `unready`.** The verifier proposed keying it on the missing
+  document (`doc_before is None`). From the code (not reproduced), any act also reaches that state when its first
+  read times out while the tab's slow navigation is pending and that navigation commits before `ready_tab`'s call:
+  the act goes on, and the late page counts as the site's answer today. Keyed on `unready`, that path stays as it
+  is. To undo, key `check_status`'s restore test on `doc_before is None`.
+- **Test files, fix wave 1.** `abx/tests/test_hung_page.py` gains lines and loses none
+  (`rf1-coder/tests-diff.txt`).
+- **Undo.** Revert the #334 squash commit.
+
+## Ruling: the #334 merge commit's changed line in stealth-check/t_abx.py (2026-12-20, #334, burn-down loop 5, r1 gatekeeper)
+- **What.** Main at `401d9d0d` appends the four shop labels (#359) to `ALL_CHECKS` at 261 to 264, where the branch
+  appended its back-while-loading label. The merge of `origin/main` conflicts there and in this file. The resolution
+  keeps main's four labels first and the branch's label after them, keeps both sets of `DECISIONS.md` entries, and
+  moves the one `check(ALL_CHECKS[...])` call of the back-while-loading check from 261 to 265. No label text changes,
+  and nothing under `abx/tests` changes.
+- **Ruling: accepted.** The line changes only which label the back-while-loading result prints under. The check keeps
+  its condition, its detail and its tag. After the merge, `ALL_CHECKS` holds 266 labels with no duplicate, 261 to
+  264 are the shop labels that `check_shop` reports, and 265 is the back-while-loading label
+  (`evidence/issues/334-back-while-loading/r1-gatekeeper/labels.txt`, `tests-changed.txt`). A wrong index would
+  print a `not reported` FAIL for the unreported label (`fail_unreported`, #270). The integration run was not
+  repeated after the merge.
+- **Undo.** Revert the #334 squash commit.
