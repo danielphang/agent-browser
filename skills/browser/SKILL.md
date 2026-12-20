@@ -281,8 +281,16 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   option (also one hidden by CSS, or in a disabled fieldset) is refused. So is an option whose text is empty or
   starts with a non-ASCII character (`error: cannot select … by typing`), before anything is clicked; an option
   sharing its typeable start with others may still not be reached (`error: could not select …`). Say so in your report.
-- `abx press <key>` — `Enter Tab Escape Backspace ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home End
-  Space`, optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`, `Alt+…`, `Control+…`. Goes to the focused element.
+- `abx press <key>` — `Enter Tab Escape Backspace Delete ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home
+  End Space`, or one printable character (`/`, `?`, `k`), optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`,
+  `Meta+k`, `Control+Shift+T`, `Alt+…`. Goes to the focused element, or to the page when nothing has focus, so a
+  site's own shortcuts work: `/` to focus its search, `Meta+k` to open a command palette, `Delete` to remove a
+  selected row, `Meta+b` to bold a selected word. A character that needs Shift (`?`, `K`) is pressed with Shift, as
+  `type` types it. After `Meta`, `Control` or `Alt` a letter names its key (`Meta+K` is Cmd+K); add `Shift+` for
+  Shift. A chord with `Meta`, `Control` or `Alt` types no text. The browser's own shortcuts are refused, exit 2 and
+  nothing sent (`error: … is a browser shortcut; abx does not send it`): `Meta+T`, `Meta+W`, `Meta+L`, `Meta+N`,
+  `Meta+Q`, `Meta+R`, `Meta+Shift+T`, `Meta+,`. Any other key name is `unknown key`, also exit 2,
+  and so is a modifier on a character with no key, such as `Meta+漢`.
   Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
   `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
   `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.

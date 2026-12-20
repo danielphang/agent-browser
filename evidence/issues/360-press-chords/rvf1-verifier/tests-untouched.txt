@@ -1,0 +1,42 @@
+$ git log --merges --oneline e1d8b061..HEAD
+(no output = no merge commits in the fix wave)
+
+$ git diff --numstat e1d8b061 HEAD -- abx/tests stealth-check/t_abx.py
+9	0	abx/tests/test_human.py
+
+$ git diff e1d8b061 HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" (removed or changed test lines)
+grep exit 1 (1 = none)
+
+$ git log -p --first-parent --no-merges e1d8b061..HEAD -- abx/tests stealth-check/t_abx.py
+commit 94f747b65fab09476ea8d43ee92b6c3a0a6ce265
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 15:08:02 2026 -0800
+
+    test(human): press refuses a chord that repeats a modifier (#360)
+    
+    Meta+Meta+T got the refused Meta+T past _RESERVED (review finding RR1-1).
+    Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index 3c232706..1e8a395f 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -502,6 +502,15 @@ def test_cli_refuses_unknown_keys(bad, capsys):
+     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+ 
+ 
++@pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
++                                  "Meta+Meta+ArrowUp"])
++def test_cli_refuses_a_repeated_modifier(spec, capsys):
++    from abx import cli
++    with pytest.raises(SystemExit) as e:
++        cli.parser().parse_args(["press", spec])
++    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
++
++
+ @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
+ def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
+     from abx import cli

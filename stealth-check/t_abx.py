@@ -640,6 +640,13 @@ ALL_CHECKS = [
     "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
     "change in #saved, 3 of 3 fresh loads per switch (#363)",
     "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+    "press: on shortcuts.html the page sees `k`, `?`, `/`, `Meta+k`, `Delete` and `Control+Shift+T` with the expected "
+    "key, code and keyCode, `?` wrapped in Shift, a keypress for `k` and none for the Meta and Control chords (#360)",
+    "press: with nothing focused, `/` focuses the empty search box, `?` opens the help, `Meta+k` opens the palette (a "
+    "dialog in the snapshot) and `Delete` removes the selected row; `Meta+b` and `Meta+i` bold and italicise a word "
+    "selected in the editor (#360)",
+    "press: the eight browser shortcuts (Meta+T, Meta+W, Meta+L, Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+,), their "
+    "lowercase forms and the unknown key `Foo` each exit 2 and send nothing: the page sees no keydown (#360)",
     "clipped: 6 clicks each on a link cut by an ellipsis in its list item and one in a fixed-width table cell all land "
     "on the link (#181)",
     "clipped: 6 clicks on a button a third shown at the right end of a horizontal scroller all land on it (#181)",
@@ -1783,6 +1790,72 @@ def check_settings():
           "#363 settings journey")
 
 
+def check_shortcuts():
+    """#360: shortcuts.html's status line shows the events of the last chord, what has focus, what the search box holds,
+    whether the palette and the help are open, the list's rows and the editor's bold and italic text."""
+    fields = ("chord", "focus", "search", "palette", "help", "rows", "bold", "italic")
+
+    def status():
+        m = re.search(r"chord=(\S*) focus=(\S*) search=(\S*) palette=(\S+) help=(\S+) rows=(\S*) bold=(\S*) "
+                      r"italic=(\S*) end", abx("text").out)
+        return dict(zip(fields, m.groups())) if m else {}
+
+    want = {"k": ["keydown:k:KeyK:75", "keyup:k:KeyK:75"],
+            "?": ["keydown:Shift:ShiftLeft:16@1+shift", "keydown:?:Slash:191+shift", "keyup:?:Slash:191+shift",
+                  "keyup:Shift:ShiftLeft:16@1"],
+            "/": ["keydown:/:Slash:191", "keyup:/:Slash:191"],
+            "Meta+k": ["keydown:Meta:MetaLeft:91@1+meta", "keydown:k:KeyK:75+meta", "keyup:k:KeyK:75+meta",
+                       "keyup:Meta:MetaLeft:91@1"],
+            "Delete": ["keydown:Delete:Delete:46", "keyup:Delete:Delete:46"],
+            "Control+Shift+T": ["keydown:Control:ControlLeft:17@1+ctrl", "keydown:Shift:ShiftLeft:16@1+ctrl+shift",
+                                "keydown:T:KeyT:84+ctrl+shift", "keyup:T:KeyT:84+ctrl+shift",
+                                "keyup:Shift:ShiftLeft:16@1+ctrl", "keyup:Control:ControlLeft:17@1"]}
+    o = abx("open", BASE + "/shortcuts.html?tag=sc-keys")
+    got = {}
+    for spec in want:
+        p = abx("press", spec)
+        got[spec] = [p.code, status().get("chord", "").split(",")]
+    keys = {s: [t for t in c if not t.startswith("keypress:")] for s, (_, c) in got.items()}
+    presses = {s: [t for t in c if t.startswith("keypress:")] for s, (_, c) in got.items()}
+    check(ALL_CHECKS[237], o.code == 0 and all(code == 0 for code, _ in got.values()) and keys == want
+          and presses["k"] and not presses["Meta+k"] and not presses["Control+Shift+T"],
+          f"open exit={o.code} got={got}", "abx press; #360")
+
+    def journey(tag, spec):
+        o = abx("open", f"{BASE}/shortcuts.html?tag=sc-{tag}")
+        before = status()
+        p = abx("press", spec)
+        return dict(status(), before=before.get("focus"), exits=[o.code, p.code])
+
+    slash, help_, palette = journey("slash", "/"), journey("help", "?"), journey("palette", "Meta+k")
+    d = abx("snapshot")
+    dialog = bool(re.search(r'^\s*- dialog "Command palette"', d.out, re.M))
+    delete = journey("delete", "Delete")
+    s = abx("snapshot")
+    t = abx("type", ref(s.out, "textbox", "Editor") or "e0", "hello")
+    edits = [abx("press", k) for k in ("Meta+Shift+ArrowLeft", "Meta+b", "Meta+i")]
+    editor = dict(status(), exits=[s.code, t.code] + [e.code for e in edits])
+    runs = {"/": slash, "?": help_, "Meta+k": palette, "Delete": delete}
+    check(ALL_CHECKS[238], all(r["exits"] == [0, 0] and r["before"] == "body" for r in runs.values())
+          and slash.get("focus") == "search" and slash.get("search") == "" and help_.get("help") == "open"
+          and palette.get("palette") == "open" and d.code == 0 and dialog
+          and delete.get("rows") == "Inbox|Sent" and editor["exits"] == [0] * 5
+          and editor.get("bold") == "hello" and editor.get("italic") == "hello",
+          f"runs={runs} palette dialog in snapshot={dialog} editor={editor}", "abx press; #360")
+
+    o = abx("open", BASE + "/shortcuts.html?tag=sc-refused")
+    refused = {}
+    for spec in ("Meta+T", "Meta+W", "Meta+L", "Meta+N", "Meta+Q", "Meta+R", "Meta+Shift+T", "Meta+,", "Meta+t",
+                 "Meta+w", "Meta+l", "Meta+n", "Meta+q", "Meta+r", "Meta+Shift+t", "Foo"):
+        r = abx("press", spec)
+        refused[spec] = [r.code, (r.err.strip().splitlines() or [""])[-1][-90:], len(keys_in(r))]
+    after = status()
+    check(ALL_CHECKS[239], o.code == 0 and all(c == 2 and n == 0 for c, _, n in refused.values())
+          and all("browser shortcut" in m for s, (_, m, _) in refused.items() if s != "Foo")
+          and "unknown key" in refused["Foo"][1] and after.get("chord") == "",
+          f"open exit={o.code} refused={refused} page chord after={after.get('chord')!r}", "abx press; #360")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -1863,7 +1936,7 @@ def check_clipped():
     li = tries("link", "Quarterly report for the golf course bookings, with every tee time we sold this season.pdf")
     td = tries("link", "Members list exported from the booking system in December.csv")
     pl = probe()
-    check(ALL_CHECKS[237], o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
+    check(ALL_CHECKS[240], o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
           and len(downs(pl, "lilink")) == len(downs(pl, "tdlink")) == 6,
           f"open/snapshot={o.code}/{s.code} exits li={[r.code for r in li]} td={[r.code for r in td]} "
           f"refusals={sorted({r.line1 for r in li + td if r.code})} landed li/td={len(downs(pl, 'lilink'))}/"
@@ -1872,13 +1945,13 @@ def check_clipped():
 
     edge = tries("button", "Edge")
     pl = probe()
-    check(ALL_CHECKS[238], all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
+    check(ALL_CHECKS[241], all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
           f"exits={[r.code for r in edge]} refusals={sorted({r.line1 for r in edge if r.code})} "
           f"landed={len(downs(pl, 'edge'))} press x={[c['x'] for c in downs(pl, 'edge')]}", "#181")
 
     r = abx("click", ref(s.out, "button", "Past end") or "e0")
     after = probe()
-    check(ALL_CHECKS[239], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
+    check(ALL_CHECKS[242], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
           and after["x"]["wheels"] == pl["x"]["wheels"] and len(after["x"]["clicks"]) == len(pl["x"]["clicks"])
           and after["x"].get("scrollNoWheel") == 0,
           f"exit={r.code} line1={r.line1!r} wheels {pl['x']['wheels']} -> {after['x']['wheels']} mousedowns "
@@ -1889,7 +1962,7 @@ def check_clipped():
     fix = abx("click", ref(s.out, "button", "Fixed") or "e0")
     badge = tries("link", "Badge link")
     pl = probe()
-    check(ALL_CHECKS[240], esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
+    check(ALL_CHECKS[243], esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
           and len(downs(pl, "escaped")) == len(downs(pl, "fixed")) == 1 and len(downs(pl, "badge")) == 6,
           f"exits escaped/fixed={esc.code}/{fix.code} badge={[r.code for r in badge]} "
           f"refusals={sorted({r.line1 for r in [esc, fix, *badge] if r.code})} landed escaped/fixed/badge="
@@ -1898,12 +1971,12 @@ def check_clipped():
 
     r = abx("click", ref(s.out, "link", "Inline wrapped link") or "e0")
     pl = probe()
-    check(ALL_CHECKS[241], r.code == 0 and len(downs(pl, "inlink")) == 1,
+    check(ALL_CHECKS[244], r.code == 0 and len(downs(pl, "inlink")) == 1,
           f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
 
     dd = tries("link", "Dropdown item")
     pl = probe()
-    check(ALL_CHECKS[242], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
+    check(ALL_CHECKS[245], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
           f"exits={[r.code for r in dd]} refusals={sorted({r.line1 for r in dd if r.code})} "
           f"landed={len(downs(pl, 'ddlink'))} press y={[c['y'] for c in downs(pl, 'ddlink')]}", "#181")
 
@@ -1921,10 +1994,10 @@ def check_clipped():
         time.sleep(1.2)
         wheels.append((page_line("clipped.html", "clipdeep") or {"x": {}})["x"].get("wheels") or 0)
     landed = [r for r in deep if r.code == 0 and any(c["el"] == c["clicked"] == "deep" for c in clicks_in(r))]
-    check(ALL_CHECKS[243], len(landed) == 3 and all(wheels),
+    check(ALL_CHECKS[246], len(landed) == 3 and all(wheels),
           f"exits={[r.code for r in deep]} refusals={sorted({r.line1 for r in deep if r.code})} "
           f"landed={len(landed)} wheels per load={wheels}", "#181")
-    check(ALL_CHECKS[244], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
+    check(ALL_CHECKS[247], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
           f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
           f"frame text={[m and m[0] for m in said]}", "#181")
 
@@ -1934,7 +2007,7 @@ def check_clipped():
              [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
     time.sleep(1.2)
     pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
-    check(ALL_CHECKS[245], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
+    check(ALL_CHECKS[248], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
           and all(len(downs(pl, el)) == 3 for el in sized),
           f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
           f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
@@ -1946,7 +2019,7 @@ def check_clipped():
                 [("mb1", "Mirror one"), ("mb2", "Mirror two"), ("mb3", "Mirror three")]}
     time.sleep(1.2)
     pl = wait_for(lambda: page_line("clipped.html", "clipmirror")) or {"x": {"clicks": []}}
-    check(ALL_CHECKS[246], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
+    check(ALL_CHECKS[249], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
           and all(len(downs(pl, el)) == 3 for el in mirrored),
           f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in mirrored.items()} } "
           f"refusals={sorted({r.line1 for rs in mirrored.values() for r in rs if r.code})} "
@@ -3228,6 +3301,7 @@ def run_checks():
     check_type_settle()
     check_range_thumb()
     check_settings()
+    check_shortcuts()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
