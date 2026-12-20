@@ -4371,3 +4371,29 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   matches the code. The case's setup and its two asserts are unchanged, and it passes at HEAD
   (`r1-verifier/unit.txt`).
 - **Undo.** Revert the #312 squash commit.
+
+## #336: a new tab whose page has not arrived is still loading, not about:blank (2026-12-20, #336, burn-down loop 5, r1 coder)
+- **What.** When a page reads as about:blank, `Tab.location` reads the tab's history entry, as it already did for
+  Chrome's error page, and gives that entry's URL. A new tab whose first page has not arrived has an entry with no
+  URL, so its url is "". The act then prints `url=? (page still loading; run snapshot)`. The `new tab:` line, and the
+  `closed tab:` line of `back`, fall back to the URL Chrome listed the tab at when abx adopted it, which is the URL
+  the tab is loading. `snapshot` and `text` exit 1 with `error: the page is still loading …` when the url is "".
+- **Why.** Chrome answers reads in a new tab's empty first document at once. It holds them only in a tab whose page
+  has committed (#235). On main, a click on a target=_blank link to a page its site sent after 20 s printed
+  `new tab: about:blank` and `url=about:blank title=`, and the next snapshot printed `about:blank · `. abx's own fresh
+  window, and a popup its opener wrote into, have the history entry about:blank, so they read as before.
+- **Changed behaviour.** A new tab whose link answers 204 No Content never commits a page, and Chrome keeps the same
+  empty document and history entry there. abx says that tab is still loading until the agent leaves it with `back` or
+  `open`; main said about:blank. `snapshot` and `text` now exit 1 "still loading" whenever the page's url stays
+  unreadable for 5 s. For `text` that includes a page Chrome holds for a pending navigation (#235), where main printed
+  `ok` and no text. `snapshot` already exited 1 there, from its AX read.
+- **Not a tell.** No new CDP method. `Page.getNavigationHistory` is on the allowlist, and Chrome answers it at once
+  even while it holds the page's calls (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.txt`, G).
+  abx now also sends it when a page reads as about:blank.
+- **Test files.** Two existing test files gained lines and lost none. The fake tab in `test_open_url.py` answers
+  `Page.getNavigationHistory`, which the fix sends for `open about:blank`; that fake accepted only evals before.
+  `test_slow_page.py` has a new case for `text` on a held page. Added lines need no ruling.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-coder/repro/main-vs-branch.txt` (summary of
+  `probe-main-pending.txt`, `probe-main-edges.txt` and `probe-branch.txt`), `r1-coder/red.txt` and
+  `r1-coder/red-text-held.txt`.
+- **Undo.** Revert the #336 squash commit.

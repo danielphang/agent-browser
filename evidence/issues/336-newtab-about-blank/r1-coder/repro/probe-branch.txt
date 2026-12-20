@@ -1,0 +1,152 @@
+GET /blank at 1797761931.98
+$ abx open http://127.0.0.1:8790/blank  [exit 0] [3.84s]
+ok
+url=http://127.0.0.1:8790/blank title=/blank
+
+$ abx snapshot  [exit 0] [0.13s]
+ok
+http://127.0.0.1:8790/blank · /blank
+- StaticText "took 0 s" [e4]
+- link "New tab page" [e5] -> http://127.0.0.1:8790/slow20
+
+GET /slow20 at 1797761934.24
+[blank] t+1797761934.26 new target url='http://127.0.0.1:8790/slow20' title=''
+[blank] t+1797761935.81 new target url='' title=''
+$ abx click e5  [exit 0] [3.69s]
+ok
+new tab: http://127.0.0.1:8790/slow20
+url=? (page still loading; run snapshot)
+
+[blank after click] target: {"url": "", "title": "", "openerId": "13181DDCA3359EDD2F0C18F9FEBCFE8F", "attached": false, "canAccessOpener": false}
+[blank after click] history: {"currentIndex": 0, "entries": [{"id": 21, "url": "", "userTypedURL": "", "title": "", "transitionType": "link"}]}
+[blank after click] frameTree.frame: {"id": "A82EAB0F43E3634581D2547C412FE269", "loaderId": "A8AE0CC2C8FEB7A4202A546959396B84", "url": "", "domainAndRegistry": "", "securityOrigin": "://", "securityOriginDetails": {"isLocalhost": false}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "InsecureScheme", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[blank after click] page: {"href":"about:blank","ready":"complete","nav":[["","navigate",0]],"hist":1,"origin":1797761934243.9,"now":2596.4000000953674,"title":"","opener":false,"body":13}
+$ abx snapshot  [exit 1] [0.13s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+
+[blank after the slow page arrived] target: {"url": "http://127.0.0.1:8790/slow20", "title": "/slow20", "openerId": "13181DDCA3359EDD2F0C18F9FEBCFE8F", "attached": false, "canAccessOpener": false}
+[blank after the slow page arrived] history: {"currentIndex": 0, "entries": [{"id": 22, "url": "http://127.0.0.1:8790/slow20", "userTypedURL": "http://127.0.0.1:8790/slow20", "title": "/slow20", "transitionType": "link"}]}
+[blank after the slow page arrived] frameTree.frame: {"id": "A82EAB0F43E3634581D2547C412FE269", "loaderId": "6B1073EA3852947CA2EE6ACEB99C7B26", "url": "http://127.0.0.1:8790/slow20", "domainAndRegistry": "", "securityOrigin": "http://127.0.0.1:8790", "securityOriginDetails": {"isLocalhost": true}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "SecureLocalhost", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[blank after the slow page arrived] page: {"href":"http://127.0.0.1:8790/slow20","ready":"complete","nav":[["http://127.0.0.1:8790/slow20","navigate",200]],"hist":1,"origin":1797761934242,"now":20745.299999952316,"title":"/slow20","opener":false,"body":29}
+$ abx snapshot  [exit 0] [0.15s]
+ok
+http://127.0.0.1:8790/slow20 · /slow20
+- StaticText "took 20 s" [e8]
+
+GET /fast at 1797761955.37
+$ abx open http://127.0.0.1:8790/fast  [exit 0] [1.22s]
+ok
+url=http://127.0.0.1:8790/fast title=/fast
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/fast · /fast
+- StaticText "took 0 s" [e4]
+- link "New tab page" [e5] -> http://127.0.0.1:8790/done
+
+GET /done at 1797761957.60
+[fast] t+1797761957.61 new target url='http://127.0.0.1:8790/done' title='/done'
+$ abx click e5  [exit 0] [3.63s]
+ok
+new tab: http://127.0.0.1:8790/done
+url=http://127.0.0.1:8790/done title=/done
+
+[fast after click] target: {"url": "http://127.0.0.1:8790/done", "title": "/done", "openerId": "DDEC99C03CCD2EBE210DC4319423A3EF", "attached": false, "canAccessOpener": false}
+[fast after click] history: {"currentIndex": 0, "entries": [{"id": 61, "url": "http://127.0.0.1:8790/done", "userTypedURL": "http://127.0.0.1:8790/done", "title": "/done", "transitionType": "link"}]}
+[fast after click] frameTree.frame: {"id": "0D5E8F4D6FF0E89E2175A3827056DEEB", "loaderId": "8E4A18AE20E3C403B0E0C353086E48B9", "url": "http://127.0.0.1:8790/done", "domainAndRegistry": "", "securityOrigin": "http://127.0.0.1:8790", "securityOriginDetails": {"isLocalhost": true}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "SecureLocalhost", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[fast after click] page: {"href":"http://127.0.0.1:8790/done","ready":"complete","nav":[["http://127.0.0.1:8790/done","navigate",200]],"hist":1,"origin":1797761957599.3,"now":2578.0999999046326,"title":"/done","opener":false,"body":28}
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/done · /done
+- StaticText "took 0 s" [e3]
+
+$ abx snapshot  [exit 0] [0.22s]
+ok
+about:blank · 
+
+[agentblank] target: {"url": "about:blank", "title": "about:blank", "attached": false, "canAccessOpener": false}
+[agentblank] history: {"currentIndex": 0, "entries": [{"id": 68, "url": "about:blank", "userTypedURL": "about:blank", "title": "", "transitionType": "auto_toplevel"}]}
+[agentblank] frameTree.frame: {"id": "65F9078861DD9E37E8507D813CFE7EC7", "loaderId": "4D360E5CC1AD4CDD79721EB26AA26F1E", "url": "about:blank", "domainAndRegistry": "", "securityOrigin": "://", "securityOriginDetails": {"isLocalhost": false}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "InsecureScheme", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[agentblank] page: {"href":"about:blank","ready":"complete","nav":[["about:blank","navigate",0]],"hist":1,"origin":1797761960444,"now":78.40000009536743,"title":"","opener":false,"body":13}
+GET /write at 1797761960.73
+$ abx open http://127.0.0.1:8790/write  [exit 0] [1.22s]
+ok
+url=http://127.0.0.1:8790/write title=/write
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/write · /write
+- StaticText "took 0 s" [e4]
+- button "New tab page" [e5]
+
+[write] t+1797761963.00 new target url='about:blank' title='about:blank'
+$ abx click e5  [exit 0] [14.81s]
+ok
+new tab: http://127.0.0.1:8790/write
+settle: timeout
+url=http://127.0.0.1:8790/write title=
+
+[write after click] target: {"url": "about:blank", "title": "about:blank", "openerId": "60888674691D330B2329336BFF7F0406", "attached": false, "canAccessOpener": true}
+[write after click] history: {"currentIndex": 0, "entries": [{"id": 84, "url": "about:blank", "userTypedURL": "", "title": "", "transitionType": "link"}]}
+[write after click] frameTree.frame: {"id": "8B910EF6019CA85C95563317A0A42F27", "loaderId": "FD752FFF275F194A883C3486430ABEB0", "url": "http://127.0.0.1:8790/write", "domainAndRegistry": "", "securityOrigin": "http://127.0.0.1:8790", "securityOriginDetails": {"isLocalhost": true}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "SecureLocalhost", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[write after click] page: {"href":"http://127.0.0.1:8790/write","ready":"loading","nav":[["about:blank","navigate",0]],"hist":0,"origin":1797761962942.8,"now":13773.599999904633,"title":"","opener":true,"body":37}
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/write · 
+- StaticText "written by opener" [e13]
+
+GET /writeblank at 1797761977.07
+$ abx open http://127.0.0.1:8790/writeblank  [exit 0] [1.23s]
+ok
+url=http://127.0.0.1:8790/writeblank title=/writeblank
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/writeblank · /writeblank
+- StaticText "took 0 s" [e4]
+- button "New tab page" [e5]
+
+[writeblank] t+1797761979.32 new target url='about:blank' title='about:blank'
+$ abx click e5  [exit 0] [14.73s]
+ok
+new tab: http://127.0.0.1:8790/writeblank
+settle: timeout
+url=http://127.0.0.1:8790/writeblank title=
+
+[writeblank after click] target: {"url": "about:blank", "title": "about:blank", "openerId": "5052FDF525A1EA216B7CA03527040EB4", "attached": false, "canAccessOpener": true}
+[writeblank after click] history: {"currentIndex": 0, "entries": [{"id": 97, "url": "about:blank", "userTypedURL": "", "title": "", "transitionType": "link"}]}
+[writeblank after click] frameTree.frame: {"id": "D0563CFC5474F43E638883A80238CA46", "loaderId": "887D97A26D99734182FA84A224385EDC", "url": "http://127.0.0.1:8790/writeblank", "domainAndRegistry": "", "securityOrigin": "http://127.0.0.1:8790", "securityOriginDetails": {"isLocalhost": true}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "SecureLocalhost", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[writeblank after click] page: {"href":"http://127.0.0.1:8790/writeblank","ready":"loading","nav":[["about:blank","navigate",0]],"hist":0,"origin":1797761979242.9,"now":13747.299999952316,"title":"","opener":true,"body":37}
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/writeblank · 
+- StaticText "written by opener" [e13]
+
+GET /nocontent at 1797761993.34
+$ abx open http://127.0.0.1:8790/nocontent  [exit 0] [1.25s]
+ok
+url=http://127.0.0.1:8790/nocontent title=/nocontent
+
+$ abx snapshot  [exit 0] [0.12s]
+ok
+http://127.0.0.1:8790/nocontent · /nocontent
+- StaticText "took 0 s" [e4]
+- link "New tab page" [e5] -> http://127.0.0.1:8790/204
+
+GET /204 at 1797761995.53
+[nocontent] t+1797761995.54 new target url='http://127.0.0.1:8790/204' title=''
+[nocontent] t+1797761997.08 new target url='' title=''
+$ abx click e5  [exit 0] [3.63s]
+ok
+new tab: http://127.0.0.1:8790/204
+url=? (page still loading; run snapshot)
+
+[nocontent after click] target: {"url": "", "title": "", "openerId": "49894FE8C0CAF0DE06215202073FFDB3", "attached": false, "canAccessOpener": false}
+[nocontent after click] history: {"currentIndex": 0, "entries": [{"id": 109, "url": "", "userTypedURL": "", "title": "", "transitionType": "link"}]}
+[nocontent after click] frameTree.frame: {"id": "241FDDE3DFB60F20E07545E860680A9D", "loaderId": "9AE52C81D2A5409DC5365E3F3ADD48F7", "url": "", "domainAndRegistry": "", "securityOrigin": "://", "securityOriginDetails": {"isLocalhost": false}, "mimeType": "text/html", "adFrameStatus": {"adFrameType": "none"}, "secureContextType": "InsecureScheme", "crossOriginIsolatedContextType": "NotIsolated", "gatedAPIFeatures": []}
+[nocontent after click] page: {"href":"about:blank","ready":"complete","nav":[["","navigate",0]],"hist":1,"origin":1797761995526.7,"now":2589.2000000476837,"title":"","opener":false,"body":13}
+$ abx snapshot  [exit 1] [0.14s]
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/p336-rnujyeyw
+(branch e2234e8e)
