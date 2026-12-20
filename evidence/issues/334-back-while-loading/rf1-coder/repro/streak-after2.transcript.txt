@@ -1,0 +1,198 @@
+[after2] restore_loading
+$ abx open http://p.localhost:8781/bf/a
+[exit 0] [3.77s]
+--- stdout
+ok
+url=http://p.localhost:8781/bf/a title=/bf/a
+--- stderr
+
+[after2] restore_loading
+$ abx open http://p.localhost:8781/bf/b
+[exit 0] [7.85s]
+--- stdout
+ok
+url=http://p.localhost:8781/bf/b title=/bf/b
+--- stderr
+paced: waiting 6.7s
+
+[after2] restore_loading
+$ abx open http://p.localhost:8781/never
+[exit 1] [30.29s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[after2] restore_loading
+$ abx back
+[exit 0] [35.57s]
+--- stdout
+ok
+url=http://p.localhost:8781/bf/a title=/bf/a
+--- stderr
+paced: waiting 4.3s (backoff after HTTP 429/503 on p.localhost)
+
+[after2] nostore_loading
+$ abx open http://n.localhost:8781/a
+[exit 0] [1.22s]
+--- stdout
+ok
+url=http://n.localhost:8781/a title=/a
+--- stderr
+
+[after2] nostore_loading
+$ abx open http://n.localhost:8781/b
+[exit 0] [2.57s]
+--- stdout
+ok
+url=http://n.localhost:8781/b title=/b
+--- stderr
+paced: waiting 1.4s
+
+[after2] nostore_loading
+$ abx open http://n.localhost:8781/never
+[exit 1] [30.24s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[after2] nostore_loading
+$ abx back
+[exit 0] [39.46s]
+--- stdout
+ok
+url=http://n.localhost:8781/a title=/a
+--- stderr
+paced: waiting 8.2s (backoff after HTTP 429/503 on n.localhost)
+
+[after2] fetch_loading
+$ abx open http://r.localhost:8781/a
+[exit 0] [1.25s]
+--- stdout
+ok
+url=http://r.localhost:8781/a title=/a
+--- stderr
+
+[after2] fetch_loading
+$ abx open http://r.localhost:8781/c
+[exit 0] [4.25s]
+--- stdout
+ok
+url=http://r.localhost:8781/c title=/c
+--- stderr
+paced: waiting 3.1s
+
+[after2] fetch_loading
+$ abx open http://r.localhost:8781/never
+[exit 1] [30.24s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[after2] fetch_loading
+$ abx back
+[exit 0] [36.92s]
+--- stdout
+ok
+url=http://r.localhost:8781/a title=/a
+--- stderr
+paced: waiting 5.6s (backoff after HTTP 429/503 on r.localhost)
+
+[after2] open_loading
+$ abx open http://t.localhost:8781/a
+[exit 0] [1.21s]
+--- stdout
+ok
+url=http://t.localhost:8781/a title=/a
+--- stderr
+
+[after2] open_loading
+$ abx open http://t.localhost:8781/never
+[exit 1] [30.27s]
+--- stdout
+error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment
+--- stderr
+
+[after2] open_loading
+$ abx open http://t.localhost:8781/b
+[exit 0] [37.18s]
+--- stdout
+ok
+url=http://t.localhost:8781/b title=/b
+--- stderr
+paced: waiting 5.9s (backoff after HTTP 429/503 on t.localhost)
+
+[after2] restore_loaded
+$ abx open http://q.localhost:8781/bf/a
+[exit 0] [1.23s]
+--- stdout
+ok
+url=http://q.localhost:8781/bf/a title=/bf/a
+--- stderr
+
+[after2] restore_loaded
+$ abx open http://q.localhost:8781/bf/b
+[exit 0] [5.16s]
+--- stdout
+ok
+url=http://q.localhost:8781/bf/b title=/bf/b
+--- stderr
+paced: waiting 4.0s
+
+[after2] restore_loaded
+$ abx back
+[exit 0] [1.09s]
+--- stdout
+ok
+url=http://q.localhost:8781/bf/a title=/bf/a
+--- stderr
+
+[after2] nostore_loaded
+$ abx open http://m.localhost:8781/a
+[exit 0] [1.20s]
+--- stdout
+ok
+url=http://m.localhost:8781/a title=/a
+--- stderr
+
+[after2] nostore_loaded
+$ abx open http://m.localhost:8781/b
+[exit 0] [5.00s]
+--- stdout
+ok
+url=http://m.localhost:8781/b title=/b
+--- stderr
+paced: waiting 3.9s
+
+[after2] nostore_loaded
+$ abx back
+[exit 0] [1.10s]
+--- stdout
+ok
+url=http://m.localhost:8781/a title=/a
+--- stderr
+
+[after2] fetch_loaded
+$ abx open http://s.localhost:8781/a
+[exit 0] [1.20s]
+--- stdout
+ok
+url=http://s.localhost:8781/a title=/a
+--- stderr
+
+[after2] fetch_loaded
+$ abx open http://s.localhost:8781/c
+[exit 0] [8.72s]
+--- stdout
+ok
+url=http://s.localhost:8781/c title=/c
+--- stderr
+paced: waiting 7.6s
+
+[after2] fetch_loaded
+$ abx back
+[exit 0] [1.13s]
+--- stdout
+ok
+url=http://s.localhost:8781/a title=/a
+--- stderr
+

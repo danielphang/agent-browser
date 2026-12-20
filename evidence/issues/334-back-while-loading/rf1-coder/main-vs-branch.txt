@@ -1,0 +1,250 @@
+# #334 rf1 coder, V334-1: the site's backoff streak after back or open from a tab still loading, through the real CLI.
+# Script: repro/repro_streak.py (throwaway Chrome on 9341, local server 127.0.0.1:8781, every flow paced on its own
+# *.localhost host; the harness sets that host's streak to 2 before the act under test). Screen locked
+# (repro/screen-state-*.txt). main = git archive origin/main 401d9d0d (abx/ identical to the branch base 2f200b32);
+# before = the branch at a54709ce; after and after2 = the branch with the fix (4ae6a39d), two runs.
+# page = [location.href, performance.now() in ms, the navigation entry's type, its transferSize], read by the harness
+# after the act. A back/forward cache restore keeps its first load's entry (navigate, transferSize > 0) and an age
+# older than the act; an HTTP cache load is a new document (back_forward, transferSize 0, age about 1 s).
+# gets_since_set = the GETs the server saw for that host after the streak was set. Raw rows: repro/streak-*.jsonl,
+# transcripts beside them. repro/first-before.jsonl is an earlier run at a54709ce whose fetch flows did not fetch.
+$ python3 repro/summarize.py main=repro/streak-main.jsonl before=repro/streak-before.jsonl after=repro/streak-after.jsonl after2=repro/streak-after2.jsonl
+
+## restore_loading
+- abx open http://p.localhost:8781/bf/a
+    main  : exit 0 in 4.0s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+    before: exit 0 in 3.9s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+    after : exit 0 in 3.7s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+    after2: exit 0 in 3.8s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+- abx open http://p.localhost:8781/bf/b
+    main  : exit 0 in 5.9s  ok  url=http://p.localhost:8781/bf/b title=/bf/b
+    before: exit 0 in 7.3s  ok  url=http://p.localhost:8781/bf/b title=/bf/b
+    after : exit 0 in 5.2s  ok  url=http://p.localhost:8781/bf/b title=/bf/b
+    after2: exit 0 in 7.8s  ok  url=http://p.localhost:8781/bf/b title=/bf/b
+- harness: pacing.json backoff[p.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx open http://p.localhost:8781/never
+    main  : exit 1 in 30.2s  error: the page is still loading (the site has not answere  
+    before: exit 1 in 30.2s  error: the page is still loading (the site has not answere  
+    after : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after2: exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+- abx back
+    main  : exit 1 in 33.4s  error: the page is still loading (the site has not answere  
+    before: exit 0 in 35.1s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+    after : exit 0 in 35.6s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+    after2: exit 0 in 35.6s  ok  url=http://p.localhost:8781/bf/a title=/bf/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": "TIMEOUT"}
+    before: {"page": ["http://p.localhost:8781/bf/a", 73647, "navigate", 347]}
+    after : {"page": ["http://p.localhost:8781/bf/a", 1039, "back_forward", 0]}
+    after2: {"page": ["http://p.localhost:8781/bf/a", 74700, "navigate", 347]}
+- harness: pacing.json backoff[p.localhost] after the act
+    main  : {"backoff": 2, "gets_since_set": ["/never"]}
+    before: {"backoff": null, "gets_since_set": ["/never"]}
+    after : {"backoff": 2, "gets_since_set": ["/never"]}
+    after2: {"backoff": 2, "gets_since_set": ["/never"]}
+
+## nostore_loading
+- abx open http://n.localhost:8781/a
+    main  : exit 0 in 1.2s  ok  url=http://n.localhost:8781/a title=/a
+    before: exit 0 in 1.3s  ok  url=http://n.localhost:8781/a title=/a
+    after : exit 0 in 1.2s  ok  url=http://n.localhost:8781/a title=/a
+    after2: exit 0 in 1.2s  ok  url=http://n.localhost:8781/a title=/a
+- abx open http://n.localhost:8781/b
+    main  : exit 0 in 6.9s  ok  url=http://n.localhost:8781/b title=/b
+    before: exit 0 in 9.9s  ok  url=http://n.localhost:8781/b title=/b
+    after : exit 0 in 3.7s  ok  url=http://n.localhost:8781/b title=/b
+    after2: exit 0 in 2.6s  ok  url=http://n.localhost:8781/b title=/b
+- harness: pacing.json backoff[n.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx open http://n.localhost:8781/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    before: exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after2: exit 1 in 30.2s  error: the page is still loading (the site has not answere  
+- abx back
+    main  : exit 1 in 34.2s  error: the page is still loading (the site has not answere  
+    before: exit 0 in 34.9s  ok  url=http://n.localhost:8781/a title=/a
+    after : exit 0 in 35.8s  ok  url=http://n.localhost:8781/a title=/a
+    after2: exit 0 in 39.5s  ok  url=http://n.localhost:8781/a title=/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": "TIMEOUT"}
+    before: {"page": ["http://n.localhost:8781/a", 76133, "navigate", 341]}
+    after : {"page": ["http://n.localhost:8781/a", 70799, "navigate", 341]}
+    after2: {"page": ["http://n.localhost:8781/a", 73250, "navigate", 341]}
+- harness: pacing.json backoff[n.localhost] after the act
+    main  : {"backoff": 2, "gets_since_set": ["/never"]}
+    before: {"backoff": null, "gets_since_set": ["/never"]}
+    after : {"backoff": 2, "gets_since_set": ["/never"]}
+    after2: {"backoff": 2, "gets_since_set": ["/never"]}
+
+## fetch_loading
+- abx open http://r.localhost:8781/a
+    main  : exit 0 in 1.3s  ok  url=http://r.localhost:8781/a title=/a
+    before: exit 0 in 1.2s  ok  url=http://r.localhost:8781/a title=/a
+    after : exit 0 in 1.2s  ok  url=http://r.localhost:8781/a title=/a
+    after2: exit 0 in 1.2s  ok  url=http://r.localhost:8781/a title=/a
+- abx open http://r.localhost:8781/c
+    main  : exit 0 in 9.0s  ok  url=http://r.localhost:8781/c title=/c
+    before: exit 0 in 6.8s  ok  url=http://r.localhost:8781/c title=/c
+    after : exit 0 in 6.1s  ok  url=http://r.localhost:8781/c title=/c
+    after2: exit 0 in 4.2s  ok  url=http://r.localhost:8781/c title=/c
+- harness: pacing.json backoff[r.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx open http://r.localhost:8781/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    before: exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after2: exit 1 in 30.2s  error: the page is still loading (the site has not answere  
+- abx back
+    main  : exit 1 in 36.3s  error: the page is still loading (the site has not answere  
+    before: exit 0 in 34.8s  ok  url=http://r.localhost:8781/a title=/a
+    after : exit 0 in 33.2s  ok  url=http://r.localhost:8781/a title=/a
+    after2: exit 0 in 36.9s  ok  url=http://r.localhost:8781/a title=/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": "TIMEOUT"}
+    before: {"page": ["http://r.localhost:8781/a", 1031, "back_forward", 341]}
+    after : {"page": ["http://r.localhost:8781/a", 1028, "back_forward", 341]}
+    after2: {"page": ["http://r.localhost:8781/a", 1018, "back_forward", 341]}
+- harness: pacing.json backoff[r.localhost] after the act
+    main  : {"backoff": 2, "gets_since_set": ["/never"]}
+    before: {"backoff": null, "gets_since_set": ["/never", "/a"]}
+    after : {"backoff": null, "gets_since_set": ["/never", "/a"]}
+    after2: {"backoff": null, "gets_since_set": ["/never", "/a"]}
+
+## open_loading
+- abx open http://t.localhost:8781/a
+    main  : exit 0 in 1.2s  ok  url=http://t.localhost:8781/a title=/a
+    before: exit 0 in 1.2s  ok  url=http://t.localhost:8781/a title=/a
+    after : exit 0 in 1.2s  ok  url=http://t.localhost:8781/a title=/a
+    after2: exit 0 in 1.2s  ok  url=http://t.localhost:8781/a title=/a
+- harness: pacing.json backoff[t.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx open http://t.localhost:8781/never
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    before: exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after : exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+    after2: exit 1 in 30.3s  error: the page is still loading (the site has not answere  
+- abx open http://t.localhost:8781/b
+    main  : exit 0 in 34.8s  ok  url=http://t.localhost:8781/b title=/b
+    before: exit 0 in 33.9s  ok  url=http://t.localhost:8781/b title=/b
+    after : exit 0 in 36.8s  ok  url=http://t.localhost:8781/b title=/b
+    after2: exit 0 in 37.2s  ok  url=http://t.localhost:8781/b title=/b
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": ["http://t.localhost:8781/b", 992, "navigate", 341]}
+    before: {"page": ["http://t.localhost:8781/b", 988, "navigate", 341]}
+    after : {"page": ["http://t.localhost:8781/b", 1038, "navigate", 341]}
+    after2: {"page": ["http://t.localhost:8781/b", 1021, "navigate", 341]}
+- harness: pacing.json backoff[t.localhost] after the act
+    main  : {"backoff": null, "gets_since_set": ["/never", "/b"]}
+    before: {"backoff": null, "gets_since_set": ["/never", "/b"]}
+    after : {"backoff": null, "gets_since_set": ["/never", "/b"]}
+    after2: {"backoff": null, "gets_since_set": ["/never", "/b"]}
+
+## restore_loaded
+- abx open http://q.localhost:8781/bf/a
+    main  : exit 0 in 1.2s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+    before: exit 0 in 1.2s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+    after : exit 0 in 1.3s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+    after2: exit 0 in 1.2s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+- abx open http://q.localhost:8781/bf/b
+    main  : exit 0 in 9.4s  ok  url=http://q.localhost:8781/bf/b title=/bf/b
+    before: exit 0 in 6.1s  ok  url=http://q.localhost:8781/bf/b title=/bf/b
+    after : exit 0 in 15.6s  ok  url=http://q.localhost:8781/bf/b title=/bf/b
+    after2: exit 0 in 5.2s  ok  url=http://q.localhost:8781/bf/b title=/bf/b
+- harness: pacing.json backoff[q.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx back
+    main  : exit 0 in 1.1s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+    before: exit 0 in 1.1s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+    after : exit 0 in 1.1s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+    after2: exit 0 in 1.1s  ok  url=http://q.localhost:8781/bf/a title=/bf/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": ["http://q.localhost:8781/bf/a", 11456, "navigate", 347]}
+    before: {"page": ["http://q.localhost:8781/bf/a", 8235, "navigate", 347]}
+    after : {"page": ["http://q.localhost:8781/bf/a", 17767, "navigate", 347]}
+    after2: {"page": ["http://q.localhost:8781/bf/a", 7237, "navigate", 347]}
+- harness: pacing.json backoff[q.localhost] after the act
+    main  : {"backoff": 2, "gets_since_set": []}
+    before: {"backoff": 2, "gets_since_set": []}
+    after : {"backoff": 2, "gets_since_set": []}
+    after2: {"backoff": 2, "gets_since_set": []}
+
+## nostore_loaded
+- abx open http://m.localhost:8781/a
+    main  : exit 0 in 1.2s  ok  url=http://m.localhost:8781/a title=/a
+    before: exit 0 in 1.2s  ok  url=http://m.localhost:8781/a title=/a
+    after : exit 0 in 1.2s  ok  url=http://m.localhost:8781/a title=/a
+    after2: exit 0 in 1.2s  ok  url=http://m.localhost:8781/a title=/a
+- abx open http://m.localhost:8781/b
+    main  : exit 0 in 5.6s  ok  url=http://m.localhost:8781/b title=/b
+    before: exit 0 in 7.0s  ok  url=http://m.localhost:8781/b title=/b
+    after : exit 0 in 6.6s  ok  url=http://m.localhost:8781/b title=/b
+    after2: exit 0 in 5.0s  ok  url=http://m.localhost:8781/b title=/b
+- harness: pacing.json backoff[m.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx back
+    main  : exit 0 in 1.1s  ok  url=http://m.localhost:8781/a title=/a
+    before: exit 0 in 1.1s  ok  url=http://m.localhost:8781/a title=/a
+    after : exit 0 in 1.1s  ok  url=http://m.localhost:8781/a title=/a
+    after2: exit 0 in 1.1s  ok  url=http://m.localhost:8781/a title=/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": ["http://m.localhost:8781/a", 7748, "navigate", 341]}
+    before: {"page": ["http://m.localhost:8781/a", 9120, "navigate", 341]}
+    after : {"page": ["http://m.localhost:8781/a", 8740, "navigate", 341]}
+    after2: {"page": ["http://m.localhost:8781/a", 7084, "navigate", 341]}
+- harness: pacing.json backoff[m.localhost] after the act
+    main  : {"backoff": 2, "gets_since_set": []}
+    before: {"backoff": 2, "gets_since_set": []}
+    after : {"backoff": 2, "gets_since_set": []}
+    after2: {"backoff": 2, "gets_since_set": []}
+
+## fetch_loaded
+- abx open http://s.localhost:8781/a
+    main  : exit 0 in 1.2s  ok  url=http://s.localhost:8781/a title=/a
+    before: exit 0 in 1.2s  ok  url=http://s.localhost:8781/a title=/a
+    after : exit 0 in 1.2s  ok  url=http://s.localhost:8781/a title=/a
+    after2: exit 0 in 1.2s  ok  url=http://s.localhost:8781/a title=/a
+- abx open http://s.localhost:8781/c
+    main  : exit 0 in 6.1s  ok  url=http://s.localhost:8781/c title=/c
+    before: exit 0 in 5.4s  ok  url=http://s.localhost:8781/c title=/c
+    after : exit 0 in 6.4s  ok  url=http://s.localhost:8781/c title=/c
+    after2: exit 0 in 8.7s  ok  url=http://s.localhost:8781/c title=/c
+- harness: pacing.json backoff[s.localhost] set to 2
+    main  : {"backoff": 2}
+    before: {"backoff": 2}
+    after : {"backoff": 2}
+    after2: {"backoff": 2}
+- abx back
+    main  : exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+    before: exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+    after : exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+    after2: exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": ["http://s.localhost:8781/a", 1003, "back_forward", 341]}
+    before: {"page": ["http://s.localhost:8781/a", 1016, "back_forward", 341]}
+    after : {"page": ["http://s.localhost:8781/a", 989, "back_forward", 341]}
+    after2: {"page": ["http://s.localhost:8781/a", 1020, "back_forward", 341]}
+- harness: pacing.json backoff[s.localhost] after the act
+    main  : {"backoff": null, "gets_since_set": ["/a"]}
+    before: {"backoff": null, "gets_since_set": ["/a"]}
+    after : {"backoff": null, "gets_since_set": ["/a"]}
+    after2: {"backoff": null, "gets_since_set": ["/a"]}
