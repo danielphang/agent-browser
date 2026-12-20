@@ -4330,3 +4330,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   read-back compares each part with what it took and knows nothing of the locale's order: `"16/02/2029"` fails only
   because Month cannot hold 16.
 - **Undo.** Revert the #311 squash commit.
+
+## Ruling: the #311 tests commit changes the time case of a #283 test (2026-12-19, #311, burn-down loop 5, r1 verifier)
+- **What.** Tests commit 5959cddf changes four lines of `abx/tests/test_type.py`
+  `test_date_or_time_field_is_pressed_in_its_first_part_then_typed`: the parametrize gains a `text` per case, and the
+  time case types `"01:15 PM"` where both cases typed `"01/15/2028"`. The date case still types `"01/15/2028"`. No
+  test line is removed or changed after 5959cddf, and the branch has no merge commit
+  (`evidence/issues/311-month-datetime-type/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The test asserts where `type` presses (the first part) and that every key of the text reaches
+  the page after that press; both assertions are unchanged. The old time text named a date. In real Chrome at main,
+  `type <time ref> "01/15/2028" --clear` sets 13:15 and prints `ok` (AM/PM took "2028"); at the branch it exits 1
+  with `the AM/PM part of … shows "PM" after "2028" was typed into it`, which is the read-back the issue asks for,
+  and a time text sets the field (`r1-verifier/probe/main.txt`, `branch.txt`: Vtime `01/15/2028` and `1:15 PM`, 3 of 3
+  each). A time text keeps the test about a time field.
+- **Undo.** Revert the four lines in 5959cddf (the time case then fails on the read-back's exit 1).

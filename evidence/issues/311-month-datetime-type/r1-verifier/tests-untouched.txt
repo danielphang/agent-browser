@@ -1,0 +1,14 @@
+$ git diff 5959cddf HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty above = untouched)
+
+$ git log --oneline 5959cddf..HEAD
+f2fefa35 evidence(#311): r1 coder intent, probes, red and green runs, report
+a25b2849 fix(type): move to the next date part at a separator, then read each part back (#311)
+
+$ git diff 319c655c 5959cddf -- abx/tests stealth-check/t_abx.py | grep "^-" (removed or changed test lines in the tests commit)
+3:--- a/abx/tests/test_type.py
+35:-@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+38:-def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
+41:-    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+45:-    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+213:--- a/stealth-check/t_abx.py
