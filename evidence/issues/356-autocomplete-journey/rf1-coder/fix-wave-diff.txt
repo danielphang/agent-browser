@@ -1,0 +1,6 @@
+$ git diff --stat $(git merge-base origin/main HEAD) HEAD -- abx/
+[exit 0, empty output = no file under abx/ differs from the merge base 401d9d0d]
+
+$ git diff --stat c95c70b6 HEAD -- . ':!evidence'
+ skills/browser/SKILL.md | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)

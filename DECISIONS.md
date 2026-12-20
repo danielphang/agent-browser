@@ -4660,6 +4660,59 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   it goes to #420 with a design note.
 - **Undo.** Revert the #228 squash commit; close #420.
 
+## #356: the autocomplete journey's commands and the datalist advice (2026-12-20, #356, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/autocomplete.html` has three airport fields: an ARIA 1.2 combobox whose listbox sits in
+  a portal at the end of `<body>`, a react-select style combobox whose options have no role, and an `<input list>`
+  with a `<datalist>`. The click journeys on the first two run the issue's commands: plain `type`, `wait --text "San
+  Francisco"`, `snapshot`, `click`. The keyboard journey types with `--settle`, the flag that the settle-after-type
+  issue (#345) shipped in 3ca93db0, and takes its snapshot at once. SKILL.md's recipe gives both: `type --settle`
+  and `snapshot` first, then `wait --text` when the suggestion is not listed yet. For a `<datalist>` field, SKILL.md
+  says to type the full value with `--clear`.
+- **Why.** The settle-after-type change landed as a flag, so plain `type` still returns at its last key, and this
+  issue's Done-when names plain `type` and `wait --text`. One journey per form proves each line of the recipe. On the
+  datalist field, the snapshot after `type San F --settle` listed no suggestion in 3 of 3 loads, so an agent has no
+  ref to pick.
+- **Evidence.** `evidence/issues/356-autocomplete-journey/r1-coder/integration.txt` (checks 265 to 268) and
+  `r1-coder/spike.txt`.
+- **Undo.** Revert the #356 squash commit.
+
+## Ruling: the #356 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, rvf1 verifier)
+- **What.** The merge of `origin/main` at `af9ed17a` (merge commit `9d616906`) changes four lines of
+  `check_autocomplete` in `stealth-check/t_abx.py`: the indices of its `check(ALL_CHECKS[...])` calls move from 265 to
+  268 to 266 to 269. The resolution of `ALL_CHECKS` keeps main's back-while-loading label at 265 and the four
+  autocomplete labels after it, with no label text changed. The branch's own commits change no test line after the
+  tests commit `279d5de5`, and nothing under `abx/tests` changes. Against main, the branch adds 108 lines to
+  `t_abx.py` and removes none (`evidence/issues/356-autocomplete-journey/rvf1-verifier/remerge-diff.txt`,
+  `tests-untouched.txt`, `branch-vs-main.txt`).
+- **Ruling: accepted.** The four lines change only which label each autocomplete result prints under. Each check
+  keeps its condition, its detail and its tag. `ALL_CHECKS` holds 270 labels with no duplicate, and each literal index
+  from 258 to 269 is called once, under a tag naming the label's issue (`rvf1-verifier/labels.txt`). In a full run at
+  `d17af104`, each label from 258 to 269 gets one result line under its own check's tag (265 #334, 266 to 269 #356),
+  all 270 labels report, and no FAIL appears (`rvf1-verifier/labels-run.txt`, `rvf1-verifier/integration.txt` lines
+  203 to 206 and 232).
+- **Undo.** Revert the #356 squash commit.
+
+## Deferral: the #356 nits go to follow-up issue #421 (2026-12-20, #356, burn-down loop 5, gatekeeper)
+- **What.** PR #418 merges with four nits open: the read-back that passes a typed full name once the list closes on
+  blur (V356-4), the long suggestion-box bullet in SKILL.md (R2-356-2), the keyboard check that does not assert the
+  list closed (R2-356-3), and no check for a dropdown that opens on a click (C356-1). Issue #421 lists each with its
+  evidence path and suggested fix.
+- **Why.** The last verifier and the last reviewer pass with nits only, and the merge rule sends only `should-fix`
+  findings to a fix wave (`evidence/issues/356-autocomplete-journey/gatekeeper/gates.txt`, `REPORT.md` "Deferred").
+- **Undo.** Work #421, or reopen #356.
+
+## Ruling: the #356 second merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, gatekeeper)
+- **What.** Main moved to `cb1bcdd0` (#228) after the reviewer's round, and the merge of `origin/main` (merge commit
+  `baaffb0a`) conflicts in `ALL_CHECKS` and `DECISIONS.md`. The resolution keeps main's four chip labels at 266 to 269
+  and the four autocomplete labels after them, with no label text changed, and moves the four
+  `check(ALL_CHECKS[...])` calls of `check_autocomplete` from 266-269 to 270-273. Nothing under `abx/tests` changes
+  (`evidence/issues/356-autocomplete-journey/gatekeeper/remerge-diff.txt`).
+- **Ruling: accepted.** The four lines change only which label each autocomplete result prints under. Each check
+  keeps its condition, its detail and its tag. `ALL_CHECKS` holds 274 labels with no duplicate, and each literal index
+  from 258 to 273 is called once (`gatekeeper/labels.txt`). In a full lane A2 run at `baaffb0a`, every label gets a
+  result line, 266 to 269 under the #228 tag and 270 to 273 under the #356 tags (`gatekeeper/labels-run.txt`).
+- **Undo.** Revert the #356 squash commit.
+
 ## A ref act checks its documents again after the pacing wait (2026-12-20, #309, burn-down loop 5, r1 coder)
 - **What.** `check_ref` checks the page's document and each out-of-process frame this command has attached so far
   (`frame_tabs`), and sets `Run.ref_checked`. `act` calls `check_ref` again right after `pacer.before` when that flag

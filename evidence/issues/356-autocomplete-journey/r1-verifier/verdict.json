@@ -1,0 +1,105 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 356 (body, coordinator comment); gh issue view 340 comments (wait-popup #34 / #149 flake history)",
+    "evidence/issues/356-autocomplete-journey/REPORT.md, r1-coder/verdict.json, r1-coder/run_check.py, r1-coder/spike.py, r1-coder/integration.txt (lines 204-207, 237-248, SUMMARY)",
+    "git diff origin/main...HEAD: DECISIONS.md, skills/browser/SKILL.md, stealth-check/t_abx.py (check_autocomplete, ALL_CHECKS 265-268), stealth-check/www/autocomplete.html (whole file)",
+    "stealth-check/t_abx.py: header and ENV, check(), abx(), page_line, REF/refs/ref, check_wait_popup",
+    "abx/abx/cli.py cmd_select; abx/abx/page.py SELECT_JS refusal line"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at e863b850: 1027 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at e863b850, screen locked, two full runs: 265 PASS, 1 FAIL, 12 not exercised each. Checks 265-268 pass in both, and every check main's full run passes also passes in both (compare-full-runs.txt). The one FAIL is the #34 wait-popup check, which main's full run at 401d9d0d fails the same way (finding V356-3) Raw: integration.txt, integration-2.txt, integration-main.txt; screen-state-it1/it2.txt, loadavg-it1/it2.txt.",
+      "result": "pass",
+      "evidence": "compare-full-runs.txt"
+    },
+    {
+      "name": "issue proof, click journeys with the issue's exact commands (type San F, wait --text \"San Francisco\", snapshot, click the option or StaticText ref), each widget 3 of 3 fresh loads: all 7 commands exit 0, `abx text` shows `SFO / San Francisco, CA` for From (a) and To (b), the pick log reads none before the click and one pick after (rows vfrom0-2, vto0-2)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "issue proof, keyboard on (a) with the issue's exact commands (type San F, wait --text, press ArrowDown, press Enter, no snapshot in between), 3 of 3 fresh loads: From shows `SFO / San Francisco, CA`, picks from:SFO (rows vkeys0-2)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "issue proof, datalist (c): check 267 passes in both full runs (snapshot after type San F --settle lists no listbox, option or airport; typing the full value with --clear commits SFO, 3 of 3); on a locked screen (line 205; also integration-2.txt)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, probe log: check 268 passes in both full runs, and in the 13 verifier loads untrustedInput is false, every click and input event is trusted, and the keydowns other than Shift equal the typed characters plus the pressed keys; B5 lists the 12 autocomplete loads with 0 hidden and 0 unfocused inputs, A11 lists all 12 (line 206 and the probe-wide lines; verifier loads in repro-branch.txt ROWS: all_trusted, keys_match)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md select claim run on the fixture: `abx select <ref> \"San Francisco, CA (SFO)\"` on From, To and Stopover each exits 1 with `error: cannot select (not a <select>)`, the page logs 0 clicks and no pick (section C, row vselect)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md recipe first step on To (no-role options): type San F --settle then snapshot lists the three San F StaticText lines; click on the SFO line commits `SFO / San Francisco, CA` (row vtosettle)",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "tests-untouched: the tests commit 279d5de5 adds 108 lines to t_abx.py and removes none; git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; no file under abx/ differs from origin/main. No test line needs a DECISIONS.md ruling",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: the same verify.py (13 loads, parts A-F) with main's abx (git archive origin/main 401d9d0d) and with the branch's abx, same fixture: all 13 rows identical after ref normalisation (raw: repro-main.txt, repro-branch.txt)",
+      "result": "pass",
+      "evidence": "compare-main-branch.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state-it1.txt and screen-state-it2.txt show com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED. The diff touches no abx code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V356-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:64-69 (Suggestion boxes and custom dropdowns: the read-back sentence and the datalist sentence)",
+      "claim": "The recipe's read-back passes for a suggestion box that picked nothing. Typing the full name into From (the ARIA combobox) without picking leaves `- combobox \"From\" = \"San Francisco, CA (SFO)\" (expanded, focused)` with the SFO option still listed, while the page shows `From: none` and `Picks: none`. SKILL.md says to check that the field holds the whole name, which this line does. The datalist advice makes this path likely: SKILL.md says to type the full value into a field that takes its list from a <datalist>, but the snapshot shows the datalist field and the ARIA combobox alike (`- combobox \"Stopover\"`, `- combobox \"From\"`), and the recipe's own fallback, `wait --text`, exits 1 after its timeout on the datalist field with no next step. An agent that applies the full-value advice to an ordinary suggestion box reads success back and has picked nothing. Check 265 asserts more than SKILL.md says: it requires no suggestion left.",
+      "evidence": "finding-readback.txt (excerpt of repro-branch.txt sections E and F); repro-branch.txt rows vvia and vfromtyped",
+      "reproduced": true,
+      "fix": "In the read-back sentence, also require that the list is gone: no `option` lines left and the field's line no longer `expanded`. In the datalist sentence, say how to tell it applies: nothing is listed after `type --settle` and `wait --text` for the expected words times out; then type the full value with --clear and read the field back."
+    },
+    {
+      "id": "V356-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:68-69 (`A field that takes its list from a <datalist> shows no suggestion in the snapshot, because Chrome draws that list outside the page`)",
+      "claim": "SKILL.md states this as fact, but every run behind it (the coder's and both of mine) had a locked screen, where Chrome may not draw the datalist popup at all. REPORT.md labels the unlocked case inferred, not run. The advice to type the full value works either way.",
+      "evidence": "screen-state-it1.txt, screen-state-it2.txt (com.apple.loginwindow); integration.txt line 205; REPORT.md 'Unproven or not exercised'",
+      "reproduced": true,
+      "fix": "Run check 267 once on an unlocked screen (the end-of-run needs-user issue can list it), or word the sentence as what was seen."
+    },
+    {
+      "id": "V356-3",
+      "severity": "nit",
+      "lens": "pre-existing",
+      "location": "stealth-check/t_abx.py check_wait_popup (ALL_CHECKS[63], #34; tracked in #149)",
+      "claim": "Main has this problem too. The #34 wait-popup check failed in both of this head's full runs (new tab=False, no GET for /waitpopup.html?popup=1). Repeated 3 times with check_autocomplete then check_wait_popup in one fresh Chrome, it failed 1 of 3, so by the 0-of-3 rule it is a finding, not a flake for #340. Main's full run at 401d9d0d on the same lane fails it the same way (no popup GET), and main's order (check_shop then check_wait_popup) passed 4 of 4 interleaved with the branch's 4 of 4 further passes. Totals for this check: branch 2 of 2 full runs and 1 of 7 isolated runs fail, main 1 of 1 full run and 0 of 4 isolated runs fail. The diff changes no abx code and does not change this check. Nothing in this PR can change it.",
+      "evidence": "flake34/summary.txt; integration.txt line 207; integration-2.txt line 230; integration-main.txt line 203; flake34/repeat-1.txt to repeat-3.txt; flake34/branch-4.txt to main-7.txt; it/headers.jsonl, it2/headers.jsonl, it-main/headers.jsonl",
+      "reproduced": true,
+      "fix": "None in this PR. Add these runs to #149."
+    }
+  ],
+  "summary": "The Done-when holds end to end on local pages at e863b850. With the issue's exact commands, widgets (a) and (b) commit `SFO / San Francisco, CA` in 3 of 3 fresh loads each, and (a) does the same with ArrowDown and Enter in 3 of 3 (repro-branch.txt). Checks 265-268 pass in two full integration runs. The probe saw only trusted input, and its keydowns equal the typed characters plus the pressed keys. `abx select` refuses all three fixture comboboxes with `cannot select (not a <select>)` before any click, as SKILL.md now says. The branch changes no abx code. The same 13-load reproduction gives identical rows with main's abx, and every check main's full run passes also passes on the branch. Unit suite: 1027 passed. Tests untouched: the tests commit removes no line and later commits leave the tests alone, so DECISIONS.md needs no ruling. No new CDP method and no new tell. Findings: V356-1 (should-fix, docs). SKILL.md's read-back accepts a full name typed into an ARIA combobox that picked nothing, and nothing in the snapshot tells an agent when the datalist advice applies. V356-2 (nit): the datalist claim was seen only on a locked screen. V356-3 (nit, main has it too): the #34 wait-popup check fails 1 of 3 repeats, and main's full run fails it the same way (#149). Screen locked throughout, so the 12 focus and prerender checks were not exercised."
+}

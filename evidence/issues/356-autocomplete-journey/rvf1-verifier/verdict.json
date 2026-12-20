@@ -1,0 +1,67 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json; dev-skills/crisp-writing/SKILL.md (protect and voice passes)",
+    "evidence/issues/356-autocomplete-journey: r1-review/merge-tree.txt, rvf1-coder/verdict.json, rvf1-coder/labels-run.txt, rvf1-coder/label_lines.py, REPORT.md (merge section and unproven list)",
+    "git show --remerge-diff 9d616906 -- abx/tests stealth-check/t_abx.py; DECISIONS.md (the #334 and #359 merge rulings, the #356 entry)",
+    "gh pr view 418 (title, body, draft state, mergeable)"
+  ],
+  "checks": [
+    {
+      "name": "R356-1 conflict gone: at d17af104, origin/main (af9ed17a) is an ancestor of HEAD and git merge-tree HEAD origin/main exits 0 with no conflict",
+      "result": "pass",
+      "evidence": "merge-tree.txt"
+    },
+    {
+      "name": "R356-1 renumbering, static: ALL_CHECKS holds 270 distinct labels; each literal check(ALL_CHECKS[i]) for 258-269 is called once, with a tag naming the label's issue (265 #334 at line 1480; 266-269 #356 at lines 2249, 2269, 2289, 2300); no index out of range, 0 mismatches",
+      "result": "pass",
+      "evidence": "labels.txt"
+    },
+    {
+      "name": "issue proof and R356-1 renumbering, in a run: integration t_abx.py lane A2 (CDP 9350, web 8871) at d17af104, screen locked: labels 266-269 (click journeys on From and To, keyboard on From, full value on Stopover, trusted input and no early pick) each print one PASS line under their #356 tag (integration.txt lines 203-206); 265 prints once under #334 (line 232); all 270 labels report; no FAIL",
+      "result": "pass",
+      "evidence": "labels-run.txt"
+    },
+    {
+      "name": "full integration run t_abx.py, lane A2 at d17af104, screen locked (screen-state.txt; load 5.40 4.96 4.66 at start, 5.66 6.87 6.91 at end): 267 PASS, 0 FAIL, 12 not exercised, exit 0. 267 is the 266 of the pre-merge runs plus main's one back-while-loading check",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "full unit suite at d17af104 (after the merge of origin/main af9ed17a): 1034 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty; the one merge's remerge diff changes only the four check_autocomplete index lines (265-268 to 266-269) and resolves the ALL_CHECKS conflict with no label text changed; nothing under abx/tests; against main the branch adds 108 lines to t_abx.py and removes none, and changes no file under abx/. The four changed lines are ruled accepted in DECISIONS.md ('Ruling: the #356 merge commit's four changed lines', this round)",
+      "result": "pass",
+      "evidence": "remerge-diff.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "branch-vs-main.txt: the branch changes no file under abx/ against origin/main af9ed17a, so main and the branch run the same abx; the full integration run at d17af104 runs every check main has plus the four autocomplete checks, 0 FAIL"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED (lines 4, 223, 227, 281, 291-298). The branch changes no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RVF1-N1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/356-autocomplete-journey/REPORT.md:117; PR #418 body, Blast Radius",
+      "claim": "REPORT.md's unproven list and the PR body's Blast Radius still say the merge's four changed index lines await the next verifier's ruling in DECISIONS.md. This round rules them accepted, so both sentences are stale.",
+      "evidence": "REPORT.md line 117 ('have no ruling in DECISIONS.md yet'); PR body 'That merge changes four test lines, which the next verifier rules in DECISIONS.md'; DECISIONS.md 'Ruling: the #356 merge commit's four changed lines'",
+      "fix": "Gatekeeper: drop or rewrite those two sentences to cite the ruling and rvf1-verifier/labels-run.txt."
+    }
+  ],
+  "summary": "R356-1 is fixed. The branch at d17af104 contains origin/main af9ed17a and merges with it cleanly. The merge's four changed test lines move check_autocomplete's indices from 265-268 to 266-269; this round rules them accepted in DECISIONS.md. Static mapping: 270 distinct labels, each index 258-269 called once under its issue's tag. Lane A2 integration run at d17af104 on a locked screen: 267 PASS, 0 FAIL, 12 not exercised; 266-269 print under #356 and 265 under #334, all 270 labels report. 1034 unit tests pass. The branch's own commits change no test line. One nit: REPORT.md and the PR body still call the four lines unruled."
+}
