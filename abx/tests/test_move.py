@@ -75,6 +75,8 @@ class Chrome(FakeCDP):
             return {"targetId": "T"}
         if method == "Page.createIsolatedWorld":
             return {"executionContextId": 7}
+        if method == "Runtime.evaluate" and params["expression"] == getattr(page, "PAGE_ROOM_JS", None):
+            return {"result": {"value": [0, 0, None]}}  # #327: the page cannot scroll itself and nothing has focus
         if method == "Runtime.evaluate":
             values = {cli.DOC_JS: [self.doc, 200], "[location.href, document.title]": [URL, "topbar"],
                       f"[document.title, {page.FRAMES_JS}]": ["topbar", []]}
@@ -246,3 +248,95 @@ def test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focu
     moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", "600")
     assert moves and in_central_half(*moves[-1])
     assert {(x, y) for x, y, _ in wheels} == {moves[-1]} and sum(d for *_, d in wheels) == pytest.approx(600)
+
+
+# ---- a plain scroll wheels from a point where the page itself scrolls (#327) -----------------------------------------
+class Scrolling(Chrome):
+    """Chrome showing a page that can scroll itself `end` px below the 1000x700 viewport (0: an app shell that does not
+    scroll), scrolled to `scroll`, over which node 20 covers `box` (x0, y0, x1, y1, page px). A wheel over node 20 does
+    what `kind` says and the page stays put: "panel" scrolls a panel that scrolls on its own (`panel`), "field" steps
+    the focused number field (`value`). A wheel anywhere else scrolls the page. A script run on node 20 answers what a
+    wheel there moves (the panel's rect, or "focused"); on node 50, the page's own content, None."""
+
+    def __init__(self, box, kind, end=4000):
+        super().__init__()
+        self.box, self.kind, self.end = box, kind, end
+        self.scroll, self.panel, self.value = 0, 0, 12
+
+    def node_at(self, x, y):
+        x0, y0, x1, y1 = self.box
+        return 20 if x0 <= x < x1 and y0 <= y < y1 else 50
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        x0, y0, x1, y1 = self.box
+        rect = [x0, y0 - self.scroll, x1 - x0, y1 - y0]
+        if method == "Page.getLayoutMetrics":
+            return {"cssVisualViewport": {"clientWidth": VW, "clientHeight": VH, "pageX": 0, "pageY": self.scroll}}
+        if method == "Runtime.evaluate" and params["expression"] == getattr(page, "PAGE_ROOM_JS", None):
+            return {"result": {"value": [self.scroll, self.end - self.scroll, rect if self.kind == "field" else None]}}
+        if method == "DOM.getNodeForLocation":
+            return {"backendNodeId": self.node_at(params["x"], params["y"]), "frameId": "T"}
+        if method == "DOM.resolveNode":
+            return {"object": {"objectId": f"obj{params['backendNodeId']}"}}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.WHEEL_JS:
+            answer = ("focused" if self.kind == "field" else rect) if params["objectId"] == "obj20" else None
+            return {"result": {"value": answer}}
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel":
+            dy = params["deltaY"]
+            if self.node_at(params["x"], params["y"] + self.scroll) != 20:
+                self.scroll = max(0, min(self.end, self.scroll + dy))
+            elif self.kind == "panel":
+                self.panel += dy
+            else:
+                self.value -= 1 if dy > 0 else -1
+        return await super().send(method, params, session_id, **kw)
+
+
+def scrolling(monkeypatch, *args, **kw):
+    fake = Scrolling(*args, **kw)
+
+    async def connect(url, **k):
+        return fake
+    monkeypatch.setattr(cli.CDP, "connect", connect)
+    return fake
+
+
+def test_plain_scroll_moves_the_page_the_full_amount_and_not_a_large_panel_at_the_top(tmp_path, tab, monkeypatch):
+    """The issue's first symptom: a panel that scrolls on its own covers the viewport's central half (x 0-800, y 0-650
+    of 1000x700). From a random point there the wheel went to the panel and abx printed ok (bigpanel.html on main:
+    panel=3000 page=0, r1-coder/repro-main.txt). The page now moves the full 3000 px and the panel stays at 0."""
+    for _ in range(5):
+        fake = scrolling(monkeypatch, (0, 0, 800, 650), "panel")
+        wheel_input(tmp_path, fake, "scroll", "down", "3000")
+        assert (fake.scroll, fake.panel) == (pytest.approx(3000), 0)
+
+
+def test_plain_scroll_after_typing_into_a_number_field_mid_page_keeps_its_value(tmp_path, tab, monkeypatch):
+    """The issue's second symptom: a click (as `type` makes) leaves a number field focused. It spans x 200-800 and
+    starts at y 530, below every point of the central half, and is 120 px tall, so each wheel step that crosses it
+    lands on it. The page carried it under a point above it and Chrome stepped it (midfield.html on main: 12 became 6
+    or 7, r1-coder/repro-main.txt). It now keeps 12 and the page scrolls 600."""
+    for _ in range(5):
+        fake = scrolling(monkeypatch, (200, 530, 800, 650), "field")
+        pointer_input(tmp_path, fake, "click", "500,560")
+        wheel_input(tmp_path, fake, "scroll", "down", "600")
+        assert (fake.value, fake.scroll) == (12, pytest.approx(600))
+
+
+def test_plain_scroll_on_a_page_that_does_not_scroll_itself_wheels_mid_page_as_before(tmp_path, tab, monkeypatch):
+    """An app shell: a header, a content pane that scrolls on its own over the central half, and a footer at y 600-700.
+    The page itself cannot scroll, so a wheel over the footer would move nothing. The pointer goes to a random point in
+    the central half, as before #327, and the pane scrolls 600."""
+    fake = scrolling(monkeypatch, (0, 60, 1000, 600), "panel", end=0)
+    moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
+    assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
+    assert (fake.panel, fake.scroll) == (pytest.approx(600), 0)
+
+
+def test_plain_scroll_with_no_point_that_wheels_the_page_wheels_mid_page_as_before(tmp_path, tab, monkeypatch):
+    """A panel that scrolls on its own fills the viewport of a page that scrolls too: every point wheels the panel.
+    The pointer goes to a random point in the central half, as before #327."""
+    fake = scrolling(monkeypatch, (0, 0, 1000, 4700), "panel")
+    moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
+    assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
+    assert (fake.panel, fake.scroll) == (pytest.approx(600), 0)

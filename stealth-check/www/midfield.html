@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf-8><title>midfield</title>
+<style>
+ /* Issue #327: a booking form whose number field (Guests, 50vw wide and centred, so it spans the columns of the
+    viewport's central half) starts about 65vh down a page 3000px longer. After `type` into Guests the field keeps
+    focus; Chrome steps a focused number field's value on a wheel over it. A plain `scroll down 600` from a point above
+    the field, or on it, carries the field under the pointer. The field is 130px tall, taller than one wheel step
+    (80-120 px), so such a wheel always lands on it. #st shows the field's value and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #intro{height:calc(65vh - 40px);margin:0}
+ label{display:block;width:50vw;margin:0 auto}
+ input{display:block;box-sizing:border-box;width:100%;height:130px;font-size:64px}
+ #tail{height:3000px}
+</style>
+<body>
+<p id=st>guests= page=0</p>
+<p id=intro>Booking</p>
+<label>Guests <input id=guests type=number min=1 max=20></label>
+<div id=tail>Terms and conditions.</div>
+<script>
+ const show = () => st.textContent = `guests=${guests.value} page=${Math.round(scrollY)}`;
+ addEventListener('input', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

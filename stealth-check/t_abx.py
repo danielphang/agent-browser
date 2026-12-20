@@ -745,6 +745,12 @@ ALL_CHECKS = [
     "slider: slider.html's sliders sit below the first screen, so in those loads `click` wheels the page down to them "
     "(scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe counts no scroll "
     "without a wheel (#357)",
+    "scroll: on bigpanel.html (a panel that scrolls on its own, 70vw x 70vh, at the top of a long page), a plain "
+    "`scroll down 3000` exits 0, scrolls the page 3000 px and leaves the panel at 0, 3 of 3 runs, a fresh load each "
+    "(#327)",
+    "scroll: on midfield.html, `type` 12 into a number field 50vw wide and 130 px tall about 65vh down the page (it "
+    "keeps focus), then a plain `scroll down 600`: all exit 0, the field still holds 12 and the page scrolled 600 px, 3 "
+    "of 3 runs, a fresh load each (#327)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3052,6 +3058,33 @@ def check_scroll_after_click():
           "abx scroll: a focused button in the pane does not stop the wheel there; #288")
 
 
+def check_plain_scroll():
+    """#327: a plain `scroll` (no `hover` before it) must move the page, not what the wheel meets. On bigpanel.html a
+    panel that scrolls on its own covers nearly all of the viewport's central half: `scroll down 3000` must scroll the
+    page 3000 px and leave the panel at 0. On midfield.html, after `type 12` into a number field 50vw wide about 65vh
+    down (it keeps focus), `scroll down 600` must keep 12 and scroll the page 600 px. The field is 130 px tall, more
+    than one wheel step, so a wheel that carries it past the pointer always lands on it. Three runs each, a fresh load
+    each. On main the panel took the wheel (panel=3000 page=0), every exit 0
+    (evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-main.txt, integration-red.txt)."""
+    panel, field = [], []
+    for i in range(3):
+        o = abx("open", f"{BASE}/bigpanel.html?tag=bigpanel{i}")
+        sc = abx("scroll", "down", "3000")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("panel=")), "")
+        panel.append(([o.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
+        o = abx("open", f"{BASE}/midfield.html?tag=midfield{i}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "spinbutton", "Guests") or "e0", "12")
+        sc = abx("scroll", "down", "600")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("guests=")), "")
+        field.append(([o.code, s.code, t.code, sc.code], dict(re.findall(r"(\w+)=(\S*)", line))))
+    check(ALL_CHECKS[278], all(ex == [0, 0] and st.get("page") == "3000" and st.get("panel") == "0" for ex, st in panel),
+          f"runs (exits open/scroll, state)={panel}", "abx scroll: a point where the page itself scrolls; #327")
+    check(ALL_CHECKS[279], all(ex == [0] * 4 and st.get("guests") == "12" and st.get("page") == "600"
+                               for ex, st in field),
+          f"runs (exits open/snapshot/type/scroll, state)={field}", "abx scroll: clear of the focused field; #327")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -3847,6 +3880,8 @@ def run_checks():
     check_scroll_focused_field()
     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
     check_scroll_after_click()
+    # 10r2 a plain `scroll` moves the page, not a large panel or the focused number field the wheel meets (#327)
+    check_plain_scroll()
     # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
     check_clipped()
 
