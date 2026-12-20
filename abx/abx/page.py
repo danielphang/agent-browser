@@ -57,16 +57,14 @@ BLOCKED_JS = """function () {
                 || m.querySelector('h1,h2,h3,h4,h5,h6')?.textContent || '').split(/\\s+/).join(' ').trim();
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
-# Run on the element: rect of its nearest scrolling ancestor's client area (crossing shadow roots), or null. The client
-# area, inside its borders and scrollbars, is where it shows its content (#165 R1: a scrollbar beside the point). Its
-# size is in whole pixels, as Chrome clips the content, and is cut to the box, which can end on a fraction (300.5).
+# Run on the element: rect of its nearest scrolling ancestor (crossing shadow roots), or null.
 SCROLLER_JS = """function () {
   for (let c = this.parentElement || this.getRootNode().host; c && c !== document.body && c !== document.documentElement;
        c = c.parentElement || c.getRootNode().host) {
     const s = getComputedStyle(c);
     if (/auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight) {
-      const r = c.getBoundingClientRect(), x = r.x + c.clientLeft, y = r.y + c.clientTop;
-      return [x, y, Math.min(c.clientWidth, r.right - x), Math.min(c.clientHeight, r.bottom - y)];
+      const r = c.getBoundingClientRect();
+      return [r.x, r.y, r.width, r.height];
     }
   }
   return null;
@@ -615,17 +613,16 @@ class Tab:
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
             px, py = x + fx * w, y + fy * h
-            clips = await self.clips(backend_id)
-            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+            out = next((r for r in await self.clips(backend_id)
+                        if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             if 0 <= px < vw and 0 <= py < vh and not out:
-                edge = min([vw] + [r[0] + r[2] for r in clips]), min([vh] + [r[1] + r[3] for r in clips])
-                reason = await self.cover(backend_id, px, py, file_ok, edge)
+                reason = await self.cover(backend_id, px, py, file_ok)
                 if not reason or not press and reason.startswith(OWN):
                     await top.move_to(px, py, w)
                     # Again after the move: the path can leave a hover menu, which then closes; never press what
                     # replaced it. A hover presses nothing and what it reveals may cover the element, so it only checks
                     # it is still shown.
-                    if not (reason := (await self.cover(backend_id, px, py, file_ok, edge) if press
+                    if not (reason := (await self.cover(backend_id, px, py, file_ok) if press
                                        else await self.hidden(backend_id, text))):
                         return await top.press(px, py) if press else None
                 if not reason.startswith(OWN) or draws == 10:
@@ -639,31 +636,47 @@ class Tab:
             await top._wheel_toward(py, out, vw, vh)
         raise NotClickable("off-screen")
 
-    async def cover(self, backend_id, x, y, file_ok=False, edge=(math.inf, math.inf)):
-        """'' if every node the browser hit-tests at the whole pixels around page viewport point (x, y) is the element
-        or inside it, and (in a frame) each <iframe> around it is what its parent hit-tests there; else why not. A press
-        lands on what meets the device pixel that starts at the point, and a hit test at a whole pixel sees only the
-        device pixel that starts there (#165 rf2: x 180.4 presses a button whose right edge is 180.5, and y 180.1 one
-        whose top is 180.5), so the whole pixels on both sides of the point are tested, the one main tested first. The
-        one after the point is tested only if it starts before `edge`, the page viewport (x, y) where what shows the
-        point ends (the viewport, a scroll container's client area, a frame): a press meets nothing past it, and there
-        Chrome finds no node, or the scrollbar or page around it (#165 R1)."""
+    async def cover(self, backend_id, x, y, file_ok=False):
+        """'' if the node the browser hit-tests at page viewport point (x, y) is the element or inside it, and (in a
+        frame) each <iframe> around it is what its parent hit-tests there; else why not. A control of the element's own
+        at that pixel or beside it (`own_beside`) gives COVER_JS's OWN answer."""
+        root = self.root()
+        (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
+        r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
+                                                       "includeUserAgentShadowDOM": True,
+                                                       "ignorePointerEventsNone": False})
+        if r.get("frameId", self.target_id) != self.target_id:
+            return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
+        if r["backendNodeId"] != backend_id and (
+                reason := await self.call(backend_id, COVER_JS, {"objectId": await self._object(r["backendNodeId"])},
+                                          {"value": file_ok})):
+            return reason if reason.startswith(OWN) else await self.name_cover(r["backendNodeId"], backend_id) or reason
+        if reason := await self.own_beside(backend_id, x, y, file_ok):
+            return reason
+        return await root.parent.cover(root.owner, x, y) if root.parent else ""
+
+    async def own_beside(self, backend_id, x, y, file_ok=False):
+        """COVER_JS's OWN answer when a control of the element's own is at a whole pixel beside the one `cover`
+        hit-tests at page viewport point (x, y), else ''. A press meets the device pixel that starts at the point, which
+        can reach into the next whole pixel (#165 rf2: x 180.4 presses a button whose right edge is 180.5). Any other
+        node there is not judged, nor a pixel past the viewport or in another frame: only the point's own pixel decides
+        a cover, as on main (#165 B1: a frame's scrollbar at the next pixel)."""
         root = self.root()
         (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
         lx, ly = x - ox + sx, y - oy + sy
-        ex, ey = edge[0] - ox + sx, edge[1] - oy + sy
-        xs = {math.floor(lx), math.ceil(lx) if math.ceil(lx) < ex else math.floor(lx)}
-        ys = {math.floor(ly), math.ceil(ly) if math.ceil(ly) < ey else math.floor(ly)}
-        for hx, hy in product(sorted(xs), sorted(ys)):
-            r = await self.send("DOM.getNodeForLocation", {"x": hx, "y": hy, "includeUserAgentShadowDOM": True,
-                                                           "ignorePointerEventsNone": False})
-            if r.get("frameId", self.target_id) != self.target_id:
-                return "covered by iframe" if self.parent is None else "covered (by something outside its frame)"
+        for hx, hy in product(sorted({int(lx), math.ceil(lx)}), sorted({int(ly), math.ceil(ly)})):
+            if (hx, hy) == (int(lx), int(ly)):
+                continue
+            try:
+                r = await self.send("DOM.getNodeForLocation", {"x": hx, "y": hy, "includeUserAgentShadowDOM": True,
+                                                               "ignorePointerEventsNone": False})
+            except CDPError:
+                continue
             hit = r["backendNodeId"]
-            if hit != backend_id and (reason := await self.call(
-                    backend_id, COVER_JS, {"objectId": await self._object(hit)}, {"value": file_ok})):
-                return reason if reason.startswith(OWN) else await self.name_cover(hit, backend_id) or reason
-        return await root.parent.cover(root.owner, x, y, edge=edge) if root.parent else ""
+            if r.get("frameId", self.target_id) == self.target_id and hit != backend_id and (reason := await self.call(
+                    backend_id, COVER_JS, {"objectId": await self._object(hit)}, {"value": file_ok})).startswith(OWN):
+                return reason
+        return ""
 
     async def name_cover(self, hit, target):
         """`covered by <role> "<name>" (close: <ref>)` for what `describe_cover` names over `target` at hit node `hit`,
