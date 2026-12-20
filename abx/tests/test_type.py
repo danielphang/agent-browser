@@ -11,6 +11,7 @@ import types
 import pytest
 
 from abx import cli, page
+from abx import human
 from abx.page import Tab
 
 URL = "http://127.0.0.1:8771/index.html?tag=it"
@@ -247,6 +248,7 @@ class DateFieldCDP(FakeCDP):
         super().__init__()
         self.answers[DATE_FIELD] = True
         self.kind, self.parts = kind, parts + [PICKER]
+        self.chrome = ChromeParts(self)
 
     def described(self):
         """DOM.describeNode(7, depth -1, pierce) as Chrome 158 answers it (probe-describe.txt, Tee date)."""
@@ -276,17 +278,24 @@ class DateFieldCDP(FakeCDP):
             hit = next((n for n, (x, y, w, h) in boxes.items()
                         if x <= params["x"] < x + w and y <= params["y"] < y + h), 7)
             return {"backendNodeId": hit, "frameId": "T"}
+        if method == "Input.dispatchMouseEvent" and params["type"] == "mousePressed":
+            self.chrome.press(params["x"], params["y"])
+        if method == "Input.dispatchKeyEvent":
+            self.chrome.key(params)
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == PARTS:
+            self.sent.append((method, params))
+            return {"result": {"value": self.chrome.read()}}
         return await super().send(method, params, session_id, **kw)
 
 
-@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+@pytest.mark.parametrize("kind, parts, text", [("date", DATE_PARTS, "01/15/2028"), ("time", TIME_PARTS, "01:15 PM")])
 @pytest.mark.parametrize("clear", [[], ["--clear"]])
-def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
+def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, text, clear):
     cdp = DateFieldCDP(kind, parts)
-    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+    run_type(monkeypatch, tmp_path, cdp, text, *clear)
     x, y, w, h = parts[0][2]
     assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
-    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+    assert "".join(k.get("text", "") for k in keys(cdp)) == text
     first_key = next(i for i, (m, _) in enumerate(cdp.sent) if m == "Input.dispatchKeyEvent")
     assert first_key > cdp.sent.index(("Input.dispatchMouseEvent", presses(cdp)[0]))
 
@@ -389,6 +398,160 @@ def test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part(mo
     x, y, w, h = DATE_PARTS[0][2]
     assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
+
+
+# ---- #311: a separator in the text moves to the next part when Chrome did not ----------------------------------------
+# Chrome leaves a date or time part by itself only once the part is full: a number part after as many digits as its
+# largest value has, or when one more digit would pass that value (it then shows that largest value: "15" makes a Month
+# 12); a named part (type=month's Month, AM/PM) never.
+# So "03/2028" left the Year alone and "2029 10" made the Year 202910 (main: r1-coder/probe/steps1.txt). Separator keys
+# move nothing; ArrowRight moves to the next part, and from the last part nowhere. Each part shows its value in
+# aria-valuenow and aria-valuetext, and the input's user-agent shadow root knows the focused part
+# (evidence/issues/311-month-datetime-type/r1-coder/probe/steps2.txt, Chrome 158 after each key). A fifth question to
+# the page: PARTS_JS, run on a part, answers [the focused part's index among the parts, each part's [aria-label,
+# aria-valuenow, aria-valuetext]]. ChromeParts plays those parts for DateFieldCDP.
+PARTS = getattr(page, "PARTS_JS", None)
+NUMBER_PARTS = {"Month": (1, 12), "Day": (1, 31), "Year": (1, 275760), "Hours": (1, 12), "Minutes": (0, 59)}
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+class ChromeParts:
+    """The spinbutton parts of a DateFieldCDP's field as Chrome keeps them: the focused one (-1: none), each one's
+    value, and what was typed into the focused one since it took focus. A press on a shown part focuses it."""
+    def __init__(self, cdp):
+        self.cdp, self.at, self.typed, self.values = cdp, -1, "", {}
+
+    def spins(self):
+        """[(backend id, aria-label, box, shown)] of each spinbutton part, in order."""
+        hidden = getattr(self.cdp, "hidden", set())
+        return [(n, attrs[attrs.index("aria-label") + 1], box, n not in hidden)
+                for n, attrs, box in self.cdp.parts if "spinbutton" in attrs]
+
+    def names(self, label):
+        return ["AM", "PM"] if label == "AM/PM" else MONTHS if (label, self.cdp.kind) == ("Month", "month") else None
+
+    def focus(self, i):
+        self.at, self.typed = i, ""
+
+    def press(self, x, y):
+        hit = [i for i, (_, _, (bx, by, w, h), shown) in enumerate(self.spins())
+               if shown and bx <= x < bx + w and by <= y < by + h]
+        if hit:
+            self.focus(hit[0])
+
+    def move(self):
+        later = [i for i, (*_, shown) in enumerate(self.spins()) if i > self.at and shown]
+        if later:
+            self.focus(later[0])
+
+    def key(self, ev):
+        if self.at >= 0 and ev["type"] == "rawKeyDown" and ev["key"] == "ArrowRight":
+            self.move()
+        if self.at < 0 or not ev.get("text"):
+            return
+        label = self.spins()[self.at][1]
+        if names := self.names(label):  # type-ahead: a name the letters begin, else the number the digits make
+            self.typed += ev["text"]
+            want = self.typed.strip().casefold()
+            hit = next((i for i, name in enumerate(names, 1) if name.casefold().startswith(want)), None)
+            if hit is None and want.isdecimal() and 1 <= int(want) <= len(names):
+                hit = int(want)
+            if hit:
+                self.values[self.at] = hit
+        elif ev["text"].isdecimal():
+            low, high = NUMBER_PARTS[label]
+            typed = self.typed + ev["text"]
+            self.typed, self.values[self.at] = typed, min(int(typed), high) if int(typed) >= low else None
+            if len(typed) == len(str(high)) or int(typed) * 10 > high:
+                self.move()
+
+    def read(self):
+        """PARTS_JS's answer."""
+        out = []
+        for i, (_, label, _, _) in enumerate(self.spins()):
+            value, names = self.values.get(i), self.names(label)
+            out.append([label, None if value is None else str(value),
+                        None if value is None else names[value - 1] if names else str(value)])
+        return [self.at, out]
+
+
+def shown(cdp):
+    """{aria-label: aria-valuenow} of each part of the field."""
+    return {label: now for label, now, _ in cdp.chrome.read()[1]}
+
+
+MONTH_PARTS = [(55, ["role", "spinbutton", "aria-label", "Month"], (104.0, 204.0, 60.0, 22.0)),
+               (56, SEPARATOR, (164.0, 204.0, 6.0, 22.0)),
+               (57, ["role", "spinbutton", "aria-label", "Year"], (170.0, 204.0, 48.0, 22.0))]
+DATETIME_PARTS = [(65, ["role", "spinbutton", "aria-label", "Month"], (104.0, 204.0, 12.0, 22.0)),
+                  (66, SEPARATOR, (116.0, 204.0, 4.0, 22.0)),
+                  (67, ["role", "spinbutton", "aria-label", "Day"], (120.0, 204.0, 12.0, 22.0)),
+                  (68, SEPARATOR, (132.0, 204.0, 4.0, 22.0)),
+                  (69, ["role", "spinbutton", "aria-label", "Year"], (136.0, 204.0, 24.0, 22.0)),
+                  (70, SEPARATOR, (160.0, 204.0, 4.0, 22.0)),
+                  (71, ["role", "spinbutton", "aria-label", "Hours"], (164.0, 204.0, 12.0, 22.0)),
+                  (72, SEPARATOR, (176.0, 204.0, 4.0, 22.0)),
+                  (73, ["role", "spinbutton", "aria-label", "Minutes"], (180.0, 204.0, 12.0, 22.0)),
+                  (74, SEPARATOR, (192.0, 204.0, 4.0, 22.0)),
+                  (75, ["role", "spinbutton", "aria-label", "AM/PM"], (196.0, 204.0, 20.0, 22.0))]
+
+
+@pytest.mark.parametrize("kind, parts, text, want", [
+    ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+    ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+    ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+     {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+    ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+     {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+    ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+    """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+    cdp = DateFieldCDP(kind, parts)
+    run_type(monkeypatch, tmp_path, cdp, text, *clear)
+    assert shown(cdp) == want
+    assert "".join(k.get("text", "") for k in keys(cdp)) == text
+
+
+@pytest.mark.parametrize("kind, parts, text", [("date", DATE_PARTS, "02/16/2029"), ("time", TIME_PARTS, "10:30 PM"),
+                                               ("datetime-local", DATETIME_PARTS, "02162029")])
+def test_text_whose_parts_fill_themselves_gets_only_its_own_keys(monkeypatch, tmp_path, kind, parts, text):
+    cdp = DateFieldCDP(kind, parts)
+    run_type(monkeypatch, tmp_path, cdp, text)
+    assert [(k["type"], k["key"]) for k in keys(cdp)] == [(e["type"], e["key"]) for c in text
+                                                          for e in human.char_key_events(c)]
+
+
+@pytest.mark.parametrize("kind, parts, text, error", [
+    ("date", DATE_PARTS, "16/02/2029", 'the Month part of e7 shows "12" after "16" was typed into it'),
+    ("datetime-local", DATETIME_PARTS, "021620291030AM",
+     'the Minutes part of e7 shows "0" after "0AM" was typed into it')])
+def test_part_that_does_not_show_what_was_typed_into_it_fails(monkeypatch, tmp_path, kind, parts, text, error):
+    """A day typed first, and the issue's text with no separator (its Year takes 202910): exit 1, never `ok`."""
+    cdp = DateFieldCDP(kind, parts)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+    assert str(e.value) == error
+
+
+def test_text_with_more_parts_than_the_field_fails_before_typing_them(monkeypatch, tmp_path):
+    cdp = DateFieldCDP("date", DATE_PARTS)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "02/16/2029 10:30", "--clear")
+    assert str(e.value) == 'e7 has no part after Year for "10:30"'
+    assert "".join(k.get("text", "") for k in keys(cdp)) == "02/16/2029 "
+    assert shown(cdp) == {"Month": "2", "Day": "16", "Year": "2029"}
+
+
+def test_field_whose_parts_all_hidden_fails_before_any_key(monkeypatch, tmp_path):
+    """The page hides every part (::-webkit-datetime-edit display:none): the press focuses none (#283 r2 verifier,
+    Noedit date: main and #283 both print ok and the date stays as it was)."""
+    cdp = HiddenPartsCDP("date", DATE_PARTS, {35, 37, 39})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "02/16/2029", "--clear")
+    assert str(e.value) == 'no part of e7 has focus (typed "")'
+    assert "".join(k.get("text", "") for k in keys(cdp)) == ""
 
 
 # ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
