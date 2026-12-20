@@ -4289,3 +4289,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/358-popup-calendar/r1-coder/old-ref-head.txt`, `old_ref.py`, `integration.txt`.
 - **Undo.** Rebuild the grids in `fill()` on a month change, keep the in-place update for a day pick, and give the
   past days the `disabled` attribute; the click-log check (251) then checks nothing about disabled days.
+
+## #358 gatekeeper: merged with three nits deferred to #404 (2026-12-19, #358, burn-down loop 5, gatekeeper)
+- **What.** PR #403 merges with three reviewer nits open: R2-358-2 (the recipe's quoted `--find` lines lose their
+  indentation), R2-358-3 (check 252's text says "the past days" and its code looks at December 17th only) and R358-2
+  (`page()` in `check_calendar` returns a positional list). Follow-up issue #404 holds each one's claim, evidence
+  path and suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and R2-358-3 changes a test line, which would need its own verifier ruling.
+- **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the three nits under #404.
