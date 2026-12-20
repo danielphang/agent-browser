@@ -1,0 +1,66 @@
+$ cd abx && uv run pytest -q tests/test_new_tab_loading.py  (tree: HEAD 79151375 plus the new test cases only)
+.......FFF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_a_tab_a_page_script_opened_names_its_url_as_a_question_mark_until_its_page_arrives _
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b108220>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b0dd6a0>
+
+    def test_a_tab_a_page_script_opened_names_its_url_as_a_question_mark_until_its_page_arrives(fake_chrome, capsys):
+        """window.open('/slow20'): Chrome lists that tab at "" from its first listing, so abx knows no URL for it
+        (evidence/issues/336-newtab-about-blank/r1-verifier/repro/jsopen-watch/probe-log.txt). The click and `back` print
+        `?` there, as `url=?` does, never an empty URL (r1: `new tab: ` and `closed tab: `)."""
+        fake = fake_chrome({"A": opener()})
+        fake.open_new_tab = lambda: fake.tabs.update(N=Page(opener="A", loading=""))
+        code, out = run_abx(["click", "10,10"], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+>       assert "new tab: ?" in out
+E       AssertionError: assert 'new tab: ?' in ['ok', 'new tab: ', 'url=? (page still loading; run snapshot)']
+
+tests/test_new_tab_loading.py:213: AssertionError
+_ test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page[snapshot] _
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b18bce0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b141150>
+command = 'snapshot'
+
+    @pytest.mark.parametrize("command", ["snapshot", "text"])
+    def test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page(fake_chrome, capsys, command):
+        """A link to a 204 No Content opens a tab that Chrome shows as it shows one whose page is on its way, and its page
+        never comes (evidence/issues/336-newtab-about-blank/r1-verifier/repro/vprobe-branch.txt, nocontent). The error
+        says both, and how to leave the tab."""
+        fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+        code, out = run_abx([command], capsys)
+        assert code == 1, out
+        assert out[0].startswith(STILL_LOADING), out
+>       assert "led to no page" in out[0] and "abx back" in out[0], out
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert ('led to no page' in 'error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment')
+
+tests/test_new_tab_loading.py:230: AssertionError
+_ test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page[text] __
+
+fake_chrome = <function fake_chrome.<locals>.start at 0x10b156700>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b141750>
+command = 'text'
+
+    @pytest.mark.parametrize("command", ["snapshot", "text"])
+    def test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page(fake_chrome, capsys, command):
+        """A link to a 204 No Content opens a tab that Chrome shows as it shows one whose page is on its way, and its page
+        never comes (evidence/issues/336-newtab-about-blank/r1-verifier/repro/vprobe-branch.txt, nocontent). The error
+        says both, and how to leave the tab."""
+        fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+        code, out = run_abx([command], capsys)
+        assert code == 1, out
+        assert out[0].startswith(STILL_LOADING), out
+>       assert "led to no page" in out[0] and "abx back" in out[0], out
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert ('led to no page' in 'error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment')
+
+tests/test_new_tab_loading.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_new_tab_loading.py::test_a_tab_a_page_script_opened_names_its_url_as_a_question_mark_until_its_page_arrives
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page[snapshot]
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page[text]
+3 failed, 7 passed in 13.48s
+exit=1

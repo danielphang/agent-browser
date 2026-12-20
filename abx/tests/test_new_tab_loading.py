@@ -200,3 +200,31 @@ def test_a_window_on_about_blank_is_still_read_as_about_blank(fake_chrome, capsy
     fake_chrome({"A": Page("about:blank")})
     assert run_abx(["snapshot"], capsys) == (0, ["ok", "about:blank · "])
     assert run_abx(["text"], capsys) == (0, ["ok", ""])
+
+
+def test_a_tab_a_page_script_opened_names_its_url_as_a_question_mark_until_its_page_arrives(fake_chrome, capsys):
+    """window.open('/slow20'): Chrome lists that tab at "" from its first listing, so abx knows no URL for it
+    (evidence/issues/336-newtab-about-blank/r1-verifier/repro/jsopen-watch/probe-log.txt). The click and `back` print
+    `?` there, as `url=?` does, never an empty URL (r1: `new tab: ` and `closed tab: `)."""
+    fake = fake_chrome({"A": opener()})
+    fake.open_new_tab = lambda: fake.tabs.update(N=Page(opener="A", loading=""))
+    code, out = run_abx(["click", "10,10"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert "new tab: ?" in out
+    assert out[-1] == "url=? (page still loading; run snapshot)"
+    code, out = run_abx(["back"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert "closed tab: ?" in out
+    assert out[-1] == f"url={START} title=Blank"
+
+
+@pytest.mark.parametrize("command", ["snapshot", "text"])
+def test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page(fake_chrome, capsys, command):
+    """A link to a 204 No Content opens a tab that Chrome shows as it shows one whose page is on its way, and its page
+    never comes (evidence/issues/336-newtab-about-blank/r1-verifier/repro/vprobe-branch.txt, nocontent). The error
+    says both, and how to leave the tab."""
+    fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+    code, out = run_abx([command], capsys)
+    assert code == 1, out
+    assert out[0].startswith(STILL_LOADING), out
+    assert "led to no page" in out[0] and "abx back" in out[0], out
