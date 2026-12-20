@@ -329,7 +329,10 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if it is still not in an editable
   element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
-  switch, tab) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
+  switch, tab), or focus in an editor (contenteditable) whose caret sits in a `contenteditable=false` part, such as a
+  mention chip the click landed on, where no key inserts text (`a part of the field that takes no text`, #228; the
+  caret is read from the editor's own root, since the document reports a caret inside a shadow root as the host's
+  position) (`FOCUS_JS`, open shadow roots crossed → `nothing typed (focus is on <what>)`); optionally clear (MetaLeft keyDown; keyDown `{key:"a", code:"KeyA",
   windowsVirtualKeyCode:65, modifiers:4, commands:["selectAll"]}` with **no `text`**; keyUp; MetaLeft keyUp; Backspace);
   without `--clear`, when the focused field holds text, the chord `END_KEY_JS` names, so the text is appended wherever
   the click put the caret (#170): `Meta+ArrowRight` (`moveToRightEndOfLine`) in a text, search, url, tel, email,

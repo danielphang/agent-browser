@@ -279,7 +279,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
   If the click leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed
   (focus is on body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or
-  changed something) and type into the textbox ref. The text goes at the end of
+  changed something) and type into the textbox ref. `(focus is on a part of the field that takes no text)`: the click
+  put the caret in a part of an editor that takes no text, such as a mention chip, and no key was sent; run the same
+  `type` again (each click lands at a new random point in the field). The text goes at the end of
   what the field already holds (`type` appends, also after `abx press Enter` in a multi-line field); `--clear` first
   selects all and deletes the existing content (replaces) — use it for a date field. Printable text can be typed, including accents, CJK, single emoji and
   full-width/no-break spaces (`"José Ñoño 東京"`). A usage error (exit 2, nothing typed, the character is named):

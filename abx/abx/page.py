@@ -262,12 +262,20 @@ DATE_FIELD_JS = """function () {
 RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
 # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
-# NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
+# NO_TEXT_JS's reason for the focused element, open shadow roots crossed. In a focused editor (contenteditable) keys
+# go to the caret, which the editor's own root reports (the document reports a caret inside a shadow root as the
+# host's position): 'a part of the field that takes no text' when it sits in a contenteditable=false part, such as a
+# mention chip the click landed on, where no key inserts text (#228).
 FOCUS_JS = """function () {
   const doc = this.ownerDocument;
   let el = doc.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
-  if (!el || el === doc.body || el === doc.documentElement) return el?.isContentEditable ? '' : 'body';
+  if (el?.isContentEditable) {
+    const at = el.getRootNode().getSelection()?.anchorNode;
+    const holder = at?.nodeType === 1 ? at : at?.parentElement;
+    return holder && !holder.isContentEditable ? 'a part of the field that takes no text' : '';
+  }
+  if (!el || el === doc.body || el === doc.documentElement) return 'body';
   if (el.matches(':read-write')) return '';
   const role = el.getAttribute('role')?.trim().split(/\\s+/)[0];
   return ['button', 'checkbox', 'link', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'radio', 'switch', 'tab']
