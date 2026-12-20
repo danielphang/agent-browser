@@ -1,0 +1,11 @@
+$ git diff d3addc73 -- abx/tests stealth-check/t_abx.py   (working tree, with this wave's fix)
+exit=0 (empty above = no change)
+$ git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git log --merges --oneline origin/main..HEAD
+exit=0 (empty above = no merge commits)
+$ git diff --stat   (this wave, outside evidence/)
+ stealth-check/www/wizard.html | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+$ git diff origin/main -- abx | wc -l
+       0

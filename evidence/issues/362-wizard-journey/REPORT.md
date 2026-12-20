@@ -1,7 +1,9 @@
 # #362 Multi-step form journey: fill a three-step application and stop before Submit
 
 The round 1 coder wrote this report at `f628fe9d` (merge base `319c655c`, which is `origin/main`). The fix-wave
-coder (`rf1-coder`) updated it on top of `ebfa3e8c` for the Enter path that the round 1 verifier found.
+coder (`rf1-coder`) updated it on top of `ebfa3e8c` for the Enter path that the round 1 verifier found. The review
+fix-wave coder (`rvf1-coder`) updated it on top of `0f4efc45` for the hidden required fields that the round 1
+reviewer found.
 
 ## What changed
 
@@ -14,7 +16,8 @@ handle forms in steps.
   Other shows a `Tell us where` box, an `Email me updates` button with `role=switch`, and a required `I agree to the
   terms` box. Next refuses a step with an empty or invalid field (`Complete this step to continue`), and it waits
   for a pending email check first. Step 3 (`Step 3 of 3: Review`) lists every value above a Submit application
-  button, which sends the form with GET to `stealth-check/www/wizard-done.html`.
+  button, which sends the form with GET to `stealth-check/www/wizard-done.html`. The State dropdown and the `Tell
+  us where` box are disabled while their rows are hidden, so form validation skips them and the GET leaves them out.
 - `stealth-check/t_abx.py` gets `check_wizard` with four checks (254 to 257), after the calendar checks and before
   the probe-wide checks, so those cover the wizard pages too.
 - `skills/browser/SKILL.md` gets a **Forms in steps** page pattern: snapshot after each choice, since a choice can
@@ -37,6 +40,13 @@ handle forms in steps.
   United States, and the `Tell us where` box only after the click on Other (line 197).
 - **No submit.** After those runs the server's request log holds no request for `wizard-done.html`. A click on
   Submit application then sends one GET for it, carrying the reviewed values (line 198).
+- **Submit sends on every path.** Three more journeys end with a click on Submit application: Canada and A friend;
+  United States, California and A friend; United States and California, then Canada, Other and A podcast. Before
+  the fix, the first two sent no request, because the hidden State or `Tell us where` field was required and empty.
+  The third sent `state=California`, which its review step did not list (`rvf1-coder/paths-before.txt`, first found
+  in `r1-review/canada-branch.txt`). After the fix, each sends one GET for `wizard-done.html` with exactly the values
+  its review step lists (`rvf1-coder/paths-after.txt`). Next still refuses United States with no State, and Other
+  with an empty `Tell us where` (`rvf1-coder/next-refuses-after.txt`).
 - **Enter on step 2 skips the review step.** With step 2 complete, `press Enter` in `Tell us where` sends the form
   to `wizard-done.html`, and the page shows `Application sent` (`r1-verifier/paths.txt`, reproduced at `ebfa3e8c`
   in `rf1-coder/repro-v1.txt`). The Forms in steps pattern now says to click Next and never press Enter. The
@@ -55,16 +65,18 @@ handle forms in steps.
 - **Full integration run** at `f628fe9d`, lane A2, screen locked: 255 PASS, 0 FAIL, 11 not exercised, exit 0. The
   probe-wide checks pass, and B5, A11 and B3 read all 4 wizard loads (`wiz0`, `wiz1`, `wiztaken` and
   `wizard-done.html`) (lines 227 to 238). After the Enter fix, the same run gives 255 PASS, 0 FAIL, 11 not
-  exercised, exit 0 (`rf1-coder/integration.txt`).
+  exercised, exit 0 (`rf1-coder/integration.txt`). After the hidden-field fix, it gives 255 PASS, 0 FAIL, 11 not
+  exercised, exit 0, with checks 254 to 257 at lines 194 to 197 (`rvf1-coder/integration.txt`).
 - **Unit suite** at `f628fe9d`: 1011 passed (`r1-coder/unit.txt`); after the Enter fix: 1011 passed
-  (`rf1-coder/unit.txt`).
+  (`rf1-coder/unit.txt`); after the hidden-field fix: 1011 passed (`rvf1-coder/unit.txt`).
 - **Tests untouched.** `git diff d3addc73 -- abx/tests stealth-check/t_abx.py` is empty, and the branch has no merge
-  commits (`r1-coder/tests-untouched.txt`, and after the Enter fix `rf1-coder/tests-untouched.txt`).
+  commits (`r1-coder/tests-untouched.txt`, after the Enter fix `rf1-coder/tests-untouched.txt`, and after the
+  hidden-field fix `rvf1-coder/tests-untouched.txt`).
 
 ## Unproven or not exercised
 
-- The screen was locked for every run (`r1-coder/screen-state*.txt`, `rf1-coder/screen-state*.txt`), so the 11
-  focus and frontmost checks of the integration run are not exercised.
+- The screen was locked for every run (`r1-coder/screen-state*.txt`, `rf1-coder/screen-state*.txt`,
+  `rvf1-coder/screen-state*.txt`), so the 11 focus and frontmost checks of the integration run are not exercised.
 
 ## Decisions made without you
 
@@ -123,3 +135,48 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | tests-untouched: `git diff d3addc73 -- abx/tests stealth-check/t_abx.py` is empty on the final working tree; no merge commits; outside evidence/ this wave changes only skills/browser/SKILL.md (3 lines added, 1 removed) and DECISIONS.md (11 lines added) | pass | `rf1-coder/tests-untouched.txt` |
 | issue proof, the path the new sentence prescribes: the journey clicks Next between steps, reaches the review step and sends no request for wizard-done.html before the Submit click (check 256, integration.txt line 196) | pass | `rf1-coder/integration.txt` |
 | focus and frontmost checks of the integration run (11 lines) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-repro.txt) |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (11 lines)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 62fcbe4b: 1011 passed | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871) at 62fcbe4b, screen locked: 254 PASS, 1 FAIL, 11 not exercised (all 11 lock-forced: lines 4, 214, 218, 269, 278-284), exit 1. The one FAIL (line 198) is the #34 wait-popup check (tracked in #149), a flake: check_wizard then check_wait_popup, the full run's order, passed 3 of 3 repeats on the same lane (flake-repeat-1.txt to -3.txt); commented on #340 (flake-comment-340.txt). The wizard checks pass (lines 194-197) and the probe-wide checks pass (lines 225-236) | pass | `r2-verifier/integration.txt` |
+| #34 wait-popup flake repeats: 3 of 3 PASS (wait 4.7 s, 5.1 s, 5.4 s), load average before each 5.97, 4.34, 4.47 | pass | `r2-verifier/flake-repeat-3.txt` |
+| tests-untouched: no merge commits; git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 75 lines and removes none; abx/ has no diff against origin/main 319c655c (still the merge base); the fix wave outside evidence/ changes only DECISIONS.md (+11) and skills/browser/SKILL.md (+3 -1). No test line to rule in DECISIONS.md | pass | `r2-verifier/tests-untouched.txt` |
+| issue proof, journey, 2 of 2 fresh Chromes at 62fcbe4b: all 16 commands exit 0; review text lists exactly Full name: Ada Lovelace, Email: ada@example.test, Country: United States, State: California, Heard about us: Other (A podcast), Email me updates: Yes, Terms: Agreed; the /wizard* request log holds only /wizard.html?tag=vjourney | pass | `r2-verifier/journey-branch-1.txt` |
+| issue proof, fields shown on a choice, same 2 runs: State absent before and listed after United States ([False, True]); Tell us where absent before and listed after Other ([False, True]) | pass | `r2-verifier/journey-branch-2.txt` |
+| V1 re-check, the Forms in steps pattern followed as written (snapshot after each choice, press Tab then snapshot after type, click Next between steps, text on the review page): 23 commands exit 0, the review page lists the same 7 values, the /wizard* request log holds only /wizard.html?tag=v2recipe | pass | `r2-verifier/recipe-branch.txt` |
+| issue proof, inline error and probe-wide gates: check 257 (line 197) and A1, B1, C1, B2, B5, C7/C11, C10, A4, A11, B3 (lines 225-236) pass in this run | pass | `r2-verifier/integration.txt` |
+| main-vs-branch, same journey (r1-verifier/hunt.py:journey) on a git archive of origin/main 319c655c: wizard.html is a 404, 10 of 16 commands exit 1, State and Tell us where never listed, no review step; the branch does better | pass | `r2-verifier/journey-main.txt` |
+| focus and frontmost checks of the integration run (11 lines) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-start.txt) |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run at this head"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 424cd197: 1011 passed | pass | `r1-review/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; the tests commit d3addc73 adds 75 lines to t_abx.py and removes none; abx/ has no diff against origin/main | pass | `r1-review/tests-untouched.txt` |
+| issue proof read from the last verifier's run at 62fcbe4b (HEAD 424cd197 adds only evidence): checks 254-257 PASS (lines 194-197); B5 and A11 read /wizard.html x3 and /wizard-done.html (lines 229, 235) | pass | `r1-review/../r2-verifier/integration.txt` |
+| integration run at this head | not-exercised | reviewer round; HEAD 424cd197 changes only evidence/ since 62fcbe4b, where r2-verifier ran it (../r2-verifier/integration.txt) |
+
+Findings:
+- **R1** (should-fix) Submit application does nothing unless the journey chose United States and Other. The State select and the `Tell us where` box stay `required` while their rows are `hidden`, and hidden controls still take part in form validation, so on any other path the empty hidden field blocks the submit and Chrome cannot focus it to show why. The issue's fixture says Submit sends a GET to wizard-done.html so the request log records any submit; on these paths it records none, and a later check that drives Canada or `A friend` and expects a submit would fail for a fixture bug. The same rows also send a stale value: choose United States and California, then Canada, and the GET still carries state=California while the review step leaves State out. — canada-branch.txt: Canada, `A friend`, I agree, Next, Next reaches the review page; `abx click` on Submit application exits 0, the page text after it is still the review step, and the /wizard* request log holds only /wizard.html?tag=rcanada
+
+### rvf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (11 lines)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite with the wizard.html fix: 1011 passed | pass | `rvf1-coder/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871), HEAD 0f4efc45 plus the wizard.html fix, screen locked: 255 PASS, 0 FAIL, 11 not exercised (all lock-forced: lines 4, 214, 218, 269, 278-284), exit 0; B5 (line 229) reads /wizard.html x3 and /wizard-done.html | pass | `rvf1-coder/integration.txt` |
+| tests-untouched: `git diff d3addc73 -- abx/tests stealth-check/t_abx.py` is empty on the working tree with the fix; no branch commit after d3addc73 touches them; no merge commits; outside evidence/ this wave changes only stealth-check/www/wizard.html (9 lines added, 5 removed); abx/ has no diff against origin/main | pass | `rvf1-coder/tests-untouched.txt` |
+| issue proof, checks 254-257 with the fix (integration.txt lines 194-197): the journey's review step lists exactly the given values in 2 of 2 runs, State and Tell us where appear only after their choice, no wizard-done.html request before Submit and one GET with the reviewed values after it, and the inline email error after press Tab | pass | `rvf1-coder/integration.txt` |
+| issue fixture, Submit sends a GET on every path (R1): Canada + A friend; United States + California + A friend; United States + California switched to Canada + Other + A podcast. Each Submit click logs one GET for wizard-done.html carrying exactly the values its review step lists; the switched path's GET has no state. Before the fix (paths-before.txt) the first two logged no request and the third carried state=California | pass | `rvf1-coder/paths-after.txt` |
+| Next still refuses a step with an empty revealed field after the filter's deletion: United States with no State stays on step 1, Other with an empty Tell us where stays on step 2, both with `Complete this step to continue`; no wizard-done.html request | pass | `rvf1-coder/next-refuses-after.txt` |
+| focus and frontmost checks of the integration run (11 lines) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-before.txt, screen-state-after.txt) |
