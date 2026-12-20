@@ -4596,3 +4596,12 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   all 270 labels report, and no FAIL appears (`rvf1-verifier/labels-run.txt`, `rvf1-verifier/integration.txt` lines
   203 to 206 and 232).
 - **Undo.** Revert the #356 squash commit.
+
+## Deferral: the #356 nits go to follow-up issue #421 (2026-12-20, #356, burn-down loop 5, gatekeeper)
+- **What.** PR #418 merges with four nits open: the read-back that passes a typed full name once the list closes on
+  blur (V356-4), the long suggestion-box bullet in SKILL.md (R2-356-2), the keyboard check that does not assert the
+  list closed (R2-356-3), and no check for a dropdown that opens on a click (C356-1). Issue #421 lists each with its
+  evidence path and suggested fix.
+- **Why.** The last verifier and the last reviewer pass with nits only, and the merge rule sends only `should-fix`
+  findings to a fix wave (`evidence/issues/356-autocomplete-journey/gatekeeper/gates.txt`, `REPORT.md` "Deferred").
+- **Undo.** Work #421, or reopen #356.

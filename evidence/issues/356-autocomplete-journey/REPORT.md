@@ -2,7 +2,8 @@
 
 The round 1 coder wrote this report at `d0f89103` (merge base `401d9d0d`, which is `origin/main`). The fix-wave
 coder updated it at `3bde1079` (section "Fix wave after verify r1"). The review fix-wave coder merged `origin/main`
-(`af9ed17a`) at `9d616906` and updated it again (section "Merge of main after review r1").
+(`af9ed17a`) at `9d616906` and updated it again (section "Merge of main after review r1"). The gatekeeper
+finished it at `d9fe3ebd` (sections "Gatekeeper" and "Deferred") and regenerated the tables.
 
 ## What changed
 
@@ -114,8 +115,6 @@ autocomplete label.
 
 - The focus checks and the prerender check: the screen was locked (`r1-coder/screen-state.txt`), so 12 checks are
   not exercised. The diff touches no launch, focus or prerender code.
-- The merge's four changed index lines in `t_abx.py` (265-268 to 266-269) have no ruling in `DECISIONS.md` yet. The
-  next verifier round rules them from `rvf1-coder/remerge-diff.txt`.
 - The main-against-branch run: the branch changes no file under `abx/`, so main and the branch run the same abx.
 - SKILL.md's line for a dropdown that opens on a click (`abx click` it, `abx snapshot`, then click the option's line)
   has no check: the fixture's custom dropdown opens on typing (finding C356-1, nit).
@@ -125,11 +124,40 @@ autocomplete label.
   value.
 - Real suggestion boxes: the fixture follows the issue's description; no real site was used (#227 needs the user).
 
+## Gatekeeper
+
+- **Test-line ruling.** The merge's four changed index lines in `t_abx.py` (265-268 to 266-269) are ruled accepted
+  in `DECISIONS.md` ("Ruling: the #356 merge commit's four changed lines", by the rvf1 verifier). The branch's own
+  commits after the tests commit change no test line, and against main the branch adds 108 lines to `t_abx.py`,
+  removes none and changes no file under `abx/` (`gatekeeper/tests-untouched.txt`). No test change is unruled.
+- **Gates.** Every round's gate is `pass` or `pass-with-fixes`, with no blocking finding and no failed check
+  (`gatekeeper/gates.txt`). The last verifier (rvf1-verifier) and the last reviewer (r2-review) both pass, each with
+  nits only. The reviewer read the diff at `e19ae727`; `d9fe3ebd` adds only the reviewer's evidence.
+- **Spot checks.** The raw files the last two verdicts cite say what the verdicts claim: the four autocomplete PASS
+  lines and `267 PASS, 0 FAIL` in `rvf1-verifier/integration.txt`, the locked screen, the four moved index lines in
+  `rvf1-verifier/remerge-diff.txt`, and the stale sentence the reviewer quotes (`gatekeeper/spot-check.txt`).
+- **Unit suite after the merge of main.** `origin/main` is still `af9ed17a`, which the branch already contains, so
+  `git merge origin/main` is a no-op. 1034 unit tests pass at `d9fe3ebd` (`gatekeeper/rebased-tests.txt`).
+
+## Deferred
+
+Follow-up issue #421 holds the nits left open:
+
+- The read-back passes a typed full name once focus leaves the field and the list closes (V356-4,
+  `r2-verifier/readback-branch.txt`). Main's abx gives the same rows.
+- The suggestion-box pattern in SKILL.md is one 282-word bullet (R2-356-2, `r2-review/code-excerpts.txt`).
+- The keyboard check does not assert that the list closed after Enter (R2-356-3, `r2-review/code-excerpts.txt`).
+- SKILL.md's line for a dropdown that opens on a click has no check (C356-1, `r1-coder/fixture-and-docs-diff.txt`).
+
+The stale sentence about the unruled test lines (RVF1-N1, R2-356-1) is fixed in this report and the PR body.
+
 ## Decisions made without you
 
 - The click journeys run the issue's plain `type` and `wait --text`; the keyboard journey runs `type --settle`.
   SKILL.md's recipe gives `--settle` first and `wait --text` as the fallback. For a datalist field it says to type
   the full value (`DECISIONS.md`, the #356 entry).
+- The gatekeeper put all four open nits into one follow-up issue (#421) and merged with them open. The loop cap was
+  not reached, and the merge rule sends only `should-fix` findings to a fix wave.
 
 ## Checks
 
@@ -226,3 +254,30 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder", "failed
 | test lines changed in the merge's conflict resolution (git show --remerge-diff 9d616906): the back-while-loading label placed before the four autocomplete labels, and check_autocomplete's four check(ALL_CHECKS[...]) indices moved from 265-268 to 266-269; no label text, condition, detail or tag changes; nothing under abx/tests changes. Ruling in DECISIONS.md | not-exercised | the coder may not rule on changed test lines; the next verifier round rules them in DECISIONS.md from remerge-diff.txt. Unruled at the gatekeeper they are blocking under Severity (e) |
 | main-vs-branch regression run | not-exercised | the branch changes no file under abx/ against origin/main af9ed17a (abx-vs-main.txt), so main and the branch run the same abx; the integration run at 9d616906 runs every check main has plus the four autocomplete checks |
 | focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED (lines 4, 223, 227, 281, 291-298). The merge brings no launch, focus or prerender change to this branch's diff |
+
+### rvf1-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R356-1 conflict gone: at d17af104, origin/main (af9ed17a) is an ancestor of HEAD and git merge-tree HEAD origin/main exits 0 with no conflict | pass | `rvf1-verifier/merge-tree.txt` |
+| R356-1 renumbering, static: ALL_CHECKS holds 270 distinct labels; each literal check(ALL_CHECKS[i]) for 258-269 is called once, with a tag naming the label's issue (265 #334 at line 1480; 266-269 #356 at lines 2249, 2269, 2289, 2300); no index out of range, 0 mismatches | pass | `rvf1-verifier/labels.txt` |
+| issue proof and R356-1 renumbering, in a run: integration t_abx.py lane A2 (CDP 9350, web 8871) at d17af104, screen locked: labels 266-269 (click journeys on From and To, keyboard on From, full value on Stopover, trusted input and no early pick) each print one PASS line under their #356 tag (integration.txt lines 203-206); 265 prints once under #334 (line 232); all 270 labels report; no FAIL | pass | `rvf1-verifier/labels-run.txt` |
+| full integration run t_abx.py, lane A2 at d17af104, screen locked (screen-state.txt; load 5.40 4.96 4.66 at start, 5.66 6.87 6.91 at end): 267 PASS, 0 FAIL, 12 not exercised, exit 0. 267 is the 266 of the pre-merge runs plus main's one back-while-loading check | pass | `rvf1-verifier/integration.txt` |
+| full unit suite at d17af104 (after the merge of origin/main af9ed17a): 1034 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty; the one merge's remerge diff changes only the four check_autocomplete index lines (265-268 to 266-269) and resolves the ALL_CHECKS conflict with no label text changed; nothing under abx/tests; against main the branch adds 108 lines to t_abx.py and removes none, and changes no file under abx/. The four changed lines are ruled accepted in DECISIONS.md ('Ruling: the #356 merge commit's four changed lines', this round) | pass | `rvf1-verifier/remerge-diff.txt` |
+| main-vs-branch regression run | not-exercised | branch-vs-main.txt: the branch changes no file under abx/ against origin/main af9ed17a, so main and the branch run the same abx; the full integration run at d17af104 runs every check main has plus the four autocomplete checks, 0 FAIL |
+| focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED (lines 4, 223, 227, 281, 291-298). The branch changes no launch, focus or prerender code |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "focus checks and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at e19ae727 (head of PR #418; origin/main af9ed17a is an ancestor): 1034 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty; the merge 9d616906's remerge diff changes only the four check_autocomplete index lines (265-268 to 266-269), ruled accepted in DECISIONS.md line 4584; nothing under abx/ differs from origin/main | pass | `r2-review/tests-untouched.txt` |
+| issue proof and integration run: the rvf1-verifier lane A2 run at d17af104 prints PASS for the four autocomplete checks (lines 203-206) and SUMMARY 267 PASS, 0 FAIL, 12 not exercised; d17af104..e19ae727 changes only DECISIONS.md and rvf1-verifier evidence, nothing under abx/, stealth-check/ or skills/ | pass | `r2-review/head-vs-verified.txt` |
+| main-vs-branch regression run | not-exercised | the branch changes no file under abx/ against origin/main (tests-untouched.txt, last command), so main and the branch run the same abx; not run by this reviewer |
+| focus checks and the #233 prerender check | not-exercised | screen locked in the run this review relies on (rvf1-verifier/screen-state.txt: com.apple.loginwindow); the diff touches no launch, focus or prerender code |

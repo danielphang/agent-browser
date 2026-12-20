@@ -1,0 +1,32 @@
+Spot checks by the gatekeeper at d9fe3ebd
+
+rvf1-verifier (last verifier) cites integration.txt, labels-run.txt, remerge-diff.txt:
+$ sed -n 203,206p rvf1-verifier/integration.txt | cut -c1-160
+PASS autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style combobox whose options have no role), `wait
+PASS autocomplete: on From, `type` San F --settle, then `snapshot` lists the three San F airports; `press ArrowDown`, `snapshot` marks `San Francisco, CA (SFO)`
+PASS autocomplete: on Stopover (an <input list> with a <datalist>), the snapshot after `type` San F --settle lists no suggestion; `type` of the full `San Franci
+PASS autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed characters and the keys pressed, and the 
+$ grep -n SUMMARY rvf1-verifier/integration.txt
+1499:SUMMARY: 267 PASS, 0 FAIL, 12 not exercised, 1216 INFO; exit 0
+$ grep bundleID rvf1-verifier/screen-state.txt
+    bundleID="com.apple.loginwindow"
+$ grep -c '^-.*check(ALL_CHECKS\[26[5-8]\]' rvf1-verifier/remerge-diff.txt; grep -c '^+.*check(ALL_CHECKS\[26[6-9]\]'
+4
+4
+$ grep -n 'Ruling: the #356 merge' DECISIONS.md
+4584:## Ruling: the #356 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, rvf1 verifier)
+
+r2-review (last reviewer) cites stale-docs.txt, head-vs-verified.txt:
+$ cat r2-review/stale-docs.txt | head -8
+$ grep -n 'no ruling' REPORT.md
+117:- The merge's four changed index lines in `t_abx.py` (265-268 to 266-269) have no ruling in `DECISIONS.md` yet. The
+184:| tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty at 3bde1079 and the branch has no merge commit; this wave changes only skills/browser/SKILL.md outside evidence/ (fix-wave-diff.txt), so DECISIONS.md needs no ruling | pass | `rf1-coder/tests-untouched.txt` |
+$ grep -n '^### ' REPORT.md   (no rvf1-verifier table)
+136:### r1-coder — coder round 1
+154:### r1-verifier — verifier round 1
+175:### rf1-coder — coder round 2
+188:### r2-verifier — verifier round 2
+$ git diff --stat e19ae727 d9fe3ebd (head the reviewer read vs. head now)
+ 7 files changed, 251 insertions(+)
+
+Result: each file says what its verdict claims. The verifier's four autocomplete PASS lines, 267 PASS 0 FAIL summary, locked screen and ruling are in the raw files; the reviewer's stale REPORT.md line 117 and missing rvf1-verifier table are in REPORT.md as cited; d9fe3ebd adds only r2-review evidence to the head the reviewer read.
