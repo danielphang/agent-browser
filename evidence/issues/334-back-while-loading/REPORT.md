@@ -38,7 +38,9 @@ Main and the branch ran the same four flows through the CLI on a real Chrome 159
 The integration run on the branch (`r1-coder/integration.txt`) adds check 261: after `open` /a and /b, `open` of a
 page whose site never answers exits 1 in 30.2 s, then `back` exits 0 in 31.2 s with `url=http://127.0.0.1:8789/a`.
 The run ends 258 PASS, 1 FAIL, 12 not exercised. The FAIL is the wait-popup check (#34, tracked in #149): its popup
-never opened (the server logged no request for it), and 0 of 3 repeats fail (`r1-coder/flake34/repeats.txt`).
+never opened (the server logged no request for it), and 0 of 3 repeats fail (`r1-coder/flake34/repeats.txt`). The
+round 2 verifier's run at `125f9b95` ends 259 PASS, 0 FAIL, 12 not exercised, with the same check passing
+(`r2-verifier/integration.txt`, line 223). The merge of main moves the check to 265 (see below).
 
 Unit tests drive `cli.main` against fake Chromes. In a tab whose pending navigation never commits, `back` exits 0 with
 the url of the entry before the current one and sends `Emulation.setFocusEmulationEnabled` right after
@@ -71,15 +73,55 @@ The unit test drives `abx back` in a fake loading tab and a fake crashed tab on 
 clock reads a minute keeps the streak; one whose clock reads 0 ends it. Both restored cases fail before the fix
 (`rf1-coder/red.txt`).
 
+The round 2 verifier reran the r1 reproduction with five more paced flows (`r2-verifier/main-vs-branch.txt`). `back`
+from a loading tab to a page Chrome restores with no request keeps the streak at 2 in three flows, including the one
+that ended it in round 1. Where the site answers, the streak ends. Main does better in none of the 14 flows.
+
+## Merge with main
+
+PR 417 conflicted with `origin/main` at `401d9d0d` in `DECISIONS.md` and `stealth-check/t_abx.py` (review nit
+R334-1). Main's shop check (#359) appends four labels at `ALL_CHECKS` 261 to 264, where this branch appended its own.
+The gatekeeper's merge (`f8f59f3f`) keeps main's labels first and this branch's after them, keeps both sets of
+`DECISIONS.md` entries, and moves the back-while-loading check's `ALL_CHECKS[261]` to `ALL_CHECKS[265]`. That is the
+one test line the merge changes (`r1-gatekeeper/tests-changed.txt`). The gatekeeper ruled it in `DECISIONS.md`
+(accepted): 266 labels, no duplicate, and label 265 is this check's (`r1-gatekeeper/labels.txt`). The branch's own
+commits remove or change no test line. The full unit suite passes after the merge: 1034 passed
+(`r1-gatekeeper/rebased-tests.txt`).
+
 ## Unproven or not exercised
 
-- The integration run's focus and frontmost checks: the screen was locked (`r1-coder/screen-state.txt`,
-  `rf1-coder/screen-state.txt`).
+- The integration run's focus and frontmost checks: the screen was locked in every round (`r1-coder/screen-state.txt`,
+  `rf1-coder/screen-state.txt`, `r2-verifier/screen-state.txt`).
+- The integration run was not repeated after the merge of main, so check 265 has not run under its new number.
 - A 429 or 503 page itself after `back` from a loading tab: the repro serves 200 pages and sets the streak by hand.
 - The path the `unready` key leaves as it was (an act whose first read times out, then goes on once the tab's slow
   navigation commits): read from the code, not reproduced.
 - The two held calls (about 31 s) `back` still makes before it navigates in a loading tab: the open issue about that
   wait (#335).
+
+## Open nits, left as they are
+
+No issue was filed for these. None changes behaviour.
+
+- R334-2: in SKILL.md's crashed-tab line, "goes to the page before it" can read as pointing at the URL
+  (`r1-review/verdict.json`).
+- R334-3: the crashed-tab fake in `test_hung_page.py` maps only entry 1, so a wrong entry shows as a timeout instead
+  of a wrong `url=` line (`r1-review/verdict.json`).
+- V334-2: SKILL.md's `back` bullet does not say that `the page is still loading` after `back` means the back went
+  through. The verifier suggests leaving it to #236, the open issue about the line a pending back prints
+  (`r1-verifier/verdict.json`).
+
+## Deferred
+
+Nothing. V334-1, the one should-fix, was fixed in fix wave 1, so the two follow-up issues proposed for it were not
+filed.
+
+## Decisions made without the user
+
+- Where `back` goes while a navigation is pending: the entry before `currentIndex` (DECISIONS.md, #334 entry).
+- The restore test keys on `Run.unready`, not on the missing document (DECISIONS.md, #334 entry, fix wave 1).
+- The merge's changed test line (`ALL_CHECKS[261]` to `[265]`), ruled accepted by the gatekeeper (DECISIONS.md,
+  "Ruling: the #334 merge commit's changed line").
 
 ## Checks
 
@@ -127,3 +169,26 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | issue proof, integration check 261 (#334): open /a, /b, /never exits [0, 0, 1], then back exits 0 with url= of /a | pass | `rf1-coder/integration.txt` |
 | V334-1 proof and main-vs-branch regression run through the CLI on a real Chrome, seven paced flows, streak set to 2 before the act: back from a loading tab to a page the back/forward cache restores (entry navigate, age 70.8 to 76.1 s, no GET) ends the streak before the fix in both restore flows and keeps it at 2 after (no-store flow in both after runs, /bf/a flow in after2; in after run 1 Chrome took /bf/a from its HTTP cache, transferSize 0, kept by the #285 rule). Main's back exits 1 there and keeps 2. Where the site answers (GET /a after a cookie change, open /b) the streak ends on the branch before and after; open /b ends it on main too. The three loaded-tab controls are identical on main, before and after (2, 2, ended) | pass | `rf1-coder/main-vs-branch.txt` |
 | tests-untouched: git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py adds 40 lines to test_hung_page.py and removes or changes none; no merge commits, so no ruling is needed in DECISIONS.md | pass | `rf1-coder/tests-diff.txt` |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (launch frontmost restore, focus steal, new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 125f9b95: 1034 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at HEAD 125f9b95, lane A (CDP 9343, web 8772), screen locked: 259 PASS, 0 FAIL, 12 not exercised, exit 0. No FAIL, so nothing to repeat | pass | `r2-verifier/integration.txt` |
+| focus and frontmost checks of the integration run (launch frontmost restore, focus steal, new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow frontmost (load in loadavg.txt); integration.txt lists the 12 NOT-EXERCISED lines |
+| issue proof, integration check 261 (#334): open /a, /b, /never exits [0, 0, 1] (30.3 s); back exits 0 in 31.3 s with url=http://127.0.0.1:8780/a | pass | `r2-verifier/integration.txt` |
+| issue proof, unit: HEAD's test_hung_page.py on the pre-fix code (a54709ce): the two restored cases (loading, crashed) fail, 11 pass; at HEAD 13 pass | pass | `r2-verifier/red.txt` |
+| V334-1 re-check and main-vs-branch regression run through the CLI on a real Chrome (repro/repro.py: r1 verifier's 9 flows unchanged plus 5 paced fix-wave flows). Back from a loading tab to a page Chrome restores with no GET keeps the streak at 2 on the branch: streak (/bf/a, age 72.0 s, entry navigate; r1 branch ended it), s_nostore (/a, age 70.3 s) and s_samedoc (back to the same document /h, age 69.7 s). Where the site answers, the streak ends: s_fetch (GET /a, age 1.0 s) on the branch, s_open (GET /b) on main and branch. s_crash: back in a crashed tab loads /bf/a from the HTTP cache (transferSize 0, no GET), streak 2. Control ctl (loaded tab) is 2 on both. Regression flows: main's back exits 1 in open, click, pending back, crash, samedoc; the branch's exits 0 and /json/list shows the url= it printed (/a, /a, /a, /a, /h), each landing page reads outerWidth 1200. newtab and first are identical on both. No flow where main does better | pass | `r2-verifier/main-vs-branch.txt` |
+| tests-untouched: git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py adds 40 lines to test_hung_page.py and removes or changes none (count=0); no merge commits on the branch, so nothing to rule in DECISIONS.md | pass | `r2-verifier/tests-diff.txt` |
+
+### r1-review — code reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 087d18c4: 1034 passed (test_allowlist included, so no CDP method off the allowlist) | pass | `r1-review/unit.txt` |
+| tests-untouched: git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py removes or changes no line (count 0), adds 40 lines to test_hung_page.py; no merge commits on the branch | pass | `r1-review/tests-diff.txt` |
