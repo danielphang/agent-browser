@@ -54,11 +54,19 @@ Common page patterns:
   then retry the original click. A bare `(covered by div)` means abx could not tell: take a `snapshot` or a
   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
   `covered by …` error is usually a popup or banner to close, not something to scroll away.
-- **Suggestion boxes** (a "Where to?" or search box that lists matches as you type): `abx type <ref> "San F"
-  --settle`, then `abx snapshot`. With `--settle`, `type` waits after the last key until the page stops changing
-  (1.5 s or more), so the snapshot lists the suggestions (`option` lines under a `listbox`). Plain `type` returns at
-  its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
-  than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
+- **Suggestion boxes and custom dropdowns** (a "Where to?" or search box that lists matches as you type, a dropdown
+  the page builds itself): `abx type <ref> "San F" --settle`, then `abx snapshot`. With `--settle`, `type` waits
+  after the last key until the page stops changing (1.5 s or more), so the snapshot lists the suggestions: `option`
+  lines under a `listbox`, which may come last in the snapshot, or `StaticText` lines by the field when the page
+  gives them no role. Plain `type` returns at its last key, and a snapshot taken at once can miss a list the page
+  shows a moment later. If the one you want is not listed yet, `abx wait --text "San Francisco"` (the words you
+  expect), then `abx snapshot` again. Pick it with `abx click` on its line's ref, or `abx press ArrowDown` until a
+  `snapshot` marks its `option` line `(selected)`, then `abx press Enter`. Then `abx snapshot` and check that the
+  field holds the whole name (`- combobox "From" = "San Francisco, CA (SFO)"`, or the name on a `StaticText` line
+  just before the field), not the letters you typed. A dropdown that opens on a click: `abx click` it, `abx snapshot`,
+  then click the option's line. `abx select` works only on a native `<select>` (see Commands). A field that takes
+  its list from a `<datalist>` shows no suggestion in the snapshot, because Chrome draws that list outside the page:
+  type the full value with `--clear`.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
   `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
   `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
@@ -289,8 +297,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Typing does not submit: follow with `abx press Enter` or click the submit button.
   `--settle` waits for the page to settle after the last key, as `press` does (1.5 s or more, at most 10 s), so the
   next `snapshot` shows what the page lists or says a moment after typing: suggestions, a validation message.
-- `abx select <eN> "<option>"` — choose an option of a dropdown (a `combobox` in the snapshot, with its `option`
-  lines under it) by the option's text as the snapshot shows it (case doesn't matter). Prints `selected: "<option>"`.
+- `abx select <eN> "<option>"` — choose an option of a native `<select>` dropdown (a `combobox` in the snapshot,
+  with its `option` lines indented under it) by the option's text as the snapshot shows it (case doesn't matter).
+  Prints `selected: "<option>"`. Any other `combobox`, such as a suggestion box or a dropdown the page builds, gets
+  `error: cannot select (not a <select>)` before anything is clicked: see Suggestion boxes and custom dropdowns.
   Works like a keyboard user: clicks the dropdown, types the option's text until it is selected, clicks again to close
   the menu; when typing lands on a look-alike (`11` stops at `10`), it waits a second and presses the first letter
   again until the option is selected. Don't `click` the option lines (they are refused as hidden). On the way it passes

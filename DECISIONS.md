@@ -4508,3 +4508,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/359-shop-journey/REPORT.md`, `r1-gatekeeper/spot-check.txt`,
   `r1-gatekeeper/tests-changed.txt`.
 - **Undo.** Edit `REPORT.md` and the PR body.
+
+## #356: the autocomplete journey's commands and the datalist advice (2026-12-20, #356, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/autocomplete.html` has three airport fields: an ARIA 1.2 combobox whose listbox sits in
+  a portal at the end of `<body>`, a react-select style combobox whose options have no role, and an `<input list>`
+  with a `<datalist>`. The click journeys on the first two run the issue's commands: plain `type`, `wait --text "San
+  Francisco"`, `snapshot`, `click`. The keyboard journey types with `--settle`, the flag that the settle-after-type
+  issue (#345) shipped in 3ca93db0, and takes its snapshot at once. SKILL.md's recipe gives both: `type --settle`
+  and `snapshot` first, then `wait --text` when the suggestion is not listed yet. For a `<datalist>` field, SKILL.md
+  says to type the full value with `--clear`.
+- **Why.** The settle-after-type change landed as a flag, so plain `type` still returns at its last key, and this
+  issue's Done-when names plain `type` and `wait --text`. One journey per form proves each line of the recipe. On the
+  datalist field, the snapshot after `type San F --settle` listed no suggestion in 3 of 3 loads, so an agent has no
+  ref to pick.
+- **Evidence.** `evidence/issues/356-autocomplete-journey/r1-coder/integration.txt` (checks 265 to 268) and
+  `r1-coder/spike.txt`.
+- **Undo.** Revert the #356 squash commit.
