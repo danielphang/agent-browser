@@ -692,6 +692,17 @@ ALL_CHECKS = [
     "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
     "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
     "`wait --text` for its text exits 0 with its url= line (#336)",
+    "shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 "
+    "in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` "
+    "Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between them read 60, 30, 20, "
+    "20, 16, 12, 12 and 12 results, and the last click prints url= on shop/product.html?id=37, 2 of 2 fresh loads "
+    "(#359)",
+    "shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and a "
+    "`click` on Add to cart then send one GET for it with product=37 and size=10 (#359)",
+    "shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the start "
+    "URL; each row whose url differs from the row before it is a click, press or select (#359)",
+    "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
+    "probe-wide checks cover them (#359)",
     "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
     "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
 ]
@@ -1452,7 +1463,7 @@ def check_leave_loading():
         benv = dict(ENV, ABX_AGENT="leaveback", ABX_HOME=str(bhome))
         steps = [abx("open", site + path, env=benv) for path in ("/a", "/b", "/never")]
         b = abx("back", env=benv)
-        check(ALL_CHECKS[261], [s.code for s in steps] == [0, 0, 1]
+        check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
               and steps[2].line1.startswith("error: the page is still loading")
               and b.code == 0 and b.line1 == "ok" and f"url={site}/a " in b.out,
               f"open /a, /b, /never exits={[s.code for s in steps]} ({steps[2].secs:.1f}s); back exit={b.code} "
@@ -2104,6 +2115,85 @@ def check_wizard():
           f"exits={[o.code, s.code, typed.code, before.code, tab.code, after.code]} "
           f"before Tab={email_line.findall(before.out)} after Tab={after.out.split(chr(10))[2:9]}",
           "#362 async email check")
+
+
+def check_shop():
+    """#359: shop/index.html has a search box, a facet sidebar in its own scroll pane (Size hides 10 to 13 behind Show
+    more), Minimum and Maximum price fields with Go, a Sort by dropdown, an `N results` line, 8 result cards per page
+    from products.json and numbered page links. Each change writes the URL with pushState and redraws the cards in
+    place 300 ms later. Of the 60 products, id 37 (Esker Ridgeline Mid WP) alone is the cheapest 4-star waterproof
+    hiking boot under $150 in size 10; sorted by price it is on page 2. product.html has a Size dropdown and an Add to
+    cart button that sends a GET to cart.html."""
+    def counts(out):
+        return [int(n) for n in re.findall(r'^\s*- StaticText "(\d+) results"', out, re.M)]
+
+    def carts():
+        return [rec["path"] for rec in map(json.loads, HDRLOG.read_text().splitlines())
+                if rec["path"].startswith("/shop/cart.html")]
+
+    def log_rows(first, last):
+        return sorted((row for f in (HOME / "runs").glob("*/actions.jsonl") for row in map(json.loads, f.read_text()
+                       .splitlines()) if first.t0 <= row["ts"] <= last.t1), key=lambda row: row["ts"])
+
+    runs = []
+    for i in range(2):
+        start = f"{BASE}/shop/index.html?tag=shop{i}"
+        o = abx("open", start)
+        s = abx("snapshot")
+        q = abx("type", ref(s.out, "searchbox", "Search") or "e0", "hiking boots")
+        enter = abx("press", "Enter")
+        s1 = abx("snapshot")
+        wp = abx("click", ref(s1.out, "checkbox", "Waterproof") or "e0")
+        s2 = abx("snapshot")
+        more = abx("click", ref(s2.out, "button", "Show more") or "e0")
+        s3 = abx("snapshot")
+        ten = abx("click", ref(s3.out, "checkbox", "10") or "e0")
+        s4 = abx("snapshot")
+        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+        go = abx("click", ref(s4.out, "button", "Go") or "e0")
+        s5 = abx("snapshot")
+        sort = abx("select", ref(s5.out, "combobox", "Sort by") or "e0", "Price: low to high")
+        s6 = abx("snapshot")
+        page2 = abx("click", ref(s6.out, "link", "Page 2") or "e0")
+        s7 = abx("snapshot")
+        pick = abx("click", ref(s7.out, "link", "Esker Ridgeline Mid WP") or "e0")
+        cmds = [o, s, q, enter, s1, wp, s2, more, s3, ten, s4, top, go, s5, sort, s6, page2, s7, pick]
+        url = re.search(r"^url=(\S+)", pick.out, re.M)
+        runs.append({"exits": [c.code for c in cmds],
+                     "counts": [counts(x.out) for x in (s, s1, s2, s3, s4, s5, s6, s7)], "url": url and url[1],
+                     "errors": [f"{' '.join(c.argv)}: {c.line1}" for c in cmds if c.code],
+                     "start": start, "n": len(cmds), "rows": log_rows(o, pick)})
+    want = [[60], [30], [20], [20], [16], [12], [12], [12]]
+    check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
+                               and r["url"] == f"{BASE}/shop/product.html?id=37" for r in runs),
+          f"runs={[{k: r[k] for k in ('exits', 'counts', 'url', 'errors')} for r in runs]}", "#359 shop journey")
+    held = carts()
+    s = abx("snapshot")
+    size = abx("select", ref(s.out, "combobox", "Size") or "e0", "10")
+    add = abx("click", ref(s.out, "button", "Add to cart") or "e0")
+    check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+          and carts() == ["/shop/cart.html?product=37&size=10"],
+          f"before Add to cart={held} exits={[s.code, size.code, add.code]} after={carts()}", "#359 shop journey")
+
+    def by_acts(r):
+        rows = r["rows"]
+        opens = [(row["args"].get("url"), row["url"]) for row in rows if row["command"] == "open"]
+        moves = [(b["command"], b["url"]) for a, b in zip(rows, rows[1:]) if b["url"] != a["url"]]
+        return {"rows": len(rows), "first": rows[0]["command"] if rows else None, "opens": opens, "moves": moves}
+
+    acts = [by_acts(r) for r in runs]
+    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+                               and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
+                               for a, r in zip(acts, runs)),
+          f"runs={acts}", "#359 shop journey")
+    want_loads = ["/shop/cart.html", "/shop/index.html", "/shop/index.html", "/shop/product.html", "/shop/product.html"]
+
+    def shop_loads():
+        return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
+
+    loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
+    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+          f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
 
 
 def check_tabs():
@@ -3555,6 +3645,7 @@ def run_checks():
     check_shortcuts()
     check_calendar()
     check_wizard()
+    check_shop()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

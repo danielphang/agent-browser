@@ -4427,6 +4427,88 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `r1-review/verdict.json`.
 - **Undo.** Fix the items in the follow-up issue (#416).
 
+## #359: the shop check clicks Add to cart once, after its no-request check (2026-12-19, #359, burn-down loop 5, r1 coder)
+- **What.** `check_shop` in `stealth-check/t_abx.py` stops both journey runs on `shop/product.html?id=37`, then reads
+  the server's request log, which must hold no request for `shop/cart.html`. It then picks Size 10 and clicks Add to
+  cart once on the last run's product page, and the log must hold one GET,
+  `/shop/cart.html?product=37&size=10`.
+- **Why.** The issue's journey stops before Add to cart, and its proof is a request the log does not hold. A log
+  that never records `shop/cart.html` would pass that check too. The one click shows that the log records an add
+  from this page. The same reasoning made `check_wizard` click Submit once (#362).
+- **Evidence.** `evidence/issues/359-shop-journey/r1-coder/trial.txt` (check 259) and `mutation.txt` (a product page
+  that sends the GET on load fails check 259).
+- **Undo.** Delete the snapshot, the Size select and the Add to cart click after the two runs in `check_shop`, and
+  keep `held == []` as check 259's only condition.
+
+## #359: the shop check types the maximum price with `--clear` (2026-12-20, #359, burn-down loop 5, rf1 coder)
+- **What.** `check_shop` in `stealth-check/t_abx.py` types 150 into the Maximum price field with `--clear`. No abx
+  code changes.
+- **Why.** abx's `type` clicks the field at a point from 20 to 80 percent of its width. On the shop's Maximum price
+  field, an `<input type=number>` 64 px wide, that point can land on the spin-up arrow, which steps the empty field to
+  1 before any key. `type` then appends 150 and prints `ok`, so the field reads 1150 and check 258 fails (finding V1,
+  filed as #412). With `--clear`, abx selects all and deletes after the click, so the field reads 150 after the same
+  step. The issue rules abx code out of scope, and #412 tracks the abx fix.
+- **Evidence.** `evidence/issues/359-shop-journey/rf1-coder/repro-spinner.txt`: with the click forced onto the up
+  arrow, `type 150` leaves 1150 in 2 of 2 loads and `type 150 --clear` leaves 150 in 2 of 2. `forced-shop.txt`:
+  `check_shop` with the same forced click fails check 258 at the r1 head and passes checks 258 to 261 with the fix.
+- **Cost.** The shop journey no longer meets the #412 defect. #412 asks for its own t_abx.py check.
+- **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
+  verifier's ruling.
+- **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
+
+## Ruling: the #359 rf1 coder's changed line in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, r2 verifier)
+- **What.** After tests commit cab03eb7, commit caf4b711 changes one line of `check_shop` in `stealth-check/t_abx.py`:
+  the `type` of 150 into Maximum price gains `--clear`. No other test line is removed or changed after cab03eb7,
+  nothing under `abx/tests` changes, and the branch has no merge commit
+  (`evidence/issues/359-shop-journey/r2-verifier/tests-changed.txt`).
+- **Ruling: accepted.** The changed line keeps every assertion of checks 258 to 261: the same 19 commands, the same
+  counts, the same end URL, the same request-log and actions.jsonl conditions. It drops the journey's exposure to
+  #412, an abx defect in `type` that this issue keeps out of scope and that #412 tracks with its own check. `--clear`
+  runs after the click and before the keys (`abx/abx/cli.py` `cmd_type`), so a spin-button step at the click is
+  removed before 150 is typed. With type's click forced onto the spin-up arrow in both journey runs, the page records
+  a change to 1 at the click and then 150, and checks 258 to 261 pass at 183fcb43
+  (`r2-verifier/forced-shop-head.txt`). The same forced click on the r1 head, without `--clear`, records 1150 and
+  fails check 258 (`r2-verifier/forced-shop-r1head.txt`).
+- **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
+
+## #359: the merge of main moves the shop checks to 261 to 264 (2026-12-20, #359, burn-down loop 5, rvf1 coder)
+- **What.** Main at `2f200b32` appends three labels to `ALL_CHECKS` at 258 to 260: the hidden date field check (#312)
+  and the two new-tab checks (#336). The branch appended its four shop labels at the same place, so the merge of
+  `origin/main` conflicts there. The resolution keeps main's three labels first and the shop's four after them, and
+  moves the four `check(ALL_CHECKS[...])` calls in `check_shop` from 258 to 261 to 261 to 264. The three shop entries
+  above and the evidence of earlier rounds use the old numbers.
+- **Why.** Left at 258 to 261, three shop results would print under the labels of the hidden date field check and the
+  two new-tab checks, and three shop labels would get no result (finding RV1 in
+  `evidence/issues/359-shop-journey/r1-review/verdict.json`).
+- **Evidence.** `evidence/issues/359-shop-journey/rvf1-coder/resolve.py` does the resolution, and
+  `rvf1-coder/tests-changed.txt` holds the merge commit's remerge diff.
+- **Test-file change.** The merge commit changes 4 lines of `stealth-check/t_abx.py`, the four indices in
+  `check_shop`. They need a verifier's ruling.
+- **Undo.** Revert the #359 squash commit.
+
+## Ruling: the #359 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, rvf1 verifier)
+- **What.** The merge of `origin/main` at `2f200b32` (merge commit `ea00e946`) changes four lines of `check_shop` in
+  `stealth-check/t_abx.py`: the indices of its `check(ALL_CHECKS[...])` calls move from 258 to 261 to 261 to 264. The
+  resolution of `ALL_CHECKS` keeps main's three labels at 258 to 260 and the four shop labels after them, with no
+  label text changed. The branch's own commits change no other test line after the `--clear` line ruled above, and
+  nothing under `abx/tests` changes. Against main, the branch adds 91 lines to `t_abx.py` and removes none
+  (`evidence/issues/359-shop-journey/rvf1-verifier/tests-changed.txt`).
+- **Ruling: accepted.** The four lines change only which label each shop result prints under. Each check keeps its
+  condition, its detail and its tag. In a full run at `cebdee91`, each label from 258 to 264 gets one result line
+  under its own check's tag (258 #312, 259 and 260 #336, 261 to 264 #359), all 265 labels report, and no
+  `not reported` FAIL appears (`rvf1-verifier/labels.txt`, `rvf1-verifier/integration.txt` lines 199 to 202).
+- **Undo.** Revert the #359 squash commit.
+
+## #359: the gatekeeper fixes the stale report text itself (2026-12-20, #359, burn-down loop 5, r1 gatekeeper)
+- **What.** The r2 review's should-fix (RV2-1) and the rvf1 verifier's nit (RVF1-N1) say `REPORT.md` and the PR body
+  still call the merge's four index lines unruled and cite an older integration run. The gatekeeper rewrote those
+  lines in `REPORT.md` and the PR body, without a coder round.
+- **Why.** Both findings name only the report and the PR text, and the gatekeeper writes both. No code or test line
+  changes.
+- **Evidence.** `evidence/issues/359-shop-journey/REPORT.md`, `r1-gatekeeper/spot-check.txt`,
+  `r1-gatekeeper/tests-changed.txt`.
+- **Undo.** Edit `REPORT.md` and the PR body.
+
 ## #334: `back` goes on in a tab still loading or crashed, to the entry before the one Chrome marks current (2026-12-20, #334, burn-down loop 5, r1 coder)
 - **What.** `Run.act` lets `back` go on when it cannot read or ready the tab, as it already let `open`: in a tab
   Chrome holds for a pending navigation (`Loading`, #235) and in a crashed tab (`Crashed`, #289). `back` readies the
@@ -4467,4 +4549,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   is. To undo, key `check_status`'s restore test on `doc_before is None`.
 - **Test files, fix wave 1.** `abx/tests/test_hung_page.py` gains lines and loses none
   (`rf1-coder/tests-diff.txt`).
+- **Undo.** Revert the #334 squash commit.
+
+## Ruling: the #334 merge commit's changed line in stealth-check/t_abx.py (2026-12-20, #334, burn-down loop 5, r1 gatekeeper)
+- **What.** Main at `401d9d0d` appends the four shop labels (#359) to `ALL_CHECKS` at 261 to 264, where the branch
+  appended its back-while-loading label. The merge of `origin/main` conflicts there and in this file. The resolution
+  keeps main's four labels first and the branch's label after them, keeps both sets of `DECISIONS.md` entries, and
+  moves the one `check(ALL_CHECKS[...])` call of the back-while-loading check from 261 to 265. No label text changes,
+  and nothing under `abx/tests` changes.
+- **Ruling: accepted.** The line changes only which label the back-while-loading result prints under. The check keeps
+  its condition, its detail and its tag. After the merge, `ALL_CHECKS` holds 266 labels with no duplicate, 261 to
+  264 are the shop labels that `check_shop` reports, and 265 is the back-while-loading label
+  (`evidence/issues/334-back-while-loading/r1-gatekeeper/labels.txt`, `tests-changed.txt`). A wrong index would
+  print a `not reported` FAIL for the unreported label (`fail_unreported`, #270). The integration run was not
+  repeated after the merge.
 - **Undo.** Revert the #334 squash commit.
