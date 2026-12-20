@@ -186,6 +186,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a change of
   URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process frame is
   not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new node.
+  An act checks these documents before its pacing wait, which can last seconds, and again after it, so a load during
+  the wait also makes the ref stale (#309).
 - **Iframes (#9).** An AX `Iframe` node (`IframePresentational` for `role="presentation"` or `"none"`, #278) →
   `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe` target with that id the frame is out
   of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise

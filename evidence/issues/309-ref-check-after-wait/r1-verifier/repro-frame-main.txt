@@ -1,0 +1,248 @@
+# case frame; abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx; pages /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 14:26:13 2026
+## run 1
+$ ABX_AGENT=run1 abx open http://a.localhost:8794/frames.html
+[exit 0]
+ok
+url=http://a.localhost:8794/frames.html title=Frames
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run1 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/frames.html · Frames
+- heading "Frames" [e9]
+- button "Top button" [e11]
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+  - button "same frame button" [f1e13]
+  - textbox "same frame field" [f1e7]
+  - StaticText "not clicked" [f1e17]
+  - StaticText "nothing typed" [f1e19]
+- iframe "Cross-site frame" -> http://localhost:8794/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e2]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+  - button "pres frame button" [f3e22]
+  - textbox "pres frame field" [f3e6]
+  - StaticText "not clicked" [f3e26]
+  - StaticText "nothing typed" [f3e28]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# during the wait (1.6s after the act started): cross iframe src=http://b.localhost:8794/frame.html?name=moved; iframe targets=['http://b.localhost:8794/frame.html?name=moved', 'chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=']
+$ ABX_AGENT=run1 abx type f2e2 hello   (the snapshot's cross frame field)
+[exit 1]
+error: not clickable (not an element)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v309-19d4qk7z/home/runs/2026-12-20/142626-type.png
+paced: waiting 7.9s
+
+$ ABX_AGENT=run1 abx text
+[exit 0]
+ok
+Frames
+Top button
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+same frame button 
+
+not clicked
+
+nothing typed
+- iframe "Cross-site frame" -> http://b.localhost:8794/frame.html?name=moved
+moved frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+pres frame button 
+
+not clicked
+
+nothing typed
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+## run 2
+$ ABX_AGENT=run2 abx open http://a.localhost:8794/frames.html
+[exit 0]
+ok
+url=http://a.localhost:8794/frames.html title=Frames
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run2 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/frames.html · Frames
+- heading "Frames" [e9]
+- button "Top button" [e11]
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+  - button "same frame button" [f1e13]
+  - textbox "same frame field" [f1e7]
+  - StaticText "not clicked" [f1e17]
+  - StaticText "nothing typed" [f1e19]
+- iframe "Cross-site frame" -> http://localhost:8794/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+  - button "pres frame button" [f3e22]
+  - textbox "pres frame field" [f3e6]
+  - StaticText "not clicked" [f3e26]
+  - StaticText "nothing typed" [f3e28]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# during the wait (1.6s after the act started): cross iframe src=http://b.localhost:8794/frame.html?name=moved; iframe targets=['chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=', 'http://b.localhost:8794/frame.html?name=moved', 'http://b.localhost:8794/frame.html?name=moved']
+$ ABX_AGENT=run2 abx type f2e1 hello   (the snapshot's cross frame field)
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v309-19d4qk7z/home/runs/2026-12-20/142637-type.png
+paced: waiting 7.9s
+
+$ ABX_AGENT=run2 abx text
+[exit 0]
+ok
+Frames
+Top button
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+same frame button 
+
+not clicked
+
+nothing typed
+- iframe "Cross-site frame" -> http://b.localhost:8794/frame.html?name=moved
+moved frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+pres frame button 
+
+not clicked
+
+nothing typed
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+## run 3
+$ ABX_AGENT=run3 abx open http://a.localhost:8794/frames.html
+[exit 0]
+ok
+url=http://a.localhost:8794/frames.html title=Frames
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run3 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/frames.html · Frames
+- heading "Frames" [e9]
+- button "Top button" [e11]
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+  - button "same frame button" [f1e13]
+  - textbox "same frame field" [f1e7]
+  - StaticText "not clicked" [f1e17]
+  - StaticText "nothing typed" [f1e19]
+- iframe "Cross-site frame" -> http://localhost:8794/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+  - button "pres frame button" [f3e22]
+  - textbox "pres frame field" [f3e6]
+  - StaticText "not clicked" [f3e26]
+  - StaticText "nothing typed" [f3e28]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# during the wait (1.6s after the act started): cross iframe src=http://b.localhost:8794/frame.html?name=moved; iframe targets=['chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=', 'http://b.localhost:8794/frame.html?name=moved', 'http://b.localhost:8794/frame.html?name=moved', 'http://b.localhost:8794/frame.html?name=moved']
+$ ABX_AGENT=run3 abx type f2e1 hello   (the snapshot's cross frame field)
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v309-19d4qk7z/home/runs/2026-12-20/142647-type.png
+paced: waiting 7.9s
+
+$ ABX_AGENT=run3 abx text
+[exit 0]
+ok
+Frames
+Top button
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+same frame button 
+
+not clicked
+
+nothing typed
+- iframe "Cross-site frame" -> http://b.localhost:8794/frame.html?name=moved
+moved frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+pres frame button 
+
+not clicked
+
+nothing typed
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+## run 4 (control: nothing loads during the wait)
+$ ABX_AGENT=run4 abx open http://a.localhost:8794/frames.html
+[exit 0]
+ok
+url=http://a.localhost:8794/frames.html title=Frames
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run4 abx snapshot
+[exit 0]
+ok
+http://a.localhost:8794/frames.html · Frames
+- heading "Frames" [e9]
+- button "Top button" [e11]
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+  - button "same frame button" [f1e13]
+  - textbox "same frame field" [f1e7]
+  - StaticText "not clicked" [f1e17]
+  - StaticText "nothing typed" [f1e19]
+- iframe "Cross-site frame" -> http://localhost:8794/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+  - button "pres frame button" [f3e22]
+  - textbox "pres frame field" [f3e6]
+  - StaticText "not clicked" [f3e26]
+  - StaticText "nothing typed" [f3e28]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ ABX_AGENT=run4 abx type f2e1 hello   (the snapshot's cross frame field)
+[exit 0]
+ok
+url=http://a.localhost:8794/frames.html title=Frames
+paced: waiting 7.9s
+
+$ ABX_AGENT=run4 abx text
+[exit 0]
+ok
+Frames
+Top button
+- iframe "Same-origin frame" -> http://a.localhost:8794/frame.html?name=same
+same frame button 
+
+not clicked
+
+nothing typed
+- iframe "Cross-site frame" -> http://localhost:8794/frame.html?name=cross
+cross frame button 
+
+not clicked
+
+cross typed hello
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+pres frame button 
+
+not clicked
+
+nothing typed
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main309/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
