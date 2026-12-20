@@ -4764,3 +4764,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/357-slider-journey/r1-coder/integration.txt` (checks 274 to 277),
   `r1-coder/spike.txt`, `r1-coder/spike2.txt`.
 - **Undo.** Revert the #357 squash commit.
+
+## Merge of #357 with four nits deferred to #426 (2026-12-20, #357, burn-down loop 5, gatekeeper)
+- **What.** The gatekeeper merged `origin/main` into the branch and kept both `DECISIONS.md` appends, #309's first
+  (R357-2). It gzipped the two integration transcripts (R357-4) and, in `REPORT.md`, cited the verifier's load v3 for
+  the keys the gated checks never press, since `r1-coder/spike.txt` ran on a draft of the fixture (V357-1). Four nits
+  go to follow-up issue #426: the `press` sentence on sliders (R357-1), the id and short-name coupling in check 276
+  (R357-3), the 1 s wheel window in check 277 (V357-2) and the keys the checks never press (C357-1). The reviewer's
+  observation of three equal key holds goes to #425.
+- **Why.** The last verifier and the last reviewer have no blocking finding, no should-fix and no failed check, so
+  no fix wave is due (`evidence/issues/357-slider-journey/gatekeeper/gates.txt`, `spot-check.txt`).
+- **Undo.** Work #426, or reopen #357.
