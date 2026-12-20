@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset=utf-8><title>Hunt</title>
+<style>body{margin:16px} .ed{display:inline-block;white-space:nowrap;font-family:-apple-system,sans-serif;
+border:1px solid #888;font-size:20px;padding:2px 0} .ed span{background:#e3ecfa} .wrap{position:relative;display:inline-block}
+#ph{position:absolute;left:4px;top:4px;color:#888;font-size:20px;font-family:-apple-system,sans-serif}</style></head>
+<body>
+<h1>Hunt page</h1>
+<!-- #228 r1 verifier (copied by the r2 verifier, which adds keyraf, keyrafx and clearempty). One editor per load, picked by ?f=<id>; each is the shape of a path the #228 tests do not cover.
+     The page logs where the selection sits at each mouse, key and input event, and dumps the editor's text. -->
+<div id=slot></div>
+<pre id=dump></pre>
+<script>
+const F = {
+  // the issue's Chip field (evidence/issues/170-type-appends/r2-verifier/www/edges.html)
+  chip: '<div id=ed contenteditable role=textbox aria-label="Chip" style="width:7em;border:1px solid #888">Hi there <span contenteditable=false>@Bob</span></div>',
+  // chip in the middle, across the click band: can the end chord move the caret out of a chip with text after it?
+  mid: '<div id=ed class=ed contenteditable role=textbox aria-label="Mid">Hi <span contenteditable=false>@Robert Johnson-Smith</span> there</div>',
+  // chip first, wide, text after
+  lead: '<div id=ed class=ed contenteditable role=textbox aria-label="Lead"><span contenteditable=false>@Robert Johnson-Smith</span> hi</div>',
+  // chip.html's Reply, typed with --clear
+  clear: '<div id=ed class=ed contenteditable role=textbox aria-label="Clear">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // Reply with an editor that moves a caret out of a chip on selectionchange, as editor libraries do
+  norm: '<div id=ed class=ed contenteditable role=textbox aria-label="Norm">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // Reply with an editor that inserts printable keys itself at its end on keydown, ignoring the DOM selection
+  keyins: '<div id=ed class=ed contenteditable role=textbox aria-label="Keyins">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // Keyins, but the editor inserts from the textInput event (the event React's onBeforeInput uses in Chrome, which
+  // Draft.js editors handle) instead of keydown
+  textin: '<div id=ed class=ed contenteditable role=textbox aria-label="Textin">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // Reply whose chip is user-select:all (a click selects the whole chip)
+  allsel: '<div id=ed class=ed contenteditable role=textbox aria-label="Allsel">Hi <span contenteditable=false style="user-select:all">@Robert Johnson-Smith</span></div>',
+  // Reply whose chip holds an inner contenteditable=true part
+  inner: '<div id=ed class=ed contenteditable role=textbox aria-label="Inner">Hi <span contenteditable=false>[<span contenteditable=true>Robert Johnson-Smith</span>]</span></div>',
+  // Reply shaped as slate-react renders an inline void: the chip holds a zero-width text in a spacer, a click on the
+  // chip puts the DOM selection on that text, and the editor inserts typed text itself from beforeinput
+  slate: '<div id=ed class=ed contenteditable role=textbox aria-label="Slate">Hi <span id=void contenteditable=false>'
+    + '<span data-slate-spacer style="height:0;color:transparent;outline:none;position:absolute">\ufeff</span>@Robert Johnson-Smith</span></div>',
+  // r2: Keyins, but the editor inserts each key in the next animation frame after keydown (typed ` yo`)
+  keyraf: '<div id=ed class=ed contenteditable role=textbox aria-label="Keyraf">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // r2: Keyraf typed with one key (`x`), so the only insert lands after the last key event
+  keyrafx: '<div id=ed class=ed contenteditable role=textbox aria-label="Keyrafx">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // r2: Clear typed as `type --clear <ref> ""` (empty the field)
+  clearempty: '<div id=ed class=ed contenteditable role=textbox aria-label="Clearempty">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div>',
+  // plain editor in an iframe whose body is the editing host
+  frame: '<iframe id=fr title="Frame editor" src="frameed.html" style="width:420px;height:60px;border:1px solid #888"></iframe>',
+};
+const f = new URLSearchParams(location.search).get('f') || 'chip';
+document.getElementById('slot').innerHTML = F[f];
+const fr = document.getElementById('fr');
+const t0 = performance.now();
+const at = (n, o) => !n ? 'null' : n.nodeType === 3
+  ? `#text(${JSON.stringify(n.data)})@${o} in ${n.parentNode.localName}${n.parentNode.isContentEditable ? '' : '[ne]'}`
+  : `${n.localName}${n.id ? '#' + n.id : ''}${n.isContentEditable ? '' : '[ne]'}@${o}`;
+const ev = [];
+const log = (...a) => ev.push([+(performance.now() - t0).toFixed(1), ...a]);
+function wire(doc) {
+  const ed = doc.getElementById('ed') || doc.body;
+  const sel = () => { const s = doc.getSelection(); return s.rangeCount ? at(s.anchorNode, s.anchorOffset)
+    + (s.isCollapsed ? '' : ' .. ' + at(s.focusNode, s.focusOffset)) : 'none'; };
+  for (const type of ['mousedown', 'mouseup'])
+    ed.addEventListener(type, e => log(type, Math.round(e.clientX), Math.round(e.clientY), e.target.localName,
+      e.isTrusted, sel()), true);
+  doc.addEventListener('mouseup', () => setTimeout(() => log('after-mouseup', sel())), true);
+  ed.addEventListener('keydown', e => log('keydown', e.key, e.metaKey, e.isTrusted, sel()), true);
+  ed.addEventListener('beforeinput', e => log('beforeinput', e.inputType, e.data, sel()), true);
+  ed.addEventListener('input', e => log('input', e.inputType, e.data, sel()), true);
+  if (f === 'norm') doc.addEventListener('selectionchange', () => {
+    const s = doc.getSelection(), n = s.anchorNode, h = n && (n.nodeType === 1 ? n : n.parentElement);
+    if (h && ed.contains(h) && !h.isContentEditable) { s.collapse(ed, ed.childNodes.length); log('normalized', sel()); }
+  });
+  if (f === 'keyins') ed.addEventListener('keydown', e => {
+    if (e.key.length !== 1 || e.metaKey) return;
+    e.preventDefault(); ed.append(e.key === ' ' ? ' ' : e.key); log('inserted', e.key);
+  });
+  if (f === 'keyraf' || f === 'keyrafx') ed.addEventListener('keydown', e => {
+    if (e.key.length !== 1 || e.metaKey) return;
+    e.preventDefault(); requestAnimationFrame(() => { ed.append(e.key === ' ' ? '\u00a0' : e.key); log('inserted', e.key); });
+  });
+  if (f === 'textin') ed.addEventListener('textInput', e => {
+    e.preventDefault(); ed.append(e.data === ' ' ? '\u00a0' : e.data); log('inserted', e.data);
+  });
+  if (f === 'slate') {
+    doc.getElementById('void').addEventListener('click', () => {
+      doc.getSelection().collapse(doc.querySelector('[data-slate-spacer]').firstChild, 0); log('void-selected', sel());
+    });
+    ed.addEventListener('beforeinput', e => {
+      if (e.inputType !== 'insertText') return;
+      e.preventDefault(); ed.append(e.data); log('model-inserted', e.data);
+    });
+  }
+  return {ed, sel};
+}
+let w = fr ? null : wire(document);
+if (fr) fr.addEventListener('load', () => { w = wire(fr.contentDocument); });
+setInterval(() => {
+  if (!w) return;
+  document.getElementById('dump').textContent = 'DUMP' + JSON.stringify({f, text: w.ed.textContent, sel: w.sel(),
+    active: (fr ? fr.contentDocument : document).activeElement?.localName, ev}) + 'PMUD';
+}, 100);
+</script>
+</body></html>

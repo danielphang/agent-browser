@@ -1,0 +1,69 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 228 (body, no comments); gh pr view 419; gh issue list --state all --limit 200 --search (dedup)",
+    "git diff af9ed17a...a94c9a95 for abx/, stealth-check/www/chip.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md; git show 9d3947b0 (stealth-check/t_abx.py check_chip_editors)",
+    "abx/abx/cli.py cmd_type; abx/abx/page.py FOCUS_JS, END_KEY_JS",
+    "evidence/issues/228-chip-type-drop: INTENT.md, REPORT.md, r1-coder/verdict.json, main-vs-branch.txt, red.txt, tests-diff.txt, integration.txt (summary and #228 lines), repro/repro.py, repro/compare.py, repro/www/chip.html, repro/main-headed.jsonl (first rows)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at a94c9a95: 1034 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at a94c9a95, lane ports CDP 9345 / web 8786, screen locked (screen-state.txt, loadavg.txt): 266 PASS, 0 FAIL, 12 not exercised, exit 0; checks 266-268 (#228) PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores, abx tabs frontmost, prerender): 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost; integration.txt lists 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "tests-untouched: the tests commit 9d3947b0 adds 60 lines to t_abx.py and chip.html and removes or changes no test line; git log -p --first-parent --no-merges 9d3947b0..HEAD on abx/tests, t_abx.py and chip.html is empty; no merge commits",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof on the issue's Chip field, 10 fresh loads with the branch's abx (hunt.py, own fixture copy www/hunt.html?f=chip): 0 runs exit 0 with the field unchanged; 8 appended ` yo` with the caret in editable text, 2 refused `nothing typed (focus is on a part of the field that takes no text)` with no keydown and the caret in the chip. Integration check 268 adds 6 loads (4 appended, 2 refused) [tally.txt is built by tally.py from hunt-main.jsonl and hunt-branch.jsonl; main tree per main-tree.txt]",
+      "result": "pass",
+      "evidence": "tally.txt"
+    },
+    {
+      "name": "main vs branch, same reproduction on the issue's Chip field, 10 loads each, same port and fixture: main af9ed17a printed ok with the field unchanged in 2 of 10 (both with the caret in the chip after the press), the branch in 0 of 10; the branch appended in 8 of 10 like main [tally.txt is built by tally.py from hunt-main.jsonl and hunt-branch.jsonl; main tree per main-tree.txt]",
+      "result": "pass",
+      "evidence": "tally.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V228-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:273-277 (FOCUS_JS, the new caret check)",
+      "claim": "Severity (a): main does better than the branch on the same reproduction. On an editor that inserts printable keys itself from keydown (www/hunt.html?f=keyins: chip.html's Reply plus a keydown handler that appends the key to the editor), main typed ` yo` in 10 of 10 loads, because the page takes the keys although the DOM caret sits in the chip. The branch refuses in 10 of 10 with no key sent, since the check judges only where the DOM caret sits, before any key. The page shape is verifier-built; the reviewer and orchestrator should judge how common it is (editors that normalise the caret on selectionchange, the norm field, type fine on both; a textInput-driven editor and a slate-shaped void editor get nothing on main either).",
+      "evidence": "tally.txt rows keyins main/branch; hunt-main.jsonl + hunt2-main.jsonl (f=keyins: exit 0, text `Hi @Robert Johnson-Smith yo`, keydowns logged with the caret in span[ne]); hunt-branch.jsonl + hunt2-branch.jsonl (f=keyins: exit 1 `nothing typed (focus is on a part of the field that takes no text)`, no keydown, text unchanged); fixture www/hunt.html",
+      "reproduced": true,
+      "fix": "When the caret sits in a non-editable part, send the keys as main does and refuse after typing only if the editor's text did not change (the issue's own suggestion, limited to this case), or rule in DECISIONS.md that pages which insert keys themselves while the caret sits in a chip are out of scope, with this evidence."
+    },
+    {
+      "id": "V228-2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:282-284",
+      "claim": "SKILL.md tells the agent to run the same `type` again after `(focus is on a part of the field that takes no text)`. On an editor whose chip spans the band the click lands in, every retry refuses: Mid (chip mid-text) 5 of 5, Lead (chip first) 5 of 5, Clear (--clear) 5 of 5, plus Reply and Shadow reply in integration check 266. An agent following SKILL.md retries without end and is not told what the repeated refusal means. Main printed ok with nothing typed on all of these, so the branch is not worse; the gap is the instruction.",
+      "evidence": "tally.txt rows mid, lead, clear (branch: refused, caret in [ne] part; main: ok-unchanged); hunt-branch-run.txt; integration.txt line 178",
+      "reproduced": true,
+      "fix": "Say in SKILL.md that a second refusal on the same field means the chip covers where `type` clicks, so the text cannot be typed there with `type`; the capability gap goes to a follow-up issue (new_issues)."
+    }
+  ],
+  "summary": "The issue's proof holds: on the Chip field the branch never printed ok with the field unchanged (0 of 10 here, 0 of 10 in the coder's run, 0 of 6 in integration check 268), while main did in 2 of 10 here; every refusal and every main failure had the caret inside the chip after the press. Unit suite 1034 passed; integration 266 PASS, 0 FAIL, 12 not exercised (screen locked). The tests commit adds lines only, so no ruling is needed. No new CDP method or input; FOCUS_JS reads getSelection in the isolated world it already ran in, so no new tell. The hunt (www/hunt.html, 11 editor shapes, main vs branch) found the branch better or equal on chip-mid, chip-first, --clear, slate-shaped void and textInput editors (main printed ok with nothing typed on all), equal on caret-normalising, user-select:all, nested-editable and iframe-body editors, and worse on one shape: an editor that inserts keys itself from keydown, where main typed 10 of 10 and the branch refuses 10 of 10 (V228-1, blocking by Severity (a)). SKILL.md's retry advice loops forever on editors whose chip spans the click band (V228-2)."
+}

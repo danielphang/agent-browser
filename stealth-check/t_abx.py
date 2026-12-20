@@ -705,6 +705,18 @@ ALL_CHECKS = [
     "probe-wide checks cover them (#359)",
     "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
     "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+    "type: on chip.html, `type` into Reply and into Shadow reply (in an open shadow root), whose `@Robert "
+    "Johnson-Smith` chip (a contenteditable=false span) spans the band a click lands in, exits 1 `nothing typed (focus "
+    "is on a part of the field that takes no text)`; the page sees the keys and the field still reads `Hi @Robert "
+    "Johnson-Smith`, 3 of 3 fresh loads (#228)",
+    "type: on chip.html, ` tomorrow` typed into Note and into Shadow note, whose `@Bob` chip comes first so the click "
+    "lands on their text, reads back `@Bob see you at the golf course tomorrow`, 3 of 3 fresh loads (#228)",
+    "type: on chip.html, ` yo` typed into Chip (`Hi there ` then an `@Bob` chip; the click can land on either) exits 0 "
+    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` once the page has seen the keys, with the "
+    "field unchanged; never exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
+    "type: on chip.html, ` thanks` typed into Keys (Reply's chip, on a page that inserts each printable key itself "
+    "from keydown) exits 0 `ok`, the page sees the keys and the field reads `Hi @Robert Johnson-Smith thanks`, 3 of 3 "
+    "fresh loads (#228)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2661,6 +2673,60 @@ def check_editors():
           f"runs={[(r['exits'], r['said'], r['after']) for r in runs]}", "abx type into an editor; #286")
 
 
+def check_chip_editors():
+    """#228: chip.html's editors hold a mention chip, a contenteditable=false span. A click on the chip puts the caret
+    inside it, where the keys insert nothing; main's `type` sent them there and printed `ok`
+    (evidence/issues/228-chip-type-drop/r1-coder/repro/). Reply's chip spans the band a click lands in, Note's comes
+    first so the click lands on its text, and Chip (the #170 r2 verifier's field) lets the click land on either; the
+    two Shadow fields repeat Reply and Note in an open shadow root. Three fresh loads, then six for Chip."""
+    refused = "error: nothing typed (focus is on a part of the field that takes no text)"
+    texts = {"Reply": " thanks", "Shadow reply": " thanks", "Note": " tomorrow", "Shadow note": " tomorrow"}
+
+    def value(out, name):
+        m = re.search(rf'^\s*- textbox "{name}"(?: = "(.*?)")?(?: \([a-z, ]+\))? \[', out, re.M)
+        return m and " ".join((m[1] or "").split())
+
+    def typed(r):
+        return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/chip.html?tag=chip{i}")
+        s = abx("snapshot")
+        ts = {name: abx("type", ref(s.out, "textbox", name) or "e0", text) for name, text in texts.items()}
+        ts["Keys"] = abx("type", ref(s.out, "textbox", "Keys") or "e0", " thanks")
+        a = abx("snapshot")
+        time.sleep(1.2)
+        runs.append({"exits": [o.code, s.code, a.code], **{name: (t.code, t.line1, typed(t), value(a.out, name))
+                                                            for name, t in ts.items()}})
+    check(ALL_CHECKS[266], all(r["exits"] == [0] * 3 and r["Note"][2] == " tomorrow"
+                               and all(r[name] == (1, refused, " thanks", "Hi @Robert Johnson-Smith")
+                                       for name in ("Reply", "Shadow reply")) for r in runs),
+          f"runs (exits open/snapshot/snapshot; per field: exit, line1, keys the page saw, value after)="
+          f"{[(r['exits'], r['Reply'], r['Shadow reply'], r['Note'][2]) for r in runs]}",
+          "abx type: caret in a chip; #228")
+    check(ALL_CHECKS[267], all(r["exits"] == [0] * 3 and all(r[name][0] == 0 and r[name][3]
+                                                              == "@Bob see you at the golf course tomorrow"
+                                                              for name in ("Note", "Shadow note")) for r in runs),
+          f"runs={[(r['exits'], r['Note'], r['Shadow note']) for r in runs]}", "abx type: caret in a chip; #228")
+    check(ALL_CHECKS[269], all(r["exits"] == [0] * 3
+                               and r["Keys"] == (0, "ok", " thanks", "Hi @Robert Johnson-Smith thanks") for r in runs),
+          f"runs={[(r['exits'], r['Keys']) for r in runs]}", "abx type: caret in a chip; #228")
+    chip = []
+    for i in range(6):
+        o = abx("open", f"{BASE}/chip.html?tag=chipfield{i}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "textbox", "Chip") or "e0", " yo")
+        a = abx("snapshot")
+        time.sleep(1.2)
+        chip.append(([o.code, s.code, a.code], t.code, t.line1, typed(t), value(a.out, "Chip")))
+    check(ALL_CHECKS[268], all(ex == [0] * 3 and (row in ([0, "ok", " yo", "Hi there @Bob yo"],
+                                                         [1, refused, " yo", "Hi there @Bob"]))
+                               for ex, *row in chip),
+          f"runs (exits open/snapshot/snapshot, type exit, line1, keys the page saw, value after)={chip}",
+          "abx type: caret in a chip; #228")
+
+
 def check_wheel_point():
     """#287: an act leaves the pointer resting over a data grid mid-page (grid.html), a fixed scrolling sidebar
     (sidenav.html), a focused number field (longform.html) or a map that zooms on a wheel (map.html); the next act's
@@ -3637,6 +3703,7 @@ def run_checks():
     check_mac_keys()
     check_type_appends()
     check_editors()
+    check_chip_editors()
     check_date_field()
     check_hidden_date_field()
     check_type_settle()

@@ -341,7 +341,12 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
   TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
   `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
-  error (exit 2). With `--settle`, settle after the last key as `press` does (`nav_s` 1.5 s), so the next snapshot
+  error (exit 2). When the clear or the chord leaves the caret in a `contenteditable=false` part of the focused editor,
+  such as a mention chip the click landed on, Chrome inserts no key there, though a page may insert the keys itself:
+  the keys go out, and if the editor's text reads the same after the last key, exit 1 `nothing typed (focus is on a
+  part of the field that takes no text)` (`CHIP_CARET_JS`, #228; the caret is read from the editor's own root, since
+  the document reports a caret inside a shadow root as the host's position). With `--settle`, settle after the last
+  key as `press` does (`nav_s` 1.5 s), so the next snapshot
   shows the suggestions a page lists after a debounce and a fetch (#345). Plain `type` does not settle: the settle adds
   about 1.5 s per `type` (DECISIONS.md, #345).
 - `abx press <key>` → Enter (`key:"Enter", code:"Enter", text:"\r", windowsVirtualKeyCode:13`), Tab, Escape, Backspace, Delete (`code:"Delete"`, keyCode 46), ArrowUp/Down/Left/Right, PageDown/Up,

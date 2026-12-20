@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, modal_ids,
-                   pick_option, type_ahead_target)
+from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS,
+                   VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line,
+                   modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -743,7 +743,10 @@ class Run:
                 await self.tab.keys(human.clear_key_events())
             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
                 await self.tab.keys(human.press_key_events(chord))
+            stuck = await self.on_ref(el.call(ref.node, CHIP_CARET_JS))
             await self.tab.type_text(self.args.text)
+            if stuck is not None and stuck == await self.on_ref(el.call(ref.node, CHIP_CARET_JS)):
+                raise Fail("nothing typed (focus is on a part of the field that takes no text)")
             if self.args.settle:
                 await self.settle(nav_s=1.5)
         await self.act("act", go)

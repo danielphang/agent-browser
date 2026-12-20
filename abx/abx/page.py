@@ -287,6 +287,18 @@ END_KEY_JS = """function () {
   if (!line && el.getAttribute('role') !== 'combobox') return 'Meta+ArrowDown';
   return getComputedStyle(el).direction === 'rtl' ? 'Meta+ArrowLeft' : 'Meta+ArrowRight';
 }"""
+# Run on the clicked node once the caret is where the text will go: the focused editor's (contenteditable) text when
+# its caret sits in a contenteditable=false part, such as a mention chip the click landed on, else null. Chrome inserts
+# no key there, though a page may insert the keys itself (#228). The editor's own root reports the caret: the document
+# reports a caret inside a shadow root as the host's position.
+CHIP_CARET_JS = """function () {
+  let el = this.ownerDocument.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el?.isContentEditable) return null;
+  const at = el.getRootNode().getSelection()?.anchorNode;
+  const holder = at?.nodeType === 1 ? at : at?.parentElement;
+  return holder && !holder.isContentEditable ? el.textContent : null;
+}"""
 
 
 def _name(node, field="name"):

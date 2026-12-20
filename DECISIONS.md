@@ -4564,3 +4564,98 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   print a `not reported` FAIL for the unreported label (`fail_unreported`, #270). The integration run was not
   repeated after the merge.
 - **Undo.** Revert the #334 squash commit.
+
+## #228: `type` refuses when the click puts the caret in a mention chip (2026-12-20, #228, burn-down loop 5, r1 coder)
+- **What.** `FOCUS_JS` reads the caret of a focused editor (contenteditable) from the editor's own root. When the caret
+  sits in a `contenteditable=false` part, such as a mention chip, it returns `a part of the field that takes no text`,
+  and `type` exits 1 `nothing typed (focus is on a part of the field that takes no text)` before any key, as it does
+  when the click leaves focus on `<body>`.
+- **Why.** On the issue's Chip field, main's `type` printed `ok` with the field unchanged in 3 of 10 runs. In each of
+  the 3, the press landed on the chip and Chrome put the caret inside the chip's text. `Meta+ArrowDown` left it there,
+  and the keys reached the editor with no `input` event. In the other 7 runs the caret sat in `Hi there ` after the
+  press, and the text landed at the end (`evidence/issues/228-chip-type-drop/r1-coder/main-vs-branch.txt`).
+- **Decided without the user: check the caret before the keys, and keep no text compare after them.** The issue
+  suggests comparing the field's text before and after typing. The reproduction shows one cause, the caret inside the
+  chip, and abx can read it before any key, so a refusal sends the page no key. A compare after typing would first
+  send the keys into the chip. A page that drops text for another reason, such as a cancelled `beforeinput` or a full
+  field, is outside this change. To undo, revert the #228 squash commit.
+  > Superseded in rf1: the keys go out, and `type` refuses after them when the editor's text did not change. See
+  > "#228 rf1 coder" below.
+- **Decided without the user: no second click.** `type` does not click again elsewhere in the field. The error names
+  the case, and SKILL.md says to run the same `type` again, because each click lands at a new random point in the
+  field. In the branch's 10 runs on the Chip field, 6 typed and 4 refused. On chip.html's Reply field, whose chip
+  spans the whole band a click lands in, every run refuses.
+- **Shadow roots.** The document reports a caret inside an open shadow root as the host's position (`body@9` in
+  `r1-coder/repro/spike-main.jsonl`), so `FOCUS_JS` asks the editor's root node, the document or the shadow root.
+- **Not a tell.** No new CDP method and no new input. `FOCUS_JS` already ran in the isolated world after the click; it
+  now also reads the selection there. The change only withholds keys.
+- **Test files.** The tests commit adds `stealth-check/www/chip.html` and three checks (266 to 268) to
+  `stealth-check/t_abx.py`. It changes and removes no test line, and the fix commit touches no test file
+  (`r1-coder/tests-diff.txt`). Added lines need no ruling.
+- **Evidence.** `r1-coder/repro/` (the reproduction and the shadow-root spike), `r1-coder/red.txt`,
+  `r1-coder/green-checks.txt`, `r1-coder/main-vs-branch.txt`, `r1-coder/integration.txt`.
+
+## #228 rf1 coder: send the keys into a chip, and refuse after them when the text did not change (2026-12-20, #228, burn-down loop 5, rf1 coder)
+- **What.** `FOCUS_JS` is main's again. After the end chord (or the clear), `type` asks `CHIP_CARET_JS` for the focused
+  editor's text when its caret sits in a `contenteditable=false` part, such as a mention chip. The keys then go out as
+  on main. When the caret sat in such a part and the editor's text reads the same after the last key, `type` exits 1
+  `nothing typed (focus is on a part of the field that takes no text)`. Otherwise it prints `ok` as main does.
+- **Why.** The r1 verifier's keyins editor inserts each printable key itself from keydown (V228-1,
+  `evidence/issues/228-chip-type-drop/r1-verifier/tally.txt`). With the caret in its chip, main typed ` yo` in 10 of
+  10 loads, and r1's check before the keys refused in 10 of 10 with no key sent. The reproduction at r1's head repeats
+  it: main 3 of 3 typed, the branch 3 of 3 refused (`rf1-coder/repro/`). Only the editor's text after the keys tells
+  that page from chip.html's Reply, where Chrome inserts nothing.
+- **Decided without the user: the compare runs only with the caret in such a part.** The issue suggests comparing the
+  text after typing into any contenteditable. Elsewhere, `type` behaves as on main, so an editor that renders typed
+  text late is never refused. A page that drops the text with the caret in editable text, such as a cancelled
+  `beforeinput`, still prints `ok`, as on main.
+- **Cost.** A refused `type` now sends its keys into the chip, as main did. The page sees them, and the text does not
+  change.
+- **SKILL.md (V228-2).** After this error, run the same `type` once more. A second refusal means stop and report it:
+  on an editor whose chip covers the band a click lands in, every `type` refuses (r1 verifier: Mid, Lead and Clear 5
+  of 5; integration check 266, Reply and Shadow reply 3 of 3).
+- **Not a tell.** No new CDP method and no new input. `CHIP_CARET_JS` runs in the isolated world `type` already uses,
+  before the first key and after the last.
+- **Test files, for the r2 verifier's ruling.** The rf1 tests commit adds check 269 (Keys, a field on chip.html that
+  inserts keys from keydown), its fixture lines and two unit tests in `abx/tests/test_type.py`, plus one added line in
+  that file's `FakeCDP` (`CHIP_CARET_JS` answers None). A later commit adds two lines to `abx/tests/test_frames.py`'s
+  `FakeChrome`, which answers None to `CHIP_CARET_JS` as it does to `SCROLLER_JS`. Without them, the fake's `""` read
+  as an empty editor with the caret in a chip, and `type` on a frame ref refused
+  (`rf1-coder/unit-a19ad823-frames-fake-failed.txt`). It changes five lines of `stealth-check/t_abx.py`: the
+  `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines of the `ALL_CHECKS[268]` text
+  (`with no key and the field unchanged` → `once the page has seen the keys, with the field unchanged`), and the two
+  assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""` → `" yo"` in check 268). Each
+  still requires exit 1, the same error line and the field unchanged.
+- **Evidence.** `rf1-coder/repro/` (V228-1 and V228-2 at r1's head), `rf1-coder/red/` (the new tests at r1's code:
+  two unit cases failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`,
+  `rf1-coder/unit.txt`, `rf1-coder/integration.txt`, `rf1-coder/hunt/` (main vs branch on the r1 verifier's hunt
+  page), `rf1-coder/tests-diff.txt`.
+- **Undo.** Revert the #228 squash commit.
+
+## Ruling: the #228 rf1 coder's five changed lines in stealth-check/t_abx.py (2026-12-20, #228, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `9d3947b0`, the rf1 tests commit `952ec866` changes five lines of
+  `stealth-check/t_abx.py`: the `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines
+  of the `ALL_CHECKS[268]` text (`with no key and the field unchanged` → `once the page has seen the keys, with the
+  field unchanged`), and the two assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""`
+  → `" yo"` in check 268). Every other test change after `9d3947b0` adds lines only: check 269 and its Keys field,
+  two unit tests and one `FakeCDP` line in `abx/tests/test_type.py`, two `FakeChrome` lines in
+  `abx/tests/test_frames.py` (`14b4cbf1`). The branch has no merge commit
+  (`evidence/issues/228-chip-type-drop/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The lines follow the fix V228-1 asked for: on main the keys go out when the caret sits in a
+  chip, and an editor that inserts them itself takes them (keyins 10 of 10 on main and on the branch,
+  `r2-verifier/tally.txt`), so a refusal can only be judged after the keys. Each changed assertion is still an exact
+  match: exit 1, the same error line, the keys the page saw equal to the typed text, and the field unchanged. A
+  refusal with no key, or with only some keys, now fails the check. "No key on a refusal" was r1's own design, not
+  main's behaviour and not the issue's ask (the issue asks for an error instead of `ok` when the text did not land).
+  INTENT.md's Done-when still says "sends no key"; DECISIONS.md "#228 rf1 coder" supersedes that line.
+- **Undo.** Revert the #228 squash commit.
+
+## #228 gatekeeper: merge with two review nits open, follow-up #420 (2026-12-20, #228, burn-down loop 5, gatekeeper)
+- **What.** PR #419 merges with the r2 review's two nits open. R2-228-1 (rename `stuck` in `cmd_type` to
+  `chip_text`) is carried in #420. R2-228-2 is closed by a superseded note in `INTENT.md` and a `REPORT.md` whose
+  tables cover every round.
+- **Why.** The last verifier (rvf1) and last reviewer (r2) gates pass with no blocking or should-fix finding, and the
+  merge rule holds (`evidence/issues/228-chip-type-drop/gates.txt`, `rebased-tests.txt`). V228-2's remaining case, an
+  editor whose chip covers the band a click lands in, refuses every run; fixing it changes where the click lands, so
+  it goes to #420 with a design note.
+- **Undo.** Revert the #228 squash commit; close #420.
