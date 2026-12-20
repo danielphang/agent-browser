@@ -4365,3 +4365,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
   verifier's ruling.
 - **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
+
+## Ruling: the #359 rf1 coder's changed line in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, r2 verifier)
+- **What.** After tests commit cab03eb7, commit caf4b711 changes one line of `check_shop` in `stealth-check/t_abx.py`:
+  the `type` of 150 into Maximum price gains `--clear`. No other test line is removed or changed after cab03eb7,
+  nothing under `abx/tests` changes, and the branch has no merge commit
+  (`evidence/issues/359-shop-journey/r2-verifier/tests-changed.txt`).
+- **Ruling: accepted.** The changed line keeps every assertion of checks 258 to 261: the same 19 commands, the same
+  counts, the same end URL, the same request-log and actions.jsonl conditions. It drops the journey's exposure to
+  #412, an abx defect in `type` that this issue keeps out of scope and that #412 tracks with its own check. `--clear`
+  runs after the click and before the keys (`abx/abx/cli.py` `cmd_type`), so a spin-button step at the click is
+  removed before 150 is typed. With type's click forced onto the spin-up arrow in both journey runs, the page records
+  a change to 1 at the click and then 150, and checks 258 to 261 pass at 183fcb43
+  (`r2-verifier/forced-shop-head.txt`). The same forced click on the r1 head, without `--clear`, records 1150 and
+  fails check 258 (`r2-verifier/forced-shop-r1head.txt`).
+- **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.

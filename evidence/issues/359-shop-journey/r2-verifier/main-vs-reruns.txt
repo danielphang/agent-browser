@@ -1,0 +1,28 @@
+$ python3 compare.py it-main/results.json it-rerun1/results.json
+main {'PASS': 256, 'NOT-EXERCISED': 11}
+branch {'PASS': 259, 'NOT-EXERCISED': 11}
+DIFF main={} branch={'PASS': 1} :: shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and
+DIFF main={} branch={'PASS': 1} :: shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the
+DIFF main={} branch={'PASS': 1} :: shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show mor
+DIFF main={} branch={'PASS': 1} :: shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows,
+DIFF main={'PASS': 1} branch={} :: type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none),
+names that differ: 5
+$ python3 compare.py it-main/results.json it-rerun2/results.json
+main {'PASS': 256, 'NOT-EXERCISED': 11}
+branch {'PASS': 259, 'NOT-EXERCISED': 11}
+DIFF main={} branch={'PASS': 1} :: shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and
+DIFF main={} branch={'PASS': 1} :: shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the
+DIFF main={} branch={'PASS': 1} :: shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show mor
+DIFF main={} branch={'PASS': 1} :: shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows,
+DIFF main={'PASS': 1} branch={} :: type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none),
+names that differ: 5
+$ python3 compare.py it-main/results.json it-rerun3/results.json
+main {'PASS': 256, 'NOT-EXERCISED': 11}
+branch {'PASS': 258, 'NOT-EXERCISED': 11, 'FAIL': 1}
+DIFF main={} branch={'PASS': 1} :: shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and
+DIFF main={} branch={'PASS': 1} :: shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the
+DIFF main={} branch={'PASS': 1} :: shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show mor
+DIFF main={} branch={'PASS': 1} :: shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows,
+DIFF main={'PASS': 1} branch={} :: type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none),
+DIFF main={'PASS': 1} branch={'FAIL': 1} :: wait: tab the page opened during `wait --text` is adopted by the next command (#34)
+names that differ: 6
