@@ -4360,3 +4360,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `repro-main.txt` and `repro-branch.txt`: Noedit date, Noedit time, Noparts date, Unseen date, Clear date, Gone date
   and Shown date rows) and `r1-coder/red-hidden-field.txt`.
 - **Undo.** Revert the #312 squash commit.
+
+## #312: r1 verifier rules the two test_type.py docstring lines changed after the tests commit (2026-12-20, burn-down loop 5, lane A)
+- **What.** After tests commit `d9a47551`, `abx/tests/test_type.py` changes two lines: commit `24d7486d` rewrites the
+  docstring of `test_hidden_date_field_is_refused_as_hidden`, a case that `82d1f02b` added after the tests commit.
+  `stealth-check/t_abx.py` changes by none, and the branch has no merge commits. Against the tests commit the diff
+  adds 11 lines and removes none (`evidence/issues/312-date-field-no-part/r1-verifier/tests-untouched.txt`). Accepted.
+- **Why.** Only the docstring changes: "inside a box 0 px tall" becomes "0 px tall", and it now names its evidence.
+  `STYLE_JS` reads the field's own box, so a field inside a 0 px tall box is not hidden by it, and the new wording
+  matches the code. The case's setup and its two asserts are unchanged, and it passes at HEAD
+  (`r1-verifier/unit.txt`).
+- **Undo.** Revert the #312 squash commit.

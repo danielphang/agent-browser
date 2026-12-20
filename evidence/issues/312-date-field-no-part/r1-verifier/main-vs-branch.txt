@@ -1,0 +1,142 @@
+# #312 r1 verifier: main vs branch, 3 fresh loads per field; per run (exit, first line of type's output, value after, events the page saw)
+$ python3 summarize.py issue-repro/repro-main.txt issue-repro/repro-branch.txt edge/edge-main.txt edge/edge-branch.txt
+## repro-main.txt: main 72bf2f988d281864a52f2c0aff69db4c38d6d677: abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx (git archive origin/main); the r1 coder's repro.py and hidden-parts.html re-run by the r1 verifier; 3 fresh loads per case
+Noedit date
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+Noedit time
+   (0, 'ok', '10:05', '1 mousedown, 14 keydown')
+   (0, 'ok', '10:05', '1 mousedown, 14 keydown')
+   (0, 'ok', '10:05', '1 mousedown, 14 keydown')
+Noparts date
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+Unseen date
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+Clear date
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+   (0, 'ok', '162029-01-02', '1 mousedown, 13 keydown')
+   (0, 'ok', '162029-01-02', '1 mousedown, 13 keydown')
+Gone date
+   (1, 'error: not clickable (hidden)', '2027-01-02', 'events:')
+   (1, 'error: not clickable (hidden)', '2027-01-02', 'events:')
+   (1, 'error: not clickable (hidden)', '2027-01-02', 'events:')
+Shown date
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+## repro-branch.txt: branch 3eb7e9ecae376aca247dd1f9e91bdcd363eda077: abx from /Users/dphang/dev/agent-browser-wt/issue-312/abx; the r1 coder's repro.py and hidden-parts.html re-run by the r1 verifier; 3 fresh loads per case
+Noedit date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Noedit time
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '10:05', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '10:05', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '10:05', 'events:')
+Noparts date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Unseen date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Clear date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Gone date
+   (1, 'error: not clickable (hidden)', '2027-01-02', 'events:')
+   (1, 'error: not clickable (hidden)', '2027-01-02', 'events:')
+   (1, 'error: not clickable (hidden)', '2027-01-02', 'events:')
+Shown date
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+   (0, 'ok', '2029-02-16', '1 mousedown, 13 keydown')
+## edge-main.txt: main 72bf2f988d281864a52f2c0aff69db4c38d6d677: abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx (git archive origin/main); 3 fresh loads per case
+Wrap date
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 39 mousemove')
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 29 mousemove')
+Noedit month
+   (0, 'ok', '2027-01', 'events: 1 mousedown, 10 keydown, 44 mousemove')
+   (0, 'ok', '2027-01', 'events: 1 mousedown, 10 keydown, 20 mousemove')
+   (0, 'ok', '2027-01', 'events: 1 mousedown, 10 keydown, 26 mousemove')
+Noedit week
+   (0, 'ok', '2027-W02', 'events: 1 mousedown, 10 keydown, 29 mousemove')
+   (0, 'ok', '2027-W02', 'events: 1 mousedown, 10 keydown, 22 mousemove')
+   (0, 'ok', '2027-W02', 'events: 1 mousedown, 10 keydown, 21 mousemove')
+Noedit dtl
+   (0, 'ok', '2027-01-02T10:05', 'events: 1 mousedown, 25 keydown, 29 mousemove')
+   (0, 'ok', '2027-01-02T10:05', 'events: 1 mousedown, 25 keydown, 32 mousemove')
+   (0, 'ok', '2027-01-02T10:05', 'events: 1 mousedown, 25 keydown, 30 mousemove')
+Readonly date
+   (1, 'error: cannot type into <ref> (read-only input)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (read-only input)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (read-only input)', '2027-01-02', 'events:')
+Zerow date
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 42 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 24 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 24 mousemove')
+Faint date
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 28 mousemove')
+   (0, 'ok', '162029-01-02', 'events: 1 mousedown, 13 keydown, 25 mousemove')
+   (0, 'ok', '162029-01-02', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+Ink date
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 45 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 27 mousemove')
+Far date
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 81 mousemove')
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 26 mousemove')
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 21 mousemove')
+Framed date
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 64 mousemove')
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+   (0, 'ok', '2027-01-02', 'events: 1 mousedown, 13 keydown, 28 mousemove')
+## edge-branch.txt: branch 3eb7e9ecae376aca247dd1f9e91bdcd363eda077: abx from /Users/dphang/dev/agent-browser-wt/issue-312/abx; 3 fresh loads per case
+Wrap date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Noedit month
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01', 'events:')
+Noedit week
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-W02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-W02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-W02', 'events:')
+Noedit dtl
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02T10:05', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02T10:05', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02T10:05', 'events:')
+Readonly date
+   (1, 'error: cannot type into <ref> (read-only input)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (read-only input)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (read-only input)', '2027-01-02', 'events:')
+Zerow date
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 77 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 25 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 22 mousemove')
+Faint date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Ink date
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 44 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 27 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 24 mousemove')
+Far date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Framed date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
