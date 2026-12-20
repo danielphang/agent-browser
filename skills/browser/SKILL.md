@@ -70,7 +70,9 @@ Common page patterns:
   before you click anything on the page (tested only on a page just opened). Set each part with
   `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
-  pick the date in the calendar.
+  pick the date in the calendar. A field whose page hides all of its parts takes no typing either
+  (`cannot type into … (date or time field shows no part)`): `snapshot` and use the date picker or text field the
+  page shows for it (see Popup calendars).
 - **Popup calendars** (a date field that opens a grid of days when clicked): `abx click <field ref>`, then
   `abx snapshot`. Find the day by its full date: on a calendar whose cell shows `15`,
   `abx snapshot --find "February 15"` lists the day's cell, then its button indented under it:
@@ -270,7 +272,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
 - `abx type <eN> "<text>" [--clear] [--settle]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
-  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`). A `(button)` or
+  `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`),
+  `(date or time field shows no part)` (see Date fields). A `(button)` or
   `(link)` that opens a field, such as a search icon: `click` it, `snapshot`, then type into the textbox ref.
   If the click leaves focus where text cannot go, nothing is typed but the ref was clicked: `error: nothing typed
   (focus is on body)` or `(focus is on button)` — the ref was not the field; `snapshot` (the click may have opened or

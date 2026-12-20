@@ -4336,3 +4336,38 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/362-wizard-journey/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the five nits under #407.
+
+## #312: `type` refuses a date or time field whose page hides every part (2026-12-20, #312, burn-down loop 5, r1 coder)
+- **What.** When `STYLE_JS` calls every `role=spinbutton` part of a shown date or time `<input>` hidden, `type`
+  exits 1 with `cannot type into <ref> (date or time field shows no part)` before any mouse or key input. Two cases
+  keep main's path. A field the page hides as a whole still gets the click's `not clickable (hidden)`
+  (`test_hidden_date_field_is_refused_as_hidden`). A field whose user-agent tree lists no part keeps the click on its
+  box (`test_date_field_with_no_part_is_pressed_in_its_box_then_typed`, #283).
+- **Why.** On main, `Tab.first_part` fell back to the input, the click on its box focused no part, and the keys
+  changed nothing while abx printed `ok`. That held for `::-webkit-datetime-edit` with `display:none` and with
+  `visibility:hidden`, and for Month, Day and Year each with `display:none`, 3 of 3 runs each. The issue also offered
+  a check after typing that the value changed. That check would fail when the typed date equals the one the field
+  holds, and the month and datetime-local fix (#311, PR #406) adds a read-back of its own. The refusal sends no
+  input at all.
+- **Changed behaviour.** With `::-webkit-datetime-edit{opacity:0}`, the transparent parts still take a click. Main's
+  click on the box set the typed date in 1 of 3 runs and `162029-01-02` in 2 of 3, printing `ok` each time. The
+  branch refuses that field too: `STYLE_JS` calls a part at opacity 0.1 or less hidden, as `click` does for any
+  element.
+- **Not a tell.** No new CDP method and no page script. The refusal reads the `DATE_FIELD_JS`, `DOM.describeNode`
+  and `STYLE_JS` answers that `type` already gets on a date field (#283). When every part is hidden, it adds one
+  `STYLE_JS` call on the field itself in the abx isolated world.
+- **Evidence.** `evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt` (summary of
+  `repro-main.txt` and `repro-branch.txt`: Noedit date, Noedit time, Noparts date, Unseen date, Clear date, Gone date
+  and Shown date rows) and `r1-coder/red-hidden-field.txt`.
+- **Undo.** Revert the #312 squash commit.
+
+## #312: r1 verifier rules the two test_type.py docstring lines changed after the tests commit (2026-12-20, burn-down loop 5, lane A)
+- **What.** After tests commit `d9a47551`, `abx/tests/test_type.py` changes two lines: commit `24d7486d` rewrites the
+  docstring of `test_hidden_date_field_is_refused_as_hidden`, a case that `82d1f02b` added after the tests commit.
+  `stealth-check/t_abx.py` changes by none, and the branch has no merge commits. Against the tests commit the diff
+  adds 11 lines and removes none (`evidence/issues/312-date-field-no-part/r1-verifier/tests-untouched.txt`). Accepted.
+- **Why.** Only the docstring changes: "inside a box 0 px tall" becomes "0 px tall", and it now names its evidence.
+  `STYLE_JS` reads the field's own box, so a field inside a 0 px tall box is not hidden by it, and the new wording
+  matches the code. The case's setup and its two asserts are unchanged, and it passes at HEAD
+  (`r1-verifier/unit.txt`).
+- **Undo.** Revert the #312 squash commit.

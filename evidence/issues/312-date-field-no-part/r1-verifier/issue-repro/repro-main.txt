@@ -1,0 +1,2002 @@
+# main 72bf2f988d281864a52f2c0aff69db4c38d6d677: abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx (git archive origin/main); the r1 coder's repro.py and hidden-parts.html re-run by the r1 verifier; 3 fresh loads per case
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-312/evidence/issues/312-date-field-no-part/r1-coder/repro/repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx 3
+Sun Dec 20 01:11:59 PST 2026
+abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx git: (not a checkout)
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2]
+  - button "Show date picker Show date picker" [e39]
+- InputTime "Noedit time" = "10:05" [e13]
+  - button "Show time picker Show time picker" [e41]
+- Date "Noparts date" = "2027-01-02" [e3]
+  - StaticText "/" [e15]
+  - StaticText "/" [e16]
+  - button "Show date picker Show date picker" [e43]
+- Date "Unseen date" = "2027-01-02" [e4]
+  - button "Show date picker Show date picker" [e45]
+- Date "Clear date" = "2027-01-02" [e5]
+  - spinbutton "Month Month" = "1" [e101]
+  - StaticText "/" [e20]
+  - spinbutton "Day Day" = "2" [e103]
+  - StaticText "/" [e22]
+  - spinbutton "Year Year" = "2027" [e105]
+  - button "Show date picker Show date picker" [e47]
+- Date "Gone date" = "2027-01-02" [e6]
+  - spinbutton "Month Month" = "1" [e108]
+  - StaticText "/" [e26]
+  - spinbutton "Day Day" = "2" [e110]
+  - StaticText "/" [e28]
+  - spinbutton "Year Year" = "2027" [e112]
+  - button "Show date picker Show date picker" [e49]
+- Date "Shown date" = "2027-01-02" [e7]
+  - spinbutton "Month Month" = "1" [e115]
+  - StaticText "/" [e32]
+  - spinbutton "Day Day" = "2" [e117]
+  - StaticText "/" [e34]
+  - spinbutton "Year Year" = "2027" [e119]
+  - button "Show date picker Show date picker" [e51]
+- StaticText "events:" [e37]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2]
+  - button "Show date picker Show date picker" (focused) [e39]
+- InputTime "Noedit time" = "10:05" [e13]
+  - button "Show time picker Show time picker" [e41]
+- Date "Noparts date" = "2027-01-02" [e3]
+  - StaticText "/" [e15]
+  - StaticText "/" [e16]
+  - button "Show date picker Show date picker" [e43]
+- Date "Unseen date" = "2027-01-02" [e4]
+  - button "Show date picker Show date picker" [e45]
+- Date "Clear date" = "2027-01-02" [e5]
+  - spinbutton "Month Month" = "1" [e101]
+  - StaticText "/" [e20]
+  - spinbutton "Day Day" = "2" [e103]
+  - StaticText "/" [e22]
+  - spinbutton "Year Year" = "2027" [e105]
+  - button "Show date picker Show date picker" [e47]
+- Date "Gone date" = "2027-01-02" [e6]
+  - spinbutton "Month Month" = "1" [e108]
+  - StaticText "/" [e26]
+  - spinbutton "Day Day" = "2" [e110]
+  - StaticText "/" [e28]
+  - spinbutton "Year Year" = "2027" [e112]
+  - button "Show date picker Show date picker" [e49]
+- Date "Shown date" = "2027-01-02" [e7]
+  - spinbutton "Month Month" = "1" [e115]
+  - StaticText "/" [e32]
+  - spinbutton "Day Day" = "2" [e117]
+  - StaticText "/" [e34]
+  - spinbutton "Year Year" = "2027" [e119]
+  - button "Show date picker Show date picker" [e51]
+- StaticText "events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date" [e121]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e122]
+  - button "Show date picker Show date picker" [e157]
+- InputTime "Noedit time" = "10:05" [e131]
+  - button "Show time picker Show time picker" [e159]
+- Date "Noparts date" = "2027-01-02" [e123]
+  - StaticText "/" [e133]
+  - StaticText "/" [e134]
+  - button "Show date picker Show date picker" [e161]
+- Date "Unseen date" = "2027-01-02" [e124]
+  - button "Show date picker Show date picker" [e163]
+- Date "Clear date" = "2027-01-02" [e125]
+  - spinbutton "Month Month" = "1" [e219]
+  - StaticText "/" [e138]
+  - spinbutton "Day Day" = "2" [e221]
+  - StaticText "/" [e140]
+  - spinbutton "Year Year" = "2027" [e223]
+  - button "Show date picker Show date picker" [e165]
+- Date "Gone date" = "2027-01-02" [e126]
+  - spinbutton "Month Month" = "1" [e226]
+  - StaticText "/" [e144]
+  - spinbutton "Day Day" = "2" [e228]
+  - StaticText "/" [e146]
+  - spinbutton "Year Year" = "2027" [e230]
+  - button "Show date picker Show date picker" [e167]
+- Date "Shown date" = "2027-01-02" [e127]
+  - spinbutton "Month Month" = "1" [e233]
+  - StaticText "/" [e150]
+  - spinbutton "Day Day" = "2" [e235]
+  - StaticText "/" [e152]
+  - spinbutton "Year Year" = "2027" [e237]
+  - button "Show date picker Show date picker" [e169]
+- StaticText "events:" [e155]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e122 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e122]
+  - button "Show date picker Show date picker" (focused) [e157]
+- InputTime "Noedit time" = "10:05" [e131]
+  - button "Show time picker Show time picker" [e159]
+- Date "Noparts date" = "2027-01-02" [e123]
+  - StaticText "/" [e133]
+  - StaticText "/" [e134]
+  - button "Show date picker Show date picker" [e161]
+- Date "Unseen date" = "2027-01-02" [e124]
+  - button "Show date picker Show date picker" [e163]
+- Date "Clear date" = "2027-01-02" [e125]
+  - spinbutton "Month Month" = "1" [e219]
+  - StaticText "/" [e138]
+  - spinbutton "Day Day" = "2" [e221]
+  - StaticText "/" [e140]
+  - spinbutton "Year Year" = "2027" [e223]
+  - button "Show date picker Show date picker" [e165]
+- Date "Gone date" = "2027-01-02" [e126]
+  - spinbutton "Month Month" = "1" [e226]
+  - StaticText "/" [e144]
+  - spinbutton "Day Day" = "2" [e228]
+  - StaticText "/" [e146]
+  - spinbutton "Year Year" = "2027" [e230]
+  - button "Show date picker Show date picker" [e167]
+- Date "Shown date" = "2027-01-02" [e127]
+  - spinbutton "Month Month" = "1" [e233]
+  - StaticText "/" [e150]
+  - spinbutton "Day Day" = "2" [e235]
+  - StaticText "/" [e152]
+  - spinbutton "Year Year" = "2027" [e237]
+  - button "Show date picker Show date picker" [e169]
+- StaticText "events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date" [e239]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e240]
+  - button "Show date picker Show date picker" [e275]
+- InputTime "Noedit time" = "10:05" [e249]
+  - button "Show time picker Show time picker" [e277]
+- Date "Noparts date" = "2027-01-02" [e241]
+  - StaticText "/" [e251]
+  - StaticText "/" [e252]
+  - button "Show date picker Show date picker" [e279]
+- Date "Unseen date" = "2027-01-02" [e242]
+  - button "Show date picker Show date picker" [e281]
+- Date "Clear date" = "2027-01-02" [e243]
+  - spinbutton "Month Month" = "1" [e337]
+  - StaticText "/" [e256]
+  - spinbutton "Day Day" = "2" [e339]
+  - StaticText "/" [e258]
+  - spinbutton "Year Year" = "2027" [e341]
+  - button "Show date picker Show date picker" [e283]
+- Date "Gone date" = "2027-01-02" [e244]
+  - spinbutton "Month Month" = "1" [e344]
+  - StaticText "/" [e262]
+  - spinbutton "Day Day" = "2" [e346]
+  - StaticText "/" [e264]
+  - spinbutton "Year Year" = "2027" [e348]
+  - button "Show date picker Show date picker" [e285]
+- Date "Shown date" = "2027-01-02" [e245]
+  - spinbutton "Month Month" = "1" [e351]
+  - StaticText "/" [e268]
+  - spinbutton "Day Day" = "2" [e353]
+  - StaticText "/" [e270]
+  - spinbutton "Year Year" = "2027" [e355]
+  - button "Show date picker Show date picker" [e287]
+- StaticText "events:" [e273]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e240 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e240]
+  - button "Show date picker Show date picker" (focused) [e275]
+- InputTime "Noedit time" = "10:05" [e249]
+  - button "Show time picker Show time picker" [e277]
+- Date "Noparts date" = "2027-01-02" [e241]
+  - StaticText "/" [e251]
+  - StaticText "/" [e252]
+  - button "Show date picker Show date picker" [e279]
+- Date "Unseen date" = "2027-01-02" [e242]
+  - button "Show date picker Show date picker" [e281]
+- Date "Clear date" = "2027-01-02" [e243]
+  - spinbutton "Month Month" = "1" [e337]
+  - StaticText "/" [e256]
+  - spinbutton "Day Day" = "2" [e339]
+  - StaticText "/" [e258]
+  - spinbutton "Year Year" = "2027" [e341]
+  - button "Show date picker Show date picker" [e283]
+- Date "Gone date" = "2027-01-02" [e244]
+  - spinbutton "Month Month" = "1" [e344]
+  - StaticText "/" [e262]
+  - spinbutton "Day Day" = "2" [e346]
+  - StaticText "/" [e264]
+  - spinbutton "Year Year" = "2027" [e348]
+  - button "Show date picker Show date picker" [e285]
+- Date "Shown date" = "2027-01-02" [e245]
+  - spinbutton "Month Month" = "1" [e351]
+  - StaticText "/" [e268]
+  - spinbutton "Day Day" = "2" [e353]
+  - StaticText "/" [e270]
+  - spinbutton "Year Year" = "2027" [e355]
+  - button "Show date picker Show date picker" [e287]
+- StaticText "events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date" [e357]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e358]
+  - button "Show date picker Show date picker" [e393]
+- InputTime "Noedit time" = "10:05" [e367]
+  - button "Show time picker Show time picker" [e395]
+- Date "Noparts date" = "2027-01-02" [e359]
+  - StaticText "/" [e369]
+  - StaticText "/" [e370]
+  - button "Show date picker Show date picker" [e397]
+- Date "Unseen date" = "2027-01-02" [e360]
+  - button "Show date picker Show date picker" [e399]
+- Date "Clear date" = "2027-01-02" [e361]
+  - spinbutton "Month Month" = "1" [e455]
+  - StaticText "/" [e374]
+  - spinbutton "Day Day" = "2" [e457]
+  - StaticText "/" [e376]
+  - spinbutton "Year Year" = "2027" [e459]
+  - button "Show date picker Show date picker" [e401]
+- Date "Gone date" = "2027-01-02" [e362]
+  - spinbutton "Month Month" = "1" [e462]
+  - StaticText "/" [e380]
+  - spinbutton "Day Day" = "2" [e464]
+  - StaticText "/" [e382]
+  - spinbutton "Year Year" = "2027" [e466]
+  - button "Show date picker Show date picker" [e403]
+- Date "Shown date" = "2027-01-02" [e363]
+  - spinbutton "Month Month" = "1" [e469]
+  - StaticText "/" [e386]
+  - spinbutton "Day Day" = "2" [e471]
+  - StaticText "/" [e388]
+  - spinbutton "Year Year" = "2027" [e473]
+  - button "Show date picker Show date picker" [e405]
+- StaticText "events:" [e391]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e367 11:30 PM --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e358]
+  - button "Show date picker Show date picker" [e393]
+- InputTime "Noedit time" = "10:05" [e367]
+  - button "Show time picker Show time picker" (focused) [e395]
+- Date "Noparts date" = "2027-01-02" [e359]
+  - StaticText "/" [e369]
+  - StaticText "/" [e370]
+  - button "Show date picker Show date picker" [e397]
+- Date "Unseen date" = "2027-01-02" [e360]
+  - button "Show date picker Show date picker" [e399]
+- Date "Clear date" = "2027-01-02" [e361]
+  - spinbutton "Month Month" = "1" [e455]
+  - StaticText "/" [e374]
+  - spinbutton "Day Day" = "2" [e457]
+  - StaticText "/" [e376]
+  - spinbutton "Year Year" = "2027" [e459]
+  - button "Show date picker Show date picker" [e401]
+- Date "Gone date" = "2027-01-02" [e362]
+  - spinbutton "Month Month" = "1" [e462]
+  - StaticText "/" [e380]
+  - spinbutton "Day Day" = "2" [e464]
+  - StaticText "/" [e382]
+  - spinbutton "Year Year" = "2027" [e466]
+  - button "Show date picker Show date picker" [e403]
+- Date "Shown date" = "2027-01-02" [e363]
+  - spinbutton "Month Month" = "1" [e469]
+  - StaticText "/" [e386]
+  - spinbutton "Day Day" = "2" [e471]
+  - StaticText "/" [e388]
+  - spinbutton "Year Year" = "2027" [e473]
+  - button "Show date picker Show date picker" [e405]
+- StaticText "events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time" [e475]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e476]
+  - button "Show date picker Show date picker" [e511]
+- InputTime "Noedit time" = "10:05" [e485]
+  - button "Show time picker Show time picker" [e513]
+- Date "Noparts date" = "2027-01-02" [e477]
+  - StaticText "/" [e487]
+  - StaticText "/" [e488]
+  - button "Show date picker Show date picker" [e515]
+- Date "Unseen date" = "2027-01-02" [e478]
+  - button "Show date picker Show date picker" [e517]
+- Date "Clear date" = "2027-01-02" [e479]
+  - spinbutton "Month Month" = "1" [e573]
+  - StaticText "/" [e492]
+  - spinbutton "Day Day" = "2" [e575]
+  - StaticText "/" [e494]
+  - spinbutton "Year Year" = "2027" [e577]
+  - button "Show date picker Show date picker" [e519]
+- Date "Gone date" = "2027-01-02" [e480]
+  - spinbutton "Month Month" = "1" [e580]
+  - StaticText "/" [e498]
+  - spinbutton "Day Day" = "2" [e582]
+  - StaticText "/" [e500]
+  - spinbutton "Year Year" = "2027" [e584]
+  - button "Show date picker Show date picker" [e521]
+- Date "Shown date" = "2027-01-02" [e481]
+  - spinbutton "Month Month" = "1" [e587]
+  - StaticText "/" [e504]
+  - spinbutton "Day Day" = "2" [e589]
+  - StaticText "/" [e506]
+  - spinbutton "Year Year" = "2027" [e591]
+  - button "Show date picker Show date picker" [e523]
+- StaticText "events:" [e509]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e485 11:30 PM --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e476]
+  - button "Show date picker Show date picker" [e511]
+- InputTime "Noedit time" = "10:05" [e485]
+  - button "Show time picker Show time picker" (focused) [e513]
+- Date "Noparts date" = "2027-01-02" [e477]
+  - StaticText "/" [e487]
+  - StaticText "/" [e488]
+  - button "Show date picker Show date picker" [e515]
+- Date "Unseen date" = "2027-01-02" [e478]
+  - button "Show date picker Show date picker" [e517]
+- Date "Clear date" = "2027-01-02" [e479]
+  - spinbutton "Month Month" = "1" [e573]
+  - StaticText "/" [e492]
+  - spinbutton "Day Day" = "2" [e575]
+  - StaticText "/" [e494]
+  - spinbutton "Year Year" = "2027" [e577]
+  - button "Show date picker Show date picker" [e519]
+- Date "Gone date" = "2027-01-02" [e480]
+  - spinbutton "Month Month" = "1" [e580]
+  - StaticText "/" [e498]
+  - spinbutton "Day Day" = "2" [e582]
+  - StaticText "/" [e500]
+  - spinbutton "Year Year" = "2027" [e584]
+  - button "Show date picker Show date picker" [e521]
+- Date "Shown date" = "2027-01-02" [e481]
+  - spinbutton "Month Month" = "1" [e587]
+  - StaticText "/" [e504]
+  - spinbutton "Day Day" = "2" [e589]
+  - StaticText "/" [e506]
+  - spinbutton "Year Year" = "2027" [e591]
+  - button "Show date picker Show date picker" [e523]
+- StaticText "events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time" [e593]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e594]
+  - button "Show date picker Show date picker" [e629]
+- InputTime "Noedit time" = "10:05" [e603]
+  - button "Show time picker Show time picker" [e631]
+- Date "Noparts date" = "2027-01-02" [e595]
+  - StaticText "/" [e605]
+  - StaticText "/" [e606]
+  - button "Show date picker Show date picker" [e633]
+- Date "Unseen date" = "2027-01-02" [e596]
+  - button "Show date picker Show date picker" [e635]
+- Date "Clear date" = "2027-01-02" [e597]
+  - spinbutton "Month Month" = "1" [e691]
+  - StaticText "/" [e610]
+  - spinbutton "Day Day" = "2" [e693]
+  - StaticText "/" [e612]
+  - spinbutton "Year Year" = "2027" [e695]
+  - button "Show date picker Show date picker" [e637]
+- Date "Gone date" = "2027-01-02" [e598]
+  - spinbutton "Month Month" = "1" [e698]
+  - StaticText "/" [e616]
+  - spinbutton "Day Day" = "2" [e700]
+  - StaticText "/" [e618]
+  - spinbutton "Year Year" = "2027" [e702]
+  - button "Show date picker Show date picker" [e639]
+- Date "Shown date" = "2027-01-02" [e599]
+  - spinbutton "Month Month" = "1" [e705]
+  - StaticText "/" [e622]
+  - spinbutton "Day Day" = "2" [e707]
+  - StaticText "/" [e624]
+  - spinbutton "Year Year" = "2027" [e709]
+  - button "Show date picker Show date picker" [e641]
+- StaticText "events:" [e627]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e603 11:30 PM --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e594]
+  - button "Show date picker Show date picker" [e629]
+- InputTime "Noedit time" = "10:05" [e603]
+  - button "Show time picker Show time picker" (focused) [e631]
+- Date "Noparts date" = "2027-01-02" [e595]
+  - StaticText "/" [e605]
+  - StaticText "/" [e606]
+  - button "Show date picker Show date picker" [e633]
+- Date "Unseen date" = "2027-01-02" [e596]
+  - button "Show date picker Show date picker" [e635]
+- Date "Clear date" = "2027-01-02" [e597]
+  - spinbutton "Month Month" = "1" [e691]
+  - StaticText "/" [e610]
+  - spinbutton "Day Day" = "2" [e693]
+  - StaticText "/" [e612]
+  - spinbutton "Year Year" = "2027" [e695]
+  - button "Show date picker Show date picker" [e637]
+- Date "Gone date" = "2027-01-02" [e598]
+  - spinbutton "Month Month" = "1" [e698]
+  - StaticText "/" [e616]
+  - spinbutton "Day Day" = "2" [e700]
+  - StaticText "/" [e618]
+  - spinbutton "Year Year" = "2027" [e702]
+  - button "Show date picker Show date picker" [e639]
+- Date "Shown date" = "2027-01-02" [e599]
+  - spinbutton "Month Month" = "1" [e705]
+  - StaticText "/" [e622]
+  - spinbutton "Day Day" = "2" [e707]
+  - StaticText "/" [e624]
+  - spinbutton "Year Year" = "2027" [e709]
+  - button "Show date picker Show date picker" [e641]
+- StaticText "events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time" [e711]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e712]
+  - button "Show date picker Show date picker" [e747]
+- InputTime "Noedit time" = "10:05" [e721]
+  - button "Show time picker Show time picker" [e749]
+- Date "Noparts date" = "2027-01-02" [e713]
+  - StaticText "/" [e723]
+  - StaticText "/" [e724]
+  - button "Show date picker Show date picker" [e751]
+- Date "Unseen date" = "2027-01-02" [e714]
+  - button "Show date picker Show date picker" [e753]
+- Date "Clear date" = "2027-01-02" [e715]
+  - spinbutton "Month Month" = "1" [e809]
+  - StaticText "/" [e728]
+  - spinbutton "Day Day" = "2" [e811]
+  - StaticText "/" [e730]
+  - spinbutton "Year Year" = "2027" [e813]
+  - button "Show date picker Show date picker" [e755]
+- Date "Gone date" = "2027-01-02" [e716]
+  - spinbutton "Month Month" = "1" [e816]
+  - StaticText "/" [e734]
+  - spinbutton "Day Day" = "2" [e818]
+  - StaticText "/" [e736]
+  - spinbutton "Year Year" = "2027" [e820]
+  - button "Show date picker Show date picker" [e757]
+- Date "Shown date" = "2027-01-02" [e717]
+  - spinbutton "Month Month" = "1" [e823]
+  - StaticText "/" [e740]
+  - spinbutton "Day Day" = "2" [e825]
+  - StaticText "/" [e742]
+  - spinbutton "Year Year" = "2027" [e827]
+  - button "Show date picker Show date picker" [e759]
+- StaticText "events:" [e745]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e713 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e712]
+  - button "Show date picker Show date picker" [e747]
+- InputTime "Noedit time" = "10:05" [e721]
+  - button "Show time picker Show time picker" [e749]
+- Date "Noparts date" = "2027-01-02" (focused) [e713]
+  - StaticText "/" [e723]
+  - StaticText "/" [e724]
+  - button "Show date picker Show date picker" [e751]
+- Date "Unseen date" = "2027-01-02" [e714]
+  - button "Show date picker Show date picker" [e753]
+- Date "Clear date" = "2027-01-02" [e715]
+  - spinbutton "Month Month" = "1" [e809]
+  - StaticText "/" [e728]
+  - spinbutton "Day Day" = "2" [e811]
+  - StaticText "/" [e730]
+  - spinbutton "Year Year" = "2027" [e813]
+  - button "Show date picker Show date picker" [e755]
+- Date "Gone date" = "2027-01-02" [e716]
+  - spinbutton "Month Month" = "1" [e816]
+  - StaticText "/" [e734]
+  - spinbutton "Day Day" = "2" [e818]
+  - StaticText "/" [e736]
+  - spinbutton "Year Year" = "2027" [e820]
+  - button "Show date picker Show date picker" [e757]
+- Date "Shown date" = "2027-01-02" [e717]
+  - spinbutton "Month Month" = "1" [e823]
+  - StaticText "/" [e740]
+  - spinbutton "Day Day" = "2" [e825]
+  - StaticText "/" [e742]
+  - spinbutton "Year Year" = "2027" [e827]
+  - button "Show date picker Show date picker" [e759]
+- StaticText "events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date" [e829]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e830]
+  - button "Show date picker Show date picker" [e865]
+- InputTime "Noedit time" = "10:05" [e839]
+  - button "Show time picker Show time picker" [e867]
+- Date "Noparts date" = "2027-01-02" [e831]
+  - StaticText "/" [e841]
+  - StaticText "/" [e842]
+  - button "Show date picker Show date picker" [e869]
+- Date "Unseen date" = "2027-01-02" [e832]
+  - button "Show date picker Show date picker" [e871]
+- Date "Clear date" = "2027-01-02" [e833]
+  - spinbutton "Month Month" = "1" [e927]
+  - StaticText "/" [e846]
+  - spinbutton "Day Day" = "2" [e929]
+  - StaticText "/" [e848]
+  - spinbutton "Year Year" = "2027" [e931]
+  - button "Show date picker Show date picker" [e873]
+- Date "Gone date" = "2027-01-02" [e834]
+  - spinbutton "Month Month" = "1" [e934]
+  - StaticText "/" [e852]
+  - spinbutton "Day Day" = "2" [e936]
+  - StaticText "/" [e854]
+  - spinbutton "Year Year" = "2027" [e938]
+  - button "Show date picker Show date picker" [e875]
+- Date "Shown date" = "2027-01-02" [e835]
+  - spinbutton "Month Month" = "1" [e941]
+  - StaticText "/" [e858]
+  - spinbutton "Day Day" = "2" [e943]
+  - StaticText "/" [e860]
+  - spinbutton "Year Year" = "2027" [e945]
+  - button "Show date picker Show date picker" [e877]
+- StaticText "events:" [e863]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e831 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e830]
+  - button "Show date picker Show date picker" [e865]
+- InputTime "Noedit time" = "10:05" [e839]
+  - button "Show time picker Show time picker" [e867]
+- Date "Noparts date" = "2027-01-02" (focused) [e831]
+  - StaticText "/" [e841]
+  - StaticText "/" [e842]
+  - button "Show date picker Show date picker" [e869]
+- Date "Unseen date" = "2027-01-02" [e832]
+  - button "Show date picker Show date picker" [e871]
+- Date "Clear date" = "2027-01-02" [e833]
+  - spinbutton "Month Month" = "1" [e927]
+  - StaticText "/" [e846]
+  - spinbutton "Day Day" = "2" [e929]
+  - StaticText "/" [e848]
+  - spinbutton "Year Year" = "2027" [e931]
+  - button "Show date picker Show date picker" [e873]
+- Date "Gone date" = "2027-01-02" [e834]
+  - spinbutton "Month Month" = "1" [e934]
+  - StaticText "/" [e852]
+  - spinbutton "Day Day" = "2" [e936]
+  - StaticText "/" [e854]
+  - spinbutton "Year Year" = "2027" [e938]
+  - button "Show date picker Show date picker" [e875]
+- Date "Shown date" = "2027-01-02" [e835]
+  - spinbutton "Month Month" = "1" [e941]
+  - StaticText "/" [e858]
+  - spinbutton "Day Day" = "2" [e943]
+  - StaticText "/" [e860]
+  - spinbutton "Year Year" = "2027" [e945]
+  - button "Show date picker Show date picker" [e877]
+- StaticText "events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date" [e947]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e948]
+  - button "Show date picker Show date picker" [e983]
+- InputTime "Noedit time" = "10:05" [e957]
+  - button "Show time picker Show time picker" [e985]
+- Date "Noparts date" = "2027-01-02" [e949]
+  - StaticText "/" [e959]
+  - StaticText "/" [e960]
+  - button "Show date picker Show date picker" [e987]
+- Date "Unseen date" = "2027-01-02" [e950]
+  - button "Show date picker Show date picker" [e989]
+- Date "Clear date" = "2027-01-02" [e951]
+  - spinbutton "Month Month" = "1" [e1045]
+  - StaticText "/" [e964]
+  - spinbutton "Day Day" = "2" [e1047]
+  - StaticText "/" [e966]
+  - spinbutton "Year Year" = "2027" [e1049]
+  - button "Show date picker Show date picker" [e991]
+- Date "Gone date" = "2027-01-02" [e952]
+  - spinbutton "Month Month" = "1" [e1052]
+  - StaticText "/" [e970]
+  - spinbutton "Day Day" = "2" [e1054]
+  - StaticText "/" [e972]
+  - spinbutton "Year Year" = "2027" [e1056]
+  - button "Show date picker Show date picker" [e993]
+- Date "Shown date" = "2027-01-02" [e953]
+  - spinbutton "Month Month" = "1" [e1059]
+  - StaticText "/" [e976]
+  - spinbutton "Day Day" = "2" [e1061]
+  - StaticText "/" [e978]
+  - spinbutton "Year Year" = "2027" [e1063]
+  - button "Show date picker Show date picker" [e995]
+- StaticText "events:" [e981]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e949 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e948]
+  - button "Show date picker Show date picker" [e983]
+- InputTime "Noedit time" = "10:05" [e957]
+  - button "Show time picker Show time picker" [e985]
+- Date "Noparts date" = "2027-01-02" (focused) [e949]
+  - StaticText "/" [e959]
+  - StaticText "/" [e960]
+  - button "Show date picker Show date picker" [e987]
+- Date "Unseen date" = "2027-01-02" [e950]
+  - button "Show date picker Show date picker" [e989]
+- Date "Clear date" = "2027-01-02" [e951]
+  - spinbutton "Month Month" = "1" [e1045]
+  - StaticText "/" [e964]
+  - spinbutton "Day Day" = "2" [e1047]
+  - StaticText "/" [e966]
+  - spinbutton "Year Year" = "2027" [e1049]
+  - button "Show date picker Show date picker" [e991]
+- Date "Gone date" = "2027-01-02" [e952]
+  - spinbutton "Month Month" = "1" [e1052]
+  - StaticText "/" [e970]
+  - spinbutton "Day Day" = "2" [e1054]
+  - StaticText "/" [e972]
+  - spinbutton "Year Year" = "2027" [e1056]
+  - button "Show date picker Show date picker" [e993]
+- Date "Shown date" = "2027-01-02" [e953]
+  - spinbutton "Month Month" = "1" [e1059]
+  - StaticText "/" [e976]
+  - spinbutton "Day Day" = "2" [e1061]
+  - StaticText "/" [e978]
+  - spinbutton "Year Year" = "2027" [e1063]
+  - button "Show date picker Show date picker" [e995]
+- StaticText "events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date" [e1065]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1066]
+  - button "Show date picker Show date picker" [e1101]
+- InputTime "Noedit time" = "10:05" [e1075]
+  - button "Show time picker Show time picker" [e1103]
+- Date "Noparts date" = "2027-01-02" [e1067]
+  - StaticText "/" [e1077]
+  - StaticText "/" [e1078]
+  - button "Show date picker Show date picker" [e1105]
+- Date "Unseen date" = "2027-01-02" [e1068]
+  - button "Show date picker Show date picker" [e1107]
+- Date "Clear date" = "2027-01-02" [e1069]
+  - spinbutton "Month Month" = "1" [e1163]
+  - StaticText "/" [e1082]
+  - spinbutton "Day Day" = "2" [e1165]
+  - StaticText "/" [e1084]
+  - spinbutton "Year Year" = "2027" [e1167]
+  - button "Show date picker Show date picker" [e1109]
+- Date "Gone date" = "2027-01-02" [e1070]
+  - spinbutton "Month Month" = "1" [e1170]
+  - StaticText "/" [e1088]
+  - spinbutton "Day Day" = "2" [e1172]
+  - StaticText "/" [e1090]
+  - spinbutton "Year Year" = "2027" [e1174]
+  - button "Show date picker Show date picker" [e1111]
+- Date "Shown date" = "2027-01-02" [e1071]
+  - spinbutton "Month Month" = "1" [e1177]
+  - StaticText "/" [e1094]
+  - spinbutton "Day Day" = "2" [e1179]
+  - StaticText "/" [e1096]
+  - spinbutton "Year Year" = "2027" [e1181]
+  - button "Show date picker Show date picker" [e1113]
+- StaticText "events:" [e1099]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1068 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1066]
+  - button "Show date picker Show date picker" [e1101]
+- InputTime "Noedit time" = "10:05" [e1075]
+  - button "Show time picker Show time picker" [e1103]
+- Date "Noparts date" = "2027-01-02" [e1067]
+  - StaticText "/" [e1077]
+  - StaticText "/" [e1078]
+  - button "Show date picker Show date picker" [e1105]
+- Date "Unseen date" = "2027-01-02" (focused) [e1068]
+  - button "Show date picker Show date picker" [e1107]
+- Date "Clear date" = "2027-01-02" [e1069]
+  - spinbutton "Month Month" = "1" [e1163]
+  - StaticText "/" [e1082]
+  - spinbutton "Day Day" = "2" [e1165]
+  - StaticText "/" [e1084]
+  - spinbutton "Year Year" = "2027" [e1167]
+  - button "Show date picker Show date picker" [e1109]
+- Date "Gone date" = "2027-01-02" [e1070]
+  - spinbutton "Month Month" = "1" [e1170]
+  - StaticText "/" [e1088]
+  - spinbutton "Day Day" = "2" [e1172]
+  - StaticText "/" [e1090]
+  - spinbutton "Year Year" = "2027" [e1174]
+  - button "Show date picker Show date picker" [e1111]
+- Date "Shown date" = "2027-01-02" [e1071]
+  - spinbutton "Month Month" = "1" [e1177]
+  - StaticText "/" [e1094]
+  - spinbutton "Day Day" = "2" [e1179]
+  - StaticText "/" [e1096]
+  - spinbutton "Year Year" = "2027" [e1181]
+  - button "Show date picker Show date picker" [e1113]
+- StaticText "events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date" [e1183]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1184]
+  - button "Show date picker Show date picker" [e1219]
+- InputTime "Noedit time" = "10:05" [e1193]
+  - button "Show time picker Show time picker" [e1221]
+- Date "Noparts date" = "2027-01-02" [e1185]
+  - StaticText "/" [e1195]
+  - StaticText "/" [e1196]
+  - button "Show date picker Show date picker" [e1223]
+- Date "Unseen date" = "2027-01-02" [e1186]
+  - button "Show date picker Show date picker" [e1225]
+- Date "Clear date" = "2027-01-02" [e1187]
+  - spinbutton "Month Month" = "1" [e1281]
+  - StaticText "/" [e1200]
+  - spinbutton "Day Day" = "2" [e1283]
+  - StaticText "/" [e1202]
+  - spinbutton "Year Year" = "2027" [e1285]
+  - button "Show date picker Show date picker" [e1227]
+- Date "Gone date" = "2027-01-02" [e1188]
+  - spinbutton "Month Month" = "1" [e1288]
+  - StaticText "/" [e1206]
+  - spinbutton "Day Day" = "2" [e1290]
+  - StaticText "/" [e1208]
+  - spinbutton "Year Year" = "2027" [e1292]
+  - button "Show date picker Show date picker" [e1229]
+- Date "Shown date" = "2027-01-02" [e1189]
+  - spinbutton "Month Month" = "1" [e1295]
+  - StaticText "/" [e1212]
+  - spinbutton "Day Day" = "2" [e1297]
+  - StaticText "/" [e1214]
+  - spinbutton "Year Year" = "2027" [e1299]
+  - button "Show date picker Show date picker" [e1231]
+- StaticText "events:" [e1217]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1186 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1184]
+  - button "Show date picker Show date picker" [e1219]
+- InputTime "Noedit time" = "10:05" [e1193]
+  - button "Show time picker Show time picker" [e1221]
+- Date "Noparts date" = "2027-01-02" [e1185]
+  - StaticText "/" [e1195]
+  - StaticText "/" [e1196]
+  - button "Show date picker Show date picker" [e1223]
+- Date "Unseen date" = "2027-01-02" (focused) [e1186]
+  - button "Show date picker Show date picker" [e1225]
+- Date "Clear date" = "2027-01-02" [e1187]
+  - spinbutton "Month Month" = "1" [e1281]
+  - StaticText "/" [e1200]
+  - spinbutton "Day Day" = "2" [e1283]
+  - StaticText "/" [e1202]
+  - spinbutton "Year Year" = "2027" [e1285]
+  - button "Show date picker Show date picker" [e1227]
+- Date "Gone date" = "2027-01-02" [e1188]
+  - spinbutton "Month Month" = "1" [e1288]
+  - StaticText "/" [e1206]
+  - spinbutton "Day Day" = "2" [e1290]
+  - StaticText "/" [e1208]
+  - spinbutton "Year Year" = "2027" [e1292]
+  - button "Show date picker Show date picker" [e1229]
+- Date "Shown date" = "2027-01-02" [e1189]
+  - spinbutton "Month Month" = "1" [e1295]
+  - StaticText "/" [e1212]
+  - spinbutton "Day Day" = "2" [e1297]
+  - StaticText "/" [e1214]
+  - spinbutton "Year Year" = "2027" [e1299]
+  - button "Show date picker Show date picker" [e1231]
+- StaticText "events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date" [e1301]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1302]
+  - button "Show date picker Show date picker" [e1337]
+- InputTime "Noedit time" = "10:05" [e1311]
+  - button "Show time picker Show time picker" [e1339]
+- Date "Noparts date" = "2027-01-02" [e1303]
+  - StaticText "/" [e1313]
+  - StaticText "/" [e1314]
+  - button "Show date picker Show date picker" [e1341]
+- Date "Unseen date" = "2027-01-02" [e1304]
+  - button "Show date picker Show date picker" [e1343]
+- Date "Clear date" = "2027-01-02" [e1305]
+  - spinbutton "Month Month" = "1" [e1399]
+  - StaticText "/" [e1318]
+  - spinbutton "Day Day" = "2" [e1401]
+  - StaticText "/" [e1320]
+  - spinbutton "Year Year" = "2027" [e1403]
+  - button "Show date picker Show date picker" [e1345]
+- Date "Gone date" = "2027-01-02" [e1306]
+  - spinbutton "Month Month" = "1" [e1406]
+  - StaticText "/" [e1324]
+  - spinbutton "Day Day" = "2" [e1408]
+  - StaticText "/" [e1326]
+  - spinbutton "Year Year" = "2027" [e1410]
+  - button "Show date picker Show date picker" [e1347]
+- Date "Shown date" = "2027-01-02" [e1307]
+  - spinbutton "Month Month" = "1" [e1413]
+  - StaticText "/" [e1330]
+  - spinbutton "Day Day" = "2" [e1415]
+  - StaticText "/" [e1332]
+  - spinbutton "Year Year" = "2027" [e1417]
+  - button "Show date picker Show date picker" [e1349]
+- StaticText "events:" [e1335]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1304 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1302]
+  - button "Show date picker Show date picker" [e1337]
+- InputTime "Noedit time" = "10:05" [e1311]
+  - button "Show time picker Show time picker" [e1339]
+- Date "Noparts date" = "2027-01-02" [e1303]
+  - StaticText "/" [e1313]
+  - StaticText "/" [e1314]
+  - button "Show date picker Show date picker" [e1341]
+- Date "Unseen date" = "2027-01-02" (focused) [e1304]
+  - button "Show date picker Show date picker" [e1343]
+- Date "Clear date" = "2027-01-02" [e1305]
+  - spinbutton "Month Month" = "1" [e1399]
+  - StaticText "/" [e1318]
+  - spinbutton "Day Day" = "2" [e1401]
+  - StaticText "/" [e1320]
+  - spinbutton "Year Year" = "2027" [e1403]
+  - button "Show date picker Show date picker" [e1345]
+- Date "Gone date" = "2027-01-02" [e1306]
+  - spinbutton "Month Month" = "1" [e1406]
+  - StaticText "/" [e1324]
+  - spinbutton "Day Day" = "2" [e1408]
+  - StaticText "/" [e1326]
+  - spinbutton "Year Year" = "2027" [e1410]
+  - button "Show date picker Show date picker" [e1347]
+- Date "Shown date" = "2027-01-02" [e1307]
+  - spinbutton "Month Month" = "1" [e1413]
+  - StaticText "/" [e1330]
+  - spinbutton "Day Day" = "2" [e1415]
+  - StaticText "/" [e1332]
+  - spinbutton "Year Year" = "2027" [e1417]
+  - button "Show date picker Show date picker" [e1349]
+- StaticText "events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date" [e1419]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1420]
+  - button "Show date picker Show date picker" [e1455]
+- InputTime "Noedit time" = "10:05" [e1429]
+  - button "Show time picker Show time picker" [e1457]
+- Date "Noparts date" = "2027-01-02" [e1421]
+  - StaticText "/" [e1431]
+  - StaticText "/" [e1432]
+  - button "Show date picker Show date picker" [e1459]
+- Date "Unseen date" = "2027-01-02" [e1422]
+  - button "Show date picker Show date picker" [e1461]
+- Date "Clear date" = "2027-01-02" [e1423]
+  - spinbutton "Month Month" = "1" [e1517]
+  - StaticText "/" [e1436]
+  - spinbutton "Day Day" = "2" [e1519]
+  - StaticText "/" [e1438]
+  - spinbutton "Year Year" = "2027" [e1521]
+  - button "Show date picker Show date picker" [e1463]
+- Date "Gone date" = "2027-01-02" [e1424]
+  - spinbutton "Month Month" = "1" [e1524]
+  - StaticText "/" [e1442]
+  - spinbutton "Day Day" = "2" [e1526]
+  - StaticText "/" [e1444]
+  - spinbutton "Year Year" = "2027" [e1528]
+  - button "Show date picker Show date picker" [e1465]
+- Date "Shown date" = "2027-01-02" [e1425]
+  - spinbutton "Month Month" = "1" [e1531]
+  - StaticText "/" [e1448]
+  - spinbutton "Day Day" = "2" [e1533]
+  - StaticText "/" [e1450]
+  - spinbutton "Year Year" = "2027" [e1535]
+  - button "Show date picker Show date picker" [e1467]
+- StaticText "events:" [e1453]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1423 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1420]
+  - button "Show date picker Show date picker" [e1455]
+- InputTime "Noedit time" = "10:05" [e1429]
+  - button "Show time picker Show time picker" [e1457]
+- Date "Noparts date" = "2027-01-02" [e1421]
+  - StaticText "/" [e1431]
+  - StaticText "/" [e1432]
+  - button "Show date picker Show date picker" [e1459]
+- Date "Unseen date" = "2027-01-02" [e1422]
+  - button "Show date picker Show date picker" [e1461]
+- Date "Clear date" = "2029-02-16" [e1423]
+  - spinbutton "Month Month" = "2" [e1517]
+  - StaticText "/" [e1436]
+  - spinbutton "Day Day" = "16" [e1519]
+  - StaticText "/" [e1438]
+  - spinbutton "Year Year" = "2029" (focused) [e1521]
+  - button "Show date picker Show date picker" [e1463]
+- Date "Gone date" = "2027-01-02" [e1424]
+  - spinbutton "Month Month" = "1" [e1524]
+  - StaticText "/" [e1442]
+  - spinbutton "Day Day" = "2" [e1526]
+  - StaticText "/" [e1444]
+  - spinbutton "Year Year" = "2027" [e1528]
+  - button "Show date picker Show date picker" [e1465]
+- Date "Shown date" = "2027-01-02" [e1425]
+  - spinbutton "Month Month" = "1" [e1531]
+  - StaticText "/" [e1448]
+  - spinbutton "Day Day" = "2" [e1533]
+  - StaticText "/" [e1450]
+  - spinbutton "Year Year" = "2027" [e1535]
+  - button "Show date picker Show date picker" [e1467]
+- StaticText "events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date" [e1537]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1538]
+  - button "Show date picker Show date picker" [e1573]
+- InputTime "Noedit time" = "10:05" [e1547]
+  - button "Show time picker Show time picker" [e1575]
+- Date "Noparts date" = "2027-01-02" [e1539]
+  - StaticText "/" [e1549]
+  - StaticText "/" [e1550]
+  - button "Show date picker Show date picker" [e1577]
+- Date "Unseen date" = "2027-01-02" [e1540]
+  - button "Show date picker Show date picker" [e1579]
+- Date "Clear date" = "2027-01-02" [e1541]
+  - spinbutton "Month Month" = "1" [e1635]
+  - StaticText "/" [e1554]
+  - spinbutton "Day Day" = "2" [e1637]
+  - StaticText "/" [e1556]
+  - spinbutton "Year Year" = "2027" [e1639]
+  - button "Show date picker Show date picker" [e1581]
+- Date "Gone date" = "2027-01-02" [e1542]
+  - spinbutton "Month Month" = "1" [e1642]
+  - StaticText "/" [e1560]
+  - spinbutton "Day Day" = "2" [e1644]
+  - StaticText "/" [e1562]
+  - spinbutton "Year Year" = "2027" [e1646]
+  - button "Show date picker Show date picker" [e1583]
+- Date "Shown date" = "2027-01-02" [e1543]
+  - spinbutton "Month Month" = "1" [e1649]
+  - StaticText "/" [e1566]
+  - spinbutton "Day Day" = "2" [e1651]
+  - StaticText "/" [e1568]
+  - spinbutton "Year Year" = "2027" [e1653]
+  - button "Show date picker Show date picker" [e1585]
+- StaticText "events:" [e1571]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1541 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1538]
+  - button "Show date picker Show date picker" [e1573]
+- InputTime "Noedit time" = "10:05" [e1547]
+  - button "Show time picker Show time picker" [e1575]
+- Date "Noparts date" = "2027-01-02" [e1539]
+  - StaticText "/" [e1549]
+  - StaticText "/" [e1550]
+  - button "Show date picker Show date picker" [e1577]
+- Date "Unseen date" = "2027-01-02" [e1540]
+  - button "Show date picker Show date picker" [e1579]
+- Date "Clear date" = "162029-01-02" [e1541]
+  - spinbutton "Month Month" = "1" [e1635]
+  - StaticText "/" [e1554]
+  - spinbutton "Day Day" = "2" [e1637]
+  - StaticText "/" [e1556]
+  - spinbutton "Year Year" = "162029" (focused) [e1639]
+  - button "Show date picker Show date picker" [e1581]
+- Date "Gone date" = "2027-01-02" [e1542]
+  - spinbutton "Month Month" = "1" [e1642]
+  - StaticText "/" [e1560]
+  - spinbutton "Day Day" = "2" [e1644]
+  - StaticText "/" [e1562]
+  - spinbutton "Year Year" = "2027" [e1646]
+  - button "Show date picker Show date picker" [e1583]
+- Date "Shown date" = "2027-01-02" [e1543]
+  - spinbutton "Month Month" = "1" [e1649]
+  - StaticText "/" [e1566]
+  - spinbutton "Day Day" = "2" [e1651]
+  - StaticText "/" [e1568]
+  - spinbutton "Year Year" = "2027" [e1653]
+  - button "Show date picker Show date picker" [e1585]
+- StaticText "events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date" [e1655]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1656]
+  - button "Show date picker Show date picker" [e1691]
+- InputTime "Noedit time" = "10:05" [e1665]
+  - button "Show time picker Show time picker" [e1693]
+- Date "Noparts date" = "2027-01-02" [e1657]
+  - StaticText "/" [e1667]
+  - StaticText "/" [e1668]
+  - button "Show date picker Show date picker" [e1695]
+- Date "Unseen date" = "2027-01-02" [e1658]
+  - button "Show date picker Show date picker" [e1697]
+- Date "Clear date" = "2027-01-02" [e1659]
+  - spinbutton "Month Month" = "1" [e1753]
+  - StaticText "/" [e1672]
+  - spinbutton "Day Day" = "2" [e1755]
+  - StaticText "/" [e1674]
+  - spinbutton "Year Year" = "2027" [e1757]
+  - button "Show date picker Show date picker" [e1699]
+- Date "Gone date" = "2027-01-02" [e1660]
+  - spinbutton "Month Month" = "1" [e1760]
+  - StaticText "/" [e1678]
+  - spinbutton "Day Day" = "2" [e1762]
+  - StaticText "/" [e1680]
+  - spinbutton "Year Year" = "2027" [e1764]
+  - button "Show date picker Show date picker" [e1701]
+- Date "Shown date" = "2027-01-02" [e1661]
+  - spinbutton "Month Month" = "1" [e1767]
+  - StaticText "/" [e1684]
+  - spinbutton "Day Day" = "2" [e1769]
+  - StaticText "/" [e1686]
+  - spinbutton "Year Year" = "2027" [e1771]
+  - button "Show date picker Show date picker" [e1703]
+- StaticText "events:" [e1689]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1659 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1656]
+  - button "Show date picker Show date picker" [e1691]
+- InputTime "Noedit time" = "10:05" [e1665]
+  - button "Show time picker Show time picker" [e1693]
+- Date "Noparts date" = "2027-01-02" [e1657]
+  - StaticText "/" [e1667]
+  - StaticText "/" [e1668]
+  - button "Show date picker Show date picker" [e1695]
+- Date "Unseen date" = "2027-01-02" [e1658]
+  - button "Show date picker Show date picker" [e1697]
+- Date "Clear date" = "162029-01-02" [e1659]
+  - spinbutton "Month Month" = "1" [e1753]
+  - StaticText "/" [e1672]
+  - spinbutton "Day Day" = "2" [e1755]
+  - StaticText "/" [e1674]
+  - spinbutton "Year Year" = "162029" (focused) [e1757]
+  - button "Show date picker Show date picker" [e1699]
+- Date "Gone date" = "2027-01-02" [e1660]
+  - spinbutton "Month Month" = "1" [e1760]
+  - StaticText "/" [e1678]
+  - spinbutton "Day Day" = "2" [e1762]
+  - StaticText "/" [e1680]
+  - spinbutton "Year Year" = "2027" [e1764]
+  - button "Show date picker Show date picker" [e1701]
+- Date "Shown date" = "2027-01-02" [e1661]
+  - spinbutton "Month Month" = "1" [e1767]
+  - StaticText "/" [e1684]
+  - spinbutton "Day Day" = "2" [e1769]
+  - StaticText "/" [e1686]
+  - spinbutton "Year Year" = "2027" [e1771]
+  - button "Show date picker Show date picker" [e1703]
+- StaticText "events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date" [e1773]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1774]
+  - button "Show date picker Show date picker" [e1809]
+- InputTime "Noedit time" = "10:05" [e1783]
+  - button "Show time picker Show time picker" [e1811]
+- Date "Noparts date" = "2027-01-02" [e1775]
+  - StaticText "/" [e1785]
+  - StaticText "/" [e1786]
+  - button "Show date picker Show date picker" [e1813]
+- Date "Unseen date" = "2027-01-02" [e1776]
+  - button "Show date picker Show date picker" [e1815]
+- Date "Clear date" = "2027-01-02" [e1777]
+  - spinbutton "Month Month" = "1" [e1871]
+  - StaticText "/" [e1790]
+  - spinbutton "Day Day" = "2" [e1873]
+  - StaticText "/" [e1792]
+  - spinbutton "Year Year" = "2027" [e1875]
+  - button "Show date picker Show date picker" [e1817]
+- Date "Gone date" = "2027-01-02" [e1778]
+  - spinbutton "Month Month" = "1" [e1878]
+  - StaticText "/" [e1796]
+  - spinbutton "Day Day" = "2" [e1880]
+  - StaticText "/" [e1798]
+  - spinbutton "Year Year" = "2027" [e1882]
+  - button "Show date picker Show date picker" [e1819]
+- Date "Shown date" = "2027-01-02" [e1779]
+  - spinbutton "Month Month" = "1" [e1885]
+  - StaticText "/" [e1802]
+  - spinbutton "Day Day" = "2" [e1887]
+  - StaticText "/" [e1804]
+  - spinbutton "Year Year" = "2027" [e1889]
+  - button "Show date picker Show date picker" [e1821]
+- StaticText "events:" [e1807]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1778 02/16/2029 --clear
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-vf44a0ne/home/runs/2026-12-20/011329-type.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1774]
+  - button "Show date picker Show date picker" [e1809]
+- InputTime "Noedit time" = "10:05" [e1783]
+  - button "Show time picker Show time picker" [e1811]
+- Date "Noparts date" = "2027-01-02" [e1775]
+  - StaticText "/" [e1785]
+  - StaticText "/" [e1786]
+  - button "Show date picker Show date picker" [e1813]
+- Date "Unseen date" = "2027-01-02" [e1776]
+  - button "Show date picker Show date picker" [e1815]
+- Date "Clear date" = "2027-01-02" [e1777]
+  - spinbutton "Month Month" = "1" [e1871]
+  - StaticText "/" [e1790]
+  - spinbutton "Day Day" = "2" [e1873]
+  - StaticText "/" [e1792]
+  - spinbutton "Year Year" = "2027" [e1875]
+  - button "Show date picker Show date picker" [e1817]
+- Date "Gone date" = "2027-01-02" [e1778]
+  - spinbutton "Month Month" = "1" [e1878]
+  - StaticText "/" [e1796]
+  - spinbutton "Day Day" = "2" [e1880]
+  - StaticText "/" [e1798]
+  - spinbutton "Year Year" = "2027" [e1882]
+  - button "Show date picker Show date picker" [e1819]
+- Date "Shown date" = "2027-01-02" [e1779]
+  - spinbutton "Month Month" = "1" [e1885]
+  - StaticText "/" [e1802]
+  - spinbutton "Day Day" = "2" [e1887]
+  - StaticText "/" [e1804]
+  - spinbutton "Year Year" = "2027" [e1889]
+  - button "Show date picker Show date picker" [e1821]
+- StaticText "events:" [e1807]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events:
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1891]
+  - button "Show date picker Show date picker" [e1928]
+- InputTime "Noedit time" = "10:05" [e1902]
+  - button "Show time picker Show time picker" [e1930]
+- Date "Noparts date" = "2027-01-02" [e1892]
+  - StaticText "/" [e1904]
+  - StaticText "/" [e1905]
+  - button "Show date picker Show date picker" [e1932]
+- Date "Unseen date" = "2027-01-02" [e1893]
+  - button "Show date picker Show date picker" [e1934]
+- Date "Clear date" = "2027-01-02" [e1894]
+  - spinbutton "Month Month" = "1" [e1990]
+  - StaticText "/" [e1909]
+  - spinbutton "Day Day" = "2" [e1992]
+  - StaticText "/" [e1911]
+  - spinbutton "Year Year" = "2027" [e1994]
+  - button "Show date picker Show date picker" [e1936]
+- Date "Gone date" = "2027-01-02" [e1895]
+  - spinbutton "Month Month" = "1" [e1997]
+  - StaticText "/" [e1915]
+  - spinbutton "Day Day" = "2" [e1999]
+  - StaticText "/" [e1917]
+  - spinbutton "Year Year" = "2027" [e2001]
+  - button "Show date picker Show date picker" [e1938]
+- Date "Shown date" = "2027-01-02" [e1896]
+  - spinbutton "Month Month" = "1" [e2004]
+  - StaticText "/" [e1921]
+  - spinbutton "Day Day" = "2" [e2006]
+  - StaticText "/" [e1923]
+  - spinbutton "Year Year" = "2027" [e2008]
+  - button "Show date picker Show date picker" [e1940]
+- StaticText "events:" [e1926]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e1895 02/16/2029 --clear
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-vf44a0ne/home/runs/2026-12-20/011331-type.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1891]
+  - button "Show date picker Show date picker" [e1928]
+- InputTime "Noedit time" = "10:05" [e1902]
+  - button "Show time picker Show time picker" [e1930]
+- Date "Noparts date" = "2027-01-02" [e1892]
+  - StaticText "/" [e1904]
+  - StaticText "/" [e1905]
+  - button "Show date picker Show date picker" [e1932]
+- Date "Unseen date" = "2027-01-02" [e1893]
+  - button "Show date picker Show date picker" [e1934]
+- Date "Clear date" = "2027-01-02" [e1894]
+  - spinbutton "Month Month" = "1" [e1990]
+  - StaticText "/" [e1909]
+  - spinbutton "Day Day" = "2" [e1992]
+  - StaticText "/" [e1911]
+  - spinbutton "Year Year" = "2027" [e1994]
+  - button "Show date picker Show date picker" [e1936]
+- Date "Gone date" = "2027-01-02" [e1895]
+  - spinbutton "Month Month" = "1" [e1997]
+  - StaticText "/" [e1915]
+  - spinbutton "Day Day" = "2" [e1999]
+  - StaticText "/" [e1917]
+  - spinbutton "Year Year" = "2027" [e2001]
+  - button "Show date picker Show date picker" [e1938]
+- Date "Shown date" = "2027-01-02" [e1896]
+  - spinbutton "Month Month" = "1" [e2004]
+  - StaticText "/" [e1921]
+  - spinbutton "Day Day" = "2" [e2006]
+  - StaticText "/" [e1923]
+  - spinbutton "Year Year" = "2027" [e2008]
+  - button "Show date picker Show date picker" [e1940]
+- StaticText "events:" [e1926]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events:
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2010]
+  - button "Show date picker Show date picker" [e2047]
+- InputTime "Noedit time" = "10:05" [e2021]
+  - button "Show time picker Show time picker" [e2049]
+- Date "Noparts date" = "2027-01-02" [e2011]
+  - StaticText "/" [e2023]
+  - StaticText "/" [e2024]
+  - button "Show date picker Show date picker" [e2051]
+- Date "Unseen date" = "2027-01-02" [e2012]
+  - button "Show date picker Show date picker" [e2053]
+- Date "Clear date" = "2027-01-02" [e2013]
+  - spinbutton "Month Month" = "1" [e2109]
+  - StaticText "/" [e2028]
+  - spinbutton "Day Day" = "2" [e2111]
+  - StaticText "/" [e2030]
+  - spinbutton "Year Year" = "2027" [e2113]
+  - button "Show date picker Show date picker" [e2055]
+- Date "Gone date" = "2027-01-02" [e2014]
+  - spinbutton "Month Month" = "1" [e2116]
+  - StaticText "/" [e2034]
+  - spinbutton "Day Day" = "2" [e2118]
+  - StaticText "/" [e2036]
+  - spinbutton "Year Year" = "2027" [e2120]
+  - button "Show date picker Show date picker" [e2057]
+- Date "Shown date" = "2027-01-02" [e2015]
+  - spinbutton "Month Month" = "1" [e2123]
+  - StaticText "/" [e2040]
+  - spinbutton "Day Day" = "2" [e2125]
+  - StaticText "/" [e2042]
+  - spinbutton "Year Year" = "2027" [e2127]
+  - button "Show date picker Show date picker" [e2059]
+- StaticText "events:" [e2045]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2014 02/16/2029 --clear
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-vf44a0ne/home/runs/2026-12-20/011333-type.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2010]
+  - button "Show date picker Show date picker" [e2047]
+- InputTime "Noedit time" = "10:05" [e2021]
+  - button "Show time picker Show time picker" [e2049]
+- Date "Noparts date" = "2027-01-02" [e2011]
+  - StaticText "/" [e2023]
+  - StaticText "/" [e2024]
+  - button "Show date picker Show date picker" [e2051]
+- Date "Unseen date" = "2027-01-02" [e2012]
+  - button "Show date picker Show date picker" [e2053]
+- Date "Clear date" = "2027-01-02" [e2013]
+  - spinbutton "Month Month" = "1" [e2109]
+  - StaticText "/" [e2028]
+  - spinbutton "Day Day" = "2" [e2111]
+  - StaticText "/" [e2030]
+  - spinbutton "Year Year" = "2027" [e2113]
+  - button "Show date picker Show date picker" [e2055]
+- Date "Gone date" = "2027-01-02" [e2014]
+  - spinbutton "Month Month" = "1" [e2116]
+  - StaticText "/" [e2034]
+  - spinbutton "Day Day" = "2" [e2118]
+  - StaticText "/" [e2036]
+  - spinbutton "Year Year" = "2027" [e2120]
+  - button "Show date picker Show date picker" [e2057]
+- Date "Shown date" = "2027-01-02" [e2015]
+  - spinbutton "Month Month" = "1" [e2123]
+  - StaticText "/" [e2040]
+  - spinbutton "Day Day" = "2" [e2125]
+  - StaticText "/" [e2042]
+  - spinbutton "Year Year" = "2027" [e2127]
+  - button "Show date picker Show date picker" [e2059]
+- StaticText "events:" [e2045]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events:
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2129]
+  - button "Show date picker Show date picker" [e2166]
+- InputTime "Noedit time" = "10:05" [e2140]
+  - button "Show time picker Show time picker" [e2168]
+- Date "Noparts date" = "2027-01-02" [e2130]
+  - StaticText "/" [e2142]
+  - StaticText "/" [e2143]
+  - button "Show date picker Show date picker" [e2170]
+- Date "Unseen date" = "2027-01-02" [e2131]
+  - button "Show date picker Show date picker" [e2172]
+- Date "Clear date" = "2027-01-02" [e2132]
+  - spinbutton "Month Month" = "1" [e2228]
+  - StaticText "/" [e2147]
+  - spinbutton "Day Day" = "2" [e2230]
+  - StaticText "/" [e2149]
+  - spinbutton "Year Year" = "2027" [e2232]
+  - button "Show date picker Show date picker" [e2174]
+- Date "Gone date" = "2027-01-02" [e2133]
+  - spinbutton "Month Month" = "1" [e2235]
+  - StaticText "/" [e2153]
+  - spinbutton "Day Day" = "2" [e2237]
+  - StaticText "/" [e2155]
+  - spinbutton "Year Year" = "2027" [e2239]
+  - button "Show date picker Show date picker" [e2176]
+- Date "Shown date" = "2027-01-02" [e2134]
+  - spinbutton "Month Month" = "1" [e2242]
+  - StaticText "/" [e2159]
+  - spinbutton "Day Day" = "2" [e2244]
+  - StaticText "/" [e2161]
+  - spinbutton "Year Year" = "2027" [e2246]
+  - button "Show date picker Show date picker" [e2178]
+- StaticText "events:" [e2164]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2134 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2129]
+  - button "Show date picker Show date picker" [e2166]
+- InputTime "Noedit time" = "10:05" [e2140]
+  - button "Show time picker Show time picker" [e2168]
+- Date "Noparts date" = "2027-01-02" [e2130]
+  - StaticText "/" [e2142]
+  - StaticText "/" [e2143]
+  - button "Show date picker Show date picker" [e2170]
+- Date "Unseen date" = "2027-01-02" [e2131]
+  - button "Show date picker Show date picker" [e2172]
+- Date "Clear date" = "2027-01-02" [e2132]
+  - spinbutton "Month Month" = "1" [e2228]
+  - StaticText "/" [e2147]
+  - spinbutton "Day Day" = "2" [e2230]
+  - StaticText "/" [e2149]
+  - spinbutton "Year Year" = "2027" [e2232]
+  - button "Show date picker Show date picker" [e2174]
+- Date "Gone date" = "2027-01-02" [e2133]
+  - spinbutton "Month Month" = "1" [e2235]
+  - StaticText "/" [e2153]
+  - spinbutton "Day Day" = "2" [e2237]
+  - StaticText "/" [e2155]
+  - spinbutton "Year Year" = "2027" [e2239]
+  - button "Show date picker Show date picker" [e2176]
+- Date "Shown date" = "2029-02-16" [e2134]
+  - spinbutton "Month Month" = "2" [e2242]
+  - StaticText "/" [e2159]
+  - spinbutton "Day Day" = "16" [e2244]
+  - StaticText "/" [e2161]
+  - spinbutton "Year Year" = "2029" (focused) [e2246]
+  - button "Show date picker Show date picker" [e2178]
+- StaticText "events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date" [e2248]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2249]
+  - button "Show date picker Show date picker" [e2284]
+- InputTime "Noedit time" = "10:05" [e2258]
+  - button "Show time picker Show time picker" [e2286]
+- Date "Noparts date" = "2027-01-02" [e2250]
+  - StaticText "/" [e2260]
+  - StaticText "/" [e2261]
+  - button "Show date picker Show date picker" [e2288]
+- Date "Unseen date" = "2027-01-02" [e2251]
+  - button "Show date picker Show date picker" [e2290]
+- Date "Clear date" = "2027-01-02" [e2252]
+  - spinbutton "Month Month" = "1" [e2346]
+  - StaticText "/" [e2265]
+  - spinbutton "Day Day" = "2" [e2348]
+  - StaticText "/" [e2267]
+  - spinbutton "Year Year" = "2027" [e2350]
+  - button "Show date picker Show date picker" [e2292]
+- Date "Gone date" = "2027-01-02" [e2253]
+  - spinbutton "Month Month" = "1" [e2353]
+  - StaticText "/" [e2271]
+  - spinbutton "Day Day" = "2" [e2355]
+  - StaticText "/" [e2273]
+  - spinbutton "Year Year" = "2027" [e2357]
+  - button "Show date picker Show date picker" [e2294]
+- Date "Shown date" = "2027-01-02" [e2254]
+  - spinbutton "Month Month" = "1" [e2360]
+  - StaticText "/" [e2277]
+  - spinbutton "Day Day" = "2" [e2362]
+  - StaticText "/" [e2279]
+  - spinbutton "Year Year" = "2027" [e2364]
+  - button "Show date picker Show date picker" [e2296]
+- StaticText "events:" [e2282]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2254 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2249]
+  - button "Show date picker Show date picker" [e2284]
+- InputTime "Noedit time" = "10:05" [e2258]
+  - button "Show time picker Show time picker" [e2286]
+- Date "Noparts date" = "2027-01-02" [e2250]
+  - StaticText "/" [e2260]
+  - StaticText "/" [e2261]
+  - button "Show date picker Show date picker" [e2288]
+- Date "Unseen date" = "2027-01-02" [e2251]
+  - button "Show date picker Show date picker" [e2290]
+- Date "Clear date" = "2027-01-02" [e2252]
+  - spinbutton "Month Month" = "1" [e2346]
+  - StaticText "/" [e2265]
+  - spinbutton "Day Day" = "2" [e2348]
+  - StaticText "/" [e2267]
+  - spinbutton "Year Year" = "2027" [e2350]
+  - button "Show date picker Show date picker" [e2292]
+- Date "Gone date" = "2027-01-02" [e2253]
+  - spinbutton "Month Month" = "1" [e2353]
+  - StaticText "/" [e2271]
+  - spinbutton "Day Day" = "2" [e2355]
+  - StaticText "/" [e2273]
+  - spinbutton "Year Year" = "2027" [e2357]
+  - button "Show date picker Show date picker" [e2294]
+- Date "Shown date" = "2029-02-16" [e2254]
+  - spinbutton "Month Month" = "2" [e2360]
+  - StaticText "/" [e2277]
+  - spinbutton "Day Day" = "16" [e2362]
+  - StaticText "/" [e2279]
+  - spinbutton "Year Year" = "2029" (focused) [e2364]
+  - button "Show date picker Show date picker" [e2296]
+- StaticText "events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date" [e2366]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2367]
+  - button "Show date picker Show date picker" [e2402]
+- InputTime "Noedit time" = "10:05" [e2376]
+  - button "Show time picker Show time picker" [e2404]
+- Date "Noparts date" = "2027-01-02" [e2368]
+  - StaticText "/" [e2378]
+  - StaticText "/" [e2379]
+  - button "Show date picker Show date picker" [e2406]
+- Date "Unseen date" = "2027-01-02" [e2369]
+  - button "Show date picker Show date picker" [e2408]
+- Date "Clear date" = "2027-01-02" [e2370]
+  - spinbutton "Month Month" = "1" [e2464]
+  - StaticText "/" [e2383]
+  - spinbutton "Day Day" = "2" [e2466]
+  - StaticText "/" [e2385]
+  - spinbutton "Year Year" = "2027" [e2468]
+  - button "Show date picker Show date picker" [e2410]
+- Date "Gone date" = "2027-01-02" [e2371]
+  - spinbutton "Month Month" = "1" [e2471]
+  - StaticText "/" [e2389]
+  - spinbutton "Day Day" = "2" [e2473]
+  - StaticText "/" [e2391]
+  - spinbutton "Year Year" = "2027" [e2475]
+  - button "Show date picker Show date picker" [e2412]
+- Date "Shown date" = "2027-01-02" [e2372]
+  - spinbutton "Month Month" = "1" [e2478]
+  - StaticText "/" [e2395]
+  - spinbutton "Day Day" = "2" [e2480]
+  - StaticText "/" [e2397]
+  - spinbutton "Year Year" = "2027" [e2482]
+  - button "Show date picker Show date picker" [e2414]
+- StaticText "events:" [e2400]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e2372 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2367]
+  - button "Show date picker Show date picker" [e2402]
+- InputTime "Noedit time" = "10:05" [e2376]
+  - button "Show time picker Show time picker" [e2404]
+- Date "Noparts date" = "2027-01-02" [e2368]
+  - StaticText "/" [e2378]
+  - StaticText "/" [e2379]
+  - button "Show date picker Show date picker" [e2406]
+- Date "Unseen date" = "2027-01-02" [e2369]
+  - button "Show date picker Show date picker" [e2408]
+- Date "Clear date" = "2027-01-02" [e2370]
+  - spinbutton "Month Month" = "1" [e2464]
+  - StaticText "/" [e2383]
+  - spinbutton "Day Day" = "2" [e2466]
+  - StaticText "/" [e2385]
+  - spinbutton "Year Year" = "2027" [e2468]
+  - button "Show date picker Show date picker" [e2410]
+- Date "Gone date" = "2027-01-02" [e2371]
+  - spinbutton "Month Month" = "1" [e2471]
+  - StaticText "/" [e2389]
+  - spinbutton "Day Day" = "2" [e2473]
+  - StaticText "/" [e2391]
+  - spinbutton "Year Year" = "2027" [e2475]
+  - button "Show date picker Show date picker" [e2412]
+- Date "Shown date" = "2029-02-16" [e2372]
+  - spinbutton "Month Month" = "2" [e2478]
+  - StaticText "/" [e2395]
+  - spinbutton "Day Day" = "16" [e2480]
+  - StaticText "/" [e2397]
+  - spinbutton "Year Year" = "2029" (focused) [e2482]
+  - button "Show date picker Show date picker" [e2414]
+- StaticText "events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date" [e2484]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+RESULTS
+('Noedit date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date')
+('Noedit date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date')
+('Noedit date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date keydown@Noedit date')
+('Noedit time', '11:30 PM', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '10:05', 'events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time')
+('Noedit time', '11:30 PM', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '10:05', 'events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time')
+('Noedit time', '11:30 PM', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '10:05', 'events: mousedown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time keydown@Noedit time')
+('Noparts date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date')
+('Noparts date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date')
+('Noparts date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date keydown@Noparts date')
+('Unseen date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date')
+('Unseen date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date')
+('Unseen date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events: mousedown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date keydown@Unseen date')
+('Clear date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2029-02-16', 'events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date')
+('Clear date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '162029-01-02', 'events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date')
+('Clear date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '162029-01-02', 'events: mousedown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date keydown@Clear date')
+('Gone date', '02/16/2029', 1, ['error: not clickable (hidden)', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events:')
+('Gone date', '02/16/2029', 1, ['error: not clickable (hidden)', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events:')
+('Gone date', '02/16/2029', 1, ['error: not clickable (hidden)', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2027-01-02', 'events:')
+('Shown date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2029-02-16', 'events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date')
+('Shown date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2029-02-16', 'events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date')
+('Shown date', '02/16/2029', 0, ['ok', 'warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'], '2029-02-16', 'events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date')
+exit 0
+Sun Dec 20 01:13:50 PST 2026

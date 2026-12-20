@@ -1,0 +1,1897 @@
+# branch 3eb7e9ecae376aca247dd1f9e91bdcd363eda077: abx from /Users/dphang/dev/agent-browser-wt/issue-312/abx; the r1 coder's repro.py and hidden-parts.html re-run by the r1 verifier; 3 fresh loads per case
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-312/evidence/issues/312-date-field-no-part/r1-coder/repro/repro.py /Users/dphang/dev/agent-browser-wt/issue-312/abx 3
+Sun Dec 20 01:13:50 PST 2026
+abx: /Users/dphang/dev/agent-browser-wt/issue-312/abx git: 3eb7e9ecae376aca247dd1f9e91bdcd363eda077
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2]
+  - button "Show date picker Show date picker" [e39]
+- InputTime "Noedit time" = "10:05" [e13]
+  - button "Show time picker Show time picker" [e41]
+- Date "Noparts date" = "2027-01-02" [e3]
+  - StaticText "/" [e15]
+  - StaticText "/" [e16]
+  - button "Show date picker Show date picker" [e43]
+- Date "Unseen date" = "2027-01-02" [e4]
+  - button "Show date picker Show date picker" [e45]
+- Date "Clear date" = "2027-01-02" [e5]
+  - spinbutton "Month Month" = "1" [e101]
+  - StaticText "/" [e20]
+  - spinbutton "Day Day" = "2" [e103]
+  - StaticText "/" [e22]
+  - spinbutton "Year Year" = "2027" [e105]
+  - button "Show date picker Show date picker" [e47]
+- Date "Gone date" = "2027-01-02" [e6]
+  - spinbutton "Month Month" = "1" [e108]
+  - StaticText "/" [e26]
+  - spinbutton "Day Day" = "2" [e110]
+  - StaticText "/" [e28]
+  - spinbutton "Year Year" = "2027" [e112]
+  - button "Show date picker Show date picker" [e49]
+- Date "Shown date" = "2027-01-02" [e7]
+  - spinbutton "Month Month" = "1" [e115]
+  - StaticText "/" [e32]
+  - spinbutton "Day Day" = "2" [e117]
+  - StaticText "/" [e34]
+  - spinbutton "Year Year" = "2027" [e119]
+  - button "Show date picker Show date picker" [e51]
+- StaticText "events:" [e37]
+
+$ abx type e2 02/16/2029 --clear
+[exit 1]
+error: cannot type into e2 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011354-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2]
+  - button "Show date picker Show date picker" [e39]
+- InputTime "Noedit time" = "10:05" [e13]
+  - button "Show time picker Show time picker" [e41]
+- Date "Noparts date" = "2027-01-02" [e3]
+  - StaticText "/" [e15]
+  - StaticText "/" [e16]
+  - button "Show date picker Show date picker" [e43]
+- Date "Unseen date" = "2027-01-02" [e4]
+  - button "Show date picker Show date picker" [e45]
+- Date "Clear date" = "2027-01-02" [e5]
+  - spinbutton "Month Month" = "1" [e101]
+  - StaticText "/" [e20]
+  - spinbutton "Day Day" = "2" [e103]
+  - StaticText "/" [e22]
+  - spinbutton "Year Year" = "2027" [e105]
+  - button "Show date picker Show date picker" [e47]
+- Date "Gone date" = "2027-01-02" [e6]
+  - spinbutton "Month Month" = "1" [e108]
+  - StaticText "/" [e26]
+  - spinbutton "Day Day" = "2" [e110]
+  - StaticText "/" [e28]
+  - spinbutton "Year Year" = "2027" [e112]
+  - button "Show date picker Show date picker" [e49]
+- Date "Shown date" = "2027-01-02" [e7]
+  - spinbutton "Month Month" = "1" [e115]
+  - StaticText "/" [e32]
+  - spinbutton "Day Day" = "2" [e117]
+  - StaticText "/" [e34]
+  - spinbutton "Year Year" = "2027" [e119]
+  - button "Show date picker Show date picker" [e51]
+- StaticText "events:" [e37]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e121]
+  - button "Show date picker Show date picker" [e158]
+- InputTime "Noedit time" = "10:05" [e132]
+  - button "Show time picker Show time picker" [e160]
+- Date "Noparts date" = "2027-01-02" [e122]
+  - StaticText "/" [e134]
+  - StaticText "/" [e135]
+  - button "Show date picker Show date picker" [e162]
+- Date "Unseen date" = "2027-01-02" [e123]
+  - button "Show date picker Show date picker" [e164]
+- Date "Clear date" = "2027-01-02" [e124]
+  - spinbutton "Month Month" = "1" [e220]
+  - StaticText "/" [e139]
+  - spinbutton "Day Day" = "2" [e222]
+  - StaticText "/" [e141]
+  - spinbutton "Year Year" = "2027" [e224]
+  - button "Show date picker Show date picker" [e166]
+- Date "Gone date" = "2027-01-02" [e125]
+  - spinbutton "Month Month" = "1" [e227]
+  - StaticText "/" [e145]
+  - spinbutton "Day Day" = "2" [e229]
+  - StaticText "/" [e147]
+  - spinbutton "Year Year" = "2027" [e231]
+  - button "Show date picker Show date picker" [e168]
+- Date "Shown date" = "2027-01-02" [e126]
+  - spinbutton "Month Month" = "1" [e234]
+  - StaticText "/" [e151]
+  - spinbutton "Day Day" = "2" [e236]
+  - StaticText "/" [e153]
+  - spinbutton "Year Year" = "2027" [e238]
+  - button "Show date picker Show date picker" [e170]
+- StaticText "events:" [e156]
+
+$ abx type e121 02/16/2029 --clear
+[exit 1]
+error: cannot type into e121 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011356-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e121]
+  - button "Show date picker Show date picker" [e158]
+- InputTime "Noedit time" = "10:05" [e132]
+  - button "Show time picker Show time picker" [e160]
+- Date "Noparts date" = "2027-01-02" [e122]
+  - StaticText "/" [e134]
+  - StaticText "/" [e135]
+  - button "Show date picker Show date picker" [e162]
+- Date "Unseen date" = "2027-01-02" [e123]
+  - button "Show date picker Show date picker" [e164]
+- Date "Clear date" = "2027-01-02" [e124]
+  - spinbutton "Month Month" = "1" [e220]
+  - StaticText "/" [e139]
+  - spinbutton "Day Day" = "2" [e222]
+  - StaticText "/" [e141]
+  - spinbutton "Year Year" = "2027" [e224]
+  - button "Show date picker Show date picker" [e166]
+- Date "Gone date" = "2027-01-02" [e125]
+  - spinbutton "Month Month" = "1" [e227]
+  - StaticText "/" [e145]
+  - spinbutton "Day Day" = "2" [e229]
+  - StaticText "/" [e147]
+  - spinbutton "Year Year" = "2027" [e231]
+  - button "Show date picker Show date picker" [e168]
+- Date "Shown date" = "2027-01-02" [e126]
+  - spinbutton "Month Month" = "1" [e234]
+  - StaticText "/" [e151]
+  - spinbutton "Day Day" = "2" [e236]
+  - StaticText "/" [e153]
+  - spinbutton "Year Year" = "2027" [e238]
+  - button "Show date picker Show date picker" [e170]
+- StaticText "events:" [e156]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e240]
+  - button "Show date picker Show date picker" [e277]
+- InputTime "Noedit time" = "10:05" [e251]
+  - button "Show time picker Show time picker" [e279]
+- Date "Noparts date" = "2027-01-02" [e241]
+  - StaticText "/" [e253]
+  - StaticText "/" [e254]
+  - button "Show date picker Show date picker" [e281]
+- Date "Unseen date" = "2027-01-02" [e242]
+  - button "Show date picker Show date picker" [e283]
+- Date "Clear date" = "2027-01-02" [e243]
+  - spinbutton "Month Month" = "1" [e339]
+  - StaticText "/" [e258]
+  - spinbutton "Day Day" = "2" [e341]
+  - StaticText "/" [e260]
+  - spinbutton "Year Year" = "2027" [e343]
+  - button "Show date picker Show date picker" [e285]
+- Date "Gone date" = "2027-01-02" [e244]
+  - spinbutton "Month Month" = "1" [e346]
+  - StaticText "/" [e264]
+  - spinbutton "Day Day" = "2" [e348]
+  - StaticText "/" [e266]
+  - spinbutton "Year Year" = "2027" [e350]
+  - button "Show date picker Show date picker" [e287]
+- Date "Shown date" = "2027-01-02" [e245]
+  - spinbutton "Month Month" = "1" [e353]
+  - StaticText "/" [e270]
+  - spinbutton "Day Day" = "2" [e355]
+  - StaticText "/" [e272]
+  - spinbutton "Year Year" = "2027" [e357]
+  - button "Show date picker Show date picker" [e289]
+- StaticText "events:" [e275]
+
+$ abx type e240 02/16/2029 --clear
+[exit 1]
+error: cannot type into e240 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011358-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e240]
+  - button "Show date picker Show date picker" [e277]
+- InputTime "Noedit time" = "10:05" [e251]
+  - button "Show time picker Show time picker" [e279]
+- Date "Noparts date" = "2027-01-02" [e241]
+  - StaticText "/" [e253]
+  - StaticText "/" [e254]
+  - button "Show date picker Show date picker" [e281]
+- Date "Unseen date" = "2027-01-02" [e242]
+  - button "Show date picker Show date picker" [e283]
+- Date "Clear date" = "2027-01-02" [e243]
+  - spinbutton "Month Month" = "1" [e339]
+  - StaticText "/" [e258]
+  - spinbutton "Day Day" = "2" [e341]
+  - StaticText "/" [e260]
+  - spinbutton "Year Year" = "2027" [e343]
+  - button "Show date picker Show date picker" [e285]
+- Date "Gone date" = "2027-01-02" [e244]
+  - spinbutton "Month Month" = "1" [e346]
+  - StaticText "/" [e264]
+  - spinbutton "Day Day" = "2" [e348]
+  - StaticText "/" [e266]
+  - spinbutton "Year Year" = "2027" [e350]
+  - button "Show date picker Show date picker" [e287]
+- Date "Shown date" = "2027-01-02" [e245]
+  - spinbutton "Month Month" = "1" [e353]
+  - StaticText "/" [e270]
+  - spinbutton "Day Day" = "2" [e355]
+  - StaticText "/" [e272]
+  - spinbutton "Year Year" = "2027" [e357]
+  - button "Show date picker Show date picker" [e289]
+- StaticText "events:" [e275]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e359]
+  - button "Show date picker Show date picker" [e396]
+- InputTime "Noedit time" = "10:05" [e370]
+  - button "Show time picker Show time picker" [e398]
+- Date "Noparts date" = "2027-01-02" [e360]
+  - StaticText "/" [e372]
+  - StaticText "/" [e373]
+  - button "Show date picker Show date picker" [e400]
+- Date "Unseen date" = "2027-01-02" [e361]
+  - button "Show date picker Show date picker" [e402]
+- Date "Clear date" = "2027-01-02" [e362]
+  - spinbutton "Month Month" = "1" [e458]
+  - StaticText "/" [e377]
+  - spinbutton "Day Day" = "2" [e460]
+  - StaticText "/" [e379]
+  - spinbutton "Year Year" = "2027" [e462]
+  - button "Show date picker Show date picker" [e404]
+- Date "Gone date" = "2027-01-02" [e363]
+  - spinbutton "Month Month" = "1" [e465]
+  - StaticText "/" [e383]
+  - spinbutton "Day Day" = "2" [e467]
+  - StaticText "/" [e385]
+  - spinbutton "Year Year" = "2027" [e469]
+  - button "Show date picker Show date picker" [e406]
+- Date "Shown date" = "2027-01-02" [e364]
+  - spinbutton "Month Month" = "1" [e472]
+  - StaticText "/" [e389]
+  - spinbutton "Day Day" = "2" [e474]
+  - StaticText "/" [e391]
+  - spinbutton "Year Year" = "2027" [e476]
+  - button "Show date picker Show date picker" [e408]
+- StaticText "events:" [e394]
+
+$ abx type e370 11:30 PM --clear
+[exit 1]
+error: cannot type into e370 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011400-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e359]
+  - button "Show date picker Show date picker" [e396]
+- InputTime "Noedit time" = "10:05" [e370]
+  - button "Show time picker Show time picker" [e398]
+- Date "Noparts date" = "2027-01-02" [e360]
+  - StaticText "/" [e372]
+  - StaticText "/" [e373]
+  - button "Show date picker Show date picker" [e400]
+- Date "Unseen date" = "2027-01-02" [e361]
+  - button "Show date picker Show date picker" [e402]
+- Date "Clear date" = "2027-01-02" [e362]
+  - spinbutton "Month Month" = "1" [e458]
+  - StaticText "/" [e377]
+  - spinbutton "Day Day" = "2" [e460]
+  - StaticText "/" [e379]
+  - spinbutton "Year Year" = "2027" [e462]
+  - button "Show date picker Show date picker" [e404]
+- Date "Gone date" = "2027-01-02" [e363]
+  - spinbutton "Month Month" = "1" [e465]
+  - StaticText "/" [e383]
+  - spinbutton "Day Day" = "2" [e467]
+  - StaticText "/" [e385]
+  - spinbutton "Year Year" = "2027" [e469]
+  - button "Show date picker Show date picker" [e406]
+- Date "Shown date" = "2027-01-02" [e364]
+  - spinbutton "Month Month" = "1" [e472]
+  - StaticText "/" [e389]
+  - spinbutton "Day Day" = "2" [e474]
+  - StaticText "/" [e391]
+  - spinbutton "Year Year" = "2027" [e476]
+  - button "Show date picker Show date picker" [e408]
+- StaticText "events:" [e394]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e478]
+  - button "Show date picker Show date picker" [e515]
+- InputTime "Noedit time" = "10:05" [e489]
+  - button "Show time picker Show time picker" [e517]
+- Date "Noparts date" = "2027-01-02" [e479]
+  - StaticText "/" [e491]
+  - StaticText "/" [e492]
+  - button "Show date picker Show date picker" [e519]
+- Date "Unseen date" = "2027-01-02" [e480]
+  - button "Show date picker Show date picker" [e521]
+- Date "Clear date" = "2027-01-02" [e481]
+  - spinbutton "Month Month" = "1" [e577]
+  - StaticText "/" [e496]
+  - spinbutton "Day Day" = "2" [e579]
+  - StaticText "/" [e498]
+  - spinbutton "Year Year" = "2027" [e581]
+  - button "Show date picker Show date picker" [e523]
+- Date "Gone date" = "2027-01-02" [e482]
+  - spinbutton "Month Month" = "1" [e584]
+  - StaticText "/" [e502]
+  - spinbutton "Day Day" = "2" [e586]
+  - StaticText "/" [e504]
+  - spinbutton "Year Year" = "2027" [e588]
+  - button "Show date picker Show date picker" [e525]
+- Date "Shown date" = "2027-01-02" [e483]
+  - spinbutton "Month Month" = "1" [e591]
+  - StaticText "/" [e508]
+  - spinbutton "Day Day" = "2" [e593]
+  - StaticText "/" [e510]
+  - spinbutton "Year Year" = "2027" [e595]
+  - button "Show date picker Show date picker" [e527]
+- StaticText "events:" [e513]
+
+$ abx type e489 11:30 PM --clear
+[exit 1]
+error: cannot type into e489 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011401-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e478]
+  - button "Show date picker Show date picker" [e515]
+- InputTime "Noedit time" = "10:05" [e489]
+  - button "Show time picker Show time picker" [e517]
+- Date "Noparts date" = "2027-01-02" [e479]
+  - StaticText "/" [e491]
+  - StaticText "/" [e492]
+  - button "Show date picker Show date picker" [e519]
+- Date "Unseen date" = "2027-01-02" [e480]
+  - button "Show date picker Show date picker" [e521]
+- Date "Clear date" = "2027-01-02" [e481]
+  - spinbutton "Month Month" = "1" [e577]
+  - StaticText "/" [e496]
+  - spinbutton "Day Day" = "2" [e579]
+  - StaticText "/" [e498]
+  - spinbutton "Year Year" = "2027" [e581]
+  - button "Show date picker Show date picker" [e523]
+- Date "Gone date" = "2027-01-02" [e482]
+  - spinbutton "Month Month" = "1" [e584]
+  - StaticText "/" [e502]
+  - spinbutton "Day Day" = "2" [e586]
+  - StaticText "/" [e504]
+  - spinbutton "Year Year" = "2027" [e588]
+  - button "Show date picker Show date picker" [e525]
+- Date "Shown date" = "2027-01-02" [e483]
+  - spinbutton "Month Month" = "1" [e591]
+  - StaticText "/" [e508]
+  - spinbutton "Day Day" = "2" [e593]
+  - StaticText "/" [e510]
+  - spinbutton "Year Year" = "2027" [e595]
+  - button "Show date picker Show date picker" [e527]
+- StaticText "events:" [e513]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e597]
+  - button "Show date picker Show date picker" [e634]
+- InputTime "Noedit time" = "10:05" [e608]
+  - button "Show time picker Show time picker" [e636]
+- Date "Noparts date" = "2027-01-02" [e598]
+  - StaticText "/" [e610]
+  - StaticText "/" [e611]
+  - button "Show date picker Show date picker" [e638]
+- Date "Unseen date" = "2027-01-02" [e599]
+  - button "Show date picker Show date picker" [e640]
+- Date "Clear date" = "2027-01-02" [e600]
+  - spinbutton "Month Month" = "1" [e696]
+  - StaticText "/" [e615]
+  - spinbutton "Day Day" = "2" [e698]
+  - StaticText "/" [e617]
+  - spinbutton "Year Year" = "2027" [e700]
+  - button "Show date picker Show date picker" [e642]
+- Date "Gone date" = "2027-01-02" [e601]
+  - spinbutton "Month Month" = "1" [e703]
+  - StaticText "/" [e621]
+  - spinbutton "Day Day" = "2" [e705]
+  - StaticText "/" [e623]
+  - spinbutton "Year Year" = "2027" [e707]
+  - button "Show date picker Show date picker" [e644]
+- Date "Shown date" = "2027-01-02" [e602]
+  - spinbutton "Month Month" = "1" [e710]
+  - StaticText "/" [e627]
+  - spinbutton "Day Day" = "2" [e712]
+  - StaticText "/" [e629]
+  - spinbutton "Year Year" = "2027" [e714]
+  - button "Show date picker Show date picker" [e646]
+- StaticText "events:" [e632]
+
+$ abx type e608 11:30 PM --clear
+[exit 1]
+error: cannot type into e608 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011403-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e597]
+  - button "Show date picker Show date picker" [e634]
+- InputTime "Noedit time" = "10:05" [e608]
+  - button "Show time picker Show time picker" [e636]
+- Date "Noparts date" = "2027-01-02" [e598]
+  - StaticText "/" [e610]
+  - StaticText "/" [e611]
+  - button "Show date picker Show date picker" [e638]
+- Date "Unseen date" = "2027-01-02" [e599]
+  - button "Show date picker Show date picker" [e640]
+- Date "Clear date" = "2027-01-02" [e600]
+  - spinbutton "Month Month" = "1" [e696]
+  - StaticText "/" [e615]
+  - spinbutton "Day Day" = "2" [e698]
+  - StaticText "/" [e617]
+  - spinbutton "Year Year" = "2027" [e700]
+  - button "Show date picker Show date picker" [e642]
+- Date "Gone date" = "2027-01-02" [e601]
+  - spinbutton "Month Month" = "1" [e703]
+  - StaticText "/" [e621]
+  - spinbutton "Day Day" = "2" [e705]
+  - StaticText "/" [e623]
+  - spinbutton "Year Year" = "2027" [e707]
+  - button "Show date picker Show date picker" [e644]
+- Date "Shown date" = "2027-01-02" [e602]
+  - spinbutton "Month Month" = "1" [e710]
+  - StaticText "/" [e627]
+  - spinbutton "Day Day" = "2" [e712]
+  - StaticText "/" [e629]
+  - spinbutton "Year Year" = "2027" [e714]
+  - button "Show date picker Show date picker" [e646]
+- StaticText "events:" [e632]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e716]
+  - button "Show date picker Show date picker" [e753]
+- InputTime "Noedit time" = "10:05" [e727]
+  - button "Show time picker Show time picker" [e755]
+- Date "Noparts date" = "2027-01-02" [e717]
+  - StaticText "/" [e729]
+  - StaticText "/" [e730]
+  - button "Show date picker Show date picker" [e757]
+- Date "Unseen date" = "2027-01-02" [e718]
+  - button "Show date picker Show date picker" [e759]
+- Date "Clear date" = "2027-01-02" [e719]
+  - spinbutton "Month Month" = "1" [e815]
+  - StaticText "/" [e734]
+  - spinbutton "Day Day" = "2" [e817]
+  - StaticText "/" [e736]
+  - spinbutton "Year Year" = "2027" [e819]
+  - button "Show date picker Show date picker" [e761]
+- Date "Gone date" = "2027-01-02" [e720]
+  - spinbutton "Month Month" = "1" [e822]
+  - StaticText "/" [e740]
+  - spinbutton "Day Day" = "2" [e824]
+  - StaticText "/" [e742]
+  - spinbutton "Year Year" = "2027" [e826]
+  - button "Show date picker Show date picker" [e763]
+- Date "Shown date" = "2027-01-02" [e721]
+  - spinbutton "Month Month" = "1" [e829]
+  - StaticText "/" [e746]
+  - spinbutton "Day Day" = "2" [e831]
+  - StaticText "/" [e748]
+  - spinbutton "Year Year" = "2027" [e833]
+  - button "Show date picker Show date picker" [e765]
+- StaticText "events:" [e751]
+
+$ abx type e717 02/16/2029 --clear
+[exit 1]
+error: cannot type into e717 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011405-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e716]
+  - button "Show date picker Show date picker" [e753]
+- InputTime "Noedit time" = "10:05" [e727]
+  - button "Show time picker Show time picker" [e755]
+- Date "Noparts date" = "2027-01-02" [e717]
+  - StaticText "/" [e729]
+  - StaticText "/" [e730]
+  - button "Show date picker Show date picker" [e757]
+- Date "Unseen date" = "2027-01-02" [e718]
+  - button "Show date picker Show date picker" [e759]
+- Date "Clear date" = "2027-01-02" [e719]
+  - spinbutton "Month Month" = "1" [e815]
+  - StaticText "/" [e734]
+  - spinbutton "Day Day" = "2" [e817]
+  - StaticText "/" [e736]
+  - spinbutton "Year Year" = "2027" [e819]
+  - button "Show date picker Show date picker" [e761]
+- Date "Gone date" = "2027-01-02" [e720]
+  - spinbutton "Month Month" = "1" [e822]
+  - StaticText "/" [e740]
+  - spinbutton "Day Day" = "2" [e824]
+  - StaticText "/" [e742]
+  - spinbutton "Year Year" = "2027" [e826]
+  - button "Show date picker Show date picker" [e763]
+- Date "Shown date" = "2027-01-02" [e721]
+  - spinbutton "Month Month" = "1" [e829]
+  - StaticText "/" [e746]
+  - spinbutton "Day Day" = "2" [e831]
+  - StaticText "/" [e748]
+  - spinbutton "Year Year" = "2027" [e833]
+  - button "Show date picker Show date picker" [e765]
+- StaticText "events:" [e751]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e835]
+  - button "Show date picker Show date picker" [e872]
+- InputTime "Noedit time" = "10:05" [e846]
+  - button "Show time picker Show time picker" [e874]
+- Date "Noparts date" = "2027-01-02" [e836]
+  - StaticText "/" [e848]
+  - StaticText "/" [e849]
+  - button "Show date picker Show date picker" [e876]
+- Date "Unseen date" = "2027-01-02" [e837]
+  - button "Show date picker Show date picker" [e878]
+- Date "Clear date" = "2027-01-02" [e838]
+  - spinbutton "Month Month" = "1" [e934]
+  - StaticText "/" [e853]
+  - spinbutton "Day Day" = "2" [e936]
+  - StaticText "/" [e855]
+  - spinbutton "Year Year" = "2027" [e938]
+  - button "Show date picker Show date picker" [e880]
+- Date "Gone date" = "2027-01-02" [e839]
+  - spinbutton "Month Month" = "1" [e941]
+  - StaticText "/" [e859]
+  - spinbutton "Day Day" = "2" [e943]
+  - StaticText "/" [e861]
+  - spinbutton "Year Year" = "2027" [e945]
+  - button "Show date picker Show date picker" [e882]
+- Date "Shown date" = "2027-01-02" [e840]
+  - spinbutton "Month Month" = "1" [e948]
+  - StaticText "/" [e865]
+  - spinbutton "Day Day" = "2" [e950]
+  - StaticText "/" [e867]
+  - spinbutton "Year Year" = "2027" [e952]
+  - button "Show date picker Show date picker" [e884]
+- StaticText "events:" [e870]
+
+$ abx type e836 02/16/2029 --clear
+[exit 1]
+error: cannot type into e836 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011406-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e835]
+  - button "Show date picker Show date picker" [e872]
+- InputTime "Noedit time" = "10:05" [e846]
+  - button "Show time picker Show time picker" [e874]
+- Date "Noparts date" = "2027-01-02" [e836]
+  - StaticText "/" [e848]
+  - StaticText "/" [e849]
+  - button "Show date picker Show date picker" [e876]
+- Date "Unseen date" = "2027-01-02" [e837]
+  - button "Show date picker Show date picker" [e878]
+- Date "Clear date" = "2027-01-02" [e838]
+  - spinbutton "Month Month" = "1" [e934]
+  - StaticText "/" [e853]
+  - spinbutton "Day Day" = "2" [e936]
+  - StaticText "/" [e855]
+  - spinbutton "Year Year" = "2027" [e938]
+  - button "Show date picker Show date picker" [e880]
+- Date "Gone date" = "2027-01-02" [e839]
+  - spinbutton "Month Month" = "1" [e941]
+  - StaticText "/" [e859]
+  - spinbutton "Day Day" = "2" [e943]
+  - StaticText "/" [e861]
+  - spinbutton "Year Year" = "2027" [e945]
+  - button "Show date picker Show date picker" [e882]
+- Date "Shown date" = "2027-01-02" [e840]
+  - spinbutton "Month Month" = "1" [e948]
+  - StaticText "/" [e865]
+  - spinbutton "Day Day" = "2" [e950]
+  - StaticText "/" [e867]
+  - spinbutton "Year Year" = "2027" [e952]
+  - button "Show date picker Show date picker" [e884]
+- StaticText "events:" [e870]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e954]
+  - button "Show date picker Show date picker" [e991]
+- InputTime "Noedit time" = "10:05" [e965]
+  - button "Show time picker Show time picker" [e993]
+- Date "Noparts date" = "2027-01-02" [e955]
+  - StaticText "/" [e967]
+  - StaticText "/" [e968]
+  - button "Show date picker Show date picker" [e995]
+- Date "Unseen date" = "2027-01-02" [e956]
+  - button "Show date picker Show date picker" [e997]
+- Date "Clear date" = "2027-01-02" [e957]
+  - spinbutton "Month Month" = "1" [e1053]
+  - StaticText "/" [e972]
+  - spinbutton "Day Day" = "2" [e1055]
+  - StaticText "/" [e974]
+  - spinbutton "Year Year" = "2027" [e1057]
+  - button "Show date picker Show date picker" [e999]
+- Date "Gone date" = "2027-01-02" [e958]
+  - spinbutton "Month Month" = "1" [e1060]
+  - StaticText "/" [e978]
+  - spinbutton "Day Day" = "2" [e1062]
+  - StaticText "/" [e980]
+  - spinbutton "Year Year" = "2027" [e1064]
+  - button "Show date picker Show date picker" [e1001]
+- Date "Shown date" = "2027-01-02" [e959]
+  - spinbutton "Month Month" = "1" [e1067]
+  - StaticText "/" [e984]
+  - spinbutton "Day Day" = "2" [e1069]
+  - StaticText "/" [e986]
+  - spinbutton "Year Year" = "2027" [e1071]
+  - button "Show date picker Show date picker" [e1003]
+- StaticText "events:" [e989]
+
+$ abx type e955 02/16/2029 --clear
+[exit 1]
+error: cannot type into e955 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011408-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e954]
+  - button "Show date picker Show date picker" [e991]
+- InputTime "Noedit time" = "10:05" [e965]
+  - button "Show time picker Show time picker" [e993]
+- Date "Noparts date" = "2027-01-02" [e955]
+  - StaticText "/" [e967]
+  - StaticText "/" [e968]
+  - button "Show date picker Show date picker" [e995]
+- Date "Unseen date" = "2027-01-02" [e956]
+  - button "Show date picker Show date picker" [e997]
+- Date "Clear date" = "2027-01-02" [e957]
+  - spinbutton "Month Month" = "1" [e1053]
+  - StaticText "/" [e972]
+  - spinbutton "Day Day" = "2" [e1055]
+  - StaticText "/" [e974]
+  - spinbutton "Year Year" = "2027" [e1057]
+  - button "Show date picker Show date picker" [e999]
+- Date "Gone date" = "2027-01-02" [e958]
+  - spinbutton "Month Month" = "1" [e1060]
+  - StaticText "/" [e978]
+  - spinbutton "Day Day" = "2" [e1062]
+  - StaticText "/" [e980]
+  - spinbutton "Year Year" = "2027" [e1064]
+  - button "Show date picker Show date picker" [e1001]
+- Date "Shown date" = "2027-01-02" [e959]
+  - spinbutton "Month Month" = "1" [e1067]
+  - StaticText "/" [e984]
+  - spinbutton "Day Day" = "2" [e1069]
+  - StaticText "/" [e986]
+  - spinbutton "Year Year" = "2027" [e1071]
+  - button "Show date picker Show date picker" [e1003]
+- StaticText "events:" [e989]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1073]
+  - button "Show date picker Show date picker" [e1110]
+- InputTime "Noedit time" = "10:05" [e1084]
+  - button "Show time picker Show time picker" [e1112]
+- Date "Noparts date" = "2027-01-02" [e1074]
+  - StaticText "/" [e1086]
+  - StaticText "/" [e1087]
+  - button "Show date picker Show date picker" [e1114]
+- Date "Unseen date" = "2027-01-02" [e1075]
+  - button "Show date picker Show date picker" [e1116]
+- Date "Clear date" = "2027-01-02" [e1076]
+  - spinbutton "Month Month" = "1" [e1172]
+  - StaticText "/" [e1091]
+  - spinbutton "Day Day" = "2" [e1174]
+  - StaticText "/" [e1093]
+  - spinbutton "Year Year" = "2027" [e1176]
+  - button "Show date picker Show date picker" [e1118]
+- Date "Gone date" = "2027-01-02" [e1077]
+  - spinbutton "Month Month" = "1" [e1179]
+  - StaticText "/" [e1097]
+  - spinbutton "Day Day" = "2" [e1181]
+  - StaticText "/" [e1099]
+  - spinbutton "Year Year" = "2027" [e1183]
+  - button "Show date picker Show date picker" [e1120]
+- Date "Shown date" = "2027-01-02" [e1078]
+  - spinbutton "Month Month" = "1" [e1186]
+  - StaticText "/" [e1103]
+  - spinbutton "Day Day" = "2" [e1188]
+  - StaticText "/" [e1105]
+  - spinbutton "Year Year" = "2027" [e1190]
+  - button "Show date picker Show date picker" [e1122]
+- StaticText "events:" [e1108]
+
+$ abx type e1075 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1075 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011410-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1073]
+  - button "Show date picker Show date picker" [e1110]
+- InputTime "Noedit time" = "10:05" [e1084]
+  - button "Show time picker Show time picker" [e1112]
+- Date "Noparts date" = "2027-01-02" [e1074]
+  - StaticText "/" [e1086]
+  - StaticText "/" [e1087]
+  - button "Show date picker Show date picker" [e1114]
+- Date "Unseen date" = "2027-01-02" [e1075]
+  - button "Show date picker Show date picker" [e1116]
+- Date "Clear date" = "2027-01-02" [e1076]
+  - spinbutton "Month Month" = "1" [e1172]
+  - StaticText "/" [e1091]
+  - spinbutton "Day Day" = "2" [e1174]
+  - StaticText "/" [e1093]
+  - spinbutton "Year Year" = "2027" [e1176]
+  - button "Show date picker Show date picker" [e1118]
+- Date "Gone date" = "2027-01-02" [e1077]
+  - spinbutton "Month Month" = "1" [e1179]
+  - StaticText "/" [e1097]
+  - spinbutton "Day Day" = "2" [e1181]
+  - StaticText "/" [e1099]
+  - spinbutton "Year Year" = "2027" [e1183]
+  - button "Show date picker Show date picker" [e1120]
+- Date "Shown date" = "2027-01-02" [e1078]
+  - spinbutton "Month Month" = "1" [e1186]
+  - StaticText "/" [e1103]
+  - spinbutton "Day Day" = "2" [e1188]
+  - StaticText "/" [e1105]
+  - spinbutton "Year Year" = "2027" [e1190]
+  - button "Show date picker Show date picker" [e1122]
+- StaticText "events:" [e1108]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1192]
+  - button "Show date picker Show date picker" [e1229]
+- InputTime "Noedit time" = "10:05" [e1203]
+  - button "Show time picker Show time picker" [e1231]
+- Date "Noparts date" = "2027-01-02" [e1193]
+  - StaticText "/" [e1205]
+  - StaticText "/" [e1206]
+  - button "Show date picker Show date picker" [e1233]
+- Date "Unseen date" = "2027-01-02" [e1194]
+  - button "Show date picker Show date picker" [e1235]
+- Date "Clear date" = "2027-01-02" [e1195]
+  - spinbutton "Month Month" = "1" [e1291]
+  - StaticText "/" [e1210]
+  - spinbutton "Day Day" = "2" [e1293]
+  - StaticText "/" [e1212]
+  - spinbutton "Year Year" = "2027" [e1295]
+  - button "Show date picker Show date picker" [e1237]
+- Date "Gone date" = "2027-01-02" [e1196]
+  - spinbutton "Month Month" = "1" [e1298]
+  - StaticText "/" [e1216]
+  - spinbutton "Day Day" = "2" [e1300]
+  - StaticText "/" [e1218]
+  - spinbutton "Year Year" = "2027" [e1302]
+  - button "Show date picker Show date picker" [e1239]
+- Date "Shown date" = "2027-01-02" [e1197]
+  - spinbutton "Month Month" = "1" [e1305]
+  - StaticText "/" [e1222]
+  - spinbutton "Day Day" = "2" [e1307]
+  - StaticText "/" [e1224]
+  - spinbutton "Year Year" = "2027" [e1309]
+  - button "Show date picker Show date picker" [e1241]
+- StaticText "events:" [e1227]
+
+$ abx type e1194 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1194 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011412-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1192]
+  - button "Show date picker Show date picker" [e1229]
+- InputTime "Noedit time" = "10:05" [e1203]
+  - button "Show time picker Show time picker" [e1231]
+- Date "Noparts date" = "2027-01-02" [e1193]
+  - StaticText "/" [e1205]
+  - StaticText "/" [e1206]
+  - button "Show date picker Show date picker" [e1233]
+- Date "Unseen date" = "2027-01-02" [e1194]
+  - button "Show date picker Show date picker" [e1235]
+- Date "Clear date" = "2027-01-02" [e1195]
+  - spinbutton "Month Month" = "1" [e1291]
+  - StaticText "/" [e1210]
+  - spinbutton "Day Day" = "2" [e1293]
+  - StaticText "/" [e1212]
+  - spinbutton "Year Year" = "2027" [e1295]
+  - button "Show date picker Show date picker" [e1237]
+- Date "Gone date" = "2027-01-02" [e1196]
+  - spinbutton "Month Month" = "1" [e1298]
+  - StaticText "/" [e1216]
+  - spinbutton "Day Day" = "2" [e1300]
+  - StaticText "/" [e1218]
+  - spinbutton "Year Year" = "2027" [e1302]
+  - button "Show date picker Show date picker" [e1239]
+- Date "Shown date" = "2027-01-02" [e1197]
+  - spinbutton "Month Month" = "1" [e1305]
+  - StaticText "/" [e1222]
+  - spinbutton "Day Day" = "2" [e1307]
+  - StaticText "/" [e1224]
+  - spinbutton "Year Year" = "2027" [e1309]
+  - button "Show date picker Show date picker" [e1241]
+- StaticText "events:" [e1227]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1311]
+  - button "Show date picker Show date picker" [e1348]
+- InputTime "Noedit time" = "10:05" [e1322]
+  - button "Show time picker Show time picker" [e1350]
+- Date "Noparts date" = "2027-01-02" [e1312]
+  - StaticText "/" [e1324]
+  - StaticText "/" [e1325]
+  - button "Show date picker Show date picker" [e1352]
+- Date "Unseen date" = "2027-01-02" [e1313]
+  - button "Show date picker Show date picker" [e1354]
+- Date "Clear date" = "2027-01-02" [e1314]
+  - spinbutton "Month Month" = "1" [e1410]
+  - StaticText "/" [e1329]
+  - spinbutton "Day Day" = "2" [e1412]
+  - StaticText "/" [e1331]
+  - spinbutton "Year Year" = "2027" [e1414]
+  - button "Show date picker Show date picker" [e1356]
+- Date "Gone date" = "2027-01-02" [e1315]
+  - spinbutton "Month Month" = "1" [e1417]
+  - StaticText "/" [e1335]
+  - spinbutton "Day Day" = "2" [e1419]
+  - StaticText "/" [e1337]
+  - spinbutton "Year Year" = "2027" [e1421]
+  - button "Show date picker Show date picker" [e1358]
+- Date "Shown date" = "2027-01-02" [e1316]
+  - spinbutton "Month Month" = "1" [e1424]
+  - StaticText "/" [e1341]
+  - spinbutton "Day Day" = "2" [e1426]
+  - StaticText "/" [e1343]
+  - spinbutton "Year Year" = "2027" [e1428]
+  - button "Show date picker Show date picker" [e1360]
+- StaticText "events:" [e1346]
+
+$ abx type e1313 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1313 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011413-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1311]
+  - button "Show date picker Show date picker" [e1348]
+- InputTime "Noedit time" = "10:05" [e1322]
+  - button "Show time picker Show time picker" [e1350]
+- Date "Noparts date" = "2027-01-02" [e1312]
+  - StaticText "/" [e1324]
+  - StaticText "/" [e1325]
+  - button "Show date picker Show date picker" [e1352]
+- Date "Unseen date" = "2027-01-02" [e1313]
+  - button "Show date picker Show date picker" [e1354]
+- Date "Clear date" = "2027-01-02" [e1314]
+  - spinbutton "Month Month" = "1" [e1410]
+  - StaticText "/" [e1329]
+  - spinbutton "Day Day" = "2" [e1412]
+  - StaticText "/" [e1331]
+  - spinbutton "Year Year" = "2027" [e1414]
+  - button "Show date picker Show date picker" [e1356]
+- Date "Gone date" = "2027-01-02" [e1315]
+  - spinbutton "Month Month" = "1" [e1417]
+  - StaticText "/" [e1335]
+  - spinbutton "Day Day" = "2" [e1419]
+  - StaticText "/" [e1337]
+  - spinbutton "Year Year" = "2027" [e1421]
+  - button "Show date picker Show date picker" [e1358]
+- Date "Shown date" = "2027-01-02" [e1316]
+  - spinbutton "Month Month" = "1" [e1424]
+  - StaticText "/" [e1341]
+  - spinbutton "Day Day" = "2" [e1426]
+  - StaticText "/" [e1343]
+  - spinbutton "Year Year" = "2027" [e1428]
+  - button "Show date picker Show date picker" [e1360]
+- StaticText "events:" [e1346]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1430]
+  - button "Show date picker Show date picker" [e1467]
+- InputTime "Noedit time" = "10:05" [e1441]
+  - button "Show time picker Show time picker" [e1469]
+- Date "Noparts date" = "2027-01-02" [e1431]
+  - StaticText "/" [e1443]
+  - StaticText "/" [e1444]
+  - button "Show date picker Show date picker" [e1471]
+- Date "Unseen date" = "2027-01-02" [e1432]
+  - button "Show date picker Show date picker" [e1473]
+- Date "Clear date" = "2027-01-02" [e1433]
+  - spinbutton "Month Month" = "1" [e1529]
+  - StaticText "/" [e1448]
+  - spinbutton "Day Day" = "2" [e1531]
+  - StaticText "/" [e1450]
+  - spinbutton "Year Year" = "2027" [e1533]
+  - button "Show date picker Show date picker" [e1475]
+- Date "Gone date" = "2027-01-02" [e1434]
+  - spinbutton "Month Month" = "1" [e1536]
+  - StaticText "/" [e1454]
+  - spinbutton "Day Day" = "2" [e1538]
+  - StaticText "/" [e1456]
+  - spinbutton "Year Year" = "2027" [e1540]
+  - button "Show date picker Show date picker" [e1477]
+- Date "Shown date" = "2027-01-02" [e1435]
+  - spinbutton "Month Month" = "1" [e1543]
+  - StaticText "/" [e1460]
+  - spinbutton "Day Day" = "2" [e1545]
+  - StaticText "/" [e1462]
+  - spinbutton "Year Year" = "2027" [e1547]
+  - button "Show date picker Show date picker" [e1479]
+- StaticText "events:" [e1465]
+
+$ abx type e1433 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1433 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011415-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1430]
+  - button "Show date picker Show date picker" [e1467]
+- InputTime "Noedit time" = "10:05" [e1441]
+  - button "Show time picker Show time picker" [e1469]
+- Date "Noparts date" = "2027-01-02" [e1431]
+  - StaticText "/" [e1443]
+  - StaticText "/" [e1444]
+  - button "Show date picker Show date picker" [e1471]
+- Date "Unseen date" = "2027-01-02" [e1432]
+  - button "Show date picker Show date picker" [e1473]
+- Date "Clear date" = "2027-01-02" [e1433]
+  - spinbutton "Month Month" = "1" [e1529]
+  - StaticText "/" [e1448]
+  - spinbutton "Day Day" = "2" [e1531]
+  - StaticText "/" [e1450]
+  - spinbutton "Year Year" = "2027" [e1533]
+  - button "Show date picker Show date picker" [e1475]
+- Date "Gone date" = "2027-01-02" [e1434]
+  - spinbutton "Month Month" = "1" [e1536]
+  - StaticText "/" [e1454]
+  - spinbutton "Day Day" = "2" [e1538]
+  - StaticText "/" [e1456]
+  - spinbutton "Year Year" = "2027" [e1540]
+  - button "Show date picker Show date picker" [e1477]
+- Date "Shown date" = "2027-01-02" [e1435]
+  - spinbutton "Month Month" = "1" [e1543]
+  - StaticText "/" [e1460]
+  - spinbutton "Day Day" = "2" [e1545]
+  - StaticText "/" [e1462]
+  - spinbutton "Year Year" = "2027" [e1547]
+  - button "Show date picker Show date picker" [e1479]
+- StaticText "events:" [e1465]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1549]
+  - button "Show date picker Show date picker" [e1586]
+- InputTime "Noedit time" = "10:05" [e1560]
+  - button "Show time picker Show time picker" [e1588]
+- Date "Noparts date" = "2027-01-02" [e1550]
+  - StaticText "/" [e1562]
+  - StaticText "/" [e1563]
+  - button "Show date picker Show date picker" [e1590]
+- Date "Unseen date" = "2027-01-02" [e1551]
+  - button "Show date picker Show date picker" [e1592]
+- Date "Clear date" = "2027-01-02" [e1552]
+  - spinbutton "Month Month" = "1" [e1648]
+  - StaticText "/" [e1567]
+  - spinbutton "Day Day" = "2" [e1650]
+  - StaticText "/" [e1569]
+  - spinbutton "Year Year" = "2027" [e1652]
+  - button "Show date picker Show date picker" [e1594]
+- Date "Gone date" = "2027-01-02" [e1553]
+  - spinbutton "Month Month" = "1" [e1655]
+  - StaticText "/" [e1573]
+  - spinbutton "Day Day" = "2" [e1657]
+  - StaticText "/" [e1575]
+  - spinbutton "Year Year" = "2027" [e1659]
+  - button "Show date picker Show date picker" [e1596]
+- Date "Shown date" = "2027-01-02" [e1554]
+  - spinbutton "Month Month" = "1" [e1662]
+  - StaticText "/" [e1579]
+  - spinbutton "Day Day" = "2" [e1664]
+  - StaticText "/" [e1581]
+  - spinbutton "Year Year" = "2027" [e1666]
+  - button "Show date picker Show date picker" [e1598]
+- StaticText "events:" [e1584]
+
+$ abx type e1552 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1552 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011417-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1549]
+  - button "Show date picker Show date picker" [e1586]
+- InputTime "Noedit time" = "10:05" [e1560]
+  - button "Show time picker Show time picker" [e1588]
+- Date "Noparts date" = "2027-01-02" [e1550]
+  - StaticText "/" [e1562]
+  - StaticText "/" [e1563]
+  - button "Show date picker Show date picker" [e1590]
+- Date "Unseen date" = "2027-01-02" [e1551]
+  - button "Show date picker Show date picker" [e1592]
+- Date "Clear date" = "2027-01-02" [e1552]
+  - spinbutton "Month Month" = "1" [e1648]
+  - StaticText "/" [e1567]
+  - spinbutton "Day Day" = "2" [e1650]
+  - StaticText "/" [e1569]
+  - spinbutton "Year Year" = "2027" [e1652]
+  - button "Show date picker Show date picker" [e1594]
+- Date "Gone date" = "2027-01-02" [e1553]
+  - spinbutton "Month Month" = "1" [e1655]
+  - StaticText "/" [e1573]
+  - spinbutton "Day Day" = "2" [e1657]
+  - StaticText "/" [e1575]
+  - spinbutton "Year Year" = "2027" [e1659]
+  - button "Show date picker Show date picker" [e1596]
+- Date "Shown date" = "2027-01-02" [e1554]
+  - spinbutton "Month Month" = "1" [e1662]
+  - StaticText "/" [e1579]
+  - spinbutton "Day Day" = "2" [e1664]
+  - StaticText "/" [e1581]
+  - spinbutton "Year Year" = "2027" [e1666]
+  - button "Show date picker Show date picker" [e1598]
+- StaticText "events:" [e1584]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1668]
+  - button "Show date picker Show date picker" [e1705]
+- InputTime "Noedit time" = "10:05" [e1679]
+  - button "Show time picker Show time picker" [e1707]
+- Date "Noparts date" = "2027-01-02" [e1669]
+  - StaticText "/" [e1681]
+  - StaticText "/" [e1682]
+  - button "Show date picker Show date picker" [e1709]
+- Date "Unseen date" = "2027-01-02" [e1670]
+  - button "Show date picker Show date picker" [e1711]
+- Date "Clear date" = "2027-01-02" [e1671]
+  - spinbutton "Month Month" = "1" [e1767]
+  - StaticText "/" [e1686]
+  - spinbutton "Day Day" = "2" [e1769]
+  - StaticText "/" [e1688]
+  - spinbutton "Year Year" = "2027" [e1771]
+  - button "Show date picker Show date picker" [e1713]
+- Date "Gone date" = "2027-01-02" [e1672]
+  - spinbutton "Month Month" = "1" [e1774]
+  - StaticText "/" [e1692]
+  - spinbutton "Day Day" = "2" [e1776]
+  - StaticText "/" [e1694]
+  - spinbutton "Year Year" = "2027" [e1778]
+  - button "Show date picker Show date picker" [e1715]
+- Date "Shown date" = "2027-01-02" [e1673]
+  - spinbutton "Month Month" = "1" [e1781]
+  - StaticText "/" [e1698]
+  - spinbutton "Day Day" = "2" [e1783]
+  - StaticText "/" [e1700]
+  - spinbutton "Year Year" = "2027" [e1785]
+  - button "Show date picker Show date picker" [e1717]
+- StaticText "events:" [e1703]
+
+$ abx type e1671 02/16/2029 --clear
+[exit 1]
+error: cannot type into e1671 (date or time field shows no part)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011419-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1668]
+  - button "Show date picker Show date picker" [e1705]
+- InputTime "Noedit time" = "10:05" [e1679]
+  - button "Show time picker Show time picker" [e1707]
+- Date "Noparts date" = "2027-01-02" [e1669]
+  - StaticText "/" [e1681]
+  - StaticText "/" [e1682]
+  - button "Show date picker Show date picker" [e1709]
+- Date "Unseen date" = "2027-01-02" [e1670]
+  - button "Show date picker Show date picker" [e1711]
+- Date "Clear date" = "2027-01-02" [e1671]
+  - spinbutton "Month Month" = "1" [e1767]
+  - StaticText "/" [e1686]
+  - spinbutton "Day Day" = "2" [e1769]
+  - StaticText "/" [e1688]
+  - spinbutton "Year Year" = "2027" [e1771]
+  - button "Show date picker Show date picker" [e1713]
+- Date "Gone date" = "2027-01-02" [e1672]
+  - spinbutton "Month Month" = "1" [e1774]
+  - StaticText "/" [e1692]
+  - spinbutton "Day Day" = "2" [e1776]
+  - StaticText "/" [e1694]
+  - spinbutton "Year Year" = "2027" [e1778]
+  - button "Show date picker Show date picker" [e1715]
+- Date "Shown date" = "2027-01-02" [e1673]
+  - spinbutton "Month Month" = "1" [e1781]
+  - StaticText "/" [e1698]
+  - spinbutton "Day Day" = "2" [e1783]
+  - StaticText "/" [e1700]
+  - spinbutton "Year Year" = "2027" [e1785]
+  - button "Show date picker Show date picker" [e1717]
+- StaticText "events:" [e1703]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1787]
+  - button "Show date picker Show date picker" [e1824]
+- InputTime "Noedit time" = "10:05" [e1798]
+  - button "Show time picker Show time picker" [e1826]
+- Date "Noparts date" = "2027-01-02" [e1788]
+  - StaticText "/" [e1800]
+  - StaticText "/" [e1801]
+  - button "Show date picker Show date picker" [e1828]
+- Date "Unseen date" = "2027-01-02" [e1789]
+  - button "Show date picker Show date picker" [e1830]
+- Date "Clear date" = "2027-01-02" [e1790]
+  - spinbutton "Month Month" = "1" [e1886]
+  - StaticText "/" [e1805]
+  - spinbutton "Day Day" = "2" [e1888]
+  - StaticText "/" [e1807]
+  - spinbutton "Year Year" = "2027" [e1890]
+  - button "Show date picker Show date picker" [e1832]
+- Date "Gone date" = "2027-01-02" [e1791]
+  - spinbutton "Month Month" = "1" [e1893]
+  - StaticText "/" [e1811]
+  - spinbutton "Day Day" = "2" [e1895]
+  - StaticText "/" [e1813]
+  - spinbutton "Year Year" = "2027" [e1897]
+  - button "Show date picker Show date picker" [e1834]
+- Date "Shown date" = "2027-01-02" [e1792]
+  - spinbutton "Month Month" = "1" [e1900]
+  - StaticText "/" [e1817]
+  - spinbutton "Day Day" = "2" [e1902]
+  - StaticText "/" [e1819]
+  - spinbutton "Year Year" = "2027" [e1904]
+  - button "Show date picker Show date picker" [e1836]
+- StaticText "events:" [e1822]
+
+$ abx type e1791 02/16/2029 --clear
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011420-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1787]
+  - button "Show date picker Show date picker" [e1824]
+- InputTime "Noedit time" = "10:05" [e1798]
+  - button "Show time picker Show time picker" [e1826]
+- Date "Noparts date" = "2027-01-02" [e1788]
+  - StaticText "/" [e1800]
+  - StaticText "/" [e1801]
+  - button "Show date picker Show date picker" [e1828]
+- Date "Unseen date" = "2027-01-02" [e1789]
+  - button "Show date picker Show date picker" [e1830]
+- Date "Clear date" = "2027-01-02" [e1790]
+  - spinbutton "Month Month" = "1" [e1886]
+  - StaticText "/" [e1805]
+  - spinbutton "Day Day" = "2" [e1888]
+  - StaticText "/" [e1807]
+  - spinbutton "Year Year" = "2027" [e1890]
+  - button "Show date picker Show date picker" [e1832]
+- Date "Gone date" = "2027-01-02" [e1791]
+  - spinbutton "Month Month" = "1" [e1893]
+  - StaticText "/" [e1811]
+  - spinbutton "Day Day" = "2" [e1895]
+  - StaticText "/" [e1813]
+  - spinbutton "Year Year" = "2027" [e1897]
+  - button "Show date picker Show date picker" [e1834]
+- Date "Shown date" = "2027-01-02" [e1792]
+  - spinbutton "Month Month" = "1" [e1900]
+  - StaticText "/" [e1817]
+  - spinbutton "Day Day" = "2" [e1902]
+  - StaticText "/" [e1819]
+  - spinbutton "Year Year" = "2027" [e1904]
+  - button "Show date picker Show date picker" [e1836]
+- StaticText "events:" [e1822]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1906]
+  - button "Show date picker Show date picker" [e1943]
+- InputTime "Noedit time" = "10:05" [e1917]
+  - button "Show time picker Show time picker" [e1945]
+- Date "Noparts date" = "2027-01-02" [e1907]
+  - StaticText "/" [e1919]
+  - StaticText "/" [e1920]
+  - button "Show date picker Show date picker" [e1947]
+- Date "Unseen date" = "2027-01-02" [e1908]
+  - button "Show date picker Show date picker" [e1949]
+- Date "Clear date" = "2027-01-02" [e1909]
+  - spinbutton "Month Month" = "1" [e2005]
+  - StaticText "/" [e1924]
+  - spinbutton "Day Day" = "2" [e2007]
+  - StaticText "/" [e1926]
+  - spinbutton "Year Year" = "2027" [e2009]
+  - button "Show date picker Show date picker" [e1951]
+- Date "Gone date" = "2027-01-02" [e1910]
+  - spinbutton "Month Month" = "1" [e2012]
+  - StaticText "/" [e1930]
+  - spinbutton "Day Day" = "2" [e2014]
+  - StaticText "/" [e1932]
+  - spinbutton "Year Year" = "2027" [e2016]
+  - button "Show date picker Show date picker" [e1953]
+- Date "Shown date" = "2027-01-02" [e1911]
+  - spinbutton "Month Month" = "1" [e2019]
+  - StaticText "/" [e1936]
+  - spinbutton "Day Day" = "2" [e2021]
+  - StaticText "/" [e1938]
+  - spinbutton "Year Year" = "2027" [e2023]
+  - button "Show date picker Show date picker" [e1955]
+- StaticText "events:" [e1941]
+
+$ abx type e1910 02/16/2029 --clear
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011422-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e1906]
+  - button "Show date picker Show date picker" [e1943]
+- InputTime "Noedit time" = "10:05" [e1917]
+  - button "Show time picker Show time picker" [e1945]
+- Date "Noparts date" = "2027-01-02" [e1907]
+  - StaticText "/" [e1919]
+  - StaticText "/" [e1920]
+  - button "Show date picker Show date picker" [e1947]
+- Date "Unseen date" = "2027-01-02" [e1908]
+  - button "Show date picker Show date picker" [e1949]
+- Date "Clear date" = "2027-01-02" [e1909]
+  - spinbutton "Month Month" = "1" [e2005]
+  - StaticText "/" [e1924]
+  - spinbutton "Day Day" = "2" [e2007]
+  - StaticText "/" [e1926]
+  - spinbutton "Year Year" = "2027" [e2009]
+  - button "Show date picker Show date picker" [e1951]
+- Date "Gone date" = "2027-01-02" [e1910]
+  - spinbutton "Month Month" = "1" [e2012]
+  - StaticText "/" [e1930]
+  - spinbutton "Day Day" = "2" [e2014]
+  - StaticText "/" [e1932]
+  - spinbutton "Year Year" = "2027" [e2016]
+  - button "Show date picker Show date picker" [e1953]
+- Date "Shown date" = "2027-01-02" [e1911]
+  - spinbutton "Month Month" = "1" [e2019]
+  - StaticText "/" [e1936]
+  - spinbutton "Day Day" = "2" [e2021]
+  - StaticText "/" [e1938]
+  - spinbutton "Year Year" = "2027" [e2023]
+  - button "Show date picker Show date picker" [e1955]
+- StaticText "events:" [e1941]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2025]
+  - button "Show date picker Show date picker" [e2062]
+- InputTime "Noedit time" = "10:05" [e2036]
+  - button "Show time picker Show time picker" [e2064]
+- Date "Noparts date" = "2027-01-02" [e2026]
+  - StaticText "/" [e2038]
+  - StaticText "/" [e2039]
+  - button "Show date picker Show date picker" [e2066]
+- Date "Unseen date" = "2027-01-02" [e2027]
+  - button "Show date picker Show date picker" [e2068]
+- Date "Clear date" = "2027-01-02" [e2028]
+  - spinbutton "Month Month" = "1" [e2124]
+  - StaticText "/" [e2043]
+  - spinbutton "Day Day" = "2" [e2126]
+  - StaticText "/" [e2045]
+  - spinbutton "Year Year" = "2027" [e2128]
+  - button "Show date picker Show date picker" [e2070]
+- Date "Gone date" = "2027-01-02" [e2029]
+  - spinbutton "Month Month" = "1" [e2131]
+  - StaticText "/" [e2049]
+  - spinbutton "Day Day" = "2" [e2133]
+  - StaticText "/" [e2051]
+  - spinbutton "Year Year" = "2027" [e2135]
+  - button "Show date picker Show date picker" [e2072]
+- Date "Shown date" = "2027-01-02" [e2030]
+  - spinbutton "Month Month" = "1" [e2138]
+  - StaticText "/" [e2055]
+  - spinbutton "Day Day" = "2" [e2140]
+  - StaticText "/" [e2057]
+  - spinbutton "Year Year" = "2027" [e2142]
+  - button "Show date picker Show date picker" [e2074]
+- StaticText "events:" [e2060]
+
+$ abx type e2029 02/16/2029 --clear
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011424-type.png
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2025]
+  - button "Show date picker Show date picker" [e2062]
+- InputTime "Noedit time" = "10:05" [e2036]
+  - button "Show time picker Show time picker" [e2064]
+- Date "Noparts date" = "2027-01-02" [e2026]
+  - StaticText "/" [e2038]
+  - StaticText "/" [e2039]
+  - button "Show date picker Show date picker" [e2066]
+- Date "Unseen date" = "2027-01-02" [e2027]
+  - button "Show date picker Show date picker" [e2068]
+- Date "Clear date" = "2027-01-02" [e2028]
+  - spinbutton "Month Month" = "1" [e2124]
+  - StaticText "/" [e2043]
+  - spinbutton "Day Day" = "2" [e2126]
+  - StaticText "/" [e2045]
+  - spinbutton "Year Year" = "2027" [e2128]
+  - button "Show date picker Show date picker" [e2070]
+- Date "Gone date" = "2027-01-02" [e2029]
+  - spinbutton "Month Month" = "1" [e2131]
+  - StaticText "/" [e2049]
+  - spinbutton "Day Day" = "2" [e2133]
+  - StaticText "/" [e2051]
+  - spinbutton "Year Year" = "2027" [e2135]
+  - button "Show date picker Show date picker" [e2072]
+- Date "Shown date" = "2027-01-02" [e2030]
+  - spinbutton "Month Month" = "1" [e2138]
+  - StaticText "/" [e2055]
+  - spinbutton "Day Day" = "2" [e2140]
+  - StaticText "/" [e2057]
+  - spinbutton "Year Year" = "2027" [e2142]
+  - button "Show date picker Show date picker" [e2074]
+- StaticText "events:" [e2060]
+
+$ abx text
+[exit 0]
+ok
+events:
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2144]
+  - button "Show date picker Show date picker" [e2181]
+- InputTime "Noedit time" = "10:05" [e2155]
+  - button "Show time picker Show time picker" [e2183]
+- Date "Noparts date" = "2027-01-02" [e2145]
+  - StaticText "/" [e2157]
+  - StaticText "/" [e2158]
+  - button "Show date picker Show date picker" [e2185]
+- Date "Unseen date" = "2027-01-02" [e2146]
+  - button "Show date picker Show date picker" [e2187]
+- Date "Clear date" = "2027-01-02" [e2147]
+  - spinbutton "Month Month" = "1" [e2243]
+  - StaticText "/" [e2162]
+  - spinbutton "Day Day" = "2" [e2245]
+  - StaticText "/" [e2164]
+  - spinbutton "Year Year" = "2027" [e2247]
+  - button "Show date picker Show date picker" [e2189]
+- Date "Gone date" = "2027-01-02" [e2148]
+  - spinbutton "Month Month" = "1" [e2250]
+  - StaticText "/" [e2168]
+  - spinbutton "Day Day" = "2" [e2252]
+  - StaticText "/" [e2170]
+  - spinbutton "Year Year" = "2027" [e2254]
+  - button "Show date picker Show date picker" [e2191]
+- Date "Shown date" = "2027-01-02" [e2149]
+  - spinbutton "Month Month" = "1" [e2257]
+  - StaticText "/" [e2174]
+  - spinbutton "Day Day" = "2" [e2259]
+  - StaticText "/" [e2176]
+  - spinbutton "Year Year" = "2027" [e2261]
+  - button "Show date picker Show date picker" [e2193]
+- StaticText "events:" [e2179]
+
+$ abx type e2149 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2144]
+  - button "Show date picker Show date picker" [e2181]
+- InputTime "Noedit time" = "10:05" [e2155]
+  - button "Show time picker Show time picker" [e2183]
+- Date "Noparts date" = "2027-01-02" [e2145]
+  - StaticText "/" [e2157]
+  - StaticText "/" [e2158]
+  - button "Show date picker Show date picker" [e2185]
+- Date "Unseen date" = "2027-01-02" [e2146]
+  - button "Show date picker Show date picker" [e2187]
+- Date "Clear date" = "2027-01-02" [e2147]
+  - spinbutton "Month Month" = "1" [e2243]
+  - StaticText "/" [e2162]
+  - spinbutton "Day Day" = "2" [e2245]
+  - StaticText "/" [e2164]
+  - spinbutton "Year Year" = "2027" [e2247]
+  - button "Show date picker Show date picker" [e2189]
+- Date "Gone date" = "2027-01-02" [e2148]
+  - spinbutton "Month Month" = "1" [e2250]
+  - StaticText "/" [e2168]
+  - spinbutton "Day Day" = "2" [e2252]
+  - StaticText "/" [e2170]
+  - spinbutton "Year Year" = "2027" [e2254]
+  - button "Show date picker Show date picker" [e2191]
+- Date "Shown date" = "2029-02-16" [e2149]
+  - spinbutton "Month Month" = "2" [e2257]
+  - StaticText "/" [e2174]
+  - spinbutton "Day Day" = "16" [e2259]
+  - StaticText "/" [e2176]
+  - spinbutton "Year Year" = "2029" (focused) [e2261]
+  - button "Show date picker Show date picker" [e2193]
+- StaticText "events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date" [e2263]
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2264]
+  - button "Show date picker Show date picker" [e2299]
+- InputTime "Noedit time" = "10:05" [e2273]
+  - button "Show time picker Show time picker" [e2301]
+- Date "Noparts date" = "2027-01-02" [e2265]
+  - StaticText "/" [e2275]
+  - StaticText "/" [e2276]
+  - button "Show date picker Show date picker" [e2303]
+- Date "Unseen date" = "2027-01-02" [e2266]
+  - button "Show date picker Show date picker" [e2305]
+- Date "Clear date" = "2027-01-02" [e2267]
+  - spinbutton "Month Month" = "1" [e2361]
+  - StaticText "/" [e2280]
+  - spinbutton "Day Day" = "2" [e2363]
+  - StaticText "/" [e2282]
+  - spinbutton "Year Year" = "2027" [e2365]
+  - button "Show date picker Show date picker" [e2307]
+- Date "Gone date" = "2027-01-02" [e2268]
+  - spinbutton "Month Month" = "1" [e2368]
+  - StaticText "/" [e2286]
+  - spinbutton "Day Day" = "2" [e2370]
+  - StaticText "/" [e2288]
+  - spinbutton "Year Year" = "2027" [e2372]
+  - button "Show date picker Show date picker" [e2309]
+- Date "Shown date" = "2027-01-02" [e2269]
+  - spinbutton "Month Month" = "1" [e2375]
+  - StaticText "/" [e2292]
+  - spinbutton "Day Day" = "2" [e2377]
+  - StaticText "/" [e2294]
+  - spinbutton "Year Year" = "2027" [e2379]
+  - button "Show date picker Show date picker" [e2311]
+- StaticText "events:" [e2297]
+
+$ abx type e2269 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2264]
+  - button "Show date picker Show date picker" [e2299]
+- InputTime "Noedit time" = "10:05" [e2273]
+  - button "Show time picker Show time picker" [e2301]
+- Date "Noparts date" = "2027-01-02" [e2265]
+  - StaticText "/" [e2275]
+  - StaticText "/" [e2276]
+  - button "Show date picker Show date picker" [e2303]
+- Date "Unseen date" = "2027-01-02" [e2266]
+  - button "Show date picker Show date picker" [e2305]
+- Date "Clear date" = "2027-01-02" [e2267]
+  - spinbutton "Month Month" = "1" [e2361]
+  - StaticText "/" [e2280]
+  - spinbutton "Day Day" = "2" [e2363]
+  - StaticText "/" [e2282]
+  - spinbutton "Year Year" = "2027" [e2365]
+  - button "Show date picker Show date picker" [e2307]
+- Date "Gone date" = "2027-01-02" [e2268]
+  - spinbutton "Month Month" = "1" [e2368]
+  - StaticText "/" [e2286]
+  - spinbutton "Day Day" = "2" [e2370]
+  - StaticText "/" [e2288]
+  - spinbutton "Year Year" = "2027" [e2372]
+  - button "Show date picker Show date picker" [e2309]
+- Date "Shown date" = "2029-02-16" [e2269]
+  - spinbutton "Month Month" = "2" [e2375]
+  - StaticText "/" [e2292]
+  - spinbutton "Day Day" = "16" [e2377]
+  - StaticText "/" [e2294]
+  - spinbutton "Year Year" = "2029" (focused) [e2379]
+  - button "Show date picker Show date picker" [e2311]
+- StaticText "events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date" [e2381]
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date
+
+$ abx open http://127.0.0.1:8780/hidden-parts.html
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2382]
+  - button "Show date picker Show date picker" [e2417]
+- InputTime "Noedit time" = "10:05" [e2391]
+  - button "Show time picker Show time picker" [e2419]
+- Date "Noparts date" = "2027-01-02" [e2383]
+  - StaticText "/" [e2393]
+  - StaticText "/" [e2394]
+  - button "Show date picker Show date picker" [e2421]
+- Date "Unseen date" = "2027-01-02" [e2384]
+  - button "Show date picker Show date picker" [e2423]
+- Date "Clear date" = "2027-01-02" [e2385]
+  - spinbutton "Month Month" = "1" [e2479]
+  - StaticText "/" [e2398]
+  - spinbutton "Day Day" = "2" [e2481]
+  - StaticText "/" [e2400]
+  - spinbutton "Year Year" = "2027" [e2483]
+  - button "Show date picker Show date picker" [e2425]
+- Date "Gone date" = "2027-01-02" [e2386]
+  - spinbutton "Month Month" = "1" [e2486]
+  - StaticText "/" [e2404]
+  - spinbutton "Day Day" = "2" [e2488]
+  - StaticText "/" [e2406]
+  - spinbutton "Year Year" = "2027" [e2490]
+  - button "Show date picker Show date picker" [e2427]
+- Date "Shown date" = "2027-01-02" [e2387]
+  - spinbutton "Month Month" = "1" [e2493]
+  - StaticText "/" [e2410]
+  - spinbutton "Day Day" = "2" [e2495]
+  - StaticText "/" [e2412]
+  - spinbutton "Year Year" = "2027" [e2497]
+  - button "Show date picker Show date picker" [e2429]
+- StaticText "events:" [e2415]
+
+$ abx type e2387 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8780/hidden-parts.html · hidden date parts
+- Date "Noedit date" = "2027-01-02" [e2382]
+  - button "Show date picker Show date picker" [e2417]
+- InputTime "Noedit time" = "10:05" [e2391]
+  - button "Show time picker Show time picker" [e2419]
+- Date "Noparts date" = "2027-01-02" [e2383]
+  - StaticText "/" [e2393]
+  - StaticText "/" [e2394]
+  - button "Show date picker Show date picker" [e2421]
+- Date "Unseen date" = "2027-01-02" [e2384]
+  - button "Show date picker Show date picker" [e2423]
+- Date "Clear date" = "2027-01-02" [e2385]
+  - spinbutton "Month Month" = "1" [e2479]
+  - StaticText "/" [e2398]
+  - spinbutton "Day Day" = "2" [e2481]
+  - StaticText "/" [e2400]
+  - spinbutton "Year Year" = "2027" [e2483]
+  - button "Show date picker Show date picker" [e2425]
+- Date "Gone date" = "2027-01-02" [e2386]
+  - spinbutton "Month Month" = "1" [e2486]
+  - StaticText "/" [e2404]
+  - spinbutton "Day Day" = "2" [e2488]
+  - StaticText "/" [e2406]
+  - spinbutton "Year Year" = "2027" [e2490]
+  - button "Show date picker Show date picker" [e2427]
+- Date "Shown date" = "2029-02-16" [e2387]
+  - spinbutton "Month Month" = "2" [e2493]
+  - StaticText "/" [e2410]
+  - spinbutton "Day Day" = "16" [e2495]
+  - StaticText "/" [e2412]
+  - spinbutton "Year Year" = "2029" (focused) [e2497]
+  - button "Show date picker Show date picker" [e2429]
+- StaticText "events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date" [e2499]
+
+$ abx text
+[exit 0]
+ok
+events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date
+
+RESULTS
+('Noedit date', '02/16/2029', 1, ['error: cannot type into e2 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011354-type.png'], '2027-01-02', 'events:')
+('Noedit date', '02/16/2029', 1, ['error: cannot type into e121 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011356-type.png'], '2027-01-02', 'events:')
+('Noedit date', '02/16/2029', 1, ['error: cannot type into e240 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011358-type.png'], '2027-01-02', 'events:')
+('Noedit time', '11:30 PM', 1, ['error: cannot type into e370 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011400-type.png'], '10:05', 'events:')
+('Noedit time', '11:30 PM', 1, ['error: cannot type into e489 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011401-type.png'], '10:05', 'events:')
+('Noedit time', '11:30 PM', 1, ['error: cannot type into e608 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011403-type.png'], '10:05', 'events:')
+('Noparts date', '02/16/2029', 1, ['error: cannot type into e717 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011405-type.png'], '2027-01-02', 'events:')
+('Noparts date', '02/16/2029', 1, ['error: cannot type into e836 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011406-type.png'], '2027-01-02', 'events:')
+('Noparts date', '02/16/2029', 1, ['error: cannot type into e955 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011408-type.png'], '2027-01-02', 'events:')
+('Unseen date', '02/16/2029', 1, ['error: cannot type into e1075 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011410-type.png'], '2027-01-02', 'events:')
+('Unseen date', '02/16/2029', 1, ['error: cannot type into e1194 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011412-type.png'], '2027-01-02', 'events:')
+('Unseen date', '02/16/2029', 1, ['error: cannot type into e1313 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011413-type.png'], '2027-01-02', 'events:')
+('Clear date', '02/16/2029', 1, ['error: cannot type into e1433 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011415-type.png'], '2027-01-02', 'events:')
+('Clear date', '02/16/2029', 1, ['error: cannot type into e1552 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011417-type.png'], '2027-01-02', 'events:')
+('Clear date', '02/16/2029', 1, ['error: cannot type into e1671 (date or time field shows no part)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011419-type.png'], '2027-01-02', 'events:')
+('Gone date', '02/16/2029', 1, ['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011420-type.png'], '2027-01-02', 'events:')
+('Gone date', '02/16/2029', 1, ['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011422-type.png'], '2027-01-02', 'events:')
+('Gone date', '02/16/2029', 1, ['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx312-9ukzyylq/home/runs/2026-12-20/011424-type.png'], '2027-01-02', 'events:')
+('Shown date', '02/16/2029', 0, ['ok', 'url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts'], '2029-02-16', 'events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date')
+('Shown date', '02/16/2029', 0, ['ok', 'url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts'], '2029-02-16', 'events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date')
+('Shown date', '02/16/2029', 0, ['ok', 'url=http://127.0.0.1:8780/hidden-parts.html title=hidden date parts'], '2029-02-16', 'events: mousedown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date keydown@Shown date')
+exit 0
+Sun Dec 20 01:14:41 PST 2026

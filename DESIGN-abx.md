@@ -315,7 +315,10 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   field, or for a date or time `<input>` (`DATE_FIELD_JS`: date, time, month, week, datetime-local) its first shown
   part, the first `role=spinbutton` element in its user-agent shadow tree (`DOM.describeNode`, depth -1, pierce) that
   `STYLE_JS` does not call hidden (a page may hide Month), else the field: keys go to the part a click lands on, and a
-  point elsewhere in the box is a later part or the picker (#283); then, before any key,
+  point elsewhere in the box is a later part or the picker (#283). When `STYLE_JS` calls every part hidden and the
+  field shown, refuse before any input (`cannot type into <ref> (date or time field shows no part)`): a click on the box
+  focuses no part, and the keys change nothing (#312). A hidden field gets the click's `not clickable (hidden)`. With no
+  `role=spinbutton` element in the tree, click the field. Then, before any key,
   read focus up to 10 times 50 ms apart (an icon may focus its field late) and refuse if it is still not in an editable
   element: focus in the ref's document on `<body>` (not contenteditable), on such a
   control, or on a non-editable element with a key-activated ARIA role (button, checkbox, link, menuitem*, radio,
