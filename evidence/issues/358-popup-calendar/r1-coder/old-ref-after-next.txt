@@ -1,0 +1,77 @@
+# Run on the uncommitted fixture before the rebase, abx at d7a31a78 (main then). old-ref-head.txt repeats it at the branch head.
+# Ad hoc run on the uncommitted fixture: throwaway Chrome ABX_PORT=9352, ABX_PROFILE/ABX_HOME in the scratchpad, ABX_PACE=0,
+# server stealth-check/server.py on 127.0.0.1:8872. The first 'click e3' used a ref from another load (operator slip): stale ref.
+$ abx open http://127.0.0.1:8872/calendar.html?tag=proto3
+ok
+url=http://127.0.0.1:8872/calendar.html?tag=proto3 title=Book a stay
+[exit 0]
+$ abx snapshot
+ok
+http://127.0.0.1:8872/calendar.html?tag=proto3 · Book a stay
+- heading "Book a stay" [e799]
+- textbox "Check-in – Check-out" (readonly) [e794]
+- StaticText "checkin= checkout=" [e804]
+- StaticText "clicks= views=2026-12 end" [e806]
+[exit 0]
+$ abx click e3
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proto/home/runs/2026-12-19/162104-click.png
+[exit 1]
+$ abx snapshot --find January 18
+ok
+http://127.0.0.1:8872/calendar.html?tag=proto3 · Book a stay
+(nothing matches "January 18")
+[exit 0]
+$ abx snapshot --find Next month
+ok
+http://127.0.0.1:8872/calendar.html?tag=proto3 · Book a stay
+(nothing matches "Next month")
+[exit 0]
+$ abx click e794
+ok
+url=http://127.0.0.1:8872/calendar.html?tag=proto3 title=Book a stay
+[exit 0]
+$ abx snapshot --find January 18
+ok
+http://127.0.0.1:8872/calendar.html?tag=proto3 · Book a stay
+- dialog "Choose dates" [e809]
+  - gridcell "Choose Monday, January 18th, 2027" [e1033]
+    - button "Choose Monday, January 18th, 2027" [e1034]
+[exit 0]
+$ abx snapshot --find Next month
+ok
+http://127.0.0.1:8872/calendar.html?tag=proto3 · Book a stay
+- dialog "Choose dates" [e809]
+  - button "Next month" [e811]
+[exit 0]
+$ abx click e811
+ok
+url=http://127.0.0.1:8872/calendar.html?tag=proto3 title=Book a stay
+[exit 0]
+# e1034 was 'Choose Monday, January 18th, 2027' in the snapshot before Next; no snapshot since
+$ abx click e1034
+ok
+url=http://127.0.0.1:8872/calendar.html?tag=proto3 title=Book a stay
+[exit 0]
+$ abx text
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin=2027-02-22 checkout=
+
+clicks=field,next,day:2027-02-22 views=2026-12,2027-01:next end
+[exit 0]

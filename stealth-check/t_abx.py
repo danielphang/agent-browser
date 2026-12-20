@@ -665,6 +665,17 @@ ALL_CHECKS = [
     "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
     "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
     "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
+    "calendar: on calendar.html, `click` the read-only `Check-in – Check-out` field, `snapshot`, `click` Next month, "
+    "`snapshot`, then `click` the refs that snapshot gave `Choose Monday, February 15th, 2027` and `Choose Thursday, "
+    "February 18th, 2027`: the page shows checkin=2027-02-15 checkout=2027-02-18 and the field reads back "
+    "`Feb 15, 2027 – Feb 18, 2027`, 3 of 3 fresh loads (#358)",
+    "calendar: in those runs the page's click log holds the field, Next month and the two days, nothing else (no "
+    "disabled day), and the months changed once, through Next month (#358)",
+    "calendar: in those runs the snapshot after the field click marks Previous month and the past days (disabled), "
+    "not today, and `snapshot --find \"February 15\"` lists one button, `Choose Monday, February 15th, 2027`, with the "
+    "ref the full snapshot gave it (#358)",
+    "calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page shows "
+    "checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
     "click: 8 clicks on a card ref never press the card's own button; each lands on the card (#165)",
     "click: a card whose own button fills every point a click draws is refused naming that button, nothing pressed (#165)",
     "click: the card's own button clicked by its own ref is pressed (#165)",
@@ -1874,6 +1885,64 @@ def check_shortcuts():
           f"open exit={o.code} refused={refused} page chord after={after.get('chord')!r}", "abx press; #360")
 
 
+def check_calendar():
+    """#358: calendar.html fixes today at 2026-12-18. A click on its read-only `Check-in – Check-out` field opens a
+    popup with December 2026 and January 2027, Previous and Next month buttons, and one button per day named by its
+    full date (`Choose Monday, February 15th, 2027`; a past day is `Not available …` and aria-disabled). The second day
+    picked closes the popup, fills the field and writes the hidden checkin and checkout inputs, which the page shows
+    as `checkin=… checkout=…`. Its log line shows each click's target (field, next, prev, day:<date>,
+    disabled:<date> or other) and each pair of months shown (`views=2026-12,2027-01:next`). With ?typed the page shows
+    two MM/DD/YYYY text fields that write the same inputs."""
+    field = "Check-in – Check-out"
+    d15, d18 = "Choose Monday, February 15th, 2027", "Choose Thursday, February 18th, 2027"
+    past = ['- button "Previous month" (disabled) [',
+            '- button "Not available Thursday, December 17th, 2026" (disabled) [',
+            '- button "Choose Friday, December 18th, 2026" [']
+
+    def page(out):
+        m = re.search(r"checkin=(\S*) checkout=(\S*)\s+clicks=(\S*) views=(\S*) end", out)
+        return list(m.groups()) if m else [None] * 4
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?tag=cal{i}")
+        s = abx("snapshot")
+        f = abx("click", ref(s.out, "textbox", field) or "e0")
+        s1 = abx("snapshot")
+        n = abx("click", ref(s1.out, "button", "Next month") or "e0")
+        s2 = abx("snapshot")
+        found = abx("snapshot", "--find", "February 15")
+        c15 = abx("click", ref(s2.out, "button", d15) or "e0")
+        c18 = abx("click", ref(s2.out, "button", d18) or "e0")
+        t = abx("text")
+        a = abx("snapshot")
+        value = re.search(rf'^\s*- textbox "{field}" = "(.*?)"', a.out, re.M)
+        runs.append({"exits": [x.code for x in (o, s, f, s1, n, s2, found, c15, c18, t, a)], "page": page(t.out),
+                     "field": value and value[1], "past": [p for p in past if p in s1.out],
+                     "found": [(ro, na, rf) for ro, na, rf, _ in refs(found.out) if ro == "button"],
+                     "ref": ref(s2.out, "button", d15)})
+    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+                               and r["field"] == "Feb 15, 2027 – Feb 18, 2027" for r in runs),
+          f"runs={runs}", "#358 popup calendar journey")
+    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+                               for r in runs),
+          f"[clicks, views]={[r['page'][2:] for r in runs]}", "#358 popup calendar journey")
+    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+                               for r in runs),
+          f"[past lines, find buttons, full-snapshot ref]={[(r['past'], r['found'], r['ref']) for r in runs]}",
+          "#358 popup calendar journey")
+    typed = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?typed&tag=caltyped{i}")
+        s = abx("snapshot")
+        a = abx("type", ref(s.out, "textbox", "Check-in") or "e0", "02/15/2027")
+        b = abx("type", ref(s.out, "textbox", "Check-out") or "e0", "02/18/2027")
+        t = abx("text")
+        typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
+    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+          f"runs={typed}", "#358 typed date variant")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -2087,24 +2156,24 @@ def check_card():
     rs = [abx("click", card or "e0") for _ in range(8)]
     ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
     got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs())) or downs()
-    check(ALL_CHECKS[250], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
+    check(ALL_CHECKS[254], o.code == 0 and s.code == 0 and bool(card) and ok >= 1 and got == ["card"] * ok
           and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
           f"card={card} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 nested control")
     before = len(downs())
     r = abx("click", full or "e0")
     time.sleep(1.2)
-    check(ALL_CHECKS[251], bool(full) and r.code == 1
+    check(ALL_CHECKS[255], bool(full) and r.code == 1
           and r.line1 == 'error: not clickable (covered by its own button "Buy now")' and downs()[before:] == [],
           f"full={full} exit={r.code} line1={r.line1!r} new mousedowns={downs()[before:]}", "#165 nested control")
     before = len(downs())
     r = abx("click", cart or "e0")
     cl = wait_for(lambda: downs()[before:])
-    check(ALL_CHECKS[252], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
+    check(ALL_CHECKS[256], bool(cart) and r.code == 0 and r.line1 == "ok" and cl == ["cart"],
           f"cart={cart} exit={r.code} line1={r.line1!r} new mousedowns={cl}", "#165 nested control")
     before = len(downs())
     r = abx("click", item or "e0")
     cl = wait_for(lambda: downs()[before:])
-    check(ALL_CHECKS[253], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
+    check(ALL_CHECKS[257], bool(item) and r.code == 0 and r.line1 == "ok" and cl == ["itemlink"] and "#products" in r.out,
           f"item={item} exit={r.code} line1={r.line1!r} new mousedowns={cl} url line="
           f"{next((ln for ln in r.out.splitlines() if ln.startswith('url=')), None)!r}", "#165 wrapper is not a card")
 
@@ -2129,22 +2198,22 @@ def check_card_shapes():
 
     abx("open", BASE + "/card.html?tag=card2")
     ok, rs, got, seen = repeat("hover", "link", "Blue shoe", n=3)
-    check(ALL_CHECKS[254], ok and got == [], seen, "#165 V3")
+    check(ALL_CHECKS[258], ok and got == [], seen, "#165 V3")
     ok, rs, got, seen = repeat("type", "combobox", "City", "Paris", "--clear", n=3)
     city = (page_line("card.html", "card2") or {"fields": {}})["fields"].get("cbin")
-    check(ALL_CHECKS[255], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
+    check(ALL_CHECKS[259], ok and got == ["cbin"] * 3 and city == "Paris", f"{seen} cbin={city!r}", "#165 V2")
     ok, rs, got, seen = repeat("click", "menuitem", "Save Ctrl+S")
-    check(ALL_CHECKS[256], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
+    check(ALL_CHECKS[260], ok and got == ["savelink"] * 6 and all("#saved" in r.out for r in rs), seen, "#165 V1")
     ok, rs, got, seen = repeat("click", "link", "Green shoe")
-    check(ALL_CHECKS[257], ok and got == ["tile"] * 6, seen, "#165 V4")
+    check(ALL_CHECKS[261], ok and got == ["tile"] * 6, seen, "#165 V4")
     ok, rs, got, seen = repeat("click", "link", "Invoice 42")
-    check(ALL_CHECKS[258], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
+    check(ALL_CHECKS[262], ok and len(got) == 6 and "del" not in got, seen, "#165 V5")
     ok, rs, got, seen = repeat("click", "tab", "Inbox Close Inbox")
-    check(ALL_CHECKS[259], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
+    check(ALL_CHECKS[263], ok and got == ["tablink"] * 6 and all("#inbox" in r.out for r in rs), seen, "#165 V6")
     ok, rs, got, seen = repeat("click", "menuitem", "Open Ctrl+O")
-    check(ALL_CHECKS[260], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
+    check(ALL_CHECKS[264], ok and got == ["openbtn"] * 6, seen, "#165 rf1 a wrapper's own button")
     ok, rs, got, seen = repeat("click", "tab", "Drafts Close Drafts")
-    check(ALL_CHECKS[261], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
+    check(ALL_CHECKS[265], ok and len(got) == 6 and "drclose" not in got, seen, "#165 rf1 a wrapper's other button")
 
 
 def check_card_shapes_r2():
@@ -2174,18 +2243,18 @@ def check_card_shapes_r2():
     rs = [abx("click", mini or "e0") for _ in range(30)]
     ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
     got = wait_for(lambda: (lambda d: d if len(d) >= ok else None)(downs()[before:])) or downs()[before:]
-    check(ALL_CHECKS[262], bool(mini) and ok >= 1 and got == ["mini"] * ok
+    check(ALL_CHECKS[266], bool(mini) and ok >= 1 and got == ["mini"] * ok
           and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
           f"mini={mini} printed={sorted((r.code, r.line1) for r in rs)} mousedowns={got}", "#165 F1 half-pixel edge")
 
     refs_, rs, got, urls, seen = clicks("link", "Grey boot $20")
-    check(ALL_CHECKS[263], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
+    check(ALL_CHECKS[267], all(refs_) and all(r.code == 0 and r.line1 == "ok" for r in rs) and got == ["ptrack"] * 6
           and all("#prod" in u for u in urls), seen, "#165 F2 an onclick inside a native link")
 
     refs_, rs, got, urls, seen = clicks("checkbox", "I accept the terms of service and privacy policy")
     own = 'error: not clickable (covered by its own link "terms of service and privacy policy")'
     ok = sum(r.code == 0 and r.line1 == "ok" for r in rs)
-    check(ALL_CHECKS[264], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
+    check(ALL_CHECKS[268], all(refs_) and ok >= 1 and got == ["acc"] * ok and not any("#terms" in u for u in urls)
           and all(r.code == 0 and r.line1 == "ok" or r.code == 1 and r.line1 == own for r in rs),
           seen, "#165 F3 a checkbox's own link")
 
@@ -2203,14 +2272,14 @@ def check_card_c2():
     zoomed, scaled = ref(s.out, "button", "Zoomed buy"), ref(s.out, "button", "Scaled buy")
     rs = [abx("click", r or "e0") for r in (zoomed, scaled) for _ in range(3)]
     got = wait_for(lambda: (lambda d: d if len(d) >= 6 else None)(downs())) or downs()
-    check(ALL_CHECKS[265], bool(zoomed and scaled) and all(r.code == 0 and r.line1 == "ok" for r in rs)
+    check(ALL_CHECKS[269], bool(zoomed and scaled) and all(r.code == 0 and r.line1 == "ok" for r in rs)
           and got == ["zbuy"] * 3 + ["tbuy"] * 3,
           f"zoomed={zoomed} scaled={scaled} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 B2")
     before = len(downs())
     row = ref(abx("snapshot", "--all").out, "row", "Invoice 43 Dec 6 $30")
     rs = [abx("click", row or "e0") for _ in range(3)]
     got = wait_for(lambda: (lambda d: d if len(d) >= 3 else None)(downs()[before:])) or downs()[before:]
-    check(ALL_CHECKS[266], bool(row) and all(r.code == 0 and r.line1 == "ok" for r in rs) and len(got) == 3
+    check(ALL_CHECKS[270], bool(row) and all(r.code == 0 and r.line1 == "ok" for r in rs) and len(got) == 3
           and set(got) <= {"g1", "g2", "g3"},
           f"row={row} printed={[(r.code, r.line1) for r in rs]} mousedowns={got}", "#165 c2 a gridcell is its row's")
 
@@ -3467,6 +3536,7 @@ def run_checks():
     check_range_thumb()
     check_settings()
     check_shortcuts()
+    check_calendar()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

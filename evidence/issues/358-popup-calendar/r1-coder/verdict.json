@@ -1,0 +1,93 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 358 (body, no comments); gh issue view 251; gh issue view 355; gh issue list --state all --limit 200 (dedup); gh pr list --state open (files)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "stealth-check/t_abx.py (header, helpers, REF/ref/refs, ALL_CHECKS, check_date_field, check_settings, check_shortcuts, check_tabs, check_roles, run_checks, probe-wide section), www/dates.html, www/settings.html, www/shortcuts.html, www/roles.html, www/probe.js (click and key logging)",
+    "skills/browser/SKILL.md (the loop, page patterns, snapshot reference), DECISIONS.md (format, last entries), WORKFLOW.md, TESTS.md head",
+    "abx/tests/test_it_coverage.py",
+    "evidence/issues/363-settings-saved-message (INTENT.md, REPORT.md head, r1-coder/verdict.json, run_check.py, red.txt)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 2365307d: 1011 passed; abx/ has no diff against the merge base 6d55cbdd",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 2365307d, screen locked: 251 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, journey (check 250, integration.txt line 192): in 3 of 3 fresh loads, click the field, snapshot, click Next month, snapshot, click the refs of Feb 15 and Feb 18 from that snapshot; all 11 commands exit 0, the page shows checkin=2027-02-15 checkout=2027-02-18 and the field reads back `Feb 15, 2027 – Feb 18, 2027`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, click log (check 251, line 193): in those runs the page logged clicks=field,next,day:2027-02-15,day:2027-02-18 and views=2026-12,2027-01:next: no click on a disabled day, one month change, through Next",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, find by full-date name (check 252, line 194): `snapshot --find \"February 15\"` lists one button, `Choose Monday, February 15th, 2027`, with the full snapshot's ref; the snapshot after the field click marks Previous month and December 17th (disabled) and December 18th not",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, typed variant (check 253, line 195): on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out gives checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, probe-wide gates: A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11 and B3 pass, with the 6 calendar loads (cal0-2, caltyped0-2) among the pages B5, A11 and B3 read (lines 223-234)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md: a Popup calendars page pattern says to open the field, find the day by its full-date name with snapshot --find, snapshot again after Next or Previous, and read the field back",
+      "result": "pass",
+      "evidence": "fixture-and-docs-diff.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 8587327d -- abx/tests stealth-check/t_abx.py` is empty; the tests commit adds 70 lines and removes none; no merge commits (the branch was rebased once before its first push, range-diff included)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no file under abx/ (abx-vs-main.txt), so main and the branch run the same abx; the branch's full integration run runs every check main has, and the 4 new checks need the new fixture"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C358-1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py check_ref (ref resolution); stealth-check/www/calendar.html fill()",
+      "claim": "Pre-existing on main, covered by open issue #355 (no new issue): the fixture rewrites its day buttons in place on Next month, so the ref the earlier snapshot gave `Choose Monday, January 18th, 2027` clicks the button that now shows February 22nd, the page takes checkin=2027-02-22, and abx prints ok, 3 of 3 fresh loads. #355 inferred this case for a result list from the code; this run shows it on a calendar. The branch changes no abx code; the journey takes a new snapshot after Next as the issue says, and the SKILL.md recipe tells agents to do the same. DECISIONS.md records the fixture's shape.",
+      "evidence": "old-ref-head.txt, old-ref-head-transcript.txt, old_ref.py (rerunnable with run_check.py); old-ref-after-next.txt (the same at d7a31a78)",
+      "reproduced": true,
+      "fix": "Fix #355 (compare the ref's accessible name with the snapshot's before the press), then add the calendar case to its check."
+    },
+    {
+      "id": "C358-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments was applied by hand: the diff adds one docstring (check_calendar, in t_abx.py's style, describing the fixture) and no code comments; calendar.html has none."
+    }
+  ],
+  "summary": "Tests first (8587327d, 70 added lines in t_abx.py, none removed): checks 250-253 drive the popup calendar journey and the typed variant and fail with no fixture in the tree (red.txt). The fixture (2365307d) is stealth-check/www/calendar.html: today fixed at 2026-12-18, a read-only Check-in – Check-out field that opens December 2026 and January 2027 with Previous/Next month buttons, day buttons named by full date (past days `Not available …`, aria-disabled), hidden checkin/checkout inputs shown in #result, a click and month log, and a ?typed variant with two MM/DD/YYYY fields. No abx code changes. Proof: the full run passes (251 PASS, 0 FAIL, 11 not exercised on a locked screen, exit 0) with checks 250-253 green and the probe-wide checks reading all 6 calendar loads. A mutant whose Next also fires on mousedown keeps the journey check green and fails the click-log check (views=2026-12,2027-01:next,2027-02:next; mutation.txt), so that check catches what the result check misses. SKILL.md gets a Popup calendars page pattern; DECISIONS.md records the fixture's shape. origin/main moved to 6d55cbdd (#181, ten checks at 240-249) during the work; the unpushed branch was rebased and its checks renumbered to 250-253 inside the tests commit, and every run was redone at the new head. Finding C358-1 (nit): an old ref after Next clicks another date and prints ok, the case open issue #355 covers; no new issue. Unit suite 1011 passed."
+}

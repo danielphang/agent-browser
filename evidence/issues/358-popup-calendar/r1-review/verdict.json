@@ -1,0 +1,59 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 358 (body, no comments); gh issue view 355 (body, comments); gh issue list --state all --limit 200 (titles); gh pr view 403; gh pr diff 403 --name-only",
+    "git diff origin/main...HEAD -- DECISIONS.md skills/browser/SKILL.md stealth-check/t_abx.py; stealth-check/www/calendar.html (whole file); t_abx.py REF/ref/refs helpers and ALL_CHECKS length (254)",
+    "skills/browser/SKILL.md lines 55-90, 188-198, 243-250",
+    "evidence/issues/358-popup-calendar/REPORT.md, r1-coder/verdict.json, r1-coder/old-ref-head.txt, r1-verifier/verdict.json, r1-verifier/integration.txt (calendar lines and summary), r1-verifier/it/transcript.txt (calendar runs, lines 15941-16330), r1-verifier/paths-branch.txt, r1-verifier/main-vs-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d69a189e (cd abx && uv run pytest -q): 1011 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; the tests commit adds 70 lines to t_abx.py and removes none; no file under abx/ differs from origin/main",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof: checks 250-253 PASS in the verifier's integration run at d4c01ae7 (fixture and t_abx.py unchanged since), and the transcript shows the journey, the click log, --find and the typed variant as the checks claim; every day button name in the run matches the real weekday, ordinal suffix and past/future status (day-names.txt is my check over ../r1-verifier/it/transcript.txt; the PASS lines are ../r1-verifier/integration.txt lines 192-195)",
+      "result": "pass",
+      "evidence": "day-names.txt"
+    },
+    {
+      "name": "integration run at this head",
+      "result": "not-exercised",
+      "evidence": "reviewer role reads the diff; d69a189e adds only verifier evidence over d4c01ae7, where the verifier's run gave 251 PASS, 0 FAIL (../r1-verifier/integration.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R358-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:76-77 (Popup calendars); conflicts with SKILL.md:193",
+      "claim": "The recipe says `snapshot --find \"February 15\"` lists `- button \"Choose Monday, February 15th, 2027\" [e220]` and that a day you cannot pick is marked `(disabled)`. On this calendar --find prints `- dialog \"Choose dates\"`, then `- gridcell \"Choose Monday, February 15th, 2027\"`, then the button indented under it, and the `(disabled)` mark sits only on the button line: the gridcell line of past December 17th has no mark. SKILL.md:193 tells agents a date picker's days are `gridcell` lines carrying `(disabled)`. An agent that takes the first matching line, as the recipe's own quote invites, sees no mark on an unavailable day, and a click on that gridcell prints ok while the page ignores it (verifier's disabled path). This extends the verifier's nit V358-1; the fix is one sentence.",
+      "evidence": "../r1-verifier/it/transcript.txt lines 16280-16287 (--find output: dialog, gridcell, button) and 16011-16012 (`- gridcell \"Not available Thursday, December 17th, 2026\" [e2665]` with no mark, `- button \"…\" (disabled) [e2666]`); ../r1-verifier/paths-branch.txt (verifier disabled: gridcell click prints ok, page logs disabled:2026-12-17, checkin empty)",
+      "reproduced": true,
+      "fix": "Quote the gridcell and button pair as --find prints them, say the day's state shows on its button line, and click the button's ref."
+    },
+    {
+      "id": "R358-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:1884-1886, 1897, 1905, 1906, 1909, 1923",
+      "claim": "page() returns a positional 4-list that the three checks slice as [:2] and [2:], so a reader must go back to the regex to learn that [2:] means [clicks, views]; and ref(s2.out, \"button\", d15) is computed twice (1897 and 1905).",
+      "evidence": "t_abx.py:1885 `m = re.search(r\"checkin=(\\S*) checkout=(\\S*)\\s+clicks=(\\S*) views=(\\S*) end\", out)`; 1906 `r[\"page\"][:2]`; 1909 `r[\"page\"][2:]`",
+      "reproduced": true,
+      "fix": "Return a dict from named groups (m.groupdict()) and compare r['page']['clicks'] etc.; bind r15 = ref(s2.out, 'button', d15) once."
+    }
+  ],
+  "summary": "The PR meets the issue's Done-when with test, fixture and docs changes only: no abx/ change and no new CDP method. Each check asserts what the page or the snapshot shows: the hidden inputs via #result, the field value, the click log and the snapshot lines. A mutant that advanced twice fails the click-log check (r1-coder/mutation.txt). The unit suite passes at this head (1011). The tests diff after the tests commit is empty. The fixture's day names match the real calendar for all 90 buttons in the run. DECISIONS.md records the in-place rewrite and the aria-disabled choice with evidence and an undo. One should-fix: the SKILL.md recipe quotes only the button line of the --find output and says unavailable days are marked (disabled), but the gridcell line printed first carries no mark (extends V358-1). One readability nit in check_calendar. Main already has this problem: a ref from before Next clicks another date and prints ok (#355, reproduced on main and branch alike)."
+}
