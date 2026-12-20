@@ -1,0 +1,22 @@
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (removed/changed test lines vs merge base)
+removed_lines=0
+merge-base=6d55cbdd5df53d27079f532ff363cbbdca4bbc42
+$ git merge-tree --write-tree origin/main HEAD
+c6ad7f3915f08f299fd8c45d88ab83761426de15
+100644 d1f701a9f47d8c7797c8fe25c4cd2407e2887804 1	DECISIONS.md
+100644 1f8275b48c19e94770cf784e93aa24bbeb4cdb7d 2	DECISIONS.md
+100644 39845e2c869abeb9475085db0b0d45657c17b97d 3	DECISIONS.md
+100644 2814a5d0749114b7e8dcf2203b9416c081c6d7bb 1	stealth-check/t_abx.py
+100644 edcd19252ea932ce48b816980d36ede6572655a5 2	stealth-check/t_abx.py
+100644 5dc2361207876ce023e49a1a05fe99c28f36af2b 3	stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging skills/browser/SKILL.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+exit=1
+63:+    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+66:+    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+69:+    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+81:+    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),

@@ -1,0 +1,119 @@
+{
+  "stage": "07-review",
+  "round": 3,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5 (pstack poteto-agent; lenses: minimize reader load, test behavior not implementation)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 165 --comments",
+    "gh pr view 208 (body, commits, files)",
+    "git diff origin/main...HEAD -- abx/abx/page.py DESIGN-abx.md skills/browser/SKILL.md DECISIONS.md stealth-check/t_abx.py",
+    "abx/abx/page.py (COVER_JS, click_node, cover, hit_at, hit_cover, own_beside, _object, call)",
+    "abx/tests/test_nested_control.py",
+    "evidence/issues/165-nested-control-click/r4-verifier/verdict.json, integration.txt, repro-HEAD.txt, repro-main.txt, head.txt",
+    "evidence/issues/165-nested-control-click/r2-review/verdict.json, r1-review/verdict.json, c2-coder/verdict.json, gatekeeper/gates.txt",
+    "evidence/issues/165-nested-control-click/REPORT.md",
+    "evidence/issues/165-nested-control-click/r1-verifier/hunt.html"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at f77a3c9b: 1086 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: against merge base 6d55cbd the branch removes or changes 0 lines under abx/tests and stealth-check/t_abx.py; the c2 changes since the tests commit are ruled in DECISIONS.md by the r4 verifier", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "the issue's proof, main vs branch (r4 verifier raw files, read): Red shoe 20/20 on the card at HEAD vs 12 card + 8 cart on main 6d55cbd; Blue shoe refused 3/3 naming 'Buy now' vs main pressing it 3/3; t_abx #165 checks 250-266 all PASS; code unchanged since that run (git diff 0c07c038 HEAD touches only DECISIONS.md and evidence)", "result": "pass", "evidence": "../r4-verifier/repro-HEAD.txt"},
+    {"name": "integration t_abx.py at this head", "result": "not-exercised", "evidence": "reviewer round: not rerun; the r4 verifier's run at 8eda7a0a covers code head 0c07c038 (../r4-verifier/integration.txt: 264 PASS, 0 FAIL, 11 not exercised, screen locked)"}
+  ],
+  "findings": [
+    {
+      "id": "R3-S1",
+      "severity": "should-fix",
+      "lens": "merge readiness",
+      "location": "stealth-check/t_abx.py:668-685 (ALL_CHECKS) and :2090-2214 (ALL_CHECKS[250..266]); DECISIONS.md tail",
+      "claim": "origin/main moved to 319c655 (#403, #358 calendar). git merge-tree reports content conflicts in DECISIONS.md and stealth-check/t_abx.py, and main's #358 checks now use ALL_CHECKS[250..253], the same indices as the first four #165 checks. The merge the merge rule requires has to move the 17 #165 checks to 254-270 again, which is a changed test line that needs a verifier ruling, and REPORT.md, the PR body and the DECISIONS.md ruling all name 250-266.",
+      "evidence": "tests-diff.txt (merge-tree output: CONFLICT (content) in DECISIONS.md and stealth-check/t_abx.py; main's check(ALL_CHECKS[250..253]) lines)",
+      "reproduced": true,
+      "fix": "Coder: git merge origin/main, keep both ALL_CHECKS blocks (#358 first, as main has it), renumber the #165 checks 254-270, run test_it_check_ids.py and the unit suite; verifier rules the renumber as in the c2 ruling; update the check numbers in REPORT.md and the PR body."
+    },
+    {
+      "id": "R3-S2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:255",
+      "claim": "Still open from the r4 verifier (V4-N1). DESIGN-abx.md says a hit inside 'an explicit role the snapshot lists' is another control, but COVER_JS uses INTERACTIVE - {\"gridcell\"} (page.py:241), so a click on a row lands in its gridcells and is pressed. A reader of the design expects a row ref to be refused by its own cells.",
+      "evidence": "page.py:241 `% (json.dumps(sorted(INTERACTIVE - {\"gridcell\"})), OWN)`; DESIGN-abx.md:255 `or an explicit role the snapshot lists: a card's own \"Add to cart\", #165)`; ../r4-verifier/integration.txt:157 (row click lands in g1/g3/g2)",
+      "reproduced": true,
+      "fix": "After 'an explicit role the snapshot lists' add 'other than gridcell, which is part of its row'."
+    },
+    {
+      "id": "R3-N1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:242",
+      "claim": "'abx never presses a control inside the element you named' is false for the controls COVER_JS counts as the element: a menu item's own link or button (t_abx check 260 presses openbtn 6 of 6), a tab's link, a combobox's field. An agent reading only SKILL.md gets a rule abx does not follow.",
+      "evidence": "../r4-verifier/integration.txt:151 (menu item 'Open Ctrl+O' presses openbtn 6/6) and :147 (menu item follows savelink)",
+      "reproduced": true,
+      "fix": "Say 'abx does not press another control inside the element you named (its Add to cart, Delete or close button)'."
+    },
+    {
+      "id": "R3-N2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:968-979",
+      "claim": "Still open from r1 R5. In one iteration `reason` is set by hit_cover, then reassigned by a walrus to either cover() or hidden(), and `reason.startswith(OWN)` is read twice with `press`, so 'which path presses, which redraws, which raises' takes tracing four cases.",
+      "evidence": "page.py:968 `if not reason or not press and reason.startswith(OWN):`, :973 `if not (reason := (await self.cover(...) if press else await self.hidden(...))):`, :976 `if not reason.startswith(OWN) or draws == 10:`",
+      "reproduced": true,
+      "fix": "Raise a non-OWN reason first (`if reason and not reason.startswith(OWN): raise`), then branch once on `press and reason` for the redraw; the after-move check then needs no shared variable."
+    },
+    {
+      "id": "R3-N3",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:1045-1052 (own_beside) and :1001-1006 (hit_at)",
+      "claim": "own_beside repeats hit_at's page-to-local conversion (root.origin(), root.scroll()) and its DOM.getNodeForLocation parameters. A later change to how abx hit-tests (a new flag, a different rounding) must be made in both, and a reader has to diff them to see they agree.",
+      "evidence": "page.py:1001-1004 `(ox, oy), (sx, sy) = await root.origin(), await root.scroll()` ... `\"includeUserAgentShadowDOM\": True, \"ignorePointerEventsNone\": False`; page.py:1045-1052 the same lines",
+      "reproduced": true,
+      "fix": "Give hit_at the local whole pixel to test (or a helper both call), and have own_beside loop over the pixels and call it."
+    },
+    {
+      "id": "R3-N4",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:950 (`for _ in range(30)`) with :977-979 (redraw `continue`)",
+      "claim": "A redraw spends one of click_node's 30 iterations, the same budget the wheel steps use. An element that needs many wheel steps and whose own control fills most of it could run out and raise 'off-screen' instead of 'covered by its own <role> \"<name>\"', which would send the agent to scroll instead of to the control's ref. Not reproduced.",
+      "evidence": "page.py:950 and :977-979 (draws counted separately, loop bound shared)",
+      "reproduced": false,
+      "fix": "Coder reproduces first (a card 25 wheel steps below the fold with an 85% button); if it shows, count redraws outside the 30 steps."
+    },
+    {
+      "id": "R3-N5",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/165-nested-control-click/REPORT.md:3 and :58; PR #208 body (Tradeoffs, third bullet)",
+      "claim": "REPORT.md still says 'fix wave done, ready for review' and lists 'Test changes the verifier must rule'; the PR body says two test-line changes 'wait for the verifier's ruling'. The r4 verifier ruled both accepted (DECISIONS.md 'Ruling: the c2 coder's changed test lines in #165').",
+      "evidence": "REPORT.md:3, :58; ../r4-verifier/verdict.json (tests untouched check)",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md with scripts/report.py after the merge round and point the PR's Tradeoffs bullet at the ruling."
+    },
+    {
+      "id": "R3-N6",
+      "severity": "nit",
+      "lens": "tests (test behavior not implementation)",
+      "location": "abx/tests/test_nested_control.py:155",
+      "claim": "Still open from r1 R4, r2 N2 and c2 C2-N1: the docstring states the disproved 'Chrome presses the nearest whole pixel' model; the parametrized test below it (:172) states the device-pixel model. Changing it is a changed test line, so it belongs on the follow-up list.",
+      "evidence": "test_nested_control.py:155 `Chrome presses the nearest whole pixel (y 199.7 lands on y 200 ...)`; :172 `A press lands on what meets the device pixel that starts at the point`",
+      "reproduced": true,
+      "fix": "Follow-up: reword to the device-pixel model, with a verifier ruling."
+    },
+    {
+      "id": "R3-N7",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md, '## Test-change ruling: abx/tests/test_frames.py:222-223 in #165' (about 30 lines)",
+      "claim": "Still open from r2 N4: that whole entry rules a change the branch no longer makes (test_frames.py is byte-identical to main), and the #165 entries total 92 added lines. A cold reader has to read the round history to learn the current rule.",
+      "evidence": "git diff origin/main...HEAD --stat: DECISIONS.md +92; git diff origin/main...HEAD -- abx/tests/test_frames.py is empty",
+      "reproduced": true,
+      "fix": "Collapse the test_frames ruling to one line ('rf1 changed and rvf1 restored lines 222-223; net change none') when the merge round rewrites DECISIONS.md anyway."
+    }
+  ],
+  "summary": "Code review of PR #208 at f77a3c9b (code head 0c07c038), after the r4 verifier. No blocking finding. The diff does what the issue asks: COVER_JS names a control inside the clicked element, click_node redraws a press up to 10 times and then refuses by name, a hover takes the first point, and own_beside looks beside the point only for that answer, so main's cover handling, SCROLLER_JS and the frame edges are main's again. No new CDP method (own_beside uses DOM.getNodeForLocation, DOM.resolveNode and Runtime.callFunctionOn, all allowlisted). The Done-when holds in the raw files: Red shoe 20/20 on the card at HEAD vs 8/20 on Add to cart on main, Blue shoe refused naming Buy now, all 17 #165 t_abx checks PASS. Unit 1086 passed here; 0 test lines removed or changed against the merge base. Two should-fix: origin/main 319c655 now conflicts with the branch in DECISIONS.md and t_abx.py and takes ALL_CHECKS[250..253], so the merge round must renumber the #165 checks (a ruled test change); and DESIGN-abx.md does not mention the gridcell exception (V4-N1). Seven nits for the follow-up: SKILL.md overclaims 'never presses a control inside', click_node's reason flow and own_beside's copy of hit_at are harder to trace than needed, redraws share the 30-step budget (unreproduced), REPORT.md and the PR body still say the test changes await a ruling, the stale test docstring, and the moot test_frames ruling in DECISIONS.md. Main already has #212 (ok printed at 1x when a press 0.3 px from a classic scrollbar lands on it)."
+}
