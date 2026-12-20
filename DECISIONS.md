@@ -4323,3 +4323,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/362-wizard-journey/r1-verifier/paths.txt` (PATH2) and `rf1-coder/repro-v1.txt`.
 - **Undo.** Add a `t_abx.py` check that presses Enter in `Tell us where` on a complete step 2 of `wizard.html`
   and expects a GET for `wizard-done.html`.
+
+## #362 gatekeeper: merged with five nits deferred to #407 (2026-12-19, #362, burn-down loop 5, gatekeeper)
+- **What.** PR #405 merges with five reviewer nits open: R2-1 (check 257 accepts the email error in one snapshot
+  layout only), R2-2 (a second identical Submit in the same Chrome is missing from the request log), R2-3 (`sent()`
+  greps the request log's raw JSON), R2-4 (SKILL.md states one page's error layout as a rule) and R2-5 (check 255
+  does not show that State depends on United States). Follow-up issue #407 holds each one's claim, evidence path and
+  suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and R2-1, R2-3 and R2-5 change test lines, which would need their own verifier ruling.
+- **Evidence.** `evidence/issues/362-wizard-journey/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the five nits under #407.

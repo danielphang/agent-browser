@@ -3,7 +3,8 @@
 The round 1 coder wrote this report at `f628fe9d` (merge base `319c655c`, which is `origin/main`). The fix-wave
 coder (`rf1-coder`) updated it on top of `ebfa3e8c` for the Enter path that the round 1 verifier found. The review
 fix-wave coder (`rvf1-coder`) updated it on top of `0f4efc45` for the hidden required fields that the round 1
-reviewer found.
+reviewer found. The gatekeeper updated it at `db37ce0a` with the last verifier (`rvf1-verifier`), the last reviewer
+(`r2-review`), the unit suite after `git merge origin/main`, and the deferred nits.
 
 ## What changed
 
@@ -72,11 +73,44 @@ handle forms in steps.
 - **Tests untouched.** `git diff d3addc73 -- abx/tests stealth-check/t_abx.py` is empty, and the branch has no merge
   commits (`r1-coder/tests-untouched.txt`, after the Enter fix `rf1-coder/tests-untouched.txt`, and after the
   hidden-field fix `rvf1-coder/tests-untouched.txt`).
+- **Last verifier** (`rvf1-verifier`, at `f298cadb`, the last commit that changes code). Four journeys end with a
+  click on Submit application: Canada and A friend; United States, Texas, Other and A podcast; United States, New
+  York and Other, then Search engine; United States and California, then Canada and A friend. Each sends one GET for
+  `wizard-done.html` whose query equals the entered values, with no `state=` after the switch to Canada and no
+  `other=` after the switch to Search engine (`rvf1-verifier/submit-paths.txt`). In that run the fourth journey's
+  GET did not reach the server's log; run alone in a fresh Chrome, it did (`rvf1-verifier/submit-switched-fresh.txt`).
+  The follow-up issue (#407, R2-2) holds this. The full integration run gives 255 PASS, 0 FAIL, 11 not exercised,
+  exit 0, with checks 254 to 257 at lines 194 to 197; the unit suite gives 1011 passed
+  (`rvf1-verifier/integration.txt`, `rvf1-verifier/unit.txt`).
+- **Last reviewer** (`r2-review`, at `ef5fe44d`) read the whole diff and found nothing blocking and nothing to
+  fix before merge; it left six nits. The REPORT.md tables now include the last verifier's round, which closes one
+  of them (R2-6). Nothing outside `evidence/` changed after `d9e870c3` up to the reviewed head
+  (`r2-review/tests-untouched.txt`); the gatekeeper then added only its `DECISIONS.md` entry and evidence.
+- **Unit suite after `git merge origin/main`.** `origin/main` is still `319c655c`, so the merge was already up to
+  date. The full suite on macOS gives 1011 passed (`rebased-tests.txt`).
+- **Tests untouched at the gatekeeper.** The tests commit (`d3addc73`) adds 75 lines to `t_abx.py` and removes none.
+  No branch commit after it touches `abx/tests` or `t_abx.py`, the branch has no merge commits, and `abx/` has no
+  diff against `origin/main` (`tests-untouched.txt`). No test line needs a ruling.
+- **Gates.** Every `verdict.json` in this folder gates `pass` or `pass-with-fixes`, with no failed check and no
+  blocking finding (`gates.txt`).
 
 ## Unproven or not exercised
 
 - The screen was locked for every run (`r1-coder/screen-state*.txt`, `rf1-coder/screen-state*.txt`,
-  `rvf1-coder/screen-state*.txt`), so the 11 focus and frontmost checks of the integration run are not exercised.
+  `rvf1-coder/screen-state*.txt`, `rvf1-verifier/screen-state*.txt`), so the 11 focus and frontmost checks of the
+  integration run are not exercised. The diff changes no file under `abx/`, so no launch or focus code.
+- No run on `main` repeats the verifier's reproduction: `main` has no `wizard.html` (`rvf1-verifier/verdict.json`).
+
+## Deferred
+
+Five reviewer nits go to follow-up issue #407, each with its claim, evidence path and suggested fix
+(`DECISIONS.md`, "#362 gatekeeper: merged with five nits deferred to #407"):
+
+- Check 257 accepts the email error in one snapshot layout only (R2-1).
+- A second identical Submit in the same Chrome is missing from the request log (R2-2).
+- `sent()` in `check_wizard` greps the request log's raw JSON (R2-3).
+- The Forms in steps pattern states one page's error layout as a rule for every site (R2-4, from R3).
+- Check 255 does not show that State depends on United States (R2-5, from R2).
 
 ## Decisions made without you
 
@@ -84,6 +118,8 @@ handle forms in steps.
   submit from this page (`DECISIONS.md`, "#362: the wizard check clicks Submit once").
 - The fix-wave coder added no `t_abx.py` check for Enter on step 2. Whether Enter sends the form depends on the
   page's form and Chrome; abx only presses the key. `rf1-coder/repro-v1.txt` is the evidence for the new sentence.
+- The gatekeeper merged with five reviewer nits open and filed them as #407, since nits do not hold a merge and
+  three of them change test lines (`DECISIONS.md`, "#362 gatekeeper: merged with five nits deferred to #407").
 
 ## Checks by round
 
@@ -180,3 +216,29 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "
 | issue fixture, Submit sends a GET on every path (R1): Canada + A friend; United States + California + A friend; United States + California switched to Canada + Other + A podcast. Each Submit click logs one GET for wizard-done.html carrying exactly the values its review step lists; the switched path's GET has no state. Before the fix (paths-before.txt) the first two logged no request and the third carried state=California | pass | `rvf1-coder/paths-after.txt` |
 | Next still refuses a step with an empty revealed field after the filter's deletion: United States with no State stays on step 1, Other with an empty Tell us where stays on step 2, both with `Complete this step to continue`; no wizard-done.html request | pass | `rvf1-coder/next-refuses-after.txt` |
 | focus and frontmost checks of the integration run (11 lines) | not-exercised | screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-before.txt, screen-state-after.txt) |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["main-vs-branch regression run on the same reproduction", "focus and frontmost checks of the integration run (11 lines)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R1 fixed: Submit application on four journeys at HEAD f298cadb sends one GET for wizard-done.html whose parsed query equals the entered values exactly (CHECK ok=True): canada (Canada, A friend; the reviewer's reproduction), us-other (United States + Texas, Other + A podcast), stale-other (United States + New York, Other + A podcast, then Search engine: no other= in the GET), switched (United States + California, then Canada, A friend: no state= in the GET; submit-switched-fresh.txt). In the four-journey run the switched GET URL equals the canada GET URL and the server logged nothing although the page read `Application sent`, so the switched journey was re-run alone in a fresh Chrome, where the server logged the GET | pass | `rvf1-verifier/submit-paths.txt` |
+| R1 stale value, switched journey alone in a fresh Chrome: one GET with country=Canada and no state= | pass | `rvf1-verifier/submit-switched-fresh.txt` |
+| full unit suite at f298cadb: 1011 passed | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871), HEAD f298cadb: 255 PASS, 0 FAIL, 11 not exercised (all lock-forced, lines 4, 214, 218, 269, 278-284), exit 0 | pass | `rvf1-verifier/integration.txt` |
+| issue proof, integration checks at lines 194-197: review step lists the given values in 2 of 2 runs, State and Tell us where appear only after their choice, no wizard-done.html request before Submit and one GET after it, inline email error after press Tab | pass | `rvf1-verifier/integration.txt` |
+| tests-untouched: `git diff d3addc73 HEAD -- abx/tests stealth-check/t_abx.py` empty, no branch commit after d3addc73 touches them, no merge commits; the fix wave changes only stealth-check/www/wizard.html outside evidence/; abx/ has no diff against origin/main; the hidden-row filter is gone | pass | `rvf1-verifier/tests-untouched.txt` |
+| main-vs-branch regression run on the same reproduction | not-exercised | main has no wizard.html, so the reproduction cannot run there; the branch changes no abx code (tests-untouched.txt: abx/ diff against origin/main is 0 lines), and the unit and integration runs above cover regressions |
+| focus and frontmost checks of the integration run (11 lines) | not-exercised | screen locked: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-paths.txt) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run at this head"], "blocking": 0, "should_fix": 0, "nit": 6, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at ef5fe44d: 1011 passed | pass | `r2-review/unit.txt` |
+| tests-untouched: git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py is 0 lines; no merge commits; the tests commit adds 75 lines to t_abx.py and removes none; abx/ has no diff against origin/main; origin/main 319c655c is the merge base; nothing outside evidence/ changed after the fix commit d9e870c3 | pass | `r2-review/tests-untouched.txt` |
+| issue proof read from the last verifier's run at f298cadb (HEAD ef5fe44d adds only evidence, tests-untouched.txt): checks 254-257 PASS (lines 194-197); B5, A11 and B3 read the wizard loads (lines 229, 235, 236); 255 PASS, 0 FAIL, 11 not exercised, exit 0 (line 1346) | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| integration run at this head | not-exercised | reviewer round; HEAD ef5fe44d changes only evidence/ since d9e870c3, and rvf1-verifier ran it at f298cadb (../rvf1-verifier/integration.txt); screen locked (com.apple.loginwindow) at review time |
