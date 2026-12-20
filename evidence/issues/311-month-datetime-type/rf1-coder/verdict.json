@@ -1,0 +1,61 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave 1 after the r1 verifier; folder rf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "gh issue view 311 (body, no comments); gh pr view 406",
+    "git diff origin/main...HEAD (DECISIONS.md, abx/abx/cli.py cmd_type and type_parts, abx/abx/page.py PARTS_JS, date_parts, first_part, call, keys, type_text; abx/abx/human.py clear_key_events)",
+    "abx/tests/test_type.py (FakeCDP, DateFieldCDP, ChromeParts, the #311 tests), stealth-check/t_abx.py checks 254-255, stealth-check/server.py",
+    "skills/browser/SKILL.md Date fields",
+    "evidence/issues/311-month-datetime-type/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/probe/steps2.txt and probe_js.py, r1-verifier/verdict.json, r1-verifier/probe/vprobe.py, compare.py, keygaps.py, main-vs-branch.txt",
+    "evidence/issues/283-date-field-type/r1-coder/probe-describe.txt (the attributes Chrome puts on each part)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 54a0fb8b: 1039 passed. The rf1 tests commit 4ace0550 alone: 7 failed (the 5 V311-1 texts and the 2 V311-2 texts, each with the error the branch gave in real Chrome), 58 passed in test_type.py (red.txt)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 54a0fb8b (CDP 9343, web 8781), screen locked: 253 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run, and the prerender check's frontmost part",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records 11 checks as NOT-EXERCISED (screen locked)"
+    },
+    {
+      "name": "issue proof in t_abx.py: check 254 (Season \"03/2028\" sets 2028-03 and Tee when \"02/16/2029 10:30 AM\" sets 2029-02-16T10:30, each ok, 3 of 3) and check 255 (\"021620291030AM\" exits 1 with `the Minutes part of … shows \"00\" after \"0AM\"` and no ok)",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 5959cddf: abx/tests/test_type.py has 76 added lines and 0 removed or changed; no merge commit",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression, the verifier's 24 cases plus 5 more, 3 fresh loads each (main = 319c655c's abx copy): main is right more often than the branch on none. The finding texts W05 2028, Week 05, 2028 and 10:30 a.m. go from 0/3 to 3/3 with ok and the named value; 02/31/2029 and the empty field's 02/16/2029 10:30 exit 1 (`has no value after …`) 3/3 where main printed ok with an empty value",
+      "result": "pass",
+      "evidence": "probe/main-vs-branch.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C311-rf1-1",
+      "severity": "nit",
+      "lens": "correctness (the verifier's suggested fix for V311-1)",
+      "location": "abx/abx/cli.py type_parts read-back",
+      "claim": "The suggested fix (a letter on a number part neither joins `took` nor sets `last`) would turn two exit-1 texts into `ok` with a wrong value: \"021620291030AM\" (the issue's proof, check 255; the A and M land in Minutes) and \"10:30 PM\" into a time field with seconds (the PM lands in Seconds; main prints ok with 10:30:09). The fix keeps every letter in `took` and lets the read-back skip only letters that digits follow in the same part. Both texts exit 1 at 54a0fb8b.",
+      "evidence": "probe/main-vs-branch.txt (rows Vwhen 021620291030AM, Vsecs 10:30 PM); integration/integration.txt check 255",
+      "reproduced": true
+    }
+  ],
+  "summary": "Reproduced both findings at 9ab39307 (probe/repro-branch.txt). V311-1 (blocking): Chrome drops a letter typed into a number part, so `type` now moves on at a separator only from a part that kept the last character (a digit, or a letter while the part shows a name), and a letter after a separator stays in a part that shows a name (the m of a.m.); the read-back compares a number part with the digits after any letters it dropped. `type` reads the parts after each letter or digit instead of before. V311-2 (should-fix): after the parts check `type` reads the input's validity.badInput (BAD_INPUT_JS, abx world, one more Runtime.callFunctionOn) and exits 1 with `<ref> has no value after \"…\"`; Chrome answers true for 02/31/2029 and for an empty AM/PM, false for a real date (probe/badinput-branch.txt). A text with no letter or digit skips that read, so `type <ref> \"\" --clear` still prints ok as on main. Tests: 9 added cases in test_type.py, red at the tests commit for the 7 finding texts. Unit 1039 passed; integration 253 PASS 0 FAIL; main-vs-branch over 29 cases: main never better. Key events all trusted, dwell and flight medians within 7 ms of main's (probe/keygaps.txt). SKILL.md names the no-value error; DECISIONS.md records the change. Comment Sicko (no-comments) was not spawned: this agent has no Task tool; the diff adds one comment, on BAD_INPUT_JS, in the form every *_JS constant in page.py has."
+}

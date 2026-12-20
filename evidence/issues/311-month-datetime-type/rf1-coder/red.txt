@@ -1,0 +1,391 @@
+...................................................FFFFF.FF......        [100%]
+=================================== FAILURES ===================================
+_ test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts0-W05 2028-want0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1098c0050>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_letters_a_number_part_dro0')
+kind = 'week'
+parts = [(85, ['role', 'spinbutton', 'aria-label', 'Week'], (104.0, 204.0, 24.0, 22.0)), (86, ['pseudo', '-webkit-datetime-edit-text'], (128.0, 204.0, 8.0, 22.0)), (87, ['role', 'spinbutton', 'aria-label', 'Year'], (136.0, 204.0, 48.0, 22.0))]
+text = 'W05 2028', want = {'Week': '5', 'Year': '2028'}
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("week", WEEK_PARTS, "W05 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "Week 05, 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "W5 2028", {"Week": "5", "Year": "2028"}),
+        ("time", TIME_PARTS, "10:30 a.m.", {"Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("time", TIME_PARTS, "1:15 P.M.", {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+        ("time", TIME_PARTS, "1:5 pm", {"Hours": "1", "Minutes": "5", "AM/PM": "2"})])
+    def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkeypatch, tmp_path, kind, parts, text,
+                                                                              want):
+        cdp = DateFieldCDP(kind, parts)
+>       run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+
+tests/test_type.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_type.py:68: in run_type
+    asyncio.run(run.cmd_type())
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:738: in cmd_type
+    await self.act("act", go)
+tests/test_type.py:59: in act
+    await fn()
+abx/cli.py:735: in go
+    await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
+abx/cli.py:545: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x1098ffac0>
+el = <test_type.PageTab object at 0x1098e6c50>, parts = [85, 87]
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that took the last letter or digit still has focus,
+        ArrowRight moves to the next part. Each part must then show what it took: the number its digits make, or a
+        name its letters begin."""
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits it took; the part that took the last one
+        for i, ch in enumerate(text):
+            if ch.isalnum():
+                at, shown = await el.call(parts[0], PARTS_JS)
+                if at == last and not text[i - 1].isalnum():
+                    await self.tab.keys(human.press_key_events("ArrowRight"))
+                    if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+                        raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+                if at < 0:
+                    raise Fail(f'no part of {ref} has focus (typed "{text[:i]}")')
+                took[at], last = took.get(at, "") + ch, at
+            await self.tab.type_text(ch)
+        shown = (await el.call(parts[0], PARTS_JS))[1]
+        for at, typed in took.items():
+            name, now, said = shown[at]
+            if not (now is not None and int(now) == int(typed) if typed.isdecimal()
+                    else typed.isalpha() and (said or "").casefold().startswith(typed.casefold())):
+>               raise Fail(f'the {name} part of {ref} shows "{said or ""}" after "{typed}" was typed into it')
+E               abx.cli.Fail: the Week part of e7 shows "5" after "W05" was typed into it
+
+abx/cli.py:764: Fail
+_ test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts1-Week 05, 2028-want1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109a15400>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_letters_a_number_part_dro1')
+kind = 'week'
+parts = [(85, ['role', 'spinbutton', 'aria-label', 'Week'], (104.0, 204.0, 24.0, 22.0)), (86, ['pseudo', '-webkit-datetime-edit-text'], (128.0, 204.0, 8.0, 22.0)), (87, ['role', 'spinbutton', 'aria-label', 'Year'], (136.0, 204.0, 48.0, 22.0))]
+text = 'Week 05, 2028', want = {'Week': '5', 'Year': '2028'}
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("week", WEEK_PARTS, "W05 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "Week 05, 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "W5 2028", {"Week": "5", "Year": "2028"}),
+        ("time", TIME_PARTS, "10:30 a.m.", {"Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("time", TIME_PARTS, "1:15 P.M.", {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+        ("time", TIME_PARTS, "1:5 pm", {"Hours": "1", "Minutes": "5", "AM/PM": "2"})])
+    def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkeypatch, tmp_path, kind, parts, text,
+                                                                              want):
+        cdp = DateFieldCDP(kind, parts)
+>       run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+
+tests/test_type.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_type.py:68: in run_type
+    asyncio.run(run.cmd_type())
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:738: in cmd_type
+    await self.act("act", go)
+tests/test_type.py:59: in act
+    await fn()
+abx/cli.py:735: in go
+    await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
+abx/cli.py:545: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x1098fc9e0>
+el = <test_type.PageTab object at 0x1098e50d0>, parts = [85, 87]
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that took the last letter or digit still has focus,
+        ArrowRight moves to the next part. Each part must then show what it took: the number its digits make, or a
+        name its letters begin."""
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits it took; the part that took the last one
+        for i, ch in enumerate(text):
+            if ch.isalnum():
+                at, shown = await el.call(parts[0], PARTS_JS)
+                if at == last and not text[i - 1].isalnum():
+                    await self.tab.keys(human.press_key_events("ArrowRight"))
+                    if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+>                       raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+E                       abx.cli.Fail: e7 has no part after Year for "2028"
+
+abx/cli.py:754: Fail
+_ test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts2-W5 2028-want2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1098c2200>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_letters_a_number_part_dro2')
+kind = 'week'
+parts = [(85, ['role', 'spinbutton', 'aria-label', 'Week'], (104.0, 204.0, 24.0, 22.0)), (86, ['pseudo', '-webkit-datetime-edit-text'], (128.0, 204.0, 8.0, 22.0)), (87, ['role', 'spinbutton', 'aria-label', 'Year'], (136.0, 204.0, 48.0, 22.0))]
+text = 'W5 2028', want = {'Week': '5', 'Year': '2028'}
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("week", WEEK_PARTS, "W05 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "Week 05, 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "W5 2028", {"Week": "5", "Year": "2028"}),
+        ("time", TIME_PARTS, "10:30 a.m.", {"Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("time", TIME_PARTS, "1:15 P.M.", {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+        ("time", TIME_PARTS, "1:5 pm", {"Hours": "1", "Minutes": "5", "AM/PM": "2"})])
+    def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkeypatch, tmp_path, kind, parts, text,
+                                                                              want):
+        cdp = DateFieldCDP(kind, parts)
+>       run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+
+tests/test_type.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_type.py:68: in run_type
+    asyncio.run(run.cmd_type())
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:738: in cmd_type
+    await self.act("act", go)
+tests/test_type.py:59: in act
+    await fn()
+abx/cli.py:735: in go
+    await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
+abx/cli.py:545: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x1093c5260>
+el = <test_type.PageTab object at 0x10995bb70>, parts = [85, 87]
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that took the last letter or digit still has focus,
+        ArrowRight moves to the next part. Each part must then show what it took: the number its digits make, or a
+        name its letters begin."""
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits it took; the part that took the last one
+        for i, ch in enumerate(text):
+            if ch.isalnum():
+                at, shown = await el.call(parts[0], PARTS_JS)
+                if at == last and not text[i - 1].isalnum():
+                    await self.tab.keys(human.press_key_events("ArrowRight"))
+                    if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+                        raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+                if at < 0:
+                    raise Fail(f'no part of {ref} has focus (typed "{text[:i]}")')
+                took[at], last = took.get(at, "") + ch, at
+            await self.tab.type_text(ch)
+        shown = (await el.call(parts[0], PARTS_JS))[1]
+        for at, typed in took.items():
+            name, now, said = shown[at]
+            if not (now is not None and int(now) == int(typed) if typed.isdecimal()
+                    else typed.isalpha() and (said or "").casefold().startswith(typed.casefold())):
+>               raise Fail(f'the {name} part of {ref} shows "{said or ""}" after "{typed}" was typed into it')
+E               abx.cli.Fail: the Week part of e7 shows "5" after "W5" was typed into it
+
+abx/cli.py:764: Fail
+_ test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[time-parts3-10:30 a.m.-want3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1098c0050>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_letters_a_number_part_dro3')
+kind = 'time'
+parts = [(45, ['role', 'spinbutton', 'aria-label', 'Hours'], (104.0, 204.0, 24.0, 22.0)), (46, ['pseudo', '-webkit-datetime-ed...it-text'], (160.0, 204.0, 8.0, 22.0)), (49, ['role', 'spinbutton', 'aria-label', 'AM/PM'], (168.0, 204.0, 30.0, 22.0))]
+text = '10:30 a.m.', want = {'Hours': '10', 'Minutes': '30', 'AM/PM': '1'}
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("week", WEEK_PARTS, "W05 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "Week 05, 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "W5 2028", {"Week": "5", "Year": "2028"}),
+        ("time", TIME_PARTS, "10:30 a.m.", {"Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("time", TIME_PARTS, "1:15 P.M.", {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+        ("time", TIME_PARTS, "1:5 pm", {"Hours": "1", "Minutes": "5", "AM/PM": "2"})])
+    def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkeypatch, tmp_path, kind, parts, text,
+                                                                              want):
+        cdp = DateFieldCDP(kind, parts)
+>       run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+
+tests/test_type.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_type.py:68: in run_type
+    asyncio.run(run.cmd_type())
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:738: in cmd_type
+    await self.act("act", go)
+tests/test_type.py:59: in act
+    await fn()
+abx/cli.py:735: in go
+    await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
+abx/cli.py:545: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x10994cd10>
+el = <test_type.PageTab object at 0x10995a990>, parts = [45, 47, 49]
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that took the last letter or digit still has focus,
+        ArrowRight moves to the next part. Each part must then show what it took: the number its digits make, or a
+        name its letters begin."""
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits it took; the part that took the last one
+        for i, ch in enumerate(text):
+            if ch.isalnum():
+                at, shown = await el.call(parts[0], PARTS_JS)
+                if at == last and not text[i - 1].isalnum():
+                    await self.tab.keys(human.press_key_events("ArrowRight"))
+                    if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+>                       raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+E                       abx.cli.Fail: e7 has no part after AM/PM for "m."
+
+abx/cli.py:754: Fail
+_ test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[time-parts4-1:15 P.M.-want4] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c71400>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_letters_a_number_part_dro4')
+kind = 'time'
+parts = [(45, ['role', 'spinbutton', 'aria-label', 'Hours'], (104.0, 204.0, 24.0, 22.0)), (46, ['pseudo', '-webkit-datetime-ed...it-text'], (160.0, 204.0, 8.0, 22.0)), (49, ['role', 'spinbutton', 'aria-label', 'AM/PM'], (168.0, 204.0, 30.0, 22.0))]
+text = '1:15 P.M.', want = {'Hours': '1', 'Minutes': '15', 'AM/PM': '2'}
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("week", WEEK_PARTS, "W05 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "Week 05, 2028", {"Week": "5", "Year": "2028"}),
+        ("week", WEEK_PARTS, "W5 2028", {"Week": "5", "Year": "2028"}),
+        ("time", TIME_PARTS, "10:30 a.m.", {"Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("time", TIME_PARTS, "1:15 P.M.", {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+        ("time", TIME_PARTS, "1:5 pm", {"Hours": "1", "Minutes": "5", "AM/PM": "2"})])
+    def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkeypatch, tmp_path, kind, parts, text,
+                                                                              want):
+        cdp = DateFieldCDP(kind, parts)
+>       run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+
+tests/test_type.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_type.py:68: in run_type
+    asyncio.run(run.cmd_type())
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:738: in cmd_type
+    await self.act("act", go)
+tests/test_type.py:59: in act
+    await fn()
+abx/cli.py:735: in go
+    await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
+abx/cli.py:545: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x10994d040>
+el = <test_type.PageTab object at 0x10995a2b0>, parts = [45, 47, 49]
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that took the last letter or digit still has focus,
+        ArrowRight moves to the next part. Each part must then show what it took: the number its digits make, or a
+        name its letters begin."""
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits it took; the part that took the last one
+        for i, ch in enumerate(text):
+            if ch.isalnum():
+                at, shown = await el.call(parts[0], PARTS_JS)
+                if at == last and not text[i - 1].isalnum():
+                    await self.tab.keys(human.press_key_events("ArrowRight"))
+                    if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+>                       raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+E                       abx.cli.Fail: e7 has no part after AM/PM for "M."
+
+abx/cli.py:754: Fail
+_ test_field_whose_parts_make_no_value_fails_after_the_last_key[date-parts0-02/31/2029] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c72200>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_field_whose_parts_make_no0')
+kind = 'date'
+parts = [(35, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 24.0, 22.0)), (36, ['pseudo', '-webkit-datetime-ed...dit-text'], (160.0, 204.0, 8.0, 22.0)), (39, ['role', 'spinbutton', 'aria-label', 'Year'], (168.0, 204.0, 48.0, 22.0))]
+text = '02/31/2029'
+
+    @pytest.mark.parametrize("kind, parts, text", [("date", DATE_PARTS, "02/31/2029"),
+                                                   ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30")])
+    def test_field_whose_parts_make_no_value_fails_after_the_last_key(monkeypatch, tmp_path, kind, parts, text):
+        cdp = ValueCDP(kind, parts)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:604: Failed
+_ test_field_whose_parts_make_no_value_fails_after_the_last_key[datetime-local-parts1-02/16/2029 10:30] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109c737e0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2727/test_field_whose_parts_make_no1')
+kind = 'datetime-local'
+parts = [(65, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 12.0, 22.0)), (66, ['pseudo', '-webkit-datetime-ed..., 'Year'], (136.0, 204.0, 24.0, 22.0)), (70, ['pseudo', '-webkit-datetime-edit-text'], (160.0, 204.0, 4.0, 22.0)), ...]
+text = '02/16/2029 10:30'
+
+    @pytest.mark.parametrize("kind, parts, text", [("date", DATE_PARTS, "02/31/2029"),
+                                                   ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30")])
+    def test_field_whose_parts_make_no_value_fails_after_the_last_key(monkeypatch, tmp_path, kind, parts, text):
+        cdp = ValueCDP(kind, parts)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:604: Failed
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts0-W05 2028-want0]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts1-Week 05, 2028-want1]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts2-W5 2028-want2]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[time-parts3-10:30 a.m.-want3]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[time-parts4-1:15 P.M.-want4]
+FAILED tests/test_type.py::test_field_whose_parts_make_no_value_fails_after_the_last_key[date-parts0-02/31/2029]
+FAILED tests/test_type.py::test_field_whose_parts_make_no_value_fails_after_the_last_key[datetime-local-parts1-02/16/2029 10:30]
+7 failed, 58 passed in 0.39s
+exit 1

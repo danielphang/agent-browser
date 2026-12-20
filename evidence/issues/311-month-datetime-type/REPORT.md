@@ -1,6 +1,8 @@
 # #311 `type` on month and datetime-local fields
 
 The round 1 coder wrote this report at `a25b2849` (tests commit `5959cddf`, base `319c655c`, which is `origin/main`).
+The fix-wave coder added the section on the verifier's findings at `54a0fb8b` (its tests commit `4ace0550`) and
+regenerated the checks tables.
 
 ## What changed
 
@@ -56,6 +58,36 @@ The tests commit changes the time case of `test_date_or_time_field_is_pressed_in
 field sets 13:15 and main prints `ok`; the branch exits 1 because AM/PM cannot show "2028"
 (`r1-coder/probe/time-date-main.txt`, `time-date-branch.txt`).
 
+## Fix wave after the r1 verifier (rf1)
+
+The verifier found three texts that main sets with `ok` and the branch failed, and two texts that leave the field
+with no value while `type` prints `ok` (`r1-verifier/verdict.json`, findings V311-1 and V311-2). The fix-wave coder
+reproduced all five at `9ab39307` (`rf1-coder/probe/repro-branch.txt`).
+
+- Chrome drops a letter typed into a number part. At `9ab39307` the `W` of `"W05 2028"` counted as typed into the
+  Week part, so the read-back failed; the `Week` of `"Week 05, 2028"` made `type` press ArrowRight, and 05 went into
+  the Year. The `m` of `"10:30 a.m."` made `type` press ArrowRight from AM/PM, the last part. `type` now moves on at a
+  separator only from a part that kept the last character: a digit, or a letter while the part shows a name. A
+  letter after a separator stays in a part that shows a name. The read-back compares a number part with the digits
+  after any letters it dropped. `type` reads the parts after each letter or digit, where r1 read them before.
+- Letters typed into a number part still fail unless digits follow them in that part. `"021620291030AM"` exits 1 as
+  at r1 (check 255), and so does `"10:30 PM"` into a time field with seconds, where the PM lands in Seconds and main
+  prints `ok` with 10:30:09.
+- After the parts check, `type` reads the input's `validity.badInput` (`BAD_INPUT_JS`, in the abx world) and exits 1
+  with `<ref> has no value after "…" (a part is empty, or the parts name no real date)`. Chrome answers true for
+  `"02/31/2029"` and for an empty AM/PM part, and false for a real date (`rf1-coder/probe/badinput-branch.txt`). A
+  text with no letter or digit skips that read, so `type <ref> "" --clear` prints `ok` as on main.
+- `skills/browser/SKILL.md` names the no-value error. `DECISIONS.md` records the change.
+- Tests: 9 added cases in `abx/tests/test_type.py` (a week kind for the fake, and a fake of `validity.badInput`).
+  At the tests commit alone the 7 finding texts fail with the errors the branch gave in real Chrome
+  (`rf1-coder/red.txt`).
+
+Proof: over the verifier's 24 cases and 5 more, 3 fresh loads each, main is never right more often than the branch
+(`rf1-coder/probe/main-vs-branch.txt`). The three V311-1 texts set 2028-W05 and 10:30 with `ok` 3 of 3, and the two
+V311-2 texts exit 1 3 of 3. Unit suite: 1039 passed. Integration at `54a0fb8b`, screen locked: 253 PASS, 0 FAIL,
+11 not exercised (`rf1-coder/integration/integration.txt`). Every key event the probe page got was trusted, and the
+medians of key dwell and flight are within 7 ms of main's (`rf1-coder/probe/keygaps.txt`).
+
 ## Checks
 
 ### r1-coder — coder round 1
@@ -72,3 +104,35 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 | main-vs-branch regression, 20 cases x 3 fresh loads on edge.html, edge-r2.html and dates.html: main is never right more often than the branch; main is right 0 of 3 on 13 cases where the branch is right 3 of 3 (11) or both 0 of 3 (Noedit date, Nohour time: main prints ok with a wrong value, the branch exits 1) | pass | `r1-coder/probe/main-vs-branch.txt` |
 | tests untouched after the tests commit: `git diff 5959cddf -- abx/tests stealth-check/t_abx.py` is empty | pass | `r1-coder/tests-untouched.txt` |
 | focus and frontmost checks in the integration run | not-exercised | screen locked (integration/screen-state.txt: com.apple.loginwindow); t_abx.py records them as NOT-EXERCISED |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression, 24 cases x 3 fresh loads: main is right more often than the branch on 3 cases (Vweek \"W05 2028\" 3/3 vs 0/3, Vweek \"Week 05, 2028\" 3/3 vs 0/3, Vtime \"10:30 a.m.\" 3/3 vs 0/3); see V311-1"], "not_exercised": ["focus and frontmost checks in the integration run"], "blocking": 1, "should_fix": 1, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at f2fefa35: 1028 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py at f2fefa35 (CDP 9343, web 8781), screen locked: 252 PASS, 1 FAIL, 11 not exercised. The FAIL is the #34 wait-popup check (runs no `type`); repeated 3 times with the same check function on the same ports it failed 0 of 3, so it is a flake, reported on #340 with lane and load averages | pass | `r1-verifier/integration/integration.txt` |
+| #34 wait-popup check repeats after the integration FAIL: 0 of 3 failed (load 12.45, 23.16, 20.44) | pass | `r1-verifier/flake34/repeat-1.txt` |
+| focus and frontmost checks in the integration run | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records them as NOT EXERCISED |
+| tests untouched after the tests commit: git diff 5959cddf HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit's 4 changed lines of a #283 test are ruled in DECISIONS.md | pass | `r1-verifier/tests-untouched.txt` |
+| issue's proof, own probe (throwaway Chrome, local pages): `type <Season ref> "03/2028" --clear` sets 2028-03 and `type <Tee when ref> "02/16/2029 10:30 AM" --clear` sets 2029-02-16T10:30, each `ok`, 3 of 3 fresh loads; main 0 of 3 (2027-03, 202910-02-16T03:00); also in an iframe, without --clear, and for 9 other month/datetime-local/date/time texts, each 3 of 3 | pass | `r1-verifier/probe/main-vs-branch.txt` |
+| issue's proof in t_abx.py checks 254 and 255 (month and datetime-local set with ok 3 of 3; "021620291030AM" exits 1 with an error line and no ok) | pass | `r1-verifier/integration/integration.txt` |
+| main-vs-branch regression, 24 cases x 3 fresh loads: main is right more often than the branch on 3 cases (Vweek "W05 2028" 3/3 vs 0/3, Vweek "Week 05, 2028" 3/3 vs 0/3, Vtime "10:30 a.m." 3/3 vs 0/3); see V311-1 | fail | `r1-verifier/probe/main-vs-branch.txt` |
+
+Findings:
+- **V311-1** (blocking) Letters that a number part ignores, and the dots of a dotted AM/PM, break `type` where main sets the right value with `ok`. On a week field (value 2027-W02), `"W05 2028" --clear` sets 2028-W05 on both, but the branch then exits 1 (`the Week part of … shows "05" after "W05" was typed into it`): the read-back compares "W05" with 5. `"Week 05, 2028"` (the label Chrome draws) makes the branch press ArrowRight after "Week " so 05 goes into Year, then exit 1 (`has no part after Year for "2028"`) with the field left empty; main sets 2028-W05. On a time field, `"10:30 a.m." --clear` sets 10:30 on both, but the branch presses ArrowRight after "a." and exits 1 (`has no part after AM/PM for "m."`). An agent gets `error:` for a value that was set, or loses the value main would have set. — probe/main-vs-branch.txt (rows Vweek W05 2028, Vweek Week 05, 2028, Vtime 10:30 a.m.); raw transcripts probe/main.txt, probe/branch.txt, probe/main-extra.txt, probe/branch-extra.txt
+- **V311-2** (should-fix) A text whose parts each show what was typed but whose field has no value still prints `ok`. `type <date ref> "02/31/2029" --clear` leaves the value empty with `ok`, and `"02/16/2029 10:30"` into an empty datetime-local field (AM/PM never typed) leaves it empty with `ok`, 3 of 3 each. Main does the same, so this is not a regression; the issue asks to read the value back and fail when it does not match. — probe/main-vs-branch.txt (rows Vdate 02/31/2029, Vempty 02/16/2029 10:30); probe/branch.txt
+
+### rf1-coder — coder (fix wave 1 after the r1 verifier; folder rf1-coder) round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave 1 after the r1 verifier; folder rf1-coder)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run, and the prerender check's frontmost part"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 54a0fb8b: 1039 passed. The rf1 tests commit 4ace0550 alone: 7 failed (the 5 V311-1 texts and the 2 V311-2 texts, each with the error the branch gave in real Chrome), 58 passed in test_type.py (red.txt) | pass | `rf1-coder/unit.txt` |
+| integration t_abx.py at 54a0fb8b (CDP 9343, web 8781), screen locked: 253 PASS, 0 FAIL, 11 not exercised, exit 0 | pass | `rf1-coder/integration/integration.txt` |
+| focus and frontmost checks in the integration run, and the prerender check's frontmost part | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records 11 checks as NOT-EXERCISED (screen locked) |
+| issue proof in t_abx.py: check 254 (Season "03/2028" sets 2028-03 and Tee when "02/16/2029 10:30 AM" sets 2029-02-16T10:30, each ok, 3 of 3) and check 255 ("021620291030AM" exits 1 with `the Minutes part of … shows "00" after "0AM"` and no ok) | pass | `rf1-coder/integration/integration.txt` |
+| tests untouched after the tests commit 5959cddf: abx/tests/test_type.py has 76 added lines and 0 removed or changed; no merge commit | pass | `rf1-coder/tests-untouched.txt` |
+| main-vs-branch regression, the verifier's 24 cases plus 5 more, 3 fresh loads each (main = 319c655c's abx copy): main is right more often than the branch on none. The finding texts W05 2028, Week 05, 2028 and 10:30 a.m. go from 0/3 to 3/3 with ok and the named value; 02/31/2029 and the empty field's 02/16/2029 10:30 exit 1 (`has no value after …`) 3/3 where main printed ok with an empty value | pass | `rf1-coder/probe/main-vs-branch.txt` |

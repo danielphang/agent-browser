@@ -4351,8 +4351,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   typed into a number part, so `type` now moves on at a separator only from a part that kept the last character: a
   digit, or a letter while the part shows a name. A letter after a separator stays in a part that shows a name (the
   m of "a.m."). The read-back compares a number part with the digits after any letters it dropped ("W05" with 5).
-  Letters a number part dropped with no digit after them still fail the read-back, so `"021620291030AM"` and a "PM"
-  that lands in a Seconds part exit 1, as at r1. `type` reads each part after each letter or digit, where r1 read it
+  Letters typed into a number part still fail the read-back unless digits follow them in that part, so
+  `"021620291030AM"` and a "PM" that lands in a Seconds part exit 1, as at r1. `type` reads each part after each letter or digit, where r1 read it
   before.
 - **No value.** The verifier also found that a text whose parts each show what was typed can leave the input with
   no value, with `ok`: `"02/31/2029"` into a date field, and `"02/16/2029 10:30"` into an empty datetime-local field
@@ -4362,5 +4362,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   skips this read: Backspace empties only the focused part, so `type <ref> "" --clear` leaves badInput true, and main
   prints `ok` there.
 - **Not a tell.** No new CDP method. `BAD_INPUT_JS` is one more `Runtime.callFunctionOn` in the abx world after the
-  last key. The page gets the same keys as at r1.
+  last key. The page gets the text's keys and, at a separator where Chrome did not move on, one ArrowRight, as at r1.
+  In the probe every key event was trusted, and the medians of key dwell and flight are within 7 ms of main's
+  (`rf1-coder/probe/keygaps.txt`).
 - **Undo.** Revert the rf1 fix commit; its tests commit then fails 7 cases.
