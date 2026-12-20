@@ -71,6 +71,14 @@ Common page patterns:
   `abx press ArrowUp`/`ArrowDown` (`Tab` to the next), then check the value with `snapshot --all`.
   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
   pick the date in the calendar.
+- **Popup calendars** (a date field that opens a grid of days when clicked): `abx click <field ref>`, then
+  `abx snapshot`. Find the day by its full date: on a calendar whose cell shows `15`,
+  `abx snapshot --find "February 15"` lists `- button "Choose Monday, February 15th, 2027" [e220]`. A day you
+  cannot pick is marked `(disabled)`. To reach another month, click the calendar's Next (or Previous) month button,
+  then `snapshot` again before you click a day: a calendar can reuse its day buttons for the new month, so a ref
+  from before the change can click another date and still print `ok`. For a range, click the first day, then the
+  last; the calendar may close after the last. Then `abx snapshot` and read the dates the page took from the
+  field's value: `- textbox "Check-in – Check-out" = "Feb 15, 2027 – Feb 18, 2027" (readonly) [e3]`.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
   `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
