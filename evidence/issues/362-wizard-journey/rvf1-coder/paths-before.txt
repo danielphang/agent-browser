@@ -1,0 +1,126 @@
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8872 ABX_IT_BASE=$TMPDIR/abx-rvf1-362 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/rvf1-coder/paths.py:paths   (HEAD 0f4efc45, before the fix)
+=== canada
+--- review page text:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+RESULT canada submit exit=0
+--- page text after the Submit click:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+RESULT canada new /wizard* requests after Submit: []
+=== us-friend
+--- review page text:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: United States
+State: California
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+RESULT us-friend submit exit=0
+--- page text after the Submit click:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: United States
+State: California
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+RESULT us-friend new /wizard* requests after Submit: []
+=== switched
+--- review page text:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: Other (A podcast)
+Email me updates: No
+Terms: Agreed
+Submit application
+RESULT switched submit exit=0
+--- page text after the Submit click:
+ok
+Application sent
+RESULT switched new /wizard* requests after Submit: ['/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=Canada&state=California&heard=Other&other=A+podcast&updates=No&agree=on']
+--- every abx command:
+$ abx open http://127.0.0.1:8872/wizard.html?tag=canada  exit=0
+$ abx snapshot  exit=0
+$ abx type e4 Ada Lovelace  exit=0
+$ abx type e5 ada@example.test  exit=0
+$ abx snapshot  exit=0
+$ abx select e6 Canada  exit=0
+$ abx snapshot  exit=0
+$ abx click e28  exit=0
+$ abx snapshot  exit=0
+$ abx click e10  exit=0
+$ abx click e12  exit=0
+$ abx click e28  exit=0
+$ abx text  exit=0
+$ abx snapshot  exit=0
+$ abx click e77  exit=0
+$ abx text  exit=0
+$ abx open http://127.0.0.1:8872/wizard.html?tag=us-friend  exit=0
+$ abx snapshot  exit=0
+$ abx type e101 Ada Lovelace  exit=0
+$ abx type e102 ada@example.test  exit=0
+$ abx snapshot  exit=0
+$ abx select e103 United States  exit=0
+$ abx snapshot  exit=0
+$ abx select e104 California  exit=0
+$ abx snapshot  exit=0
+$ abx click e126  exit=0
+$ abx snapshot  exit=0
+$ abx click e107  exit=0
+$ abx click e109  exit=0
+$ abx click e126  exit=0
+$ abx text  exit=0
+$ abx snapshot  exit=0
+$ abx click e175  exit=0
+$ abx text  exit=0
+$ abx open http://127.0.0.1:8872/wizard.html?tag=switched  exit=0
+$ abx snapshot  exit=0
+$ abx type e203 Ada Lovelace  exit=0
+$ abx type e204 ada@example.test  exit=0
+$ abx snapshot  exit=0
+$ abx select e205 United States  exit=0
+$ abx snapshot  exit=0
+$ abx select e206 California  exit=0
+$ abx snapshot  exit=0
+$ abx select e205 Canada  exit=0
+$ abx snapshot  exit=0
+$ abx click e228  exit=0
+$ abx snapshot  exit=0
+$ abx click e210  exit=0
+$ abx snapshot  exit=0
+$ abx type e207 A podcast  exit=0
+$ abx click e211  exit=0
+$ abx click e228  exit=0
+$ abx text  exit=0
+$ abx snapshot  exit=0
+$ abx click e277  exit=0
+$ abx text  exit=0
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1-362/run-20261219-214651
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1-362/run-20261219-214651/transcript.txt
+exit=0

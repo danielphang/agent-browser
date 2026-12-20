@@ -4301,3 +4301,38 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the three nits under #404.
+
+## #362: the wizard check clicks Submit once, after its no-request check (2026-12-19, #362, burn-down loop 5, r1 coder)
+- **What.** `check_wizard` in `stealth-check/t_abx.py` stops both journey runs on the review page, then reads the
+  server's request log, which must hold no request for `wizard-done.html`. It then clicks Submit application once
+  on the last run's review page, and the log must hold one GET for `wizard-done.html` with the reviewed values.
+- **Why.** The issue's journey stops before Submit, and its proof is a request the log does not hold. A log that
+  never records `wizard-done.html` would pass that check too. The one Submit click shows that the log records a
+  submit from this page, with the values the review step listed.
+- **Evidence.** `evidence/issues/362-wizard-journey/r1-coder/trial.txt` and `integration.txt` (check 256).
+- **Undo.** Delete the snapshot and the Submit click after the two runs in `check_wizard`, and keep `held == []` as
+  check 256's only condition.
+
+## #362: SKILL.md warns against Enter in forms in steps, with no t_abx.py check for it (2026-12-19, #362, burn-down loop 5, rf1 coder)
+- **What.** The **Forms in steps** pattern in `skills/browser/SKILL.md` says to click Next to go to the next step,
+  never `abx press Enter`, because Enter in a field can send the whole form from an earlier step and skip the review
+  page. The verifier's optional `t_abx.py` check for Enter on step 2 of `wizard.html` was not added.
+- **Why.** With step 2 of `wizard.html` complete, Enter in `Tell us where` sent the form to `wizard-done.html`.
+  Whether Enter sends a form depends on the page's form and Chrome; abx only presses the key, so a check would test
+  the fixture and Chrome.
+- **Evidence.** `evidence/issues/362-wizard-journey/r1-verifier/paths.txt` (PATH2) and `rf1-coder/repro-v1.txt`.
+- **Undo.** Add a `t_abx.py` check that presses Enter in `Tell us where` on a complete step 2 of `wizard.html`
+  and expects a GET for `wizard-done.html`.
+
+## #362 gatekeeper: merged with five nits deferred to #407 (2026-12-19, #362, burn-down loop 5, gatekeeper)
+- **What.** PR #405 merges with five reviewer nits open: R2-1 (check 257 accepts the email error in one snapshot
+  layout only), R2-2 (a second identical Submit in the same Chrome is missing from the request log), R2-3 (`sent()`
+  greps the request log's raw JSON), R2-4 (SKILL.md states one page's error layout as a rule) and R2-5 (check 255
+  does not show that State depends on United States). Follow-up issue #407 holds each one's claim, evidence path and
+  suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and R2-1, R2-3 and R2-5 change test lines, which would need their own verifier ruling.
+- **Evidence.** `evidence/issues/362-wizard-journey/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the five nits under #407.
