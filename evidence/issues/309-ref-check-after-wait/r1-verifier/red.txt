@@ -1,0 +1,35 @@
+# red: origin/main a47d5775 abx code with the branch's abx/tests/test_stale_ref.py (tests commit 910bdf48), Sun Dec 20 13:51:37 PST 2026
+$ cmp branch test file vs tests commit:
+identical
+$ cd <scratch>/main309/abx && uv run pytest -q tests/test_stale_ref.py -rA
+E       AssertionError: assert ('None', 41, ...cel 8:10 AM']) == ('stale ref, ...pshot', 0, [])
+tests/test_stale_ref.py:338: AssertionError
+E       AssertionError: assert ('None', 47, []) == ('stale ref, ...pshot', 0, [])
+tests/test_stale_ref.py:338: AssertionError
+E       AssertionError: assert ('None', 46, ...cel 8:10 AM']) == ('stale ref, ...pshot', 0, [])
+tests/test_stale_ref.py:338: AssertionError
+E       AssertionError: assert ('None', 43, ...cel booking']) == ('stale ref, ...pshot', 0, [])
+tests/test_stale_ref.py:351: AssertionError
+PASSED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[click]
+PASSED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[hover]
+PASSED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[type]
+PASSED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[click]
+PASSED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[hover]
+PASSED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[type]
+PASSED tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[page]
+PASSED tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame]
+PASSED tests/test_stale_ref.py::test_ref_still_clicks_after_a_click_that_only_replaced_the_url
+PASSED tests/test_stale_ref.py::test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document
+PASSED tests/test_stale_ref.py::test_refs_are_refused_while_the_page_identity_cannot_be_read
+PASSED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[click]
+PASSED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[hover]
+PASSED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-click]
+PASSED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-type]
+PASSED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-click]
+PASSED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-type]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type]
+FAILED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type]
+4 failed, 17 passed in 0.30s
+pytest exit=1
