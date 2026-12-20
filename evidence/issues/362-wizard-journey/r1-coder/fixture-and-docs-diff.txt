@@ -1,0 +1,126 @@
+$ git diff d3addc73 -- stealth-check/www skills DECISIONS.md
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1f8275b4..21ecc5e5 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4301,3 +4301,14 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+ - **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+ - **Undo.** Fix the three nits under #404.
++
++## #362: the wizard check clicks Submit once, after its no-request check (2026-12-19, #362, burn-down loop 5, r1 coder)
++- **What.** `check_wizard` in `stealth-check/t_abx.py` stops both journey runs on the review page, then reads the
++  server's request log, which must hold no request for `wizard-done.html`. It then clicks Submit application once
++  on the last run's review page, and the log must hold one GET for `wizard-done.html` with the reviewed values.
++- **Why.** The issue's journey stops before Submit, and its proof is a request the log does not hold. A log that
++  never records `wizard-done.html` would pass that check too. The one Submit click shows that the log records a
++  submit from this page, with the values the review step listed.
++- **Evidence.** `evidence/issues/362-wizard-journey/r1-coder/trial.txt` and `integration.txt` (check 256).
++- **Undo.** Delete the snapshot and the Submit click after the two runs in `check_wizard`, and keep `held == []` as
++  check 256's only condition.
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 2135a687..17af2cda 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -99,6 +99,11 @@ Common page patterns:
+   switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
+   `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
+   message a few seconds after it shows it, so a `wait` that runs after other commands can miss it.
++- **Forms in steps** (a Next button per step, then a review page): a choice can add fields, such as a State
++  dropdown after United States or a text box after Other, so `abx snapshot` after each `select` or click on a
++  choice. A field the site checks when you leave it shows its error a moment later: after `type`, `abx press Tab`,
++  then `abx snapshot`. The message is listed as text on the line under the field, which may be marked `(invalid)`.
++  Read the review page with `abx text` and stop there: Submit is a commit, so ask the user (Rules, Autonomy).
+ 
+ Example (illustrative refs):
+ ```
+diff --git a/stealth-check/www/wizard-done.html b/stealth-check/www/wizard-done.html
+new file mode 100644
+index 00000000..295ac408
+--- /dev/null
++++ b/stealth-check/www/wizard-done.html
+@@ -0,0 +1,5 @@
++<!doctype html><meta charset=utf-8><title>Application sent</title>
++<body>
++<h1>Application sent</h1>
++<script src=probe.js></script>
++</body>
+diff --git a/stealth-check/www/wizard.html b/stealth-check/www/wizard.html
+new file mode 100644
+index 00000000..04e9bfcd
+--- /dev/null
++++ b/stealth-check/www/wizard.html
+@@ -0,0 +1,73 @@
++<!doctype html><meta charset=utf-8><title>Apply</title>
++<style>body{font-family:-apple-system,sans-serif;margin:16px} p{margin:8px 4px} fieldset{margin:8px 4px}
++.err{color:#b00020}</style>
++<body>
++<form action=wizard-done.html>
++<section>
++  <h2>Step 1 of 3: Your details</h2>
++  <p><label>Full name <input name=fullname required></label></p>
++  <p><label>Email <input name=email type=email required aria-describedby=email-error></label>
++    <span id=email-error class=err></span></p>
++  <p><label>Country <select name=country required><option value="">Choose a country</option><option>Canada</option>
++    <option>United Kingdom</option><option>United States</option></select></label></p>
++  <p id=state-row hidden><label>State <select name=state required><option value="">Choose a state</option>
++    <option>California</option><option>New York</option><option>Texas</option></select></label></p>
++</section>
++<section hidden>
++  <h2>Step 2 of 3: About you</h2>
++  <fieldset><legend>How did you hear about us?</legend>
++    <label><input type=radio name=heard value="Search engine" required> Search engine</label>
++    <label><input type=radio name=heard value="A friend"> A friend</label>
++    <label><input type=radio name=heard value=Other> Other</label></fieldset>
++  <p id=other-row hidden><label>Tell us where <input name=other required></label></p>
++  <p><button type=button role=switch aria-checked=false id=email-me>Email me updates</button>
++    <input type=hidden name=updates value=No></p>
++  <p><label><input type=checkbox name=agree required> I agree to the terms</label></p>
++</section>
++<section hidden>
++  <h2>Step 3 of 3: Review</h2>
++  <ul id=review></ul>
++  <button>Submit application</button>
++</section>
++<p role=alert id=step-error class=err></p>
++<p id=nav><button type=button id=next>Next</button></p>
++</form>
++<script>
++const form = document.forms[0], steps = form.querySelectorAll('section'), $ = id => document.getElementById(id);
++const emailMe = $('email-me');
++let step = 0, emailChecked = Promise.resolve();
++form.country.addEventListener('change', () => { $('state-row').hidden = form.country.value !== 'United States'; });
++for (const radio of form.heard) radio.addEventListener('change', () => { $('other-row').hidden = form.heard.value !== 'Other'; });
++emailMe.addEventListener('click', () => {
++  emailMe.ariaChecked = String(emailMe.ariaChecked !== 'true');
++  form.updates.value = emailMe.ariaChecked === 'true' ? 'Yes' : 'No';
++});
++form.email.addEventListener('blur', () => {
++  const sent = form.email.value;
++  emailChecked = new Promise(done => setTimeout(() => {
++    if (form.email.value === sent) {
++      const error = sent === 'taken@example.test' ? 'This email is already registered' : '';
++      form.email.setCustomValidity(error);
++      $('email-error').textContent = error;
++    }
++    done();
++  }, 500));
++});
++$('next').addEventListener('click', async () => {
++  await emailChecked;
++  const fields = [...steps[step].querySelectorAll('input, select')].filter(el => !el.closest('[hidden]'));
++  $('step-error').textContent = fields.every(el => el.checkValidity()) ? '' : 'Complete this step to continue';
++  if ($('step-error').textContent) return;
++  steps[step].hidden = true;
++  steps[++step].hidden = false;
++  if (step < 2) return;
++  $('nav').hidden = true;
++  const rows = [['Full name', form.fullname.value], ['Email', form.email.value], ['Country', form.country.value],
++    ...form.country.value === 'United States' ? [['State', form.state.value]] : [],
++    ['Heard about us', form.heard.value === 'Other' ? `Other (${form.other.value})` : form.heard.value],
++    ['Email me updates', form.updates.value], ['Terms', 'Agreed']];
++  $('review').replaceChildren(...rows.map(([k, v]) => Object.assign(document.createElement('li'), {textContent: `${k}: ${v}`})));
++});
++</script>
++<script src=probe.js></script>
++</body>

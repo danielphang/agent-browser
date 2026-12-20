@@ -1,0 +1,37 @@
+$ git rev-parse HEAD
+f628fe9d3dd5a6dc3f73094c9398dc6499dad81e
+$ uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/mutate.py .
+== mutation: State shown before any country
+-  <p id=state-row hidden>
++  <p id=state-row>
+exit 1; FAIL checks [255]; want [255]: as expected
+   PASS wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362) — runs=[{'exits': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'review': ['Full nam
+   FAIL wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([True, True], [False, True]), ([True, True], [False, True])]  [#362 wizard journey]
+   PASS wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=[] submit exit=0 after Submit=['/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=Yes&agree=on']  [#362 wizard
+   PASS wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the Email line (invalid) and lists `This email is already registered` on the next line (#362) — exits=[0, 0, 0, 0, 0, 0] before Tab=['- textbox "Email" = "taken@example.test" (required, focused) [e194]'] after Tab=['- heading "Step 1 of 3: Your details" [e205]', '- StaticText "Full name"
+== mutation: review step sends wizard-done.html with no Submit
+-  $('nav').hidden = true;
++  $('nav').hidden = true; fetch('wizard-done.html');
+exit 1; FAIL checks [256]; want [256]: as expected
+   PASS wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362) — runs=[{'exits': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'review': ['Full nam
+   PASS wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([False, True], [False, True]), ([False, True], [False, True])]  [#362 wizard journey]
+   FAIL wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=['/wizard-done.html'] submit exit=0 after Submit=['/wizard-done.html', '/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podc
+   PASS wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the Email line (invalid) and lists `This email is already registered` on the next line (#362) — exits=[0, 0, 0, 0, 0, 0] before Tab=['- textbox "Email" = "taken@example.test" (required, focused) [e192]'] after Tab=['- heading "Step 1 of 3: Your details" [e203]', '- StaticText "Full name"
+== mutation: email error shown under Next, away from Email
+-  $('email-error').textContent = error;
++  $('step-error').textContent = error;
+exit 1; FAIL checks [257]; want [257]: as expected
+   PASS wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362) — runs=[{'exits': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'review': ['Full nam
+   PASS wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([False, True], [False, True]), ([False, True], [False, True])]  [#362 wizard journey]
+   PASS wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=[] submit exit=0 after Submit=['/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=Yes&agree=on']  [#362 wizard
+   FAIL wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the Email line (invalid) and lists `This email is already registered` on the next line (#362) — exits=[0, 0, 0, 0, 0, 0] before Tab=['- textbox "Email" = "taken@example.test" (required, focused) [e192]'] after Tab=['- heading "Step 1 of 3: Your details" [e203]', '- StaticText "Full name"
+== mutation: review leaves out State
+-  ...form.country.value === 'United States' ? [['State', form.state.value]] : [],
++  
+exit 1; FAIL checks [254]; want [254]: as expected
+   FAIL wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362) — runs=[{'exits': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'review': ['Full nam
+   PASS wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([False, True], [False, True]), ([False, True], [False, True])]  [#362 wizard journey]
+   PASS wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=[] submit exit=0 after Submit=['/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=Yes&agree=on']  [#362 wizard
+   PASS wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the Email line (invalid) and lists `This email is already registered` on the next line (#362) — exits=[0, 0, 0, 0, 0, 0] before Tab=['- textbox "Email" = "taken@example.test" (required, focused) [e189]'] after Tab=['- heading "Step 1 of 3: Your details" [e200]', '- StaticText "Full name"
+exit 0
+$ git status --short stealth-check/www (empty = the page was restored)
