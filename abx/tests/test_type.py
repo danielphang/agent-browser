@@ -584,6 +584,14 @@ def test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts(monkey
     assert "".join(k.get("text", "") for k in keys(cdp)) == text
 
 
+def test_letters_a_number_part_drops_with_no_digit_after_them_fail(monkeypatch, tmp_path):
+    """A time field with seconds takes "10:30 PM" as 10:30:<seconds> AM on main, with `ok`: PM went into Seconds."""
+    cdp = DateFieldCDP("datetime-local", DATETIME_PARTS)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "02/16/2029 PM", "--clear")
+    assert str(e.value) == 'the Hours part of e7 shows "" after "PM" was typed into it'
+
+
 class ValueCDP(DateFieldCDP):
     """DateFieldCDP whose input answers BAD_INPUT_JS as Chrome does: true when some part has a value and the parts make
     no value (a part is empty, or the day is past its month's end)."""

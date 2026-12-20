@@ -65,8 +65,9 @@ Common page patterns:
   on the field's ref starts at its first part. Type every part in the order the field shows them, with a `/`, `:`,
   `,` or space between parts: `"03/2028"` for a month field, `"02/16/2029 10:30 AM"` for a date and time field. At
   each separator, `type` moves to the next part when the part before it still has focus. `type` exits 1 when a part
-  does not show what was typed into it (`error: the Month part of e4 shows "12" after "16" was typed into it`) or
-  when the text has more parts than the field. Check the value with `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+  does not show what was typed into it (`error: the Month part of e4 shows "12" after "16" was typed into it`),
+  when the text has more parts than the field, and when the field ends with no value (`"02/31/2029"`, or a part the
+  text left empty). Check the value with `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way

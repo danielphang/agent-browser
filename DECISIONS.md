@@ -4344,3 +4344,23 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   and a time text sets the field (`r1-verifier/probe/main.txt`, `branch.txt`: Vtime `01/15/2028` and `1:15 PM`, 3 of 3
   each). A time text keeps the test about a time field.
 - **Undo.** Revert the four lines in 5959cddf (the time case then fails on the read-back's exit 1).
+
+## `type` into a date or time field: letters a number part drops, the dots of "a.m.", and a field left with no value (2026-12-19, #311, burn-down loop 5, rf1 coder)
+- **What.** The r1 verifier found three texts that main sets with `ok` and the branch failed (finding V311-1):
+  `"W05 2028"` and `"Week 05, 2028"` into a week field, and `"10:30 a.m."` into a time field. Chrome drops a letter
+  typed into a number part, so `type` now moves on at a separator only from a part that kept the last character: a
+  digit, or a letter while the part shows a name. A letter after a separator stays in a part that shows a name (the
+  m of "a.m."). The read-back compares a number part with the digits after any letters it dropped ("W05" with 5).
+  Letters a number part dropped with no digit after them still fail the read-back, so `"021620291030AM"` and a "PM"
+  that lands in a Seconds part exit 1, as at r1. `type` reads each part after each letter or digit, where r1 read it
+  before.
+- **No value.** The verifier also found that a text whose parts each show what was typed can leave the input with
+  no value, with `ok`: `"02/31/2029"` into a date field, and `"02/16/2029 10:30"` into an empty datetime-local field
+  (finding V311-2). After the parts check, `type` reads the input's `validity.badInput` (`BAD_INPUT_JS`, run on the
+  input in the abx world) and exits 1 when it is true. Chrome answers true for both texts and false for a real date
+  (`evidence/issues/311-month-datetime-type/rf1-coder/probe/badinput-branch.txt`). A text with no letter or digit
+  skips this read: Backspace empties only the focused part, so `type <ref> "" --clear` leaves badInput true, and main
+  prints `ok` there.
+- **Not a tell.** No new CDP method. `BAD_INPUT_JS` is one more `Runtime.callFunctionOn` in the abx world after the
+  last key. The page gets the same keys as at r1.
+- **Undo.** Revert the rf1 fix commit; its tests commit then fails 7 cases.

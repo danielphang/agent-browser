@@ -265,6 +265,8 @@ PARTS_JS = """function () {
   return [parts.indexOf(root.activeElement),
           parts.map(p => ['aria-label', 'aria-valuenow', 'aria-valuetext'].map(a => p.getAttribute(a)))];
 }"""
+# Run on a date or time <input>: true when a part has a value and the input has none (#311).
+BAD_INPUT_JS = "function () { return this.validity.badInput; }"
 # Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
 RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
