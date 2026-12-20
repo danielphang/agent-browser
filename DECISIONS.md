@@ -4301,3 +4301,32 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
 - **Undo.** Fix the three nits under #404.
+
+## `type` moves to the next part of a date or time field at a separator, then reads each part back (2026-12-19, #311, burn-down loop 5, r1 coder)
+- **What.** On a date or time `<input>`, `type` reads which part has focus before each letter or digit of the text
+  (`PARTS_JS`, run on the input's first part in the abx world). Where the text has a separator (a character that is
+  neither a letter nor a digit) and the part that took the last letter or digit still has focus, `type` presses
+  ArrowRight. After the last key it reads each part's `aria-valuenow` and `aria-valuetext`, and it exits 1 when a part
+  does not show what was typed into it: the number its digits make, or a name its letters begin. A text with more
+  parts than the field exits 1 before the extra parts are typed. A field where no part has focus (the page hides
+  them all) exits 1 before any key.
+- **Why.** Chrome leaves a part by itself only once the part is full. A month field's Month is a named part and never
+  moves on; a datetime-local Year moves on after six digits. On main, `"03/2028"` left the year at 2027 and
+  `"02/16/2029 10:30 AM"` set `202910-02-16T03:00`, each with `ok`
+  (`evidence/issues/311-month-datetime-type/r1-coder/probe/steps1.txt`). In the same runs ArrowRight and Tab each
+  moved from Month to Year and from Year to Hours. ArrowRight on the last part leaves focus there
+  (`r1-coder/probe/steps2.txt`), so the keys of a text with too many parts never reach another field.
+- **The issue's fallback.** The issue also suggests refusing month and datetime-local fields and naming the part refs.
+  The field's ref is the one an agent finds by label, and with the moves the text that works on a date field works
+  on these too.
+- **Not a tell.** No new CDP method. `PARTS_JS` is a `Runtime.callFunctionOn` in the abx isolated world: one per
+  letter or digit, one after each ArrowRight and one after the last key; no script runs in the page's world. The page gets the text's keys as
+  before, plus one ArrowRight (sent as `press` sends it) at a separator where Chrome did not move on.
+- **Test change for the verifier to rule.** The tests commit (5959cddf) changes the time case of
+  `test_date_or_time_field_is_pressed_in_its_first_part_then_typed` from typing "01/15/2028" to typing "01:15 PM".
+  Typed into a time field, the date's "2028" goes to the AM/PM part, which cannot show it, so `type` now exits 1
+  there.
+- **Limits.** `type` into one part's own `spinbutton` ref keeps the old path, with no moves and no read-back. The
+  read-back compares each part with what it took and knows nothing of the locale's order: `"16/02/2029"` fails only
+  because Month cannot hold 16.
+- **Undo.** Revert the #311 squash commit.

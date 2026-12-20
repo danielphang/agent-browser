@@ -1,0 +1,425 @@
+$ cd abx && uv run pytest -q   (tests commit on top of origin/main 319c655c, no implementation)
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 56%]
+........................................................................ [ 63%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+.........................FFFFFFFFFF...FFFF.............................. [ 98%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+_ test_each_part_the_text_names_lands_in_its_own_part[clear0-month-parts0-03/2028-want0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b3d8130>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_0')
+kind = 'month'
+parts = [(55, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 60.0, 22.0)), (56, ['pseudo', '-webkit-datetime-edit-text'], (164.0, 204.0, 6.0, 22.0)), (57, ['role', 'spinbutton', 'aria-label', 'Year'], (170.0, 204.0, 48.0, 22.0))]
+text = '03/2028', want = {'Month': '3', 'Year': '2028'}, clear = []
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '3', 'Year': None} == {'Month': '3', 'Year': '2028'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'Year': None} != {'Year': '2028'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear0-month-parts1-March 2028-want1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b1fa510>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_1')
+kind = 'month'
+parts = [(55, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 60.0, 22.0)), (56, ['pseudo', '-webkit-datetime-edit-text'], (164.0, 204.0, 6.0, 22.0)), (57, ['role', 'spinbutton', 'aria-label', 'Year'], (170.0, 204.0, 48.0, 22.0))]
+text = 'March 2028', want = {'Month': '3', 'Year': '2028'}, clear = []
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '3', 'Year': None} == {'Month': '3', 'Year': '2028'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'Year': None} != {'Year': '2028'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear0-datetime-local-parts2-02/16/2029 10:30 AM-want2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b016190>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_2')
+kind = 'datetime-local'
+parts = [(65, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 12.0, 22.0)), (66, ['pseudo', '-webkit-datetime-ed..., 'Year'], (136.0, 204.0, 24.0, 22.0)), (70, ['pseudo', '-webkit-datetime-edit-text'], (160.0, 204.0, 4.0, 22.0)), ...]
+text = '02/16/2029 10:30 AM'
+want = {'Month': '2', 'Day': '16', 'Year': '2029', 'Hours': '10', ...}
+clear = []
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '2'...rs': '3', ...} == {'Month': '2'...s': '10', ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Hours': '3'} != {'Hours': '10'}
+E         {'Year': '202910'} != {'Year': '2029'}
+E         {'AM/PM': None} != {'AM/PM': '1'}
+E         {'Minutes': '0'} != {'Minutes': '30'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear0-datetime-local-parts3-02/16/2029, 10:30 PM-want3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b1d70e0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_3')
+kind = 'datetime-local'
+parts = [(65, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 12.0, 22.0)), (66, ['pseudo', '-webkit-datetime-ed..., 'Year'], (136.0, 204.0, 24.0, 22.0)), (70, ['pseudo', '-webkit-datetime-edit-text'], (160.0, 204.0, 4.0, 22.0)), ...]
+text = '02/16/2029, 10:30 PM'
+want = {'Month': '2', 'Day': '16', 'Year': '2029', 'Hours': '10', ...}
+clear = []
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '2'...rs': '3', ...} == {'Month': '2'...s': '10', ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Hours': '3'} != {'Hours': '10'}
+E         {'Year': '202910'} != {'Year': '2029'}
+E         {'AM/PM': None} != {'AM/PM': '2'}
+E         {'Minutes': '0'} != {'Minutes': '30'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear0-date-parts4-1/5/2028-want4] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b12b7e0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_4')
+kind = 'date'
+parts = [(35, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 24.0, 22.0)), (36, ['pseudo', '-webkit-datetime-ed...dit-text'], (160.0, 204.0, 8.0, 22.0)), (39, ['role', 'spinbutton', 'aria-label', 'Year'], (168.0, 204.0, 48.0, 22.0))]
+text = '1/5/2028', want = {'Month': '1', 'Day': '5', 'Year': '2028'}, clear = []
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '12... 'Year': '28'} == {'Month': '1'...Year': '2028'}
+E         
+E         Differing items:
+E         {'Year': '28'} != {'Year': '2028'}
+E         {'Day': '20'} != {'Day': '5'}
+E         {'Month': '12'} != {'Month': '1'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear1-month-parts0-03/2028-want0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b2d2820>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_5')
+kind = 'month'
+parts = [(55, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 60.0, 22.0)), (56, ['pseudo', '-webkit-datetime-edit-text'], (164.0, 204.0, 6.0, 22.0)), (57, ['role', 'spinbutton', 'aria-label', 'Year'], (170.0, 204.0, 48.0, 22.0))]
+text = '03/2028', want = {'Month': '3', 'Year': '2028'}, clear = ['--clear']
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '3', 'Year': None} == {'Month': '3', 'Year': '2028'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'Year': None} != {'Year': '2028'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear1-month-parts1-March 2028-want1] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b1d7380>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_6')
+kind = 'month'
+parts = [(55, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 60.0, 22.0)), (56, ['pseudo', '-webkit-datetime-edit-text'], (164.0, 204.0, 6.0, 22.0)), (57, ['role', 'spinbutton', 'aria-label', 'Year'], (170.0, 204.0, 48.0, 22.0))]
+text = 'March 2028', want = {'Month': '3', 'Year': '2028'}, clear = ['--clear']
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '3', 'Year': None} == {'Month': '3', 'Year': '2028'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'Year': None} != {'Year': '2028'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear1-datetime-local-parts2-02/16/2029 10:30 AM-want2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b12a4a0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_7')
+kind = 'datetime-local'
+parts = [(65, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 12.0, 22.0)), (66, ['pseudo', '-webkit-datetime-ed..., 'Year'], (136.0, 204.0, 24.0, 22.0)), (70, ['pseudo', '-webkit-datetime-edit-text'], (160.0, 204.0, 4.0, 22.0)), ...]
+text = '02/16/2029 10:30 AM'
+want = {'Month': '2', 'Day': '16', 'Year': '2029', 'Hours': '10', ...}
+clear = ['--clear']
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '2'...rs': '3', ...} == {'Month': '2'...s': '10', ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Hours': '3'} != {'Hours': '10'}
+E         {'Year': '202910'} != {'Year': '2029'}
+E         {'AM/PM': None} != {'AM/PM': '1'}
+E         {'Minutes': '0'} != {'Minutes': '30'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear1-datetime-local-parts3-02/16/2029, 10:30 PM-want3] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b1d4750>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_8')
+kind = 'datetime-local'
+parts = [(65, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 12.0, 22.0)), (66, ['pseudo', '-webkit-datetime-ed..., 'Year'], (136.0, 204.0, 24.0, 22.0)), (70, ['pseudo', '-webkit-datetime-edit-text'], (160.0, 204.0, 4.0, 22.0)), ...]
+text = '02/16/2029, 10:30 PM'
+want = {'Month': '2', 'Day': '16', 'Year': '2029', 'Hours': '10', ...}
+clear = ['--clear']
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '2'...rs': '3', ...} == {'Month': '2'...s': '10', ...}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'Hours': '3'} != {'Hours': '10'}
+E         {'Year': '202910'} != {'Year': '2029'}
+E         {'AM/PM': None} != {'AM/PM': '2'}
+E         {'Minutes': '0'} != {'Minutes': '30'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_each_part_the_text_names_lands_in_its_own_part[clear1-date-parts4-1/5/2028-want4] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b12bf50>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_each_part_the_text_names_9')
+kind = 'date'
+parts = [(35, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 24.0, 22.0)), (36, ['pseudo', '-webkit-datetime-ed...dit-text'], (160.0, 204.0, 8.0, 22.0)), (39, ['role', 'spinbutton', 'aria-label', 'Year'], (168.0, 204.0, 48.0, 22.0))]
+text = '1/5/2028', want = {'Month': '1', 'Day': '5', 'Year': '2028'}
+clear = ['--clear']
+
+    @pytest.mark.parametrize("kind, parts, text, want", [
+        ("month", MONTH_PARTS, "03/2028", {"Month": "3", "Year": "2028"}),
+        ("month", MONTH_PARTS, "March 2028", {"Month": "3", "Year": "2028"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029 10:30 AM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "1"}),
+        ("datetime-local", DATETIME_PARTS, "02/16/2029, 10:30 PM",
+         {"Month": "2", "Day": "16", "Year": "2029", "Hours": "10", "Minutes": "30", "AM/PM": "2"}),
+        ("date", DATE_PARTS, "1/5/2028", {"Month": "1", "Day": "5", "Year": "2028"})])
+    @pytest.mark.parametrize("clear", [[], ["--clear"]])
+    def test_each_part_the_text_names_lands_in_its_own_part(monkeypatch, tmp_path, kind, parts, text, want, clear):
+        """The issue's month and datetime-local texts, and a Month of 1 that does not fill its part."""
+        cdp = DateFieldCDP(kind, parts)
+        run_type(monkeypatch, tmp_path, cdp, text, *clear)
+>       assert shown(cdp) == want
+E       AssertionError: assert {'Month': '12... 'Year': '28'} == {'Month': '1'...Year': '2028'}
+E         
+E         Differing items:
+E         {'Year': '28'} != {'Year': '2028'}
+E         {'Day': '20'} != {'Day': '5'}
+E         {'Month': '12'} != {'Month': '1'}
+E         Use -v to get more diff
+
+tests/test_type.py:513: AssertionError
+_ test_part_that_does_not_show_what_was_typed_into_it_fails[date-parts0-16/02/2029-the Month part of e7 shows "12" after "16" was typed into it] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b2d29e0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_part_that_does_not_show_w0')
+kind = 'date'
+parts = [(35, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 24.0, 22.0)), (36, ['pseudo', '-webkit-datetime-ed...dit-text'], (160.0, 204.0, 8.0, 22.0)), (39, ['role', 'spinbutton', 'aria-label', 'Year'], (168.0, 204.0, 48.0, 22.0))]
+text = '16/02/2029'
+error = 'the Month part of e7 shows "12" after "16" was typed into it'
+
+    @pytest.mark.parametrize("kind, parts, text, error", [
+        ("date", DATE_PARTS, "16/02/2029", 'the Month part of e7 shows "12" after "16" was typed into it'),
+        ("datetime-local", DATETIME_PARTS, "021620291030AM",
+         'the Minutes part of e7 shows "0" after "0AM" was typed into it')])
+    def test_part_that_does_not_show_what_was_typed_into_it_fails(monkeypatch, tmp_path, kind, parts, text, error):
+        """A day typed first, and the issue's text with no separator (its Year takes 202910): exit 1, never `ok`."""
+        cdp = DateFieldCDP(kind, parts)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:533: Failed
+_ test_part_that_does_not_show_what_was_typed_into_it_fails[datetime-local-parts1-021620291030AM-the Minutes part of e7 shows "0" after "0AM" was typed into it] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b016eb0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_part_that_does_not_show_w1')
+kind = 'datetime-local'
+parts = [(65, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 12.0, 22.0)), (66, ['pseudo', '-webkit-datetime-ed..., 'Year'], (136.0, 204.0, 24.0, 22.0)), (70, ['pseudo', '-webkit-datetime-edit-text'], (160.0, 204.0, 4.0, 22.0)), ...]
+text = '021620291030AM'
+error = 'the Minutes part of e7 shows "0" after "0AM" was typed into it'
+
+    @pytest.mark.parametrize("kind, parts, text, error", [
+        ("date", DATE_PARTS, "16/02/2029", 'the Month part of e7 shows "12" after "16" was typed into it'),
+        ("datetime-local", DATETIME_PARTS, "021620291030AM",
+         'the Minutes part of e7 shows "0" after "0AM" was typed into it')])
+    def test_part_that_does_not_show_what_was_typed_into_it_fails(monkeypatch, tmp_path, kind, parts, text, error):
+        """A day typed first, and the issue's text with no separator (its Year takes 202910): exit 1, never `ok`."""
+        cdp = DateFieldCDP(kind, parts)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:533: Failed
+______ test_text_with_more_parts_than_the_field_fails_before_typing_them _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b032900>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_text_with_more_parts_than0')
+
+    def test_text_with_more_parts_than_the_field_fails_before_typing_them(monkeypatch, tmp_path):
+        cdp = DateFieldCDP("date", DATE_PARTS)
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:540: Failed
+____________ test_field_whose_parts_all_hidden_fails_before_any_key ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b15ce50>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2716/test_field_whose_parts_all_hid0')
+
+    def test_field_whose_parts_all_hidden_fails_before_any_key(monkeypatch, tmp_path):
+        """The page hides every part (::-webkit-datetime-edit display:none): the press focuses none (#283 r2 verifier,
+        Noedit date: main and #283 both print ok and the date stays as it was)."""
+        cdp = HiddenPartsCDP("date", DATE_PARTS, {35, 37, 39})
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:551: Failed
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-month-parts0-03/2028-want0]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-month-parts1-March 2028-want1]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-datetime-local-parts2-02/16/2029 10:30 AM-want2]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-datetime-local-parts3-02/16/2029, 10:30 PM-want3]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-date-parts4-1/5/2028-want4]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-month-parts0-03/2028-want0]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-month-parts1-March 2028-want1]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-datetime-local-parts2-02/16/2029 10:30 AM-want2]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-datetime-local-parts3-02/16/2029, 10:30 PM-want3]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-date-parts4-1/5/2028-want4]
+FAILED tests/test_type.py::test_part_that_does_not_show_what_was_typed_into_it_fails[date-parts0-16/02/2029-the Month part of e7 shows "12" after "16" was typed into it]
+FAILED tests/test_type.py::test_part_that_does_not_show_what_was_typed_into_it_fails[datetime-local-parts1-021620291030AM-the Minutes part of e7 shows "0" after "0AM" was typed into it]
+FAILED tests/test_type.py::test_text_with_more_parts_than_the_field_fails_before_typing_them
+FAILED tests/test_type.py::test_field_whose_parts_all_hidden_fails_before_any_key
+14 failed, 1014 passed in 156.79s (0:02:36)
+[exit 1]

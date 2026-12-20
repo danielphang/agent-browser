@@ -60,10 +60,13 @@ Common page patterns:
   its last key, and a snapshot taken at once can miss a list the page shows a moment later. A list that shows more
   than about 1.5 s after the last key can still be missing: `abx snapshot` again a moment later.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
-  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
-  `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
-  starts at its first part, so type every part in the order the field shows them, then check the value with
-  `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date`, `DateTime` or
+  `InputTime` line in `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type`
+  on the field's ref starts at its first part. Type every part in the order the field shows them, with a `/`, `:`,
+  `,` or space between parts: `"03/2028"` for a month field, `"02/16/2029 10:30 AM"` for a date and time field. At
+  each separator, `type` moves to the next part when the part before it still has focus. `type` exits 1 when a part
+  does not show what was typed into it (`error: the Month part of e4 shows "12" after "16" was typed into it`) or
+  when the text has more parts than the field. Check the value with `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
