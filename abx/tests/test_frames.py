@@ -105,6 +105,8 @@ class FakeChrome:
                 return {"result": {"value": FRAME_BOX[(sid, int(bid))]}}
             if fn == page.SCROLLER_JS:
                 return {"result": {"value": None}}
+            if fn == getattr(page, "CHIP_CARET_JS", None):
+                return {"result": {"value": None}}
             if fn == page.COVER_JS and params["arguments"][0]["objectId"].endswith("|99"):
                 return {"result": {"value": "covered by div"}}
             return {"result": {"value": ""}}  # STYLE_JS / COVER_JS: visible, not covered

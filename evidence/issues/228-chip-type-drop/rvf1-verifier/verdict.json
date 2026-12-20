@@ -1,0 +1,41 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "evidence/issues/228-chip-type-drop/rvf1-coder/verdict.json, calls.txt, count_calls.py, unit.txt; REPORT.md diff d4aff52f..03fdb35a",
+    "abx/abx/cli.py cmd_type (725-752); abx/abx/page.py CHIP_CARET_JS (294-301), Element.call and _object (one DOM.resolveNode and one Runtime.callFunctionOn per call, no cache)",
+    "gh pr view 419 (live body at head 03fdb35a)"
+  ],
+  "checks": [
+    {
+      "name": "R1-228-1 fixed: the live PR #419 body no longer says 'the same calls as main' (0 matches); Blast Radius says every `type` asks one more isolated-world question (DOM.resolveNode + Runtime.callFunctionOn) after the chord or the clear and before the first key, and asks again after the keys with the caret in a contenteditable=false part. Body is 37 lines, draft=false. REPORT.md's What changed says the same.",
+      "result": "pass",
+      "evidence": "pr-body.txt"
+    },
+    {
+      "name": "the corrected numbers hold, rerun independently at HEAD 03fdb35a and main af9ed17a with each tree's own FakeCDP: plain type HEAD 1 CHIP_CARET_JS call, 12 Runtime.callFunctionOn, 12 DOM.resolveNode; main 0, 11, 11; caret in a chip HEAD 2, 13, 13. Matches the PR body and REPORT.md and cli.py:746/748 (the second read short-circuits on stuck is None).",
+      "result": "pass",
+      "evidence": "calls.txt"
+    },
+    {
+      "name": "full unit suite at 03fdb35a (cd abx && uv run pytest -q): 1037 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since rf1's code 14b4cbf1: git diff 14b4cbf1 HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md README.md is empty; only evidence/ and DECISIONS.md (the r2 ruling) changed; no merge commits",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "this wave changes no browser behaviour: tests-diff.txt shows no change under abx, stealth-check or skills since 14b4cbf1, the code rf1-coder/integration.txt and r2-verifier/integration.txt ran"
+    }
+  ],
+  "findings": [],
+  "summary": "R1-228-1 is fixed. The live PR #419 body (pr-body.txt) drops the false 'Everywhere else, the same calls as main' and states that every `type` asks the page one more isolated-world question than main after the chord or the clear, plus a second one after the keys with the caret in a contenteditable=false part. I reran the coder's counter at HEAD and main (calls.txt): 12 vs 11 Runtime.callFunctionOn and DOM.resolveNode on a plain type, 13 with the caret in a chip. Explain-the-number: the count comes from the fake CDP, so I checked it against the code. Element.call always does one DOM.resolveNode and one Runtime.callFunctionOn with no cache (page.py _object/call). cmd_type calls CHIP_CARET_JS once unconditionally (cli.py:746), and the second call at cli.py:748 runs only when the first returns non-null, which CHIP_CARET_JS does only with the caret in a non-editable holder (page.py:297-300). Regression: unit suite 1037 passed at 03fdb35a. Integration not exercised because this wave changes no code, test or fixture. Note for the gatekeeper: origin/main af9ed17a is still an ancestor of HEAD."
+}

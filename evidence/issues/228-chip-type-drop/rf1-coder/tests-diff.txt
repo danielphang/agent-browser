@@ -1,0 +1,194 @@
+$ git log --merges --oneline 9d3947b0..HEAD   (merge commits on the branch since the tests commit)
+[none above = no merges]
+
+$ git log -p --first-parent --no-merges 9d3947b0..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/chip.html   (HEAD 14b4cbf1)
+commit 14b4cbf170a6979b8512a5732471e9401138bb9b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 10:36:49 2026 -0800
+
+    test(frames): the fake page answers None to CHIP_CARET_JS, as a page with no chip caret does (#228)
+    
+    FakeChrome answers "" to every page question it does not know. CHIP_CARET_JS answers null unless the caret sits in a
+    contenteditable=false part, so "" read as an empty editor with the caret in a chip, and `type` on a frame ref refused.
+    The fake now answers None, as it already does for SCROLLER_JS. Two added lines; no test line changes.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 36dc942a..855a6616 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -105,6 +105,8 @@ class FakeChrome:
+                 return {"result": {"value": FRAME_BOX[(sid, int(bid))]}}
+             if fn == page.SCROLLER_JS:
+                 return {"result": {"value": None}}
++            if fn == getattr(page, "CHIP_CARET_JS", None):
++                return {"result": {"value": None}}
+             if fn == page.COVER_JS and params["arguments"][0]["objectId"].endswith("|99"):
+                 return {"result": {"value": "covered by div"}}
+             return {"result": {"value": ""}}  # STYLE_JS / COVER_JS: visible, not covered
+
+commit 952ec866e623426bc96f53f163231ccc7eafb5cb
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 10:23:59 2026 -0800
+
+    test(type): a chip editor whose page inserts the keys itself, and keys sent before a refusal (#228)
+    
+    The r1 verifier's keyins editor (V228-1) takes printable keys from keydown with the caret in a chip. Main typed there
+    and the branch refused before any key. chip.html gains Keys, Reply on such a page, and check 269 expects ` thanks`
+    to land there. Checks 266 and 268 now expect the page to see the keys before `nothing typed`, since only the editor's
+    text after the keys can tell the two pages apart. Two unit tests cover the same rule with a fake page.
+    
+    Changed test lines (ALL_CHECKS[266] and [268] texts, their two assertions) await the r2 verifier's ruling.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index b4a2b5e6..a9cd9ece 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -22,6 +22,7 @@ class FakeCDP:
+         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
+                         page.SCROLLER_JS: None}
+         self.answers[cli.DOC_JS] = [1.0, 200]
++        self.answers[getattr(page, "CHIP_CARET_JS", None)] = None
+         self.sent = []
+ 
+     async def send(self, method, params=None, session_id=None, **kw):
+@@ -468,3 +469,39 @@ def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, t
+     run_type_settling(monkeypatch, tmp_path, cdp, "San F")
+     assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F"
+     assert cdp.sent[-1] == ("Input.dispatchKeyEvent", cdp.keyed[-1][1]) and cdp.polls == []
++
++
++# ---- #228: a click on a mention chip can leave the caret where no key inserts text -----------------------------------
++# A fifth question to the page, asked after the end chord: the focused editor's text when its caret sits in a
++# contenteditable=false part, such as a mention chip, else None (CHIP_CARET_JS). The keys go out either way. Asked again
++# after them, the same text means no key landed. Main asks no such question.
++CHIP_CARET = getattr(page, "CHIP_CARET_JS", None)
++
++
++class ChipCDP(FakeCDP):
++    """The click put the caret in a chip of an editor that reads `Hi @Bob`. Chrome inserts no key there; a page that
++    inserts each key itself (`inserts`) appends the key's text."""
++    def __init__(self, inserts):
++        super().__init__()
++        self.inserts = inserts
++        self.answers[CHIP_CARET] = "Hi @Bob"
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method == "Input.dispatchKeyEvent" and self.inserts:
++            self.answers[CHIP_CARET] += (params or {}).get("text", "")
++        return await super().send(method, params, session_id, **kw)
++
++
++@pytest.mark.parametrize("clear", [[], ["--clear"]])
++def test_keys_that_leave_a_chip_editor_unchanged_are_reported_as_nothing_typed(monkeypatch, tmp_path, clear):
++    cdp = ChipCDP(inserts=False)
++    with pytest.raises(cli.Fail) as e:
++        run_type(monkeypatch, tmp_path, cdp, " yo", *clear)
++    assert str(e.value) == "nothing typed (focus is on a part of the field that takes no text)"
++    assert "".join(k.get("text", "") for k in keys(cdp)) == " yo"
++
++
++def test_a_page_that_inserts_the_keys_itself_with_the_caret_in_a_chip_gets_them_typed(monkeypatch, tmp_path):
++    cdp = ChipCDP(inserts=True)
++    run_type(monkeypatch, tmp_path, cdp, " yo")
++    assert "".join(k.get("text", "") for k in keys(cdp)) == " yo"
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index c0493bda..a0603de8 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -707,13 +707,16 @@ ALL_CHECKS = [
+     "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+     "type: on chip.html, `type` into Reply and into Shadow reply (in an open shadow root), whose `@Robert "
+     "Johnson-Smith` chip (a contenteditable=false span) spans the band a click lands in, exits 1 `nothing typed (focus "
+-    "is on a part of the field that takes no text)`; the page sees no key and the field still reads `Hi @Robert "
++    "is on a part of the field that takes no text)`; the page sees the keys and the field still reads `Hi @Robert "
+     "Johnson-Smith`, 3 of 3 fresh loads (#228)",
+     "type: on chip.html, ` tomorrow` typed into Note and into Shadow note, whose `@Bob` chip comes first so the click "
+     "lands on their text, reads back `@Bob see you at the golf course tomorrow`, 3 of 3 fresh loads (#228)",
+     "type: on chip.html, ` yo` typed into Chip (`Hi there ` then an `@Bob` chip; the click can land on either) exits 0 "
+-    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` with no key and the field unchanged; never "
+-    "exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
++    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` once the page has seen the keys, with the "
++    "field unchanged; never exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
++    "type: on chip.html, ` thanks` typed into Keys (Reply's chip, on a page that inserts each printable key itself "
++    "from keydown) exits 0 `ok`, the page sees the keys and the field reads `Hi @Robert Johnson-Smith thanks`, 3 of 3 "
++    "fresh loads (#228)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2691,12 +2694,13 @@ def check_chip_editors():
+         o = abx("open", f"{BASE}/chip.html?tag=chip{i}")
+         s = abx("snapshot")
+         ts = {name: abx("type", ref(s.out, "textbox", name) or "e0", text) for name, text in texts.items()}
++        ts["Keys"] = abx("type", ref(s.out, "textbox", "Keys") or "e0", " thanks")
+         a = abx("snapshot")
+         time.sleep(1.2)
+         runs.append({"exits": [o.code, s.code, a.code], **{name: (t.code, t.line1, typed(t), value(a.out, name))
+                                                             for name, t in ts.items()}})
+     check(ALL_CHECKS[266], all(r["exits"] == [0] * 3 and r["Note"][2] == " tomorrow"
+-                               and all(r[name] == (1, refused, "", "Hi @Robert Johnson-Smith")
++                               and all(r[name] == (1, refused, " thanks", "Hi @Robert Johnson-Smith")
+                                        for name in ("Reply", "Shadow reply")) for r in runs),
+           f"runs (exits open/snapshot/snapshot; per field: exit, line1, keys the page saw, value after)="
+           f"{[(r['exits'], r['Reply'], r['Shadow reply'], r['Note'][2]) for r in runs]}",
+@@ -2705,6 +2709,9 @@ def check_chip_editors():
+                                                               == "@Bob see you at the golf course tomorrow"
+                                                               for name in ("Note", "Shadow note")) for r in runs),
+           f"runs={[(r['exits'], r['Note'], r['Shadow note']) for r in runs]}", "abx type: caret in a chip; #228")
++    check(ALL_CHECKS[269], all(r["exits"] == [0] * 3
++                               and r["Keys"] == (0, "ok", " thanks", "Hi @Robert Johnson-Smith thanks") for r in runs),
++          f"runs={[(r['exits'], r['Keys']) for r in runs]}", "abx type: caret in a chip; #228")
+     chip = []
+     for i in range(6):
+         o = abx("open", f"{BASE}/chip.html?tag=chipfield{i}")
+@@ -2714,7 +2721,7 @@ def check_chip_editors():
+         time.sleep(1.2)
+         chip.append(([o.code, s.code, a.code], t.code, t.line1, typed(t), value(a.out, "Chip")))
+     check(ALL_CHECKS[268], all(ex == [0] * 3 and (row in ([0, "ok", " yo", "Hi there @Bob yo"],
+-                                                         [1, refused, "", "Hi there @Bob"]))
++                                                         [1, refused, " yo", "Hi there @Bob"]))
+                                for ex, *row in chip),
+           f"runs (exits open/snapshot/snapshot, type exit, line1, keys the page saw, value after)={chip}",
+           "abx type: caret in a chip; #228")
+diff --git a/stealth-check/www/chip.html b/stealth-check/www/chip.html
+index 4efc785a..fe2b8c24 100644
+--- a/stealth-check/www/chip.html
++++ b/stealth-check/www/chip.html
+@@ -4,6 +4,9 @@
+      in (20-80 % of the box); in Note the chip comes first and the click lands on the text after it. Chip is the #170
+      r2 verifier's field (evidence/issues/170-type-appends/r2-verifier/www/edges.html), where a click can land on
+      either. Shadow reply and Shadow note repeat Reply and Note inside an open shadow root. -->
++<!-- Keys is Reply on a page that inserts each printable key itself from keydown, as the #228 r1 verifier's keyins
++     editor does (evidence/issues/228-chip-type-drop/r1-verifier/www/hunt.html): the keys land with the caret in the
++     chip. -->
+ <style>body{margin:16px} .ed{display:inline-block;white-space:nowrap;font-family:-apple-system,sans-serif;
+ border:1px solid #888;font-size:20px;padding:2px 0} .ed span{background:#e3ecfa} .row{margin:12px 0}</style>
+ <body>
+@@ -12,7 +15,14 @@ border:1px solid #888;font-size:20px;padding:2px 0} .ed span{background:#e3ecfa}
+ <div class=row><div id=note class=ed contenteditable role=textbox aria-label="Note"><span contenteditable=false>@Bob</span> see you at the golf course</div></div>
+ <div id=chip contenteditable role=textbox aria-label="Chip" style="width:7em;border:1px solid #888">Hi there <span contenteditable=false>@Bob</span></div>
+ <div id=host></div>
++<div class=row><div id=keys class=ed contenteditable role=textbox aria-label="Keys">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div></div>
+ <script>
++const keys = document.getElementById('keys');
++keys.addEventListener('keydown', e => {
++  if (e.key.length !== 1 || e.metaKey) return;
++  e.preventDefault();
++  keys.append(e.key === ' ' ? '\u00a0' : e.key);
++});
+ const root = document.getElementById('host').attachShadow({mode: 'open'});
+ root.innerHTML = '<style>' + document.querySelector('style').textContent + '</style>'
+   + '<div class=row><div class=ed contenteditable role=textbox aria-label="Shadow reply">Hi <span contenteditable=false>'
+
+--- removed or changed test lines in that range (lines starting with '-', diff headers dropped):
+-    "is on a part of the field that takes no text)`; the page sees no key and the field still reads `Hi @Robert "
+-    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` with no key and the field unchanged; never "
+-    "exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
+-                               and all(r[name] == (1, refused, "", "Hi @Robert Johnson-Smith")
+-                                                         [1, refused, "", "Hi there @Bob"]))
+--- count: 5
