@@ -4580,3 +4580,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/356-autocomplete-journey/r1-coder/integration.txt` (checks 265 to 268) and
   `r1-coder/spike.txt`.
 - **Undo.** Revert the #356 squash commit.
+
+## Ruling: the #356 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, rvf1 verifier)
+- **What.** The merge of `origin/main` at `af9ed17a` (merge commit `9d616906`) changes four lines of
+  `check_autocomplete` in `stealth-check/t_abx.py`: the indices of its `check(ALL_CHECKS[...])` calls move from 265 to
+  268 to 266 to 269. The resolution of `ALL_CHECKS` keeps main's back-while-loading label at 265 and the four
+  autocomplete labels after it, with no label text changed. The branch's own commits change no test line after the
+  tests commit `279d5de5`, and nothing under `abx/tests` changes. Against main, the branch adds 108 lines to
+  `t_abx.py` and removes none (`evidence/issues/356-autocomplete-journey/rvf1-verifier/remerge-diff.txt`,
+  `tests-untouched.txt`, `branch-vs-main.txt`).
+- **Ruling: accepted.** The four lines change only which label each autocomplete result prints under. Each check
+  keeps its condition, its detail and its tag. `ALL_CHECKS` holds 270 labels with no duplicate, and each literal index
+  from 258 to 269 is called once, under a tag naming the label's issue (`rvf1-verifier/labels.txt`). In a full run at
+  `d17af104`, each label from 258 to 269 gets one result line under its own check's tag (265 #334, 266 to 269 #356),
+  all 270 labels report, and no FAIL appears (`rvf1-verifier/labels-run.txt`, `rvf1-verifier/integration.txt` lines
+  203 to 206 and 232).
+- **Undo.** Revert the #356 squash commit.
