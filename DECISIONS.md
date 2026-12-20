@@ -4485,3 +4485,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Test-file change.** The merge commit changes 4 lines of `stealth-check/t_abx.py`, the four indices in
   `check_shop`. They need a verifier's ruling.
 - **Undo.** Revert the #359 squash commit.
+
+## Ruling: the #359 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, rvf1 verifier)
+- **What.** The merge of `origin/main` at `2f200b32` (merge commit `ea00e946`) changes four lines of `check_shop` in
+  `stealth-check/t_abx.py`: the indices of its `check(ALL_CHECKS[...])` calls move from 258 to 261 to 261 to 264. The
+  resolution of `ALL_CHECKS` keeps main's three labels at 258 to 260 and the four shop labels after them, with no
+  label text changed. The branch's own commits change no other test line after the `--clear` line ruled above, and
+  nothing under `abx/tests` changes. Against main, the branch adds 91 lines to `t_abx.py` and removes none
+  (`evidence/issues/359-shop-journey/rvf1-verifier/tests-changed.txt`).
+- **Ruling: accepted.** The four lines change only which label each shop result prints under. Each check keeps its
+  condition, its detail and its tag. In a full run at `cebdee91`, each label from 258 to 264 gets one result line
+  under its own check's tag (258 #312, 259 and 260 #336, 261 to 264 #359), all 265 labels report, and no
+  `not reported` FAIL appears (`rvf1-verifier/labels.txt`, `rvf1-verifier/integration.txt` lines 199 to 202).
+- **Undo.** Revert the #359 squash commit.
