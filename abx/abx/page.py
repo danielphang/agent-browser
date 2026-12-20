@@ -258,6 +258,13 @@ NO_TEXT_JS = """function () {
 DATE_FIELD_JS = """function () {
   return this.localName === 'input' && ['date', 'time', 'month', 'week', 'datetime-local'].includes(this.type);
 }"""
+# Run on a part of a date or time <input>: [the index of the part that has focus among its parts (-1: none), each
+# part's [aria-label, aria-valuenow, aria-valuetext]], which Chrome keeps on the part as it changes (#311).
+PARTS_JS = """function () {
+  const root = this.getRootNode(), parts = [...root.querySelectorAll('[role=spinbutton]')];
+  return [parts.indexOf(root.activeElement),
+          parts.map(p => ['aria-label', 'aria-valuenow', 'aria-valuetext'].map(a => p.getAttribute(a)))];
+}"""
 # Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
 RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
@@ -858,14 +865,19 @@ class Tab:
         return [max(r[0] for r in rects), max(r[1] for r in rects),
                 min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
 
-    async def first_part(self, backend_id):
-        """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
-        Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
-        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
+    async def date_parts(self, backend_id):
+        """A date or time <input>'s parts, the spinbuttons in its user-agent shadow tree (backend ids, in order); []
+        for any other node."""
         if not await self.call(backend_id, DATE_FIELD_JS):
-            return backend_id
+            return []
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        for part in _parts(node, "role", "spinbutton"):
+        return list(_parts(node, "role", "spinbutton"))
+
+    async def first_part(self, backend_id, parts):
+        """The node `type` clicks: the first of a date or time <input>'s `parts` that is not hidden (Month, Hours; Day
+        when the page hides Month), else the node. Keys go to the part a click lands on, and a click elsewhere in the
+        box lands on a later part or the picker (#283)."""
+        for part in parts:
             if not await self.hidden(part):
                 return part
         return backend_id

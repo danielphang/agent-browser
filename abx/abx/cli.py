@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS,
-                   Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, modal_ids,
-                   pick_option, type_ahead_target)
+from .page import (END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, PARTS_JS, SELECT_JS, SELECTED_JS, TEXT_JS,
+                   VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line,
+                   modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -719,7 +719,8 @@ class Run:
             raise Fail(f"cannot type into {ref} ({why})")
 
         async def go():
-            part = await self.on_ref(el.first_part(ref.node))
+            parts = await self.on_ref(el.date_parts(ref.node))
+            part = await self.on_ref(el.first_part(ref.node, parts))
             await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
             for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
                 if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
@@ -731,10 +732,36 @@ class Run:
                 await self.tab.keys(human.clear_key_events())
             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
                 await self.tab.keys(human.press_key_events(chord))
-            await self.tab.type_text(self.args.text)
+            await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
             if self.args.settle:
                 await self.settle(nav_s=1.5)
         await self.act("act", go)
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that took the last letter or digit still has focus,
+        ArrowRight moves to the next part. Each part must then show what it took: the number its digits make, or a
+        name its letters begin."""
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits it took; the part that took the last one
+        for i, ch in enumerate(text):
+            if ch.isalnum():
+                at, shown = await el.call(parts[0], PARTS_JS)
+                if at == last and not text[i - 1].isalnum():
+                    await self.tab.keys(human.press_key_events("ArrowRight"))
+                    if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+                        raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+                if at < 0:
+                    raise Fail(f'no part of {ref} has focus (typed "{text[:i]}")')
+                took[at], last = took.get(at, "") + ch, at
+            await self.tab.type_text(ch)
+        shown = (await el.call(parts[0], PARTS_JS))[1]
+        for at, typed in took.items():
+            name, now, said = shown[at]
+            if not (now is not None and int(now) == int(typed) if typed.isdecimal()
+                    else typed.isalpha() and (said or "").casefold().startswith(typed.casefold())):
+                raise Fail(f'the {name} part of {ref} shows "{said or ""}" after "{typed}" was typed into it')
 
     async def cmd_select(self):
         """Like a keyboard user: click the dropdown (focus; on macOS this opens its menu, which CDP keys can't drive),
