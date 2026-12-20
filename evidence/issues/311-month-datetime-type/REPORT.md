@@ -2,7 +2,8 @@
 
 The round 1 coder wrote this report at `a25b2849` (tests commit `5959cddf`, base `319c655c`, which is `origin/main`).
 The fix-wave coder added the section on the verifier's findings at `54a0fb8b` (its tests commit `4ace0550`) and
-regenerated the checks tables.
+regenerated the checks tables. The review fix-wave coder added the section on #312 after `deb7a843` and regenerated
+the tables again.
 
 ## What changed
 
@@ -88,6 +89,22 @@ V311-2 texts exit 1 3 of 3. Unit suite: 1039 passed. Integration at `54a0fb8b`, 
 11 not exercised (`rf1-coder/integration/integration.txt`). Every key event the probe page got was trusted, and the
 medians of key dwell and flight are within 7 ms of main's (`rf1-coder/probe/keygaps.txt`).
 
+## A date field with every part hidden (#312)
+
+This PR also closes the issue on date fields whose parts the page hides (#312). On such a field
+(`::-webkit-datetime-edit{display:none}`), main printed `ok` and left the date unchanged. The branch exits 1 with
+`error: no part of <ref> has focus (typed "")` before it types any character of the text, and the date stays as it
+was.
+
+- At the PR head (`deb7a843`), the probe ran `type <Noedit date ref> "02/16/2029" --clear` in a throwaway Chrome on
+  the local page `r1-coder/probe/www/edge-r2.html`, 3 fresh loads each. The branch exits 1 with that error 3 of 3,
+  and origin/main (`72bf2f98`) prints `ok` 3 of 3. The value stays 2027-01-02 on both
+  (`rvf1-coder/probe/noedit-main-vs-branch.txt`). The round 1 coder's run at `a25b2849` gave the same result
+  (`r1-coder/probe/main-vs-branch.txt`, line 19).
+- The unit test `test_field_whose_parts_all_hidden_fails_before_any_key` in `abx/tests/test_type.py` checks that
+  error and that no character of the text reaches the page.
+- `skills/browser/SKILL.md` does not name this error. That nit goes to the follow-up list (`rvf1-coder/verdict.json`).
+
 ## Checks
 
 ### r1-coder — coder round 1
@@ -136,3 +153,42 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | issue proof in t_abx.py: check 254 (Season "03/2028" sets 2028-03 and Tee when "02/16/2029 10:30 AM" sets 2029-02-16T10:30, each ok, 3 of 3) and check 255 ("021620291030AM" exits 1 with `the Minutes part of … shows "00" after "0AM"` and no ok) | pass | `rf1-coder/integration/integration.txt` |
 | tests untouched after the tests commit 5959cddf: abx/tests/test_type.py has 76 added lines and 0 removed or changed; no merge commit | pass | `rf1-coder/tests-untouched.txt` |
 | main-vs-branch regression, the verifier's 24 cases plus 5 more, 3 fresh loads each (main = 319c655c's abx copy): main is right more often than the branch on none. The finding texts W05 2028, Week 05, 2028 and 10:30 a.m. go from 0/3 to 3/3 with ok and the named value; 02/31/2029 and the empty field's 02/16/2029 10:30 exit 1 (`has no value after …`) 3/3 where main printed ok with an empty value | pass | `rf1-coder/probe/main-vs-branch.txt` |
+
+### r2-verifier — verifier (narrowed: the rf1 fix wave's findings V311-1 and V311-2, its diff, and a main-vs-branch regression run) round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (narrowed: the rf1 fix wave's findings V311-1 and V311-2, its diff, and a main-vs-branch regression run)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 80e6c3ef: 1039 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at 80e6c3ef (CDP 9343, web 8781, load 4.90 at start), screen locked: 253 PASS, 0 FAIL, 11 not exercised, exit 0 | pass | `r2-verifier/integration/integration.txt` |
+| focus and frontmost checks in the integration run | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records 11 checks as not exercised |
+| issue's proof in t_abx.py: Season "03/2028" sets 2028-03 and Tee when "02/16/2029 10:30 AM" sets 2029-02-16T10:30, each ok, 3 of 3 fresh loads; "021620291030AM" exits 1 with `error: the Minutes part of … shows "00" after "0AM"` and no ok | pass | `r2-verifier/integration/integration.txt` |
+| tests untouched after the tests commit 5959cddf: abx/tests/test_type.py +76 lines, 0 removed or changed; no merge commit; nothing to rule in DECISIONS.md | pass | `r2-verifier/tests-untouched.txt` |
+| V311-1 re-check, own probe (throwaway Chrome CDP 9345, local pages), 3 fresh loads each: week "W05 2028", "Week 05, 2028", "W5 2028" set 2028-W05 with ok; time "10:30 a.m." sets 10:30 and "1:15 P.M." 13:15 with ok; the same texts on fields with no value (Eweek, Etime) also 3/3 | pass | `r2-verifier/probe/main-vs-branch.txt` |
+| V311-2 re-check: "02/31/2029" into a filled and an empty date field, "02/28" into an empty date field, and "02/16/2029 10:30" into an empty datetime-local field each exit 1 with `has no value after …`, 3/3; real dates ("02/28/2029", "02/16/2029 10:30 AM" on the empty field) print ok with the value, 3/3 | pass | `r2-verifier/probe/main-vs-branch.txt` |
+| main-vs-branch regression, 44 cases x 3 fresh loads (main = origin/main 72bf2f98, whose abx/abx equals the merge base): the branch is right 3/3 on 43; main is right more often on one, Vtime "10:30 AM EST" (main ok, branch exit 1, value 10:30 on both), ruled not a regression in the file (SKILL.md: exit 1 when the text has more parts than the field); see V311-r2-1 | pass | `r2-verifier/probe/main-vs-branch.txt` |
+| tell hunt on the fix wave's key path: 3444 key events on the branch, 0 untrusted; key dwell median 95.9 ms vs main 95.7 ms, flight median 187.8 ms vs 191.3 ms; ArrowRight dwell median 86.3 ms (min 52.8) and the flights around it (median 168.9 ms and 94.2 ms, min 59.0) lie within the other keys' range; no new CDP method (allowlist test in the green unit suite) | pass | `r2-verifier/probe/keygaps.txt` |
+
+### r1-review — code reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at c8bf8d7e (PR head): 1039 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests untouched after the tests commit 5959cddf: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py on the branch's own commits, no merge commit; the tests commit's own change to the #283 test is ruled accepted in DECISIONS.md (r1 verifier) | pass | `r1-review/tests-untouched.txt` |
+
+Findings:
+- **R311-1** (should-fix) The branch fixes #312 and leaves it open. A date field whose parts the page hides all now exits 1 (`no part of <ref> has focus (typed "")`) before any text key, where main printed ok with the date unchanged; that is #312's Done-when. The PR body never names #312 and #312 is OPEN, so a later burn-down would work it again. — issue-312-state.txt (#312 OPEN; PR body mentions 312 zero times); ../r1-coder/probe/main-vs-branch.txt line 19 (Noedit date: main `ok -> 2027-01-02`, branch `error: no part of e4157 has focus (typed "")`, 3 of 3); abx/tests/test_type.py:548 test_field_whose_parts_all_hidden_fails_before_any_key
+
+### rvf1-coder — coder (review fix wave 1; folder rvf1-coder) round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder (review fix wave 1; folder rvf1-coder)", "failed_checks": [], "not_exercised": ["integration t_abx.py at this wave's head"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at deb7a843 (PR head before this wave): 1039 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| tests untouched after the tests commit 5959cddf: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py on the branch's own commits, no merge commit; this wave changes nothing outside evidence/ | pass | `rvf1-coder/tests-untouched.txt` |
+| #312's proof at the PR head, real Chrome (throwaway profile, CDP 9341, local edge-r2.html), 3 fresh loads each: `type <Noedit date ref> "02/16/2029" --clear` on a date field whose parts the page hides exits 1 with `error: no part of <ref> has focus (typed "")` and no `ok` on the branch (deb7a843); origin/main 72bf2f98 prints `ok`. The value stays 2027-01-02 on both | pass | `rvf1-coder/probe/noedit-main-vs-branch.txt` |
+| integration t_abx.py at this wave's head | not-exercised | This wave changes evidence and the PR body only (tests-untouched.txt, last command). The code at deb7a843 equals 80e6c3ef, where the r2 verifier ran t_abx.py: 253 PASS, 0 FAIL, 11 not exercised (../r2-verifier/integration/integration.txt). |

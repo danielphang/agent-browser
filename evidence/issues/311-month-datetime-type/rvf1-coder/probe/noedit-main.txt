@@ -1,0 +1,162 @@
+$ C311_CASES=Noedit uv run --project abx python evidence/issues/311-month-datetime-type/r1-coder/probe/regress.py <origin/main 72bf2f98 abx, git archive> 3
+abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx
+$ abx open http://127.0.0.1:8775/edge-r2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx
+Installed 7 packages in 6ms
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e2]
+  - StaticText "/" [e8]
+  - spinbutton "Day Day" = "2" [e32]
+  - StaticText "/" [e10]
+  - spinbutton "Year Year" = "2027" [e34]
+  - button "Show date picker Show date picker" [e20]
+- Date "Noedit date" = "2027-01-02" [e3]
+  - button "Show date picker Show date picker" [e22]
+- InputTime "Nohour time" = "10:05" [e14]
+  - StaticText ":" [e15]
+  - spinbutton "Minutes Minutes" = "5" [e52]
+  - spinbutton "AM/PM AM/PM" = "1" [e54]
+  - button "Show time picker Show time picker" [e24]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e3 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e2]
+  - StaticText "/" [e8]
+  - spinbutton "Day Day" = "2" [e32]
+  - StaticText "/" [e10]
+  - spinbutton "Year Year" = "2027" [e34]
+  - button "Show date picker Show date picker" [e20]
+- Date "Noedit date" = "2027-01-02" [e3]
+  - button "Show date picker Show date picker" (focused) [e22]
+- InputTime "Nohour time" = "10:05" [e14]
+  - StaticText ":" [e15]
+  - spinbutton "Minutes Minutes" = "5" [e52]
+  - spinbutton "AM/PM AM/PM" = "1" [e54]
+  - button "Show time picker Show time picker" [e24]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8775/edge-r2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e56]
+  - StaticText "/" [e60]
+  - spinbutton "Day Day" = "2" [e84]
+  - StaticText "/" [e62]
+  - spinbutton "Year Year" = "2027" [e86]
+  - button "Show date picker Show date picker" [e72]
+- Date "Noedit date" = "2027-01-02" [e57]
+  - button "Show date picker Show date picker" [e74]
+- InputTime "Nohour time" = "10:05" [e66]
+  - StaticText ":" [e67]
+  - spinbutton "Minutes Minutes" = "5" [e104]
+  - spinbutton "AM/PM AM/PM" = "1" [e106]
+  - button "Show time picker Show time picker" [e76]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e57 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e56]
+  - StaticText "/" [e60]
+  - spinbutton "Day Day" = "2" [e84]
+  - StaticText "/" [e62]
+  - spinbutton "Year Year" = "2027" [e86]
+  - button "Show date picker Show date picker" [e72]
+- Date "Noedit date" = "2027-01-02" [e57]
+  - button "Show date picker Show date picker" (focused) [e74]
+- InputTime "Nohour time" = "10:05" [e66]
+  - StaticText ":" [e67]
+  - spinbutton "Minutes Minutes" = "5" [e104]
+  - spinbutton "AM/PM AM/PM" = "1" [e106]
+  - button "Show time picker Show time picker" [e76]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx open http://127.0.0.1:8775/edge-r2.html
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e108]
+  - StaticText "/" [e112]
+  - spinbutton "Day Day" = "2" [e136]
+  - StaticText "/" [e114]
+  - spinbutton "Year Year" = "2027" [e138]
+  - button "Show date picker Show date picker" [e124]
+- Date "Noedit date" = "2027-01-02" [e109]
+  - button "Show date picker Show date picker" [e126]
+- InputTime "Nohour time" = "10:05" [e118]
+  - StaticText ":" [e119]
+  - spinbutton "Minutes Minutes" = "5" [e156]
+  - spinbutton "AM/PM AM/PM" = "1" [e158]
+  - button "Show time picker Show time picker" [e128]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx type e109 02/16/2029 --clear
+[exit 0]
+ok
+url=http://127.0.0.1:8775/edge-r2.html title=edge dates r2
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx snapshot --all
+[exit 0]
+ok
+http://127.0.0.1:8775/edge-r2.html · edge dates r2
+- Date "Hidmonth date" = "2027-01-02" [e108]
+  - StaticText "/" [e112]
+  - spinbutton "Day Day" = "2" [e136]
+  - StaticText "/" [e114]
+  - spinbutton "Year Year" = "2027" [e138]
+  - button "Show date picker Show date picker" [e124]
+- Date "Noedit date" = "2027-01-02" [e109]
+  - button "Show date picker Show date picker" (focused) [e126]
+- InputTime "Nohour time" = "10:05" [e118]
+  - StaticText ":" [e119]
+  - spinbutton "Minutes Minutes" = "5" [e156]
+  - spinbutton "AM/PM AM/PM" = "1" [e158]
+  - button "Show time picker Show time picker" [e128]
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-72bf2f98/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+RESULTS  (field, text, exit, first line, value after, value the text names)
+('Noedit date', '02/16/2029', 0, ['ok'], '2027-01-02', '2029-02-16')
+('Noedit date', '02/16/2029', 0, ['ok'], '2027-01-02', '2029-02-16')
+('Noedit date', '02/16/2029', 0, ['ok'], '2027-01-02', '2029-02-16')
+[exit 0]

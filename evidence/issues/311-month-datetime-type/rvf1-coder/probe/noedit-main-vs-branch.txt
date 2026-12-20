@@ -1,0 +1,8 @@
+# #311 review fix wave (rvf1): #312's case at the PR head. regress.py from r1-coder/probe, C311_CASES=Noedit, 3 fresh
+# loads each, throwaway Chrome on CDP 9341 (fresh profile), stealth-check/server.py on 8775, local page
+# r1-coder/probe/www/edge-r2.html (`<input type=date class=noedit value=2027-01-02>`, every part hidden by
+# `::-webkit-datetime-edit{display:none}`), screen locked (screen-state.txt). Raw: noedit-main.txt, noedit-branch.txt.
+# main = origin/main 72bf2f98 (git archive of abx/); branch = deb7a843.
+field          text          main                          branch
+Noedit date    02/16/2029    exit 0, ok -> 2027-01-02 3/3  exit 1, error: no part of <ref> has focus (typed "") -> 2027-01-02 3/3
+# On both, the snapshot after `type` shows the field's "Show date picker" button focused and the value unchanged.

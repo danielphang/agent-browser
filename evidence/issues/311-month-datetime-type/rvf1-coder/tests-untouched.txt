@@ -1,0 +1,5 @@
+$ git log -p --first-parent --no-merges 5959cddf..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed test lines on the branch's own commits since the tests commit)
+0
+$ git log --merges --oneline 5959cddf..HEAD   (merge commits)
+$ git diff --stat deb7a843 -- . ":!evidence"   (working tree against the fix wave's base, before its commit)
+(empty: this fix wave changes evidence only)
