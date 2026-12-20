@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>hidden date parts</title>
+<!-- #312 r1 coder repro: date and time fields whose page hides their parts the ways a custom picker can. The page logs
+     every mousedown and keydown it sees into #log. -->
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif} input{font-size:20px;margin:4px}
+.noedit::-webkit-datetime-edit{display:none}
+.noparts::-webkit-datetime-edit-month-field,.noparts::-webkit-datetime-edit-day-field,
+.noparts::-webkit-datetime-edit-year-field{display:none}
+.unseen::-webkit-datetime-edit{visibility:hidden}
+.clear::-webkit-datetime-edit{opacity:0}
+.gone{opacity:0}
+</style>
+<p><input type=date class=noedit aria-label="Noedit date" value="2027-01-02"></p>
+<p><input type=time class=noedit aria-label="Noedit time" value="10:05"></p>
+<p><input type=date class=noparts aria-label="Noparts date" value="2027-01-02"></p>
+<p><input type=date class=unseen aria-label="Unseen date" value="2027-01-02"></p>
+<p><input type=date class=clear aria-label="Clear date" value="2027-01-02"></p>
+<p><input type=date class=gone aria-label="Gone date" value="2027-01-02"></p>
+<p><input type=date aria-label="Shown date" value="2027-01-02"></p>
+<p id=log>events:</p>
+<script>
+for (const t of ['mousedown', 'keydown']) addEventListener(t, e => {
+  document.getElementById('log').textContent += ` ${t}@${e.target.getAttribute?.('aria-label') || e.target.localName}`;
+}, true);
+</script>

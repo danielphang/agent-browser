@@ -4346,13 +4346,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Why.** On main, `Tab.first_part` fell back to the input, the click on its box focused no part, and the keys
   changed nothing while abx printed `ok`. That held for `::-webkit-datetime-edit` with `display:none` and with
   `visibility:hidden`, and for Month, Day and Year each with `display:none`, 3 of 3 runs each. The issue also offered
-  a read-back after typing. A value read-back fails on a date typed over the same date, and #311 (PR #406) adds a
-  read-back of its own. The refusal sends no input at all.
-- **Changed behaviour.** With `::-webkit-datetime-edit{opacity:0}`, the parts stay under the pointer. Main's click on
-  the box set the typed date in 1 of 3 runs and `162029-01-02` in 2 of 3, printing `ok` each time. The branch refuses
-  that field too: `STYLE_JS` calls a part at opacity 0.1 or less hidden, as `click` does for any element.
-- **Not a tell.** No new CDP method or page script. The refusal uses the `DATE_FIELD_JS`, `DOM.describeNode` and
-  `STYLE_JS` calls #283 already makes, and sends nothing more.
-- **Evidence.** `evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt` (Noedit date, Noedit time,
-  Noparts date, Unseen date, Clear date rows) and `repro-branch.txt`.
+  a check after typing that the value changed. That check would fail when the typed date equals the one the field
+  holds, and the month and datetime-local fix (#311, PR #406) adds a read-back of its own. The refusal sends no
+  input at all.
+- **Changed behaviour.** With `::-webkit-datetime-edit{opacity:0}`, the transparent parts still take a click. Main's
+  click on the box set the typed date in 1 of 3 runs and `162029-01-02` in 2 of 3, printing `ok` each time. The
+  branch refuses that field too: `STYLE_JS` calls a part at opacity 0.1 or less hidden, as `click` does for any
+  element.
+- **Not a tell.** No new CDP method and no page script. The refusal reads the `DATE_FIELD_JS`, `DOM.describeNode`
+  and `STYLE_JS` answers that `type` already gets on a date field (#283). When every part is hidden, it adds one
+  `STYLE_JS` call on the field itself in the abx isolated world.
+- **Evidence.** `evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt` (summary of
+  `repro-main.txt` and `repro-branch.txt`: Noedit date, Noedit time, Noparts date, Unseen date, Clear date, Gone date
+  and Shown date rows) and `r1-coder/red-hidden-field.txt`.
 - **Undo.** Revert the #312 squash commit.

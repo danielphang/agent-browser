@@ -1,0 +1,25 @@
+$ git diff d9a47551 -- abx/tests stealth-check/t_abx.py   (d9a47551 = tests for #312; HEAD 24d7486d)
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index cf9a04d5..b4a2b5e6 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -386,6 +386,17 @@ def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monke
+     assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+ 
+ 
++def test_hidden_date_field_is_refused_as_hidden(monkeypatch, tmp_path):
++    """A date field the page hides as a whole (opacity 0, or 0 px tall) hides its parts too. `type` names the field
++    hidden, as `click` does and as main did (evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt,
++    Gone date), before any input."""
++    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
++    with pytest.raises(cli.Fail) as e:
++        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
++    assert str(e.value) == "not clickable (hidden)"
++    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
++
++
+ class SpinbuttonDateFieldCDP(DateFieldCDP):
+     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+$ git diff --numstat d9a47551 -- abx/tests stealth-check/t_abx.py   (added, removed)
+11	0	abx/tests/test_type.py
