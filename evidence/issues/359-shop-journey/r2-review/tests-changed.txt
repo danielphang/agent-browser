@@ -1,0 +1,12 @@
+$ git rev-parse HEAD origin/main
+2b7fe72b8026f73a00e9acf34b86b1cad3cc16ba
+2f200b32d2e3f6eb842f0cd29848b1da93e987a0
+$ git log --first-parent --no-merges --format=%h\ %s cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+caf4b711 test(shop): type the maximum price with --clear so a spin-button step cannot prefix it (#359)
+$ git diff --numstat origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py
+91	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD -- stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git diff --stat cebdee91 HEAD -- . ":!evidence"
+ DECISIONS.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
