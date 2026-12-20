@@ -676,6 +676,15 @@ ALL_CHECKS = [
     "ref the full snapshot gave it (#358)",
     "calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page shows "
     "checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
+    "wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, "
+    "`click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the "
+    "terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362)",
+    "wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the "
+    "`Tell us where` box only after the click on Other (#362)",
+    "wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit "
+    "application then sends one GET for it with the reviewed values (#362)",
+    "wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the "
+    "Email line (invalid) and lists `This email is already registered` on the next line (#362)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1923,6 +1932,71 @@ def check_calendar():
         typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
     check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
           f"runs={typed}", "#358 typed date variant")
+
+
+def check_wizard():
+    """#362: wizard.html is a three-step application form. Step 1 asks for Full name, Email and Country; United States
+    shows a State dropdown, and 500 ms after Email loses focus, taken@example.test gets the inline error `This email is
+    already registered`. Step 2 has a radio group whose Other shows a `Tell us where` box, an `Email me updates` switch
+    and a required `I agree to the terms` box. Next refuses a step with an empty or invalid field. Step 3, `Step 3 of 3:
+    Review`, lists every value above a Submit application button, which sends the form with GET to wizard-done.html."""
+    want = ["Full name: Ada Lovelace", "Email: ada@example.test", "Country: United States", "State: California",
+            "Heard about us: Other (A podcast)", "Email me updates: Yes", "Terms: Agreed"]
+
+    def sent():
+        return re.findall(r'"path": "(/wizard-done\.html[^"]*)"', HDRLOG.read_text())
+
+    runs = []
+    for i in range(2):
+        o = abx("open", f"{BASE}/wizard.html?tag=wiz{i}")
+        s1 = abx("snapshot")
+        name = abx("type", ref(s1.out, "textbox", "Full name") or "e0", "Ada Lovelace")
+        email = abx("type", ref(s1.out, "textbox", "Email") or "e0", "ada@example.test")
+        country = abx("select", ref(s1.out, "combobox", "Country") or "e0", "United States")
+        s2 = abx("snapshot")
+        state = abx("select", ref(s2.out, "combobox", "State") or "e0", "California")
+        next1 = abx("click", ref(s2.out, "button", "Next") or "e0")
+        s3 = abx("snapshot")
+        other = abx("click", ref(s3.out, "radio", "Other") or "e0")
+        s4 = abx("snapshot")
+        where = abx("type", ref(s4.out, "textbox", "Tell us where") or "e0", "A podcast")
+        updates = abx("click", ref(s4.out, "switch", "Email me updates") or "e0")
+        agree = abx("click", ref(s4.out, "checkbox", "I agree to the terms") or "e0")
+        next2 = abx("click", ref(s4.out, "button", "Next") or "e0")
+        t = abx("text")
+        review = t.out.partition("Step 3 of 3: Review\n")[2].partition("Submit application")[0]
+        runs.append({"exits": [x.code for x in (o, s1, name, email, country, s2, state, next1, s3, other, s4, where,
+                                                updates, agree, next2, t)],
+                     "review": [line.strip() for line in review.split("\n") if line.strip()],
+                     "state": [ref(x.out, "combobox", "State") is not None for x in (s1, s2)],
+                     "where": [ref(x.out, "textbox", "Tell us where") is not None for x in (s3, s4)]})
+    check(ALL_CHECKS[254], all(r["exits"] == [0] * 16 and r["review"] == want for r in runs),
+          f"runs={[{k: r[k] for k in ('exits', 'review')} for r in runs]}", "#362 wizard journey")
+    check(ALL_CHECKS[255], all(r["state"] == r["where"] == [False, True] for r in runs),
+          f"[State before/after United States, Tell us where before/after Other]="
+          f"{[(r['state'], r['where']) for r in runs]}", "#362 wizard journey")
+    held = sent()
+    s = abx("snapshot")
+    submit = abx("click", ref(s.out, "button", "Submit application") or "e0")
+    query = ("fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other"
+             "&other=A+podcast&updates=Yes&agree=on")
+    check(ALL_CHECKS[256], held == [] and submit.code == 0 and sent() == [f"/wizard-done.html?{query}"],
+          f"before Submit={held} submit exit={submit.code} after Submit={sent()}", "#362 wizard journey")
+    o = abx("open", f"{BASE}/wizard.html?tag=wiztaken")
+    s = abx("snapshot")
+    typed = abx("type", ref(s.out, "textbox", "Email") or "e0", "taken@example.test")
+    before = abx("snapshot")
+    tab = abx("press", "Tab")
+    after = abx("snapshot")
+    email_line = re.compile(r'^- textbox "Email" .*$', re.M)
+    shown = re.search(r'^- textbox "Email" = "taken@example\.test" \(required, invalid\) \[e\d+\]\n'
+                      r'- StaticText "This email is already registered" \[e\d+\]$', after.out, re.M)
+    check(ALL_CHECKS[257], [o.code, s.code, typed.code, before.code, tab.code, after.code] == [0] * 6
+          and "already registered" not in before.out and "invalid" not in "".join(email_line.findall(before.out))
+          and shown is not None,
+          f"exits={[o.code, s.code, typed.code, before.code, tab.code, after.code]} "
+          f"before Tab={email_line.findall(before.out)} after Tab={after.out.split(chr(10))[2:9]}",
+          "#362 async email check")
 
 
 def check_tabs():
@@ -3372,6 +3446,7 @@ def run_checks():
     check_settings()
     check_shortcuts()
     check_calendar()
+    check_wizard()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
