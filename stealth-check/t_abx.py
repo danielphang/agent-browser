@@ -2042,7 +2042,7 @@ def check_shop():
         s3 = abx("snapshot")
         ten = abx("click", ref(s3.out, "checkbox", "10") or "e0")
         s4 = abx("snapshot")
-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150")
+        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
         go = abx("click", ref(s4.out, "button", "Go") or "e0")
         s5 = abx("snapshot")
         sort = abx("select", ref(s5.out, "combobox", "Sort by") or "e0", "Price: low to high")

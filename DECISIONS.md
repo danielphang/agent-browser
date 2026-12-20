@@ -4349,3 +4349,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   that sends the GET on load fails check 259).
 - **Undo.** Delete the snapshot, the Size select and the Add to cart click after the two runs in `check_shop`, and
   keep `held == []` as check 259's only condition.
+
+## #359: the shop check types the maximum price with `--clear` (2026-12-20, #359, burn-down loop 5, rf1 coder)
+- **What.** `check_shop` in `stealth-check/t_abx.py` types 150 into the Maximum price field with `--clear`. No abx
+  code changes.
+- **Why.** abx's `type` clicks the field at a point from 20 to 80 percent of its width. On the shop's Maximum price
+  field, an `<input type=number>` 64 px wide, that point can land on the spin-up arrow, which steps the empty field to
+  1 before any key. `type` then appends 150 and prints `ok`, so the field reads 1150 and check 258 fails (finding V1,
+  filed as #412). With `--clear`, abx selects all and deletes after the click, so the field reads 150 after the same
+  step. The issue rules abx code out of scope, and #412 tracks the abx fix.
+- **Evidence.** `evidence/issues/359-shop-journey/rf1-coder/repro-spinner.txt`: with the click forced onto the up
+  arrow, `type 150` leaves 1150 in 2 of 2 loads and `type 150 --clear` leaves 150 in 2 of 2. `forced-shop.txt`:
+  `check_shop` with the same forced click fails check 258 at the r1 head and passes checks 258 to 261 with the fix.
+- **Cost.** The shop journey no longer meets the #412 defect. #412 asks for its own t_abx.py check.
+- **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
+  verifier's ruling.
+- **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
