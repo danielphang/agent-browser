@@ -4157,3 +4157,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
     try (`rv2-mirror-fix.txt`, `vf-extra-fix.txt`). `t_abx.py` check 246 covers it in real Chrome. The fix is page
     JS, which the unit fakes stand in for, so it has no unit test.
   - Undo: revert 8e5aeba for the mirror fix; the merge is undone with the squash commit.
+- Test-change ruling (r4 verifier, #181, 2026-12-19): **accepted**, both sets the c2 coder listed. Evidence:
+  `evidence/issues/181-clipped-click-point/r4-verifier/tests-untouched.txt`.
+  - The merge `2f0d73d`. Its remerge diff changes two kinds of test line. The four fakes in `test_click_guard.py`,
+    `test_frames.py`, `test_sticky_click.py` and `test_type.py` are main's text again (`git diff origin/main HEAD` on
+    them is empty). Main's `Tab.clips` asks `SCROLLER_JS`, and the branch's `CLIPS_JS` rows now come from `Tab.cuts`,
+    which these fakes answer with `""` (no rows). The cut is driven by `test_clipped_click.py` instead. The #181
+    checks in `t_abx.py` moved from indices 137-145 to 237-245, behind main's checks. Their texts are identical, and
+    `check_clipped` differs only in those indices. Against `origin/main`, the branch's test diff adds 349 lines and
+    removes none.
+  - `f6e43c2` changes four lines: check 239's text (two lines), one line of the `check_clipped` docstring, and the ref
+    name `Beyond` → `Past end`. The assertion is unchanged: a refusal `scrolled out of its container` with no wheel
+    and no mousedown. Main's #182 wheels the scrolling strip to Beyond and clicks it, so the old target would make
+    the branch refuse what main clicks. Past end sits in `#flat`, which clips and does not scroll, so nothing can
+    show it. Measured at HEAD 9ab87ce: Beyond lands 3 of 3 on the branch and on main; Past end is refused 3 of 3 on
+    both, the branch with 0 wheels and main with `covered by body` after 5 wheels (`r4-verifier/clipped-*.txt`);
+    `t_abx.py` check 239 passes (`r4-verifier/integration.txt`).
