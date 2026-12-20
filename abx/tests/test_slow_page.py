@@ -229,3 +229,44 @@ def test_open_turns_focus_emulation_on_right_after_navigating_away_from_a_page_s
     code, out = run_abx(["open", NEXT], capsys)
     assert (code, out[0]) == (0, "ok"), out
     assert sent[sent.index("Page.navigate") + 1] == "Emulation.setFocusEmulationEnabled"
+
+
+class GoingBack(Tab):
+    """#334: Chrome answers Page.navigateToHistoryEntry while another navigation is pending: it drops that one and goes
+    to the entry, and the page it shows answers the held calls (evidence/issues/334-back-while-loading/r1-coder/repro/
+    spike_back.txt, cases L, T and H). The entry ids are those of the history `Tab.reply` sends."""
+
+    def handle(self, ws, msg):
+        if msg.get("method") != "Page.navigateToHistoryEntry":
+            return super().handle(ws, msg)
+        self.ws, self.to = ws, {1: SLOW, 2: NEXT}[msg["params"]["entryId"]]
+        with self.lock:
+            self.held = self.held or []
+        self.commit()
+        self.reply(msg)
+
+
+def test_back_leaves_a_page_whose_site_never_answers_for_the_entry_before_the_one_chrome_shows(fake_chrome, capsys):
+    """The tab shows NEXT (history entry 2, current) while a navigation to START never commits. Chrome's history still
+    marks NEXT current, so back goes to entry 1, as Chrome's Back button does. Main exits 1 `the page is still loading`
+    without navigating."""
+    fake_chrome(GoingBack(NEXT, START, commit_s=None, pending=True))
+    code, out = run_abx(["back"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert f"url={SLOW} title=Slow page" in out
+
+
+def test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way(fake_chrome, capsys):
+    """As `open` does after Page.navigate: unreadied, the page back shows starts hidden and reads a 0x0 window, a
+    headless trait (TELLS A12)."""
+    tab, sent = GoingBack(NEXT, START, commit_s=None, pending=True), []
+    handle = tab.handle
+
+    def recorded(ws, msg):
+        sent.append(msg["method"])
+        return handle(ws, msg)
+    tab.handle = recorded
+    fake_chrome(tab)
+    code, out = run_abx(["back"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert sent[sent.index("Page.navigateToHistoryEntry") + 1] == "Emulation.setFocusEmulationEnabled"

@@ -150,3 +150,26 @@ def test_a_command_judges_a_crashed_tab_with_one_screenshot(crashed_tab, capsys)
     assert code == 1
     assert out[0].startswith('error: the tab crashed ("Aw, Snap!")')
     assert crashed_tab.sent.count("Page.captureScreenshot") == 1
+
+
+class CrashedWithHistory(PageSession):
+    """#334: a crashed tab with a previous page. The browser answers Page.navigateToHistoryEntry and goes back, as it
+    does Page.navigate (evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt, case K)."""
+
+    def answer(self, msg):
+        if msg["method"] == "Page.getNavigationHistory":
+            self.sent.append(msg["method"])
+            return {"result": {"currentIndex": 1,
+                               "entries": [{"id": 1, "url": URL}, {"id": 2, "url": "http://127.0.0.1/"}]}}
+        if msg["method"] == "Page.navigateToHistoryEntry":
+            self.sent.append(msg["method"])
+            self.url = {1: URL}[msg["params"]["entryId"]]
+            return {"result": {}}
+        return super().answer(msg)
+
+
+def test_back_goes_back_in_a_crashed_tab(hung_page, monkeypatch, capsys):
+    monkeypatch.setitem(globals(), "PAGE", CrashedWithHistory(crashed=True))
+    code, out = run_abx(["back"], capsys)
+    assert (code, out[0]) == (0, "ok"), out
+    assert f"url={URL} title=Probe" in out

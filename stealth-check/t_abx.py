@@ -692,6 +692,8 @@ ALL_CHECKS = [
     "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
     "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
     "`wait --text` for its text exits 0 with its url= line (#336)",
+    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
+    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1444,6 +1446,20 @@ def check_leave_loading():
         tid = json.loads((home / "agents" / "leave.json").read_text())["targetId"]
         with suppress(OSError):  # test cleanup only
             DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        # #334: `back` in a tab still loading goes to the entry before the one Chrome's history marks current, the page
+        # the tab still shows. Own agent and ABX_HOME, so its window's history holds only /a and /b
+        bhome = RUN / "home-leave-back"
+        benv = dict(ENV, ABX_AGENT="leaveback", ABX_HOME=str(bhome))
+        steps = [abx("open", site + path, env=benv) for path in ("/a", "/b", "/never")]
+        b = abx("back", env=benv)
+        check(ALL_CHECKS[261], [s.code for s in steps] == [0, 0, 1]
+              and steps[2].line1.startswith("error: the page is still loading")
+              and b.code == 0 and b.line1 == "ok" and f"url={site}/a " in b.out,
+              f"open /a, /b, /never exits={[s.code for s in steps]} ({steps[2].secs:.1f}s); back exit={b.code} "
+              f"({b.secs:.1f}s) out={b.out.strip()[:200]!r}", "#334")
+        btid = json.loads((bhome / "agents" / "leaveback.json").read_text())["targetId"]
+        with suppress(OSError):  # test cleanup only
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{btid}", timeout=5).read()
     finally:
         srv.shutdown()
 
