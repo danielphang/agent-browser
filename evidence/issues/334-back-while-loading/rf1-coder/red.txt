@@ -1,0 +1,61 @@
+$ git rev-parse HEAD; uv run pytest -q tests/test_hung_page.py   (HEAD a54709ce + the new test and the fake's performance.now() answer; abx/abx unchanged)
+a54709ce3d7f13b4d4aacd98acc6e5e0ceea92aa
+.........FF..                                                            [100%]
+=================================== FAILURES ===================================
+_ test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-loading] _
+
+hung_page = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2794/test_back_from_a_tab_still_loa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107256c10>
+capsys = <_pytest.capture.CaptureFixture object at 0x1072b4650>, crashed = False
+age = 60000.0, streak = {'shop.test': 1}
+
+    @pytest.mark.parametrize("crashed", [False, True], ids=["loading", "crashed"])
+    @pytest.mark.parametrize("age, streak", [(60_000.0, {"shop.test": 1}), (0.0, {})], ids=["restored", "sent"])
+    def test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent(
+            hung_page, monkeypatch, capsys, crashed, age, streak):
+        """shop.test answered 429 once (streak 1). A page the back/forward cache restores sent nothing, so the streak stays
+        and the next 429 there waits twice as long. A page the site sends again is its 200, which ends the streak."""
+        (hung_page / "pacing.json").write_text(json.dumps({"backoff": {"shop.test": 1}}))
+        monkeypatch.setitem(globals(), "PAGE", BackToAPacedSite(crashed, age))
+        code, out = run_abx(["back"], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+        assert "url=http://shop.test/list title=Probe" in out
+>       assert json.loads((hung_page / "pacing.json").read_text())["backoff"] == streak
+E       AssertionError: assert {} == {'shop.test': 1}
+E         
+E         Right contains 1 more item:
+E         {'shop.test': 1}
+E         Use -v to get more diff
+
+tests/test_hung_page.py:215: AssertionError
+_ test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-crashed] _
+
+hung_page = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2794/test_back_from_a_tab_still_loa1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107255470>
+capsys = <_pytest.capture.CaptureFixture object at 0x10727c6e0>, crashed = True
+age = 60000.0, streak = {'shop.test': 1}
+
+    @pytest.mark.parametrize("crashed", [False, True], ids=["loading", "crashed"])
+    @pytest.mark.parametrize("age, streak", [(60_000.0, {"shop.test": 1}), (0.0, {})], ids=["restored", "sent"])
+    def test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent(
+            hung_page, monkeypatch, capsys, crashed, age, streak):
+        """shop.test answered 429 once (streak 1). A page the back/forward cache restores sent nothing, so the streak stays
+        and the next 429 there waits twice as long. A page the site sends again is its 200, which ends the streak."""
+        (hung_page / "pacing.json").write_text(json.dumps({"backoff": {"shop.test": 1}}))
+        monkeypatch.setitem(globals(), "PAGE", BackToAPacedSite(crashed, age))
+        code, out = run_abx(["back"], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+        assert "url=http://shop.test/list title=Probe" in out
+>       assert json.loads((hung_page / "pacing.json").read_text())["backoff"] == streak
+E       AssertionError: assert {} == {'shop.test': 1}
+E         
+E         Right contains 1 more item:
+E         {'shop.test': 1}
+E         Use -v to get more diff
+
+tests/test_hung_page.py:215: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-loading]
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-crashed]
+2 failed, 11 passed in 14.06s
+exit 1

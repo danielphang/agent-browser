@@ -1,0 +1,28 @@
+{"tree": "before", "flow": "restore_loading", "argv": ["open", "http://p.localhost:8781/bf/a"], "exit": 0, "secs": 3.74, "line1": "ok", "lines": ["url=http://p.localhost:8781/bf/a title=/bf/a"]}
+{"tree": "before", "flow": "restore_loading", "argv": ["open", "http://p.localhost:8781/bf/b"], "exit": 0, "secs": 4.98, "line1": "ok", "lines": ["url=http://p.localhost:8781/bf/b title=/bf/b"]}
+{"tree": "before", "flow": "restore_loading", "harness": "pacing.json backoff[p.localhost] set to 2", "backoff": 2}
+{"tree": "before", "flow": "restore_loading", "argv": ["open", "http://p.localhost:8781/never"], "exit": 1, "secs": 30.32, "line1": "error: the page is still loading (the site has not answered yet) \u2014 run abx snapshot in a moment", "lines": []}
+{"tree": "before", "flow": "restore_loading", "argv": ["back"], "exit": 0, "secs": 38.25, "line1": "ok", "lines": ["url=http://p.localhost:8781/bf/a title=/bf/a"]}
+{"tree": "before", "flow": "restore_loading", "harness": "pacing.json backoff[p.localhost] after the act", "backoff": 2, "gets_since_set": ["/never"]}
+{"tree": "before", "flow": "fetch_loading", "argv": ["open", "http://r.localhost:8781/a"], "exit": 0, "secs": 1.21, "line1": "ok", "lines": ["url=http://r.localhost:8781/a title=/a"]}
+{"tree": "before", "flow": "fetch_loading", "argv": ["open", "http://r.localhost:8781/b"], "exit": 0, "secs": 6.64, "line1": "ok", "lines": ["url=http://r.localhost:8781/b title=/b"]}
+{"tree": "before", "flow": "fetch_loading", "harness": "pacing.json backoff[r.localhost] set to 2", "backoff": 2}
+{"tree": "before", "flow": "fetch_loading", "argv": ["open", "http://r.localhost:8781/never"], "exit": 1, "secs": 30.31, "line1": "error: the page is still loading (the site has not answered yet) \u2014 run abx snapshot in a moment", "lines": []}
+{"tree": "before", "flow": "fetch_loading", "argv": ["back"], "exit": 0, "secs": 38.51, "line1": "ok", "lines": ["url=http://r.localhost:8781/a title=/a"]}
+{"tree": "before", "flow": "fetch_loading", "harness": "pacing.json backoff[r.localhost] after the act", "backoff": null, "gets_since_set": ["/never"]}
+{"tree": "before", "flow": "open_loading", "argv": ["open", "http://t.localhost:8781/a"], "exit": 0, "secs": 1.25, "line1": "ok", "lines": ["url=http://t.localhost:8781/a title=/a"]}
+{"tree": "before", "flow": "open_loading", "harness": "pacing.json backoff[t.localhost] set to 2", "backoff": 2}
+{"tree": "before", "flow": "open_loading", "argv": ["open", "http://t.localhost:8781/never"], "exit": 1, "secs": 30.29, "line1": "error: the page is still loading (the site has not answered yet) \u2014 run abx snapshot in a moment", "lines": []}
+{"tree": "before", "flow": "open_loading", "argv": ["open", "http://t.localhost:8781/b"], "exit": 0, "secs": 35.75, "line1": "ok", "lines": ["url=http://t.localhost:8781/b title=/b"]}
+{"tree": "before", "flow": "open_loading", "harness": "pacing.json backoff[t.localhost] after the act", "backoff": null, "gets_since_set": ["/never", "/b"]}
+{"tree": "before", "flow": "restore_loaded", "argv": ["open", "http://q.localhost:8781/bf/a"], "exit": 0, "secs": 1.26, "line1": "ok", "lines": ["url=http://q.localhost:8781/bf/a title=/bf/a"]}
+{"tree": "before", "flow": "restore_loaded", "argv": ["open", "http://q.localhost:8781/bf/b"], "exit": 0, "secs": 5.77, "line1": "ok", "lines": ["url=http://q.localhost:8781/bf/b title=/bf/b"]}
+{"tree": "before", "flow": "restore_loaded", "harness": "pacing.json backoff[q.localhost] set to 2", "backoff": 2}
+{"tree": "before", "flow": "restore_loaded", "argv": ["back"], "exit": 0, "secs": 1.14, "line1": "ok", "lines": ["url=http://q.localhost:8781/bf/a title=/bf/a"]}
+{"tree": "before", "flow": "restore_loaded", "harness": "pacing.json backoff[q.localhost] after the act", "backoff": 2, "gets_since_set": []}
+{"tree": "before", "flow": "fetch_loaded", "argv": ["open", "http://s.localhost:8781/a"], "exit": 0, "secs": 1.25, "line1": "ok", "lines": ["url=http://s.localhost:8781/a title=/a"]}
+{"tree": "before", "flow": "fetch_loaded", "argv": ["open", "http://s.localhost:8781/b"], "exit": 0, "secs": 6.66, "line1": "ok", "lines": ["url=http://s.localhost:8781/b title=/b"]}
+{"tree": "before", "flow": "fetch_loaded", "harness": "pacing.json backoff[s.localhost] set to 2", "backoff": 2}
+{"tree": "before", "flow": "fetch_loaded", "argv": ["back"], "exit": 0, "secs": 1.15, "line1": "ok", "lines": ["url=http://s.localhost:8781/a title=/a"]}
+{"tree": "before", "flow": "fetch_loaded", "harness": "pacing.json backoff[s.localhost] after the act", "backoff": 2, "gets_since_set": []}
+{"tree": "before", "server_gets": [[1797778743.734, "p.localhost:8781", "/bf/a"], [1797778748.721, "p.localhost:8781", "/bf/b"], [1797778749.881, "p.localhost:8781", "/never"], [1797778818.539, "r.localhost:8781", "/a"], [1797778825.137, "r.localhost:8781", "/b"], [1797778826.289, "r.localhost:8781", "/never"], [1797778895.209, "t.localhost:8781", "/a"], [1797778896.354, "t.localhost:8781", "/never"], [1797778961.243, "t.localhost:8781", "/b"], [1797778962.51, "q.localhost:8781", "/bf/a"], [1797778968.279, "q.localhost:8781", "/bf/b"], [1797778970.677, "s.localhost:8781", "/a"], [1797778977.341, "s.localhost:8781", "/b"]]}
