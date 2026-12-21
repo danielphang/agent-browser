@@ -1,0 +1,75 @@
+{
+ "stage": "06-code",
+ "round": 3,
+ "role": "coder (fix wave after verify r2; folder rf2-coder)",
+ "inputs_read": [
+  "gh issue view 327 --json title,body,comments,state",
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "dev-skills/crisp-writing/SKILL.md",
+  "evidence/issues/327-plain-scroll-wheel-point/INTENT.md, REPORT.md",
+  "evidence/issues/327-plain-scroll-wheel-point/r2-verifier/verdict.json, compare.txt, compare.py, diag-points.txt, diag_points.py, repro.sh, up.sh, www-extra/absmodal.html",
+  "evidence/issues/327-plain-scroll-wheel-point/rf1-coder/verdict.json, count_hits.py, count-hits.txt",
+  "evidence/issues/327-plain-scroll-wheel-point/r1-coder/it_subset.py, integration-subset.txt",
+  "git diff origin/main...01820676 (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_move.py, stealth-check/t_abx.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+  "abx/abx/page.py (SCROLL_BOX_JS, SCROLLER_JS, OFF_PANE_JS, WHEEL_JS, PAGE_ROOM_JS, page_wheel_point)",
+  "abx/tests/test_move.py (FakeCDP, Chrome, tab, pointer_input, Scrolling, scrolling and the #327 tests)",
+  "stealth-check/t_abx.py (ALL_CHECKS 278-281, check_plain_scroll, check_plain_scroll_layouts, run_checks, the --out block)",
+  "stealth-check/www/overlaid.html, bigpanel.html, dockpanel.html, midfield.html, pseudo.html; the r1 and r2 verifier's modal pages"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at the fix (2c91eeae + the fix, committed unchanged as 86b558bb): 1052 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "red before the fix, unit: at 01820676 with the new test only the new test fails (1 failed, 1051 passed): the pointer went to (851, 319), beside the modal's box",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "red before the fix, integration subset (lane A 9335/8771, screen locked): check 282 FAILs at 01820676, all three absoverlay.html kinds give modal=0 page=600",
+   "result": "pass",
+   "evidence": "integration-red.txt"
+  },
+  {
+   "name": "full integration t_abx.py at 86b558bb, lane A (9335/8771), screen locked: 280 PASS, 0 FAIL, 12 not exercised, exit 0; #327's checks 278 to 282 PASS; scroll command: wheel steps and probe: no scroll without wheel (C7/C11) PASS; every one of main's 278 checks is on the branch and none FAILs",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue's proof (Done-when), headless Chrome 159, 3 fresh loads each: bigpanel.html `scroll down 3000` gives panel=0 page=3000 (main: panel=3000 page=0); midfield.html `type 12` then `scroll down 600` gives guests=12 page=600 (main: guests 6, 6, 5); checks 278 and 279 PASS in integration.txt",
+   "result": "pass",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "V327R2-1 on its own reproduction: the verifier's absmodal.html ?kind=aria and ?kind=plain give modal=600 page=0, 3 of 3 each, as main; at 01820676 modal=0 page=600, 3 of 3 (repro-r2head.txt)",
+   "result": "pass",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "main (ea107988) vs this fix (86b558bb), headless, same Chrome, pages and profile, 25 layouts x 3 runs (the r2 verifier's 22 and absoverlay.html's three kinds): the branch ends as main or better in every run, better on bigpanel.html, midfield.html and dockpanel.html, every scroll exit 0; wall times overlap (600 px cases median 1.71 s on main, 1.78 s on the branch)",
+   "result": "pass",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "tests untouched: no merge commits; since the issue's tests commit edb991b6 the branch's commits add 87 lines to abx/tests and t_abx.py and remove or change 0 (b6d1c9a1 and 2c91eeae); the fix commit touches no test; no DECISIONS.md ruling due",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "no new automation tell: the fix diff adds no CDP method name and no input event; test_allowlist.py passes; the probe counts no scroll without a wheel in integration.txt",
+   "result": "pass",
+   "evidence": "tells.txt"
+  },
+  {
+   "name": "focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)",
+   "result": "not-exercised",
+   "evidence": "screen locked (com.apple.loginwindow) for every integration run: screen-state.txt, screen-state-red.txt; the 12 NOT-EXERCISED lines in integration.txt"
+  }
+ ],
+ "findings": [],
+ "summary": "V327R2-1 reproduced at 01820676: on the verifier's absmodal.html (both kinds) and the new absoverlay.html (aria-modal and plain box in an absolute overlay, and an aria-modal dialog with no overlay) main scrolls the modal 600 px in 15 of 15 runs and 01820676 scrolls the page behind 600 px in 15 of 15, exit 0 (repro-main.txt, repro-r2head.txt). Cause: WHEEL_JS's no-target walk knew only position:fixed boxes, so a grid point on an absolute overlay, or on the page around a bare aria-modal dialog, passed as page content. Fix (abx/abx/page.py, 86b558bb, 18 lines added and 7 removed): with no target WHEEL_JS answers 'modal' for a node inside an aria-modal element or a fixed or absolute box that covers visualViewport, else 'fixed' in a fixed box as before; page_wheel_point returns main's central point as soon as a candidate answers 'modal', and hit-tests a candidate before the focused-element test. diag-points.txt shows 'modal' at every sampled point of the five modal kinds, overlaid.html and shadowmodal.html, 'fixed' throughout the showModal() dialog, and no 'modal' on bigpanel, dockpanel, midfield or pseudo. Over a modal a scroll makes 1 hit test where 01820676 made 14 to 26; footpanel 6 to 13 against 10 to 11 (count-hits.txt). Tests commit 2c91eeae adds a unit test, t_abx check 282 and absoverlay.html, lines added only; both red at 01820676. Docs: DESIGN-abx.md, TELLS.md C7, DECISIONS.md (the modal test and its costs: a full-page absolute wrapper keeps main's point, an overlay that leaves part of the viewport uncovered with no aria-modal in no fixed box is still judged page content, both unmeasured). skills/browser/SKILL.md already says a scroll with a modal open goes from mid-page, unchanged."
+}

@@ -1,0 +1,122 @@
+$ git log --merges --oneline origin/main..HEAD   # merge commits on the branch
+(none)
+
+$ git diff 2c91eeae HEAD -- abx/tests stealth-check/t_abx.py | wc -l   # the rf2 fix commit touches no test
+       0
+
+$ git log -p --first-parent --no-merges edb991b6..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(---|\+\+\+) " | cut -c1 | sort | uniq -c   # lines added (+) and removed (-) since the tests commit
+  87 +
+
+$ git show --stat --format="%h %s" 2c91eeae
+2c91eeae test(scroll): checks for #327's r2 verifier finding
+
+ abx/tests/test_move.py            | 27 +++++++++++++++++++++++++++
+ stealth-check/t_abx.py            | 22 ++++++++++++++++++++++
+ stealth-check/www/absoverlay.html | 29 +++++++++++++++++++++++++++++
+ 3 files changed, 78 insertions(+)
+
+$ git show 2c91eeae -- abx/tests stealth-check/t_abx.py
+commit 2c91eeae6283f53f6ce31840bdeaf8710479bcad
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 19:17:25 2026 -0800
+
+    test(scroll): checks for #327's r2 verifier finding
+    
+    A unit test and a t_abx check with one local page. On absoverlay.html a
+    modal's box that scrolls covers the viewport's central half of a long
+    page with no scroll lock, and no box is position:fixed: an aria-modal
+    dialog and a box with no role, each in an overlay with position:absolute,
+    and the aria-modal dialog with no overlay. A plain `scroll down 600` must
+    scroll the modal 600 px and the page 0, as main's does.
+    
+    Red at 01820676: the unit test fails and check 282 scrolls the page 600 px
+    and the modal 0 for all three kinds
+    (evidence/issues/327-plain-scroll-wheel-point/rf2-coder/red.txt,
+    integration-red.txt). Main scrolls the modal 600 px, 3 of 3 for each kind
+    (rf2-coder/repro-main.txt).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_move.py b/abx/tests/test_move.py
+index 7e75376e..bf4d1069 100644
+--- a/abx/tests/test_move.py
++++ b/abx/tests/test_move.py
+@@ -340,3 +340,30 @@ def test_plain_scroll_with_no_point_that_wheels_the_page_wheels_mid_page_as_befo
+     moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
+     assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
+     assert (fake.panel, fake.scroll) == (pytest.approx(600), 0)
++
++
++class Modal(Scrolling):
++    """Scrolling, with node 20 in a modal (an `aria-modal` dialog, or a box in an overlay that covers the viewport): a
++    script run on it answers "modal"."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if (method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.WHEEL_JS
++                and params["objectId"] == "obj20"):
++            return {"result": {"value": "modal"}}
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_plain_scroll_over_a_modal_wheels_mid_page_as_before(tmp_path, tab, monkeypatch):
++    """A modal with no scroll lock over a page that scrolls: its box scrolls on its own and covers the viewport's
++    central half, and the page shows around it (absoverlay.html?kind=bare). The pointer goes to a random point in the
++    central half, as before #327, and the box scrolls 600 px. On the r2 head the page behind scrolled 600 px and the
++    box stayed at 0 (evidence/issues/327-plain-scroll-wheel-point/rf2-coder/repro-r2head.txt)."""
++    for _ in range(5):
++        fake = Modal((200, 140, 800, 560), "panel")
++
++        async def connect(url, **k):
++            return fake
++        monkeypatch.setattr(cli.CDP, "connect", connect)
++        moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
++        assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
++        assert (fake.panel, fake.scroll) == (pytest.approx(600), 0)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 8c7544f4..9cad4a28 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -759,6 +759,10 @@ ALL_CHECKS = [
+     "scroll: on dockpanel.html (bigpanel.html's panel at the top and a dock that scrolls on its own, fixed across the "
+     "bottom 16vh), a plain `scroll down 3000` exits 0, scrolls the page 3000 px and leaves the panel and the dock at 0, "
+     "3 of 3 runs, a fresh load each (#327)",
++    "scroll: a plain `scroll down 600` over a modal that covers the viewport's central half and scrolls, in no fixed box "
++    "and with no scroll lock (absoverlay.html: an `aria-modal` dialog and a box with no role, each in an overlay with "
++    "position:absolute over the first screen, and the `aria-modal` dialog with no overlay), exits 0 and scrolls the "
++    "modal 600 px and the page 0, as main's does, a fresh load each (#327)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -3121,6 +3125,22 @@ def check_plain_scroll_layouts():
+           f"runs (exits open/scroll, state)={dock}", "abx scroll: the page does not carry a fixed box; #327")
+ 
+ 
++def check_plain_scroll_modal():
++    """#327 r2 verifier V327R2-1: on absoverlay.html a modal's box that scrolls covers the viewport's central half,
++    where main's point lies, and no box is position:fixed. A wheel from the overlay around the box, or from the page
++    around a bare `aria-modal` dialog, scrolls the page behind and carries the dialog off screen. At 01820676 the page
++    scrolled 600 px and the modal stayed at 0, 3 of 3 runs of each kind, where main scrolled the modal 600 px
++    (evidence/issues/327-plain-scroll-wheel-point/rf2-coder/repro-main.txt, repro-r2head.txt)."""
++    runs = []
++    for i, kind in enumerate(("aria", "plain", "bare")):
++        o = abx("open", f"{BASE}/absoverlay.html?kind={kind}&tag=absoverlay{i}")
++        sc = abx("scroll", "down", "600")
++        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("modal=")), "")
++        runs.append((kind, [o.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
++    check(ALL_CHECKS[282], all(ex == [0, 0] and st == {"modal": "600", "page": "0"} for _, ex, st in runs),
++          f"(kind, exits open/scroll, state)={runs}", "abx scroll: main's point over a modal in no fixed box; #327")
++
++
+ def check_upload():
+     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
+     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
+@@ -3920,6 +3940,8 @@ def run_checks():
+     check_plain_scroll()
+     # 10r3 a plain `scroll` over a modal, on a quirks page, over a ::before box, and past a fixed dock (#327 r1 verifier)
+     check_plain_scroll_layouts()
++    # 10r4 a plain `scroll` over a modal in an overlay with position:absolute, or with no overlay (#327 r2 verifier)
++    check_plain_scroll_modal()
+     # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
+     check_clipped()
+ 

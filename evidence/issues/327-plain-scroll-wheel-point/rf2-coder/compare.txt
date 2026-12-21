@@ -1,0 +1,101 @@
+$ python3 ../r2-verifier/compare.py repro-main.txt repro-branch.txt ../r2-verifier/repro-branch.txt   # main ea107988 and this fix 86b558bb (rf2) in this coder's Chrome 9347; the r2 head 64e15ba3 from the r2 verifier's run (its Chrome and profile); X = absoverlay.html, absent at 64e15ba3
+== P
+   repro-main.txt    : exit 0 3.06s panel=3000 page=0 | exit 0 3.13s panel=3000 page=0 | exit 0 3.66s panel=3000 page=0
+   repro-branch.txt  : exit 0 3.33s panel=0 page=3000 | exit 0 3.57s panel=0 page=3000 | exit 0 3.46s panel=0 page=3000
+   ../r2-verifier/repro-branch.txt: exit 0 3.64s panel=0 page=3000 | exit 0 3.10s panel=0 page=3000 | exit 0 3.22s panel=0 page=3000
+== F
+   repro-main.txt    : exit 0 1.71s guests=6 page=100 | exit 0 1.91s guests=6 page=0 | exit 0 1.51s guests=5 page=87
+   repro-branch.txt  : exit 0 1.91s guests=12 page=600 | exit 0 1.80s guests=12 page=600 | exit 0 1.83s guests=12 page=600
+   ../r2-verifier/repro-branch.txt: exit 0 1.94s guests=12 page=600 | exit 0 1.99s guests=12 page=600 | exit 0 1.89s guests=12 page=600
+== L
+   repro-main.txt    : exit 0 1.69s guests=12 name= page=600 | exit 0 1.64s guests=12 name= page=600 | exit 0 1.89s guests=12 name= page=600
+   repro-branch.txt  : exit 0 2.06s guests=12 name= page=600 | exit 0 1.67s guests=12 name= page=600 | exit 0 2.05s guests=12 name= page=600
+   ../r2-verifier/repro-branch.txt: exit 0 1.76s guests=12 name= page=600 | exit 0 1.89s guests=12 name= page=600 | exit 0 2.08s guests=12 name= page=600
+== A
+   repro-main.txt    : exit 0 1.85s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.69s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.81s list=0 rows=20 zoom=4 mapwheels=6
+   repro-branch.txt  : exit 0 1.50s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.78s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.74s list=0 rows=20 zoom=3 mapwheels=7
+   ../r2-verifier/repro-branch.txt: exit 0 1.98s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.75s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.89s list=0 rows=20 zoom=4 mapwheels=6
+== SA
+   repro-main.txt    : exit 0 1.59s modal=600 page=0 | exit 0 1.71s modal=600 page=0 | exit 0 2.08s modal=600 page=0
+   repro-branch.txt  : exit 0 1.84s modal=600 page=0 | exit 0 1.90s modal=600 page=0 | exit 0 1.93s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.95s modal=600 page=0 | exit 0 1.76s modal=0 page=600 | exit 0 1.87s modal=600 page=0
+== SD
+   repro-main.txt    : exit 0 1.56s modal=600 page=0 | exit 0 1.48s modal=600 page=0 | exit 0 1.53s modal=600 page=0
+   repro-branch.txt  : exit 0 1.56s modal=600 page=0 | exit 0 1.91s modal=600 page=0 | exit 0 1.71s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.53s modal=600 page=0 | exit 0 1.38s modal=600 page=0 | exit 0 1.82s modal=600 page=0
+== O
+   repro-main.txt    : exit 0 1.67s modal=600 page=0 | exit 0 2.16s modal=600 page=0 | exit 0 1.98s modal=600 page=0
+   repro-branch.txt  : exit 0 1.60s modal=600 page=0 | exit 0 1.86s modal=600 page=0 | exit 0 1.54s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.73s modal=600 page=0 | exit 0 1.74s modal=600 page=0 | exit 0 1.56s modal=600 page=0
+== Q
+   repro-main.txt    : exit 0 1.66s page=600 scrollingElement=null mode=BackCompat | exit 0 1.74s page=600 scrollingElement=null mode=BackCompat | exit 0 2.01s page=600 scrollingElement=null mode=BackCompat
+   repro-branch.txt  : exit 0 1.62s page=600 scrollingElement=null mode=BackCompat | exit 0 1.56s page=600 scrollingElement=null mode=BackCompat | exit 0 1.58s page=600 scrollingElement=null mode=BackCompat
+   ../r2-verifier/repro-branch.txt: exit 0 1.64s page=600 scrollingElement=null mode=BackCompat | exit 0 1.85s page=600 scrollingElement=null mode=BackCompat | exit 0 1.46s page=600 scrollingElement=null mode=BackCompat
+== K
+   repro-main.txt    : exit 0 1.70s dock=0 page=600 | exit 0 1.62s dock=0 page=600 | exit 0 1.92s dock=0 page=600
+   repro-branch.txt  : exit 0 1.93s dock=0 page=600 | exit 0 2.12s dock=0 page=600 | exit 0 1.92s dock=0 page=600
+   ../r2-verifier/repro-branch.txt: exit 0 1.66s dock=0 page=600 | exit 0 1.64s dock=0 page=600 | exit 0 1.95s dock=0 page=600
+== ML
+   repro-main.txt    : exit 0 2.05s body=600 page=0 | exit 0 1.87s body=600 page=0 | exit 0 1.89s body=600 page=0
+   repro-branch.txt  : exit 0 1.80s body=600 page=0 | exit 0 1.44s body=600 page=0 | exit 0 1.73s body=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.62s body=600 page=0 | exit 0 1.62s body=600 page=0 | exit 0 1.54s body=600 page=0
+== MU
+   repro-main.txt    : exit 0 1.45s body=600 page=0 | exit 0 1.88s body=600 page=0 | exit 0 1.73s body=600 page=0
+   repro-branch.txt  : exit 0 1.74s body=600 page=0 | exit 0 1.80s body=600 page=0 | exit 0 1.60s body=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.42s body=600 page=0 | exit 0 1.63s body=600 page=0 | exit 0 1.69s body=600 page=0
+== D
+   repro-main.txt    : exit 0 1.98s dialog=600 page=0 | exit 0 1.59s dialog=600 page=0 | exit 0 1.81s dialog=600 page=0
+   repro-branch.txt  : exit 0 1.45s dialog=600 page=0 | exit 0 1.86s dialog=600 page=0 | exit 0 1.87s dialog=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.85s dialog=600 page=0 | exit 0 1.35s dialog=600 page=0 | exit 0 1.92s dialog=600 page=0
+== PS
+   repro-main.txt    : exit 0 1.61s page=600 | exit 0 1.68s page=600 | exit 0 1.70s page=600
+   repro-branch.txt  : exit 0 1.73s page=600 | exit 0 1.56s page=600 | exit 0 1.95s page=600
+   ../r2-verifier/repro-branch.txt: exit 0 1.88s page=600 | exit 0 1.74s page=600 | exit 0 1.87s page=600
+== OV-aria
+   repro-main.txt    : exit 0 1.82s modal=600 page=0 | exit 0 1.83s modal=600 page=0 | exit 0 1.93s modal=600 page=0
+   repro-branch.txt  : exit 0 1.55s modal=600 page=0 | exit 0 1.51s modal=600 page=0 | exit 0 1.87s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.70s modal=600 page=0 | exit 0 1.69s modal=600 page=0 | exit 0 1.98s modal=600 page=0
+== OV-aria-shadow
+   repro-main.txt    : exit 0 1.86s modal=600 page=0 | exit 0 1.72s modal=600 page=0 | exit 0 1.68s modal=600 page=0
+   repro-branch.txt  : exit 0 1.66s modal=600 page=0 | exit 0 2.18s modal=600 page=0 | exit 0 1.92s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.88s modal=600 page=0 | exit 0 1.81s modal=600 page=0 | exit 0 1.55s modal=600 page=0
+== OV-overlay
+   repro-main.txt    : exit 0 1.71s modal=600 page=0 | exit 0 1.77s modal=600 page=0 | exit 0 1.41s modal=600 page=0
+   repro-branch.txt  : exit 0 1.78s modal=600 page=0 | exit 0 1.89s modal=600 page=0 | exit 0 1.78s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.78s modal=600 page=0 | exit 0 2.06s modal=600 page=0 | exit 0 1.56s modal=600 page=0
+== OV-overlay-shadow
+   repro-main.txt    : exit 0 2.12s modal=600 page=0 | exit 0 1.84s modal=600 page=0 | exit 0 1.70s modal=600 page=0
+   repro-branch.txt  : exit 0 1.84s modal=600 page=0 | exit 0 1.83s modal=600 page=0 | exit 0 1.53s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.61s modal=600 page=0 | exit 0 1.85s modal=600 page=0 | exit 0 1.86s modal=600 page=0
+== OV-dialog
+   repro-main.txt    : exit 0 1.86s modal=600 page=0 | exit 0 1.57s modal=600 page=0 | exit 0 1.46s modal=600 page=0
+   repro-branch.txt  : exit 0 1.59s modal=600 page=0 | exit 0 1.71s modal=600 page=0 | exit 0 1.67s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.75s modal=600 page=0 | exit 0 1.69s modal=600 page=0 | exit 0 1.65s modal=600 page=0
+== OV-dialog-shadow
+   repro-main.txt    : exit 0 1.71s modal=600 page=0 | exit 0 2.11s modal=600 page=0 | exit 0 1.93s modal=600 page=0
+   repro-branch.txt  : exit 0 1.59s modal=600 page=0 | exit 0 1.49s modal=600 page=0 | exit 0 1.36s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.71s modal=600 page=0 | exit 0 1.85s modal=600 page=0 | exit 0 1.83s modal=600 page=0
+== DP
+   repro-main.txt    : exit 0 3.28s panel=0 dock=0 page=3000 | exit 0 3.62s panel=3000 dock=0 page=0 | exit 0 3.46s panel=3000 dock=0 page=0
+   repro-branch.txt  : exit 0 3.37s panel=0 dock=0 page=3000 | exit 0 3.39s panel=0 dock=0 page=3000 | exit 0 3.53s panel=0 dock=0 page=3000
+   ../r2-verifier/repro-branch.txt: exit 0 3.30s panel=0 dock=0 page=3000 | exit 0 3.47s panel=0 dock=0 page=3000 | exit 0 3.53s panel=0 dock=0 page=3000
+== AA
+   repro-main.txt    : exit 0 2.10s modal=600 page=0 | exit 0 1.64s modal=600 page=0 | exit 0 1.62s modal=600 page=0
+   repro-branch.txt  : exit 0 1.84s modal=600 page=0 | exit 0 1.88s modal=600 page=0 | exit 0 1.79s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.58s modal=0 page=600 | exit 0 1.67s modal=0 page=600 | exit 0 1.48s modal=0 page=600
+== AP
+   repro-main.txt    : exit 0 1.86s modal=600 page=0 | exit 0 2.08s modal=600 page=0 | exit 0 2.01s modal=600 page=0
+   repro-branch.txt  : exit 0 1.83s modal=600 page=0 | exit 0 1.94s modal=600 page=0 | exit 0 1.43s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: exit 0 1.43s modal=0 page=600 | exit 0 1.44s modal=0 page=600 | exit 0 1.49s modal=0 page=600
+== X-aria
+   repro-main.txt    : exit 0 1.53s modal=600 page=0 | exit 0 1.48s modal=600 page=0 | exit 0 1.90s modal=600 page=0
+   repro-branch.txt  : exit 0 1.67s modal=600 page=0 | exit 0 1.92s modal=600 page=0 | exit 0 1.80s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: 
+== X-plain
+   repro-main.txt    : exit 0 1.63s modal=600 page=0 | exit 0 1.62s modal=600 page=0 | exit 0 1.67s modal=600 page=0
+   repro-branch.txt  : exit 0 1.75s modal=600 page=0 | exit 0 1.84s modal=600 page=0 | exit 0 1.55s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: 
+== X-bare
+   repro-main.txt    : exit 0 1.72s modal=600 page=0 | exit 0 1.57s modal=600 page=0 | exit 0 1.52s modal=600 page=0
+   repro-branch.txt  : exit 0 1.91s modal=600 page=0 | exit 0 1.46s modal=600 page=0 | exit 0 1.64s modal=600 page=0
+   ../r2-verifier/repro-branch.txt: 

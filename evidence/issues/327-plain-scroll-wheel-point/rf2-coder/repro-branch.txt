@@ -1,0 +1,552 @@
+$ CODE=/Users/dphang/dev/agent-browser-wt/issue-327/abx ./repro.sh   # all cases; worktree abx/ = 2c91eeae plus the rf2 fix (uncommitted at run time, committed unchanged)
+code: /Users/dphang/dev/agent-browser-wt/issue-327/abx   git: 86b558bb
+== P run 1
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/bigpanel.html?&tag=P1 title=bigpanel
+exit=0 time=3.326 s
+panel=0 page=3000
+pointer: mouse=[1085.3349749478143, 384.51856644866837]
+== F run 1
+$ abx type e2434 12
+ok
+url=http://127.0.0.1:8790/midfield.html?&tag=F1 title=midfield
+exit=0 time=1.432 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/midfield.html?&tag=F1 title=midfield
+exit=0 time=1.912 s
+guests=12 page=600
+pointer: mouse=[1081.5636469789574, 391.2408322726283]
+== L run 1
+$ abx type e2450 12
+ok
+url=http://127.0.0.1:8790/longform.html?&tag=L1 title=longform
+exit=0 time=1.898 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/longform.html?&tag=L1 title=longform
+exit=0 time=2.061 s
+guests=12 name= page=600
+pointer: mouse=[596.1655179513799, 363.41069876941583]
+== A run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/panes.html?&tag=A1 title=panes
+exit=0 time=1.498 s
+list=0 rows=20 zoom=3 mapwheels=7
+pointer: mouse=[621.3535456673009, 403.90302936538944]
+== SA run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/shadowmodal.html?aria&tag=SA1 title=shadowmodal
+exit=0 time=1.845 s
+modal=600 page=0
+pointer: mouse=[718.0565840185376, 285.4551307994367]
+== SD run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/shadowmodal.html?dialog&tag=SD1 title=shadowmodal
+exit=0 time=1.565 s
+modal=600 page=0
+pointer: mouse=[654.3874928749888, 258.618600947818]
+== O run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlay.html?&tag=O1 title=overlay
+exit=0 time=1.601 s
+modal=600 page=0
+pointer: mouse=[568.663590264714, 373.54307526141383]
+== Q run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/quirks.html?&tag=Q1 title=quirks
+exit=0 time=1.621 s
+page=600 scrollingElement=null mode=BackCompat
+pointer: mouse=[563.0784843393511, 277.62503786942966]
+== K run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/footpanel.html?&tag=K1 title=footpanel
+exit=0 time=1.933 s
+dock=0 page=600
+pointer: mouse=[358.91069911711367, 476.84988719616626]
+== ML run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/modal.html?lock&tag=ML1 title=modal
+exit=0 time=1.802 s
+body=600 page=0
+pointer: mouse=[494.1785583285907, 332.95725266831244]
+== MU run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/modal.html?&tag=MU1 title=modal
+exit=0 time=1.736 s
+body=600 page=0
+pointer: mouse=[777.4637897720489, 388.5211657382665]
+== D run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/dialog.html?&tag=D1 title=dialog
+exit=0 time=1.449 s
+dialog=600 page=0
+pointer: mouse=[699.3087516479299, 532.2147675589235]
+== PS run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/pseudo.html?&tag=PS1 title=pseudo
+exit=0 time=1.729 s
+page=600
+pointer: mouse=[499.9842177136946, 324.048577034044]
+== OV-aria- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=aria&tag=OV-aria-1 title=overlaid
+exit=0 time=1.552 s
+modal=600 page=0
+pointer: mouse=[648.8848550429274, 198.6054677407236]
+== OV-aria-shadow- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=aria&shadow&tag=OV-aria-shadow-1 title=overlaid
+exit=0 time=1.656 s
+modal=600 page=0
+pointer: mouse=[833.9882668969501, 279.49385637076864]
+== OV-overlay- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=overlay&tag=OV-overlay-1 title=overlaid
+exit=0 time=1.785 s
+modal=600 page=0
+pointer: mouse=[830.1527263504319, 486.7861441109907]
+== OV-overlay-shadow- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=overlay&shadow&tag=OV-overlay-shadow-1 title=overlaid
+exit=0 time=1.842 s
+modal=600 page=0
+pointer: mouse=[524.3010834968533, 414.4375255131183]
+== OV-dialog- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=dialog&tag=OV-dialog-1 title=overlaid
+exit=0 time=1.593 s
+modal=600 page=0
+pointer: mouse=[579.1184442730481, 239.98024526569785]
+== OV-dialog-shadow- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=dialog&shadow&tag=OV-dialog-shadow-1 title=overlaid
+exit=0 time=1.592 s
+modal=600 page=0
+pointer: mouse=[634.4651348721544, 267.621985842047]
+== DP run 1
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/dockpanel.html?&tag=DP1 title=dockpanel
+exit=0 time=3.366 s
+panel=0 dock=0 page=3000
+pointer: mouse=[1047.0450983727026, 343.5306556692918]
+== AA run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absmodal.html?kind=aria&tag=AA1 title=absmodal
+exit=0 time=1.843 s
+modal=600 page=0
+pointer: mouse=[330.32410607629373, 425.18845025067355]
+== AP run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absmodal.html?kind=plain&tag=AP1 title=absmodal
+exit=0 time=1.827 s
+modal=600 page=0
+pointer: mouse=[792.9346329047155, 513.6381145621086]
+== X-aria- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=aria&tag=X-aria-1 title=absoverlay
+exit=0 time=1.670 s
+modal=600 page=0
+pointer: mouse=[672.884853901926, 328.6149614367966]
+== X-plain- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=plain&tag=X-plain-1 title=absoverlay
+exit=0 time=1.750 s
+modal=600 page=0
+pointer: mouse=[674.2782343390988, 514.9138682845271]
+== X-bare- run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=bare&tag=X-bare-1 title=absoverlay
+exit=0 time=1.913 s
+modal=600 page=0
+pointer: mouse=[352.0793915310263, 321.10472099148785]
+== P run 2
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/bigpanel.html?&tag=P2 title=bigpanel
+exit=0 time=3.567 s
+panel=0 page=3000
+pointer: mouse=[1060.9533735700986, 376.56100874889296]
+== F run 2
+$ abx type e10659 12
+ok
+url=http://127.0.0.1:8790/midfield.html?&tag=F2 title=midfield
+exit=0 time=1.213 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/midfield.html?&tag=F2 title=midfield
+exit=0 time=1.797 s
+guests=12 page=600
+pointer: mouse=[1116.3414198436503, 371.4956131279069]
+== L run 2
+$ abx type e10675 12
+ok
+url=http://127.0.0.1:8790/longform.html?&tag=L2 title=longform
+exit=0 time=1.370 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/longform.html?&tag=L2 title=longform
+exit=0 time=1.669 s
+guests=12 name= page=600
+pointer: mouse=[400.5958728253621, 247.38761554403715]
+== A run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/panes.html?&tag=A2 title=panes
+exit=0 time=1.784 s
+list=0 rows=20 zoom=4 mapwheels=6
+pointer: mouse=[624.3483855336697, 274.4461133608925]
+== SA run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/shadowmodal.html?aria&tag=SA2 title=shadowmodal
+exit=0 time=1.904 s
+modal=600 page=0
+pointer: mouse=[407.18762972136096, 390.5650606259866]
+== SD run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/shadowmodal.html?dialog&tag=SD2 title=shadowmodal
+exit=0 time=1.907 s
+modal=600 page=0
+pointer: mouse=[654.5126111485075, 434.2801909378534]
+== O run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlay.html?&tag=O2 title=overlay
+exit=0 time=1.860 s
+modal=600 page=0
+pointer: mouse=[852.5914827249433, 434.1784564672823]
+== Q run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/quirks.html?&tag=Q2 title=quirks
+exit=0 time=1.559 s
+page=600 scrollingElement=null mode=BackCompat
+pointer: mouse=[832.7932682955418, 380.4743204700791]
+== K run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/footpanel.html?&tag=K2 title=footpanel
+exit=0 time=2.116 s
+dock=0 page=600
+pointer: mouse=[367.1466689559803, 354.65573246747005]
+== ML run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/modal.html?lock&tag=ML2 title=modal
+exit=0 time=1.442 s
+body=600 page=0
+pointer: mouse=[348.69891173794133, 337.11304715783916]
+== MU run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/modal.html?&tag=MU2 title=modal
+exit=0 time=1.797 s
+body=600 page=0
+pointer: mouse=[698.184591284797, 385.48205493090785]
+== D run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/dialog.html?&tag=D2 title=dialog
+exit=0 time=1.862 s
+dialog=600 page=0
+pointer: mouse=[421.3292463142716, 197.80250173813954]
+== PS run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/pseudo.html?&tag=PS2 title=pseudo
+exit=0 time=1.562 s
+page=600
+pointer: mouse=[647.058249999864, 248.29489976742025]
+== OV-aria- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=aria&tag=OV-aria-2 title=overlaid
+exit=0 time=1.506 s
+modal=600 page=0
+pointer: mouse=[812.0290775498895, 208.75715130536264]
+== OV-aria-shadow- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=aria&shadow&tag=OV-aria-shadow-2 title=overlaid
+exit=0 time=2.178 s
+modal=600 page=0
+pointer: mouse=[341.08932432978634, 286.48570820281384]
+== OV-overlay- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=overlay&tag=OV-overlay-2 title=overlaid
+exit=0 time=1.891 s
+modal=600 page=0
+pointer: mouse=[801.4200162798387, 280.61919634815706]
+== OV-overlay-shadow- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=overlay&shadow&tag=OV-overlay-shadow-2 title=overlaid
+exit=0 time=1.826 s
+modal=600 page=0
+pointer: mouse=[550.0740589469672, 470.94304734714717]
+== OV-dialog- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=dialog&tag=OV-dialog-2 title=overlaid
+exit=0 time=1.710 s
+modal=600 page=0
+pointer: mouse=[532.0280303720593, 328.05956848687083]
+== OV-dialog-shadow- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=dialog&shadow&tag=OV-dialog-shadow-2 title=overlaid
+exit=0 time=1.494 s
+modal=600 page=0
+pointer: mouse=[539.2020718370541, 263.8218359458259]
+== DP run 2
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/dockpanel.html?&tag=DP2 title=dockpanel
+exit=0 time=3.391 s
+panel=0 dock=0 page=3000
+pointer: mouse=[1117.132503184115, 345.11233308332885]
+== AA run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absmodal.html?kind=aria&tag=AA2 title=absmodal
+exit=0 time=1.880 s
+modal=600 page=0
+pointer: mouse=[799.8268155572324, 351.4940283873945]
+== AP run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absmodal.html?kind=plain&tag=AP2 title=absmodal
+exit=0 time=1.940 s
+modal=600 page=0
+pointer: mouse=[775.6935812025355, 176.2600577434926]
+== X-aria- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=aria&tag=X-aria-2 title=absoverlay
+exit=0 time=1.922 s
+modal=600 page=0
+pointer: mouse=[462.6879904193031, 186.23782263969267]
+== X-plain- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=plain&tag=X-plain-2 title=absoverlay
+exit=0 time=1.836 s
+modal=600 page=0
+pointer: mouse=[781.9369785192445, 218.82352819587842]
+== X-bare- run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=bare&tag=X-bare-2 title=absoverlay
+exit=0 time=1.456 s
+modal=600 page=0
+pointer: mouse=[772.2852161642011, 266.3252458751023]
+== P run 3
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/bigpanel.html?&tag=P3 title=bigpanel
+exit=0 time=3.455 s
+panel=0 page=3000
+pointer: mouse=[866.0281031955464, 336.7645559760886]
+== F run 3
+$ abx type e18884 12
+ok
+url=http://127.0.0.1:8790/midfield.html?&tag=F3 title=midfield
+exit=0 time=1.328 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/midfield.html?&tag=F3 title=midfield
+exit=0 time=1.833 s
+guests=12 page=600
+pointer: mouse=[1101.7960089052576, 346.23641915802637]
+== L run 3
+$ abx type e18900 12
+ok
+url=http://127.0.0.1:8790/longform.html?&tag=L3 title=longform
+exit=0 time=1.530 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/longform.html?&tag=L3 title=longform
+exit=0 time=2.052 s
+guests=12 name= page=600
+pointer: mouse=[846.1288708777759, 469.33163126794017]
+== A run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/panes.html?&tag=A3 title=panes
+exit=0 time=1.744 s
+list=0 rows=20 zoom=3 mapwheels=7
+pointer: mouse=[799.3195093573383, 248.02585030111547]
+== SA run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/shadowmodal.html?aria&tag=SA3 title=shadowmodal
+exit=0 time=1.928 s
+modal=600 page=0
+pointer: mouse=[448.9922081258379, 299.23077201856864]
+== SD run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/shadowmodal.html?dialog&tag=SD3 title=shadowmodal
+exit=0 time=1.712 s
+modal=600 page=0
+pointer: mouse=[779.0791310605209, 183.94872308266227]
+== O run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlay.html?&tag=O3 title=overlay
+exit=0 time=1.544 s
+modal=600 page=0
+pointer: mouse=[640.8719089415562, 285.3644271663027]
+== Q run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/quirks.html?&tag=Q3 title=quirks
+exit=0 time=1.583 s
+page=600 scrollingElement=null mode=BackCompat
+pointer: mouse=[821.3209842623774, 411.77741836020647]
+== K run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/footpanel.html?&tag=K3 title=footpanel
+exit=0 time=1.915 s
+dock=0 page=600
+pointer: mouse=[477.8642016985639, 296.85472146697674]
+== ML run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/modal.html?lock&tag=ML3 title=modal
+exit=0 time=1.731 s
+body=600 page=0
+pointer: mouse=[523.0509916097886, 200.33395501713528]
+== MU run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/modal.html?&tag=MU3 title=modal
+exit=0 time=1.598 s
+body=600 page=0
+pointer: mouse=[628.4427727631466, 411.77155244001136]
+== D run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/dialog.html?&tag=D3 title=dialog
+exit=0 time=1.869 s
+dialog=600 page=0
+pointer: mouse=[335.8870427188907, 204.77962552376187]
+== PS run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/pseudo.html?&tag=PS3 title=pseudo
+exit=0 time=1.946 s
+page=600
+pointer: mouse=[610.2480803209669, 487.26147885237793]
+== OV-aria- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=aria&tag=OV-aria-3 title=overlaid
+exit=0 time=1.872 s
+modal=600 page=0
+pointer: mouse=[652.6011580851309, 189.46298827487334]
+== OV-aria-shadow- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=aria&shadow&tag=OV-aria-shadow-3 title=overlaid
+exit=0 time=1.918 s
+modal=600 page=0
+pointer: mouse=[378.84816132900494, 512.3296519368533]
+== OV-overlay- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=overlay&tag=OV-overlay-3 title=overlaid
+exit=0 time=1.785 s
+modal=600 page=0
+pointer: mouse=[321.8546131098601, 362.19076710456585]
+== OV-overlay-shadow- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=overlay&shadow&tag=OV-overlay-shadow-3 title=overlaid
+exit=0 time=1.527 s
+modal=600 page=0
+pointer: mouse=[466.918109407239, 447.2226344011302]
+== OV-dialog- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=dialog&tag=OV-dialog-3 title=overlaid
+exit=0 time=1.665 s
+modal=600 page=0
+pointer: mouse=[351.9909096085338, 403.31474371697936]
+== OV-dialog-shadow- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/overlaid.html?kind=dialog&shadow&tag=OV-dialog-shadow-3 title=overlaid
+exit=0 time=1.363 s
+modal=600 page=0
+pointer: mouse=[336.5399264878872, 426.0379480291024]
+== DP run 3
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/dockpanel.html?&tag=DP3 title=dockpanel
+exit=0 time=3.533 s
+panel=0 dock=0 page=3000
+pointer: mouse=[1031.4676501642418, 372.4464975309995]
+== AA run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absmodal.html?kind=aria&tag=AA3 title=absmodal
+exit=0 time=1.795 s
+modal=600 page=0
+pointer: mouse=[715.3693283642101, 332.0774460145471]
+== AP run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absmodal.html?kind=plain&tag=AP3 title=absmodal
+exit=0 time=1.434 s
+modal=600 page=0
+pointer: mouse=[729.5861707835991, 290.9284305460374]
+== X-aria- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=aria&tag=X-aria-3 title=absoverlay
+exit=0 time=1.796 s
+modal=600 page=0
+pointer: mouse=[569.1315829070635, 216.20038443136318]
+== X-plain- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=plain&tag=X-plain-3 title=absoverlay
+exit=0 time=1.554 s
+modal=600 page=0
+pointer: mouse=[576.7582459424113, 302.9778937035444]
+== X-bare- run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/absoverlay.html?kind=bare&tag=X-bare-3 title=absoverlay
+exit=0 time=1.636 s
+modal=600 page=0
+pointer: mouse=[471.44060339694903, 483.82736456918667]
+exit=0

@@ -384,11 +384,14 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   on-screen points, at most 40 px apart, it must find the page's own content or a fixed box, which the page does not
   carry under the pointer. Without this, a panel that scrolls on its own over the central half took the wheel, and a
   focused number field below the central point stepped
-  (`evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-main.txt`). With no passing point (an overlay or a
-  modal dialog covers the viewport), or a page a wheel cannot scroll that way (no room, overflow hidden or clip on the
-  viewport, no `document.scrollingElement` in quirks mode), the random central point stands, as before. Over a held
-  scroll a wheel moves nothing, and over a modal with no scroll lock main's point wheels the modal
-  (`…/r1-coder/repro-modal-*.txt`, `…/rf1-coder/repro-*.txt`). The hit test can return a pseudo-element (a `::before`
+  (`evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-main.txt`). The random central point stands, as
+  before, in three cases: a point it tries lies in a modal (`WHEEL_JS` answers `'modal'` inside an `aria-modal`
+  element, or inside a fixed or absolute box that covers the viewport, the usual overlay), no point passes, or a wheel
+  cannot scroll the page that way (no room, overflow hidden or clip on the viewport, no `document.scrollingElement` in
+  quirks mode). Over a held scroll a wheel moves nothing, and over a modal with no scroll lock main's point wheels the
+  modal (`…/r1-coder/repro-modal-*.txt`, `…/rf1-coder/repro-*.txt`). A wheel from the overlay around the modal's
+  scrolling part, or from the page around an `aria-modal` dialog with no overlay, scrolls the page behind and carries
+  the dialog off screen (`…/rf2-coder/repro-*.txt`). The hit test can return a pseudo-element (a `::before`
   box, a dialog's `::backdrop`), and `WHEEL_JS` judges it as its element.
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle; the entry is taken from a history

@@ -4864,3 +4864,33 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`integration-main.txt`). The dock check scrolls 3000 px. With 600 px it passed at 5842846b in the integration
   Chrome, whose taller viewport left columns from high points ending above the dock (`integration-red-dock600.txt`).
 - **Undo.** Revert the rf1 fix commit (ea42db28); t_abx.py checks 280 and 281 fail again.
+
+## #327 rf2: a plain `scroll` keeps main's point over a modal in no fixed box (2026-12-20, burn-down loop 5, rf2 coder)
+- **What.** The r2 verifier found a layout where a plain `scroll` did worse than main (V327R2-1): a modal in an
+  overlay with `position:absolute` over the first screen of a long page with no scroll lock, with and without
+  `aria-modal` (`evidence/issues/327-plain-scroll-wheel-point/r2-verifier/compare.txt`, cases AA and AP). An
+  `aria-modal` dialog with no overlay fails the same way. On all three, main's central point lands on the modal's
+  scrolling box and scrolls it 600 px. At 01820676 the central point found that box, and a grid point beside it, on
+  the overlay or on the page around the bare dialog, passed as page content. The wheel scrolled the page behind 600 px
+  and carried the dialog off screen, and `scroll` exited 0. Main scrolls the modal in 15 of 15 runs and 01820676
+  scrolls the page in 15 of 15 (`rf2-coder/repro-main.txt`, `repro-r2head.txt`: the verifier's absmodal.html, both
+  kinds, and the new absoverlay.html, three kinds). The fix is in `abx/abx/page.py`:
+  - With no target, `WHEEL_JS` answers `'modal'` for a node inside an `aria-modal=true` element or inside a fixed or
+    absolute box that covers the viewport (open shadow roots and slots crossed). In any other fixed box it answers
+    `'fixed'`, as before.
+  - `page_wheel_point` returns main's central point as soon as a point it tries answers `'modal'`. It hit-tests each
+    point before the focused-element test, so the modal test also runs at a point that test rules out.
+- **Decided without the user: the modal test.** A modal is an `aria-modal` element, or a fixed or absolute box that
+  covers the viewport. The r1 head's page-wide `:modal, [aria-modal=true]` query missed modals in shadow roots (V327-2,
+  V327-3), and the walk from the hit node crosses them. The viewport size is `visualViewport`'s, which leaves out a
+  classic scrollbar: a fixed `inset:0` overlay measures 1185 px wide in a 1200 px window and answers `'modal'`. A
+  `showModal()` dialog is fixed and narrower than the viewport, and its `::backdrop` hit-tests as the dialog, so it
+  still answers `'fixed'` at every point and main's point stands there, as in the fix wave (overlaid.html?kind=dialog;
+  `rf2-coder/diag-points.txt` for all three). Cost: a page whose content sits in an absolute box that covers
+  the viewport (a full-page wrapper) answers `'modal'` everywhere, and main's central point stands there. An overlay
+  that leaves part of the viewport uncovered (below a fixed header) with no `aria-modal`, in no fixed box, is still
+  judged page content. Both unmeasured: no local page has either layout.
+- **Tests.** The tests commit 2c91eeae adds lines only: a unit test in `abx/tests/test_move.py`, t_abx.py check 282
+  and `stealth-check/www/absoverlay.html` (`rf2-coder/tests-diff.txt`). At 01820676 the unit test fails and check 282
+  scrolls the page 600 px and the modal 0 for all three kinds (`rf2-coder/red.txt`, `integration-red.txt`).
+- **Undo.** Revert the rf2 fix commit (86b558bb); the unit test and check 282 fail again.

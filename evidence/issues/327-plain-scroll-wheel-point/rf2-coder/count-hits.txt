@@ -1,0 +1,28 @@
+$ uv run --project <r2 head 01820676>/abx python count_hits.py 600 footpanel.html? overlay.html? bigpanel.html? absoverlay.html?kind=plain   # loadavg { 5.34 5.40 4.83 }
+footpanel.html? run 1: exit=0 hit tests=11 in-process 1.64 s
+overlay.html? run 1: exit=0 hit tests=26 in-process 1.36 s
+bigpanel.html? run 1: exit=0 hit tests=14 in-process 1.52 s
+absoverlay.html?kind=plain run 1: exit=0 hit tests=14 in-process 1.19 s
+footpanel.html? run 2: exit=0 hit tests=11 in-process 2.14 s
+overlay.html? run 2: exit=0 hit tests=26 in-process 1.92 s
+bigpanel.html? run 2: exit=0 hit tests=12 in-process 1.55 s
+absoverlay.html?kind=plain run 2: exit=0 hit tests=15 in-process 1.53 s
+footpanel.html? run 3: exit=0 hit tests=10 in-process 1.57 s
+overlay.html? run 3: exit=0 hit tests=26 in-process 1.64 s
+bigpanel.html? run 3: exit=0 hit tests=13 in-process 1.71 s
+absoverlay.html?kind=plain run 3: exit=0 hit tests=14 in-process 1.68 s
+exit=0
+$ uv run --project <this fix 86b558bb>/abx python count_hits.py 600 footpanel.html? overlay.html? bigpanel.html? absoverlay.html?kind=plain   # loadavg { 4.37 5.17 4.77 }
+footpanel.html? run 1: exit=0 hit tests=10 in-process 1.73 s
+overlay.html? run 1: exit=0 hit tests=1 in-process 1.70 s
+bigpanel.html? run 1: exit=0 hit tests=15 in-process 1.63 s
+absoverlay.html?kind=plain run 1: exit=0 hit tests=1 in-process 1.80 s
+footpanel.html? run 2: exit=0 hit tests=6 in-process 1.87 s
+overlay.html? run 2: exit=0 hit tests=1 in-process 2.06 s
+bigpanel.html? run 2: exit=0 hit tests=14 in-process 2.01 s
+absoverlay.html?kind=plain run 2: exit=0 hit tests=1 in-process 1.93 s
+footpanel.html? run 3: exit=0 hit tests=13 in-process 1.42 s
+overlay.html? run 3: exit=0 hit tests=1 in-process 1.52 s
+bigpanel.html? run 3: exit=0 hit tests=14 in-process 1.87 s
+absoverlay.html?kind=plain run 3: exit=0 hit tests=1 in-process 1.51 s
+exit=0

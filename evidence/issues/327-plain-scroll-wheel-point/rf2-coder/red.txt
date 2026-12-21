@@ -1,0 +1,44 @@
+$ cd abx && uv run pytest -q   # code at 01820676 (before the rf2 fix), new tests uncommitted (committed unchanged as the rf2 tests commit)
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+...........................................................F............ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+___________ test_plain_scroll_over_a_modal_wheels_mid_page_as_before ___________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2885/test_plain_scroll_over_a_modal0')
+tab = <test_move.Chrome object at 0x1098ec9f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109dceb30>
+
+    def test_plain_scroll_over_a_modal_wheels_mid_page_as_before(tmp_path, tab, monkeypatch):
+        """A modal with no scroll lock over a page that scrolls: its box scrolls on its own and covers the viewport's
+        central half, and the page shows around it (absoverlay.html?kind=bare). The pointer goes to a random point in the
+        central half, as before #327, and the box scrolls 600 px. On the r2 head the page behind scrolled 600 px and the
+        box stayed at 0 (evidence/issues/327-plain-scroll-wheel-point/rf2-coder/repro-r2head.txt)."""
+        for _ in range(5):
+            fake = Modal((200, 140, 800, 560), "panel")
+    
+            async def connect(url, **k):
+                return fake
+            monkeypatch.setattr(cli.CDP, "connect", connect)
+            moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
+>           assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
+E           assert (False)
+E            +  where False = in_central_half(*(851.0214108455118, 319.44314808853835))
+
+tests/test_move.py:368: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_move.py::test_plain_scroll_over_a_modal_wheels_mid_page_as_before
+1 failed, 1051 passed in 183.87s (0:03:03)
+exit=1

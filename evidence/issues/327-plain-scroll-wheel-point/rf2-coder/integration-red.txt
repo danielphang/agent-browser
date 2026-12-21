@@ -1,0 +1,10 @@
+$ uv run --project abx python evidence/issues/327-plain-scroll-wheel-point/r1-coder/it_subset.py check_plain_scroll_modal   # code at 01820676 (before the rf2 fix), new check and page uncommitted (committed unchanged as the rf2 tests commit); lane A ports 9335/8771; screen: [ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none ; loadavg { 3.01 3.87 4.50 }
+open: exit=0 ok
+FAIL scroll: a plain `scroll down 600` over a modal that covers the viewport's central half and scrolls, in no fixed box and with no scroll lock (absoverlay.html: an `aria-modal` dialog and a box with no role, each in an overlay with position:absolute over the first screen, and the `aria-modal` dialog with no overlay), exits 0 and scrolls the modal 600 px and the page 0, as main's does, a fresh load each (#327) — (kind, exits open/scroll, state)=[('aria', [0, 0], {'modal': '0', 'page': '600'}), ('plain', [0, 0], {'modal': '0', 'page': '600'}), ('bare', [0, 0], {'modal': '0', 'page': '600'})]  [abx scroll: main's point over a modal in no fixed box; #327]
+SUMMARY: 0 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261220-191701
+exit=1
