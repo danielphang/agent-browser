@@ -39,7 +39,9 @@ replies. Write so a tired engineer understands each sentence on the first read.
 ## Also cut
 
 Em dashes as connectors, closing sentences that restate, run-ups ("It's worth noting"), stock AI words (crucial,
-robust, leverage, seamless), bold labels that repeat their line, and counting lead-ins ("It needs three changes:").
+robust, leverage, seamless), and counting lead-ins ("It needs three changes:").
+
+No bold-label lists.
 
 Before you finish, read the source beside your text.
 
