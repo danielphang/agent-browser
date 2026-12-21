@@ -1,0 +1,26 @@
+# tree: the first rf1 version (name read just before and just after the pointer's first move into the box; not committed), copied to a scratch tree
+$ RACE_DELAYS=1800,2000,2100,2200,2300 RACE_N=4 ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$SCRATCH/abx-it-355rf1 uv run --project abx python evidence/issues/355-redraw-stale-ref/rf1-coder/../r1-coder/run_check.py <rf1 tree> evidence/issues/355-redraw-stale-ref/rf1-coder/rf1_check.py:race
+ROW race delay=1800 filter=0 [2.87s] click=1 [0.67s] 'error: stale ref, run snapshot (e18 no longer shows "Product 3")' page: mode=reuse delay=1800 redrawn=1800 firstmove=no down=no clicks=filter end
+ROW race delay=1800 filter=0 [2.61s] click=1 [0.70s] 'error: stale ref, run snapshot (e77 no longer shows "Product 3")' page: mode=reuse delay=1800 redrawn=1805 firstmove=no down=no clicks=filter end
+ROW race delay=1800 filter=0 [2.58s] click=1 [0.78s] 'error: stale ref, run snapshot (e137 no longer shows "Product 3")' page: mode=reuse delay=1800 redrawn=1801 firstmove=1801 down=no clicks=filter end
+ROW race delay=1800 filter=0 [2.61s] click=1 [0.83s] 'error: stale ref, run snapshot (e197 no longer shows "Product 3")' page: mode=reuse delay=1800 redrawn=1801 firstmove=no down=no clicks=filter end
+ROW race delay=2000 filter=0 [2.86s] click=1 [0.78s] 'error: stale ref, run snapshot (e257 no longer shows "Product 3")' page: mode=reuse delay=2000 redrawn=2001 firstmove=1814 down=no clicks=filter end
+ROW race delay=2000 filter=0 [2.67s] click=1 [0.68s] 'error: stale ref, run snapshot (e317 no longer shows "Product 3")' page: mode=reuse delay=2000 redrawn=2002 firstmove=1815 down=no clicks=filter end
+ROW race delay=2000 filter=0 [2.48s] click=1 [0.73s] 'error: stale ref, run snapshot (e377 no longer shows "Product 3")' page: mode=reuse delay=2000 redrawn=2008 firstmove=1798 down=no clicks=filter end
+ROW race delay=2000 filter=0 [2.45s] click=1 [0.77s] 'error: stale ref, run snapshot (e437 no longer shows "Product 3")' page: mode=reuse delay=2000 redrawn=2002 firstmove=1833 down=no clicks=filter end
+ROW race delay=2100 filter=0 [2.59s] click=1 [0.71s] 'error: stale ref, run snapshot (e497 no longer shows "Product 3")' page: mode=reuse delay=2100 redrawn=2108 firstmove=1805 down=no clicks=filter end
+ROW race delay=2100 filter=0 [2.51s] click=1 [0.76s] 'error: stale ref, run snapshot (e558 no longer shows "Product 3")' page: mode=reuse delay=2100 redrawn=2100 firstmove=1814 down=no clicks=filter end
+ROW race delay=2100 filter=0 [2.63s] click=1 [0.77s] 'error: stale ref, run snapshot (e617 no longer shows "Product 3")' page: mode=reuse delay=2100 redrawn=2103 firstmove=1789 down=no clicks=filter end
+ROW race delay=2100 filter=0 [2.70s] click=1 [0.76s] 'error: stale ref, run snapshot (e677 no longer shows "Product 3")' page: mode=reuse delay=2100 redrawn=2107 firstmove=1823 down=no clicks=filter end
+ROW race delay=2200 filter=0 [2.64s] click=0 [2.36s] 'ok' page: mode=reuse delay=2200 redrawn=2200 firstmove=1816 down=2285 clicks=filter,Product 6#product-6@2369 end
+ROW race delay=2200 filter=0 [2.60s] click=1 [0.74s] 'error: stale ref, run snapshot (e797 no longer shows "Product 3")' page: mode=reuse delay=2200 redrawn=2209 firstmove=1792 down=no clicks=filter end
+ROW race delay=2200 filter=0 [2.52s] click=1 [0.74s] 'error: stale ref, run snapshot (e850 no longer shows "Product 3")' page: mode=reuse delay=2200 redrawn=2200 firstmove=1820 down=no clicks=filter end
+ROW race delay=2200 filter=0 [2.61s] click=1 [0.81s] 'error: stale ref, run snapshot (e903 no longer shows "Product 3")' page: mode=reuse delay=2200 redrawn=2207 firstmove=1827 down=no clicks=filter end
+ROW race delay=2300 filter=0 [2.49s] click=0 [2.26s] 'ok' page: mode=reuse delay=2300 redrawn=2383 firstmove=1820 down=2201 clicks=filter,Product 3#product-3@2273 end
+ROW race delay=2300 filter=0 [2.50s] click=0 [2.33s] 'ok' page: mode=reuse delay=2300 redrawn=2365 firstmove=1823 down=2277 clicks=filter,Product 3#product-3@2361 end
+ROW race delay=2300 filter=0 [2.55s] click=0 [2.29s] 'ok' page: mode=reuse delay=2300 redrawn=2310 firstmove=1811 down=2245 clicks=filter,Product 6#product-6@2312 end
+ROW race delay=2300 filter=0 [2.61s] click=1 [0.81s] 'error: stale ref, run snapshot (e1144 no longer shows "Product 3")' page: mode=reuse delay=2300 redrawn=2309 firstmove=1824 down=no clicks=filter end
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355rf1/run-20261221-075848
+transcript: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355rf1/run-20261221-075848/transcript.txt
+exit 0
