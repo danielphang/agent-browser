@@ -9,8 +9,10 @@
 // #355 r2 verifier, V355-r2-2, on every load: the list keeps its row nodes and rewrites them, as rerender.html
 // ?mode=reuse does, in a timer task that is already due when the pointer comes over the third row's link (the page's
 // document-level mouseover listener sets it, before any listener on the link runs). The third row then shows
-// Product 6 for good; nothing undoes it when the pointer leaves. The log shows each click as the clicked link's text
-// and hash.
+// Product 6 for good; nothing undoes it when the pointer leaves. With ?when=press (#355 rf2) the page rewrites the
+// list in its own pointerdown listener on the window, which it adds at load: after abx's last look at the row and
+// before the press reaches the row. The log shows each click as the clicked link's text and hash.
+const press = new URLSearchParams(location.search).get("when") === "press";
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], WATERPROOF = [2, 5, 6, 8, 9];
 const list = document.getElementById("list"), count = document.getElementById("count");
 const log = document.getElementById("log"), clicks = [];
@@ -35,9 +37,16 @@ const show = items => {
 };
 const write = () => { log.textContent = `redrawn=${redrawn} clicks=${clicks.join(",")} end`; };
 document.addEventListener("mouseover", e => {
-  if (!redrawn && e.target === list.children[2].firstChild) {
+  if (!press && !redrawn && e.target === list.children[2].firstChild) {
     redrawn = true;
     setTimeout(() => { show(WATERPROOF); write(); }, 0);
+  }
+}, true);
+addEventListener("pointerdown", e => {
+  if (press && !redrawn && e.target === list.children[2].firstChild) {
+    redrawn = true;
+    show(WATERPROOF);
+    write();
   }
 }, true);
 document.addEventListener("click", e => {

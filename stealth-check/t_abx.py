@@ -785,6 +785,10 @@ ALL_CHECKS = [
     "redraw: on arrival.html, whose list rewrites the old ref's row to show Product 6 in a task already due when the "
     "pointer comes over it, `click` on the old ref of Product 3 exits 1 `stale ref`, the probe sees no mousedown during "
     "it and the page logs no click, 3 of 3 fresh loads (#355)",
+    "redraw: on arrival.html?when=press, whose list rewrites the old ref's row to show Product 6 in the page's own "
+    "pointerdown listener, after abx's last look and before the press reaches the row, `click` on the old ref of "
+    "Product 3 exits 1 `stale ref` and says it pressed the row, which the page logs as a click on Product 6, 3 of 3 "
+    "fresh loads (#355)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2219,6 +2223,25 @@ def check_redraw_pointer():
         r["click"], r["downs"] = (r["c"].code, r["c"].line1), [d["el"] for d in clicks_in(r.pop("c"))]
     check(ALL_CHECKS[292], all(r["old"] and r["click"][0] == 1 and "stale ref" in r["click"][1] and r["downs"] == []
                                and r["page"] == ("true", "") for r in runs), f"runs={runs}", "#355 r2 V355-r2-2")
+
+
+def check_redraw_press():
+    """#355 rf2: a redraw after abx's last look at a ref's node and before the press reaches it. arrival.html?when=press
+    rewrites its third row, Product 3, to show Product 6 in the page's own pointerdown listener on the window, which
+    runs before abx's. The press lands on the rewritten row, and the page logs it: `redrawn=true clicks=Product
+    6#product-6 end`."""
+    pressed = []
+    for i in range(3):
+        abx("open", f"{BASE}/arrival.html?when=press&tag=arrivalpress{i}")
+        s = abx("snapshot")
+        old = ref(s.out, "link", "Product 3")
+        c = abx("click", old or "e0")
+        m = re.search(r"redrawn=(\S*) clicks=(.*?) end", abx("text").out)
+        pressed.append({"old": old, "click": (c.code, c.line1), "page": m and m.groups()})
+    said = 'error: stale ref, run snapshot ({} no longer showed "Product 3" when abx pressed it)'
+    check(ALL_CHECKS[293], all(r["old"] and r["click"] == (1, said.format(r["old"]))
+                               and r["page"] == ("true", "Product 6#product-6") for r in pressed),
+          f"runs={pressed}", "#355 rf2")
 
 
 def check_wizard():
@@ -4186,6 +4209,7 @@ def run_checks():
     check_calendar()
     check_redraw()
     check_redraw_pointer()
+    check_redraw_press()
     check_wizard()
     check_shop()
     check_autocomplete()

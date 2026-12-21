@@ -601,3 +601,70 @@ def test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes
     err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
     assert str(err) == f'stale ref, run snapshot ({old} no longer shows "Cancel 9:20 AM")'
     assert fake.pressed == []
+
+
+class Late(FakeChrome):
+    """The page runs `change` once, just before Chrome handles the first mousePressed: after abx's last look at the
+    node and before the press reaches it (#355 rf2: 3 of 60 loads of the r2 verifier's race, 1 to 2 ms before the
+    mousedown). It also answers abx's record of the press: `page.PRESS_JS` arms it on a node with the names the node
+    may show, and `page.PRESSED_JS` says whether a node that showed one of them when armed showed none of them when
+    the press came."""
+
+    def __init__(self, change):
+        super().__init__()
+        self.change, self.armed, self.other = change, None, False
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        params = params or {}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == getattr(page, "PRESS_JS", None):
+            doc, node = self.doc(session_id), int(params["objectId"].split("|")[1])
+            names = params["arguments"][0]["value"]
+            self.armed = (doc, node, names) if doc.name(node) in names else None
+            return {"result": {"value": None}}
+        if method == "Runtime.evaluate" and params["expression"] == getattr(page, "PRESSED_JS", None):
+            other, self.other = self.other, False
+            return {"result": {"value": other}}
+        if method == "Input.dispatchMouseEvent" and params.get("type") == "mousePressed" and self.change:
+            self.change, change = None, self.change
+            change()
+            if self.armed:
+                doc, node, names = self.armed
+                self.other = doc.name(node) not in names
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+PRESSES = [["click", "{}"], ["type", "{}", "hi"]]
+
+
+@pytest.mark.parametrize("argv", PRESSES, ids=lambda a: a[0])
+def test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed(monkeypatch, tmp_path, argv):
+    """The list redraws in place after abx's last look at "Cancel 9:20 AM" and before the press reaches it, so the
+    press lands on the node that now shows "Cancel 10:30 AM". abx exits 1 and says that it pressed the node."""
+    fake = Late(lambda: redraw(fake.page, LATER))
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert str(err) == f'stale ref, run snapshot ({old} no longer showed "Cancel 9:20 AM" when abx pressed it)'
+    assert fake.pressed == ["Cancel 10:30 AM"]
+
+
+@pytest.mark.parametrize("argv", PRESSES, ids=lambda a: a[0])
+def test_ref_pressed_as_its_hover_label_lands_acts(monkeypatch, tmp_path, argv):
+    """A "Following" button's hover label "Unfollow" lands after abx's last look and before the press reaches it, and
+    undoes once the pointer leaves the button. The press went to the node the snapshot named: abx acts, as main does."""
+    class Undoing(Late):
+        async def send(self, method, params=None, **kw):
+            answer = await super().send(method, params, **kw)
+            if mouse_moved(method, params or {}) and self.page.at(params["x"], params["y"]) != button:
+                redraw(self.page, {"Unfollow": "Following"})
+            return answer
+
+    fake = Undoing(lambda: redraw(fake.page, {"Following": "Unfollow"}))
+    fake.page = Document(LIST, [("heading", "People you follow"), ("button", "Following")], Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Following")
+    button = int(old[1:])
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert err is None, err
+    assert fake.pressed == ["Unfollow"]

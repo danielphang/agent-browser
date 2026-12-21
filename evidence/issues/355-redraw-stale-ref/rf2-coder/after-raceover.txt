@@ -1,4 +1,4 @@
-# tree: /Users/dphang/dev/agent-browser-wt/issue-355 (dc76f690) 10:32:19
+# tree: /Users/dphang/dev/agent-browser-wt/issue-355 (dc76f690 with the rf2 move-back change in the worktree, committed as dc5a8740) 10:32:19
 $ RACE_DELAYS=2200,2220,2240,2260,2280 RACE_N=12 ABX_IT_CDP_PORT=9344 ABX_IT_WEB_PORT=8784 ABX_IT_BASE=$SCRATCH/abx-it-355rf2-after-raceover uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py <tree> evidence/issues/355-redraw-stale-ref/r2-verifier/race_over.py:race
 ROW race delay=2200 filter=0 [2.84s] click=1 [2.31s] 'error: stale ref, run snapshot (e17 no longer shows "Product 3")' page: mode=reuse delay=2200 redrawn=2203 over3=2238 firstmove=1816 down=no clicks=filter end
 ROW race delay=2200 filter=0 [2.20s] click=1 [2.31s] 'error: stale ref, run snapshot (e77 no longer shows "Product 3")' page: mode=reuse delay=2200 redrawn=2207 over3=2209 firstmove=1814 down=no clicks=filter end
