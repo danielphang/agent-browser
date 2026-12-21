@@ -75,15 +75,50 @@ Recorded in DECISIONS.md under "#301: frame owners found in the DOM, read one at
 
 ## Unproven or not exercised
 
-- Focus checks in `t_abx.py`: the screen was locked in both coder runs (`r1-coder/screen-state.txt`,
-  `rf1-coder/integration/screen-state.txt`), and 23 checks print NOT-EXERCISED. The diff touches no launch or focus
-  code.
+- Focus checks in `t_abx.py`: the screen was locked in every integration run on this branch (each `screen-state.txt`
+  shows `com.apple.loginwindow`), and 23 checks print NOT-EXERCISED in each. The last full run, at 82a8078c, has 283
+  PASS and 0 FAIL (`rvf1-verifier/integration.txt`). The diff touches no launch or focus code.
+- No full `t_abx.py` run on main was made for comparison. Main was run on the Done-when reproduction
+  (`r3-verifier/proof-main.txt`), the big-page stall reproduction (`r3-verifier/stall.txt`), the PDF check
+  (`rvf1-verifier/pdf-check-trimmed-main.txt`) and a same-site cross-origin iframe
+  (`r2-review/samesite-main-vs-branch.txt`). Main did no better than the branch on the other three. In the stall
+  reproduction, the page's longest gap was 11 to 13 ms in all 35 main runs. In 3 of 35 branch runs it was 21 to
+  35 ms, under the 100 ms limit the verifier set before the run, and 80 later runs showed none above 13 ms on either
+  side (`r3-verifier/stall-reversed.txt`, `r3-verifier/stall-again.txt`).
 - `text` and `wait --text` still read the AX tree on a page whose only frame is a cross-site SVG in an untyped
   `<object>` or `<embed>`, and still miss a frame held by an `<embed>` inside a shadow root on a page with no other
-  frame (inferred from `rf1-coder/seen-after.txt`; `rf1-coder/edge-after.txt` shows the second).
-- A full `t_abx.py` run on main for comparison is left to the verifier.
+  frame (inferred from `rf1-coder/seen-after.txt`; `rf1-coder/edge-after.txt` shows the second). Deferred to #431.
 - An ARIA-role `<iframe>`, `<object>` or `<embed>` inside a closed shadow root is still not listed, as on main
-  (finding C1, inferred from the mechanism).
+  (finding C1, inferred from the mechanism). Added to #396 as a comment.
+- One full run (`rf1-coder/integration/integration.txt`) failed the #34 wait-popup check once. Three repeats passed
+  (`rf1-coder/flake-wait-popup.txt`), so it counts as a flake and is reported on #340.
+
+## Deferred
+
+The loop ended below its cap, with no blocking or should-fix finding open. The open nits go to follow-up issues, and
+DECISIONS.md records the deferral ("#301 gatekeeper: merge with the open nits sent to follow-up issues").
+
+- #431: `text` and `wait --text` misjudge an `<embed>` in a shadow root and a cross-site SVG in an untyped
+  `<object>` (coder nits C3 and C4, `rf1-coder/verdict.json`).
+- #432: the `frame_owners` docstring does not say why it reads one owner per call, and the `OwnersChrome` fake pins
+  that call shape (reviewer nit R2-1, `r2-review/verdict.json`).
+- #396 (comment): an ARIA-role frame owner inside a closed shadow root (coder nit C1, `r1-coder/verdict.json`).
+- #393: the PDF viewer frame now listed for an `<object>` or `<embed>` PDF (coder nit C2) waits on the owner's
+  ruling on the PDF content frame attach.
+- The stale line in this report and its missing tables (reviewer nit R2-2) are fixed here.
+
+## Gatekeeper
+
+- Gates: `gates.txt` runs `gate.py` on all ten verdicts. The last verifier (`rvf1-verifier`) and the last reviewer
+  (`r2-review`) both gate `pass`.
+- Spot check: `rvf1-verifier/integration.txt` ends `SUMMARY: 283 PASS, 0 FAIL, 23 not exercised` with exit 0, and
+  lines 165-169 are the four #301 checks and the PDF check, all PASS. `r2-review/samesite-main-vs-branch.txt` shows
+  main and the branch each list, print and find the same-site frame with exit 0.
+- Test changes: `gatekeeper-tests-untouched.txt` shows no merge commit and removed test lines only in 946ab2f1 and
+  ad5511fa. DECISIONS.md rules both ("Ruling: the #301 fix wave's changed lines" and "Ruling: the #301 rf2 fix
+  wave's changed line").
+- Merge rule: `origin/main` (995b2111) is already in the branch, so `git merge origin/main` was a no-op. The full
+  unit suite then passed 1072 tests (`rebased-tests.txt`).
 
 ## Checks
 
@@ -201,3 +236,28 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder (re
 | tests-untouched: commit 12de61fa adds 24 lines to stealth-check/t_abx.py and removes or changes none; no merge commit on the branch; the earlier changed test lines (946ab2f1, ad5511fa) are ruled in DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
 | main-vs-branch regression run | not-exercised | not rerun: this round adds one t_abx.py check and no abx code (unchanged-code.txt). The code is byte-identical to 08f47c56, where the r2 and r3 verifiers ran the Done-when reproduction on main and the branch (../r3-verifier/proof-main.txt, proof-branch.txt). Main records the same one frame on a PDF tab (../r1-coder/pdf-main-vs-branch.txt), so the new check is expected to pass on main too (inferred, not run) |
 | focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration.txt name the locked screen. This round touches no launch or focus code |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1) round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus checks in t_abx.py (launch frontmost restore, focus steal, tabs and tabs-journey focus) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 82a8078c: 1072 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py at 82a8078c (CDP 9347, web 8792, loadavg 4.52 at start, screen locked): 283 PASS, 0 FAIL, 23 NOT-EXERCISED (each names the locked screen), exit 0. The new PDF check passes at line 169 | pass | `rvf1-verifier/integration.txt` |
+| issue's proof: the #301 Done-when checks on roleframes.html (wait --text, snapshot, text, click inside the five frames) pass at 82a8078c (integration.txt lines 165-168) | pass | `rvf1-verifier/integration.txt` |
+| tests-untouched for the fix wave b1dc7fc9..HEAD: stealth-check/t_abx.py +24 -0, abx/tests unchanged, 0 removed or changed test lines, no merge commit on the branch (HEAD contains origin/main 995b2111); non-evidence changes are DECISIONS.md and t_abx.py only | pass | `rvf1-verifier/tests-untouched.txt` |
+| main-vs-branch regression run of the new check: trimmed harness (launch + check_pdf_frames) with main's abx/abx (995b2111) passes, the same as with the branch's abx/abx; recorded frames are identical, one chrome-extension:// viewer frame | pass | `rvf1-verifier/pdf-check-trimmed-main.txt` |
+| focus checks in t_abx.py (launch frontmost restore, focus steal, tabs and tabs-journey focus) and the #233 prerender check | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow; all 23 NOT-EXERCISED lines in integration.txt name the lock. The fix wave touches no launch or focus code (tests-untouched.txt, non-evidence files) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py at 8e1cc038"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 8e1cc038: 1072 passed, exit 0 (reviewer re-run) | pass | `r2-review/unit.txt` |
+| tests-untouched since tests commit cbad2941: cbad2941..HEAD adds 87 test lines and removes none; the lines 946ab2f1 and ad5511fa remove were all added after cbad2941 (in f89b9ec3) and both changes are ruled accepted in DECISIONS.md; 12de61fa only adds lines; no merge commit | pass | `r2-review/tests-untouched.txt` |
+| issue's Done-when proof: read, not rerun. rvf1-verifier's full t_abx.py run at 82a8078c passes checks 282-285 (wait --text, snapshot f<k>e<id> refs, text sections and trusted clicks for the region, application, none, <object> and <embed> frames, plus the ?only=object / ?only=embed pages) and the PDF check 286; summary 283 PASS, 0 FAIL, 23 not exercised. Since 12de61fa only DECISIONS.md and evidence changed, and abx/abx is byte-identical to 08f47c56 | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| main-vs-branch regression run on a same-site, cross-origin (in-process) iframe, a case no earlier round ran: FRAMES_SEEN_JS now calls getSVGDocument() on each owner; main and branch both list the frame in snapshot, print its text and find it with wait --text (exit 0 for all 8 commands) | pass | `r2-review/samesite-main-vs-branch.txt` |
+| integration t_abx.py at 8e1cc038 | not-exercised | not rerun by the reviewer: the code t_abx.py runs is unchanged since 12de61fa (unchanged-since-proof.txt), where rvf1-verifier's run at 82a8078c passed 283, failed 0 (../rvf1-verifier/integration.txt). Screen locked now (screen-state.txt: com.apple.loginwindow), so its focus checks would be not-exercised anyway |

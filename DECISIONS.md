@@ -4912,3 +4912,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   has today, where `snapshot` of a PDF tab records one frame, the viewer (`r1-coder/pdf-main-vs-branch.txt`). If the
   owner allows the attach, the frames this check expects change with it, and that test-line change needs a ruling.
 - **Undo.** Revert 12de61fa.
+
+## #301 gatekeeper: merge with the open nits sent to follow-up issues (2026-12-21, #301, burn-down loop 5, gatekeeper)
+- **What.** PR #430 merges with no fix wave for the open nits. The last verifier (rvf1) and the last reviewer (r2)
+  passed with no blocking or should-fix finding, and the loop was below its cap. The open nits go to issues:
+  the `<embed>` in a shadow root and the cross-site untyped SVG `<object>` (coder nits C3 and C4) to #431, and the
+  `frame_owners` docstring and the fake that pins its call shape (reviewer nit R2-1) to #432. The ARIA-role owner in a
+  closed shadow root (coder nit C1) is a comment on #396, which covers closed shadow roots. The PDF viewer frame
+  listed for an `<object>` or `<embed>` PDF (coder nit C2) waits on the owner's ruling in #393. The stale REPORT.md
+  line and its missing tables (reviewer nit R2-2) are fixed in REPORT.md.
+- **Why.** The merge rule sends only should-fix findings to a fix wave before the cap. Each of these nits needs a
+  design choice or a test fake rewrite outside #301's Done-when.
+- **Evidence.** `evidence/issues/301-frame-owner-roles/gates.txt`, `r2-review/verdict.json`,
+  `rf1-coder/verdict.json`, `r1-coder/verdict.json`, `rebased-tests.txt`.
+- **Undo.** Reopen #301, or work #431 and #432.
