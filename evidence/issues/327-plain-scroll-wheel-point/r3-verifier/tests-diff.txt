@@ -1,0 +1,12 @@
+# tests commit edb991b6; merges on the branch since it:
+# end merges
+$ git log -p --first-parent --no-merges edb991b6..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) '
+added lines: 87
+removed/changed lines: 0
+# commits touching tests:
+2c91eeae test(scroll): checks for #327's r2 verifier finding
+b6d1c9a1 test(scroll): checks for #327's r1 verifier findings
+# fix-wave diff 01820676..3f04b0bc on tests:
+ abx/tests/test_move.py | 27 +++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 22 ++++++++++++++++++++++
+ 2 files changed, 49 insertions(+)

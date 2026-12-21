@@ -1,0 +1,72 @@
+{
+ "stage": "06-verify",
+ "round": 3,
+ "role": "verifier",
+ "inputs_read": [
+  "gh issue view 327 --json title,body,comments,state",
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "evidence/issues/327-plain-scroll-wheel-point/INTENT.md, REPORT.md",
+  "evidence/issues/327-plain-scroll-wheel-point/r2-verifier/verdict.json, repro.sh, up.sh, compare.py, www-extra/absmodal.html",
+  "evidence/issues/327-plain-scroll-wheel-point/rf2-coder/verdict.json, repro.sh, up.sh, diag-points.txt",
+  "git diff 01820676 3f04b0bc (abx/abx/page.py, abx/tests/test_move.py, stealth-check/t_abx.py, stealth-check/www/absoverlay.html, DECISIONS.md, DESIGN-abx.md, TELLS.md)",
+  "abx/abx/page.py at 3f04b0bc (WHEEL_JS, PAGE_ROOM_JS, page_wheel_point, _wheel_point and its callers)",
+  "stealth-check/www/bigpanel.html"
+ ],
+ "checks": [
+  {
+   "name": "unit suite at the head 3f04b0bc: 1052 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration run, lane A (9335/8771), full t_abx.py at 3f04b0bc: 280 PASS, 0 FAIL, 12 not exercised (locked screen), exit 0; #327's checks 278-282, 'scroll command: wheel steps' and 'probe: no scroll without wheel (C7/C11)' PASS; load 5.63 5.69 4.75",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "tests untouched: no merge commits on the branch; since the tests commit edb991b6 the branch's own commits add 87 lines to abx/tests and t_abx.py and remove or change 0 (b6d1c9a1, 2c91eeae); no DECISIONS.md ruling due",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue's proof (Done-when), headless Chrome 159, 3 fresh loads each: bigpanel.html `scroll down 3000` gives panel=0 page=3000 on the branch (main: panel=3000 page=0, 3 of 3); midfield.html `type 12` then `scroll down 600` gives guests=12 page=600 (main: guests 7, 7, 6); longform.html and panes.html as main; integration checks 278 and 279 PASS",
+   "result": "pass",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "main (995b2111, the same abx tree as ea107988) vs branch (3f04b0bc), headless, same Chrome, pages and profile, 3 fresh loads per case: the rf2 coder's 25 layouts (V327R2-1's absmodal.html both kinds and absoverlay.html three kinds now modal=600 page=0 3 of 3, as main) end as main or better, every scroll exit 0, wall times overlap; the branch does worse than main on partoverlay.html?kind=plain with the absolute overlay 1 px or 48 px below the top, 3 of 3 each (V327R3-1)",
+   "result": "fail",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)",
+   "result": "not-exercised",
+   "evidence": "screen locked (com.apple.loginwindow) for the integration run: screen-state.txt; the 12 NOT-EXERCISED lines in integration.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "V327R3-1",
+   "severity": "blocking",
+   "lens": "correctness",
+   "location": "abx/abx/page.py WHEEL_JS (the 'modal' test: r.left <= 0 && r.top <= 0 && r.right >= visualViewport.width && r.bottom >= visualViewport.height) and page_wheel_point",
+   "claim": "The rf2 fix closes V327R2-1 only for an overlay that covers the whole viewport. Move absoverlay.html's plain overlay (no aria-modal, position:absolute, no scroll lock) down by 1 px or 48 px and shorten it by the same amount (partoverlay.html, the layout DECISIONS.md's rf2 entry names as unmeasured). Main's central point lands on the modal's box and scrolls it 600 px, 3 of 3 for each offset. On the branch the overlay misses the cover test, so the 0.9 grid column (x 1013-1073, right of the box) passes as page content; `scroll down 600` prints ok, exits 0 and scrolls the page behind 600 px with modal=0, carrying the dialog off screen, 3 of 3 for each offset (Severity a). The aria-modal kind of the same layout matches main (modal=600, 3 of 3) because main's point lies in the dialog.",
+   "evidence": "compare.txt (PO-plain-1, PO-plain-48 from repro-po-main.txt, repro-po-branch.txt; pointer lines there); page www-extra/partoverlay.html; repro.sh, up.sh",
+   "reproduced": true,
+   "fix": "Judge an overlay by the area main's point is drawn from: answer 'modal' for a fixed or absolute box that contains the viewport's central half (or that holds the scroll box hit at main's point), not only one that covers the whole viewport; add partoverlay-like variants (top offset 1 px and 48 px, plain) to absoverlay.html and check 282."
+  },
+  {
+   "id": "V327R3-2",
+   "severity": "nit",
+   "lens": "evidence",
+   "location": "evidence/issues/327-plain-scroll-wheel-point/rf2-coder/diag-points.txt and diag_points.py",
+   "claim": "The diagnostic's URLs encode the tag separator as %26 (absoverlay.html?kind=plain%26tag=diagrf2), so the page reads kind='plain&tag=diagrf2': its absoverlay 'plain' rows measured an aria-modal box and its absmodal 'aria' rows a plain box. The repro and integration runs use a literal & and are unaffected.",
+   "evidence": "rf2-coder/diag-points.txt lines 2, 8, 20; stealth-check/www/absoverlay.html (`if (kind !== 'plain')`)",
+   "reproduced": true,
+   "fix": "Build the diag URL with a literal &, or relabel the rows."
+  }
+ ],
+ "summary": "Narrowed round on the rf2 fix wave (86b558bb, docs 3f04b0bc). V327R2-1 holds as fixed on its own pages: absmodal.html both kinds and absoverlay.html aria, plain and bare give modal=600 page=0, 3 of 3 each, as main (compare.txt). The issue's proof holds headless (bigpanel page=3000 panel=0, midfield guests=12 page=600, 3 of 3; main panel=3000 and guests 7, 7, 6) and in the full integration run at the head (280 PASS, 0 FAIL, 12 not exercised on the locked screen). Unit suite 1052 passed; the test diff since edb991b6 adds lines only; the fix adds no CDP method or input event, and the integration probe sees no scroll without a wheel. The regression run fails on the residual DECISIONS.md names as unmeasured: an absolute overlay with no aria-modal that leaves 1 px or 48 px of page uncovered. Main scrolls the modal 600 px 3 of 3; the branch scrolls the page behind 600 px 3 of 3 and prints ok (V327R3-1, blocking under Severity a). The other documented cost measures as main: bigpanel inside a full-page absolute wrapper (fullwrap.html) gives panel=3000 on the branch 3 of 3 and on main 2 of 3, the same random central point (proposed as a new issue). The integration run had no FAIL, so no flake repeats were due. Merge note: origin/main (995b2111, #361) also adds t_abx.py checks ALL_CHECKS[278]-[281]; `git merge-tree` reports a conflict with this branch."
+}

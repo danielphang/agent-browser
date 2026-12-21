@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>partoverlay</title>
+<style>
+ /* #327 r3 verifier: absoverlay.html's modal with the overlay moved down ?top=N px (default 48) and shortened by the
+    same amount, so it covers the viewport except an N px strip of page at the top (no fixed box anywhere, no scroll
+    lock). This is the layout DECISIONS.md's rf2 entry names as unmeasured ("an overlay that leaves part of the viewport
+    uncovered ... with no aria-modal, in no fixed box, is still judged page content"). ?kind=plain (default): the box
+    has no role and no aria-modal. ?kind=aria: role=dialog aria-modal=true. The box (60vw x 60vh, 200 rows) covers the
+    viewport's central half. #st shows the box's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #tail{height:5000px}
+ #overlay{position:absolute;left:0;width:100vw;background:rgba(0,0,0,.4)}
+ #box{position:absolute;left:20vw;width:60vw;height:60vh;overflow:auto;background:#fff}
+ #box p{height:30px;margin:0}
+</style>
+<body>
+<p id=st>modal=0 page=0</p>
+<div id=tail>The page behind.</div>
+<div id=overlay><div id=box></div></div>
+<script>
+ const q = new URLSearchParams(location.search), off = +(q.get("top") ?? 48), kind = q.get('kind') || 'plain';
+ overlay.style.top = off + "px"; overlay.style.height = `calc(100vh - ${off}px)`; box.style.top = `calc(20vh - ${off}px)`;
+ if (kind === 'aria') { box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Terms'); }
+ for (let i = 1; i <= 200; i++) box.insertAdjacentHTML('beforeend', `<p>Clause ${i}</p>`);
+ const show = () => st.textContent = `modal=${Math.round(box.scrollTop)} page=${Math.round(scrollY)}`;
+ box.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

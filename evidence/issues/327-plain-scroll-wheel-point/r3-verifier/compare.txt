@@ -1,0 +1,99 @@
+# python3 compare.py repro-main.txt repro-branch.txt  (main 995b2111 abx tree = ea107988's; branch 3f04b0bc; headless Chrome 159 on 9348, pages on 8791, 3 fresh loads per case). PO lines here are void (broken first page version); the PO cases are compared from repro-po-*.txt at the end.
+== P
+   repro-main.txt    : exit 0 3.59s panel=3000 page=0 | exit 0 3.62s panel=3000 page=0 | exit 0 3.29s panel=3000 page=0
+   repro-branch.txt  : exit 0 3.62s panel=0 page=3000 | exit 0 3.42s panel=0 page=3000 | exit 0 3.53s panel=0 page=3000
+== F
+   repro-main.txt    : exit 0 1.65s guests=7 page=177 | exit 0 1.92s guests=7 page=206 | exit 0 1.59s guests=6 page=0
+   repro-branch.txt  : exit 0 1.74s guests=12 page=600 | exit 0 1.88s guests=12 page=600 | exit 0 1.79s guests=12 page=600
+== L
+   repro-main.txt    : exit 0 1.98s guests=12 name= page=600 | exit 0 1.84s guests=12 name= page=600 | exit 0 1.74s guests=12 name= page=600
+   repro-branch.txt  : exit 0 2.00s guests=12 name= page=600 | exit 0 1.91s guests=12 name= page=600 | exit 0 1.86s guests=12 name= page=600
+== A
+   repro-main.txt    : exit 0 1.97s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.94s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.93s list=0 rows=20 zoom=4 mapwheels=6
+   repro-branch.txt  : exit 0 2.08s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.92s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.83s list=0 rows=20 zoom=4 mapwheels=6
+== SA
+   repro-main.txt    : exit 0 1.57s modal=600 page=0 | exit 0 1.63s modal=600 page=0 | exit 0 1.61s modal=600 page=0
+   repro-branch.txt  : exit 0 1.88s modal=600 page=0 | exit 0 1.67s modal=600 page=0 | exit 0 1.99s modal=600 page=0
+== SD
+   repro-main.txt    : exit 0 1.75s modal=600 page=0 | exit 0 1.61s modal=600 page=0 | exit 0 1.65s modal=600 page=0
+   repro-branch.txt  : exit 0 1.65s modal=600 page=0 | exit 0 1.83s modal=600 page=0 | exit 0 1.93s modal=600 page=0
+== O
+   repro-main.txt    : exit 0 1.83s modal=600 page=0 | exit 0 1.95s modal=600 page=0 | exit 0 1.47s modal=600 page=0
+   repro-branch.txt  : exit 0 1.57s modal=600 page=0 | exit 0 1.65s modal=600 page=0 | exit 0 2.09s modal=600 page=0
+== Q
+   repro-main.txt    : exit 0 1.73s page=600 scrollingElement=null mode=BackCompat | exit 0 1.99s page=600 scrollingElement=null mode=BackCompat | exit 0 1.58s page=600 scrollingElement=null mode=BackCompat
+   repro-branch.txt  : exit 0 1.51s page=600 scrollingElement=null mode=BackCompat | exit 0 1.51s page=600 scrollingElement=null mode=BackCompat | exit 0 1.86s page=600 scrollingElement=null mode=BackCompat
+== K
+   repro-main.txt    : exit 0 1.52s dock=0 page=600 | exit 0 1.85s dock=0 page=600 | exit 0 1.90s dock=0 page=600
+   repro-branch.txt  : exit 0 1.95s dock=0 page=600 | exit 0 1.72s dock=0 page=600 | exit 0 1.88s dock=0 page=600
+== ML
+   repro-main.txt    : exit 0 1.71s body=600 page=0 | exit 0 1.86s body=600 page=0 | exit 0 1.99s body=600 page=0
+   repro-branch.txt  : exit 0 1.81s body=600 page=0 | exit 0 1.73s body=600 page=0 | exit 0 1.83s body=600 page=0
+== MU
+   repro-main.txt    : exit 0 1.99s body=600 page=0 | exit 0 1.85s body=600 page=0 | exit 0 1.58s body=600 page=0
+   repro-branch.txt  : exit 0 2.10s body=600 page=0 | exit 0 1.77s body=600 page=0 | exit 0 1.70s body=600 page=0
+== D
+   repro-main.txt    : exit 0 1.65s dialog=600 page=0 | exit 0 1.77s dialog=600 page=0 | exit 0 1.77s dialog=600 page=0
+   repro-branch.txt  : exit 0 2.06s dialog=600 page=0 | exit 0 1.75s dialog=600 page=0 | exit 0 1.67s dialog=600 page=0
+== PS
+   repro-main.txt    : exit 0 2.05s page=600 | exit 0 1.97s page=600 | exit 0 1.75s page=600
+   repro-branch.txt  : exit 0 2.02s page=600 | exit 0 1.82s page=600 | exit 0 1.46s page=600
+== OV-aria
+   repro-main.txt    : exit 0 2.02s modal=600 page=0 | exit 0 1.72s modal=600 page=0 | exit 0 1.98s modal=600 page=0
+   repro-branch.txt  : exit 0 1.74s modal=600 page=0 | exit 0 1.88s modal=600 page=0 | exit 0 1.66s modal=600 page=0
+== OV-aria-shadow
+   repro-main.txt    : exit 0 1.73s modal=600 page=0 | exit 0 1.76s modal=600 page=0 | exit 0 1.89s modal=600 page=0
+   repro-branch.txt  : exit 0 1.68s modal=600 page=0 | exit 0 1.68s modal=600 page=0 | exit 0 1.96s modal=600 page=0
+== OV-overlay
+   repro-main.txt    : exit 0 1.97s modal=600 page=0 | exit 0 1.80s modal=600 page=0 | exit 0 1.72s modal=600 page=0
+   repro-branch.txt  : exit 0 1.49s modal=600 page=0 | exit 0 1.53s modal=600 page=0 | exit 0 1.67s modal=600 page=0
+== OV-overlay-shadow
+   repro-main.txt    : exit 0 1.52s modal=600 page=0 | exit 0 1.92s modal=600 page=0 | exit 0 1.97s modal=600 page=0
+   repro-branch.txt  : exit 0 1.75s modal=600 page=0 | exit 0 1.66s modal=600 page=0 | exit 0 1.74s modal=600 page=0
+== OV-dialog
+   repro-main.txt    : exit 0 1.62s modal=600 page=0 | exit 0 1.93s modal=600 page=0 | exit 0 1.76s modal=600 page=0
+   repro-branch.txt  : exit 0 1.82s modal=600 page=0 | exit 0 1.69s modal=600 page=0 | exit 0 2.01s modal=600 page=0
+== OV-dialog-shadow
+   repro-main.txt    : exit 0 1.92s modal=600 page=0 | exit 0 1.84s modal=600 page=0 | exit 0 1.67s modal=600 page=0
+   repro-branch.txt  : exit 0 2.30s modal=600 page=0 | exit 0 1.64s modal=600 page=0 | exit 0 1.88s modal=600 page=0
+== DP
+   repro-main.txt    : exit 0 3.49s panel=3000 dock=0 page=0 | exit 0 3.59s panel=3000 dock=0 page=0 | exit 0 3.33s panel=3000 dock=0 page=0
+   repro-branch.txt  : exit 0 3.56s panel=0 dock=0 page=3000 | exit 0 3.33s panel=0 dock=0 page=3000 | exit 0 3.17s panel=0 dock=0 page=3000
+== AA
+   repro-main.txt    : exit 0 2.10s modal=600 page=0 | exit 0 2.02s modal=600 page=0 | exit 0 1.73s modal=600 page=0
+   repro-branch.txt  : exit 0 1.67s modal=600 page=0 | exit 0 2.11s modal=600 page=0 | exit 0 2.13s modal=600 page=0
+== AP
+   repro-main.txt    : exit 0 1.65s modal=600 page=0 | exit 0 1.72s modal=600 page=0 | exit 0 1.74s modal=600 page=0
+   repro-branch.txt  : exit 0 1.95s modal=600 page=0 | exit 0 1.76s modal=600 page=0 | exit 0 1.95s modal=600 page=0
+== X-aria
+   repro-main.txt    : exit 0 1.86s modal=600 page=0 | exit 0 1.54s modal=600 page=0 | exit 0 1.69s modal=600 page=0
+   repro-branch.txt  : exit 0 1.80s modal=600 page=0 | exit 0 1.85s modal=600 page=0 | exit 0 1.71s modal=600 page=0
+== X-plain
+   repro-main.txt    : exit 0 1.83s modal=600 page=0 | exit 0 1.71s modal=600 page=0 | exit 0 1.96s modal=600 page=0
+   repro-branch.txt  : exit 0 1.62s modal=600 page=0 | exit 0 1.72s modal=600 page=0 | exit 0 1.74s modal=600 page=0
+== X-bare
+   repro-main.txt    : exit 0 1.79s modal=600 page=0 | exit 0 1.37s modal=600 page=0 | exit 0 1.71s modal=600 page=0
+   repro-branch.txt  : exit 0 1.97s modal=600 page=0 | exit 0 1.91s modal=600 page=0 | exit 0 1.77s modal=600 page=0
+== PO-plain-48
+   repro-main.txt    : exit 0 1.62s modal=0 page=0 | exit 0 1.74s modal=0 page=0 | exit 0 1.45s modal=0 page=0
+   repro-branch.txt  : exit 0 2.00s modal=0 page=600 | exit 0 1.78s modal=0 page=600 | exit 0 2.02s modal=0 page=600
+== PO-plain-1
+   repro-main.txt    : exit 0 1.68s modal=0 page=0 | exit 0 1.85s modal=0 page=0 | exit 0 1.91s modal=0 page=0
+   repro-branch.txt  : exit 0 1.43s modal=0 page=600 | exit 0 1.40s modal=0 page=600 | exit 0 1.54s modal=0 page=600
+== PO-aria-48
+   repro-main.txt    : exit 0 1.70s modal=0 page=0 | exit 0 1.71s modal=0 page=0 | exit 0 1.84s modal=0 page=0
+   repro-branch.txt  : exit 0 1.97s modal=600 page=0 | exit 0 1.85s modal=600 page=0 | exit 0 1.78s modal=600 page=0
+== FW
+   repro-main.txt    : exit 0 3.41s panel=3000 page=0 | exit 0 3.11s panel=3000 page=0 | exit 0 3.42s panel=0 page=3000
+   repro-branch.txt  : exit 0 3.38s panel=3000 page=0 | exit 0 3.31s panel=3000 page=0 | exit 0 3.63s panel=3000 page=0
+
+# python3 compare.py repro-po-main.txt repro-po-branch.txt
+== PO-plain-48
+   repro-po-main.txt : exit 0 1.94s modal=600 page=0 | exit 0 1.83s modal=600 page=0 | exit 0 1.76s modal=600 page=0
+   repro-po-branch.txt: exit 0 1.67s modal=0 page=600 | exit 0 1.86s modal=0 page=600 | exit 0 1.94s modal=0 page=600
+== PO-plain-1
+   repro-po-main.txt : exit 0 1.64s modal=600 page=0 | exit 0 1.79s modal=600 page=0 | exit 0 1.84s modal=600 page=0
+   repro-po-branch.txt: exit 0 1.43s modal=0 page=600 | exit 0 1.28s modal=0 page=600 | exit 0 1.48s modal=0 page=600
+== PO-aria-48
+   repro-po-main.txt : exit 0 1.85s modal=600 page=0 | exit 0 1.79s modal=600 page=0 | exit 0 1.71s modal=600 page=0
+   repro-po-branch.txt: exit 0 1.93s modal=600 page=0 | exit 0 1.78s modal=600 page=0 | exit 0 1.95s modal=600 page=0
