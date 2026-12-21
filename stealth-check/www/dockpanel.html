@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>dockpanel</title>
+<style>
+ /* #327 r1 verifier V327-5: bigpanel.html's panel (scrolls on its own, 70vw x 70vh, at the top of a page 5000px
+    longer) and a chat dock fixed across the bottom 16vh of the viewport that scrolls on its own too. The page does not
+    carry the dock under the pointer, so a wheel from beside the panel never meets it. A plain `scroll down 3000` must
+    scroll the page 3000 px and leave the panel and the dock at 0. #st shows both scrollTops and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #panel{width:70vw;height:70vh;overflow:auto;margin:0 16px;border:1px solid #999}
+ #tail{height:5000px}
+ #dock{position:fixed;left:0;right:0;bottom:0;height:16vh;overflow:auto;background:#eef;border-top:1px solid #999}
+ p.r{margin:0;height:30px}
+</style>
+<body>
+<p id=st>panel=0 dock=0 page=0</p>
+<div id=panel></div>
+<div id=tail>More of the page.</div>
+<div id=dock></div>
+<script>
+ for (let i = 1; i <= 200; i++) panel.insertAdjacentHTML('beforeend', `<p class=r>Row ${i}</p>`);
+ for (let i = 1; i <= 100; i++) dock.insertAdjacentHTML('beforeend', `<p class=r>Message ${i}</p>`);
+ const show = () => st.textContent = `panel=${Math.round(panel.scrollTop)} dock=${Math.round(dock.scrollTop)} page=${Math.round(scrollY)}`;
+ panel.addEventListener('scroll', show);
+ dock.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

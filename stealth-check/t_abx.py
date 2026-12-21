@@ -751,6 +751,14 @@ ALL_CHECKS = [
     "scroll: on midfield.html, `type` 12 into a number field 50vw wide and 130 px tall about 65vh down the page (it "
     "keeps focus), then a plain `scroll down 600`: all exit 0, the field still holds 12 and the page scrolled 600 px, 3 "
     "of 3 runs, a fresh load each (#327)",
+    "scroll: a plain `scroll down 600` exits 0 and moves what main's moves, a fresh load each: over a modal that covers "
+    "the viewport's central half and scrolls, with no scroll lock (overlaid.html: an `aria-modal` dialog, an overlay "
+    "with no role, a `showModal()` dialog, each in the page and in an open shadow root), the modal 600 px and the page "
+    "0; on a quirks-mode page with no `document.scrollingElement` (quirks.html) and on a page whose first screen is a "
+    "`::before` box (pseudo.html), the page 600 px (#327)",
+    "scroll: on dockpanel.html (bigpanel.html's panel at the top and a dock that scrolls on its own, fixed across the "
+    "bottom 16vh), a plain `scroll down 3000` exits 0, scrolls the page 3000 px and leaves the panel and the dock at 0, "
+    "3 of 3 runs, a fresh load each (#327)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3085,6 +3093,34 @@ def check_plain_scroll():
           f"runs (exits open/snapshot/type/scroll, state)={field}", "abx scroll: clear of the focused field; #327")
 
 
+def check_plain_scroll_layouts():
+    """#327 r1 verifier: layouts where a plain `scroll` must move what main's moves. On overlaid.html a modal (no
+    scroll lock) covers the viewport's central half, where main's point lies, and its scrolling part takes main's wheel:
+    an overlay over the page behind is not the page's own content. On quirks.html `document.scrollingElement` is null and
+    on pseudo.html the hit test in the central half finds a `::before` box; both exited 1 at 5842846b, where main
+    scrolled 600 px (evidence/issues/327-plain-scroll-wheel-point/r1-verifier/repro-*.txt, rf1-coder/repro-*.txt). On
+    dockpanel.html a fixed dock that scrolls lies across the bottom of every column a wheel of 3000 px carries under
+    a point: the page does not carry the dock, so a point beside the panel still wheels the page 3000 px."""
+    pages = [f"overlaid.html?kind={k}{s}" for k in ("aria", "overlay", "dialog") for s in ("", "&shadow")]
+    layouts = []
+    for i, page in enumerate(pages + ["quirks.html?", "pseudo.html?"]):
+        o = abx("open", f"{BASE}/{page}&tag=layout{i}")
+        sc = abx("scroll", "down", "600")
+        line = next((ln for ln in abx("text").out.splitlines() if re.match(r"(modal|page)=", ln)), "")
+        layouts.append((page, [o.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[280], all(ex == [0, 0] and st == ({"modal": "600", "page": "0"} if "modal" in st else {"page": "600"})
+                               for _, ex, st in layouts),
+          f"(page, exits open/scroll, state)={layouts}", "abx scroll: main's point where no point wheels the page; #327")
+    dock = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/dockpanel.html?tag=dockpanel{i}")
+        sc = abx("scroll", "down", "3000")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("panel=")), "")
+        dock.append(([o.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[281], all(ex == [0, 0] and st == {"panel": "0", "dock": "0", "page": "3000"} for ex, st in dock),
+          f"runs (exits open/scroll, state)={dock}", "abx scroll: the page does not carry a fixed box; #327")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -3882,6 +3918,8 @@ def run_checks():
     check_scroll_after_click()
     # 10r2 a plain `scroll` moves the page, not a large panel or the focused number field the wheel meets (#327)
     check_plain_scroll()
+    # 10r3 a plain `scroll` over a modal, on a quirks page, over a ::before box, and past a fixed dock (#327 r1 verifier)
+    check_plain_scroll_layouts()
     # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
     check_clipped()
 

@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>overlaid</title>
+<style>
+ /* #327 r1 verifier V327-2 to V327-4: a long page (5000px) with no scroll lock and a modal whose scrolling part covers
+    the viewport's central half, so main's plain `scroll` always wheels it. ?kind=aria: a fixed overlay holding a
+    role=dialog aria-modal=true box (60vw x 60vh) that scrolls on its own. ?kind=overlay: the same overlay and box with
+    no role and no aria-modal. ?kind=dialog: a native <dialog> opened with showModal() whose 200 rows overflow it.
+    &shadow puts the modal in an open shadow root of <x-modal>, as web-component libraries build it. #st (light DOM,
+    under the modal) shows the scrolling part's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #tail{height:5000px}
+</style>
+<body>
+<p id=st>modal=0 page=0</p>
+<div id=tail>The page behind.</div>
+<x-modal></x-modal>
+<script>
+ const q = new URLSearchParams(location.search), kind = q.get('kind') || 'aria';
+ const host = document.querySelector('x-modal'), root = q.has('shadow') ? host.attachShadow({mode: 'open'}) : host;
+ const rows = Array.from({length: 200}, (_, i) => `<p style="height:30px;margin:0">Clause ${i + 1}</p>`).join('');
+ const style = `<style>#overlay{position:fixed;inset:0;background:rgba(0,0,0,.4)}
+   .box{position:absolute;left:20vw;top:20vh;width:60vw;height:60vh;overflow:auto;background:#fff}
+   dialog{width:60vw}</style>`;
+ root.innerHTML = style + (kind === 'dialog' ? `<dialog id=box aria-label=Terms>${rows}</dialog>`
+   : `<div id=overlay><div id=box class=box ${kind === 'aria' ? 'role=dialog aria-modal=true aria-label=Terms' : ''}>${rows}</div></div>`);
+ const box = root.querySelector('#box');
+ if (kind === 'dialog') box.showModal();
+ const show = () => st.textContent = `modal=${Math.round(box.scrollTop)} page=${Math.round(scrollY)}`;
+ box.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><title>pseudo</title>
+<style>
+ /* #327 rf1: a long page (5000px) whose first screen is a hero drawn by a ::before box 80vh tall, as pages draw
+    banners and icons. A hit test in the viewport's central half lands on that generated content, which Chrome returns
+    as a pseudo-element, not an element. #st shows the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #hero::before{content:'';display:block;height:80vh;background:#eef}
+ #tail{height:5000px}
+</style>
+<body>
+<p id=st>page=0</p>
+<div id=hero></div>
+<div id=tail>More of the page.</div>
+<script>
+ addEventListener('scroll', () => st.textContent = `page=${Math.round(scrollY)}`);
+</script>
+<script src=probe.js></script>
+</body>
