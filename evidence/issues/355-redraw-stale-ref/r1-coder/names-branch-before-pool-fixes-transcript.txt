@@ -1,0 +1,287 @@
+$ abx open http://127.0.0.1:8790/names.html
+[exit 0] [3.98s] [t0=1797860109.195]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html title=Names
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860113.211]
+--- stdout
+ok
+http://127.0.0.1:8790/names.html · Names
+- heading "Names" [e6]
+- button "Close dialog" [e9]
+- button "Search" [e12]
+- StaticText "Email address" [e16]
+- textbox "Email address" [e2]
+- StaticText "Delivery" [e19]
+- StaticText "options" [e20]
+- button "Delivery options" [e21]
+  - StaticText "x" [e22]
+- link "Inbox New" [e24] -> http://127.0.0.1:8790/names.html#inbox
+- button "Buy shoes" [e27]
+- button "Remove" [e31]
+- button "STRASSE" [e35]
+- button "Submit" [e38]
+- button "Pro duct" [e41]
+- button "Gift wrap" [e107]
+- link "Gift cards" [e48] -> http://127.0.0.1:8790/names.html#gift
+- link "Track order" [e51] -> http://127.0.0.1:8790/names.html#track
+- button "Settings" [e54]
+- checkbox "Remember me" [e4]
+- button "Pro­tection plan" [e59]
+- button "🛒 Cart" [e62]
+- link "Nike Air Zoom Pegasus 41 — Men's Road Running Shoes" [e65] -> http://127.0.0.1:8790/names.html#nike
+- button "Apply filters" [e68]
+- button "Go" [e71]
+- link "5 stars Reviews" [e75] -> http://127.0.0.1:8790/names.html#reviews
+- textbox "Search products" [e3]
+- button "Step 2: Pay" [e82]
+- link "1,234 reviews" [e85] -> http://127.0.0.1:8790/names.html#count
+- button "Delete file.txt" [e88]
+- StaticText "file.txt" [e90]
+- link "Order status" [e92] -> http://127.0.0.1:8790/names.html#status
+- button "Ends in 8s" [e96]
+- StaticText "clicks= end" [e101]
+--- stderr
+
+$ abx click e9
+[exit 0] [2.55s] [t0=1797860113.370]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html title=Names
+--- stderr
+
+$ abx click e12
+[exit 0] [2.29s] [t0=1797860115.952]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html title=Names
+--- stderr
+
+$ abx click e2
+[exit 0] [2.35s] [t0=1797860118.277]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html title=Names
+--- stderr
+
+$ abx click e21
+[exit 0] [2.47s] [t0=1797860120.663]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html title=Names
+--- stderr
+
+$ abx click e24
+[exit 0] [2.39s] [t0=1797860123.162]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#inbox title=Names
+--- stderr
+
+$ abx click e27
+[exit 0] [2.25s] [t0=1797860125.580]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#inbox title=Names
+--- stderr
+
+$ abx click e31
+[exit 0] [2.26s] [t0=1797860127.860]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#inbox title=Names
+--- stderr
+
+$ abx click e35
+[exit 0] [2.24s] [t0=1797860130.159]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#inbox title=Names
+--- stderr
+
+$ abx click e38
+[exit 1] [0.18s] [t0=1797860132.435]
+--- stdout
+error: stale ref, run snapshot (e38 no longer shows "Submit")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053509/home/runs/2026-12-21/053532-click.png
+--- stderr
+
+$ abx click e41
+[exit 0] [2.18s] [t0=1797860132.651]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#inbox title=Names
+--- stderr
+
+$ abx click e107
+[exit 0] [2.11s] [t0=1797860134.863]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#inbox title=Names
+--- stderr
+
+$ abx click e48
+[exit 0] [2.55s] [t0=1797860137.008]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#gift title=Names
+--- stderr
+
+$ abx click e51
+[exit 1] [0.17s] [t0=1797860139.595]
+--- stdout
+error: stale ref, run snapshot (e51 no longer shows "Track order")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053509/home/runs/2026-12-21/053539-click.png
+--- stderr
+
+$ abx click e54
+[exit 0] [2.38s] [t0=1797860139.800]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#gift title=Names
+--- stderr
+
+$ abx click e4
+[exit 0] [2.29s] [t0=1797860142.214]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#gift title=Names
+--- stderr
+
+$ abx click e59
+[exit 0] [2.17s] [t0=1797860144.544]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#gift title=Names
+--- stderr
+
+$ abx click e62
+[exit 0] [2.30s] [t0=1797860146.756]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#gift title=Names
+--- stderr
+
+$ abx click e65
+[exit 0] [2.17s] [t0=1797860149.088]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#nike title=Names
+--- stderr
+
+$ abx click e68
+[exit 0] [2.27s] [t0=1797860151.291]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#nike title=Names
+--- stderr
+
+$ abx click e71
+[exit 0] [2.31s] [t0=1797860153.598]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#nike title=Names
+--- stderr
+
+$ abx click e75
+[exit 0] [2.20s] [t0=1797860155.940]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#reviews title=Names
+--- stderr
+
+$ abx click e3
+[exit 0] [2.20s] [t0=1797860158.175]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#reviews title=Names
+--- stderr
+
+$ abx click e82
+[exit 1] [0.24s] [t0=1797860160.412]
+--- stdout
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLButtonElement.<anonymous> (<anonymous>:7:37)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053509/home/runs/2026-12-21/053600-click.png
+--- stderr
+
+$ abx click e85
+[exit 0] [2.17s] [t0=1797860160.689]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#count title=Names
+--- stderr
+
+$ abx click e88
+[exit 0] [2.14s] [t0=1797860162.895]
+--- stdout
+ok
+url=http://127.0.0.1:8790/names.html#count title=Names
+--- stderr
+
+$ abx click e92
+[exit 1] [0.18s] [t0=1797860165.068]
+--- stdout
+error: stale ref, run snapshot (e92 no longer shows "Order status")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053509/home/runs/2026-12-21/053605-click.png
+--- stderr
+
+$ abx click e96
+[exit 1] [0.17s] [t0=1797860165.281]
+--- stdout
+error: stale ref, run snapshot (e96 no longer shows "Ends in 8s")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053509/home/runs/2026-12-21/053605-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797860165.484]
+--- stdout
+ok
+Names
+
+×
+
+Email address 
+
+Delivery options x
+
+Inbox
+
+Buy shoes
+
+deleteRemove
+
+STRASSE
+
+Product
+
+Gift
+wrap
+
+ Remember me
+
+Pro­tection plan
+
+🛒 Cart
+
+Nike Air Zoom Pegasus 41 — Men's Road Running Shoes
+
+★★★★★ Reviews
+
+Pay
+
+1,234 reviews
+
+Delete file.txt
+
+Order 
+
+Ends in 1s
+
+clicks=n1,n2,n3,n4,n5,n6,n7,n8,n10,n11,n12,n14,n15,n16,n17,n18,n19,n20,n21,n22,n24,n25 end
+Gift cards
+--- stderr
+

@@ -1,0 +1,39 @@
+$ # branch: abx from . (main = git archive 4cb0acf3, the tests commit, whose abx/abx equals origin/main's)
+4cb0acf39b88992fa5879f7dd89e70752f5cde7d
+ abx/abx/cli.py  | 24 +++++++++++++++++-------
+ abx/abx/page.py | 56 ++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 71 insertions(+), 9 deletions(-)
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$TMPDIR/abx-it-355 uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py . evidence/issues/355-redraw-stale-ref/r1-coder/names_check.py:names
+ROW ('button', 'Close dialog', 'e10', 0, 'ok')
+ROW ('button', 'Search', 'e13', 0, 'ok')
+ROW ('textbox', 'Email address', 'e2', 0, 'ok')
+ROW ('button', 'Delivery options', 'e22', 0, 'ok')
+ROW ('link', 'Inbox New', 'e25', 0, 'ok')
+ROW ('button', 'Buy shoes', 'e28', 0, 'ok')
+ROW ('button', 'Remove', 'e32', 0, 'ok')
+ROW ('button', 'STRASSE', 'e36', 0, 'ok')
+ROW ('button', 'Submit', 'e39', 0, 'ok')
+ROW ('button', 'Pro duct', 'e42', 0, 'ok')
+ROW ('button', 'Gift wrap', 'e107', 0, 'ok')
+ROW ('link', 'Gift cards', 'e49', 0, 'ok')
+ROW ('link', 'Track order', 'e52', 0, 'ok')
+ROW ('button', 'Settings', 'e55', 0, 'ok')
+ROW ('checkbox', 'Remember me', 'e4', 0, 'ok')
+ROW ('button', 'Pro\xadtection plan', 'e60', 0, 'ok')
+ROW ('button', '🛒 Cart', 'e63', 0, 'ok')
+ROW ('link', "Nike Air Zoom Pegasus 41 — Men's Road Running Shoes", 'e66', 0, 'ok')
+ROW ('button', 'Apply filters', 'e69', 0, 'ok')
+ROW ('button', 'Go', 'e72', 0, 'ok')
+ROW ('link', '5 stars Reviews', 'e76', 0, 'ok')
+ROW ('textbox', 'Search products', 'e3', 0, 'ok')
+ROW ('button', 'Step 2: Pay', 'e83', 1, "error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')")
+ROW ('link', '1,234 reviews', 'e86', 0, 'ok')
+ROW ('button', 'Delete file.txt', 'e89', 0, 'ok')
+ROW ('link', 'Order status', 'e93', 0, 'ok')
+ROW ('button', 'Ends in 8s', 'e97', 1, 'error: stale ref, run snapshot (e97 no longer shows "Ends in 8s")')
+FAIL names: every control whose name does not change by itself clicks (exit 0) — refused=[('button', 'Step 2: Pay', 'e83', 1, "error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')")] log=n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12,n13,n14,n15,n16,n17,n18,n19,n20,n21,n22,n24,n25,n26  [#355 no false refusal]
+INFO names: the countdown button (its name changes every second) — [('button', 'Ends in 8s', 'e97', 1, 'error: stale ref, run snapshot (e97 no longer shows "Ends in 8s")')]  [#355 ticker, INFO]
+SUMMARY: 0 PASS, 1 FAIL, 0 not exercised, 1 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053830
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-053830/transcript.txt
+exit 1

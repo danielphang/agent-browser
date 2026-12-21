@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf-8><title>Names</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:16px} p{margin:6px 0}
+.badge::after{content:" New"} .step::before{content:"Step 2: "}
+.ib{display:inline-block} .up{text-transform:uppercase}
+</style>
+<body>
+<h1>Names</h1>
+<!-- Controls whose accessible name comes from somewhere other than their own plain text. Each click is logged. -->
+<p><button id=n1 aria-label="Close dialog">×</button></p>
+<p><button id=n2><img alt="Search" width=16 height=16 src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></button></p>
+<p><label for=n3>Email address</label> <input id=n3></p>
+<p><span id=lb1>Delivery</span> <span id=lb2>options</span> <button id=n4 aria-labelledby="lb1 lb2">x</button></p>
+<p><a id=n5 class=badge href="#inbox">Inbox</a></p>
+<p><button id=n6>Buy <span style="display:none">now</span> shoes</button></p>
+<p><button id=n7><span aria-hidden=true>delete</span>Remove</button></p>
+<p><button id=n8 class=up>Straße</button></p>
+<p><input id=n9 type=submit></p>
+<p><button id=n10><span class=ib>Pro</span><span class=ib>duct</span></button></p>
+<p><span id=n11 role=button tabindex=0><span style="display:block">Gift</span><span style="display:block">wrap</span></span></p>
+<p><a id=n12 href="#gift"><x-open></x-open></a></p>
+<p><a id=n13 href="#track"><x-closed></x-closed></a></p>
+<p><button id=n14 title="Settings"><svg width=16 height=16><circle cx=8 cy=8 r=6></circle></svg></button></p>
+<p><label><input id=n15 type=checkbox> Remember me</label></p>
+<p><button id=n16>Pro&shy;tection plan</button></p>
+<p><button id=n17>🛒 Cart</button></p>
+<p><a id=n18 href="#nike">Nike Air Zoom Pegasus 41 — Men's Road Running Shoes</a></p>
+<p><input id=n19 type=button value="Apply filters"></p>
+<p><input id=n20 type=image alt="Go" width=16 height=16 src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></p>
+<p><a id=n21 href="#reviews"><span aria-label="5 stars">★★★★★</span> Reviews</a></p>
+<p><input id=n22 placeholder="Search products"></p>
+<p><button id=n23 class=step>Pay</button></p>
+<p><a id=n24 href="#count">1,234 reviews</a></p>
+<p><button id=n25 aria-labelledby="n25 lb25">Delete</button> <span id=lb25>file.txt</span></p>
+<p><a id=n26 href="#status">Order <x-closed2></x-closed2></a></p>
+<p><button id=n27>Ends in <span id=tick>9</span>s</button></p>
+<p id=log>clicks= end</p>
+<script>
+customElements.define("x-open", class extends HTMLElement {
+  connectedCallback() { this.attachShadow({mode: "open"}).innerHTML = "<span>Gift cards</span>"; }
+});
+customElements.define("x-closed", class extends HTMLElement {
+  connectedCallback() { this.attachShadow({mode: "closed"}).innerHTML = "<span>Track order</span>"; }
+});
+customElements.define("x-closed2", class extends HTMLElement {
+  connectedCallback() { this.attachShadow({mode: "closed"}).innerHTML = "<span>status</span>"; }
+});
+const clicks = [], log = document.getElementById("log");
+document.addEventListener("click", e => {
+  const el = e.target.closest("[id^=n]");
+  if (el) clicks.push(el.id);
+  log.textContent = `clicks=${clicks.join(",")} end`;
+}, true);
+let n = 9;
+setInterval(() => { n = n > 1 ? n - 1 : 9; document.getElementById("tick").textContent = n; }, 1000);
+</script>
+</body>

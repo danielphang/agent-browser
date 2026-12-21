@@ -1,0 +1,100 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 355 (body and comments); gh issue list --state all --limit 200 (search: toLowerCase, pseudo, ::before, COVER_JS)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, playbooks/feature.md, docs/harness/claude-code.md, architect/SKILL.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (Ref, check_ref, frame_tab, ref_tab, on_ref, act, cmd_snapshot, cmd_click, cmd_hover, cmd_type, cmd_select, cmd_upload, parser), abx/abx/page.py (JS constants, format_snapshot, Tab)",
+    "abx/tests/test_stale_ref.py, test_allowlist.py, test_snapshot.py (cli snapshot state test), test_upload.py (check_ref stub), test_it_check_ids.py, test_it_coverage.py, CONTRACT.md",
+    "stealth-check/t_abx.py (helpers, ALL_CHECKS, check_stale_refs, check_calendar, run_checks), www/calendar.html, www/rows.html, www/probe.js",
+    "skills/browser/SKILL.md (the loop, errors), DESIGN-abx.md (refs), TELLS.md (B3, B13, B14), DECISIONS.md (#301 entries, #175 ruling)",
+    "evidence/issues/358-popup-calendar (INTENT.md, REPORT.md, r1-coder/old_ref.py, run_check.py, old-ref-head.txt, verdict.json)"
+  ],
+  "checks": [
+    {
+      "name": "red at the tests commit 4cb0acf3 with main's abx: 9 new unit tests fail because abx pressed the rewritten row (1077 passed)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "red at the tests commit, new integration checks only: reuse mode (288) presses Product 6 and prints ok, calendar (290) picks 2027-02-22, 3 of 3 loads each; replace mode (287) and the way on (289) already pass on main",
+      "result": "pass",
+      "evidence": "red-integration.txt"
+    },
+    {
+      "name": "full unit suite with the fix (content of dab75310): 1086 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A (CDP 9335, web 8771) with the fix, screen locked: 287 PASS, 0 FAIL, 23 not exercised (all lock-forced), exit 0; the probe-wide checks read the 6 rerender.html loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, mode=replace (check 287, integration.txt line 210): snapshot, click Waterproof, wait for 5 results, click the old ref of Product 3: exit 1 `stale ref, run snapshot`, no mousedown, the page logs no link click, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, mode=reuse (check 288, line 211): the same steps exit 1 `stale ref, run snapshot (eN no longer shows \"Product 3\")`, no mousedown, no link click logged, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "the way on (check 289, line 212): in those 6 loads a new snapshot's ref of Product 6 clicks Product 6, every command exits 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "the calendar's old ref, found during the calendar work (#358) (check 290, line 213): on calendar.html the ref of `Choose Monday, January 18th, 2027` from before Next month is refused, the page takes no date, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "redraw checks alone on the branch: checks 287 to 290 pass",
+      "result": "pass",
+      "evidence": "redraw-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on a scratch page of 27 controls named from aria-label, alt, labels, aria-labelledby, CSS content, hidden and aria-hidden text, uppercase, inline-block and block parts, open and closed shadow roots, title, soft hyphen, value and placeholder: the branch clicks every control main clicks except the countdown `Ends in 8s` (decision, finding C355-2); both fail `Step 2: Pay` with the COVER_JS TypeError main already has (#124)",
+      "result": "pass",
+      "evidence": "names-branch.txt"
+    },
+    {
+      "name": "tests-untouched: after the tests commit, test_snapshot.py gains 2 lines and loses none, t_abx.py and every other test file are unchanged, no merge commits; the CONTRACT.md format_snapshot row changes (finding C355-1)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) for every run: screen-state.txt, screen-state-red.txt, screen-state-names.txt, screen-state-redraw.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C355-1",
+      "severity": "nit",
+      "lens": "test-change rule",
+      "location": "abx/tests/CONTRACT.md:50",
+      "claim": "The format_snapshot row of CONTRACT.md changed after the tests commit (signature gains `names`, text says what it gets). It documents the interface and asserts nothing; DECISIONS.md (#355, choice 6) asks this round's verifier to rule on it, as #175's CONTRACT.md row was ruled.",
+      "evidence": "tests-untouched.txt",
+      "reproduced": true
+    },
+    {
+      "id": "C355-2",
+      "severity": "nit",
+      "lens": "tradeoff",
+      "location": "abx/abx/cli.py check_ref",
+      "claim": "A control whose name changes by itself (a countdown) is refused once it has changed since the snapshot; main presses it. abx cannot tell a countdown from a redraw that turns Product 3 into Product 6. Recorded in DECISIONS.md (#355, choice 2) with the alternative considered; SKILL.md tells the agent to snapshot and act at once, or click its point.",
+      "evidence": "names-branch.txt (Ends in 8s refused) and names-main.txt (pressed)",
+      "reproduced": true
+    }
+  ],
+  "summary": "On main, a ref from before an in-place redraw pressed the row the page rewrote and printed ok (rerender.html?mode=reuse and calendar.html, 3 of 3 each). snapshot now keeps the name it printed for each ref, and check_ref refuses a ref, before any input, whose node no longer shows every word of that name (MISSING_WORDS_JS in the abx isolated world; a node that shows no word is not judged; a closed shadow root under the node keeps the ref). New fixture rerender.html and t_abx.py checks 287 to 290 pass; unit 1086 passed; full integration 287 PASS, 0 FAIL, 23 lock-forced not exercised. The first version refused three controls on the names scratch page (CSS content `none` read as a word); the fix reads only quoted CSS strings and the closed-shadow fallback covers the third. Problem main already has: #124 (COVER_JS TypeError on a pseudo-element hit)."
+}

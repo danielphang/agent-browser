@@ -1,0 +1,29 @@
+$ git rev-parse HEAD
+4cb0acf39b88992fa5879f7dd89e70752f5cde7d
+$ cd abx && uv run pytest -q
+    def test_page_ref_is_refused_when_the_page_rewrites_its_node_while_the_act_waits_its_turn(monkeypatch, tmp_path, argv):
+        """#355 during the pacing wait (#309): the list redraws in place after the ref's first check."""
+        fake = FakeChrome()
+        fake.page = Document(LIST, rows(ROWS), Process())
+        out, state = snapshot(monkeypatch, tmp_path, fake)
+        old = ref_to(out, "button", "Cancel 9:20 AM")
+        err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old), lambda: redraw(fake.page, LATER))
+>       assert refused(err, fake) == (True, 0, [])
+E       AssertionError: assert (False, 55, [...el 10:30 AM']) == (True, 0, [])
+E         
+E         At index 0 diff: False != True
+E         Use -v to get more diff
+
+tests/test_stale_ref.py:416: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_once_the_page_rewrites_its_node_to_show_another_row[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_once_the_page_rewrites_its_node_to_show_another_row[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_once_the_page_rewrites_its_node_to_show_another_row[type]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_rewrites_its_node[click]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_rewrites_its_node[hover]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_rewrites_its_node[type]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_page_rewrites_its_node_while_the_act_waits_its_turn[click]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_page_rewrites_its_node_while_the_act_waits_its_turn[hover]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_page_rewrites_its_node_while_the_act_waits_its_turn[type]
+9 failed, 1077 passed in 200.04s (0:03:20)
+exit 1
