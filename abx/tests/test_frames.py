@@ -693,7 +693,7 @@ def test_an_iframe_page_script_cannot_reach_is_still_listed(tmp_path):
 # elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt). An SVG is a frame: getSVGDocument() returns
 # its document when page script may read it (same origin), else null, and `type` is what the page wrote
 # (rf1-coder/svg-probe.txt).
-IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
+IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
 EMBED = {"localName": "embed", "type": ""}
 FRAME_OBJECT = {"localName": "object", "type": "text/html", "contentWindow": {}, "contentDocument": {}}
 HIDDEN_IFRAME = {"localName": "iframe", "contentWindow": {}, "contentDocument": {}, "shown": False}
