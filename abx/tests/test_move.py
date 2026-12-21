@@ -340,3 +340,30 @@ def test_plain_scroll_with_no_point_that_wheels_the_page_wheels_mid_page_as_befo
     moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
     assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
     assert (fake.panel, fake.scroll) == (pytest.approx(600), 0)
+
+
+class Modal(Scrolling):
+    """Scrolling, with node 20 in a modal (an `aria-modal` dialog, or a box in an overlay that covers the viewport): a
+    script run on it answers "modal"."""
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if (method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.WHEEL_JS
+                and params["objectId"] == "obj20"):
+            return {"result": {"value": "modal"}}
+        return await super().send(method, params, session_id, **kw)
+
+
+def test_plain_scroll_over_a_modal_wheels_mid_page_as_before(tmp_path, tab, monkeypatch):
+    """A modal with no scroll lock over a page that scrolls: its box scrolls on its own and covers the viewport's
+    central half, and the page shows around it (absoverlay.html?kind=bare). The pointer goes to a random point in the
+    central half, as before #327, and the box scrolls 600 px. On the r2 head the page behind scrolled 600 px and the
+    box stayed at 0 (evidence/issues/327-plain-scroll-wheel-point/rf2-coder/repro-r2head.txt)."""
+    for _ in range(5):
+        fake = Modal((200, 140, 800, 560), "panel")
+
+        async def connect(url, **k):
+            return fake
+        monkeypatch.setattr(cli.CDP, "connect", connect)
+        moves, wheels = wheel_input(tmp_path, fake, "scroll", "down", "600")
+        assert in_central_half(*moves[-1]) and {(x, y) for x, y, _ in wheels} == {moves[-1]}
+        assert (fake.panel, fake.scroll) == (pytest.approx(600), 0)

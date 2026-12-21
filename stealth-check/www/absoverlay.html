@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>absoverlay</title>
+<style>
+ /* #327 r2 verifier V327R2-1: a long page (5000px) with no scroll lock and a modal whose scrolling part (60vw x 60vh,
+    200 rows) covers the viewport's central half, so main's plain `scroll` always wheels it. No box is position:fixed.
+    ?kind=aria: an overlay with position:absolute over the first screen (100vw x 100vh) holds a role=dialog
+    aria-modal=true box. ?kind=plain: the same overlay and box with no role and no aria-modal. ?kind=bare: the
+    aria-modal box with no overlay, so the page shows around it. #st shows the box's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #tail{height:5000px}
+ #overlay{position:absolute;left:0;top:0;width:100vw;height:100vh;background:rgba(0,0,0,.4)}
+ #box{position:absolute;left:20vw;top:20vh;width:60vw;height:60vh;overflow:auto;background:#fff}
+ #box p{height:30px;margin:0}
+</style>
+<body>
+<p id=st>modal=0 page=0</p>
+<div id=tail>The page behind.</div>
+<div id=overlay><div id=box></div></div>
+<script>
+ const kind = new URLSearchParams(location.search).get('kind') || 'aria';
+ if (kind !== 'plain') { box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Terms'); }
+ if (kind === 'bare') document.body.append(box), overlay.remove();
+ for (let i = 1; i <= 200; i++) box.insertAdjacentHTML('beforeend', `<p>Clause ${i}</p>`);
+ const show = () => st.textContent = `modal=${Math.round(box.scrollTop)} page=${Math.round(scrollY)}`;
+ box.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

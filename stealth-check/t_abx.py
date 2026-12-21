@@ -759,6 +759,10 @@ ALL_CHECKS = [
     "scroll: on dockpanel.html (bigpanel.html's panel at the top and a dock that scrolls on its own, fixed across the "
     "bottom 16vh), a plain `scroll down 3000` exits 0, scrolls the page 3000 px and leaves the panel and the dock at 0, "
     "3 of 3 runs, a fresh load each (#327)",
+    "scroll: a plain `scroll down 600` over a modal that covers the viewport's central half and scrolls, in no fixed box "
+    "and with no scroll lock (absoverlay.html: an `aria-modal` dialog and a box with no role, each in an overlay with "
+    "position:absolute over the first screen, and the `aria-modal` dialog with no overlay), exits 0 and scrolls the "
+    "modal 600 px and the page 0, as main's does, a fresh load each (#327)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3121,6 +3125,22 @@ def check_plain_scroll_layouts():
           f"runs (exits open/scroll, state)={dock}", "abx scroll: the page does not carry a fixed box; #327")
 
 
+def check_plain_scroll_modal():
+    """#327 r2 verifier V327R2-1: on absoverlay.html a modal's box that scrolls covers the viewport's central half,
+    where main's point lies, and no box is position:fixed. A wheel from the overlay around the box, or from the page
+    around a bare `aria-modal` dialog, scrolls the page behind and carries the dialog off screen. At 01820676 the page
+    scrolled 600 px and the modal stayed at 0, 3 of 3 runs of each kind, where main scrolled the modal 600 px
+    (evidence/issues/327-plain-scroll-wheel-point/rf2-coder/repro-main.txt, repro-r2head.txt)."""
+    runs = []
+    for i, kind in enumerate(("aria", "plain", "bare")):
+        o = abx("open", f"{BASE}/absoverlay.html?kind={kind}&tag=absoverlay{i}")
+        sc = abx("scroll", "down", "600")
+        line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("modal=")), "")
+        runs.append((kind, [o.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
+    check(ALL_CHECKS[282], all(ex == [0, 0] and st == {"modal": "600", "page": "0"} for _, ex, st in runs),
+          f"(kind, exits open/scroll, state)={runs}", "abx scroll: main's point over a modal in no fixed box; #327")
+
+
 def check_upload():
     """#8: `abx upload` on upload.html, then in iframes (#161). The page gets the files after a trusted click on the
     input or on the control that opens it, and nothing when abx refuses. Runs after the probe-wide checks: in the button
@@ -3920,6 +3940,8 @@ def run_checks():
     check_plain_scroll()
     # 10r3 a plain `scroll` over a modal, on a quirks page, over a ::before box, and past a fixed dock (#327 r1 verifier)
     check_plain_scroll_layouts()
+    # 10r4 a plain `scroll` over a modal in an overlay with position:absolute, or with no overlay (#327 r2 verifier)
+    check_plain_scroll_modal()
     # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
     check_clipped()
 
