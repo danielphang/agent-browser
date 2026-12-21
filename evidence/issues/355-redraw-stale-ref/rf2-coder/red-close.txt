@@ -1,0 +1,8 @@
+# a ref press whose tab closes (#146) at 33945d4e, the post-press read of the note on the closed tab; found by the full run's close check (integration.txt)
+$ cd abx && uv run pytest -q tests/test_stale_ref.py -k closes
+E           abx.cdp.CDPError: Page.createIsolatedWorld: Session with given id not found.
+E               abx.page.TabClosed: Page.createIsolatedWorld: Session with given id not found.
+abx/page.py:691: TabClosed
+FAILED tests/test_stale_ref.py::test_ref_press_whose_tab_closes_returns_to_the_act
+1 failed, 60 deselected in 0.07s
+exit 1

@@ -1,0 +1,39 @@
+# Mutations of the rf1 fix in abx/abx/page.py, each on a scratch copy of abx/, running tests/test_stale_ref.py (script: mutate.py beside this file)
+
+## M1: check_name refuses on any missing word, no AX name read (r1's rule without its closed-shadow clause)
+replace: if await self.call(backend_id, MISSING_WORDS_JS, {"value": name}) and await self.ax_name(backend_id) != name:
+with:    if await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+FAILED tests/test_stale_ref.py::test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it[hover]
+FAILED tests/test_stale_ref.py::test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it[type]
+3 failed, 44 passed in 0.24s
+exit 1
+
+## M2: the watch is never read after the move
+replace: if name and await self.call(backend_id, CHANGED_JS):
+with:    if False:
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it
+4 failed, 43 passed in 0.26s
+exit 1
+
+## M3: after the move the name is always judged again (the r1 verifier's suggested fix), so a word lost under the pointer refuses
+replace: if name and await self.call(backend_id, CHANGED_JS):
+with:    if name:
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+2 failed, 45 passed in 0.25s
+exit 1
+
+## M4: no name check when click_node starts its watch
+replace:             await self.call(backend_id, WATCH_JS)
+            await self.check_name(backend_id, name)
+with:                await self.call(backend_id, WATCH_JS)
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab[type]
+3 failed, 44 passed in 0.26s
+exit 1
+

@@ -1,0 +1,8 @@
+# branch: tree .
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$TMPDIR/abx-it-355v2 uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py . evidence/issues/355-redraw-stale-ref/r1-verifier/edges_check.py:upload
+ROW upload-twice fresh_snapshot=False e55->e55 first=0 'ok' after-upload-line='- button "Choose File" = "upload.txt" (focused) [e55]' second=1 'error: stale ref, run snapshot (e55 no longer shows "Choose File")'
+ROW upload-twice fresh_snapshot=True e138->e138 first=0 'ok' after-upload-line='- button "Choose File" = "upload.txt" (focused) [e138]' second=1 'error: stale ref, run snapshot (e138 no longer shows "Choose File")'
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355v2/run-20261221-073141
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355v2/run-20261221-073141/transcript.txt
+exit 0

@@ -1,0 +1,10 @@
+# mutation M1 on a full copy of HEAD e7fb0ed4 (git archive): Tab.closed_shadow always returns False
+--- a/../page.orig.py
++++ b/abx/page.py
+-        return any(r.get("shadowRootType") == "closed" for r in _shadow_roots(node))
++        return False
+$ uv run pytest -q
+........................................................................ [ 99%]
+......                                                                   [100%]
+1086 passed in 198.13s (0:03:18)
+exit 0

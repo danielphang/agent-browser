@@ -40,7 +40,13 @@ output before the next one.
 4. Verify: read the act's output (`url=… title=…`, `new tab: …`), then `abx snapshot` (or `abx text`) again.
    Refs name elements of the page your snapshot read. Once a new page loads in the tab, or in the iframe a ref is in
    (a link, `open`, a reload, even of the same URL), they are refused; a script that only changes the address (a
-   filter, a `#section`) keeps them. Take a new snapshot after every navigation.
+   filter, a `#section`) keeps them. A page can also redraw a list or calendar in place after a filter, a sort or
+   Next month, and an old ref can then name a row that shows another item. abx refuses a ref whose element no longer
+   shows the name your snapshot printed for it: `error: stale ref, run snapshot (e12 no longer shows "Product 3")`.
+   Take a new snapshot after every navigation and every redraw. A control whose text changes by itself (a countdown)
+   is refused the same way once it changes: snapshot and act at once, or click its point read off a screenshot.
+   Your own act can change an element's text too: after a `hover` that relabels a button, or a `type` into a field
+   whose name shows its value, take a new snapshot before the next act on that element.
 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
    use `abx wait --text "<something you expect>"` before the snapshot.
    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
@@ -381,7 +387,10 @@ A dialog that a page in a **new tab** shows while it loads (e.g. a link that ope
 closed: you get `page not responding` (exit 3) — hand off as below. So does a page that asks again every time it is
 answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
 
-Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot — take a new one),
+Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot, or with `(… no longer
+shows "…")` the page redrew that element — take a new one; with `(… no longer showed "…" when abx pressed it)` the
+page redrew the element as abx pressed it, so the press went to what it shows now: check the page before you act
+again),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
 these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no tab that opened it is open; …`
 (your next command starts in a new, blank agent window), `error: the tab closed before <command> finished: …` with

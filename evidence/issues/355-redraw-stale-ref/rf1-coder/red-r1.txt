@@ -1,0 +1,28 @@
+# the rf1 test_stale_ref.py run against the r1 branch's abx (commit 95f78591, copied to a scratch tree)
+$ cd <r1 tree>/abx && uv run pytest -q tests/test_stale_ref_rf1.py
+FAILED tests/test_stale_ref_rf1.py::test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it[click]
+FAILED tests/test_stale_ref_rf1.py::test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it[hover]
+FAILED tests/test_stale_ref_rf1.py::test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it[type]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[click]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[hover]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[type]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab[click]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab[hover]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab[type]
+FAILED tests/test_stale_ref_rf1.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it
+10 failed, 37 passed in 0.22s
+# why each fails:
+   6 E         
+   3 E         - stale ref, run snapshot (e6 no longer shows "Cancel 9:20 AM")
+   3 E         + None
+   3 E         At index 0 diff: False != True
+   3 E         Use -v to get more diff
+   3 E       assert 'None' == 'stale ref, r...cel 9:20 AM")'
+   1 E       assert (False, 40, []) == (True, 0, [])
+   1 E       assert (False)
+   3 E       assert Fail('stale ref, run snapshot (e3 no longer shows "Choose File")') is None
+   1 E       AssertionError: assert (False, 39, [...el 10:30 AM']) == (True, 0, [])
+   1 E       AssertionError: assert (False, 45, [...el 10:30 AM']) == (True, 0, [])
+   3 E       AssertionError: Fail('stale ref, run snapshot (e3 no longer shows "Choose File")')
+   1 E       AssertionError: None
+exit 1

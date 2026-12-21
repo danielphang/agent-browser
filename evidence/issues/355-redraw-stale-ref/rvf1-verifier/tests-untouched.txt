@@ -1,0 +1,22 @@
+# tests-untouched for fix wave rvf1, at ad5ddf04 14:59:26
+# 1. wave tests commit b74bbe52: removed or changed lines in abx/tests and stealth-check/t_abx.py
+$ git show b74bbe52 --numstat --format=%h -- abx/tests stealth-check/t_abx.py
+b74bbe52
+
+32	0	abx/tests/test_stale_ref.py
+19	0	stealth-check/t_abx.py
+$ git show b74bbe52 -- abx/tests stealth-check/t_abx.py | grep "^-" | grep -v "^---" | wc -l
+       0
+# 2. branch commits after b74bbe52 touching test files
+$ git log -p --first-parent --no-merges b74bbe52..HEAD -- abx/tests stealth-check/t_abx.py
+(end)
+# 3. merge commits on the branch since origin/main merge base
+$ git log --merges --oneline origin/main..HEAD
+(end)
+$ git rev-parse --short origin/main; git merge-base --is-ancestor origin/main HEAD && echo up-to-date
+17418195
+origin/main is an ancestor of HEAD
+# 4. fixture change in the same commit (outside the rule paths): stealth-check/www/arrival.html
+b74bbe52
+
+7	4	stealth-check/www/arrival.html

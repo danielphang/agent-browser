@@ -1,0 +1,59 @@
+<!doctype html><meta charset=utf-8><title>Big editor</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} #ed{height:300px;overflow:auto;border:1px solid #999}</style>
+<body>
+<h1>Big editor</h1>
+<!-- #355 r1 verifier: a ref whose node holds a long document (a rich-text editor), to time MISSING_WORDS_JS on the
+     page's main thread. The page logs each long task (PerformanceObserver) and the first mousemove and the mousedown
+     after the snapshot, as ms since page start. -->
+<div id=ed contenteditable aria-label="Message body"></div>
+<p id=cost>cost end</p><p id=log>log end</p>
+<script>
+const ed = document.getElementById("ed"), parts = [];
+for (let i = 0; i < 4000; i++) parts.push(`<p>Paragraph <b>${i}</b> of the quoted thread, with <i>some</i> text.</p>`);
+ed.innerHTML = parts.join("");
+const tasks = [];
+let moved = 0, down = 0, armed = false;
+new PerformanceObserver(l => l.getEntries().forEach(e => tasks.push([Math.round(e.startTime), Math.round(e.duration)])))
+  .observe({type: "longtask", buffered: true});
+const write = () => {
+  document.getElementById("log").textContent =
+    `armed=${armed} firstmove=${Math.round(moved)} down=${Math.round(down)} tasks=${JSON.stringify(tasks)} end`;
+};
+window.arm = () => { armed = true; moved = down = 0; };
+document.addEventListener("mousemove", () => { if (!moved) moved = performance.now(); }, true);
+document.addEventListener("mousedown", () => { down = performance.now(); setTimeout(write, 50); }, true);
+setInterval(write, 500);
+</script>
+<script>
+// #355 r1 verifier: abx.page.MISSING_WORDS_JS, copied by the generator, run on #ed (4000 paragraphs) 5 times, timed.
+const MISSING = function (name) {
+  const words = s => (s || '').normalize('NFKC').replace(/\p{Cf}/gu, '').toUpperCase()
+    .match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+  const shown = new Set(), add = s => words(s).forEach(w => shown.add(w));
+  const read = n => {
+    add(n.textContent);
+    add(n.innerText);
+    if (n.nodeType === 3) return;
+    for (const e of [...(n.nodeType === 1 ? [n] : []), ...n.querySelectorAll('*')]) {
+      e.childNodes.forEach(t => t.nodeType === 3 && add(t.data));
+      ['aria-label', 'alt', 'title', 'placeholder', 'aria-placeholder', 'label'].forEach(a => add(e.getAttribute(a)));
+      if (e.matches('input:not([type=hidden]), textarea')) add(e.value);
+      ['::before', '::after'].forEach(p => add(getComputedStyle(e, p).content.match(/"[^"]*"/g)?.join(' ')));
+      if (e.shadowRoot) read(e.shadowRoot);
+    }
+  };
+  read(this);
+  if (this.nodeType === 1) {
+    [...(this.labels || [])].forEach(read);
+    for (const id of (this.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)) {
+      const e = this.getRootNode().getElementById?.(id);
+      if (e) read(e);
+    }
+  }
+  return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
+};
+const times = [];
+for (let i = 0; i < 5; i++) { const t = performance.now(); MISSING.call(ed, "Message body"); times.push(Math.round(performance.now() - t)); }
+document.getElementById("cost").textContent = `cost_ms=${JSON.stringify(times)} elements=${ed.querySelectorAll('*').length} end`;
+</script>
+</body>

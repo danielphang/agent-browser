@@ -256,7 +256,9 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
     run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
+    names = run.state["snapshot"].pop("names")
     assert run.state["snapshot"] == {"targetId": "T1", "doc": 1.0}, "refs printed by --find stay valid"
+    assert "Book Now" in names.values(), "and keep the name of each line --find leaves out (#355)"
     out = "\n".join(run.lines)
     assert len(find(out, "button", "Search")) == 1 and "Book Now" not in out
     assert cli.parser().parse_args(["snapshot"]).find is None

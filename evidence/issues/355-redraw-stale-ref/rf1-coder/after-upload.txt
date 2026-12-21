@@ -1,0 +1,8 @@
+# tree: the fixed branch (the rf1 change with the watch, copied to a scratch tree)
+$ RACE_DELAYS=1800,2000,2100,2200,2300 RACE_N=6 ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$SCRATCH/abx-it-355rf1 uv run --project abx python evidence/issues/355-redraw-stale-ref/rf1-coder/../r1-coder/run_check.py <rf1 tree> evidence/issues/355-redraw-stale-ref/rf1-coder/rf1_check.py:upload
+ROW upload-twice fresh_snapshot=False e55->e55 first=0 'ok' after-upload-line='- button "Choose File" = "upload.txt" [e55]' second=0 'ok'
+ROW upload-twice fresh_snapshot=True e136->e136 first=0 'ok' after-upload-line='- button "Choose File" = "upload.txt" (focused) [e136]' second=0 'ok'
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355rf1/run-20261221-081045
+transcript: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355rf1/run-20261221-081045/transcript.txt
+exit 0

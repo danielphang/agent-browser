@@ -1,0 +1,80 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (narrowed round after fix wave rf2, burn-down loop 5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 355 (body and comments)",
+    "evidence/issues/355-redraw-stale-ref/INTENT.md",
+    "evidence/issues/355-redraw-stale-ref/r2-verifier/verdict.json",
+    "evidence/issues/355-redraw-stale-ref/rf2-coder/verdict.json",
+    "evidence/issues/355-redraw-stale-ref/rf2-coder/tests-untouched.txt",
+    "evidence/issues/355-redraw-stale-ref/rf2-coder/fix-before-test-edit.txt",
+    "evidence/issues/355-redraw-stale-ref/rf2-coder/integration.txt",
+    "evidence/issues/355-redraw-stale-ref/rf2-coder/rf2_checks.py, race_summary.py",
+    "evidence/issues/355-redraw-stale-ref/r2-verifier/hover_check.py, race_over.py, hover-main.txt",
+    "evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py",
+    "git diff 9e081646 a86e6d56 -- abx/abx skills stealth-check/t_abx.py TELLS.md DESIGN-abx.md DECISIONS.md",
+    "abx/abx/page.py (Tab.read, Tab.eval, Tab.call, Tab._object, Tab.click_node, Tab.undoes, Tab.name_now, PRESS_JS, PRESSED_JS)",
+    "abx/tests/test_stale_ref.py (Hovering, the edited test)",
+    "stealth-check/www/arrival.html",
+    "git diff origin/main HEAD -- skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at b88c9afd (code at a86e6d56): 1112 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at b88c9afd, CDP 9345, web 8785, screen locked: 290 PASS, 0 FAIL, 23 not exercised (all lock-forced: launch, prerender, tabs and focus checks), exit 0. Checks 287 to 293 (the issue's redraw checks and rf2's follow, arrival and press-window checks) pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) before every run: screen-state.txt, screen-state-*.txt"
+    },
+    {
+      "name": "tests-untouched: since tests commit 4cb0acf3 no merge commit; only dc5a8740 removes test lines (23 removed, 6 added in test_stale_ref.py) besides dab75310's CONTRACT.md line ruled by the r1 verifier; the dc5a8740 edits are ruled accepted in DECISIONS.md by this verifier ('Ruling: the #355 rf2 coder's two test edits')",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue Done-when on the branch: replace mode refused 3 of 3 with no mousedown; reuse mode refused `no longer shows \"Product 3\"` 3 of 3 with no mousedown; a new snapshot then clicks Product 6 in all 6 loads; calendar old ref refused 3 of 3",
+      "result": "pass",
+      "evidence": "redraw-branch.txt"
+    },
+    {
+      "name": "main-vs-branch, same run (redraw_checks.py: checks 287 to 293) with main's abx (origin/main 17418195, the merge base) and the branch's fixtures: main fails 4 (reuse presses Product 6 with ok 3 of 3, calendar picks the wrong day 3 of 3, arrival presses Product 6 with ok 3 of 3, the press window prints ok 3 of 3) and passes the 3 that pass on the branch; the branch passes all 7",
+      "result": "pass",
+      "evidence": "redraw-main.txt"
+    },
+    {
+      "name": "V355-r2-1 re-check (r2 verifier's hover_check.py on pages/hover.html, 6 relabel timings x 3 loads): the branch presses 18 of 18 with ok and the page logs each, as main does (hover-main.txt, same session)",
+      "result": "pass",
+      "evidence": "hover-branch.txt"
+    },
+    {
+      "name": "V355-r2-2 re-check (r2 verifier's race_over.py, delays 2200 to 2280 ms, 60 loads at b88c9afd): 0 loads pressed another product with ok after a redraw before the mousedown (rf1 head 2 of 60, main 8 of 10); 36 refused, 13 pressed Product 3, 11 pressed Product 6 with the redraw after the mousedown (problem main already has, nit V355-r3-1); counted by rf2-coder/race_summary.py",
+      "result": "pass",
+      "evidence": "race-counts.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V355-r3-1",
+      "severity": "nit",
+      "lens": "correctness (problem main already has; C355-rf2-2)",
+      "location": "abx/abx/page.py Tab.click_node, after top.press",
+      "claim": "Main already has this: a redraw after the mousedown and before the click gets the rewritten row clicked with ok, 11 of 60 race loads at this head (rf2 coder: 7 of 60).",
+      "evidence": "raceover-branch.txt (rows with clicks=filter,Product 6 and down before redrawn); race-counts.txt",
+      "reproduced": true,
+      "fix": "Follow-up issue (proposed in new_issues)."
+    }
+  ],
+  "summary": "Narrowed round on fix wave rf2 (a86e6d56; head b88c9afd). Both r2 blocking findings are fixed. V355-r2-1: on hover.html the branch presses 18 of 18 relabelling buttons, as main does, and on follow.html it presses 6 of 6 (check 291). V355-r2-2: arrival.html is refused 3 of 3 where main presses Product 6 with ok, and the r2 race pressed another product with ok after a pre-mousedown redraw in 0 of 60 loads (rf1 head 2 of 60). The press-window note exits 1 `no longer showed \"Product 3\" when abx pressed it` 3 of 3. The issue's Done-when holds on the branch. Main's abx fails 4 of the same 7 checks, so the branch is no worse than main on any of them. Unit 1112 passed. Integration 290 PASS, 0 FAIL; the 23 not-exercised checks are all forced by the locked screen. C355-rf2-1: the two test edits in dc5a8740 are ruled accepted in DECISIONS.md. Main already has this: a redraw between the mousedown and the click still clicks the rewritten row with ok (V355-r3-1, nit). No new CDP method."
+}

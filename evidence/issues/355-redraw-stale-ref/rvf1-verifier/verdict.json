@@ -1,0 +1,58 @@
+{
+  "stage": "06-verify",
+  "round": 5,
+  "role": "verifier (re-check after review fix wave rvf1, burn-down loop 5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 355 --comments",
+    "evidence/issues/355-redraw-stale-ref/r1-review/verdict.json, navpress_check.py, navpress-main.txt",
+    "evidence/issues/355-redraw-stale-ref/rvf1-coder/verdict.json, navpress-fix.txt, tests-untouched.txt, integration.txt (line count only)",
+    "evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py",
+    "git show b74bbe52 (tests: test_stale_ref.py Leaving, t_abx.py check 294, arrival.html go=1)",
+    "git show 3521837b (abx/abx/page.py: Tab.press held, Tab.undoes, Tab.click_node)",
+    "git diff 3b111335 HEAD -- DECISIONS.md DESIGN-abx.md; REPORT.md lines on R355-r1-1",
+    "abx/abx/page.py (Tab.read, Tab.eval, Tab.call, PRESSED_JS, click_node 1085-1115)",
+    "abx/abx/cli.py (Run.on_dialog)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at ad5ddf04: 1114 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "full integration t_abx.py at ad5ddf04 (CDP 9335, web 8771), screen locked: 291 PASS, 0 FAIL, 23 not exercised, all forced by the locked screen; check 293 (press window), 294 (press window, link loads a new page) and both #146 self-closing-tab checks pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "R355-r1-1 fixed: the reviewer's navpress_check.py at ad5ddf04 exits 1 'stale ref, run snapshot (eN no longer showed \"Product 3\" when abx pressed it)' 3 of 3 loads; the page that loads is Product 6's (the press happened and is reported)",
+      "result": "pass",
+      "evidence": "navpress-branch.txt"
+    },
+    {
+      "name": "main-vs-branch on the finding's reproduction: main's abx (origin/main 17418195, the merge base) with the same fixtures prints ok 3 of 3 and lands on Product 6; the branch reports the press 3 of 3 (navpress-branch.txt)",
+      "result": "pass",
+      "evidence": "navpress-main.txt"
+    },
+    {
+      "name": "main-vs-branch on the fix wave's new path (the read in the hold) on pages that act in the mousedown itself, pages/mdalert.html (an alert) and pages/mdnav.html (a load of a new page), via edge_check.py: branch and main give the same result 3 of 3 each, ok with the alert dismissed and title Clicked, and ok on landed.html?p=md; act times 3.3-4.0 s vs 3.4-4.4 s and 2.2-2.3 s vs 2.3-2.4 s (edge-main.txt)",
+      "result": "pass",
+      "evidence": "edge-branch.txt"
+    },
+    {
+      "name": "tests-untouched for this wave: b74bbe52 removes 0 lines in abx/tests and stealth-check/t_abx.py (32 and 19 added); no commit after it touches them; no merge commits; origin/main 17418195 is an ancestor of HEAD",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) before every Chrome run: screen-state.txt, screen-state-navpress-*.txt, screen-state-edge-*.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "R355-r1-1 is fixed at ad5ddf04. Tab.press now runs the PRESSED_JS read while the button is down, so on the reviewer's page (a press-window redraw on rows whose links load a new page) abx exits 1 with 'no longer showed \"Product 3\" when abx pressed it' 3 of 3, where main prints ok 3 of 3 on the same page and tree fixtures. DECISIONS.md (rf2 choice 7 and the new rvf1 entry), DESIGN-abx.md and REPORT.md now describe the read in the hold and no longer call this case not reproduced. Regression: unit suite 1114 passed; full integration 291 PASS, 0 FAIL, 23 not exercised (screen locked), with checks 293, 294 and #146 passing. The fix wave's own diff: the read in the hold behaves as main does on a mousedown alert and a mousedown page load (3 of 3 each). Tests: added lines only, no ruling needed. The coder's nit C355-rvf1-1 (undoes counts a CDP error on the node as not undoing, changing a bare 'stale ref' to the 'no longer shows' form) is a message change on an act that already exits 1 and presses nothing; no finding. No new CDP method. No new issues."
+}

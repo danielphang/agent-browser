@@ -1,0 +1,92 @@
+# tests-untouched at 33945d4e: tests commit 4cb0acf3; merge commits since: 0
+$ git log --first-parent --no-merges --numstat --format="%h %s" 4cb0acf3..HEAD -- abx/tests stealth-check/t_abx.py
+b250c36b fix(refs): make the last look before a press and its note one call (#355)
+
+33	0	abx/tests/test_stale_ref.py
+2cc60ce9 fix(refs): note what a ref's node shows when the press reaches it (#355)
+
+23	0	abx/tests/test_stale_ref.py
+91d7334e tests for #355 rf2: a redraw after abx's last look and before the press
+
+67	0	abx/tests/test_stale_ref.py
+24	0	stealth-check/t_abx.py
+dc5a8740 fix(refs): tell a hover label from a redraw by moving the pointer back (#355)
+
+6	23	abx/tests/test_stale_ref.py
+dc76f690 tests for #355 rf2: hover labels that undo when the pointer leaves, and a redraw as the pointer arrives
+
+49	0	abx/tests/test_stale_ref.py
+38	0	stealth-check/t_abx.py
+df72521a fix(refs): judge a ref's name by Chrome's own name, and watch it while the pointer moves (#355)
+
+120	0	abx/tests/test_stale_ref.py
+dab75310 fix(refs): refuse a ref whose node no longer shows its snapshot name (#355)
+
+1	1	abx/tests/CONTRACT.md
+2	0	abx/tests/test_snapshot.py
+
+# removed or changed test lines in this round's commits (dc76f690..HEAD); every other rf2 commit adds lines only
+dc76f690 tests for #355 rf2: hover labels that undo when the pointer leaves, and a redraw as the pointer arrives: 0 removed lines
+dc5a8740 fix(refs): tell a hover label from a redraw by moving the pointer back (#355): 22 removed lines (23 in numstat, one of them blank)
+91d7334e tests for #355 rf2: a redraw after abx's last look and before the press: 0 removed lines
+2cc60ce9 fix(refs): note what a ref's node shows when the press reaches it (#355): 0 removed lines
+b250c36b fix(refs): make the last look before a press and its note one call (#355): 0 removed lines
+33945d4e refactor(refs): drop PRESS_JS's arm flag (#355): 0 removed lines
+
+$ git show dc5a8740 -- abx/tests stealth-check/t_abx.py   (the two edits for the verifier after this fix wave to rule; DECISIONS.md, the "#355 rf2" entry, Test lines)
+diff --git a/abx/tests/test_stale_ref.py b/abx/tests/test_stale_ref.py
+index e38ee84f..e6fe83c7 100644
+--- a/abx/tests/test_stale_ref.py
++++ b/abx/tests/test_stale_ref.py
+@@ -481,32 +481,18 @@ def test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it(mon
+ 
+ 
+ class Redrawing(FakeChrome):
+-    """The page runs `redraw` once, right after Chrome handles the first call for which `when(method, params)` holds.
+-    The watch `page.WATCH_JS` keeps on a node (#355) counts the redraw as a change unless it came while Chrome handled
+-    the move that first brought the pointer over that node: in the page, its own task."""
++    """The page runs `redraw` once, right after Chrome handles the first call for which `when(method, params)` holds."""
+ 
+     def __init__(self, when, redraw):
+         super().__init__()
+-        self.when, self.redraw, self.watch = when, redraw, None
++        self.when, self.redraw = when, redraw
+ 
+     async def send(self, method, params=None, *, session_id=None, timeout=None):
+-        params, w = params or {}, self.watch
+-        if w and w["over"]:  # a later call than that move: another task in the page
+-            w["settled"] = True
+-        fn = params.get("functionDeclaration")
+-        watch, changed = getattr(page, "WATCH_JS", 0), getattr(page, "CHANGED_JS", 0)
+-        if fn in (watch, changed):
+-            node = int(params["objectId"].split("|")[1])
+-            self.watch = {"node": node, "over": False, "settled": False, "changed": False} if fn == watch else None
+-            return {"result": {"value": fn == changed and (not w or w["node"] != node or w["changed"])}}
++        params = params or {}
+         answer = await super().send(method, params, session_id=session_id, timeout=timeout)
+-        if w and not w["over"] and mouse_moved(method, params) and self.page.at(params["x"], params["y"]) == w["node"]:
+-            w["over"] = True
+         if self.redraw and self.when(method, params):
+             self.redraw, redraw = None, self.redraw
+             redraw()
+-            if w:
+-                w["changed"] = w["changed"] or not w["over"] or w["settled"]
+         return answer
+ 
+ 
+@@ -556,12 +542,9 @@ def test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_re
+ 
+ @pytest.mark.parametrize("argv", [["click", "{}"], ["hover", "{}"]], ids=lambda a: a[0])
+ def test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer(monkeypatch, tmp_path, argv):
+-    """A "Following" button that reads "Unfollow" once the pointer is on it is the node the snapshot named: it is
+-    pressed (main presses it too)."""
+-    def in_the_button(method, params):
+-        return mouse_moved(method, params) and fake.page.at(params["x"], params["y"]) == button
+-
+-    fake = Redrawing(in_the_button, lambda: redraw(fake.page, {"Following": "Unfollow"}))
++    """A "Following" button that reads "Unfollow" while the pointer is on it, and "Following" again once it leaves, is
++    the node the snapshot named: it is pressed (main presses it too)."""
++    fake = Hovering("Following", "Unfollow", lambda x, y: fake.page.at(x, y) == button)
+     fake.page = Document(LIST, [("heading", "People you follow"), ("button", "Following")], Process())
+     out, state = snapshot(monkeypatch, tmp_path, fake)
+     button = int(ref_to(out, "button", "Following")[1:])

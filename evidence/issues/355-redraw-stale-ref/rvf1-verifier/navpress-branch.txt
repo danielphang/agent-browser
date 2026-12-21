@@ -1,0 +1,9 @@
+# R355-r1-1 reproduction on branch (worktree at ad5ddf04) 15:41:06
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8791 ABX_IT_BASE=$SCRATCH/rvf1v/navpress-branch uv run --project <tree>/abx python <tree>/evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py <tree> <tree>/evidence/issues/355-redraw-stale-ref/r1-review/navpress_check.py:run
+ROW load=0 old=e13 exit=1 out='error: stale ref, run snapshot (e13 no longer showed "Product 3" when abx pressed it)\nscreenshot: $SCRATCH/rvf1v/navpress-branch/run-20261221-154106/home/runs/2026-12-21/154112-click.png' page_after=['ok', 'Landed on Product 6']
+ROW load=1 old=e43 exit=1 out='error: stale ref, run snapshot (e43 no longer showed "Product 3" when abx pressed it)\nscreenshot: $SCRATCH/rvf1v/navpress-branch/run-20261221-154106/home/runs/2026-12-21/154115-click.png' page_after=['ok', 'Landed on Product 6']
+ROW load=2 old=e73 exit=1 out='error: stale ref, run snapshot (e73 no longer showed "Product 3" when abx pressed it)\nscreenshot: $SCRATCH/rvf1v/navpress-branch/run-20261221-154106/home/runs/2026-12-21/154119-click.png' page_after=['ok', 'Landed on Product 6']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: $SCRATCH/rvf1v/navpress-branch/run-20261221-154106
+transcript: $SCRATCH/rvf1v/navpress-branch/run-20261221-154106/transcript.txt
+exit 0

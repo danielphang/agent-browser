@@ -1,0 +1,1305 @@
+$ abx open http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0
+[exit 0] [4.07s] [t0=1797860471.828]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0 title=Boots
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860475.936]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0 · Boots
+- heading "Boots" [e4]
+- checkbox "Waterproof" [e6]
+- StaticText "10 results" [e9]
+- link "Product 1" [e12] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-1
+- link "Product 2" [e15] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-2
+- link "Product 3" [e18] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-3
+- link "Product 4" [e21] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-4
+- link "Product 5" [e24] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-5
+- link "Product 6" [e27] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-6
+- link "Product 7" [e30] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-7
+- link "Product 8" [e33] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-8
+- link "Product 9" [e36] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-9
+- link "Product 10" [e39] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-10
+- StaticText "mode=replace clicks= end" [e42]
+--- stderr
+
+$ abx click e6
+[exit 0] [2.81s] [t0=1797860476.100]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0 title=Boots
+--- stderr
+
+$ abx wait --text '5 results' --timeout 10
+[exit 0] [0.12s] [t0=1797860478.941]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0 title=Boots
+--- stderr
+
+$ abx click e18
+[exit 1] [0.23s] [t0=1797860479.095]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054119-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797860479.359]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=replace clicks=filter end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860479.524]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0 · Boots
+- heading "Boots" [e4]
+- checkbox "Waterproof" (checked, focused) [e6]
+- StaticText "5 results" [e56]
+- link "Product 2" [e55] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-2
+- link "Product 5" [e62] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-5
+- link "Product 6" [e66] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-6
+- link "Product 8" [e70] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-8
+- link "Product 9" [e74] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-9
+- StaticText "mode=replace clicks=filter end" [e76]
+--- stderr
+
+$ abx click e66
+[exit 0] [2.31s] [t0=1797860479.694]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace0#product-6 title=Boots
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860482.037]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=replace clicks=filter,Product 6#product-6 end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1
+[exit 0] [1.15s] [t0=1797860482.189]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1 title=Boots
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860483.376]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1 · Boots
+- heading "Boots" [e81]
+- checkbox "Waterproof" [e83]
+- StaticText "10 results" [e86]
+- link "Product 1" [e89] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-1
+- link "Product 2" [e79] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-2
+- link "Product 3" [e94] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-3
+- link "Product 4" [e97] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-4
+- link "Product 5" [e100] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-5
+- link "Product 6" [e103] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-6
+- link "Product 7" [e106] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-7
+- link "Product 8" [e109] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-8
+- link "Product 9" [e112] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-9
+- link "Product 10" [e115] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-10
+- StaticText "mode=replace clicks= end" [e118]
+--- stderr
+
+$ abx click e83
+[exit 0] [2.46s] [t0=1797860483.533]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1 title=Boots
+--- stderr
+
+$ abx wait --text '5 results' --timeout 10
+[exit 0] [0.12s] [t0=1797860486.027]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1 title=Boots
+--- stderr
+
+$ abx click e94
+[exit 1] [0.23s] [t0=1797860486.184]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054126-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860486.448]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=replace clicks=filter end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860486.599]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1 · Boots
+- heading "Boots" [e81]
+- checkbox "Waterproof" (checked, focused) [e83]
+- StaticText "5 results" [e131]
+- link "Product 2" [e134] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-2
+- link "Product 5" [e138] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-5
+- link "Product 6" [e142] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-6
+- link "Product 8" [e146] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-8
+- link "Product 9" [e150] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-9
+- StaticText "mode=replace clicks=filter end" [e152]
+--- stderr
+
+$ abx click e142
+[exit 0] [2.40s] [t0=1797860486.755]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace1#product-6 title=Boots
+--- stderr
+
+$ abx text
+[exit 0] [0.13s] [t0=1797860489.191]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=replace clicks=filter,Product 6#product-6 end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2
+[exit 0] [1.17s] [t0=1797860489.353]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2 title=Boots
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860490.560]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2 · Boots
+- heading "Boots" [e156]
+- checkbox "Waterproof" [e158]
+- StaticText "10 results" [e161]
+- link "Product 1" [e164] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-1
+- link "Product 2" [e167] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-2
+- link "Product 3" [e170] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-3
+- link "Product 4" [e173] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-4
+- link "Product 5" [e176] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-5
+- link "Product 6" [e179] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-6
+- link "Product 7" [e182] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-7
+- link "Product 8" [e185] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-8
+- link "Product 9" [e188] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-9
+- link "Product 10" [e191] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-10
+- StaticText "mode=replace clicks= end" [e194]
+--- stderr
+
+$ abx click e158
+[exit 0] [2.67s] [t0=1797860490.721]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2 title=Boots
+--- stderr
+
+$ abx wait --text '5 results' --timeout 10
+[exit 0] [0.12s] [t0=1797860493.424]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2 title=Boots
+--- stderr
+
+$ abx click e170
+[exit 1] [0.22s] [t0=1797860493.584]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054133-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860493.837]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=replace clicks=filter end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860493.989]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2 · Boots
+- heading "Boots" [e156]
+- checkbox "Waterproof" (checked, focused) [e158]
+- StaticText "5 results" [e207]
+- link "Product 2" [e210] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-2
+- link "Product 5" [e214] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-5
+- link "Product 6" [e218] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-6
+- link "Product 8" [e222] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-8
+- link "Product 9" [e226] -> http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-9
+- StaticText "mode=replace clicks=filter end" [e228]
+--- stderr
+
+$ abx click e218
+[exit 0] [2.27s] [t0=1797860494.143]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=replace&tag=redrawreplace2#product-6 title=Boots
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860496.452]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=replace clicks=filter,Product 6#product-6 end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0
+[exit 0] [1.16s] [t0=1797860496.607]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0 title=Boots
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860497.803]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0 · Boots
+- heading "Boots" [e232]
+- checkbox "Waterproof" [e234]
+- StaticText "10 results" [e237]
+- link "Product 1" [e240] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-1
+- link "Product 2" [e243] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-2
+- link "Product 3" [e246] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-3
+- link "Product 4" [e249] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-4
+- link "Product 5" [e252] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-5
+- link "Product 6" [e255] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-6
+- link "Product 7" [e258] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-7
+- link "Product 8" [e261] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-8
+- link "Product 9" [e264] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-9
+- link "Product 10" [e267] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-10
+- StaticText "mode=reuse clicks= end" [e270]
+--- stderr
+
+$ abx click e234
+[exit 0] [2.72s] [t0=1797860497.961]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0 title=Boots
+--- stderr
+
+$ abx wait --text '5 results' --timeout 10
+[exit 0] [0.12s] [t0=1797860500.718]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0 title=Boots
+--- stderr
+
+$ abx click e246
+[exit 1] [0.16s] [t0=1797860500.870]
+--- stdout
+error: stale ref, run snapshot (e246 no longer shows "Product 3")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054140-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860501.068]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=reuse clicks=filter end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860501.220]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0 · Boots
+- heading "Boots" [e232]
+- checkbox "Waterproof" (checked, focused) [e234]
+- StaticText "5 results" [e284]
+- link "Product 2" [e240] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-2
+- link "Product 5" [e243] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-5
+- link "Product 6" [e246] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-6
+- link "Product 8" [e249] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-8
+- link "Product 9" [e252] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-9
+- StaticText "mode=reuse clicks=filter end" [e289]
+--- stderr
+
+$ abx click e246
+[exit 0] [2.29s] [t0=1797860501.375]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse0#product-6 title=Boots
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860503.702]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=reuse clicks=filter,Product 6#product-6 end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1
+[exit 0] [1.17s] [t0=1797860503.857]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1 title=Boots
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860505.057]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1 · Boots
+- heading "Boots" [e293]
+- checkbox "Waterproof" [e295]
+- StaticText "10 results" [e298]
+- link "Product 1" [e301] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-1
+- link "Product 2" [e304] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-2
+- link "Product 3" [e307] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-3
+- link "Product 4" [e310] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-4
+- link "Product 5" [e313] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-5
+- link "Product 6" [e316] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-6
+- link "Product 7" [e319] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-7
+- link "Product 8" [e322] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-8
+- link "Product 9" [e325] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-9
+- link "Product 10" [e328] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-10
+- StaticText "mode=reuse clicks= end" [e331]
+--- stderr
+
+$ abx click e295
+[exit 0] [2.51s] [t0=1797860505.209]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1 title=Boots
+--- stderr
+
+$ abx wait --text '5 results' --timeout 10
+[exit 0] [0.12s] [t0=1797860507.754]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1 title=Boots
+--- stderr
+
+$ abx click e307
+[exit 1] [0.16s] [t0=1797860507.906]
+--- stdout
+error: stale ref, run snapshot (e307 no longer shows "Product 3")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054148-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860508.102]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=reuse clicks=filter end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860508.253]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1 · Boots
+- heading "Boots" [e293]
+- checkbox "Waterproof" (checked, focused) [e295]
+- StaticText "5 results" [e345]
+- link "Product 2" [e301] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-2
+- link "Product 5" [e304] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-5
+- link "Product 6" [e307] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-6
+- link "Product 8" [e310] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-8
+- link "Product 9" [e313] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-9
+- StaticText "mode=reuse clicks=filter end" [e350]
+--- stderr
+
+$ abx click e307
+[exit 0] [2.30s] [t0=1797860508.406]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse1#product-6 title=Boots
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860510.738]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=reuse clicks=filter,Product 6#product-6 end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2
+[exit 0] [1.16s] [t0=1797860510.891]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2 title=Boots
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860512.091]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2 · Boots
+- heading "Boots" [e354]
+- checkbox "Waterproof" [e356]
+- StaticText "10 results" [e359]
+- link "Product 1" [e362] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-1
+- link "Product 2" [e365] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-2
+- link "Product 3" [e368] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-3
+- link "Product 4" [e371] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-4
+- link "Product 5" [e374] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-5
+- link "Product 6" [e377] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-6
+- link "Product 7" [e380] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-7
+- link "Product 8" [e383] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-8
+- link "Product 9" [e386] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-9
+- link "Product 10" [e389] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-10
+- StaticText "mode=reuse clicks= end" [e392]
+--- stderr
+
+$ abx click e356
+[exit 0] [2.46s] [t0=1797860512.250]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2 title=Boots
+--- stderr
+
+$ abx wait --text '5 results' --timeout 10
+[exit 0] [0.12s] [t0=1797860514.743]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2 title=Boots
+--- stderr
+
+$ abx click e368
+[exit 1] [0.16s] [t0=1797860514.897]
+--- stdout
+error: stale ref, run snapshot (e368 no longer shows "Product 3")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054155-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860515.094]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=reuse clicks=filter end
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860515.244]
+--- stdout
+ok
+http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2 · Boots
+- heading "Boots" [e354]
+- checkbox "Waterproof" (checked, focused) [e356]
+- StaticText "5 results" [e406]
+- link "Product 2" [e362] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-2
+- link "Product 5" [e365] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-5
+- link "Product 6" [e368] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-6
+- link "Product 8" [e371] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-8
+- link "Product 9" [e374] -> http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-9
+- StaticText "mode=reuse clicks=filter end" [e411]
+--- stderr
+
+$ abx click e368
+[exit 0] [2.45s] [t0=1797860515.397]
+--- stdout
+ok
+url=http://127.0.0.1:8781/rerender.html?mode=reuse&tag=redrawreuse2#product-6 title=Boots
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860517.879]
+--- stdout
+ok
+Boots
+ Waterproof
+
+5 results
+
+Product 2
+Product 5
+Product 6
+Product 8
+Product 9
+
+mode=reuse clicks=filter,Product 6#product-6 end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/calendar.html?tag=redrawcal0
+[exit 0] [1.17s] [t0=1797860518.035]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal0 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860519.240]
+--- stdout
+ok
+http://127.0.0.1:8781/calendar.html?tag=redrawcal0 · Book a stay
+- heading "Book a stay" [e418]
+- textbox "Check-in – Check-out" (readonly) [e413]
+- StaticText "checkin= checkout=" [e423]
+- StaticText "clicks= views=2026-12 end" [e425]
+--- stderr
+
+$ abx click e413
+[exit 0] [2.15s] [t0=1797860519.399]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal0 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860521.582]
+--- stdout
+ok
+http://127.0.0.1:8781/calendar.html?tag=redrawcal0 · Book a stay
+- heading "Book a stay" [e418]
+- textbox "Check-in – Check-out" (readonly, focused) [e413]
+- dialog "Choose dates" [e428]
+  - button "Previous month" (disabled) [e429]
+  - button "Next month" [e430]
+  - heading "December 2026" [e432]
+  - gridcell "" [e448]
+  - gridcell "" [e451]
+  - gridcell "Not available Tuesday, December 1st, 2026" [e454]
+    - button "Not available Tuesday, December 1st, 2026" (disabled) [e455]
+  - gridcell "Not available Wednesday, December 2nd, 2026" [e457]
+    - button "Not available Wednesday, December 2nd, 2026" (disabled) [e458]
+  - gridcell "Not available Thursday, December 3rd, 2026" [e460]
+    - button "Not available Thursday, December 3rd, 2026" (disabled) [e461]
+  - gridcell "Not available Friday, December 4th, 2026" [e463]
+    - button "Not available Friday, December 4th, 2026" (disabled) [e464]
+  - gridcell "Not available Saturday, December 5th, 2026" [e466]
+    - button "Not available Saturday, December 5th, 2026" (disabled) [e467]
+  - gridcell "Not available Sunday, December 6th, 2026" [e470]
+    - button "Not available Sunday, December 6th, 2026" (disabled) [e471]
+  - gridcell "Not available Monday, December 7th, 2026" [e473]
+    - button "Not available Monday, December 7th, 2026" (disabled) [e474]
+  - gridcell "Not available Tuesday, December 8th, 2026" [e476]
+    - button "Not available Tuesday, December 8th, 2026" (disabled) [e477]
+  - gridcell "Not available Wednesday, December 9th, 2026" [e479]
+    - button "Not available Wednesday, December 9th, 2026" (disabled) [e480]
+  - gridcell "Not available Thursday, December 10th, 2026" [e482]
+    - button "Not available Thursday, December 10th, 2026" (disabled) [e483]
+  - gridcell "Not available Friday, December 11th, 2026" [e485]
+    - button "Not available Friday, December 11th, 2026" (disabled) [e486]
+  - gridcell "Not available Saturday, December 12th, 2026" [e488]
+    - button "Not available Saturday, December 12th, 2026" (disabled) [e489]
+  - gridcell "Not available Sunday, December 13th, 2026" [e492]
+    - button "Not available Sunday, December 13th, 2026" (disabled) [e493]
+  - gridcell "Not available Monday, December 14th, 2026" [e495]
+    - button "Not available Monday, December 14th, 2026" (disabled) [e496]
+  - gridcell "Not available Tuesday, December 15th, 2026" [e498]
+    - button "Not available Tuesday, December 15th, 2026" (disabled) [e499]
+  - gridcell "Not available Wednesday, December 16th, 2026" [e501]
+    - button "Not available Wednesday, December 16th, 2026" (disabled) [e502]
+  - gridcell "Not available Thursday, December 17th, 2026" [e504]
+    - button "Not available Thursday, December 17th, 2026" (disabled) [e505]
+  - gridcell "Choose Friday, December 18th, 2026" [e507]
+    - button "Choose Friday, December 18th, 2026" [e508]
+  - gridcell "Choose Saturday, December 19th, 2026" [e510]
+    - button "Choose Saturday, December 19th, 2026" [e511]
+  - gridcell "Choose Sunday, December 20th, 2026" [e514]
+    - button "Choose Sunday, December 20th, 2026" [e515]
+  - gridcell "Choose Monday, December 21st, 2026" [e517]
+    - button "Choose Monday, December 21st, 2026" [e518]
+  - gridcell "Choose Tuesday, December 22nd, 2026" [e520]
+    - button "Choose Tuesday, December 22nd, 2026" [e521]
+  - gridcell "Choose Wednesday, December 23rd, 2026" [e523]
+    - button "Choose Wednesday, December 23rd, 2026" [e524]
+  - gridcell "Choose Thursday, December 24th, 2026" [e526]
+    - button "Choose Thursday, December 24th, 2026" [e527]
+  - gridcell "Choose Friday, December 25th, 2026" [e529]
+    - button "Choose Friday, December 25th, 2026" [e530]
+  - gridcell "Choose Saturday, December 26th, 2026" [e532]
+    - button "Choose Saturday, December 26th, 2026" [e533]
+  - gridcell "Choose Sunday, December 27th, 2026" [e536]
+    - button "Choose Sunday, December 27th, 2026" [e537]
+  - gridcell "Choose Monday, December 28th, 2026" [e539]
+    - button "Choose Monday, December 28th, 2026" [e540]
+  - gridcell "Choose Tuesday, December 29th, 2026" [e542]
+    - button "Choose Tuesday, December 29th, 2026" [e543]
+  - gridcell "Choose Wednesday, December 30th, 2026" [e545]
+    - button "Choose Wednesday, December 30th, 2026" [e546]
+  - gridcell "Choose Thursday, December 31st, 2026" [e548]
+    - button "Choose Thursday, December 31st, 2026" [e549]
+  - gridcell "" [e551]
+  - gridcell "" [e554]
+  - heading "January 2027" [e434]
+  - gridcell "" [e583]
+  - gridcell "" [e586]
+  - gridcell "" [e589]
+  - gridcell "" [e592]
+  - gridcell "" [e595]
+  - gridcell "Choose Friday, January 1st, 2027" [e598]
+    - button "Choose Friday, January 1st, 2027" [e599]
+  - gridcell "Choose Saturday, January 2nd, 2027" [e601]
+    - button "Choose Saturday, January 2nd, 2027" [e602]
+  - gridcell "Choose Sunday, January 3rd, 2027" [e605]
+    - button "Choose Sunday, January 3rd, 2027" [e606]
+  - gridcell "Choose Monday, January 4th, 2027" [e608]
+    - button "Choose Monday, January 4th, 2027" [e609]
+  - gridcell "Choose Tuesday, January 5th, 2027" [e611]
+    - button "Choose Tuesday, January 5th, 2027" [e612]
+  - gridcell "Choose Wednesday, January 6th, 2027" [e614]
+    - button "Choose Wednesday, January 6th, 2027" [e615]
+  - gridcell "Choose Thursday, January 7th, 2027" [e617]
+    - button "Choose Thursday, January 7th, 2027" [e618]
+  - gridcell "Choose Friday, January 8th, 2027" [e620]
+    - button "Choose Friday, January 8th, 2027" [e621]
+  - gridcell "Choose Saturday, January 9th, 2027" [e623]
+    - button "Choose Saturday, January 9th, 2027" [e624]
+  - gridcell "Choose Sunday, January 10th, 2027" [e627]
+    - button "Choose Sunday, January 10th, 2027" [e628]
+  - gridcell "Choose Monday, January 11th, 2027" [e630]
+    - button "Choose Monday, January 11th, 2027" [e631]
+  - gridcell "Choose Tuesday, January 12th, 2027" [e633]
+    - button "Choose Tuesday, January 12th, 2027" [e634]
+  - gridcell "Choose Wednesday, January 13th, 2027" [e636]
+    - button "Choose Wednesday, January 13th, 2027" [e637]
+  - gridcell "Choose Thursday, January 14th, 2027" [e639]
+    - button "Choose Thursday, January 14th, 2027" [e640]
+  - gridcell "Choose Friday, January 15th, 2027" [e642]
+    - button "Choose Friday, January 15th, 2027" [e643]
+  - gridcell "Choose Saturday, January 16th, 2027" [e645]
+    - button "Choose Saturday, January 16th, 2027" [e646]
+  - gridcell "Choose Sunday, January 17th, 2027" [e649]
+    - button "Choose Sunday, January 17th, 2027" [e650]
+  - gridcell "Choose Monday, January 18th, 2027" [e652]
+    - button "Choose Monday, January 18th, 2027" [e653]
+  - gridcell "Choose Tuesday, January 19th, 2027" [e655]
+    - button "Choose Tuesday, January 19th, 2027" [e656]
+  - gridcell "Choose Wednesday, January 20th, 2027" [e658]
+    - button "Choose Wednesday, January 20th, 2027" [e659]
+  - gridcell "Choose Thursday, January 21st, 2027" [e661]
+    - button "Choose Thursday, January 21st, 2027" [e662]
+  - gridcell "Choose Friday, January 22nd, 2027" [e664]
+    - button "Choose Friday, January 22nd, 2027" [e665]
+  - gridcell "Choose Saturday, January 23rd, 2027" [e667]
+    - button "Choose Saturday, January 23rd, 2027" [e668]
+  - gridcell "Choose Sunday, January 24th, 2027" [e671]
+    - button "Choose Sunday, January 24th, 2027" [e672]
+  - gridcell "Choose Monday, January 25th, 2027" [e674]
+    - button "Choose Monday, January 25th, 2027" [e675]
+  - gridcell "Choose Tuesday, January 26th, 2027" [e677]
+    - button "Choose Tuesday, January 26th, 2027" [e678]
+  - gridcell "Choose Wednesday, January 27th, 2027" [e680]
+    - button "Choose Wednesday, January 27th, 2027" [e681]
+  - gridcell "Choose Thursday, January 28th, 2027" [e683]
+    - button "Choose Thursday, January 28th, 2027" [e684]
+  - gridcell "Choose Friday, January 29th, 2027" [e686]
+    - button "Choose Friday, January 29th, 2027" [e687]
+  - gridcell "Choose Saturday, January 30th, 2027" [e689]
+    - button "Choose Saturday, January 30th, 2027" [e690]
+  - gridcell "Choose Sunday, January 31st, 2027" [e693]
+    - button "Choose Sunday, January 31st, 2027" [e694]
+  - gridcell "" [e696]
+  - gridcell "" [e699]
+  - gridcell "" [e702]
+  - gridcell "" [e705]
+  - gridcell "" [e708]
+  - gridcell "" [e711]
+- StaticText "checkin= checkout=" [e423]
+- StaticText "clicks=field views=2026-12 end" [e720]
+--- stderr
+
+$ abx click e430
+[exit 0] [2.41s] [t0=1797860521.745]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal0 title=Book a stay
+--- stderr
+
+$ abx click e653
+[exit 1] [0.16s] [t0=1797860524.192]
+--- stdout
+error: stale ref, run snapshot (e653 no longer shows "Choose Monday, January 18th, 2027")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054204-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860524.387]
+--- stdout
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin= checkout=
+
+clicks=field,next views=2026-12,2027-01:next end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/calendar.html?tag=redrawcal1
+[exit 0] [1.16s] [t0=1797860524.537]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal1 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797860525.735]
+--- stdout
+ok
+http://127.0.0.1:8781/calendar.html?tag=redrawcal1 · Book a stay
+- heading "Book a stay" [e727]
+- textbox "Check-in – Check-out" (readonly) [e723]
+- StaticText "checkin= checkout=" [e732]
+- StaticText "clicks= views=2026-12 end" [e734]
+--- stderr
+
+$ abx click e723
+[exit 0] [2.23s] [t0=1797860525.891]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal1 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860528.151]
+--- stdout
+ok
+http://127.0.0.1:8781/calendar.html?tag=redrawcal1 · Book a stay
+- heading "Book a stay" [e727]
+- textbox "Check-in – Check-out" (readonly, focused) [e723]
+- dialog "Choose dates" [e737]
+  - button "Previous month" (disabled) [e738]
+  - button "Next month" [e739]
+  - heading "December 2026" [e741]
+  - gridcell "" [e757]
+  - gridcell "" [e760]
+  - gridcell "Not available Tuesday, December 1st, 2026" [e763]
+    - button "Not available Tuesday, December 1st, 2026" (disabled) [e764]
+  - gridcell "Not available Wednesday, December 2nd, 2026" [e766]
+    - button "Not available Wednesday, December 2nd, 2026" (disabled) [e767]
+  - gridcell "Not available Thursday, December 3rd, 2026" [e769]
+    - button "Not available Thursday, December 3rd, 2026" (disabled) [e770]
+  - gridcell "Not available Friday, December 4th, 2026" [e772]
+    - button "Not available Friday, December 4th, 2026" (disabled) [e773]
+  - gridcell "Not available Saturday, December 5th, 2026" [e775]
+    - button "Not available Saturday, December 5th, 2026" (disabled) [e776]
+  - gridcell "Not available Sunday, December 6th, 2026" [e779]
+    - button "Not available Sunday, December 6th, 2026" (disabled) [e780]
+  - gridcell "Not available Monday, December 7th, 2026" [e782]
+    - button "Not available Monday, December 7th, 2026" (disabled) [e783]
+  - gridcell "Not available Tuesday, December 8th, 2026" [e785]
+    - button "Not available Tuesday, December 8th, 2026" (disabled) [e786]
+  - gridcell "Not available Wednesday, December 9th, 2026" [e788]
+    - button "Not available Wednesday, December 9th, 2026" (disabled) [e789]
+  - gridcell "Not available Thursday, December 10th, 2026" [e791]
+    - button "Not available Thursday, December 10th, 2026" (disabled) [e792]
+  - gridcell "Not available Friday, December 11th, 2026" [e794]
+    - button "Not available Friday, December 11th, 2026" (disabled) [e795]
+  - gridcell "Not available Saturday, December 12th, 2026" [e797]
+    - button "Not available Saturday, December 12th, 2026" (disabled) [e798]
+  - gridcell "Not available Sunday, December 13th, 2026" [e801]
+    - button "Not available Sunday, December 13th, 2026" (disabled) [e802]
+  - gridcell "Not available Monday, December 14th, 2026" [e804]
+    - button "Not available Monday, December 14th, 2026" (disabled) [e805]
+  - gridcell "Not available Tuesday, December 15th, 2026" [e807]
+    - button "Not available Tuesday, December 15th, 2026" (disabled) [e808]
+  - gridcell "Not available Wednesday, December 16th, 2026" [e810]
+    - button "Not available Wednesday, December 16th, 2026" (disabled) [e811]
+  - gridcell "Not available Thursday, December 17th, 2026" [e813]
+    - button "Not available Thursday, December 17th, 2026" (disabled) [e814]
+  - gridcell "Choose Friday, December 18th, 2026" [e816]
+    - button "Choose Friday, December 18th, 2026" [e817]
+  - gridcell "Choose Saturday, December 19th, 2026" [e819]
+    - button "Choose Saturday, December 19th, 2026" [e820]
+  - gridcell "Choose Sunday, December 20th, 2026" [e823]
+    - button "Choose Sunday, December 20th, 2026" [e824]
+  - gridcell "Choose Monday, December 21st, 2026" [e826]
+    - button "Choose Monday, December 21st, 2026" [e827]
+  - gridcell "Choose Tuesday, December 22nd, 2026" [e829]
+    - button "Choose Tuesday, December 22nd, 2026" [e830]
+  - gridcell "Choose Wednesday, December 23rd, 2026" [e832]
+    - button "Choose Wednesday, December 23rd, 2026" [e833]
+  - gridcell "Choose Thursday, December 24th, 2026" [e835]
+    - button "Choose Thursday, December 24th, 2026" [e836]
+  - gridcell "Choose Friday, December 25th, 2026" [e838]
+    - button "Choose Friday, December 25th, 2026" [e839]
+  - gridcell "Choose Saturday, December 26th, 2026" [e841]
+    - button "Choose Saturday, December 26th, 2026" [e842]
+  - gridcell "Choose Sunday, December 27th, 2026" [e845]
+    - button "Choose Sunday, December 27th, 2026" [e846]
+  - gridcell "Choose Monday, December 28th, 2026" [e848]
+    - button "Choose Monday, December 28th, 2026" [e849]
+  - gridcell "Choose Tuesday, December 29th, 2026" [e851]
+    - button "Choose Tuesday, December 29th, 2026" [e852]
+  - gridcell "Choose Wednesday, December 30th, 2026" [e854]
+    - button "Choose Wednesday, December 30th, 2026" [e855]
+  - gridcell "Choose Thursday, December 31st, 2026" [e857]
+    - button "Choose Thursday, December 31st, 2026" [e858]
+  - gridcell "" [e860]
+  - gridcell "" [e863]
+  - heading "January 2027" [e743]
+  - gridcell "" [e892]
+  - gridcell "" [e895]
+  - gridcell "" [e898]
+  - gridcell "" [e901]
+  - gridcell "" [e904]
+  - gridcell "Choose Friday, January 1st, 2027" [e907]
+    - button "Choose Friday, January 1st, 2027" [e908]
+  - gridcell "Choose Saturday, January 2nd, 2027" [e910]
+    - button "Choose Saturday, January 2nd, 2027" [e911]
+  - gridcell "Choose Sunday, January 3rd, 2027" [e914]
+    - button "Choose Sunday, January 3rd, 2027" [e915]
+  - gridcell "Choose Monday, January 4th, 2027" [e917]
+    - button "Choose Monday, January 4th, 2027" [e918]
+  - gridcell "Choose Tuesday, January 5th, 2027" [e920]
+    - button "Choose Tuesday, January 5th, 2027" [e921]
+  - gridcell "Choose Wednesday, January 6th, 2027" [e923]
+    - button "Choose Wednesday, January 6th, 2027" [e924]
+  - gridcell "Choose Thursday, January 7th, 2027" [e926]
+    - button "Choose Thursday, January 7th, 2027" [e927]
+  - gridcell "Choose Friday, January 8th, 2027" [e929]
+    - button "Choose Friday, January 8th, 2027" [e930]
+  - gridcell "Choose Saturday, January 9th, 2027" [e932]
+    - button "Choose Saturday, January 9th, 2027" [e933]
+  - gridcell "Choose Sunday, January 10th, 2027" [e936]
+    - button "Choose Sunday, January 10th, 2027" [e937]
+  - gridcell "Choose Monday, January 11th, 2027" [e939]
+    - button "Choose Monday, January 11th, 2027" [e940]
+  - gridcell "Choose Tuesday, January 12th, 2027" [e942]
+    - button "Choose Tuesday, January 12th, 2027" [e943]
+  - gridcell "Choose Wednesday, January 13th, 2027" [e945]
+    - button "Choose Wednesday, January 13th, 2027" [e946]
+  - gridcell "Choose Thursday, January 14th, 2027" [e948]
+    - button "Choose Thursday, January 14th, 2027" [e949]
+  - gridcell "Choose Friday, January 15th, 2027" [e951]
+    - button "Choose Friday, January 15th, 2027" [e952]
+  - gridcell "Choose Saturday, January 16th, 2027" [e954]
+    - button "Choose Saturday, January 16th, 2027" [e955]
+  - gridcell "Choose Sunday, January 17th, 2027" [e958]
+    - button "Choose Sunday, January 17th, 2027" [e959]
+  - gridcell "Choose Monday, January 18th, 2027" [e961]
+    - button "Choose Monday, January 18th, 2027" [e962]
+  - gridcell "Choose Tuesday, January 19th, 2027" [e964]
+    - button "Choose Tuesday, January 19th, 2027" [e965]
+  - gridcell "Choose Wednesday, January 20th, 2027" [e967]
+    - button "Choose Wednesday, January 20th, 2027" [e968]
+  - gridcell "Choose Thursday, January 21st, 2027" [e970]
+    - button "Choose Thursday, January 21st, 2027" [e971]
+  - gridcell "Choose Friday, January 22nd, 2027" [e973]
+    - button "Choose Friday, January 22nd, 2027" [e974]
+  - gridcell "Choose Saturday, January 23rd, 2027" [e976]
+    - button "Choose Saturday, January 23rd, 2027" [e977]
+  - gridcell "Choose Sunday, January 24th, 2027" [e980]
+    - button "Choose Sunday, January 24th, 2027" [e981]
+  - gridcell "Choose Monday, January 25th, 2027" [e983]
+    - button "Choose Monday, January 25th, 2027" [e984]
+  - gridcell "Choose Tuesday, January 26th, 2027" [e986]
+    - button "Choose Tuesday, January 26th, 2027" [e987]
+  - gridcell "Choose Wednesday, January 27th, 2027" [e989]
+    - button "Choose Wednesday, January 27th, 2027" [e990]
+  - gridcell "Choose Thursday, January 28th, 2027" [e992]
+    - button "Choose Thursday, January 28th, 2027" [e993]
+  - gridcell "Choose Friday, January 29th, 2027" [e995]
+    - button "Choose Friday, January 29th, 2027" [e996]
+  - gridcell "Choose Saturday, January 30th, 2027" [e998]
+    - button "Choose Saturday, January 30th, 2027" [e999]
+  - gridcell "Choose Sunday, January 31st, 2027" [e1002]
+    - button "Choose Sunday, January 31st, 2027" [e1003]
+  - gridcell "" [e1005]
+  - gridcell "" [e1008]
+  - gridcell "" [e1011]
+  - gridcell "" [e1014]
+  - gridcell "" [e1017]
+  - gridcell "" [e1020]
+- StaticText "checkin= checkout=" [e732]
+- StaticText "clicks=field views=2026-12 end" [e1029]
+--- stderr
+
+$ abx click e739
+[exit 0] [2.47s] [t0=1797860528.316]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal1 title=Book a stay
+--- stderr
+
+$ abx click e962
+[exit 1] [0.16s] [t0=1797860530.817]
+--- stdout
+error: stale ref, run snapshot (e962 no longer shows "Choose Monday, January 18th, 2027")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054210-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860531.013]
+--- stdout
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin= checkout=
+
+clicks=field,next views=2026-12,2027-01:next end
+--- stderr
+
+$ abx open http://127.0.0.1:8781/calendar.html?tag=redrawcal2
+[exit 0] [1.16s] [t0=1797860531.162]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal2 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860532.357]
+--- stdout
+ok
+http://127.0.0.1:8781/calendar.html?tag=redrawcal2 · Book a stay
+- heading "Book a stay" [e1036]
+- textbox "Check-in – Check-out" (readonly) [e1032]
+- StaticText "checkin= checkout=" [e1041]
+- StaticText "clicks= views=2026-12 end" [e1043]
+--- stderr
+
+$ abx click e1032
+[exit 0] [2.15s] [t0=1797860532.519]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal2 title=Book a stay
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797860534.704]
+--- stdout
+ok
+http://127.0.0.1:8781/calendar.html?tag=redrawcal2 · Book a stay
+- heading "Book a stay" [e1036]
+- textbox "Check-in – Check-out" (readonly, focused) [e1032]
+- dialog "Choose dates" [e1046]
+  - button "Previous month" (disabled) [e1047]
+  - button "Next month" [e1048]
+  - heading "December 2026" [e1050]
+  - gridcell "" [e1066]
+  - gridcell "" [e1069]
+  - gridcell "Not available Tuesday, December 1st, 2026" [e1072]
+    - button "Not available Tuesday, December 1st, 2026" (disabled) [e1073]
+  - gridcell "Not available Wednesday, December 2nd, 2026" [e1075]
+    - button "Not available Wednesday, December 2nd, 2026" (disabled) [e1076]
+  - gridcell "Not available Thursday, December 3rd, 2026" [e1078]
+    - button "Not available Thursday, December 3rd, 2026" (disabled) [e1079]
+  - gridcell "Not available Friday, December 4th, 2026" [e1081]
+    - button "Not available Friday, December 4th, 2026" (disabled) [e1082]
+  - gridcell "Not available Saturday, December 5th, 2026" [e1084]
+    - button "Not available Saturday, December 5th, 2026" (disabled) [e1085]
+  - gridcell "Not available Sunday, December 6th, 2026" [e1088]
+    - button "Not available Sunday, December 6th, 2026" (disabled) [e1089]
+  - gridcell "Not available Monday, December 7th, 2026" [e1091]
+    - button "Not available Monday, December 7th, 2026" (disabled) [e1092]
+  - gridcell "Not available Tuesday, December 8th, 2026" [e1094]
+    - button "Not available Tuesday, December 8th, 2026" (disabled) [e1095]
+  - gridcell "Not available Wednesday, December 9th, 2026" [e1097]
+    - button "Not available Wednesday, December 9th, 2026" (disabled) [e1098]
+  - gridcell "Not available Thursday, December 10th, 2026" [e1100]
+    - button "Not available Thursday, December 10th, 2026" (disabled) [e1101]
+  - gridcell "Not available Friday, December 11th, 2026" [e1103]
+    - button "Not available Friday, December 11th, 2026" (disabled) [e1104]
+  - gridcell "Not available Saturday, December 12th, 2026" [e1106]
+    - button "Not available Saturday, December 12th, 2026" (disabled) [e1107]
+  - gridcell "Not available Sunday, December 13th, 2026" [e1110]
+    - button "Not available Sunday, December 13th, 2026" (disabled) [e1111]
+  - gridcell "Not available Monday, December 14th, 2026" [e1113]
+    - button "Not available Monday, December 14th, 2026" (disabled) [e1114]
+  - gridcell "Not available Tuesday, December 15th, 2026" [e1116]
+    - button "Not available Tuesday, December 15th, 2026" (disabled) [e1117]
+  - gridcell "Not available Wednesday, December 16th, 2026" [e1119]
+    - button "Not available Wednesday, December 16th, 2026" (disabled) [e1120]
+  - gridcell "Not available Thursday, December 17th, 2026" [e1122]
+    - button "Not available Thursday, December 17th, 2026" (disabled) [e1123]
+  - gridcell "Choose Friday, December 18th, 2026" [e1125]
+    - button "Choose Friday, December 18th, 2026" [e1126]
+  - gridcell "Choose Saturday, December 19th, 2026" [e1128]
+    - button "Choose Saturday, December 19th, 2026" [e1129]
+  - gridcell "Choose Sunday, December 20th, 2026" [e1132]
+    - button "Choose Sunday, December 20th, 2026" [e1133]
+  - gridcell "Choose Monday, December 21st, 2026" [e1135]
+    - button "Choose Monday, December 21st, 2026" [e1136]
+  - gridcell "Choose Tuesday, December 22nd, 2026" [e1138]
+    - button "Choose Tuesday, December 22nd, 2026" [e1139]
+  - gridcell "Choose Wednesday, December 23rd, 2026" [e1141]
+    - button "Choose Wednesday, December 23rd, 2026" [e1142]
+  - gridcell "Choose Thursday, December 24th, 2026" [e1144]
+    - button "Choose Thursday, December 24th, 2026" [e1145]
+  - gridcell "Choose Friday, December 25th, 2026" [e1147]
+    - button "Choose Friday, December 25th, 2026" [e1148]
+  - gridcell "Choose Saturday, December 26th, 2026" [e1150]
+    - button "Choose Saturday, December 26th, 2026" [e1151]
+  - gridcell "Choose Sunday, December 27th, 2026" [e1154]
+    - button "Choose Sunday, December 27th, 2026" [e1155]
+  - gridcell "Choose Monday, December 28th, 2026" [e1157]
+    - button "Choose Monday, December 28th, 2026" [e1158]
+  - gridcell "Choose Tuesday, December 29th, 2026" [e1160]
+    - button "Choose Tuesday, December 29th, 2026" [e1161]
+  - gridcell "Choose Wednesday, December 30th, 2026" [e1163]
+    - button "Choose Wednesday, December 30th, 2026" [e1164]
+  - gridcell "Choose Thursday, December 31st, 2026" [e1166]
+    - button "Choose Thursday, December 31st, 2026" [e1167]
+  - gridcell "" [e1169]
+  - gridcell "" [e1172]
+  - heading "January 2027" [e1052]
+  - gridcell "" [e1201]
+  - gridcell "" [e1204]
+  - gridcell "" [e1207]
+  - gridcell "" [e1210]
+  - gridcell "" [e1213]
+  - gridcell "Choose Friday, January 1st, 2027" [e1216]
+    - button "Choose Friday, January 1st, 2027" [e1217]
+  - gridcell "Choose Saturday, January 2nd, 2027" [e1219]
+    - button "Choose Saturday, January 2nd, 2027" [e1220]
+  - gridcell "Choose Sunday, January 3rd, 2027" [e1223]
+    - button "Choose Sunday, January 3rd, 2027" [e1224]
+  - gridcell "Choose Monday, January 4th, 2027" [e1226]
+    - button "Choose Monday, January 4th, 2027" [e1227]
+  - gridcell "Choose Tuesday, January 5th, 2027" [e1229]
+    - button "Choose Tuesday, January 5th, 2027" [e1230]
+  - gridcell "Choose Wednesday, January 6th, 2027" [e1232]
+    - button "Choose Wednesday, January 6th, 2027" [e1233]
+  - gridcell "Choose Thursday, January 7th, 2027" [e1235]
+    - button "Choose Thursday, January 7th, 2027" [e1236]
+  - gridcell "Choose Friday, January 8th, 2027" [e1238]
+    - button "Choose Friday, January 8th, 2027" [e1239]
+  - gridcell "Choose Saturday, January 9th, 2027" [e1241]
+    - button "Choose Saturday, January 9th, 2027" [e1242]
+  - gridcell "Choose Sunday, January 10th, 2027" [e1245]
+    - button "Choose Sunday, January 10th, 2027" [e1246]
+  - gridcell "Choose Monday, January 11th, 2027" [e1248]
+    - button "Choose Monday, January 11th, 2027" [e1249]
+  - gridcell "Choose Tuesday, January 12th, 2027" [e1251]
+    - button "Choose Tuesday, January 12th, 2027" [e1252]
+  - gridcell "Choose Wednesday, January 13th, 2027" [e1254]
+    - button "Choose Wednesday, January 13th, 2027" [e1255]
+  - gridcell "Choose Thursday, January 14th, 2027" [e1257]
+    - button "Choose Thursday, January 14th, 2027" [e1258]
+  - gridcell "Choose Friday, January 15th, 2027" [e1260]
+    - button "Choose Friday, January 15th, 2027" [e1261]
+  - gridcell "Choose Saturday, January 16th, 2027" [e1263]
+    - button "Choose Saturday, January 16th, 2027" [e1264]
+  - gridcell "Choose Sunday, January 17th, 2027" [e1267]
+    - button "Choose Sunday, January 17th, 2027" [e1268]
+  - gridcell "Choose Monday, January 18th, 2027" [e1270]
+    - button "Choose Monday, January 18th, 2027" [e1271]
+  - gridcell "Choose Tuesday, January 19th, 2027" [e1273]
+    - button "Choose Tuesday, January 19th, 2027" [e1274]
+  - gridcell "Choose Wednesday, January 20th, 2027" [e1276]
+    - button "Choose Wednesday, January 20th, 2027" [e1277]
+  - gridcell "Choose Thursday, January 21st, 2027" [e1279]
+    - button "Choose Thursday, January 21st, 2027" [e1280]
+  - gridcell "Choose Friday, January 22nd, 2027" [e1282]
+    - button "Choose Friday, January 22nd, 2027" [e1283]
+  - gridcell "Choose Saturday, January 23rd, 2027" [e1285]
+    - button "Choose Saturday, January 23rd, 2027" [e1286]
+  - gridcell "Choose Sunday, January 24th, 2027" [e1289]
+    - button "Choose Sunday, January 24th, 2027" [e1290]
+  - gridcell "Choose Monday, January 25th, 2027" [e1292]
+    - button "Choose Monday, January 25th, 2027" [e1293]
+  - gridcell "Choose Tuesday, January 26th, 2027" [e1295]
+    - button "Choose Tuesday, January 26th, 2027" [e1296]
+  - gridcell "Choose Wednesday, January 27th, 2027" [e1298]
+    - button "Choose Wednesday, January 27th, 2027" [e1299]
+  - gridcell "Choose Thursday, January 28th, 2027" [e1301]
+    - button "Choose Thursday, January 28th, 2027" [e1302]
+  - gridcell "Choose Friday, January 29th, 2027" [e1304]
+    - button "Choose Friday, January 29th, 2027" [e1305]
+  - gridcell "Choose Saturday, January 30th, 2027" [e1307]
+    - button "Choose Saturday, January 30th, 2027" [e1308]
+  - gridcell "Choose Sunday, January 31st, 2027" [e1311]
+    - button "Choose Sunday, January 31st, 2027" [e1312]
+  - gridcell "" [e1314]
+  - gridcell "" [e1317]
+  - gridcell "" [e1320]
+  - gridcell "" [e1323]
+  - gridcell "" [e1326]
+  - gridcell "" [e1329]
+- StaticText "checkin= checkout=" [e1041]
+- StaticText "clicks=field views=2026-12 end" [e1338]
+--- stderr
+
+$ abx click e1048
+[exit 0] [2.36s] [t0=1797860534.868]
+--- stdout
+ok
+url=http://127.0.0.1:8781/calendar.html?tag=redrawcal2 title=Book a stay
+--- stderr
+
+$ abx click e1271
+[exit 1] [0.15s] [t0=1797860537.263]
+--- stdout
+error: stale ref, run snapshot (e1271 no longer shows "Choose Monday, January 18th, 2027")
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355/run-20261221-054111/home/runs/2026-12-21/054217-click.png
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797860537.452]
+--- stdout
+ok
+Book a stay
+‹ ›
+January 2027
+					1	2
+3	4	5	6	7	8	9
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin= checkout=
+
+clicks=field,next views=2026-12,2027-01:next end
+--- stderr
+

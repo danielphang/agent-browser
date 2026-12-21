@@ -1,0 +1,15 @@
+# tests-untouched for this fix wave, at 3521837b 14:14:11
+# 1. the wave's tests commit b74bbe52: lines it removes or changes in abx/tests and stealth-check/t_abx.py (none expected)
+$ git show b74bbe52 --numstat --format=%h -- abx/tests stealth-check/t_abx.py
+b74bbe52
+
+32	0	abx/tests/test_stale_ref.py
+19	0	stealth-check/t_abx.py
+$ git show b74bbe52 -- abx/tests stealth-check/t_abx.py | grep "^-" | grep -v "^---"
+(removed lines: 0)
+# 2. the branch's own commits after the wave's tests commit (the fix): no test file touched
+$ git log -p --first-parent --no-merges b74bbe52..HEAD -- abx/tests stealth-check/t_abx.py
+(end; empty output = untouched)
+# 3. merge commits on the branch since the PR's tests commit 4cb0acf3
+$ git log --merges --oneline 4cb0acf3..HEAD
+(end)

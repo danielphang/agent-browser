@@ -1,0 +1,17 @@
+$ python3 rf2-coder/race_summary.py r3-verifier/raceover-branch.txt ../r2-verifier... (rf1 head and main for comparison)
+r3-verifier/raceover-branch.txt: 60 loads
+   13  pressed Product 3
+   11  pressed another product, redraw after mousedown
+   36  refused
+r2-verifier/raceover-branch.txt: 60 loads
+   16  pressed Product 3
+    3  pressed another product, redraw after mousedown
+    2  pressed another product, redraw before mousedown
+   39  refused
+r2-verifier/race-main.txt: 10 loads
+    2  pressed Product 3
+    8  pressed another product, redraw before mousedown
+rf2-coder/after3-raceover.txt: 60 loads
+   14  pressed Product 3
+    7  pressed another product, redraw after mousedown
+   39  refused

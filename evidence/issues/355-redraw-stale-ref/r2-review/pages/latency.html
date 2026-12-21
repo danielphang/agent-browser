@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Latency</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} #big{display:inline-block;width:200px;height:40px;overflow:hidden;font-size:4px;line-height:4px;background:#eef}</style>
+<body>
+<h1>Latency</h1>
+<p><a href="#p3" id=small>Product 3</a></p>
+<p><a href="#big" id=big aria-label="Big list"></a></p>
+<p id=log></p>
+<script>
+// #355 r2 review: how long after a trusted pointerdown is created the page's own capture listener on the document
+// runs (performance.now() - e.timeStamp), per clicked element. abx's press note listens at the window in the capture
+// phase, before the document, and walks the clicked node there. #big holds 3000 spans; #small holds one text node.
+// The page's own window capture listener, added at load and so before abx's, notes the same delay (w); the document
+// listener's (d) minus w is the time spent in listeners added to the window later, abx's note among them.
+const big = document.getElementById("big");
+for (let i = 0; i < 3000; i++) { const s = document.createElement("span"); s.textContent = "x "; big.append(s); }
+const lat = [];
+let w = 0;
+window.addEventListener("pointerdown", e => { if (e.isTrusted) w = performance.now() - e.timeStamp; }, true);
+const write = () => { document.getElementById("log").textContent = `lat=${lat.join(",")} end`; };
+document.addEventListener("pointerdown", e => {
+  if (!e.isTrusted) return;
+  const el = e.target.closest("a");
+  lat.push(`${el ? el.id : "none"}:w=${w.toFixed(2)}/d=${(performance.now() - e.timeStamp).toFixed(2)}`);
+  write();
+}, true);
+write();
+</script>
+</body>

@@ -4926,3 +4926,219 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/301-frame-owner-roles/gates.txt`, `r2-review/verdict.json`,
   `rf1-coder/verdict.json`, `r1-coder/verdict.json`, `rebased-tests.txt`.
 - **Undo.** Reopen #301, or work #431 and #432.
+
+## #355: a ref whose node no longer shows its snapshot name is refused (2026-12-21, #355, burn-down loop 5, r1 coder)
+- **What.** `snapshot` keeps the name it printed for each ref in the agent state (`snapshot.names`, every line with a
+  name, those `--find` and `--max` leave out included). Before a ref act's pacing wait and again after it,
+  `check_ref` runs `MISSING_WORDS_JS` on the ref's node in the abx isolated world. When the node no longer shows
+  every word of that name, the act exits 1 with `stale ref, run snapshot (<ref> no longer shows "<name>")` before
+  any input. A word is a run of letters, marks and digits, compared in upper case. The node shows the words of its
+  text, of each text node, element and open shadow root under it, of their name attributes, of a field's value, of
+  the quoted strings of CSS `::before` and `::after` content, and of its labels and aria-labelledby elements.
+- **Why.** A page that redraws a list or calendar in place keeps its document, so the document check (#282) lets an
+  old ref through. On rerender.html?mode=reuse and on calendar.html, main pressed the node the page had rewritten and
+  printed ok, 3 of 3 loads each (`evidence/issues/355-redraw-stale-ref/r1-coder/red-integration.txt`). The branch
+  refuses both, 3 of 3 (`r1-coder/redraw-branch.txt`).
+- **Choices made without you.** (1) The check matches words: extra words, hidden text and joins between elements
+  do not refuse, so it reads names Chrome takes from aria-label, alt, labels, aria-labelledby, CSS content, title,
+  placeholder and open shadow roots. On a scratch page of 27 such controls the branch clicks every one main clicks
+  (`r1-coder/names-branch.txt`, `r1-coder/names-main.txt`). A node that shows no word at all is not judged: an
+  `<input type=submit>` with no value, which Chrome names "Submit", and a link whose only text is in a closed shadow
+  root. On a mismatch, `DOM.describeNode` with pierce looks for a closed shadow root under the node; with one there
+  the ref is not refused, since page script cannot read its text ("Order status" on the scratch page). The first
+  version refused "Submit", "Track order" and "Order status", because it read CSS `content: none` as a word
+  (`r1-coder/names-branch-before-pool-fixes-transcript.txt`). (2) A control whose name changes by itself is refused
+  once it has changed since the snapshot. On the scratch page, main presses the countdown button `Ends in 8s` and the
+  branch refuses it. abx cannot tell a countdown from a redraw that turns "Product 3" into "Product 6". SKILL.md tells
+  the agent to snapshot and act at once, or click the control's point. Checking the name only when another act came
+  between the snapshot and the ref act was considered and not done: a redraw that ends after the snapshot with no act
+  between would go unchecked. (3) Extra words never refuse, so a node rewritten from "Product 3" to "Product 3 Pro"
+  is still pressed, as on main. A name shared by every row (each row's link named "View details") cannot tell rows
+  apart. (4) After the tests commit, `test_cli_snapshot_find_filters_and_saves_snapshot_state` in
+  `abx/tests/test_snapshot.py` gained two lines: it pops `names` before its unchanged equality line, and asserts that
+  the names keep a line `--find` leaves out. Added lines only. (5) `check_ref` reads the ref from the parsed
+  arguments (`ref`, or `click`'s `target`), so it keeps the signature `abx/tests/test_upload.py` stubs.
+  (6) The `format_snapshot` row of `abx/tests/CONTRACT.md` changes after the tests commit: its signature gains
+  `names` and its text says what `names` gets. It documents the interface and asserts nothing, and this round's
+  verifier rules on it with the test lines.
+- **Not a tell.** No new CDP method. `Runtime.callFunctionOn` in the abx isolated world, one read per check before
+  any input, and `DOM.describeNode`, on a mismatch only, are on the allowlist. TELLS B13 lists the new
+  `DOM.describeNode` use.
+- **Undo.** Revert the #355 squash commit.
+
+## Ruling: the #355 coder's changed line in abx/tests/CONTRACT.md (2026-12-21, #355, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 4cb0acf3, commit dab75310 changes one line of `abx/tests/CONTRACT.md`, the
+  `format_snapshot` row: the signature gains `names: dict | None = None`, and the row gains one sentence on what
+  `names` gets. The same commit adds two lines to `abx/tests/test_snapshot.py` and removes none. No other test line
+  is removed or changed, `stealth-check/t_abx.py` is unchanged, and the branch has no merge commit
+  (`evidence/issues/355-redraw-stale-ref/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The row keeps every earlier word of the contract; the change only adds the new keyword
+  argument, which defaults to None, so every existing caller and assertion holds. The unit suite passes 1086 at
+  e7fb0ed4 (`r1-verifier/unit.txt`). The two lines added to `test_snapshot.py` need no ruling (added lines only);
+  they pop `names` before the unchanged equality line, which still compares every other key of the state.
+- **Undo.** Revert the CONTRACT.md hunk of dab75310.
+
+## #355 rf1: Chrome's name settles a missing word, and a watch covers the pointer's move (2026-12-21, #355, burn-down loop 5, rf1 coder)
+- **What.** (1) When page script misses a word of a ref's snapshot name, `Tab.check_name` reads the ref's frame's AX
+  tree and refuses the ref only if Chrome now names the node otherwise. This replaces r1's closed shadow root rule
+  (`Tab.closed_shadow`, which used `DOM.describeNode` with pierce); that rule and its helper are deleted.
+  (2) `Tab.click_node`, given the ref's name (`click`, `select`, `upload`, `hover`, and `type` when it clicks the
+  ref's own node), starts a watch in the abx isolated world (`WATCH_JS`), then judges the name before any input. The
+  watch is a MutationObserver on the node, the open shadow roots under it, its labels and its aria-labelledby
+  elements, with a mouseover listener on the node. Before the press (for `hover`, once the pointer is there), when the
+  page changed any of them in a task other than the one in which the pointer first came over the node
+  (`CHANGED_JS`), the name is judged again. (3) SKILL.md step 4 says to snapshot again after a `hover` or `type` that
+  changes the element's own text.
+- **Why.** The r1 verifier found static controls refused on every act, a fresh snapshot included, where main acts
+  (V355-1). At r1's head, a file input after one upload, value-less submit and reset buttons with a title, an
+  ElementInternals label, an element-reflection label and a word joined from CSS `::after` were refused
+  (`evidence/issues/355-redraw-stale-ref/rf1-coder/repro-edges-r1.txt`, `repro-upload-r1.txt`; main:
+  `repro-edges-main.txt`, `repro-upload-main.txt`). The verifier also found that a redraw during the pointer's move
+  got the rewritten row pressed with `ok` (V355-2): 10 of 12 loads at r1's head (`rf1-coder/repro-race-r1.txt`).
+- **Choices made without you.** (1) The name is not judged again at the press as the verifier suggested. A button
+  that reads "Unfollow" while the pointer is on it ("Following" in the snapshot) would then be refused on every click;
+  main and r1 press it (`rf1-coder/repro-follow-main.txt`, `repro-follow-r1.txt`), and so does this round
+  (`rf1-coder/after-follow.txt`). (2) A first version read the name just before and just after the pointer's first
+  move into the element's box. It still pressed the rewritten row once in 20 loads, a redraw that landed between those
+  two reads (`rf1-coder/midpath-race.txt`), so it was replaced by the watch, which orders the redraw and the pointer's
+  arrival by the page's own tasks. (3) Left uncaught: a redraw that lands after the last check and before Chrome handles
+  the mousedown, and one in a page task that was already due when the pointer came over the node. In 30 loads with the
+  watch, abx refused 26, pressed Product 3 in 3, and pressed Product 6 once, with the redraw 5 ms before the mousedown
+  (`rf1-coder/after-race.txt`, counted by `rf1-coder/race_summary.py`).
+  A hover effect that the page applies in a later task (a delayed relabel), or that comes from an ancestor's hover,
+  makes the press check judge the name with that effect, and so refuses. (4) A node that shows no word is still not
+  judged. (5) The AX read is TELLS B14's main-thread stall. It runs only when page script misses a word, at most four
+  times per act.
+- **Test lines.** After the tests commit, this round adds lines only, to `abx/tests/test_stale_ref.py`: two fakes and
+  five tests (12 cases). Ten cases fail on r1's abx for their behaviour (`rf1-coder/red-r1.txt`). The two cases of
+  the button that reads "Unfollow" under the pointer pass there, as r1 presses it; they fail once the name is judged
+  again at every press. Each of four mutations of the fix fails at least one case (`rf1-coder/mutations.txt`).
+- **Not a tell.** No new CDP method; `DOM.describeNode` no longer runs for #355 (TELLS B13 is back to main's text).
+  TELLS B14 lists the AX read. The watch runs in the abx isolated world: its observer, its listener and its zero-delay
+  timer belong to that world, which page script cannot reach.
+- **Undo.** Revert the rf1 commit.
+
+## #355 rf2: the pointer goes back to tell a hover label from a redraw, and abx notes what the press reached (2026-12-21, #355, burn-down loop 5, rf2 coder)
+- **What.** `WATCH_JS` and `CHANGED_JS` are deleted. Once the pointer is on the ref's node, before the press,
+  `Tab.click_node` reads the node's name again (`Tab.name_now`: the snapshot's name while the node shows it, else
+  Chrome's name for it now). When the node shows another name there, the pointer goes back to the point its move
+  started from, where the node showed the snapshot's name, and waits up to 1 s for that name. A node that does not
+  show it again is refused with `stale ref, run snapshot (<ref> no longer shows "<name>")`, and nothing is pressed.
+  A node that does show it gets the pointer back, and abx presses it while it shows the snapshot's name or the name
+  Chrome gave it under the pointer the first time; any other name refuses. `Tab.move_to` returns the point its path
+  started from. That last look is one call in the abx isolated world (`PRESS_JS`): it reads the node's words and,
+  when they show one of those names, adds a listener for the trusted `pointerdown` at the window, in the capture
+  phase, which notes whether the node shows neither when the press comes; `PRESSED_JS` reads the note after the
+  press. When it did and the node does not
+  show the snapshot's name again once the pointer goes back, the act exits 1 with `stale ref, run snapshot (<ref> no
+  longer showed "<name>" when abx pressed it)`.
+- **Why.** rf1's watch told a hover label from a redraw by the page's task order: a change in the task in which the
+  pointer first came over the node counted as hover, and a change in any other task as a redraw. The r2 verifier
+  showed the premise fails both ways. Buttons that read "Unfollow" under the pointer, relabelled after a zero timer,
+  a MessageChannel message or a 50 ms timer, or by the hover of the card around them, were refused 3 of 3 where main
+  presses them (V355-r2-1, `evidence/issues/355-redraw-stale-ref/r2-verifier/hover-branch.txt`, `hover-main.txt`).
+  A redraw in a task already due as the pointer came over the row was pressed with `ok` in 4 of 130 loads
+  (V355-r2-2, `r2-verifier/race-counts.txt`). `stealth-check/www/arrival.html` makes that redraw happen on every
+  load: the rf1 head and main press Product 6 and print `ok` 3 of 3 (`rf2-coder/repro-arrival-head.txt`,
+  `rf2-coder/repro-arrival-main.txt`). A hover label undoes when the pointer leaves, and a redraw stays, so abx tests
+  that. With the move back alone, the r2 verifier's race still pressed Product 6 with `ok` in 3 of 60 loads, each
+  with the redraw 1 to 2 ms before the mousedown, after abx's last look (`rf2-coder/after-raceover.txt`, counted by
+  `rf2-coder/race_summary.py`); the note of the press covers that window. A first version looked with one call and
+  armed the note with the next: in 60 loads it caught one redraw in the window and pressed Product 6 with `ok` twice,
+  each redraw 6 to 7 ms before the mousedown, between the two calls, where the node no longer showed the name and the
+  note never armed (`rf2-coder/after2-raceover.txt`). The look and the note are now one call.
+- **Choices made without you.** (1) The pointer goes back to the start of its move. A point just off the node can
+  sit inside a card whose hover sets the label. (2) A change that stays after the pointer leaves is refused even when
+  the pointer's arrival caused it, as a "New" badge that hover removes would be; main presses such a node. abx cannot
+  tell it from a redraw that lands as the pointer arrives. (3) A click on a button that relabels under the pointer
+  takes about 0.85 s longer than on main: the move back and the return. On hover.html the mean of the 15 clicks after
+  each load's first is 3.04 s with the fix, 2.19 s on main (`rf2-coder/click-times.txt`). (4) A hover label that
+  takes more than 1 s to undo is refused. (5) A redraw in the press window gets an error that says the press
+  happened; abx cannot take the press back. (6) The note listens for `pointerdown` at the window, so a page listener
+  for it on the window, added before abx's, runs first: if that listener changes the node's name for good (a toggle
+  on press), abx reports the press as a redraw; main prints ok. (7) Still not caught: a redraw after the mousedown and
+  before the click, and a redraw in the press window when the press loads a new page, whose document takes the note
+  with it. The review fix wave catches the second (its entry below).
+- **Test lines.** Two edits to `abx/tests/test_stale_ref.py` after the tests commit, for this round's verifier to
+  rule. (a) `Redrawing` loses its model of rf1's watch: the `over`, `settled` and `changed` flags and its answers to
+  `WATCH_JS` and `CHANGED_JS`, which no code sends now. It still runs its redraw once. (b)
+  `test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer` builds its page with `Hovering`, whose button
+  reads "Unfollow" while the pointer is on it and "Following" again once the pointer leaves. Its old `Redrawing`
+  relabelled the button for good, the same shape as the new arrival test's redraw, and with it the fix refuses the
+  button (`rf2-coder/fix-before-test-edit.txt`). Its assertions are unchanged. Added lines: `Hovering`, a test of a
+  card that relabels its button (2 cases) and a test of a redraw as the pointer comes over the node (3 cases, red at
+  the rf1 head: `rf2-coder/red.txt`). `stealth-check/t_abx.py` gains `check_redraw_pointer`, checks 291 and 292,
+  both red at the rf1 head (`rf2-coder/red-pointer-head.txt`); with main's abx 291 passes and 292 fails
+  (`rf2-coder/red-pointer-main.txt`). For the press window, added lines: `Late`, `Looking` and four tests (8
+  cases), red at `dc5a8740`, `91d7334e` or `2cc60ce9` (`rf2-coder/red-press.txt`), and `check_redraw_press`,
+  check 293 on `arrival.html?when=press`, red at `dc5a8740` and with main's abx (`rf2-coder/red-press-dc5a8740.txt`,
+  `rf2-coder/red-press-main.txt`). The full run at `33945d4e` failed the #146 check of a click whose tab closes
+  itself: the read of the note after the press met the closed tab and ended the act with an empty error
+  (`rf2-coder/integration-33945d4e.txt`). A closed tab now ends the press as before, and the act goes on in the opener
+  (`rf2-coder/after-close.txt`); `Closing` and one test add lines for it, red at `33945d4e`
+  (`rf2-coder/red-close.txt`). Seven mutations of the code at `33945d4e` each fail at least one unit case. The
+  eighth, a note that never listens, passes the unit fakes, which stand in for the JS, and fails check 293 in real
+  Chrome (`rf2-coder/mutations.txt`, `rf2-coder/mutation-m8-check293.txt`). An earlier set, at `b250c36b`, found the
+  arm flag that nothing observed, and `33945d4e` deleted it.
+- **Not a tell.** No new CDP method. The move back and the return are `human.mouse_path` moves sent with
+  `Input.dispatchMouseEvent`, like every other move, and happen only when the node shows another name under the
+  pointer. The note's `pointerdown` listener belongs to the abx isolated world, which page script cannot reach, and
+  it only reads the node; rf1's observer and timer are gone. TELLS B14 lists the AX reads: at most three more per
+  act, and only when the node shows another name under the pointer or as the press comes.
+- **Undo.** Revert the rf2 fix commits (`dc5a8740`, `2cc60ce9`, `b250c36b`, `33945d4e` and the one that lets a closed
+  tab end the press) and their tests commits (`dc76f690`, `91d7334e`).
+
+## Ruling: the #355 rf2 coder's two test edits in abx/tests/test_stale_ref.py (2026-12-21, #355, burn-down loop 5, r3 verifier)
+- **What.** Commit dc5a8740 removes 23 lines and adds 6 in `abx/tests/test_stale_ref.py`. (a) The `Redrawing` fake
+  loses its model of rf1's watch: the `over`, `settled` and `changed` flags and its answers to `WATCH_JS` and
+  `CHANGED_JS`. (b) `test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer` builds its page with
+  `Hovering`, whose button reads "Unfollow" while the pointer is on it and "Following" again once it leaves, in place of
+  a `Redrawing` page that relabelled the button for good when the pointer reached it; its docstring says so. Every other
+  test commit since tests commit 4cb0acf3 adds lines only, and the branch has no merge commit
+  (`evidence/issues/355-redraw-stale-ref/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted, both.** (a) rf2 deletes `WATCH_JS` and `CHANGED_JS`, so no code sends them; the fake still runs
+  its redraw once after the first call its condition picks, and the tests that use it keep their assertions. (b) The
+  test keeps its assertions: the ref acts with no error, and a click presses the button. Its old page was a permanent
+  relabel as the pointer arrives, the same shape as the redraw in
+  `test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it`, which abx must refuse
+  (V355-r2-2, a press on another product with `ok`). The new page is the hover label the test names. Real Chrome
+  backs it: the r2 verifier's `hover.html` (6 relabel timings, 3 loads) and `follow.html` (check 291) press all 18 and
+  6 buttons on the branch, as main does (`r3-verifier/hover-branch.txt`, `hover-main.txt`, `redraw-branch.txt`). A
+  label that stays after the pointer leaves is refused with `stale ref, run snapshot`; the rf2 entry records that as
+  choice 2.
+- **Undo.** Revert the `abx/tests/test_stale_ref.py` hunks of dc5a8740 (the fix then fails the restored test, as
+  `rf2-coder/fix-before-test-edit.txt` shows).
+
+## #355 review fix wave: abx reads its note of the press while the button is down (2026-12-21, #355, burn-down loop 5, rvf1 coder)
+- **What.** `Tab.press` takes `held`, an async call that runs while the button is down: after Chrome answers the
+  mousePressed, so the page has handled the mousedown, and before the mouseReleased. `press` returns what `held`
+  returned. The button stays down for the time `human.hold_ms` drew, or until `held` returns if that comes later. For a
+  ref with a snapshot name, `Tab.click_node` passes the read of `PRESSED_JS` as `held`; the second fix wave (rf2) read
+  the note after the release. The read can no longer meet a tab that the release closed, so the `TabClosed` guard around
+  it is deleted. `Tab.undoes` returns False when a call on the node raises a CDP error, as when the press loaded a new
+  page and the node's document is gone.
+- **Why.** The code reviewer reproduced a redraw in the press window on rows whose links load a new page (finding
+  R355-r1-1). The click that the release fires starts the load, the read after it meets the new document, which has no
+  note, and abx pressed the rewritten row and printed `ok`, 3 of 3 loads, as main does
+  (`evidence/issues/355-redraw-stale-ref/r1-review/navpress-branch.txt`, `navpress-main.txt`). The second fix wave's
+  entry lists this case as not caught (rf2, choice 7). With the read in the hold alone, the new check 294 exits 1 with a
+  bare `stale ref, run snapshot` 3 of 3 (`rvf1-coder/hold-only.txt`): after the press, `undoes` asks Chrome for the old
+  node in the new document, and `DOM.resolveNode` fails. SKILL.md explains that bare error as a new page loaded since
+  the snapshot, and it says nothing about the press. Once `undoes` counts a gone node as one that does not show its name
+  again, the act exits 1 with `stale ref, run snapshot (<ref> no longer showed "Product 3" when abx pressed it)` 3 of 3,
+  on check 294 and on the reviewer's page (`rvf1-coder/redraw-fix.txt`, `rvf1-coder/navpress-fix.txt`).
+- **Choices made without you.** (1) A read that takes longer than the drawn hold lengthens the hold. In the full runs
+  before and after this change, probe.js logged a mean hold of 92.8 and 92.6 ms, and holds over 140 ms in 12 of 387 and
+  16 of 390 clicks, the longest 166 and 153 ms (`rvf1-coder/hold-times.txt`). (2) `undoes` counts every CDP error on the
+  node as "does not show the name again", a JS exception in `MISSING_WORDS_JS` included. Before the press, a node that
+  goes away during the 1 s wait therefore gets `no longer shows "<name>"` where it got a bare `stale ref, run snapshot`.
+  (3) After a press that loads a new page, the pointer still goes back to the start of its move, on the new page, before
+  abx reports the error: abx learns that the node is gone from the move back's own reads.
+- **Test lines.** Added lines only, in tests commit `b74bbe52` (`rvf1-coder/tests-untouched.txt`): `Leaving` and one
+  test (2 cases) in `abx/tests/test_stale_ref.py`, and check 294 (`check_redraw_press_load`) in `stealth-check/t_abx.py`
+  on `arrival.html?when=press&go=1`. At `3b111335` the click case prints `ok`, the type case gets a bare `stale ref, run
+  snapshot`, and check 294 prints `ok` 3 of 3 (`rvf1-coder/red.txt`, `rvf1-coder/red-load.txt`). `arrival.html` gains
+  `go=1`, whose links load the page again with `?landed=<n>`; the heading then reads `Landed on Product <n>`.
+- **Not a tell.** No new CDP method. The read is the same `Runtime.evaluate` in the abx isolated world as before, now
+  sent while the button is down, and page script cannot see it.
+- **Undo.** Revert the fix commit `3521837b` and the tests commit `b74bbe52`.

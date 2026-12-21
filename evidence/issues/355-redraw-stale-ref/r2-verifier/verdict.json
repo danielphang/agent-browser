@@ -1,0 +1,78 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier (narrowed round after fix wave rf1, burn-down loop 5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 355 --comments",
+    "evidence/issues/355-redraw-stale-ref/INTENT.md",
+    "evidence/issues/355-redraw-stale-ref/REPORT.md (rf1 diff)",
+    "evidence/issues/355-redraw-stale-ref/r1-verifier/verdict.json",
+    "evidence/issues/355-redraw-stale-ref/rf1-coder/verdict.json",
+    "git diff 95f78591 df72521a (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_stale_ref.py, skills/browser/SKILL.md, DECISIONS.md, DESIGN-abx.md, TELLS.md)",
+    "r1-verifier/edges_check.py",
+    "r1-verifier/pages/race.html",
+    "r1-verifier/pages/edges.html",
+    "r1-coder/run_check.py",
+    "rf1-coder/rf1_check.py",
+    "rf1-coder/race_summary.py",
+    "rf1-coder/after-race.txt",
+    "abx/abx/page.py Tab.press"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ebbb1033 (code at df72521a): 1098 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at ebbb1033, CDP 9343 / web 8783, screen locked: 286 PASS, 1 FAIL, 23 not exercised (lock). The FAIL (wait popup adopted by the next command, #34) is outside the diff and passed 3 of 3 alone with the same ports (waitpopup-rerun1.txt to 3; load in loadavg*.txt): a flake, commented on #340",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) before every run: screen-state.txt, screen-state-*.txt"
+    },
+    {
+      "name": "tests-untouched: since tests commit 4cb0acf3 no merge commit; the fix wave adds 120 lines to test_stale_ref.py and removes or changes none; the one changed line since the tests commit (CONTRACT.md format_snapshot row) was ruled by the r1 verifier in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue Done-when on the branch (check_redraw): replace mode refused 3 of 3, reuse mode refused `no longer shows \"Product 3\"` 3 of 3, a new snapshot then clicks Product 6, calendar old ref refused 3 of 3",
+      "result": "pass",
+      "evidence": "redraw-branch.txt"
+    },
+    {
+      "name": "main-vs-branch run of the issue's reproduction: main (4cb0acf3 tree) presses Product 6 and prints ok 3 of 3 and picks 2027-02-22 3 of 3; the branch refuses all 6",
+      "result": "pass",
+      "evidence": "redraw-main.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V355-r2-1",
+      "severity": "blocking",
+      "lens": "regression (Severity a), the fix wave's own diff",
+      "location": "abx/abx/page.py WATCH_JS / CHANGED_JS and Tab.click_node (check before top.press)",
+      "claim": "A plain `click` on a button that relabels itself after the pointer arrives, in a task after the mouseover task, is refused on every load where main presses it. On pages/hover.html (\"Following X\" reads \"Unfollow X\" under the pointer), main pressed all 6 buttons 3 of 3. The branch refused 4 of them 3 of 3 with `stale ref, run snapshot (eN no longer shows \"Following X\")`: relabel by setTimeout 0, by a MessageChannel task, by setTimeout 50 ms, and by the mouseenter of the card around the button. The same-task and requestAnimationFrame relabels are pressed. Inferred, not run: React 18 renders a mouseenter state update in a Scheduler (MessageChannel) task, so a React hover relabel would take the refused path. r1's head checked only before the move and would press these; the fix wave added the refusal. SKILL.md's new sentence covers a hover followed by a click, not a single click.",
+      "evidence": "hover-branch.txt vs hover-main.txt (page: pages/hover.html, script: hover_check.py); follow-branch.txt/follow-main.txt show the same-task relabel still pressed",
+      "reproduced": true,
+      "fix": "Attack the premise before another variant: both WATCH_JS's exemption and V355-r2-2 rest on the premise that the page's task order separates a hover effect from a redraw (changes in the pointer's mouseover task are hover, the rest are redraws). These runs show it fails in both directions. Options for the coder to prototype: report after the press instead of refusing at it (an abx-world mousedown listener records whether the node still showed the name when the trusted mousedown reached it, and the act exits 1 naming what it pressed instead of printing ok), or judge at the press only changes to the words of the name the node showed before the pointer arrived. Whichever is chosen, hover.html's 6 buttons and race-over.html are the checks."
+    },
+    {
+      "id": "V355-r2-2",
+      "severity": "blocking",
+      "lens": "correctness (Severity b); V355-2 still reproduces",
+      "location": "abx/abx/page.py WATCH_JS (`w.changed ||= !w.over || w.settled`, settled set by setTimeout 0 in the mouseover listener)",
+      "claim": "A redraw in a page task that was already due when the pointer came over the node runs before the watch's setTimeout 0 marks it settled, so the watch ignores it and the press goes to the rewritten row with `ok`, tens of ms later. On pages/race-over.html (race.html that also logs over3, when the pointer first came over the old ref's row), 2 of 60 loads pressed Product 6 and printed ok with over3=2201 redrawn=2201 down=2237 and over3=2249 redrawn=2251 down=2324; race2-branch.txt has one more at redrawn=2268 down=2370 (102 ms) and one at 2 ms (redrawn=2241 down=2243). Over 130 branch loads at 1.8-2.3 s fetches: 4 pressed Product 6 with the redraw before the mousedown; race-branch.txt alone had 0 of 30. Main pressed Product 6 in 8 of 10 (race-main.txt). The rf1 DECISIONS entry lists this gap as left uncaught; by the Severity definition it is the issue's own bug (abx presses a node that shows another product and prints ok) and it is not the few-ms check-to-press window.",
+      "evidence": "race-counts.txt (counts per file); raceover-branch.txt (rows with over3), race2-branch.txt, race-branch.txt, race-main.txt; pages/race-over.html, race_over.py",
+      "reproduced": true,
+      "fix": "See V355-r2-1: the same premise. A report at the mousedown (abx-world listener checks the node's words when the trusted mousedown reaches it) catches this case and the few-ms window together, without timer ordering."
+    }
+  ],
+  "summary": "Narrowed round on rf1 (df72521a). Fixed: V355-1 (edges.html: the branch clicks every control main clicks; the file input uploads twice, old ref and new snapshot; edges-*.txt, upload-*.txt), V355-3 (the closed-shadow rule is deleted; Chrome's AX name replaces it), V355-4 (SKILL.md step 4 sentence). The issue's Done-when holds and the branch beats main on its reproduction (redraw-branch.txt vs redraw-main.txt). Unit 1098 passed; integration 286 PASS, one flake (0 of 3 on rerun, #340 commented); focus checks not exercised (screen locked); tests diff adds lines only. Two blocking findings from the fix wave's watch: a plain click on a button relabelled under the pointer in a later task (setTimeout 0, MessageChannel, 50 ms timer, card hover) is refused 3 of 3 where main presses it (V355-r2-1, Severity a); and V355-2 still reproduces when the redraw is a task already due as the pointer arrives: Product 6 pressed with ok 36-102 ms after the redraw, 4 of 130 loads (V355-r2-2, Severity b). Both rest on the same premise, that task order separates a hover effect from a redraw. Problem main already has: COVER_JS TypeError on a click point over ::after (Cart (3), #124) hit the branch's edges run once and main's in earlier rounds."
+}

@@ -1,0 +1,36 @@
+# tree: the worktree at df72521a (the rf1 fix)
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$SCRATCH/abx-it-355rf1 uv run --project abx python evidence/issues/355-redraw-stale-ref/rf1-coder/../r1-coder/run_check.py . evidence/issues/355-redraw-stale-ref/rf1-coder/../r1-coder/names_check.py:names
+df72521a9ca32556049bb47633b80fee86ad1a2c
+ROW ('button', 'Close dialog', 'e10', 0, 'ok')
+ROW ('button', 'Search', 'e13', 0, 'ok')
+ROW ('textbox', 'Email address', 'e2', 0, 'ok')
+ROW ('button', 'Delivery options', 'e22', 0, 'ok')
+ROW ('link', 'Inbox New', 'e25', 0, 'ok')
+ROW ('button', 'Buy shoes', 'e28', 0, 'ok')
+ROW ('button', 'Remove', 'e32', 0, 'ok')
+ROW ('button', 'STRASSE', 'e36', 0, 'ok')
+ROW ('button', 'Submit', 'e39', 0, 'ok')
+ROW ('button', 'Pro duct', 'e42', 0, 'ok')
+ROW ('button', 'Gift wrap', 'e107', 0, 'ok')
+ROW ('link', 'Gift cards', 'e49', 0, 'ok')
+ROW ('link', 'Track order', 'e52', 0, 'ok')
+ROW ('button', 'Settings', 'e55', 0, 'ok')
+ROW ('checkbox', 'Remember me', 'e4', 0, 'ok')
+ROW ('button', 'Pro\xadtection plan', 'e60', 0, 'ok')
+ROW ('button', '🛒 Cart', 'e63', 0, 'ok')
+ROW ('link', "Nike Air Zoom Pegasus 41 — Men's Road Running Shoes", 'e66', 0, 'ok')
+ROW ('button', 'Apply filters', 'e69', 0, 'ok')
+ROW ('button', 'Go', 'e72', 0, 'ok')
+ROW ('link', '5 stars Reviews', 'e76', 0, 'ok')
+ROW ('textbox', 'Search products', 'e3', 0, 'ok')
+ROW ('button', 'Step 2: Pay', 'e83', 0, 'ok')
+ROW ('link', '1,234 reviews', 'e86', 0, 'ok')
+ROW ('button', 'Delete file.txt', 'e89', 0, 'ok')
+ROW ('link', 'Order status', 'e93', 0, 'ok')
+ROW ('button', 'Ends in 8s', 'e97', 1, 'error: stale ref, run snapshot (e97 no longer shows "Ends in 8s")')
+PASS names: every control whose name does not change by itself clicks (exit 0) — refused=[] log=n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12,n13,n14,n15,n16,n17,n18,n19,n20,n21,n22,n23,n24,n25,n26  [#355 no false refusal]
+INFO names: the countdown button (its name changes every second) — [('button', 'Ends in 8s', 'e97', 1, 'error: stale ref, run snapshot (e97 no longer shows "Ends in 8s")')]  [#355 ticker, INFO]
+SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355rf1/run-20261221-085235
+transcript: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355rf1/run-20261221-085235/transcript.txt
+exit 0

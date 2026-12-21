@@ -1,0 +1,16 @@
+# rf2: the fix with test_stale_ref.py as committed in dc76f690 (before the two test edits that this round's verifier rules on)
+# The two failures are rf1's test whose fake relabels the button for good once the pointer reaches it: it never
+# reads "Following" again, so abx cannot tell it from the redraw in test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it.
+$ cd abx && uv run pytest -q tests/test_stale_ref.py
+>       assert err is None, err
+E       AssertionError: Fail('stale ref, run snapshot (e3 no longer shows "Following")')
+E       assert Fail('stale ref, run snapshot (e3 no longer shows "Following")') is None
+tests/test_stale_ref.py:569: AssertionError
+>       assert err is None, err
+E       AssertionError: Fail('stale ref, run snapshot (e3 no longer shows "Following")')
+E       assert Fail('stale ref, run snapshot (e3 no longer shows "Following")') is None
+tests/test_stale_ref.py:569: AssertionError
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+2 failed, 50 passed in 0.21s
+exit 1

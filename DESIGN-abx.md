@@ -161,7 +161,8 @@ Observe (never paced):
   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
   place in the page.
   Cap (default 12000 chars) with a truncation note. Saves the identity of the document it read (`DOC_JS`'s
-  `performance.timeOrigin`, read before that document's AX tree) in the agent state (stale-ref guard).
+  `performance.timeOrigin`, read before that document's AX tree) and each ref's name in the agent state (stale-ref
+  guard).
 - `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
   each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
@@ -183,13 +184,37 @@ for each `Page.downloadWillBegin` the act's Page-enabled session got, with the s
 ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target differs from the last snapshot's,
   or the page, or an out-of-process frame on a frame ref's way to its node, now shows another document than the one
-  the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames}`, each
-  frame `{frame, owner, parent, oopif, doc}`). The same URL loaded in another renderer process gets new node numbers,
-  so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a change of
-  URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process frame is
-  not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new node.
-  An act checks these documents before its pacing wait, which can last seconds, and again after it, so a load during
-  the wait also makes the ref stale (#309).
+  the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames, names}`,
+  each frame `{frame, owner, parent, oopif, doc}`). The same URL loaded in another renderer process gets new node
+  numbers, so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a
+  change of URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process
+  frame is not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new
+  node. In that document the ref's node must still show the name the snapshot printed for it (`names`: {ref: name}
+  for every line with a name, those `--find` and `--max` leave out included), or the ref is refused with
+  `error: stale ref, run snapshot (<ref> no longer shows "<name>")` (#355). A page that redraws a list or calendar in
+  place keeps its document and can rewrite the old ref's node to show another item: main pressed it and printed ok.
+  `MISSING_WORDS_JS`, run on the node in the abx isolated world, lists the name's words (letters, marks and digits,
+  any case) that the node no longer shows in its text, its name attributes, its labels, its CSS content or its open
+  shadow roots; a node that shows no word is not judged. When a word is missing, `Tab.check_name` reads the frame's
+  AX tree and refuses the ref only if Chrome now names the node otherwise: page script cannot read every source of a
+  name (a file input's "Choose File" once it holds a file, a submit button's default "Submit", ElementInternals, a
+  closed shadow root). An act checks these documents and the name before its pacing wait, which can last seconds, and
+  again after it, so a load or a redraw during the wait also makes the ref stale (#309). `Tab.click_node` (`click`,
+  `select`, `upload`, `hover`, and `type` when it clicks the ref's own node) judges the name again before any input,
+  and once more when the pointer is on the node, before the press. Another name there comes from a hover label (a
+  "Following" button that reads "Unfollow" under the pointer, set by its own hover or its card's) or from a redraw that
+  landed as the pointer came, and the order of the page's tasks cannot tell the two apart (#355 r2). The pointer then
+  goes back to where its move started, where the node showed the snapshot's name, and waits up to 1 s for that name.
+  A redraw stays, and the ref is refused. A hover label undoes, and the pointer comes back and presses the node while
+  it shows the snapshot's name or the label it showed the first time. A redraw can still land after that last look and
+  before the press reaches the page (1 to 2 ms before the mousedown, in 3 of 60 loads of the r2 verifier's race). The
+  last look is one call in the abx isolated world (`PRESS_JS`): it reads the node's words and, when they show one of
+  the names, adds a listener for the trusted `pointerdown` at the window, in the capture phase, which notes whether
+  the node then shows neither name. `PRESSED_JS` reads the note while the button is down, before the click can load
+  a new page, whose document has no note (#355 review). When the node showed neither and does not show the snapshot's
+  name again once the pointer goes back (a node that is gone, as after such a load, does not), the act exits 1 with
+  `error: stale ref, run snapshot (<ref> no longer showed "<name>" when abx pressed it)`: the press went to the
+  rewritten node.
 - **Iframes (#9).** In each document it reads, abx finds the frame owners in the abx isolated world (#301,
   `OWNERS_JS`): every `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document or an open shadow root, read one
   index at a time, with `DOM.describeNode` on each giving its backend id and `frameId`. The AX node with that backend

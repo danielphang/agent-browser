@@ -1,0 +1,86 @@
+{
+  "stage": "06-code",
+  "round": 4,
+  "role": "coder (review fix wave rvf1 after the r1 code review, burn-down loop 5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 355 (body and comments)",
+    "gh pr view 433 (body)",
+    "evidence/issues/355-redraw-stale-ref/r1-review/verdict.json, navpress_check.py, pages/navpress.html, navpress-branch.txt, navpress-main.txt",
+    "evidence/issues/355-redraw-stale-ref/REPORT.md",
+    "evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py",
+    "abx/abx/page.py (PRESS_JS, PRESSED_JS, Tab.send, Tab.read, Tab.press, Tab.undoes, Tab.click_node)",
+    "abx/abx/cli.py (Run.run error mapping, Run.act, to_opener, settle, check_ref, on_ref, click_ref)",
+    "abx/tests/test_stale_ref.py (FakeChrome, Late, Looking, Closing and their tests)",
+    "stealth-check/www/arrival.html, stealth-check/t_abx.py (ALL_CHECKS 287-293, check_redraw_press)",
+    "DECISIONS.md (#355 entries), DESIGN-abx.md (refs section), TELLS.md B14, skills/browser/SKILL.md (errors)"
+  ],
+  "checks": [
+    {
+      "name": "red before the fix, at 3b111335 with the new tests: the two new unit cases fail (click prints ok; type gets a bare stale ref)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "red before the fix: new check 294 (arrival.html?when=press&go=1) prints ok 3 of 3 and Product 6's page loads",
+      "result": "pass",
+      "evidence": "red-load.txt"
+    },
+    {
+      "name": "full unit suite at 3521837b: 1114 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "the finding's reproduction (r1-review/navpress_check.py) with the fix: exit 1 'stale ref, run snapshot (eN no longer showed \"Product 3\" when abx pressed it)' 3 of 3, the page lands on Product 6; main printed ok 3 of 3 on the same page (r1-review/navpress-main.txt)",
+      "result": "pass",
+      "evidence": "navpress-fix.txt"
+    },
+    {
+      "name": "issue proof and redraw checks 287 to 294 alone with the fix: 8 PASS, 0 FAIL",
+      "result": "pass",
+      "evidence": "redraw-fix.txt"
+    },
+    {
+      "name": "full integration run t_abx.py at 3521837b (CDP 9335, web 8771), screen locked: 290 PASS, 1 FAIL, 23 not exercised (lock-forced); the FAIL is the wait-popup check (#34), 0 of 3 failing alone (flake, commented on #340); check 294 and the #146 self-closing-tab check pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "the wait-popup check (#34) alone, 3 reruns with the same command: 3 PASS",
+      "result": "pass",
+      "evidence": "waitpopup-rerun1.txt"
+    },
+    {
+      "name": "tests-untouched for this wave: tests commit b74bbe52 removes 0 lines in abx/tests and stealth-check/t_abx.py; the fix commit touches no test file; no merge commits since 4cb0acf3",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "hold times: probe.js mousedown-to-mouseup holds in the r3 run (b88c9afd) and this run (3521837b): mean 92.8 vs 92.6 ms, max 166 vs 153 ms",
+      "result": "pass",
+      "evidence": "hold-times.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) for every run: screen-state.txt and screen-state-*.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C355-rvf1-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.undoes",
+      "claim": "undoes now counts any CDP error on the node as 'does not show the name again'. Before the press, a node that goes away during the 1 s wait after the move back now gets 'no longer shows \"<name>\"' where it got a bare 'stale ref, run snapshot'. Both exit 1 and press nothing. Recorded as choice 2 in the DECISIONS.md rvf1 entry.",
+      "evidence": "hold-only.txt (bare stale ref from undoes' DOM.resolveNode before the change), redraw-fix.txt",
+      "reproduced": false,
+      "fix": "None needed; listed so the verifier can judge the message change."
+    }
+  ],
+  "summary": "Fixed R355-r1-1. Tab.press takes `held`, an async call that runs while the button is down (after Chrome answers mousePressed, before mouseReleased); click_node reads PRESSED_JS there, so the read meets the page the press reached before the release's click can load another. The TabClosed guard around the old after-release read is deleted. With the hold read alone, a press that loads a new page exited 1 with a bare 'stale ref, run snapshot' (hold-only.txt), because undoes' DOM.resolveNode on the old node failed; undoes now counts a gone node as not undoing, so the act exits 1 with '(… no longer showed \"Product 3\" when abx pressed it)'. Tests first (b74bbe52, added lines only): unit fake Leaving with 2 cases, and check 294 on arrival.html?when=press&go=1, both red at 3b111335. After the fix: unit suite 1114 passed; checks 287-294 pass; the reviewer's navpress page gives the press error 3 of 3 where main prints ok; full integration 290 PASS, 1 FAIL (the known wait-popup flake, 3 of 3 alone). Holds unchanged in the probe log (mean 92.8 -> 92.6 ms). No new CDP method. Docs: DESIGN-abx.md, DECISIONS.md (new rvf1 entry, rf2 choice 7 points to it), REPORT.md (also the r3 ruling of the rf2 test edits, nit R355-r1-3). Not done: nit R355-r1-2 (hover arms a press note), outside this wave's list."
+}

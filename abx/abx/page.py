@@ -111,6 +111,59 @@ BLOCKED_JS = """function () {
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
 DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
+# Run on a ref's node with the name the snapshot printed for it (#355): '' while the node shows every word of that
+# name, else the words it no longer shows, as when a list or calendar redraws in place and rewrites the node to show
+# another item. A word is a run of letters, marks and digits, in upper case after NFKC, with format characters (soft
+# hyphens, zero-width spaces) dropped. The node shows the words of its text and innerText, of each text node, element
+# and open shadow root under it, of their aria-label, alt, title, placeholder, aria-placeholder and label attributes, a
+# field's value and the quoted strings of CSS ::before and ::after content, and the same for its <label>s and
+# aria-labelledby elements. A node that shows no word at all is not judged (a submit button the browser names, text
+# in a closed shadow root): ''. Names page script cannot read: `Tab.check_name`.
+MISSING_WORDS_JS = """function (name) {
+  const words = s => (s || '').normalize('NFKC').replace(/\\p{Cf}/gu, '').toUpperCase()
+    .match(/[\\p{L}\\p{M}\\p{N}]+/gu) || [];
+  const shown = new Set(), add = s => words(s).forEach(w => shown.add(w));
+  const read = n => {
+    add(n.textContent);
+    add(n.innerText);
+    if (n.nodeType === 3) return;
+    for (const e of [...(n.nodeType === 1 ? [n] : []), ...n.querySelectorAll('*')]) {
+      e.childNodes.forEach(t => t.nodeType === 3 && add(t.data));
+      ['aria-label', 'alt', 'title', 'placeholder', 'aria-placeholder', 'label'].forEach(a => add(e.getAttribute(a)));
+      if (e.matches('input:not([type=hidden]), textarea')) add(e.value);
+      ['::before', '::after'].forEach(p => add(getComputedStyle(e, p).content.match(/"[^"]*"/g)?.join(' ')));
+      if (e.shadowRoot) read(e.shadowRoot);
+    }
+  };
+  read(this);
+  if (this.nodeType === 1) {
+    [...(this.labels || [])].forEach(read);
+    for (const id of (this.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)) {
+      const e = this.getRootNode().getElementById?.(id);
+      if (e) read(e);
+    }
+  }
+  return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
+}"""
+# abx's last look at a ref's node once the pointer is on it (#355): whether page script reads one of `names` (the
+# snapshot's name, and the node's hover label once known) in the node now (MISSING_WORDS_JS). When it does, the same
+# call notes whether the node shows none of them when the next trusted pointerdown (abx's press) reaches the window, in
+# the capture phase, before the page's handlers below the window: a redraw can land after the look and before the
+# press. PRESSED_JS reads the note and ends it, while the button is down.
+PRESS_JS = """function (names) {
+  const missing = """ + MISSING_WORDS_JS + """;
+  const node = this, win = this.ownerDocument.defaultView, shows = () => names.some(n => !missing.call(node, n));
+  const press = {other: false};
+  const down = e => { if (e.isTrusted) { press.other = !shows(); press.off(); } };
+  press.off = () => win.removeEventListener('pointerdown', down, true);
+  globalThis.abxPress?.off();
+  globalThis.abxPress = press;
+  if (!shows()) return false;
+  win.addEventListener('pointerdown', down, true);
+  return true;
+}"""
+PRESSED_JS = ("(() => { const p = globalThis.abxPress; globalThis.abxPress = null; p?.off(); "
+              "return p?.other === true; })()")
 # Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
 # counts (a hit-tested node may be a shadow root or text, which do not).
 SCROLL_BOX_JS = """function (own) {
@@ -485,13 +538,15 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
     return f'{role(box)} "{name if len(name) <= 60 else name[:59] + "…"}"', close
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None):
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
+                    names=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
     With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
-    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
+    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
+    `names`, a dict, gets {ref: name} for each line with a name, those `find` and `max_chars` leave out too (#355)."""
     frames = frames or {}
     moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
 
@@ -519,6 +574,8 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
+            if names is not None and name:
+                names[ref] = name
             line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
@@ -806,6 +863,7 @@ class Tab:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
         self.mouse, self.new_doc = (x, y), False
+        return start
 
     async def wheel(self, total_px, sideways=False, moved=None):
         """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287). Each step waits its
@@ -821,10 +879,15 @@ class Tab:
         await self.move_to(x, y, target_width)
         await self.press(x, y)
 
-    async def press(self, x, y):
+    async def press(self, x, y, held=None):
+        """`held` (async, no args) runs while the button is down, after the page has handled the mousedown and before
+        the release's click can load another page, and press returns its answer (#355)."""
         await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
-        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        end = time.monotonic() + human.hold_ms(self.rng) / 1000
+        answer = held and await held()
+        await asyncio.sleep(max(0.0, end - time.monotonic()))
         await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+        return answer
 
     async def box(self, backend_id):
         try:
@@ -917,6 +980,38 @@ class Tab:
                 return part
         return None if parts and not await self.hidden(backend_id) else backend_id
 
+    async def name_now(self, backend_id, name):
+        """`name`, the name a snapshot printed for the node, while the node still shows it (#355), else Chrome's name
+        for the node now. Chrome's name is read only when a word of `name` is missing from what page script reads of
+        the node (MISSING_WORDS_JS), as page script cannot read every source of a name: a file input's "Choose File"
+        once it holds a file, a submit button's default "Submit", ElementInternals, a closed shadow root."""
+        if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+            return name
+        return await self.ax_name(backend_id)
+
+    async def check_name(self, backend_id, name):
+        """NotClickable("renamed") when the node no longer shows `name` (`name_now`)."""
+        if await self.name_now(backend_id, name) != name:
+            raise NotClickable("renamed")
+
+    async def undoes(self, backend_id, name, start):
+        """Whether the node shows `name` again within 1 s of the pointer's going back to `start`, where its move to the
+        node started and the node showed `name` (#355): a hover label undoes there, and a redraw stays. A node that is
+        gone, as when the press loaded a new page, does not."""
+        await self.top.move_to(*start)
+        with suppress(CDPError):
+            for _ in range(10):
+                if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+                    return True
+                await asyncio.sleep(0.1)
+            return await self.name_now(backend_id, name) == name
+        return False
+
+    async def ax_name(self, backend_id):
+        """Chrome's name for the node now, as `format_snapshot` prints it ('' if the AX tree has none). It reads this
+        frame's AX tree, which stalls a big page (TELLS B14)."""
+        return next((_name(n) for n in await self.ax_tree() if n.get("backendDOMNodeId") == backend_id), "")
+
     async def thumb(self, backend_id):
         """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
         user-agent shadow tree, else the node. A press elsewhere on a range moves the thumb there and sets a new value;
@@ -926,11 +1021,11 @@ class Tab:
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
         return next(_parts(node, "id", "thumb"), backend_id)
 
-    async def hover_node(self, backend_id):
+    async def hover_node(self, backend_id, name=None):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
-        await self.click_node(backend_id, press=False)
+        await self.click_node(backend_id, press=False, name=name)
 
-    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False, name=None):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
@@ -944,13 +1039,27 @@ class Tab:
         point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
         box around the range can crop that part. Every check still judges the element (#346). The element's box is
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
-        nothing left, `scrolled out of its container`, before any input."""
+        nothing left, `scrolled out of its container`, before any input.
+        `name`: the name a snapshot printed for the node, which a page that redraws a list in place can rewrite while
+        the pointer moves (#355). `check_name` judges it before any input. Once the pointer is on the node, PRESS_JS
+        looks again, and when page script misses the name there, Chrome's name for the node decides. Another name
+        there comes from a hover label ("Unfollow" on a "Following" button, set by the node's hover or by an
+        ancestor's) or from a redraw, and the order of the page's tasks cannot tell the two apart. The pointer then
+        goes back to where its move started, where the node showed `name`, and waits up to 1 s for it to show `name`
+        again (`undoes`). A redraw stays, and the node is refused. A hover label undoes, and the pointer comes back and
+        presses the node while it shows `name` or the label it showed the first time. A redraw can still land after
+        that last look and before the press reaches the page: the look's own call notes what the node shows when the
+        press comes, and abx reads the note while the button is down, before the click can load a page without it. When
+        the node showed neither name and does not show `name` again once the pointer goes back, NotClickable("renamed
+        when pressed") says the press went to the rewritten node."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
+        if name:
+            await self.check_name(backend_id, name)
         part = await self.thumb(backend_id)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        top, last, seen, held, stuck, ate, label = self.top, None, None, None, False, set(), None
         anchor, f = backend_id, self
         while f.parent:
             anchor, f = f.owner, f.parent
@@ -985,13 +1094,24 @@ class Tab:
                         raise NotClickable(reason)
                     held = cover
                     continue
-                await top.move_to(px, py, aw)
+                start = await top.move_to(px, py, aw)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                return await top.press(px, py) if press else None
+                if name and not await self.call(backend_id, PRESS_JS, {"value": [n for n in (name, label) if n]}) and (
+                        now := await self.ax_name(backend_id)) not in (name, label):
+                    if label is not None or not await self.undoes(backend_id, name, start):
+                        raise NotClickable("renamed")
+                    label = now
+                    continue
+                if not press:
+                    return None
+                other = await top.press(px, py, name and (lambda: self.read(PRESSED_JS, False, 0)))
+                if other is True and not await self.undoes(backend_id, name, start):
+                    raise NotClickable("renamed when pressed")
+                return None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")

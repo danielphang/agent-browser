@@ -1,0 +1,79 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code reviewer (burn-down loop 5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 355 (body and comments)",
+    "gh pr view 433 (body, 35 lines)",
+    "git diff origin/main...HEAD -- abx/abx/cli.py abx/abx/page.py skills/browser/SKILL.md TELLS.md DESIGN-abx.md DECISIONS.md abx/tests/CONTRACT.md abx/tests/test_snapshot.py abx/tests/test_stale_ref.py",
+    "abx/abx/page.py (Tab._world, eval, call, read, move_to, press, click_node, name_now, check_name, undoes, ax_name, format_snapshot, _name)",
+    "abx/abx/cli.py (Ref, Run.act, check_ref, ref_name, on_ref, click_ref, cmd_click, cmd_hover, cmd_type, cmd_select, cmd_upload)",
+    "stealth-check/www/arrival.html, stealth-check/t_abx.py check_redraw_press and the #11 dialog checks",
+    "evidence/issues/355-redraw-stale-ref/REPORT.md",
+    "evidence/issues/355-redraw-stale-ref/r3-verifier/verdict.json, tests-untouched.txt, redraw-branch.txt, redraw-main.txt, integration.txt (SUMMARY line)",
+    "evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py, r2-verifier/hover_check.py, r3-verifier/redraw_checks.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 7f80117d (code unchanged since a86e6d56): 1112 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched at 7f80117d: no merge commit; only dab75310 (CONTRACT.md row) and dc5a8740 (test_stale_ref.py) remove or change test lines, both ruled accepted in DECISIONS.md (r1 verifier, r3 verifier); only DECISIONS.md changed outside evidence since the r3 head b88c9afd",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue Done-when (read, not rerun): r3 verifier's run at b88c9afd passes replace mode, reuse mode, the way on and the calendar, 3 of 3 loads each, exit 0; main fails reuse and calendar in the same run",
+      "result": "pass",
+      "evidence": "../r3-verifier/redraw-branch.txt"
+    },
+    {
+      "name": "integration run: not rerun by this review; code unchanged since the r3 verifier's run at b88c9afd (290 PASS, 0 FAIL, 23 lock-forced not exercised)",
+      "result": "not-exercised",
+      "evidence": "reviewer round; the last full run is ../r3-verifier/integration.txt and the code has not changed since (tests-untouched.txt, first diff)"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) before this review's Chrome runs: screen-state-navpress.txt, screen-state-navpress-main.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R355-r1-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:1102-1108 (Tab.click_node: top.press, then PRESSED_JS read after the release)",
+      "claim": "When a redraw lands in the press window and the link the press reaches loads a new page, abx presses the rewritten row and prints ok, 3 of 3 loads: the note is read after mouseReleased, the click has already started the navigation, the new document drops the note, and read() returns its default False. DECISIONS.md:5060 (rf2 choice 7) and REPORT.md:98-99 list this case as 'Not reproduced'; it is now reproduced. Main does the same (no regression), so this is not blocking by Severity (a); it is the issue's own failure class (another product pressed with ok) on result lists whose rows are real links.",
+      "evidence": "navpress-branch.txt (branch: exit 0 'ok', url=landed.html?p=6, 3 of 3); navpress-main.txt (main: the same 3 of 3); fixture pages/navpress.html (arrival.html?when=press with links to landed.html?p=N), run by navpress_check.py",
+      "reproduced": true,
+      "fix": "Read the note during the hold, between mousePressed and mouseReleased (for example, Tab.press takes an async callback that runs after mousePressed is acked). The pointerdown has been dispatched by then and the click, which starts the navigation, has not, so the read cannot meet a new document. Then update DECISIONS.md rf2 choice 7 and REPORT.md 'Unproven'. If the fix is deferred, cite navpress-branch.txt in the follow-up issue and change 'Not reproduced' to reproduced in REPORT.md."
+    },
+    {
+      "id": "R355-r1-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:1094-1101 (Tab.click_node, PRESS_JS before `if not press`)",
+      "claim": "On `hover` (press=False), PRESS_JS still arms the pointerdown note, and no press follows to read or end it. The listener stays on the window in the abx world until the next trusted pointerdown (the user's own click, or an abx point click), where it walks the node in that event's capture phase, or until the next ref click's PRESS_JS replaces it. The look-and-arm side effect also sits inside an `if` condition, so a reader has to know that PRESS_JS writes `globalThis.abxPress` to follow PRESSED_JS.",
+      "evidence": "page.py:1094 calls PRESS_JS for every act with a name; page.py:1100-1101 returns for hover before top.press and before the PRESSED_JS read at page.py:1104, the only other place that ends the note (PRESS_JS at page.py:153-164 adds the listener whenever the node shows a name)",
+      "reproduced": false,
+      "fix": "For press=False, look with MISSING_WORDS_JS (the AX fallback is unchanged) and call PRESS_JS only when a press follows; or bind the PRESS_JS result to a named local before the `if`."
+    },
+    {
+      "id": "R355-r1-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/355-redraw-stale-ref/REPORT.md:90 and the Checks tables; PR #433 body (Tradeoffs, Verification)",
+      "claim": "REPORT.md predates the r3 verifier. Line 90 and the PR body still say the two dc5a8740 test edits wait for the next verifier's ruling, which DECISIONS.md now records as accepted. The checks tables have no r3-verifier section, and the PR cites the a86e6d56 run (1 FAIL, flake) where r3 has a clean run at b88c9afd (290 PASS, 0 FAIL).",
+      "evidence": "REPORT.md:90 'The next verifier rules on them'; grep finds no r3-verifier section in REPORT.md; ../r3-verifier/verdict.json check 4 and DECISIONS.md 'Ruling: the #355 rf2 coder's two test edits'",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py, change line 90 to say the r3 verifier accepted the edits, and update the PR body's Tradeoffs and Verification bullets to match."
+    }
+  ],
+  "summary": "Reviewed the whole diff of PR #433 against #355. The fix stores each ref's printed name at snapshot time. Before and after the pacing wait it refuses a ref whose node no longer shows that name (with Chrome's AX name as the fallback). With the pointer on the node it tells a hover label from a redraw by moving the pointer back, and it notes what the node shows when the trusted pointerdown arrives. The code is correct on every path I traced: the frame refs, select's second click, type's date part, a press that closes its tab, dialogs during the read. No new CDP method; allowlist untouched. Test changes are ruled. Docs (SKILL.md, DESIGN-abx.md, TELLS B14, DECISIONS.md) match the behaviour. The issue's Done-when holds in the r3 verifier's raw run. Unit suite: 1112 passed at this head. One should-fix, reproduced: a press-window redraw on a link that loads a new page still prints ok with the rewritten row pressed, 3 of 3, as on main. The note is read after the release, when the navigation has already begun, and reading it during the hold would close the gap. Two nits: hover arms a press note it never uses, and REPORT.md and the PR body predate the r3 ruling and run. Main already has this: a redraw after the mousedown and before the click still clicks the rewritten row with ok (V355-r3-1)."
+}

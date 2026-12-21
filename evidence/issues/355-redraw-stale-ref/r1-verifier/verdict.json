@@ -1,0 +1,73 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 355 --comments",
+    "git diff origin/main...e7fb0ed4 (abx/abx/cli.py, abx/abx/page.py, skills/browser/SKILL.md, TELLS.md, DESIGN-abx.md, DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/rerender.html, abx/tests)",
+    "evidence/issues/355-redraw-stale-ref/REPORT.md", "evidence/issues/355-redraw-stale-ref/r1-coder/names/names.html",
+    "evidence/issues/355-redraw-stale-ref/r1-coder/names-branch.txt", "evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py",
+    "abx/tests/test_allowlist.py"
+  ],
+  "checks": [
+    {"name": "unit suite at e7fb0ed4: 1086 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at e7fb0ed4, lane A (9335/8771), screen locked: 286 PASS, 1 FAIL, 23 not exercised (lock). The FAIL (wheel, sidenav.html, #287, 1 of 3 loads off-screen) is a flake: check_wheel_point alone passed 3 of 3 times with the same ports (wheel-rerun1.txt to wheel-rerun3.txt; load in loadavg*.txt); commented on #340", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks of the integration run", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) before every run: screen-state.txt, screen-state-*.txt"},
+    {"name": "tests-untouched: after tests commit 4cb0acf3, test_snapshot.py gains 2 lines, CONTRACT.md's format_snapshot row changes (ruled accepted in DECISIONS.md by this verifier), t_abx.py and other test files unchanged, no merge commit", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue Done-when on the branch: replace mode refused, no mousedown, 3 of 3; reuse mode refused `no longer shows \"Product 3\"`, no mousedown, 3 of 3; a new snapshot then clicks Product 6; calendar old ref refused 3 of 3 (also integration.txt lines 206-209); SKILL.md step 4 says to snapshot after a redraw", "result": "pass", "evidence": "redraw-branch.txt"},
+    {"name": "main-vs-branch run of the issue's reproduction (check_redraw): main presses Product 6 and prints ok 3 of 3 and picks 2027-02-22 3 of 3; the branch refuses all 6; replace mode refused on both", "result": "pass", "evidence": "redraw-main.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V355-1",
+      "severity": "blocking",
+      "lens": "regression (Severity a)",
+      "location": "abx/abx/page.py MISSING_WORDS_JS; abx/abx/cli.py check_ref",
+      "claim": "Controls whose name never changes are refused on every ref act, and a new snapshot does not help, where main acts. MISSING_WORDS_JS reads only some name sources, so a node that shows other words but not the words of its Chrome-computed name is judged stale. Reproduced on static local pages, main vs branch: (1) an unlabelled <input type=file> after one upload: Chrome names it \"Choose File\", its value then shows \"C:\\fakepath\\upload.txt\", and the second upload is refused with the old ref and with the ref of a snapshot taken after the first upload; main uploads both times. (2) <input type=submit title=...> and <input type=reset title=...> with no value (Chrome names them \"Submit\"/\"Reset\"; the title adds other words). (3) a custom element named by ElementInternals ariaLabel (\"Play video\") with visible text. (4) a button named through element.ariaLabelledByElements (\"Delete row\"). (5) a word joined from text and CSS ::after (\"Item\" + \"s\" = \"Items\"). The coder's claim that the branch clicks every control main clicks apart from the countdown does not hold beyond its 27-control page.",
+      "evidence": "upload-branch.txt vs upload-main.txt; edges-branch.txt vs edges-main.txt (page: pages/edges.html, script: edges_check.py)",
+      "reproduced": true,
+      "fix": "On a word mismatch, read the node's current accessible name from Chrome before refusing (Accessibility.getFullAXTree is on the allowlist; reading it only on a mismatch keeps the B14 stall to real redraws) and refuse only when it differs from the snapshot's name. That covers file inputs, default button names, ElementInternals and element-reflection labels and CSS joins, and replaces the closed-shadow DOM.describeNode clause."
+    },
+    {
+      "id": "V355-2",
+      "severity": "blocking",
+      "lens": "correctness (Severity b)",
+      "location": "abx/abx/page.py Tab.click_node, the post-move check before press (around line 1043); abx/abx/cli.py act",
+      "claim": "The name is checked only before and after the pacing wait, before the pointer moves. A redraw that lands during the pointer path (about 0.4-0.5 s from first mousemove to mousedown) makes abx press the rewritten row and print ok. On a copy of rerender.html?mode=reuse whose fake fetch takes 1.8-2.2 s (snapshot, click Waterproof, click the old ref of Product 3 at once), the branch pressed Product 6 and printed ok in 11 of 12 loads (the page logs redraw at ~1800-2210 ms, first move ~1810-1840 ms, mousedown ~2180-2360 ms); main did so 12 of 12. This is the issue's own bug (an old ref presses a node that now shows another product and prints ok) on a slower fetch.",
+      "evidence": "race-branch.txt vs race-main.txt (page: pages/race.html, script: edges_check.py:race); race-probe-branch.txt (delays 1000-4000 ms)",
+      "reproduced": true,
+      "fix": "Run the name check again in click_node's post-move check, right before top.press (where cover() already runs), and raise the stale-ref error there; the window then shrinks from the pointer path to a few ms."
+    },
+    {
+      "id": "V355-3",
+      "severity": "should-fix",
+      "lens": "test coverage",
+      "location": "abx/abx/page.py Tab.closed_shadow",
+      "claim": "No committed test pins the closed-shadow rule: with closed_shadow returning False the full unit suite still passes 1086, and no t_abx.py page has a closed shadow root. Only the coder's scratch page (evidence, not a test) exercised it.",
+      "evidence": "mutation-closed-shadow.txt",
+      "reproduced": true,
+      "fix": "Add a unit case (FakeChrome answering DOM.describeNode with a closed shadowRoot) or a t_abx.py check, or delete the clause if V355-1's fix replaces it."
+    },
+    {
+      "id": "V355-4",
+      "severity": "should-fix",
+      "lens": "docs / agent experience",
+      "location": "skills/browser/SKILL.md step 4",
+      "claim": "An act that changes the ref's own text makes the next act on that ref refuse, where main acts: `hover` on a button that shows \"Unfollow\" while the pointer is on it, then `click` the same ref, is refused; `type` twice into a field whose aria-labelledby names itself (its name includes its value) refuses the second. Refusing matches the issue's rule, but SKILL.md names only a countdown, so an agent does not expect a refusal after its own hover or type.",
+      "evidence": "edges-branch.txt vs edges-main.txt (rows hover-then-click and type-twice)",
+      "reproduced": true,
+      "fix": "One SKILL.md sentence: an act that changes the element's own text (a hover that relabels it, typing into a field named by its value) needs a new snapshot before the next act on it."
+    },
+    {
+      "id": "V355-5",
+      "severity": "nit",
+      "lens": "performance",
+      "location": "abx/abx/page.py MISSING_WORDS_JS",
+      "claim": "The check reads every element under the ref with getComputedStyle for ::before and ::after. On a contenteditable holding 12 000 elements one call takes 26-28 ms warm and 82-102 ms on its first call, measured in page script; in 3 clicks on that page the page's longtask observer saw no long task before the first mousemove. Not a tell observed; it grows with the ref's subtree.",
+      "evidence": "cost.txt, big-branch.txt",
+      "reproduced": true,
+      "fix": "Compare the name's words against the cheap sources first (textContent, innerText, the node's own name attributes) and walk the subtree only when words are missing."
+    }
+  ],
+  "summary": "The fix meets the issue's Done-when on the local fixture: the old ref is refused in both modes and on the calendar, where main pressed Product 6 and Feb 22 (redraw-main.txt vs redraw-branch.txt). Two blocking findings: static controls that Chrome names from sources MISSING_WORDS_JS does not read (an unlabelled file input after one upload, value-less submit/reset with a title, ElementInternals and element-reflection labels, CSS-joined words) are refused on every attempt, fresh snapshot included, where main acts (V355-1); and a redraw that lands during the pointer path still gets the rewritten row pressed with ok, 11 of 12 loads at a 1.8-2.2 s fetch (V355-2). The closed-shadow rule is unpinned (V355-3) and SKILL.md does not warn about self-relabelling acts (V355-4). Unit 1086 passed; integration 286 PASS with one flake (0 of 3 on rerun, #340); focus checks not exercised (screen locked). No new CDP method. Problem main already has, seen again: a click point on a ::after hit COVER_JS's TypeError on `Cart (3)` (#124)."
+}

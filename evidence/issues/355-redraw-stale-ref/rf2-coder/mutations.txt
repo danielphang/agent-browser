@@ -1,0 +1,112 @@
+# rf2 mutations of abx/abx/page.py at 33945d4e; each runs tests/test_stale_ref.py on a scratch copy. Earlier sets
+# (dc5a8740, 2cc60ce9, b250c36b) are in git history; at b250c36b a mutation that never armed the note passed every
+# test, so 33945d4e deleted the arm flag.
+
+## M1: refuse any other name once the pointer is on the node (no move back)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     if label is not None or not await self.undoes(backend_id, name, start):
+new:                     if True:
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[hover]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+6 failed, 54 passed in 0.32s
+exit 1
+
+## M2: no last look once the pointer is on the node (and so no note)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                 if name and not await self.call(backend_id, PRESS_JS, {"value": [n for n in (name, label) if n]}) and (
+new:                 if False and not await self.call(backend_id, PRESS_JS, {"value": [n for n in (name, label) if n]}) and (
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[click]
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[type]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look[type]
+13 failed, 47 passed in 0.37s
+exit 1
+
+## M3: take the other name as a hover label without checking that it undid
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     if label is not None or not await self.undoes(backend_id, name, start):
+new:                     if label is not None:
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look[type]
+9 failed, 51 passed in 0.35s
+exit 1
+
+## M4: no move back inside undoes (judge the name where the pointer is)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:         await self.top.move_to(*start)
+
+new:         pass
+
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[hover]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_its_hover_label_lands_acts[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_its_hover_label_lands_acts[type]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+8 failed, 52 passed in 0.33s
+exit 1
+
+## M5: never read the note after the press
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                 if name and await self.read(PRESSED_JS, False, 0) is True:
+new:                 if False:
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[click]
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[type]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+4 failed, 56 passed in 0.31s
+exit 1
+
+## M6: refuse on any noted change, with no move back
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     if not await self.undoes(backend_id, name, start):
+                        raise NotClickable("renamed when pressed")
+new:                     raise NotClickable("renamed when pressed")
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_its_hover_label_lands_acts[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_its_hover_label_lands_acts[type]
+2 failed, 58 passed in 0.30s
+exit 1
+
+## M7: look for the snapshot name only (drop the hover label learnt before the press)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old: {"value": [n for n in (name, label) if n]}
+new: {"value": [name]}
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+2 failed, 58 passed in 0.31s
+exit 1
+
+## M8: never add the pointerdown listener
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:   win.addEventListener('pointerdown', down, true);
+
+new: 
+
+60 passed in 0.29s
+exit 0
+
+
+# M8 in real Chrome: t_abx.py check 293 (arrival.html?when=press) on a copy with M8 applied fails: abx prints ok
+# for the press on Product 6 (mutation-m8-check293.txt). Unit fakes stand in for the JS, so only that check pins it.

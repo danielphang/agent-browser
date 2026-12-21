@@ -1,0 +1,130 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder (fix wave rf1 after the r1 verifier, burn-down loop 5)",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "gh issue view 355 (body and comments)",
+  "evidence/issues/355-redraw-stale-ref/INTENT.md",
+  "evidence/issues/355-redraw-stale-ref/REPORT.md",
+  "evidence/issues/355-redraw-stale-ref/r1-verifier/verdict.json",
+  "r1-verifier/edges_check.py",
+  "r1-verifier/pages/edges.html",
+  "r1-verifier/pages/race.html",
+  "r1-verifier/edges-branch.txt",
+  "r1-verifier/edges-main.txt",
+  "r1-verifier/upload-branch.txt",
+  "r1-verifier/upload-main.txt",
+  "r1-verifier/race-branch.txt",
+  "r1-verifier/race-main.txt",
+  "r1-verifier/mutation-closed-shadow.txt",
+  "r1-coder/run_check.py",
+  "r1-coder/names_check.py",
+  "git diff 17418195..95f78591 (abx/abx, docs, tests)",
+  "abx/abx/cli.py",
+  "abx/abx/page.py",
+  "abx/abx/human.py",
+  "abx/tests/test_stale_ref.py",
+  "abx/tests/test_select.py",
+  "abx/tests/test_allowlist.py",
+  "stealth-check/www/rerender.html",
+  "stealth-check/t_abx.py (check_redraw)",
+  "TELLS.md B13 B14",
+  "DESIGN-abx.md",
+  "DECISIONS.md (#355 entries)",
+  "skills/browser/SKILL.md step 4",
+  "dev-skills/crisp-writing/SKILL.md"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite with the rf1 change: 1098 passed",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at df72521a, CDP 9341, web 8781, screen locked: 287 PASS, 0 FAIL, 23 not exercised (all lock-forced), exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus and frontmost checks of the integration run",
+   "result": "not-exercised",
+   "evidence": "screen locked (com.apple.loginwindow) before every run: screen-state.txt, screen-state-*.txt"
+  },
+  {
+   "name": "tests-untouched: rf1 adds 120 lines to abx/tests/test_stale_ref.py and removes or changes no test line; t_abx.py unchanged; no merge commit (r1's CONTRACT.md row was ruled by the r1 verifier)",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "issue Done-when in the integration run: checks 287 to 290 (replace and reuse modes refused 3 of 3 with no mousedown, a new snapshot clicks Product 6, the calendar's old ref refused 3 of 3)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch, V355-1 page (r1-verifier/pages/edges.html): the fix clicks every control main clicks (value-less Submit and Reset with a title, ElementInternals and element-reflection labels, a word joined from CSS ::after); r1 refused 5 of them; clicks whose point lands on a CSS pseudo-element fail on both trees with COVER_JS's TypeError (#124)",
+   "result": "pass",
+   "evidence": "after-edges.txt"
+  },
+  {
+   "name": "main-vs-branch, V355-1 upload: a file input uploads twice with the old ref and with a new snapshot's ref, as on main (repro-upload-main.txt); r1 refused the second upload (repro-upload-r1.txt)",
+   "result": "pass",
+   "evidence": "after-upload.txt"
+  },
+  {
+   "name": "main-vs-branch, V355-2 race (race.html, fetch 1.8 to 2.3 s, click the old ref at once): 30 loads, 26 refused, 3 pressed Product 3, 1 pressed Product 6 with the redraw 5 ms before the mousedown; r1 pressed Product 6 in 10 of 12 (repro-race-r1.txt), main in 12 of 12 (r1-verifier/race-main.txt)",
+   "result": "pass",
+   "evidence": "after-race.txt"
+  },
+  {
+   "name": "main-vs-branch, plain click on a button that reads Unfollow under the pointer: pressed 3 of 3, as main and r1 (repro-follow-main.txt, repro-follow-r1.txt)",
+   "result": "pass",
+   "evidence": "after-follow.txt"
+  },
+  {
+   "name": "r1 coder's names page (27 controls named from aria-label, alt, labels, CSS content, hidden text, open and closed shadow roots, title, value, placeholder): the fix clicks 26 and refuses only the countdown Ends in 8s (the r1 tradeoff); main clicks the countdown and fails Step 2: Pay on COVER_JS (#124) (r1-coder/names-main.txt)",
+   "result": "pass",
+   "evidence": "names-after.txt"
+  },
+  {
+   "name": "the 12 new unit cases against r1's abx: 10 fail for their behaviour, the 2 Unfollow cases pass as r1 presses that button",
+   "result": "pass",
+   "evidence": "red-r1.txt"
+  },
+  {
+   "name": "four mutations of the fix (no AX read, watch never read, name judged at every press, no check when the watch starts) each fail at least one new case",
+   "result": "pass",
+   "evidence": "mutations.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C355-rf1-1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py Tab.click_node, CHANGED_JS read before top.press",
+   "claim": "A redraw that lands after the last check and before Chrome handles the mousedown still gets the rewritten row pressed with ok: 1 of 30 loads, redraw 5 ms before the mousedown. By the letter of Severity (b) a verifier may rule it blocking; the coder files it as a nit because every check made before the press has this window (the r1 verifier's suggested fix too) and abx sends no input from page script. Reported, not fixed.",
+   "evidence": "after-race.txt (delay=2300 row with redrawn=2301 down=2306)",
+   "reproduced": true
+  },
+  {
+   "id": "C355-rf1-2",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py WATCH_JS",
+   "claim": "A hover effect the page applies in a later task than the pointer's arrival (a delayed relabel), or one an ancestor's hover drives before the pointer reaches the node, is judged as a redraw: the press is refused if the name changed. Not reproduced.",
+   "reproduced": false
+  },
+  {
+   "id": "C355-rf1-3",
+   "severity": "nit",
+   "lens": "performance (r1 verifier V355-5)",
+   "location": "abx/abx/page.py Tab.click_node",
+   "claim": "click_node runs MISSING_WORDS_JS once more (as its watch starts) and WATCH_JS walks the node's subtree for shadow roots; V355-5's cost on a 12 000-element subtree grows by one read. On the r1 verifier's big.html, 3 clicks show no long task before the first mousemove, as on r1 and main.",
+   "evidence": "big-after.txt; r1-verifier/big-branch.txt, big-main.txt",
+   "reproduced": true
+  }
+ ],
+ "summary": "Both blocking findings are fixed and the two should-fix findings are addressed. V355-1: Tab.check_name reads Chrome's AX name when page script misses a word and refuses only if it differs; on the r1 verifier's page the fix clicks every control main clicks, and a file input uploads twice (after-edges.txt, after-upload.txt; r1 refused them: repro-*-r1.txt). This replaces and deletes the closed shadow root rule, so V355-3 has no rule left to pin; the new AX read is pinned by mutation M1. V355-2: click_node starts a MutationObserver watch in the abx world and judges the name again before the press when the page changed the node in any task but the pointer's arrival; 30 loads on race.html: 26 refused, 3 pressed Product 3, 1 pressed Product 6 with the redraw 5 ms before the mousedown (after-race.txt), where r1 pressed Product 6 in 10 of 12 and main in 12 of 12. Judging the name at every press, the verifier's suggestion, would refuse a button that reads Unfollow under the pointer, which main presses; the fix presses it 3 of 3 (after-follow.txt), and mutation M3 pins it. A first version that read the name around the pointer's entering move still pressed Product 6 once in 20 (midpath-race.txt) and was replaced. V355-4: SKILL.md step 4 says to snapshot again after a hover or type that changes the element's own text. Unit 1098 passed; integration 287 PASS 0 FAIL; tests: added lines only. No new CDP method; DOM.describeNode no longer runs for #355. Problem main already has: COVER_JS throws on a click point over a CSS pseudo-element (#124)."
+}
