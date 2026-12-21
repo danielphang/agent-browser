@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>pseudofar</title>
+<style>
+ /* #327 rf1 coder probe for farclick.sh: stealth-check/www/pseudo.html plus a Far button at the bottom. The first
+    screen is a hero drawn by a ::before box 80vh tall, so a hit test in the viewport's central half lands on generated
+    content. #st shows the page's scrollY; the button shows the scrollY it was clicked at. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #hero::before{content:'';display:block;height:80vh;background:#eef}
+ #tail{height:5000px}
+</style>
+<body>
+<p id=st>page=0</p>
+<div id=hero></div>
+<div id=tail>More of the page.</div>
+<button id=far onclick="this.textContent=`clicked at ${Math.round(scrollY)}`">Far</button>
+<script>
+ const show = () => st.textContent = `page=${Math.round(scrollY)}`;
+ addEventListener('scroll', show);
+</script>
+</body>

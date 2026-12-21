@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>bigpanel</title>
+<style>
+ /* Issue #327: a panel that scrolls on its own (overflow:auto, 70vw x 70vh, 200 rows) at the top of a page 5000px
+    longer, so nearly all of the viewport's central half is over the panel. A plain `scroll down 3000` must scroll the
+    page 3000 px and leave the panel at 0. #st shows the panel's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #panel{width:70vw;height:70vh;overflow:auto;margin:0 16px;border:1px solid #999}
+ #panel p{margin:0;height:30px}
+ #tail{height:5000px}
+</style>
+<body>
+<p id=st>panel=0 page=0</p>
+<div id=panel></div>
+<div id=tail>More of the page.</div>
+<script>
+ for (let i = 1; i <= 200; i++) panel.insertAdjacentHTML('beforeend', `<p>Row ${i}</p>`);
+ const show = () => st.textContent = `panel=${Math.round(panel.scrollTop)} page=${Math.round(scrollY)}`;
+ panel.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+<script src=probe.js></script>
+</body>

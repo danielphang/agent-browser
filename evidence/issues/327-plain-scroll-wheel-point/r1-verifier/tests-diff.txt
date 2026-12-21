@@ -1,0 +1,13 @@
+$ git diff edb991b6 HEAD -- abx/tests stealth-check/t_abx.py   (branch commits after the tests commit)
+exit=0 lines=       0
+
+$ git log --oneline ea107988..HEAD
+b31ff1a4 docs(scroll): plain scroll's wheel point in SKILL.md, DESIGN, TELLS C7 and DECISIONS; #327 evidence
+c744b9eb fix(scroll): wheel a plain scroll from a point where the page itself scrolls (#327)
+edb991b6 test(scroll): tests for #327
+
+$ git diff ea107988 edb991b6 --numstat -- abx/tests stealth-check/t_abx.py   (tests commit vs main base)
+94	0	abx/tests/test_move.py
+35	0	stealth-check/t_abx.py
+$ removed or changed lines in the tests commit (lines starting with - other than ---):
+count=0

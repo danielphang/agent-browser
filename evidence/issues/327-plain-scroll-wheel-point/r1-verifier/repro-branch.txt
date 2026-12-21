@@ -1,0 +1,221 @@
+$ CODE=/Users/dphang/dev/agent-browser-wt/issue-327/abx N=3 ./repro.sh   # branch head b31ff1a4; same pages, Chrome and profile as repro-main.txt; loadavg { 7.21 6.12 5.85 }
+code: /Users/dphang/dev/agent-browser-wt/issue-327/abx   git: b31ff1a4
+== P bigpanel run 1
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8792/bigpanel.html?tag=vp1 title=bigpanel
+exit=0 time=3.666 s
+panel=0 page=3000
+pointer: mouse=[1073.6999740786625, 376.1503961367384]
+== F midfield run 1
+$ abx type e409 12
+ok
+url=http://127.0.0.1:8792/midfield.html?tag=vf1 title=midfield
+exit=0 time=1.502 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/midfield.html?tag=vf1 title=midfield
+exit=0 time=1.955 s
+guests=12 page=600
+pointer: mouse=[1113.328494616096, 391.9472151355884]
+== L longform run 1
+$ abx type e425 12
+ok
+url=http://127.0.0.1:8792/longform.html?tag=vl1 title=longform
+exit=0 time=1.429 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/longform.html?tag=vl1 title=longform
+exit=0 time=1.807 s
+guests=12 name= page=600
+pointer: mouse=[704.4678420211914, 366.8201151842221]
+== A panes run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/panes.html?tag=va1 title=panes
+exit=0 time=1.711 s
+list=0 rows=20 zoom=3 mapwheels=7
+pointer: mouse=[775.0502860096112, 280.8557634577952]
+== SA shadowmodal?aria run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/shadowmodal.html?aria&tag=vsa1 title=shadowmodal
+exit=0 time=1.750 s
+modal=0 page=600
+pointer: mouse=[1015.1139252348989, 343.56208047630787]
+== SD shadowmodal?dialog run 1
+$ abx scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+    at CSSPseudoElement.<anonymous> (<anonymous>:7:79)
+    at CSSPseudoElement.<anonymous> (<anonymous>:13:4)
+exit=1 time=0.227 s
+modal=0 page=0
+pointer: mouse=[1015.1139252348989, 343.56208047630787]
+== O overlay run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/overlay.html?tag=vo1 title=overlay
+exit=0 time=1.412 s
+modal=0 page=600
+pointer: mouse=[1044.3869565541208, 384.4429600684993]
+== Q quirks run 1
+$ abx scroll down 600
+error: CDPError: TypeError: Cannot read properties of null (reading 'scrollTop')
+    at <anonymous>:11:24
+    at <anonymous>:13:3
+exit=1 time=0.220 s
+page=0 scrollingElement=null mode=BackCompat
+pointer: mouse=[1044.3869565541208, 384.4429600684993]
+== K footpanel run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/footpanel.html?tag=vk1 title=footpanel
+exit=0 time=2.147 s
+dock=0 page=600
+pointer: mouse=[381.94464766998874, 522.5815043160628]
+== P bigpanel run 2
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8792/bigpanel.html?tag=vp2 title=bigpanel
+exit=0 time=3.341 s
+panel=0 page=3000
+pointer: mouse=[1097.9616982873245, 389.4171427728167]
+== F midfield run 2
+$ abx type e2334 12
+ok
+url=http://127.0.0.1:8792/midfield.html?tag=vf2 title=midfield
+exit=0 time=1.232 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/midfield.html?tag=vf2 title=midfield
+exit=0 time=2.041 s
+guests=12 page=600
+pointer: mouse=[1008.2658366895893, 350.90105855683225]
+== L longform run 2
+$ abx type e2350 12
+ok
+url=http://127.0.0.1:8792/longform.html?tag=vl2 title=longform
+exit=0 time=1.516 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/longform.html?tag=vl2 title=longform
+exit=0 time=1.820 s
+guests=12 name= page=600
+pointer: mouse=[713.8197361777258, 309.4580357917115]
+== A panes run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/panes.html?tag=va2 title=panes
+exit=0 time=1.761 s
+list=0 rows=20 zoom=4 mapwheels=6
+pointer: mouse=[766.2322754688516, 423.0071572312544]
+== SA shadowmodal?aria run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/shadowmodal.html?aria&tag=vsa2 title=shadowmodal
+exit=0 time=1.811 s
+modal=0 page=600
+pointer: mouse=[1077.6746231836114, 339.29077210175035]
+== SD shadowmodal?dialog run 2
+$ abx scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+    at CSSPseudoElement.<anonymous> (<anonymous>:7:79)
+    at CSSPseudoElement.<anonymous> (<anonymous>:13:4)
+exit=1 time=0.238 s
+modal=0 page=0
+pointer: mouse=[1077.6746231836114, 339.29077210175035]
+== O overlay run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/overlay.html?tag=vo2 title=overlay
+exit=0 time=1.467 s
+modal=0 page=600
+pointer: mouse=[1122.4454124090898, 357.46121492536815]
+== Q quirks run 2
+$ abx scroll down 600
+error: CDPError: TypeError: Cannot read properties of null (reading 'scrollTop')
+    at <anonymous>:11:24
+    at <anonymous>:13:3
+exit=1 time=0.209 s
+page=0 scrollingElement=null mode=BackCompat
+pointer: mouse=[1122.4454124090898, 357.46121492536815]
+== K footpanel run 2
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/footpanel.html?tag=vk2 title=footpanel
+exit=0 time=2.379 s
+dock=0 page=600
+pointer: mouse=[586.4483140895298, 407.1226766983307]
+== P bigpanel run 3
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8792/bigpanel.html?tag=vp3 title=bigpanel
+exit=0 time=3.356 s
+panel=0 page=3000
+pointer: mouse=[869.6123803889274, 388.7722137031707]
+== F midfield run 3
+$ abx type e4259 12
+ok
+url=http://127.0.0.1:8792/midfield.html?tag=vf3 title=midfield
+exit=0 time=1.197 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/midfield.html?tag=vf3 title=midfield
+exit=0 time=2.141 s
+guests=12 page=600
+pointer: mouse=[1064.4984139646335, 326.5432042192891]
+== L longform run 3
+$ abx type e4275 12
+ok
+url=http://127.0.0.1:8792/longform.html?tag=vl3 title=longform
+exit=0 time=1.567 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/longform.html?tag=vl3 title=longform
+exit=0 time=2.310 s
+guests=12 name= page=600
+pointer: mouse=[557.4446974230364, 457.9397772045577]
+== A panes run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/panes.html?tag=va3 title=panes
+exit=0 time=1.760 s
+list=0 rows=20 zoom=4 mapwheels=6
+pointer: mouse=[676.7836300079337, 263.3427796853724]
+== SA shadowmodal?aria run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/shadowmodal.html?aria&tag=vsa3 title=shadowmodal
+exit=0 time=1.816 s
+modal=0 page=600
+pointer: mouse=[1075.3691895612833, 362.2585901040889]
+== SD shadowmodal?dialog run 3
+$ abx scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+    at CSSPseudoElement.<anonymous> (<anonymous>:7:79)
+    at CSSPseudoElement.<anonymous> (<anonymous>:13:4)
+exit=1 time=0.204 s
+modal=0 page=0
+pointer: mouse=[1075.3691895612833, 362.2585901040889]
+== O overlay run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/overlay.html?tag=vo3 title=overlay
+exit=0 time=1.348 s
+modal=0 page=600
+pointer: mouse=[1069.8414582777634, 354.1523837306158]
+== Q quirks run 3
+$ abx scroll down 600
+error: CDPError: TypeError: Cannot read properties of null (reading 'scrollTop')
+    at <anonymous>:11:24
+    at <anonymous>:13:3
+exit=1 time=0.209 s
+page=0 scrollingElement=null mode=BackCompat
+pointer: mouse=[1069.8414582777634, 354.1523837306158]
+== K footpanel run 3
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8792/footpanel.html?tag=vk3 title=footpanel
+exit=0 time=2.132 s
+dock=0 page=600
+pointer: mouse=[312.677377470595, 194.2996313087016]

@@ -1,0 +1,17 @@
+$ git diff b6d1c9a1 HEAD -- abx/tests stealth-check/t_abx.py   # HEAD=ea42db28: the fix wave's own commits after its tests commit
+exit=0 (empty diff above)
+
+$ git diff --numstat edb991b6 HEAD -- abx/tests stealth-check/t_abx.py   # since the issue's first tests commit: added, removed lines
+38	0	stealth-check/t_abx.py
+
+$ git show --numstat --format='%h %s' b6d1c9a1   # the fix wave's tests commit: added, removed lines
+b6d1c9a1 test(scroll): checks for #327's r1 verifier findings
+
+38	0	stealth-check/t_abx.py
+28	0	stealth-check/www/dockpanel.html
+33	0	stealth-check/www/overlaid.html
+19	0	stealth-check/www/pseudo.html
+18	0	stealth-check/www/quirks.html
+
+$ git log --oneline --first-parent --no-merges edb991b6..HEAD -- abx/tests stealth-check/t_abx.py
+b6d1c9a1 test(scroll): checks for #327's r1 verifier findings

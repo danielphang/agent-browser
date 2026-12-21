@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>footpanel</title>
+<style>
+ /* #327 r1 verifier probe, cost: a long page with a full-width panel fixed to the bottom 16vh of the viewport that
+    scrolls on its own (a chat dock). Every column the plain-scroll search tests downward reaches the panel, so every
+    candidate point is hit-tested down to it. #st shows the panel's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #tail{height:5000px}
+ #dock{position:fixed;left:0;right:0;bottom:0;height:16vh;overflow:auto;background:#eef;border-top:1px solid #999}
+ #dock p{margin:0;height:30px}
+</style>
+<body>
+<p id=st>dock=0 page=0</p>
+<div id=tail>More of the page.</div>
+<div id=dock></div>
+<script>
+ for (let i = 1; i <= 100; i++) dock.insertAdjacentHTML('beforeend', `<p>Message ${i}</p>`);
+ const show = () => st.textContent = `dock=${Math.round(dock.scrollTop)} page=${Math.round(scrollY)}`;
+ dock.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+</body>

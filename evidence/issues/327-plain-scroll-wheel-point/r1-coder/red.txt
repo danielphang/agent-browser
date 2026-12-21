@@ -1,0 +1,64 @@
+$ cd abx && uv run pytest -q   # at tests commit edb991b6 (git archive without evidence/: main ea107988's code + the #327 tests)
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+.......................................................FF............... [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+_ test_plain_scroll_moves_the_page_the_full_amount_and_not_a_large_panel_at_the_top _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2874/test_plain_scroll_moves_the_pa0')
+tab = <test_move.Chrome object at 0x10cbcbc50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c0ae0b0>
+
+    def test_plain_scroll_moves_the_page_the_full_amount_and_not_a_large_panel_at_the_top(tmp_path, tab, monkeypatch):
+        """The issue's first symptom: a panel that scrolls on its own covers the viewport's central half (x 0-800, y 0-650
+        of 1000x700). From a random point there the wheel went to the panel and abx printed ok (bigpanel.html on main:
+        panel=3000 page=0, r1-coder/repro-main.txt). The page now moves the full 3000 px and the panel stays at 0."""
+        for _ in range(5):
+            fake = scrolling(monkeypatch, (0, 0, 800, 650), "panel")
+            wheel_input(tmp_path, fake, "scroll", "down", "3000")
+>           assert (fake.scroll, fake.panel) == (pytest.approx(3000), 0)
+E           assert (0, 3000.0000000000005) == (3000 ± 0.003, 0)
+E             
+E             At index 0 diff: 0 != 3000 ± 0.003
+E             Use -v to get more diff
+
+tests/test_move.py:311: AssertionError
+_ test_plain_scroll_after_typing_into_a_number_field_mid_page_keeps_its_value __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2874/test_plain_scroll_after_typing0')
+tab = <test_move.Chrome object at 0x10c452990>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c054a60>
+
+    def test_plain_scroll_after_typing_into_a_number_field_mid_page_keeps_its_value(tmp_path, tab, monkeypatch):
+        """The issue's second symptom: a click (as `type` makes) leaves a number field focused. It spans x 200-800 and
+        starts at y 530, below every point of the central half, and is 120 px tall, so each wheel step that crosses it
+        lands on it. The page carried it under a point above it and Chrome stepped it (midfield.html on main: 12 became 6
+        or 7, r1-coder/repro-main.txt). It now keeps 12 and the page scrolls 600."""
+        for _ in range(5):
+            fake = scrolling(monkeypatch, (200, 530, 800, 650), "field")
+            pointer_input(tmp_path, fake, "click", "500,560")
+            wheel_input(tmp_path, fake, "scroll", "down", "600")
+>           assert (fake.value, fake.scroll) == (12, pytest.approx(600))
+E           assert (9, 340.05291288785725) == (12, 600 ± 6.0e-04)
+E             
+E             At index 0 diff: 9 != 12
+E             Use -v to get more diff
+
+tests/test_move.py:323: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_move.py::test_plain_scroll_moves_the_page_the_full_amount_and_not_a_large_panel_at_the_top
+FAILED tests/test_move.py::test_plain_scroll_after_typing_into_a_number_field_mid_page_keeps_its_value
+2 failed, 1049 passed in 185.63s (0:03:05)
+exit=1

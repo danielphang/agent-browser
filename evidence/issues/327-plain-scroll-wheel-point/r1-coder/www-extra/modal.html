@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>modal</title>
+<style>
+ /* #327 r1 coder, regression probe: a long page with a modal open over it. The overlay (fixed, full viewport, does
+    not scroll) holds a 60vw x 60vh dialog whose body scrolls on its own. ?lock adds the scroll lock modal libraries
+    set (body overflow:hidden). #st shows the dialog body's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ body.lock{overflow:hidden}
+ #st{margin:8px 16px;height:24px;position:relative;z-index:2;background:#fff}
+ #tail{height:5000px}
+ #overlay{position:fixed;inset:0;background:rgba(0,0,0,.4)}
+ #dlg{position:absolute;left:20vw;top:20vh;width:60vw;height:60vh;background:#fff;display:flex;flex-direction:column}
+ #dlg h2{margin:8px}
+ #body{flex:1;overflow:auto}
+ #body p{height:30px;margin:0}
+</style>
+<body>
+<p id=st>body=0 page=0</p>
+<div id=tail>The page behind.</div>
+<div id=overlay><div id=dlg role=dialog aria-modal=true aria-label=Terms><h2>Terms</h2><div id=body></div></div></div>
+<script>
+ if (location.search.includes('lock')) document.body.classList.add('lock');
+ for (let i = 1; i <= 200; i++) body.insertAdjacentHTML('beforeend', `<p>Clause ${i}</p>`);
+ const show = () => st.textContent = `body=${Math.round(body.scrollTop)} page=${Math.round(scrollY)}`;
+ body.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+</body>

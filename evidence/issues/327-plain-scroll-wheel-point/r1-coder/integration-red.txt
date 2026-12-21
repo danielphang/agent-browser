@@ -1,0 +1,7 @@
+$ uv run --project abx python evidence/issues/327-plain-scroll-wheel-point/r1-coder/it_subset.py check_plain_scroll   # at tests commit f8f5bfc6 (main's code); screen: bundleID="com.apple.loginwindow"; loadavg { 4.79 5.85 5.75 }
+open: exit=0 ok
+FAIL scroll: on bigpanel.html (a panel that scrolls on its own, 70vw x 70vh, at the top of a long page), a plain `scroll down 3000` exits 0, scrolls the page 3000 px and leaves the panel at 0, 3 of 3 runs, a fresh load each (#327) — runs (exits open/scroll, state)=[([0, 0], {'panel': '3000', 'page': '0'}), ([0, 0], {'panel': '3000', 'page': '0'}), ([0, 0], {'panel': '3000', 'page': '0'})]  [abx scroll: a point where the page itself scrolls; #327]
+FAIL scroll: on midfield.html, `type` 12 into a number field 50vw wide and 130 px tall about 65vh down the page (it keeps focus), then a plain `scroll down 600`: all exit 0, the field still holds 12 and the page scrolled 600 px, 3 of 3 runs, a fresh load each (#327) — runs (exits open/snapshot/type/scroll, state)=[([0, 0, 0, 0], {'guests': '5', 'page': '0'}), ([0, 0, 0, 0], {'guests': '9', 'page': '480'}), ([0, 0, 0, 0], {'guests': '10', 'page': '578'})]  [abx scroll: clear of the focused field; #327]
+SUMMARY: 0 PASS, 2 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261220-152011
+exit=1

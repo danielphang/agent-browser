@@ -1,0 +1,24 @@
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-327/abx python diag_viewport.py
+cssVisualViewport 1185 713 page innerWidth/innerHeight/dock: [1200, 713, '{"x":0,"y":597.921875,"width":1185,"height":115.078125,"top":597.921875,"right":1185,"bottom":713,"left":0}']
+(586,407) hit DIV ['id', 'tail'] WHEEL_JS -> None
+(586,700) hit P [] WHEEL_JS -> [0, 597.921875, 1185, 115.078125]
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-327/evidence/issues/327-plain-scroll-wheel-point/r1-verifier/diag_viewport.py", line 25, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-327/evidence/issues/327-plain-scroll-wheel-point/r1-verifier/diag_viewport.py", line 17, in main
+    h = await c.send("DOM.getNodeForLocation", {"x": x, "y": y, "includeUserAgentShadowDOM": True, "ignorePointerEventsNone": False})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-327/abx/abx/cdp.py", line 41, in send
+    raise CDPError(f"{method}: {r['error'].get('message')}", r["error"].get("code"))
+abx.cdp.CDPError: DOM.getNodeForLocation: No node found at given location
+exit=1

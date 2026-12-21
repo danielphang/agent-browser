@@ -111,9 +111,9 @@ Common page patterns:
   of a nested menu says `not clickable (hidden)`, its parent menu closed on the way: hover the parent again first.
 - **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
   again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
-  a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
-  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
-  stops changing there, say the list may be incomplete.
+  a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll is not aimed at the list.
+  This does not work for a list inside an iframe (refs like `f2e5`), where scroll wheels as a plain scroll does: if
+  the count stops changing there, say the list may be incomplete.
 - **Settings with a Save button:** `snapshot` marks a `switch` line `(checked)` when the switch is on. Click the
   switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
   `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
@@ -345,10 +345,12 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   use the Meta chords above (with `Shift+` to select). On a focused `slider`, `Home`, `End`, `PageUp`, `PageDown` and
   the arrows move the slider (see Sliders).
 - `abx scroll <down|up> [px]` — wheel-scroll the page (default 600 px), e.g. `abx scroll down 20000` to reach the
-  bottom of a long page quickly. Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own,
-  it wheels over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
-  or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels
-  mid-page as usual. Not needed for targets a few screens away — `click` scrolls by itself.
+  bottom of a long page quickly. The wheel goes from a point where the page itself scrolls, away from panes that
+  scroll on their own and from the focused field. On a page that does not scroll itself, or with a modal open, it
+  goes from mid-page. Right after `abx hover <ref>` on an item of a list or pane that scrolls on its own, it wheels
+  over that item instead, scrolling that list or pane, until the pointer moves (`click`, `type`, `select`)
+  or the page changes. If a number field inside that pane has focus, or the item is inside an iframe, it wheels as a
+  plain scroll does. Not needed for targets a few screens away — `click` scrolls by itself.
 - `abx back` — previous page in this tab. While a page is still on its way (`url=?`, or `error: the page is still
   loading`), the page a click or `open` was loading is not in the tab's history yet: `back` goes to the page before
   the one you were on. After a `back` still on its way, the next `back` goes one page further back. Its `url=` line
