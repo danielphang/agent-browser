@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 68962,
+ "stop_reason": "end_turn",
+ "session_id": "cf3dfdbf-ed90-4f77-aaed-1ee2b870bb43",
+ "total_cost_usd": 0.7406006,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28035,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 7281,
+  "output_tokens_details": {
+   "thinking_tokens": 5289
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28035,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7281,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 28035,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28035
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 7281,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 28035,
+   "webSearchRequests": 0,
+   "costUSD": 0.7406006,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5289,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 28035,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain short sentences with no structural tells; lapses are the verb-less Docs line and the unexplained parenthetical finding codes (r1-verifier V346-1, R346-1).\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same text as A with a complete Docs sentence; the finding codes stay parenthetical but unexplained, and one bullet carries several ideas.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets in the changes list count as a structural tell; several passives ('is drawn', 'was pressed') but the IDs are glossed ('code review finding R346-1').\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets; otherwise active and clear with the finding codes explained ('The round 1 verifier found this'), plus one slightly odd sentence ('The press belongs in its first part').\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Three bold-label bullets with bare commit hashes, a hash as object ('before f8c89109'), a vague 'This fixes both callers' with no antecedent, a 40-word sentence and a chatty 'Worth a glance' heading.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare issue numbers head the four deferred bullets and '#340' is a bare object; one inline bold label ('What I need from you:'); otherwise natural.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 5, \"note\": \"Bare IDs as subject or object ('From #313', '#340 gets at most 2 flake comments'); no slop tells counted.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Deferred items are described before their IDs ('Date recipe (#313)'); one verb-less merged bullet and one bold inline label ('The ask:').\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"IDs are mostly glossed ('the #313 work', 'Issue #340'); the four deferred sentences are repetitive but clear, with no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bare issue numbers lead every bullet and '#235 merged with\u2026' is a bare subject; four bold labels, arrow notation and telegraphic bullets.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Clear and active with the finding ID parenthetical; a mildly staccato run of short sentences and a path fragment opening 'Where'.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\" adds a command literal the task lacks (it names only `cmd_tabs` in abx/abx/cli.py); \\\"if the current tab closes while the command runs\\\" also widens the task's condition, \\\"between attach's target list and cmd_tabs's\\\".\", \"D3\": 4, \"D7\": 4, \"note\": \"Readable, but has 'Severity: nit.' as a fragment and a colon-explained restatement ('the command fails, but with a useless message').\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Every sentence reads on first pass, the finding ID is glossed ('raised this as finding RV350-1'), and no tells were counted.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Same text as A apart from one verb; mildly staccato short sentences and a path fragment opening 'Where'.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, with a slightly loose lead ('between attach and the command's own target list') and the error split awkwardly across a code block; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain active sentences, tables where the data is tabular, no tells; the first table's Run cells are a bit crowded.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Five bold-label bullets (Port clash, Ports afterwards, Not exercised, Unit tests, Script syntax) count as a structural tell; the prose is otherwise clear.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, varied sentences with plain 'Unit tests:' labels and no tells.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\\\" The task identifies only 9336 as a CDP port (ABX_IT_CDP_PORT=9336) and never says what 9335 is.\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear and tell-free; the only problem is the added port identification.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, natural prose with no tells; the stated limit of the lsof check is derivable from the command and the A2 web port in the task.\"}}}}",
+ "ttft_ms": 51849,
+ "type": "result",
+ "duration_ms": 69037,
+ "uuid": "9c13b2a1-7b9b-4ffc-8ec3-62b56bb4c9e8",
+ "ttft_stream_ms": 597,
+ "time_to_request_ms": 70,
+ "first_content_frame_ms": 597,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

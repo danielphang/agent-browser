@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 82367,
+ "stop_reason": "end_turn",
+ "session_id": "c40e89c6-81e3-426f-b62f-bbe3909f3838",
+ "total_cost_usd": 0.8384086000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30988,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 8545,
+  "output_tokens_details": {
+   "thinking_tokens": 6252
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30988,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8545,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 30988,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30988
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 8545,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 30988,
+   "webSearchRequests": 0,
+   "costUSD": 0.8384086000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6252,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30988,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new)\\\": the task gives only the diff stat `195 +` and never says the file is new. \\\"All code changes are in `abx/abx/page.py`\\\": the task does not say this, and its commit messages also describe changes to `probe.js` and `stealth-check/t_abx.py`.\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets and a chatty \\\"Worth a glance\\\" heading; a bare commit hash is the object in \\\"before f8c89109\\\" and hashes sit undescribed in parentheses.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain descriptive bullets with finding IDs described and kept secondary; no tells counted.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; \\\"is covered\\\" is ambiguous in a text where a cover means an overlay, and \\\"moved 9 of 10\\\" and \\\"(+195)\\\" are terse.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` is new (195 lines)\\\": the task gives only the diff stat `195 +` and never says the file is new or that its total length is 195 lines.\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear and free of tells; the only problem is the gate one.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; the same ambiguous \\\"is covered\\\" and terse \\\"moved 9 of 10\\\" and \\\"(+195)\\\" as its near-twin.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the task gives only the diff stat `195 +` and never says the file is new or 195 lines long in total.\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets; \\\"(r1-verifier V346-1)\\\" is left undescribed, and the fix-then-\\\"Before this fix\\\" ordering costs one reread.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"One bold inline label (\\\"The ask:\\\"); IDs are all parenthetical after a plain description.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; one bare ID is a sentence subject (\\\"#340 has at most 2 flake comments\\\").\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; \\\"#340\\\" is a bare subject, and the ask paragraph states the unlocked run twice.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Answer and ask come first, every ID is parenthetical after a description, and no tells counted.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; \\\"Otherwise we revert\\\" dangles after a list that never states a pass condition, and \\\"Flake comments on item #340 number at most 2\\\" is awkward.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 2, \"D7\": 3, \"note\": \"Four bold labels and arrow shorthand; bare IDs lead almost every bullet, \\\"#235 merged with\u2026\\\" has one as subject, and the deferred list is IDs with no description.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clean; the Origin sentence loosely makes the code review the actor of the deferral, which I judged within the task's wording.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain sentences with the finding ID described; no tells counted.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clean; the opening \\\"while `cmd_tabs` runs\\\" is a little loose but the Cause section makes it exact.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints\u2026\\\": the task never gives the command literal `abx tabs`; it names only `cmd_tabs` in `abx/abx/cli.py`.\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"PR #375 (issue #350)\\\" appears with no description, and \\\"the command fails, but with a useless message\\\" is a mild contrast gloss.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain sentences with the finding ID described; no tells counted.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; the opening \\\"between two target lists\\\" is vague and \\\"It reproduced in the code review\\\" is awkward.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Claim is tied to the evidence, tables and plain labels are clear, and no tells counted.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear lead and tables with natural punctuation; no tells counted.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 3, \"note\": \"Five bold-label list items; \\\"The check does not cover web port 8871\\\" is a reading of the `lsof` command shown in the task, so I did not count it as an added fact.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; \\\"The material here does not name\u2026\\\" leaks the writer's process into the report, and \\\"no port clash\\\" is stated flatly, though with its evidence in the same sentence.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear lead and tables with result-first sentences; no tells counted.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; the lead asserts \\\"no port clash\\\" with no evidence beside it (the claim comes from the Context line), and \\\"are not named here, and no cause is given\\\" is an actorless passive.\"}}}}",
+ "ttft_ms": 63426,
+ "type": "result",
+ "duration_ms": 82447,
+ "uuid": "c10f7185-403c-4f77-b264-8a77bd90399f",
+ "ttft_stream_ms": 620,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 620,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

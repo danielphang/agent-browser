@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 91005,
+ "stop_reason": "end_turn",
+ "session_id": "4b9cf569-636a-41af-a3cd-af485fbc7319",
+ "total_cost_usd": 0.8909926,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31342,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 9718,
+  "output_tokens_details": {
+   "thinking_tokens": 7277
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31342,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 9718,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 31342,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31342
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 9718,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 31342,
+   "webSearchRequests": 0,
+   "costUSD": 0.8909926,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7277,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31342,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear, and it glosses the finding codes; the nested list of one-word cases (low end, high end, vertical) and the long tail on unlisted files are the only lapses.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new)\\\": the task gives only `abx/tests/test_range_click.py | 195 +` and never says the file is new (`test_type.py` is also additions only).\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullet list, bare commit hashes including one as an object (\\\"before f8c89109\\\"), unglossed \\\"r1-verifier V346-1\\\", and a chatty \\\"Worth a glance\\\" heading.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` is new (195 lines)\\\": the task gives only `195 +` in the diff summary and does not say the file is new.\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain and well glossed; two parallel \\\"were red before their fix\\\" bullets and the jargon \\\"red\\\" are the minor lapses.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean prose with no structural tells; \\\"An input whose own attributes match a part is covered\\\" is ambiguous next to the other sense of \\\"cover\\\".\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear; the short split \\\"Its first part was not the target.\\\" reads as mild staccato overcorrection.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the task gives only `195 +` in the diff summary and does not say the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list, unglossed \\\"r1-verifier V346-1\\\", and \\\"Before this fix\\\" repeated.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and descriptive; the request is implied, not stated outright, and \\\"**The ask:**\\\" is one bold inline label.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"States the need plainly; one bare ID as subject (\\\"#340 has at most 2 flake comments\\\") and a detached \\\"These notes are as of\\\" sentence.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear ask up front; it turns the #313 title into full claims (\\\"works without\\\", \\\"runs after\\\"), a fair reading but firmer than the note, and repeats the unlocked-run sentence.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Short enough for a phone, but bare IDs lead nearly every line (\\\"#235 merged with\\\", \\\"#313: three nits \u2192 #370\\\"), with bold labels, arrows, and \\\"today\\\" standing in for the date.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear; \\\"deferred\\\" is repeated in all four bullets and \\\"The flake comments number at most 2\\\" is awkward.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Best lead, with the ask in sentence two; one bare ID as subject (\\\"#340 has\\\") and the same firmer reading of the #313 title as C.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain sentences, IDs kept in parentheses, no tells beyond generic section labels.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\": the task names only `cmd_tabs` in `abx/abx/cli.py` and never gives the command invocation `abx tabs`.\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"This is finding RV350-1\\\" puts the ID in the predicate, and \\\"the command fails, but with a useless message\\\" is added elaboration with a contrast form.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear throughout; the lead loosens the timing to \\\"while `cmd_tabs` runs\\\" but the Cause section states the exact condition.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"Code review round 1 ... found this, reproduced it, and deferred it at merge\\\" makes the code review the actor of the deferral; the task says only \\\"deferred at merge\\\" with no actor.\", \"D3\": 5, \"D7\": 4, \"note\": \"Same clean text as C, except for the verb triad \\\"found this, reproduced it, and deferred it\\\".\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"between two target lists\\\" is vague in the lead, \\\"It reproduced in the code review\\\" is awkward, and \\\"about what happened or what to do next\\\" pads the source's \\\"tells it nothing\\\".\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Precise lead with the exact condition, IDs secondary, no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain lead that reports the 2 failures honestly, tables where the data is tabular, no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Same as A, with a slightly more careful \\\"had 0 FAIL when rerun alone\\\"; no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Two bold-label bullet lists (five items); the note that the `lsof` check does not cover 8871 is derivable from the command shown.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"The material here does not name\\\" is prompt wording that does not belong in a report, and the lead asserts \\\"no port clash\\\" flatly before giving the evidence.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Clear; plain label-colon bullets (\\\"Unit tests:\\\", \\\"Script syntax:\\\") and timestamps reformatted to ISO with the same values.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"The saved output given here\\\" is prompt wording, followed by a short split sentence \\\"It gives no cause.\\\"; otherwise clean.\"}}}}",
+ "ttft_ms": 70740,
+ "type": "result",
+ "duration_ms": 91104,
+ "uuid": "01fa42e2-e145-40e4-a15e-db002d7df2a7",
+ "ttft_stream_ms": 711,
+ "time_to_request_ms": 93,
+ "first_content_frame_ms": 711,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

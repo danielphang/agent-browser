@@ -175,6 +175,37 @@ Opus miss of one hit left to the owner, keeping `RULES.md` as the always-on text
 the six lines where prose is posted and a second call is affordable. Raw data:
 `evidence/writing-skill-bakeoff/round-6/`.
 
+### Round 7: proof for the flat line and for a review pass (2026-12-20)
+
+**Why.** The owner approved the flat bold-label line on condition that it costs no accuracy, and a review pass for
+posted prose on condition that a judge proves uplift.
+
+**Method.** One script, `evidence/writing-skill-bakeoff/round-7/scripts/prove.py`, runs the drafts, the review
+calls, the counts, the blind packets, the judge calls and the decision rules. Three arms on Fable and Opus, 4 runs
+of the 4 tasks each: `RULES.md` (R), `RULES.md` with the flat line (F), and the F draft after one review call (FV).
+Two judge models scored every draft as clean `claude -p` calls. From the repo root:
+
+```sh
+python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --score-only   # tables and verdict from saved replies, no model call
+python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --try N        # run review-vN.txt on the saved F drafts, judge and score
+python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --confirm N    # fresh F drafts plus the two held-out tasks
+```
+
+A call whose saved reply exists is skipped, and no call starts once the saved replies' cost reaches $45.
+
+**Result.**
+
+- **Flat line.** It costs no accuracy by the rule: F failed the fact gate 13 times of 64 judgments against 15 for
+  R, within the limit on each model, and no fail reason found only under F occurs in 2 F drafts. Bold-led items
+  fell from 12 to 2 on Fable and from 19 to 0 on Opus.
+- **Review pass.** Not proven. Three versions of the review instruction raised the mean of D3 and D7 by 0.06 to
+  0.14, against the 0.25 required. Each version lowered the mechanical counts and the gate fails at 2.1 to 2.3
+  times the tokens per document. No confirmation ran.
+- **Judging noise.** One unchanged anchor text moved by up to 0.44 between packets.
+
+**Decision.** No rules file changed in this round. The round recommends the flat-line edit and does not recommend
+the review pass on this evidence. Raw data: `evidence/writing-skill-bakeoff/round-7/`.
+
 ## Decisions at a glance
 
 | Decision | Why | Evidence |
@@ -303,6 +334,8 @@ cmp /tmp/round-3.html report/round-3.html && echo identical
   fixes both. Both copies count a bold label only up to 40 characters, so longer bold lead-ins go uncounted.
 - Round 5's tasks drew no clefts and no script detects a false choice, so drafting has no measure for those two
   house rules yet.
+- Round 7's uplift rule for a review pass asks for 0.25 on the mean of D3 and D7, and one unchanged text moved by
+  up to 0.44 between judge packets. Its two held-out tasks (`round-7/tasks-heldout.md`) are unused.
 - Round 6 tested round 5's flat "No bold-label lists." line and a single review pass with the six lines. The
   `RULES.md` edit is recommended and not yet made.
 - The "No lead-in sentences that announce what follows" line showed no effect in rounds 5 and 6.

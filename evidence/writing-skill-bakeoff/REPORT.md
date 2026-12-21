@@ -1,4 +1,4 @@
-# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18, rounds 5 and 6 2026-12-19)
+# Writing-skill bake-off (round 1 2026-12-17, rounds 2 to 4 2026-12-18, rounds 5 and 6 2026-12-19, round 7 2026-12-20)
 
 Stage: tooling selection · Verdict: **crisp-writing**, installed at `dev-skills/crisp-writing/`. Round 1 picked
 humanizer (blader/humanizer v5.0.0). Round 2 merged humanizer, both pstack skills and the Flutter style skill into
@@ -8,8 +8,9 @@ on three held-out passages as well. Round 4 tested a 455-word rules file, `RULES
 loads, and tested drafting from scratch for the first time. Round 5 measured the smallest prompt text that makes
 Claude apply the rules when it drafts, whether thinking effort changes the result, and what a model's own rules and
 a writer-reviewer repair loop add. Round 6 tested three ideas round 5 left open: a flat "No bold-label lists." line
-in `RULES.md`, six one-line rules as the always-on text, and one review pass that carries those six lines. Rounds 2
-to 6 are at the end.
+in `RULES.md`, six one-line rules as the always-on text, and one review pass that carries those six lines. Round 7
+tested two changes the owner approved on condition of proof: the flat line passed its accuracy test, and a review
+pass for posted prose missed its uplift test in three tries. Rounds 2 to 7 are at the end.
 The rubric, prompts, scripts and report pages are kept with the skill in `dev-skills/crisp-writing/eval/`.
 
 Question: which agent writing skill best turns our technical docs into crisp prose with no AI-writing tells, without
@@ -982,6 +983,186 @@ The review pass costs 2.2 times the six lines' tokens per document on both model
 - **The Agent tool reports no dollar cost for the judges.** It reported 98,278 to 103,458 tokens per judge agent.
 
 Tables, the rule checks and per-call usage: `round-6/results/tables.md` and `round-6/results/readout.json`.
+
+## Round 7: proof for the flat line and for a review pass (2026-12-20)
+
+The owner approved two changes on condition of proof. The flat "No bold-label lists." line goes into `RULES.md` if
+it causes no meaningful hit to accuracy. A review pass for posted prose (PR bodies, reports) is adopted if a judge
+proves it gives uplift over what the repo already has. Round 7 built one script that runs and scores both proofs,
+`round-7/scripts/prove.py`, and ran it. Claim 1 holds. Claim 2 is not proven: three versions of the review step
+each raised the judged score by 0.06 to 0.14 on both models, against the 0.25 the rule requires.
+
+**Rerun the scoring.** This command makes no model call. It recomputes `round-7/results/tables.md`,
+`verdict.json` and `judgments.json` from the saved replies and prints the verdict:
+
+```sh
+python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --score-only
+```
+
+```text
+CLAIM 1 (flat line costs no accuracy): pass. Gate fails pooled R 15/64, F 13/64; fable R 10/32, F 4/32; opus R 5/32, F 9/32; reasons only under F in 2+ drafts: 0
+CLAIM 2 try 1, fable: (a) 4.609 - 4.531 = +0.078 (needs +0.25) FAIL; (b) 7 against 30 pass; (c) 1 against 4 + 4 of 32 pass; (d) 2.2x (limit 2.5x) pass: FAIL
+CLAIM 2 try 1, opus: (a) 4.531 - 4.422 = +0.109 (needs +0.25) FAIL; (b) 14 against 26 pass; (c) 0 against 9 + 4 of 32 pass; (d) 2.1x (limit 2.5x) pass: FAIL
+CLAIM 2 try 2, fable: (a) 4.281 - 4.219 = +0.062 (needs +0.25) FAIL; (b) 10 against 30 pass; (c) 0 against 6 + 4 of 32 pass; (d) 2.33x (limit 2.5x) pass: FAIL
+CLAIM 2 try 2, opus: (a) 4.406 - 4.266 = +0.140 (needs +0.25) FAIL; (b) 5 against 26 pass; (c) 2 against 5 + 4 of 32 pass; (d) 2.25x (limit 2.5x) pass: FAIL
+CLAIM 2 try 3, fable: (a) 4.547 - 4.406 = +0.141 (needs +0.25) FAIL; (b) 8 against 30 pass; (c) 3 against 7 + 4 of 32 pass; (d) 2.26x (limit 2.5x) pass: FAIL
+CLAIM 2 try 3, opus: (a) 4.484 - 4.391 = +0.093 (needs +0.25) FAIL; (b) 6 against 26 pass; (c) 2 against 4 + 4 of 32 pass; (d) 2.14x (limit 2.5x) pass: FAIL
+CLAIM 2 (the review pass gives uplift): NOT PROVEN (3 tries scored; passing tries: none; confirmed: none)
+ANCHOR A0: mean of D3 and D7 spans 0.375 across 16 packets (MOVED by more than 0.25)
+ANCHOR A5: mean of D3 and D7 spans 0.437 across 16 packets (MOVED by more than 0.25)
+COST $31.81 over 74 saved replies, 0 of them failed attempts that were retried
+```
+
+**Arms.** Each ran on Fable (`claude-fable-5-2`) and on Opus (`claude-opus-5-5`) at the CLI's default effort, with
+4 runs of round 6's 4 tasks, so an arm has 16 drafts per model.
+
+| arm | what the writer gets |
+|---|---|
+| R | `RULES.md` as it stands. The prompt is round 6's A4 prompt, byte for byte. |
+| F | `RULES.md` with the flat bold-label line. The prompt is round 6's B1 prompt, byte for byte. |
+| FV | the F draft, then one clean review call. Each try has its own instruction, `round-7/arm-text/review-vN.txt`. |
+
+**Decision rules.** They came in the coordinator's brief, before any call ran.
+
+- Claim 1, F against R. Pooled over both models and both judges (64 judgments per arm), F's gate fails are at most
+  R's + 6. On each model alone they are at most R's + 4 of 32. No fail reason that appears only under F occurs in 2
+  or more F drafts.
+- Claim 2, FV against F, on each model alone. (a) FV's mean of D3 and D7 over its 32 judgments is higher than F's by
+  at least 0.25. (b) FV's class-1 plus class-2 count over 16 drafts is lower. (c) FV's gate fails are at most F's
+  + 4 of 32. (d) FV's tokens per finished document are at most 2.5 times F's.
+- A try is one version of the review step, run on the saved F drafts and judged in fresh packets beside them. A
+  passing try needs a confirmation on fresh drafts and two held-out tasks before the claim counts as proven.
+
+**Method.**
+
+- `prove.py` builds each prompt, runs each call, counts, builds the blind packets, runs the judges, applies the
+  rules and prints the verdict. It skips a call whose saved reply exists and validates, and it refuses to start a
+  call once the saved replies' cost reaches $45.
+- Each call ran as a clean `claude -p --model <m> --setting-sources "" --tools "" --no-session-persistence
+  --output-format json` from an empty folder outside the repo. A test question asked there before the first call
+  confirmed that no `CLAUDE.md`, `AGENTS.md` or memory content loaded (`round-7/runs/clean-check/`).
+- The judges are clean calls too, one Opus and one Fable call per packet. Each gets round 6's judge prompt with the
+  rubric and one packet inline, and replies in JSON, which the script validates. Rounds 5 and 6 used agents that
+  read files.
+- Every draft of every run is judged. Try 1 has one packet per model and run, with R, F and FV side by side. Tries
+  2 and 3 have one packet per model and pair of runs, with F and FV. Each packet also holds round 5's two anchors,
+  the Fable A0 and A5 run-1 drafts, so a task has 5 or 6 candidates. The order is shuffled per task and the key
+  stays in `round-7/keys/`.
+- Class 1 is `check.py`'s hits. Class 2 is bold-led list items of any length plus scaffolding lead-ins
+  (`leadins.py`, round 6's copy).
+- For claim 1's third test, one clean Fable call grouped the 28 fail reasons of R and F by the statement each
+  objects to. It saw an id, the task and the judge's reason, with no arm name
+  (`round-7/runs/label/fail-reasons.json`). I read the groups against the reasons and changed none.
+- The first unit was done by hand: the Fable F run 1 call from the shell, then `check.py`, `leadins.py` and `grep`
+  on its draft. The script's counters gave the same numbers (10 class-1 hits, 0 bold-led items, 1 lead-in, 4,073
+  tokens per document), and its run on that unit skipped the saved call.
+- 74 calls ran and none was retried: 1 test question, 16 drafts, 24 reviews, 32 judge calls and 1 grouping call.
+  They cost $31.81: drafts $4.41, reviews $7.74, judges $19.47, grouping $0.11 and the test question $0.08.
+
+**Claim 1: the flat line costs no accuracy. It holds.** Sums over 16 drafts, with the four runs in brackets. Gate
+fails are of 32 judgments.
+
+| model | arm | gate fails | mean of D3 and D7 | D3 | D7 | bold-led items | class-1 hits | lead-ins |
+|---|---|---|---|---|---|---|---|---|
+| Fable | R | 10 (3+0+5+2) | 4.188 (4.06, 4.38, 4.06, 4.25) | 4.12 | 4.25 | 12 (4+0+4+4) | 16 (6+2+6+2) | 3 (1+1+1+0) |
+| Fable | F | 4 (1+1+0+2) | 4.531 (4.62, 4.50, 4.62, 4.38) | 4.25 | 4.81 | 2 (0+2+0+0) | 24 (10+2+6+6) | 4 (1+1+1+1) |
+| Opus | R | 5 (2+0+2+1) | 4.016 (4.19, 4.12, 3.88, 3.88) | 3.97 | 4.06 | 19 (8+3+4+4) | 31 (7+6+7+11) | 9 (5+4+0+0) |
+| Opus | F | 9 (3+2+1+3) | 4.422 (4.44, 4.38, 4.44, 4.44) | 4.09 | 4.75 | 0 (0+0+0+0) | 23 (5+5+6+7) | 3 (0+1+1+1) |
+
+- Pooled, F failed the gate 13 times of 64 and R 15 times, against a limit of 21.
+- On Fable F failed 4 of 32 against R's 10 (limit 14). On Opus F failed 9 of 32 against R's 5, which meets the
+  limit of 9 exactly.
+- Five fail reasons appear only under F, each in one F draft: the PR body places the cropped-thumb tests in
+  `test_range_click.py` (Opus run 1), the reply sends the browser proof to all five follow-up issues (Opus run 4),
+  the issue body makes the code review the actor that deferred the finding (Fable run 4), the proof section writes
+  "port setup error" for the grepped string `SETUP ERROR` (Fable run 2), and the proof section calls 9335 a CDP port
+  (Opus run 2). None reaches 2 drafts.
+- Bold-led items fell from 12 to 2 on Fable and from 19 to 0 on Opus. Class-1 hits rose from 16 to 24 on Fable and
+  fell from 31 to 23 on Opus. Round 6's safety line for class 1 was R's + 2, and the Fable result here is 8 over R.
+  One Fable F run holds 10 of the 24.
+- The most common fail reason is shared by both arms: the proof section states "no port clash" as fact (8
+  judgments, 6 on R drafts and 2 on F drafts).
+
+**Claim 2: the review pass gives uplift. Not proven.** All three tries share the same 16 F drafts per model and the
+same four tasks, so they are three readings of one sample. Gate fails are of 32 judgments. Per-run values are in
+`round-7/results/tables.md`.
+
+| try | what changed | model | (a) mean of D3 and D7: F, FV, gap | (b) class 1 + 2: F, FV | (c) gate fails: F, FV | (d) tokens per document: F, FV, ratio | result |
+|---|---|---|---|---|---|---|---|
+| 1 | round 6's instruction with the six lines, unchanged | Fable | 4.531, 4.609, +0.078 | 30, 7 | 4, 1 | 4,155, 9,131, 2.20 | fails (a) |
+| 1 | | Opus | 4.422, 4.531, +0.109 | 26, 14 | 9, 0 | 3,545, 7,444, 2.10 | fails (a) |
+| 2 | the whole flat-line rules file in place of the six lines, five lines aimed at D3 (a 30-word limit, one idea per sentence, a description before each ID, plain rewording, leave clear sentences), and `check.py`'s hit list | Fable | 4.219, 4.281, +0.062 | 30, 10 | 6, 0 | 4,155, 9,662, 2.33 | fails (a) |
+| 2 | | Opus | 4.266, 4.406, +0.140 | 26, 5 | 5, 2 | 3,545, 7,992, 2.25 | fails (a) |
+| 3 | the six lines again, an instruction to change as little as the fixes need, four narrow lines (split only sentences over 30 words and add no nested list, a description before each ID, say each point once, no mention of the writing task), and the hit list | Fable | 4.406, 4.547, +0.141 | 30, 8 | 7, 3 | 4,155, 9,382, 2.26 | fails (a) |
+| 3 | | Opus | 4.391, 4.484, +0.093 | 26, 6 | 4, 2 | 3,545, 7,603, 2.14 | fails (a) |
+
+- Rules (b), (c) and (d) passed in every try on both models. The review cut the class-1 plus class-2 count by 46%
+  to 81% and lowered the gate fails in all six cells (35 fails of 192 judgments before review, and 8 of 192 after).
+- Rule (a) failed in every try. The six gaps run from +0.062 to +0.141. All six are positive and none reaches half
+  of 0.25.
+- The F drafts leave little room. Their D7 was 4.81 and 4.75 in try 1, and a reviewed draft reached 4.97 and 4.81.
+  D3 moved from 4.25 to 4.25 on Fable and from 4.09 to 4.25 on Opus.
+- Try 2 raised D3 on Opus (4.03 to 4.38) and gained nothing on D7. The judges' notes on its drafts name runs of
+  short sentences (12 notes of 64), nested lists (8) and a point said twice (6). `round-7/tries.md` logs each
+  change and its reason.
+- The same F drafts scored 4.531, 4.219 and 4.406 on Fable across the three tries' packets, and 4.422, 4.266 and
+  4.391 on Opus. That spread of 0.31 and 0.16 between judge calls is larger than any gap the review produced.
+- The best instruction by the smallest gap of the two models is try 1's (+0.078 and +0.109), followed by try 3's
+  (+0.141 and +0.093). `round-7/arm-text/review-v1.txt` and `review-v3.txt` hold them.
+
+**Confirmation.** None ran, because no try passed. The two held-out tasks in `round-7/tasks-heldout.md` (the body
+of the merged pull request that checks a ref again after the pacing wait, and a reply to the owner about the
+night's merges) were written before try 1 and are unused.
+
+**Anchors.** Each cell gives gate fails of 8 judgments, then the mean of D3 and D7, for the same text.
+
+| packets | A0, brief only (round 5, Fable, run 1) | A5, `SKILL.md` (round 5, Fable, run 1) |
+|---|---|---|
+| try 1, Fable runs 1 to 4 | 3; 3.438 · 2; 3.375 · 3; 3.312 · 3; 3.375 | 1; 4.188 · 0; 4.188 · 1; 4.125 · 1; 4.188 |
+| try 1, Opus runs 1 to 4 | 3; 3.625 · 1; 3.312 · 2; 3.312 · 0; 3.375 | 1; 4.375 · 0; 4.250 · 1; 4.375 · 0; 4.188 |
+| try 2, Fable runs 1 and 2, 3 and 4 | 3; 3.312 · 3; 3.312 | 0; 4.125 · 1; 3.938 |
+| try 2, Opus runs 1 and 2, 3 and 4 | 2; 3.500 · 1; 3.375 | 2; 4.125 · 0; 4.000 |
+| try 3, Fable runs 1 and 2, 3 and 4 | 2; 3.312 · 3; 3.562 | 0; 4.062 · 1; 4.312 |
+| try 3, Opus runs 1 and 2, 3 and 4 | 4; 3.250 · 2; 3.562 | 2; 4.125 · 1; 4.375 |
+
+Both anchors moved by more than 0.25 between packets: A0 by 0.375 (3.250 to 3.625) and A5 by 0.437 (3.938 to
+4.375). Rule (a)'s margin of 0.25 is therefore smaller than the packet-to-packet movement of one unchanged text.
+Within a packet F and FV meet the same two judge calls, and every claim-2 gap is computed inside packets.
+
+**Recommendations** (this round edited no rules file).
+
+1. Make the flat-line edit in `RULES.md`. Claim 1 holds on all three tests. The Opus gate count sits exactly on its
+   limit (9 against 5 + 4).
+2. Do not adopt the review pass on this evidence. It failed the uplift rule in three tries. It did lower the
+   mechanical counts and the gate fails every time, at 2.1 to 2.3 times the tokens per document, so the owner may
+   want a rule that weighs those two results.
+
+**What went wrong, and deviations from the brief.**
+
+- **Three tries ran of the ten allowed.** A try cost about $8 and a confirmation would cost about $8. After try 3
+  the total was $31.81, so a fourth try could not have been confirmed under $45.
+- **Rule (a) is hard to pass from F's level.** F's D7 was within 0.25 of the top score in try 1 on both models, so
+  the whole gain had to come from D3. The rule was applied as written.
+- **"Mean of D3 and D7" is read as the mean of both scores over all of an arm's judgments.** The brief did not
+  spell it out.
+- **The grouping of fail reasons is a model call.** The brief asked for reasons that appear only under F and gave
+  no method. A hand file, `round-7/results/fail-reason-overrides.json`, can correct a label, and none was needed.
+  A reason that objects to two statements sits in two groups.
+- **Try 1's packets differ in shape from the later ones.** They hold 5 candidates per task (R, F, FV and the two
+  anchors), and tries 2 and 3 hold 6 (two runs of F and FV).
+- **The F drafts were judged three times and the R drafts once.** Claim 1 uses try 1's judgments only.
+- **The held-out packets would have had no anchors.** Round 5's anchor drafts exist for the four tasks only.
+- **The judge prompt changed in two places.** It points at the rubric and packet inline, where round 6's named two
+  files, and it asks for the JSON as the reply. `prove.py` holds the text.
+- **The budget guard counts $0.75 for each call in flight.** A running call has no saved cost yet.
+- **The hand-run first unit covers one draft call and its counts.** The review and judge calls of that unit ran
+  through the script, and I read all 40 judgments of that packet against the key afterwards.
+- **Fable's class-1 count rose under F** (24 against 16). Claim 1's rule does not test it. Round 6's rule would
+  have called it unsafe.
+- **Tries 2 and 3 were written after reading the judges' notes on the same drafts.** A pass in either would have
+  needed the confirmation run for that reason.
+
+Tables, every fail reason by group and per-run values: `round-7/results/tables.md` and `verdict.json`.
 
 
 

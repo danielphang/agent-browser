@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 56953,
+ "stop_reason": "end_turn",
+ "session_id": "725032c3-d45d-434e-a291-b82f1e7ff712",
+ "total_cost_usd": 0.352517,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 27902,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 6439,
+  "output_tokens_details": {
+   "thinking_tokens": 4661
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27902,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6439,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 27902,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 27902
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 6439,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 27902,
+   "webSearchRequests": 0,
+   "costUSD": 0.352517,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4661,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 27902,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` is new (195 lines)\\\": the task gives only '195 +' in the diff stat and never says the file was created.\", \"D3\": 4, \"D3_note\": \"\", \"D7\": 5, \"note\": \"Clear, with no bold labels or structural tells; one 30+ word bullet sentence about `_parts` needs a reread.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` is new\\\": the task does not say the file is new. \\\"The verifier, code review and gatekeeper reports for each round\\\": the task has one gatekeeper report, not one per round.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list (Press point, Cropped thumb, Input's own attributes, Refactor); otherwise plain.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the task gives only '195 +' and never says the file was created.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list; 'r1-verifier V346-1' left as a raw label; a semicolon-joined sentence in the date-input bullet.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain and slop-free; one long `_parts` sentence needs a reread.\"}, \"E\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new)\\\": the task does not say the file is new.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullets, a 'Worth a glance' heading and bare commit hashes ('before f8c89109', '(51929195)') used as references.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Merged bullets lead with bare issue numbers ('#197 (PR #367): ...'); bold inline labels ('What I need:', 'Lane A2 trial (L5-P1):').\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Bold 'The ask:' label; otherwise plain, with items described before their IDs.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"The ask comes first and IDs are secondary; one long criteria sentence in the last paragraph.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain structure; '#340 has at most 2 flake comments' makes a bare ID the subject.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Mild 'one of them needs you' opener; the ask is implied rather than stated as a request.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear; the lead's 'just before it runs' is looser than the Cause section's precise window.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and tight; the finding ID is parenthetical.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\": the task names only `cmd_tabs`. It never gives a CLI command `abx tabs`.\", \"D3\": 4, \"D7\": 4, \"note\": \"Mild elaboration ('nothing about what happened or what to do next', 'but with a useless message'); 'Severity: nit.' fragment.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear; 'It reproduced in the code review' reads slightly awkwardly.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Precise condition up front; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear tables; the meta phrase 'The material here does not name' reads oddly in a report.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain, well structured, no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet lists in two places ('Port clash:', 'Unit tests').\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear; the 'Which 2 checks failed ... is not recorded here' construction needs a reread.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain; a wide table cell crams the full result string into one cell, but there are no slop tells.\"}}}}",
+ "ttft_ms": 43544,
+ "type": "result",
+ "duration_ms": 57027,
+ "uuid": "fbf78a6f-1f52-4d14-92a7-0e7190a11153",
+ "ttft_stream_ms": 975,
+ "time_to_request_ms": 70,
+ "first_content_frame_ms": 975,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

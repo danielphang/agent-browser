@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 104883,
+ "stop_reason": "end_turn",
+ "session_id": "955f7fb3-7c2c-449e-a24a-6367e35c1b7f",
+ "total_cost_usd": 0.9163606,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30455,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 10707,
+  "output_tokens_details": {
+   "thinking_tokens": 8234
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30455,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 10707,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 30455,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30455
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 10707,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 30455,
+   "webSearchRequests": 0,
+   "costUSD": 0.9163606,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 8234,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30455,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Three bold-label bullets under the changes heading count as one structural tell; the finding codes sit in parentheses with a description, and '(new, 195 lines)' is a fair reading of the diff summary.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"No bold labels; 'where its first part should have been pressed' is an awkward workaround for 'instead of', and the SKILL.md sentence stays exactly at what the diff summary shows.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Same text as B except 'the branch does not change that file', which is stronger than 'the diff summary does not list it' but follows from the diff summary covering all files outside evidence/, so a borderline pass.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Plain bullets with no structural tells; 'where it should get its first part' is slightly awkward and '(R346-1)' appears once with no description.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Three bold-label bullets, a chatty 'Worth a glance' heading, commit hashes used as the object ('before f8c89109') and a vague 'This fixes both callers' placed before the fix is stated.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Identical to D: plain bullets, no structural tells, one awkward 'where it should get its first part' and one undescribed '(R346-1)'.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Bare IDs act as subjects or labels several times ('The `#235` fix has', '#313: three nits', '#340 gets'); no slop tells, but it never says directly whether the owner is needed.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":2,\"D7\":3,\"note\":\"The merged and deferred lists lead with bare IDs and telegraphic fragments ('tabs list', 'range-input click fix'), with four bold run-in labels and arrows; 'I need one thing from you' is a mild inference from the report's request for an unlocked run.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Things are described before their IDs; one bold run-in label ('The ask:') and one fragment bullet; 'I need one thing from you' is a mild inference, and 'four success measures' matches the count in the notes.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Clean and described before IDs; 'a date typing fix for a field with nothing before it' loosely rewords 'date recipe without a field before it' and drops the part-lookup half.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"The deferred items collapse into a bare ID list ('#370, #371, #372, #377 and #378'), 'the browser proof for #313' and '#340 gets' use bare IDs, and 'went to those follow-ups' blurs which issues hold the proof.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Every item is described in plain words with its ID secondary, sentences are complete, and there are no tells.\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Clear sentences with the finding ID described and secondary; 'about what happened or what to do next' is a mild elaboration of 'tells it nothing'; no tells.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"'A login popup that closes itself can close the tab inside that window' muddles popup and tab and refers to 'that window' before defining it; a file path is the subject of the cause sentence; no tells.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Plain description first and no tells; 'PR #375 (issue #350)' in the origin line says nothing about what the PR is.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Identical to C: plain description first, no tells, origin line leaves PR #375 undescribed.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Same as B but the origin line reads 'PR #375 for #350' with two bare IDs, on top of the muddled popup sentence.\"},\"F\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\" introduces a command literal `abx tabs` that the task never gives; the task names only the function `cmd_tabs` in `abx/abx/cli.py`.\",\"D3\":4,\"D7\":4,\"note\":\"Otherwise clear; 'This is finding RV350-1' leans on the ID, and 'no false success: the command fails, but with a useless message' is an added gloss in a contrast form.\"}},\"P4\":{\"A\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"ran their integration suites at the same time with no port clash\\\" states the claim under test as established; the task gives only 0 `SETUP ERROR` lines and nothing listening on 9335/9336, alongside 2 unexplained FAILs in the parallel A2 run.\",\"D3\":5,\"D7\":5,\"note\":\"Clear prose and tables with no tells; the opening overclaims 'no port clash' beyond the evidence.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Five bold-label bullets ('Port clash:', 'Ports afterwards:', 'Not exercised:', 'Unit tests', 'Script syntax') are a structural tell; 'passed all of them' is loose given 6 checks were not exercised.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Stays exactly at the evidence (no `SETUP ERROR` line, 2 FAIL in parallel, 0 FAIL alone) with clear sections and no tells; timestamps are reformatted to ISO style with the same values.\"},\"D\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"ran their integration suites at the same time with no port clash\\\" states the claim under test as established; the task gives only 0 `SETUP ERROR` lines and nothing listening on 9335/9336, alongside 2 unexplained FAILs in the parallel A2 run.\",\"D3\":5,\"D7\":5,\"note\":\"Identical to A: clear and free of tells, but the opening overclaims 'no port clash'.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"The lead states only what the files show, including the unexplained 2 failures; plain sentences and no tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No tells and nothing added, but the one-line lead leaves the reader to find the 2 FAIL row and work out its meaning from the table.\"}}}}",
+ "ttft_ms": 83546,
+ "type": "result",
+ "duration_ms": 104971,
+ "uuid": "d2295411-311b-4241-823b-1115af7613f8",
+ "ttft_stream_ms": 580,
+ "time_to_request_ms": 84,
+ "first_content_frame_ms": 581,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

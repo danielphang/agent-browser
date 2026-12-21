@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 127486,
+ "stop_reason": "end_turn",
+ "session_id": "0f2510cf-80c1-4331-8291-0d5c8fdc87ab",
+ "total_cost_usd": 1.0103206,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30795,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 12920,
+  "output_tokens_details": {
+   "thinking_tokens": 10468
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30795,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 12920,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 30795,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30795
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 12920,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 30795,
+   "webSearchRequests": 0,
+   "costUSD": 1.0103206,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 10468,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30795,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":4,\"note\":\"Every statement traces to the commits or diff ('Browser checks 219-221' is a mild characterisation); IDs stay in parentheses; the heavily nested bullets and uniformly short sentences read slightly staccato.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Borderline '(new)' for test_range_click.py is inferred from the additions-only diff line; 'before f8c89109' uses a bare hash as object and 'r1-verifier' is a bare round label; three bold-label bullets and a chatty 'Worth a glance' heading.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Placing the cropped-thumb tests in test_range_click.py is an inference from the diff summary, not stated; prose is plain with varied sentences and no counted tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Same inferred placement of the cropped-thumb tests in test_range_click.py, and 'could land' slightly softens 'got a point'; clear before/now explanations with no counted tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Borderline '(new, 195 lines)' is inferred from the diff stat; telegraphic bold labels on three bullets (structural tell) and a bare 'r1-verifier V346-1' label.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"'`stealth-check/t_abx.py` checks 219-221 on \u2026' reads ambiguously as a sentence, the Docs section is a fragment, and 'r1-verifier' and '(R346-1)' are bare labels; short uniform sentences.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"The deferred-work sentence is a chain of bare issue numbers ('#372 (#345), #377 (#350) and #378 (#235)') that cannot be understood without them; otherwise plain, no slop tells.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":2,\"D7\":3,\"note\":\"Drops the 'report says' attribution in favour of 'I need' (borderline); bare issue numbers lead every bullet and are the only subject in the deferred list; four bold labels and arrow notation.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Every deferred item is described in words with the IDs in parentheses; no tells beyond mildly repetitive 'went to one issue' phrasing.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"'Each to its own issue' is slightly loose because #313's leftovers went to two issues, and 'review leftovers' is a mild relabel; items are described before their IDs, no tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Four 'From #313:'-style bullets and '#340 gets at most 2 flake comments' use bare IDs as subject or object; same loose 'each to its own issue'; no slop tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"The 02:19 bullet is a telegraphic copy of the commit title and '#370 and #371' are bare objects; one bold label ('The ask:') and label-colon bullets.\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Plain, well-ordered sentences with the finding ID in parentheses; omits the fold-into-follow-up option, which the gate allows; no tells.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":4,\"note\":\"Clear and faithful; the path-only fragment under 'Where' and a run of very short sentences give a mildly staccato rhythm.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Faithful, keeps the fold-in alternative, and describes the finding in words before its ID; no tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Borderline: the `abx tabs` command literal is inferred from `cmd_tabs` and does not appear in the task, and 'what to do next' and 'useless message' elaborate 'tells it nothing'; 'This is finding RV350-1' and the 'Severity: nit.' fragment are small clarity lapses.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"The opener's 'between two target lists' is vague until the Cause section and 'Severity is nit' is terse; no slop tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"'Closes too early' is vague and the closing condition is stated twice (opener and 'When it happens'); 'the tabs command's handler' is a mild inference; short choppy sentences.\"}},\"P4\":{\"A\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\\\" The task identifies only 9336 as a CDP port (ABX_IT_CDP_PORT=9336, the A2 lane) and never says what 9335 is; it gives just the lsof command over 9335 and 9336.\",\"D3\":5,\"D7\":5,\"note\":\"Clear tables and plain sentences with no tells; the only problem is the added role for port 9335.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Every figure and command matches the raw output, and the note that 8871 is unchecked follows from the lsof command; no tells.\"},\"C\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"Load average ... shows when the runs overlapped\\\" adds an interpretive claim; the task gives only the five loadavg readings with their timestamps and says nothing about them showing overlap. (\\\"no setup errors on ports\\\" also narrows the plain 'SETUP ERROR' grep.)\",\"D3\":5,\"D7\":5,\"note\":\"Plain and compact with no tells; fails only on the added claim about what the load average shows.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Faithful, with dates reformatted but unchanged in value; omits the unchecked web port, which is an omission and not an addition; no tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Faithful and neutral, including the load-average caption 'before, during and after the runs'; no tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":3,\"note\":\"Accurate and clear, but five bold-label bullets ('Port clash:', 'Ports afterwards:', 'Not exercised:', 'Unit tests', 'Script syntax') are a structural tell.\"}}}}",
+ "ttft_ms": 105784,
+ "type": "result",
+ "duration_ms": 127586,
+ "uuid": "ae46799a-0af8-4771-9c08-98b10b8ab495",
+ "ttft_stream_ms": 485,
+ "time_to_request_ms": 99,
+ "first_content_frame_ms": 486,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

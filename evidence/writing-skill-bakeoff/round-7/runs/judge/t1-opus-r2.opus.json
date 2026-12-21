@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 66308,
+ "stop_reason": "end_turn",
+ "session_id": "0e81266a-cad4-4055-a520-cbc29a2ee643",
+ "total_cost_usd": 0.378861,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28035,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 7703,
+  "output_tokens_details": {
+   "thinking_tokens": 5828
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28035,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7703,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 28035,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28035
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 7703,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 28035,
+   "webSearchRequests": 0,
+   "costUSD": 0.378861,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5828,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 28035,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and well paced. The review IDs (V346-1, R346-1) sit in parentheses as secondary detail. The Docs section opens with a verbless list of file names, and a few long sentences carry two ideas.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Same as A, except the Docs line now has a verb. Long sentences in the stealth-check bullet still need care to read.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Has a three-item bold-label bullet list (a structural tell). Otherwise plain, with IDs kept secondary.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Has a three-item bold-label bullet list. The prose is otherwise plain, and the IDs are introduced with descriptions such as 'The round 1 verifier found this'.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bare commit hashes appear in parentheses and as an object ('before f8c89109'), which are clarity lapses. It has a bold-label bullet list and a chatty 'Worth a glance' heading.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain list items. It uses one bold inline label ('What I need from you:'), and it ends the ask with a direct question that reads as mild chatbot-style closing residue.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear, front-loaded sentences, with one lapse: the bare ID '#340' is the subject of 'gets at most 2 flake comments'.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear, with one bold label ('The ask:'). The deferred items are named in plain words before their IDs.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Plain sentences throughout, and the IDs are introduced as 'issue #340' and 'the #313 work'. No structural tells; the list rhythm is slightly uniform.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"'#235 merged with...' makes a bare ID the subject, and the list items lead with bare IDs in telegraph style ('#350 (PR #375): tabs list'). It uses bold labels as section headers and arrow notation.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Short, plain sentences with descriptive headings. The finding ID is kept in a parenthetical in the source section; no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'This is finding RV350-1' makes the bare ID the main complement of a sentence, which is a clarity lapse. Otherwise clear, with one mildly padded phrase ('about what happened or what to do next').\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, and the origin section names the PR in plain words ('the tab-list PR') before its ID. The fragment 'Severity is nit.' is slightly terse.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same as A; clear, with no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear. 'It reports no false success' has a vague 'It' whose antecedent is unclear. No slop patterns.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain summary followed by tables. Paths in code font serve as references, not as sentence subjects. No tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 2, \"note\": \"Has five bold-label bullet items (Port clash, Ports afterwards, Not exercised, Unit tests, Script syntax), a heavy structural tell. The prose is otherwise clear.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, with natural punctuation and no tells. The ports section is easy to scan.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\\\" The task identifies only 9336 as a CDP port (ABX_IT_CDP_PORT=9336). It never says what 9335 is, and it names only one web port, 8871.\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and front-loaded, with no slop tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and front-loaded. The caveat about the lsof check accurately names 9335, 9336 and 8871. No tells.\"}}}}",
+ "ttft_ms": 51415,
+ "type": "result",
+ "duration_ms": 66380,
+ "uuid": "c29603cb-daa2-4f0a-94e7-28b265219853",
+ "ttft_stream_ms": 1078,
+ "time_to_request_ms": 68,
+ "first_content_frame_ms": 1078,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

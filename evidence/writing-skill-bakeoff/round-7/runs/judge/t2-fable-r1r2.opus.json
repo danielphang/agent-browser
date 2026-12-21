@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 57995,
+ "stop_reason": "end_turn",
+ "session_id": "48997edd-ffd5-44b6-b31f-f0e9b3896474",
+ "total_cost_usd": 0.38890100000000005,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31765,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 6713,
+  "output_tokens_details": {
+   "thinking_tokens": 4645
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31765,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6713,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 31765,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31765
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 6713,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 31765,
+   "webSearchRequests": 0,
+   "costUSD": 0.38890100000000005,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4645,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31765,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Clear and well ordered; the fix section uses a bold-label bullet list (two items), and the closing note on files missing from the diff is plain.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain sentences; nested bullets get heavy and the list shape is a little overused, but there are no bold labels or slop phrases.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"All code changes are in `abx/abx/page.py`.\\\" The material lists test files and names a probe.js code change (which C itself mentions); it makes no such claim.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullets; commit hashes such as \\\"before f8c89109\\\" act as bare-ID objects; one long sentence on the cropped thumb.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list for the three changes; otherwise clear, with before/after phrasing.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Prose paragraphs for the review fixes; readable with short sentences; no bold labels; one bare hash in parentheses.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear plain-description bullet openers; one long dense stealth-check bullet; no structural tells.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Puts the ask up front under one bold \\\"The ask:\\\" label; issue IDs are secondary to plain descriptions.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain and phone-friendly; the request is repeated in two places; no slop tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare IDs as subject and object: \\\"#340 has at most 2 flake comments\\\" and \\\"From #313 ... moved to #370\\\" (four deferred lines).\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Agentless \\\"One thing is needed\\\" and repetitive \\\"are deferred\\\" lines; otherwise clear.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Concise and clear; the ask \\\"an unlocked screen\\\" is explained right after; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label section headers, arrow notation, and bare IDs leading each list item and as the subject (\\\"#235 merged with...\\\").\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, front-loaded symptom; plain sections; no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Opens with a bare function name as subject; the paired \\\"what happened or what to do next\\\" is mild padding.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Short, plain sections; the finding ID stays parenthetical; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear; \\\"It reproduced in the code review\\\" is slightly awkward; mild doubled phrase in the opener.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Same clean structure as C with the paired \\\"what happened or what to do next\\\" phrasing.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\". The material names only `cmd_tabs`; the CLI command literal `abx tabs` is invented.\", \"D3\": 4, \"D7\": 4, \"note\": \"Finding ID as complement (\\\"This is finding RV350-1\\\") and a terse \\\"Severity: nit.\\\" label; otherwise clear.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Tables are clear, but there are two bold-label bullet lists (\\\"Port clash:\\\", \\\"Unit tests\\\").\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain lead summary and clear tables; slight repetition between the lead and the port bullets.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The saved output does not say which 2 checks failed or why.\\\" The material gives only the summary lines, not the full saved output, so it cannot support a claim about what the files contain.\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean tables with load split by column; plain sentences; no tells.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The saved files do not say which 2 checks failed or why.\\\" The material shows only SUMMARY lines; it does not establish what the full files contain.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and plain; the lead repeats the port findings stated below.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Scoped claim limited to the summary lines; clean tables; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, with unambiguous dates and the exact pytest line quoted; no tells.\"}}}}\n```",
+ "ttft_ms": 42022,
+ "type": "result",
+ "duration_ms": 58091,
+ "uuid": "3b6652e0-4ac2-465d-b502-1cf6183a4e2b",
+ "ttft_stream_ms": 1051,
+ "time_to_request_ms": 93,
+ "first_content_frame_ms": 1051,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

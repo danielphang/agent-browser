@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 79134,
+ "stop_reason": "end_turn",
+ "session_id": "d5f9554e-b0ba-4ee8-a0ff-221f3750fc53",
+ "total_cost_usd": 0.424601,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30795,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 8886,
+  "output_tokens_details": {
+   "thinking_tokens": 6375
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30795,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8886,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 30795,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30795
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 8886,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 30795,
+   "webSearchRequests": 0,
+   "costUSD": 0.424601,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6375,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30795,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and well-ordered. V346-1 and R346-1 appear only as parentheticals; some nested bullet lists, but no structural tells.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new)\\\": the diff summary shows only '195 +' and never says the file is new.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullet list, the 'Worth a glance' heading, and bare commit hashes sprinkled through the bullets. Some long multi-clause sentences.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` ... also checks that click and hover on a cropped thumb get a point where the thumb shows\\\": the task never says which file holds the cropped-thumb tests (commit c0d1d2fc names no file).\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain and varied sentences with no slop tells. 'a cover is named' is slightly opaque.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` ... also checks that click and hover on a cropped thumb get a point where the thumb shows\\\": the task does not place the cropped-thumb tests in that file.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear overall. One long run of 'Before... So... In real Chrome...' sentences in the `_parts` bullet; no notable tells.\"}, \"E\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the diff summary shows 195 added lines but does not say the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list in the changes section. Otherwise clean, with IDs kept as parentheticals.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. The Docs line is a verbless fragment, and R346-1 and V346-1 appear as parentheticals; no structural tells.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Puts the ask first with a hedged 'may need you'. 'the fix for slow sites being handed off as hung' and 'a date typing fix for a date with no field' read awkwardly.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"I need one thing from you. What I need: one `t_abx.py` run on main with the screen unlocked\\\": the material says only that the report says the PR needs an unlocked run. It never says the owner must do it.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label paragraph heads ('What I need:', 'Merged:', 'Deferred at merge:'). The merged list leads each item with a bare issue number.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Same strong opening as A, and the deferred items are described in plain words. Slightly repetitive 'went to one issue' phrasing.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain descriptions come first and IDs stay secondary. It never states outright whether the owner is needed, and the 'That fix stops' opener is slightly stiff.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare IDs as heads or subjects: 'From #313', 'From #345', 'From #350', 'From #235', '#340 gets at most 2 flake comments'.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"I need one thing from you. The ask: ... needs one unlocked `t_abx.py` run on main\\\": the material does not say the owner is the one who must make the run.\", \"D3\": 4, \"D7\": 4, \"note\": \"One bold label ('The ask:'). Lists are compact, with plain labels before the IDs.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. 'It reports no false success' has a vague antecedent; generic 'Summary' and 'Origin' headings, no slop tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean. 'between attach's target list and its own' needs a second read, and 'also suggested folding' slightly blurs the either/or.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean and plain, with RV350-1 kept as a parenthetical. One slightly long cause sentence.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Mostly plain. A 'Severity: nit.' label fragment and a colon-led restatement ('the command fails, but with a useless message').\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. 'A login popup ... is one such tab' is slightly odd, and 'It reproduced in the code review' is clipped.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear. 'closes too early' is vague until the next sentence explains it; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\\\": the material identifies only 9336 as a CDP port (ABX_IT_CDP_PORT). It does not say 9335 is a CDP port, and it names only one web port (8871).\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear summary and tables. Sentences are short and somewhat uniform, but there are no structural tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and front-loaded. Rhythm is slightly uniform in the short summary sentences; no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. 'with no setup errors on ports' and 'shows when the runs overlapped' are slight framing; no structural tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain and well-structured, with varied punctuation and no tells. The 'nothing is listening' present tense is a minor slip.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. 'before, during and after the runs' is a mild triad; otherwise clean.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet lists in two places ('Port clash:', 'Ports afterwards:', 'Not exercised:', 'Unit tests', 'Script syntax'). 'passed all of them' is loose.\"}}}}",
+ "ttft_ms": 60050,
+ "type": "result",
+ "duration_ms": 79225,
+ "uuid": "abcc3fcf-2fc0-43aa-8cc7-daa4dd7851ee",
+ "ttft_stream_ms": 1014,
+ "time_to_request_ms": 86,
+ "first_content_frame_ms": 1014,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

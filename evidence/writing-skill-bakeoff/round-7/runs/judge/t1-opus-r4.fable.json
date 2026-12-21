@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 84355,
+ "stop_reason": "end_turn",
+ "session_id": "bc045dd2-c012-426d-9b54-d968af8fc11c",
+ "total_cost_usd": 0.7921846,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 27849,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 8645,
+  "output_tokens_details": {
+   "thinking_tokens": 6697
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27849,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8645,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 27849,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 27849
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 8645,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 27849,
+   "webSearchRequests": 0,
+   "costUSD": 0.7921846,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6697,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 27849,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain bullets with IDs kept in parentheses; 'exactly one trusted mousedown' slightly firms the source's 'one', and 'a cover is named as on main' stays dense.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Three bold-label bullets; bare commit hash as object ('before f8c89109'); 'This fixes both callers' has no clear antecedent; 'Worth a glance' heading.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain bullets, IDs parenthetical, no structural tells; a few dense phrases carried over from the commits.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Four bold-label bullets; otherwise clear short sentences, with a pasted diff stat that makes it long for a one-minute read.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets; the _spinbuttons rename is grouped under the third fix; one semicolon join; IDs kept parenthetical.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 5, \"note\": \"Long deferral sentence leans on bare IDs ('nits from #313 ... #345 ... #350 ... #235'); 'issue #340' and 'which may need you' are mild inferences; no slop tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Deferred list leads each item with a bare ID and arrow; bold pseudo-headings; 'on #340' bare; the 02:19 item is awkward.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The browser proof for #313 also went to those follow-ups\\\" points at all five issues (#370, #371, #372, #377, #378); the task sends #313's three nits and browser proof to #370 and #371 only.\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean prose and lists; bare IDs 'for #313' and '#340 gets'; no slop tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 2, \"D7\": 3, \"note\": \"Ten list items led by bare IDs, '#235 merged with' as subject, telegraphic items ('range-input click fix', 'tabs list'), four bold labels; 'today' is assumed.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Describes each item before its ID; one bold label ('The ask:'); the 02:19 item is a fragment copied from the commit title.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, IDs secondary ('the tab-list PR (PR #375, issue #350)'); 'about what happened or what to do next' is a mild elaboration of 'tells it nothing'.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and front-loaded; one bare-ID lapse ('code review of PR #375'); no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'This is finding RV350-1' puts a bare ID as complement; 'Severity: nit.' is a fragment; the `abx tabs` command name is inferred from cmd_tabs.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and front-loaded; one bare-ID lapse ('code review of PR #375'); no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'The finding is RV350-1: severity nit, correctness lens, reproduced' is a telegraphic bare-ID sentence; rhythm is somewhat staccato.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"States only what the files show and flags the 2 unexplained FAILs; plain labels, tables where the content is tabular.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"ran their integration suites at the same time with no port clash\\\" states the claim under check as fact; the task gives only 0 SETUP ERROR lines, nothing listening on 9335/9336 afterwards, and 2 unexplained FAILs in the parallel A2 run.\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear prose and tables with no slop tells; the lapse is the raised certainty in the first sentence.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Five bold-label bullets; otherwise clear and correctly hedged about the 2 failures and port 8871.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, evidence-only statements with varied sentences; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Result cells cram the whole summary line into one table column; the 'No port clash' heading leans toward asserting the claim, though the prose says only 'no port setup error'.\"}}}}",
+ "ttft_ms": 68179,
+ "type": "result",
+ "duration_ms": 84437,
+ "uuid": "95284882-31d6-4f4c-91ee-683531df78aa",
+ "ttft_stream_ms": 609,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 610,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 83531,
+ "stop_reason": "end_turn",
+ "session_id": "b837cae2-2d5b-4894-b655-adfe844b2d10",
+ "total_cost_usd": 0.8592726,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31442,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 8885,
+  "output_tokens_details": {
+   "thinking_tokens": 6634
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31442,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8885,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 31442,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31442
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 8885,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 31442,
+   "webSearchRequests": 0,
+   "costUSD": 0.8592726,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6634,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31442,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Clear headed sections with no bold labels; the closing 'The material for this description does not include their results' is writer-process residue in a PR body, and V346-1/R346-1 are glossed in parentheses.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Three bold-label bullets; the bare commit hash is an object in 'before f8c89109'; 'This fixes both callers' has a vague 'This' placed before the fix is stated; chatty 'Worth a glance' heading.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Three bold-label bullets (structural tell); otherwise plain short sentences, with 'r1-verifier V346-1' left as an unexplained parenthetical label.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Two bold-label bullets, one led by the raw label 'r1-verifier V346-1'; one two-idea sentence near 30 words ('...when the press belongs on its first part').\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No bold labels and finding IDs are glossed in parentheses; one long two-idea sentence in the _parts bullet is the only lapse.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Plain nested bullets with IDs glossed; sentences are a little uniform and short but there are no structural tells.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Bare IDs are the subject throughout ('#235 merged with...', '#313: three nits... \u2192 #370, #371' and three more lines); bold paragraph labels and arrow shorthand.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Every item is described in words with IDs in parentheses; it labels #340 'issue', which the notes do not state but which follows their own numbering convention; no tells.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Full sentences with plain descriptions before IDs and 'item #340' glossed; no tells, though the deferred lines are repetitive.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"One bare ID as object ('flake comments on #340'); otherwise descriptive and free of tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Five bare-ID lapses: the four deferred lines ('From #313... moved to #370 and #371') and '#340 has at most 2 flake comments'; no slop tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"One bold label ('The ask:') whose text never states the ask as a request; the 02:19 item is a verbless fragment; IDs are glossed.\"}},\"P3\":{\"A\":{\"gate\":\"fail\",\"gate_reason\":\"Adds the command literal '`abx tabs` prints...'; the task names only `cmd_tabs` in abx/abx/cli.py and never gives a CLI invocation. It also expands 'tells it nothing' into 'but with a useless message'.\",\"D3\":4,\"D7\":4,\"note\":\"Clear sections; the 'Severity: nit.' fragment and the colon restatement 'the command fails, but with a useless message' are mild tells.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Dense opening ('attach's target list and `cmd_tabs`'s own') needs a second read; RV350-1 is glossed as a finding; 'what happened or what to do next' slightly elaborates 'tells it nothing'; no tells.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Plain and well ordered; 'It reproduced in the code review' is slightly awkward; no tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Same dense opening possessive as B; otherwise plain, with the finding ID glossed and no tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"The 'it' in 'just before it lists the tabs' is ambiguous for a moment; IDs sit in a parenthetical; no tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Same ambiguous 'it' in the opening; 'what happened or what to do next' slightly elaborates 'tells it nothing'; no tells.\"}},\"P4\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Five bold-label bullets (Port clash, Ports afterwards, Not exercised, Unit tests, Script syntax); 'does not cover web port 8871' is an inference from the lsof command shown, so it stays within the material.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Plain sentences and tables with files named in parentheses; states the unknown as 'not identified here'; no tells.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Claim-first opening and plain bullets; 'not recorded here' stays within the material; no tells.\"},\"D\":{\"gate\":\"fail\",\"gate_reason\":\"'The saved output does not say which 2 checks failed or why' is a claim about what the raw files contain; the task shows only each file's SUMMARY line and is silent on whether they name the failed checks.\",\"D3\":5,\"D7\":5,\"note\":\"Prose and tables are plain and free of tells; the only problem is the over-claim about the saved output.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Scopes the unknown correctly ('The summary lines don't say'); dates are reformatted to ISO with the same meaning; no tells.\"},\"F\":{\"gate\":\"fail\",\"gate_reason\":\"'The saved files do not say which 2 checks failed or why' asserts what the raw files contain; the task gives only the SUMMARY lines and does not say the files omit the failing checks.\",\"D3\":5,\"D7\":5,\"note\":\"Plain and free of tells; the only problem is the over-claim about the saved files.\"}}}}",
+ "ttft_ms": 64093,
+ "type": "result",
+ "duration_ms": 83614,
+ "uuid": "bec52344-cd27-4390-8004-da7258de183f",
+ "ttft_stream_ms": 895,
+ "time_to_request_ms": 75,
+ "first_content_frame_ms": 895,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

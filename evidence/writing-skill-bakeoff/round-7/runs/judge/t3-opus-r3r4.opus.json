@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 84811,
+ "stop_reason": "end_turn",
+ "session_id": "75cc4464-633a-4a7a-ac4f-623045e0f3db",
+ "total_cost_usd": 0.43890100000000004,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30455,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 9737,
+  "output_tokens_details": {
+   "thinking_tokens": 7604
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30455,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 9737,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 30455,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30455
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 9737,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 30455,
+   "webSearchRequests": 0,
+   "costUSD": 0.43890100000000004,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7604,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30455,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets form an inline-header list; IDs such as V346-1 and R346-1 stay in parentheses, and sentences are dense but parse on one read.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; 'UA' is undefined at first use, and two long bullets need a second read.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; 'the branch does not change that file' is a fair deduction from the complete diff summary; 'UA' is undefined at first use.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; IDs stay parenthetical, and the _parts bullet packs three ideas.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Three bold-label bullets and a chatty 'Worth a glance' heading; bare hashes such as 'before f8c89109' act as sentence objects, and commit hashes clutter the bullets.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells; IDs stay parenthetical, and the _parts bullet packs three ideas.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean prose; the deferred list leads with bare IDs ('#313: three nits'), and 'The #235 fix' leans on the ID.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"'I need one thing from you' assigns the unlocked run to the owner; the notes say only 'Report says this PR needs one unlocked t_abx.py run on main' and name no actor.\", \"D3\": 3, \"D7\": 4, \"note\": \"Merged and deferred items lead with bare IDs, '#235 merged\u2026' uses the ID as subject, and bold labels plus arrows appear in the reply.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"'I need one thing from you' assigns the unlocked run to the owner; the notes say only that the PR needs one unlocked t_abx.py run on main, without naming who runs it.\", \"D3\": 4, \"D7\": 4, \"note\": \"The bold 'The ask:' label is one tell; deferred items are described before their IDs, but the 02:19 item is copied raw and reads awkwardly.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain descriptions come before the IDs, the hedge 'may need you' is fitting, and there are no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"The collapsed deferred sentence makes a bare list of issue numbers its object and blurs which follow-up holds the #313 proof.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Each item is described before its ID, and there are no tells.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear and short sentences, with IDs kept secondary in the Origin section; no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"'A login popup that closes itself can close the tab inside that window' is confusing on first read; no slop tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"A plain description comes first and IDs are secondary; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"A plain description comes first and IDs are secondary; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"The confusing popup sentence and the bare '#350' as object in 'PR #375 for #350' are the lapses; no slop tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear throughout; 'abx tabs' is a reasonable command name given abx/abx/cli.py; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"'ran their integration suites at the same time with no port clash' states no clash as fact; the material shows only 0 SETUP ERROR lines and nothing listening afterwards, while the parallel A2 run had 2 unexplained FAILs.\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear sentences with natural punctuation; no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 3, \"note\": \"Five bold-label bullets ('Port clash:', 'Ports afterwards:', 'Unit tests' and others) form an inline-header list.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear and well hedged ('don't say which two checks failed'); no tells.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'ran their integration suites at the same time with no port clash' states no clash as fact; the material shows only 0 SETUP ERROR lines and nothing listening afterwards, while the parallel A2 run had 2 unexplained FAILs.\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear sentences with natural punctuation; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, with the unknown failures stated plainly; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain factual sentences with no tells, though it gives no summary of the result.\"}}}}\n```",
+ "ttft_ms": 69221,
+ "type": "result",
+ "duration_ms": 84893,
+ "uuid": "80ef2e6a-7798-457c-a15a-6bfe1c757f86",
+ "ttft_stream_ms": 890,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 890,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}
