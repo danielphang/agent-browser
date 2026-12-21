@@ -146,11 +146,11 @@ MISSING_WORDS_JS = """function (name) {
   return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
 }"""
 # abx's last look at a ref's node once the pointer is on it (#355): whether page script reads one of `names` (the
-# snapshot's name, and the node's hover label once known) in the node now (MISSING_WORDS_JS). With `arm`, when it does,
-# the same call notes whether the node shows none of them when the trusted pointerdown of abx's press reaches the
-# window, in the capture phase, before the page's handlers below the window: a redraw can land after the look and
-# before the press. PRESSED_JS reads the note and ends it.
-PRESS_JS = """function (names, arm) {
+# snapshot's name, and the node's hover label once known) in the node now (MISSING_WORDS_JS). When it does, the same
+# call notes whether the node shows none of them when the next trusted pointerdown (abx's press) reaches the window, in
+# the capture phase, before the page's handlers below the window: a redraw can land after the look and before the
+# press. PRESSED_JS reads the note and ends it.
+PRESS_JS = """function (names) {
   const missing = """ + MISSING_WORDS_JS + """;
   const node = this, win = this.ownerDocument.defaultView, shows = () => names.some(n => !missing.call(node, n));
   const press = {other: false};
@@ -159,7 +159,7 @@ PRESS_JS = """function (names, arm) {
   globalThis.abxPress?.off();
   globalThis.abxPress = press;
   if (!shows()) return false;
-  if (arm) win.addEventListener('pointerdown', down, true);
+  win.addEventListener('pointerdown', down, true);
   return true;
 }"""
 PRESSED_JS = ("(() => { const p = globalThis.abxPress; globalThis.abxPress = null; p?.off(); "
@@ -1091,8 +1091,7 @@ class Tab:
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                look = [{"value": [n for n in (name, label) if n]}, {"value": press}]
-                if name and not await self.call(backend_id, PRESS_JS, *look) and (
+                if name and not await self.call(backend_id, PRESS_JS, {"value": [n for n in (name, label) if n]}) and (
                         now := await self.ax_name(backend_id)) not in (name, label):
                     if label is not None or not await self.undoes(backend_id, name, start):
                         raise NotClickable("renamed")
