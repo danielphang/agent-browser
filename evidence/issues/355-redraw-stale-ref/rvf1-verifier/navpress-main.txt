@@ -1,0 +1,14 @@
+# R355-r1-1 reproduction on main (tree: HEAD fixtures + abx/abx from origin/main 17418195) 15:41:20
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8791 ABX_IT_BASE=$SCRATCH/rvf1v/navpress-main uv run --project <tree>/abx python <tree>/evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py <tree> <tree>/evidence/issues/355-redraw-stale-ref/r1-review/navpress_check.py:run
+Using CPython 3.13.13
+Creating virtual environment at: $SCRATCH/rvf1v/maintree/abx/.venv
+   Building abx @ file://$SCRATCH/rvf1v/maintree/abx
+      Built abx @ file://$SCRATCH/rvf1v/maintree/abx
+Installed 7 packages in 7ms
+ROW load=0 old=e13 exit=0 out='ok\nurl=http://127.0.0.1:8792/landed.html?p=6 title=Landed' page_after=['ok', 'Landed on Product 6']
+ROW load=1 old=e43 exit=0 out='ok\nurl=http://127.0.0.1:8792/landed.html?p=6 title=Landed' page_after=['ok', 'Landed on Product 6']
+ROW load=2 old=e73 exit=0 out='ok\nurl=http://127.0.0.1:8792/landed.html?p=6 title=Landed' page_after=['ok', 'Landed on Product 6']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: $SCRATCH/rvf1v/navpress-main/run-20261221-154121
+transcript: $SCRATCH/rvf1v/navpress-main/run-20261221-154121/transcript.txt
+exit 0

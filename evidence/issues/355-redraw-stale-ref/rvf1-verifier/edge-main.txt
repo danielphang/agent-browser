@@ -1,0 +1,12 @@
+# fix-wave diff: the read in the hold on mousedown-alert and mousedown-load pages, main (tree: HEAD fixtures + abx/abx from origin/main 17418195) 15:42:15
+$ ABX_IT_CDP_PORT=9342 ABX_IT_WEB_PORT=8794 ABX_IT_BASE=$SCRATCH/rvf1v/edge-main uv run --project <tree>/abx python <tree>/evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py <tree> <tree>/evidence/issues/355-redraw-stale-ref/rvf1-verifier/edge_check.py:run
+ROW page=mdalert.html load=0 ref=e5 exit=0 secs=4.4 out='ok\ndialog: alert "Pressed down" -> dismissed\nurl=http://127.0.0.1:8793/mdalert.html?load=0 title=Clicked' page_after=['ok', 'Mousedown alert', 'Go']
+ROW page=mdalert.html load=1 ref=e12 exit=0 secs=3.6 out='ok\ndialog: alert "Pressed down" -> dismissed\nurl=http://127.0.0.1:8793/mdalert.html?load=1 title=Clicked' page_after=['ok', 'Mousedown alert', 'Go']
+ROW page=mdalert.html load=2 ref=e19 exit=0 secs=3.4 out='ok\ndialog: alert "Pressed down" -> dismissed\nurl=http://127.0.0.1:8793/mdalert.html?load=2 title=Clicked' page_after=['ok', 'Mousedown alert', 'Go']
+ROW page=mdnav.html load=0 ref=e26 exit=0 secs=2.4 out='ok\nurl=http://127.0.0.1:8793/landed.html?p=md title=Landed' page_after=['ok', 'Landed on md']
+ROW page=mdnav.html load=1 ref=e37 exit=0 secs=2.3 out='ok\nurl=http://127.0.0.1:8793/landed.html?p=md title=Landed' page_after=['ok', 'Landed on md']
+ROW page=mdnav.html load=2 ref=e48 exit=0 secs=2.3 out='ok\nurl=http://127.0.0.1:8793/landed.html?p=md title=Landed' page_after=['ok', 'Landed on md']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: $SCRATCH/rvf1v/edge-main/run-20261221-154215
+transcript: $SCRATCH/rvf1v/edge-main/run-20261221-154215/transcript.txt
+exit 0
