@@ -165,8 +165,9 @@ Observe (never paced):
 - `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
   each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
-  listing, so no AX read, when `FRAMES_SEEN_JS` finds no rendered element that holds a frame in the page or its open
-  shadow roots (an `<object>` or `<embed>` that shows an image holds none, #301; TELLS B14).
+  listing, so no AX read, when `FRAMES_SEEN_JS` finds, in the page or its open shadow roots, no rendered element
+  holding a frame that may show text (an `<object>` or `<embed>` that shows an image holds no frame, and an SVG frame
+  shows no text, #301; TELLS B14).
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 - `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
   target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the

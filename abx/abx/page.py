@@ -65,15 +65,19 @@ OWNERS_JS = """(function owners(root) {
     ...[...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? owners(e.shadowRoot) : [])];
 })(document)"""
 # The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
-# OWNERS_JS element that holds a frame (AX leaves hidden ones out, so `snapshot` never lists them), "1" while its
-# document is readable from here (same origin, or the initial about:blank) and "0" once it is not (a cross-site page
-# committed and may have moved out of process). An <object> that shows an image holds none: its contentWindow is null.
-# An <embed> has no contentWindow, so one counts only while the document has more child frames (window.length, which
-# leaves out frames in shadow roots) than its <iframe>, <frame> and <object> elements hold. Empty: nothing to list,
-# short of a frame inside a closed shadow root or held by an <embed> inside an open one.
-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
-    ? f.contentWindow
-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+# OWNERS_JS element that holds a frame TEXT_JS may read text in (AX leaves hidden ones out, so `snapshot` never lists
+# them), "1" while its document is readable from here (same origin, or the initial about:blank) and "0" once it is not
+# (a cross-site page committed and may have moved out of process). An <object> that shows an image holds no frame: its
+# contentWindow is null. An SVG is a frame whose document has no body, so TEXT_JS reads nothing in it: one in an
+# element with an image `type`, or one getSVGDocument() returns (same origin), does not count. An <embed> has no
+# contentWindow, so one counts only while the document has more child frames (window.length, which leaves out frames
+# in shadow roots) than its <iframe>, <frame> and <object> elements hold. Empty: nothing to list, short of a frame
+# inside a closed shadow root or held by an <embed> inside an open one.
+FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
+    && !f.type?.startsWith('image/') && !f.getSVGDocument?.()
+    && (f.localName !== 'embed'
+      ? f.contentWindow
+      : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
   .map(f => f.contentDocument ? 1 : 0).join('')"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its

@@ -4816,7 +4816,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   shadow roots), whatever AX role Chrome gives that element. It still lists an AX `Iframe` or `IframePresentational`
   node the script cannot reach. `FRAMES_SEEN_JS` counts those of the same elements that hold a frame, so `text` and
   `wait --text` look into a page whose only frame an `<object>` or `<embed>` holds, and read no AX tree on a page
-  whose `<object>` or `<embed>` shows an image (rf1). The script leaves out `<embed
+  whose `<object>` or `<embed>` shows an image or an SVG (rf1). The script leaves out `<embed
   type="application/x-google-chrome-pdf">`, in which Chrome's PDF viewer shows the PDF.
 - **Why.** An ARIA role replaces an iframe's AX role, and Chrome gives `<object>` and `<embed>` the roles
   `PluginObject` and `EmbeddedObject`, so main listed none of them: on roleframes.html its `snapshot` and `text` show
@@ -4850,10 +4850,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   there, where main reads none (`rf1-coder/seen-after.txt`, `_hidimgembed.html`; `rf1-coder/mutations.txt`, mutation
   A). `window.length` leaves out frames in shadow roots, so `text` and `wait --text` miss a frame that an `<embed>`
   in a shadow root holds when the page has no other frame; `snapshot` lists it, and main lists it nowhere
-  (`_shembed.html` in `rf1-coder/seen-after.txt`). An `<object>` or `<embed>` that shows an SVG or a PDF holds a frame,
-  so `text` and `wait --text` read the AX tree on such a page, as main does on a page with a rendered iframe
-  (`_svgobject.html` and `_pdfembed.html` in `rf1-coder/seen-after.txt`).
+  (`_shembed.html` in `rf1-coder/seen-after.txt`, `rf1-coder/edge-after.txt`).
+  (5) An SVG in an `<object>`, `<embed>` or `<iframe>` is a frame whose document has no body, so `TEXT_JS` reads no
+  text in it. Counted as a frame (5fd83845), an SVG `<object>` on a 16 000-element page made `text` stall the page 653
+  to 681 ms, where main reads no AX tree (`rf1-coder/stall-svg-before.txt`). `FRAMES_SEEN_JS` leaves out an element
+  whose `type` starts with `image/` and one whose SVG document page script can read (`getSVGDocument()`, same origin)
+  (`rf1-coder/svg-probe.txt`). A same-origin SVG `<iframe>`, which main counts, so no longer makes `text` or `wait
+  --text` read the AX tree. A cross-site SVG in an `<object>` or `<embed>` with no `type` still counts, as page script
+  cannot read its document (`_svgx.html` in `rf1-coder/seen-after.txt`).
 - **Not a tell.** No new CDP method: `Runtime.evaluate` in the abx isolated world and `DOM.describeNode` by object id
   are on the allowlist. `snapshot` now runs that script in each in-process frame it lists, as `text` and `wait --text`
-  already ran theirs (TELLS.md B13).
+  already ran theirs (TELLS.md B13). `FRAMES_SEEN_JS` reads `contentWindow`, `type`, `getSVGDocument()` and
+  `window.length` in the abx isolated world (rf1).
 - **Undo.** Revert the #301 squash commit.
