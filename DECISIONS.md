@@ -5070,14 +5070,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   the rf1 head: `rf2-coder/red.txt`). `stealth-check/t_abx.py` gains `check_redraw_pointer`, checks 291 and 292,
   both red at the rf1 head (`rf2-coder/red-pointer-head.txt`); with main's abx 291 passes and 292 fails
   (`rf2-coder/red-pointer-main.txt`). For the press window, added lines: `Late`, `Looking` and four tests (8
-  cases), red at `dc5a8740`, `91d7334e` or `2cc60ce9` (`rf2-coder/red-press.txt`), and `check_redraw_press`, check 293 on
-  `arrival.html?when=press`, red at `dc5a8740` and with main's abx (`rf2-coder/red-press-dc5a8740.txt`,
-  `rf2-coder/red-press-main.txt`). Each of eight mutations of the fix fails at least one case; the eighth needed the
-  last test added (`rf2-coder/mutations.txt`).
+  cases), red at `dc5a8740`, `91d7334e` or `2cc60ce9` (`rf2-coder/red-press.txt`), and `check_redraw_press`,
+  check 293 on `arrival.html?when=press`, red at `dc5a8740` and with main's abx (`rf2-coder/red-press-dc5a8740.txt`,
+  `rf2-coder/red-press-main.txt`). The full run at `33945d4e` failed the #146 check of a click whose tab closes
+  itself: the read of the note after the press met the closed tab and ended the act with an empty error
+  (`rf2-coder/integration-33945d4e.txt`). A closed tab now ends the press as before, and the act goes on in the opener
+  (`rf2-coder/after-close.txt`); `Closing` and one test add lines for it, red at `33945d4e`
+  (`rf2-coder/red-close.txt`). Seven mutations of the code at `33945d4e` each fail at least one unit case. The
+  eighth, a note that never listens, passes the unit fakes, which stand in for the JS, and fails check 293 in real
+  Chrome (`rf2-coder/mutations.txt`, `rf2-coder/mutation-m8-check293.txt`). An earlier set, at `b250c36b`, found the
+  arm flag that nothing observed, and `33945d4e` deleted it.
 - **Not a tell.** No new CDP method. The move back and the return are `human.mouse_path` moves sent with
   `Input.dispatchMouseEvent`, like every other move, and happen only when the node shows another name under the
   pointer. The note's `pointerdown` listener belongs to the abx isolated world, which page script cannot reach, and
   it only reads the node; rf1's observer and timer are gone. TELLS B14 lists the AX reads: at most three more per
   act, and only when the node shows another name under the pointer or as the press comes.
-- **Undo.** Revert the rf2 fix commits (`dc5a8740`, `2cc60ce9` and the one that makes the last look and the note one
-  call) and their tests commits (`dc76f690`, `91d7334e`).
+- **Undo.** Revert the rf2 fix commits (`dc5a8740`, `2cc60ce9`, `b250c36b`, `33945d4e` and the one that lets a closed
+  tab end the press) and their tests commits (`dc76f690`, `91d7334e`).

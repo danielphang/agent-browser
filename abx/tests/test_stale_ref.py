@@ -724,3 +724,30 @@ def test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_las
     err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
     assert str(err) == f'stale ref, run snapshot ({old} no longer shows "Cancel 9:20 AM")'
     assert fake.pressed == []
+
+
+class Closing(FakeChrome):
+    """The page closes its tab when the press is released, as a picker's window.close() does (#146): every later call
+    on the tab's session gets Chrome's "Session with given id not found"."""
+
+    def __init__(self):
+        super().__init__()
+        self.closed = False
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        if self.closed:
+            raise CDPError(f"{method}: Session with given id not found.", -32001)
+        answer = await super().send(method, params, session_id=session_id, timeout=timeout)
+        self.closed = method == "Input.dispatchMouseEvent" and (params or {}).get("type") == "mouseReleased"
+        return answer
+
+
+def test_ref_press_whose_tab_closes_returns_to_the_act(monkeypatch, tmp_path):
+    """A ref's press that closes its tab returns to the act, which continues in the opener (#146): abx reads nothing
+    more on the closed tab first."""
+    fake = Closing()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
+    assert err is None, err
+    assert fake.pressed == ["Cancel 9:20 AM"]

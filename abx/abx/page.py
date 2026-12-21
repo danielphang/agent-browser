@@ -1100,9 +1100,12 @@ class Tab:
                 if not press:
                     return None
                 await top.press(px, py)
-                if name and await self.read(PRESSED_JS, False, 0) is True:
-                    if not await self.undoes(backend_id, name, start):
-                        raise NotClickable("renamed when pressed")
+                try:
+                    other = name and await self.read(PRESSED_JS, False, 0) is True
+                except TabClosed:  # the press closed the tab (#146): the act goes on in its opener
+                    return None
+                if other and not await self.undoes(backend_id, name, start):
+                    raise NotClickable("renamed when pressed")
                 return None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):

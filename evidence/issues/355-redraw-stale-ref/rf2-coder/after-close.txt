@@ -1,0 +1,8 @@
+# tree: /Users/dphang/dev/agent-browser-wt/issue-355 (33945d4e) 11:52:35
+$ ABX_IT_CDP_PORT=9344 ABX_IT_WEB_PORT=8784 ABX_IT_BASE=$SCRATCH/abx-it-355rf2-after-close uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py <tree> check_self_close
+PASS close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146) — click exit=0 (1.1s) out='ok\nclosed tab: http://127.0.0.1:8784/selfclose-popup.html\nurl=http://127.0.0.1:8784/selfclose.html title=Seat'; next snapshot exit=0 header='http://127.0.0.1:8784/selfclose.html · Seat' picked=True notes=True; pages 3 -> 2, added=[]  [#146 TabClosed in act]
+PASS close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its opener with the picked seat, and no page was added (#146) — click exit=0 (2.3s) closed in click=False; popup gone=True; next snapshot exit=0 out='ok\nclosed tab: http://127.0.0.1:8784/selfclose-popup.html\nhttp://127.0.0.1:8784/selfclose.html · Seat\n- heading "Seat" [e4]\n- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a sea'; added=[]  [#146 attach continues in the opener]
+SUMMARY: 2 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf2/abx-it-355rf2-after-close/run-20261221-115235
+transcript: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf2/abx-it-355rf2-after-close/run-20261221-115235/transcript.txt
+exit 0
