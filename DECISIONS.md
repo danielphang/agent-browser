@@ -4792,3 +4792,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   deal pages load no probe (`mutation2.txt`). The 0.7 to 1.0 s window is the one the new-tab focus check uses (DESIGN
   v2.2); the pauses add about 53 s to a run.
 - **Undo.** Revert the #361 squash commit, or set the timer in `tabsdetail.html` back to 2000.
+
+## Ruling: the #361 review fix's changed lines in stealth-check/t_abx.py (2026-12-20, #361, burn-down loop 5, rvf1 verifier)
+- **What.** After tests commit 1860a8c9, commit 5c2e550a changes 7 lines of `stealth-check/t_abx.py`: the description
+  of check 278 (3 lines out, 4 in) and `deal_ok` in `check_tabs_journey` (4 lines out, 3 in). `deal_ok` now compares
+  each deal's result with one expected dict: `new tab:` and `closed tab:` name the URL the tab lands on
+  (`tabsdetail.html?id=1`, `?id=2`, `?id=3&r=1`), and the line after `closed tab:` is `url=<list> title=Hotel results`.
+  The old one matched both tab lines by the prefix `tabsdetail.html?id={k+1}` and the url line by `url=<list> `. No
+  other test line is removed or changed after 1860a8c9, and the branch has no merge commit
+  (`evidence/issues/361-compare-tabs-journey/rvf1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** Review finding R1 asked for this change: the prefix let the redirecting deal pass with the
+  pre-redirect URL `?id=3`, the URL the tab left. The new `deal_ok` only narrows what passes. Lifted from both commits
+  and run on 4119 results (the run's output and single-field mutations of it), it accepts none the old one rejects and
+  rejects 25 the old one accepts, among them every case with `?id=3` in either tab line (`rvf1-verifier/narrowing.txt`).
+  The description now says the redirecting deal is named by the URL it lands on, which is what the code asserts. The
+  unit suite passes 1047 at d1120ab2 (`rvf1-verifier/unit.txt`), and check 278 passes in the full lane-A2 run at
+  d1120ab2 (`rvf1-verifier/integration.txt`).
+- **Undo.** Revert 5c2e550a.
