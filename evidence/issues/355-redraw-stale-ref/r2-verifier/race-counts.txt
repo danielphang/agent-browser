@@ -1,0 +1,19 @@
+$ python3 ../rf1-coder/race_summary.py race-branch.txt race2-branch.txt race-main.txt
+race-branch.txt: 30 loads
+    6  pressed Product 3
+    2  pressed another product, redraw after mousedown
+   22  refused
+race2-branch.txt: 40 loads
+    8  pressed Product 3
+    3  pressed another product, redraw after mousedown
+    2  pressed another product, redraw before mousedown
+   27  refused
+race-main.txt: 10 loads
+    2  pressed Product 3
+    8  pressed another product, redraw before mousedown
+$ raceover-branch.txt (over3 field breaks race_summary.py regex; counted with sed)
+raceover-branch.txt: 60 loads
+   16  pressed Product 3
+    3  pressed another product, redraw after mousedown
+    2  pressed another product, redraw before mousedown
+   39  refused

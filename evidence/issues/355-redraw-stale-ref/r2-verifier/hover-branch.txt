@@ -1,0 +1,24 @@
+# tree: branch (worktree at ebbb1033)
+$ ABX_IT_CDP_PORT=9343 ABX_IT_WEB_PORT=8783 ABX_IT_BASE=$SCRATCH/abx-it-355v2-hover-branch uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py <branch tree> evidence/issues/355-redraw-stale-ref/r2-verifier/hover_check.py:hover
+ROW click 'Following Ada' e6 load=0 exit=0 'ok' clicks=b-sync
+ROW click 'Following Ben' e42 load=0 exit=1 'error: stale ref, run snapshot (e42 no longer shows "Following Ben")' clicks=
+ROW click 'Following Cy' e80 load=0 exit=1 'error: stale ref, run snapshot (e80 no longer shows "Following Cy")' clicks=
+ROW click 'Following Dee' e118 load=0 exit=0 'ok' clicks=b-raf
+ROW click 'Following Eve' e154 load=0 exit=1 'error: stale ref, run snapshot (e154 no longer shows "Following Eve")' clicks=
+ROW click 'Following Fay' e192 load=0 exit=1 'error: stale ref, run snapshot (e192 no longer shows "Following Fay")' clicks=
+ROW click 'Following Ada' e206 load=1 exit=0 'ok' clicks=b-sync
+ROW click 'Following Ben' e242 load=1 exit=1 'error: stale ref, run snapshot (e242 no longer shows "Following Ben")' clicks=
+ROW click 'Following Cy' e280 load=1 exit=1 'error: stale ref, run snapshot (e280 no longer shows "Following Cy")' clicks=
+ROW click 'Following Dee' e318 load=1 exit=0 'ok' clicks=b-raf
+ROW click 'Following Eve' e354 load=1 exit=1 'error: stale ref, run snapshot (e354 no longer shows "Following Eve")' clicks=
+ROW click 'Following Fay' e392 load=1 exit=1 'error: stale ref, run snapshot (e392 no longer shows "Following Fay")' clicks=
+ROW click 'Following Ada' e406 load=2 exit=0 'ok' clicks=b-sync
+ROW click 'Following Ben' e442 load=2 exit=1 'error: stale ref, run snapshot (e442 no longer shows "Following Ben")' clicks=
+ROW click 'Following Cy' e480 load=2 exit=1 'error: stale ref, run snapshot (e480 no longer shows "Following Cy")' clicks=
+ROW click 'Following Dee' e518 load=2 exit=0 'ok' clicks=b-raf
+ROW click 'Following Eve' e554 load=2 exit=1 'error: stale ref, run snapshot (e554 no longer shows "Following Eve")' clicks=
+ROW click 'Following Fay' e592 load=2 exit=1 'error: stale ref, run snapshot (e592 no longer shows "Following Fay")' clicks=
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355v2-hover-branch/run-20261221-100748
+transcript: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-355v2-hover-branch/run-20261221-100748/transcript.txt
+exit 0
