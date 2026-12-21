@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>shadowmodal</title>
+<style>
+ /* #327 r1 verifier probe: coder's modal.html (no scroll lock) and dialog.html, with the modal inside an open shadow
+    root of <x-modal>, as web-component libraries build it. ?aria: a fixed overlay holding a 60vw x 60vh
+    role=dialog aria-modal=true box whose body scrolls on its own. ?dialog: a native <dialog> opened with showModal()
+    whose 200 clauses overflow it. #st (light DOM) shows the scrolling part's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px;position:relative;z-index:2;background:#fff}
+ #tail{height:5000px}
+</style>
+<body>
+<p id=st>modal=0 page=0</p>
+<div id=tail>The page behind.</div>
+<x-modal></x-modal>
+<script>
+ const host = document.querySelector('x-modal'), root = host.attachShadow({mode: 'open'});
+ const rows = Array.from({length: 200}, (_, i) => `<p>Clause ${i + 1}</p>`).join('');
+ let scroller;
+ if (location.search.includes('dialog')) {
+   root.innerHTML = `<style>dialog{width:60vw} p{height:30px;margin:0}</style><dialog aria-label=Terms>${rows}</dialog>`;
+   scroller = root.querySelector('dialog'); scroller.showModal();
+ } else {
+   root.innerHTML = `<style>#overlay{position:fixed;inset:0;background:rgba(0,0,0,.4)}
+     #dlg{position:absolute;left:20vw;top:20vh;width:60vw;height:60vh;background:#fff;display:flex;flex-direction:column}
+     #dlg h2{margin:8px} #body{flex:1;overflow:auto} p{height:30px;margin:0}</style>
+     <div id=overlay><div id=dlg role=dialog aria-modal=true aria-label=Terms><h2>Terms</h2><div id=body>${rows}</div></div></div>`;
+   scroller = root.getElementById('body');
+ }
+ const show = () => st.textContent = `modal=${Math.round(scroller.scrollTop)} page=${Math.round(scrollY)}`;
+ scroller.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+</body>
