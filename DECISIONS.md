@@ -5087,3 +5087,24 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   act, and only when the node shows another name under the pointer or as the press comes.
 - **Undo.** Revert the rf2 fix commits (`dc5a8740`, `2cc60ce9`, `b250c36b`, `33945d4e` and the one that lets a closed
   tab end the press) and their tests commits (`dc76f690`, `91d7334e`).
+
+## Ruling: the #355 rf2 coder's two test edits in abx/tests/test_stale_ref.py (2026-12-21, #355, burn-down loop 5, r3 verifier)
+- **What.** Commit dc5a8740 removes 23 lines and adds 6 in `abx/tests/test_stale_ref.py`. (a) The `Redrawing` fake
+  loses its model of rf1's watch: the `over`, `settled` and `changed` flags and its answers to `WATCH_JS` and
+  `CHANGED_JS`. (b) `test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer` builds its page with
+  `Hovering`, whose button reads "Unfollow" while the pointer is on it and "Following" again once it leaves, in place of
+  a `Redrawing` page that relabelled the button for good when the pointer reached it; its docstring says so. Every other
+  test commit since tests commit 4cb0acf3 adds lines only, and the branch has no merge commit
+  (`evidence/issues/355-redraw-stale-ref/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted, both.** (a) rf2 deletes `WATCH_JS` and `CHANGED_JS`, so no code sends them; the fake still runs
+  its redraw once after the first call its condition picks, and the tests that use it keep their assertions. (b) The
+  test keeps its assertions: the ref acts with no error, and a click presses the button. Its old page was a permanent
+  relabel as the pointer arrives, the same shape as the redraw in
+  `test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it`, which abx must refuse
+  (V355-r2-2, a press on another product with `ok`). The new page is the hover label the test names. Real Chrome
+  backs it: the r2 verifier's `hover.html` (6 relabel timings, 3 loads) and `follow.html` (check 291) press all 18 and
+  6 buttons on the branch, as main does (`r3-verifier/hover-branch.txt`, `hover-main.txt`, `redraw-branch.txt`). A
+  label that stays after the pointer leaves is refused with `stale ref, run snapshot`; the rf2 entry records that as
+  choice 2.
+- **Undo.** Revert the `abx/tests/test_stale_ref.py` hunks of dc5a8740 (the fix then fails the restored test, as
+  `rf2-coder/fix-before-test-edit.txt` shows).
