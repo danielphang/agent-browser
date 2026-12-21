@@ -250,6 +250,9 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
             assert expr == cli.DOC_JS, expr
             return [1.0, 200]
 
+        async def frame_owners(self):
+            return {}
+
     run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
@@ -442,6 +445,9 @@ def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
         async def read(self, expr, default, wait=5.0):
             assert expr == cli.DOC_JS, expr
             return [1.0, 200]
+
+        async def frame_owners(self):
+            return {}
 
     run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()

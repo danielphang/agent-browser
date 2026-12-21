@@ -602,6 +602,89 @@ def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
         0, [f"url={MAIN_URL} title=Frames"])
 
 
+# ---- a frame is listed whatever AX role its owner element has (#301) -------------------------------------------------
+HELD = {14: "FA", 15: "FB"}  # owner element (backend id in the page) -> the frame it holds; 16 holds none (an image)
+
+
+class OwnersChrome(FakeChrome):
+    """Chrome gives an <iframe> with an ARIA role that role in the AX tree, and an <object>/<embed> PluginObject or
+    EmbeddedObject (evidence/issues/278-presentational-iframe/r1-coder/ax-roles.txt, ax-raw.txt). Page script finds the
+    owner elements themselves (page.OWNERS_JS): `owners` maps a document's frame id to their backend ids in document
+    order. An owner left out is one page script cannot reach, as inside a closed shadow root. The page also holds an
+    <object> showing an image (16): an owner element with no frame."""
+
+    def __init__(self, owners, roles=("Iframe", "Iframe")):
+        super().__init__()
+        self.owners, self.texts = owners, dict(TEXTS)
+        self.frames["S"][None] = [n(1, "RootWebArea", "Frames", 2, [2, 3, 4, 5], MAIN_URL), MAIN[1],
+                                  n(3, roles[0], "Booking", 14), n(4, roles[1], "Checkout", 15),
+                                  n(5, "PluginObject", "Logo", 16)]
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        params, js = params or {}, getattr(page, "OWNERS_JS", None)
+        if method == "Runtime.evaluate" and js and (nth := re.fullmatch(re.escape(js) + r"\[(\d+)\]",
+                                                                        params["expression"])):
+            self.sent.append((session_id, method, params))
+            found, i = self.owners.get(params["contextId"][4:], []), int(nth.group(1))
+            return {"result": {"type": "object", "subtype": "node", "objectId": f"{session_id}|owner|{found[i]}"}
+                    if i < len(found) else {"type": "undefined"}}
+        if method == "DOM.describeNode" and "objectId" in params:
+            self.sent.append((session_id, method, params))
+            bid = int(params["objectId"].split("|")[2])
+            node = {"backendNodeId": bid, "nodeName": "IFRAME" if bid in HELD else "OBJECT"}
+            return {"node": {**node, "frameId": HELD[bid]} if bid in HELD else node}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+OWNER_ROLES = ["region", "application", "button", "PluginObject", "EmbeddedObject"]
+ROLE_TEXT_OUT = ["Frames", "Top button", f'- iframe "Booking" -> {SAME_URL}', "same frame text",
+                 f'- iframe "Checkout" -> {CROSS_URL}', "cross frame text"]
+
+
+@pytest.mark.parametrize("role", OWNER_ROLES)
+def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+    run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+    assert code == 0, out
+    lines = out.split("\n")
+    assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+    assert ref_of(out, "button", "same frame button").group(4) == "f1e9"
+    assert ref_of(out, "button", "cross frame button").group(4) == "f2e3"
+    assert '"Booking" [e14]' not in out and '"Checkout" [e15]' not in out, "an owner is an iframe line, not a control"
+    assert [(f["frame"], f["owner"], f["parent"], f["oopif"]) for f in run.state["snapshot"]["frames"]] == [
+        ("FA", 14, 0, False), ("FB", 15, 0, True)]
+
+
+@pytest.mark.parametrize("role", OWNER_ROLES)
+def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+    fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+    assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+    for needle in ("same frame text", "cross frame text"):
+        assert observe(tmp_path, ["wait", "--text", needle, "--timeout", "2"], fake) == (
+            0, [f"url={MAIN_URL} title=Frames"])
+
+
+@pytest.mark.parametrize("role", OWNER_ROLES)
+def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+    fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+    state = snapshot(tmp_path, fake)[0].state
+    for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+        asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+    (s1, p1), (s2, p2) = pressed(fake)
+    assert s1 == s2 == "S"
+    assert 25 <= p1["x"] <= 152 and 118.375 <= p1["y"] <= 139.875, p1
+    x0, y0, x1, y1 = CROSS_BUTTON
+    assert x0 <= p2["x"] <= x1 and y0 <= p2["y"] <= y1, p2
+
+
+def test_an_iframe_page_script_cannot_reach_is_still_listed(tmp_path):
+    """An <iframe> inside a closed shadow root: page script finds no owner, and AX still calls it an Iframe."""
+    fake = OwnersChrome({})
+    out = snapshot(tmp_path, fake)[2]
+    assert ref_of(out, "button", "same frame button").group(4) == "f1e9"
+    assert ref_of(out, "button", "cross frame button").group(4) == "f2e3"
+    assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+
+
 # ---- only the page's own calls can be held for a pending navigation (#235) --------------------------------------------
 class HeldFrame(FakeChrome):
     """The page "T" on session "S", whose renderer still draws, so Chrome sends its screenshot; a script keeps the
