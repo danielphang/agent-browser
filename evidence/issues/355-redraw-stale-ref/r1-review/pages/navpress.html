@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Boots</title>
+<body>
+<h1>Boots</h1>
+<ul id=list></ul>
+<script>
+// #355 r1 review: arrival.html?when=press with links that load a new document. The page rewrites its third row,
+// Product 3, to show Product 6 in its own pointerdown listener on the window (added at load, so before abx's note),
+// and the click on that link then loads landed.html?p=6.
+const list = document.getElementById("list");
+const show = items => [...list.children].forEach((li, i) => {
+  li.firstChild.href = `landed.html?p=${items[i]}`;
+  li.firstChild.textContent = `Product ${items[i]}`;
+});
+let redrawn = false;
+addEventListener("pointerdown", e => {
+  if (!redrawn && e.target === list.children[2].firstChild) {
+    redrawn = true;
+    show([2, 5, 6, 8, 9]);
+  }
+}, true);
+list.replaceChildren(...[1, 2, 3, 4, 5].map(n => {
+  const li = document.createElement("li"), a = document.createElement("a");
+  li.append(a);
+  return li;
+}));
+show([1, 2, 3, 4, 5]);
+</script>
+</body>

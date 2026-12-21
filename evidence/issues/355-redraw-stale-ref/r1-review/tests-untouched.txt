@@ -1,0 +1,23 @@
+# tests-untouched at 7f80117d; tests commit 4cb0acf3
+$ git diff --stat b88c9afd HEAD -- . ":!evidence"   (code since the r3 verifier head)
+ DECISIONS.md | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+$ git log --merges --oneline 4cb0acf3..HEAD
+$ git log --first-parent --no-merges --format="%h %s" 4cb0acf3..HEAD -- abx/tests stealth-check/t_abx.py
+a86e6d56 fix(refs): a press that closes its tab ends the act as before (#355)
+b250c36b fix(refs): make the last look before a press and its note one call (#355)
+2cc60ce9 fix(refs): note what a ref's node shows when the press reaches it (#355)
+91d7334e tests for #355 rf2: a redraw after abx's last look and before the press
+dc5a8740 fix(refs): tell a hover label from a redraw by moving the pointer back (#355)
+dc76f690 tests for #355 rf2: hover labels that undo when the pointer leaves, and a redraw as the pointer arrives
+df72521a fix(refs): judge a ref's name by Chrome's own name, and watch it while the pointer moves (#355)
+dab75310 fix(refs): refuse a ref whose node no longer shows its snapshot name (#355)
+# removed or changed test lines per commit (patch lines starting with "-", headers excluded)
+a86e6d56: 0
+b250c36b: 0
+2cc60ce9: 0
+91d7334e: 0
+dc5a8740: 22
+dc76f690: 0
+df72521a: 0
+dab75310: 1
