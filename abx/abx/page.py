@@ -132,12 +132,20 @@ OFF_PANE_JS = """function () {
 # steps its value on a wheel over it; a focused <main> the target is in does not), else the rect of the scroll
 # container a wheel there moves, the node included (SCROLLER_JS), or null for the page. A pseudo-element that the hit
 # test returns (::before, a dialog's ::backdrop) is judged as its element. With no target (null, a plain `scroll`, #327)
-# any focused element counts, and a node inside a position:fixed box (open shadow roots and slots crossed) answers
-# 'fixed' first: the page does not carry that box, and a wheel over a modal's overlay scrolls the page hidden behind it.
+# any focused element counts, and the boxes around the node (open shadow roots and slots crossed) answer first:
+# 'modal' inside an aria-modal element or a fixed or absolute box that covers the viewport (a modal's overlay), where a
+# wheel off the modal's own scrolling part scrolls the page behind it; else 'fixed' inside a position:fixed box, which
+# the page does not carry.
 WHEEL_JS = """function (t) {
   const n = this instanceof Node ? this : this.element;
-  if (!t) for (let e = n; e; e = e.assignedSlot || e.parentNode || e.host)
-    if (e.nodeType === 1 && getComputedStyle(e).position === 'fixed') return 'fixed';
+  let fixed = false;
+  if (!t) for (let e = n; e; e = e.assignedSlot || e.parentNode || e.host) if (e.nodeType === 1) {
+    const p = getComputedStyle(e).position, r = e.getBoundingClientRect();
+    if (e.getAttribute('aria-modal') === 'true' || (p === 'fixed' || p === 'absolute') && r.left <= 0 && r.top <= 0
+        && r.right >= visualViewport.width && r.bottom >= visualViewport.height) return 'modal';
+    fixed ||= p === 'fixed';
+  }
+  if (fixed) return 'fixed';
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
   const holds = e => { for (; e; e = e.parentNode || e.host) if (e === a) return true; return false; };
@@ -1112,8 +1120,8 @@ class Tab:
         (rows and columns at 0.5, 0.7, 0.3, 0.9 and 0.1 of it, each +-0.05). A point passes when the focused element's
         box is outside the `dy` px of its column that the wheel carries under it, the hit there (in this frame) is the
         page's own content (WHEEL_JS: null), and each hit at that column's on-screen points, at most 40 px apart, is the
-        page's content or in a fixed box ('fixed'), which the page does not carry under the pointer. With no point
-        passing (a modal's overlay covers the viewport), or a page a wheel cannot scroll that way (PAGE_ROOM_JS: an app
+        page's content or in a fixed box ('fixed'), which the page does not carry under the pointer. With a modal under
+        any point tried ('modal'), no point passing, or a page a wheel cannot scroll that way (PAGE_ROOM_JS: an app
         shell whose content pane scrolls, a page that holds its scroll), the random point stands."""
         vw, vh = (await self.viewport())[:2]
         first = human.initial_pointer(vw, vh, self.rng)
@@ -1132,7 +1140,10 @@ class Tab:
             return "frame" if frame != self.frame_id else await self.call(node, WHEEL_JS, {"value": None})
 
         for x, y in [first, *grid]:
-            if (left <= x < left + w and top < y + hi and y + lo < top + h) or await hit(x, y) is not None:
+            here = await hit(x, y)
+            if here == "modal":
+                return first
+            if here is not None or left <= x < left + w and top < y + hi and y + lo < top + h:
                 continue
             for k in range(1, n + 1):
                 if 0 <= y + dy * k / n < vh and await hit(x, y + dy * k / n) not in (None, "fixed"):
