@@ -1,0 +1,14 @@
+# red: new unit cases at code 3b111335 (abx/abx unchanged), 14:01:20
+$ cd abx && uv run pytest -q tests/test_stale_ref.py -k loads_a_page
+E       assert 'None' == 'stale ref, r...x pressed it)'
+E         
+E         - stale ref, run snapshot (e6 no longer showed "Cancel 9:20 AM" when abx pressed it)
+E         + None
+E       assert 'stale ref, run snapshot' == 'stale ref, r...x pressed it)'
+E         
+E         - stale ref, run snapshot (e6 no longer showed "Cancel 9:20 AM" when abx pressed it)
+E         + stale ref, run snapshot
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_when_the_press_loads_a_page[click]
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_when_the_press_loads_a_page[type]
+2 failed, 61 deselected in 0.15s
+exit 1

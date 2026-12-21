@@ -11,15 +11,17 @@
 // document-level mouseover listener sets it, before any listener on the link runs). The third row then shows
 // Product 6 for good; nothing undoes it when the pointer leaves. With ?when=press (#355 rf2) the page rewrites the
 // list in its own pointerdown listener on the window, which it adds at load: after abx's last look at the row and
-// before the press reaches the row. The log shows each click as the clicked link's text and hash.
-const press = new URLSearchParams(location.search).get("when") === "press";
+// before the press reaches the row. The log shows each click as the clicked link's text and hash. With &go=1 (#355
+// review) each link loads this page again with ?landed=<n>, whose heading then reads Landed on Product <n>.
+const q = new URLSearchParams(location.search), press = q.get("when") === "press";
+const link = n => q.has("go") ? `?landed=${n}` : `#product-${n}`;
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], WATERPROOF = [2, 5, 6, 8, 9];
 const list = document.getElementById("list"), count = document.getElementById("count");
 const log = document.getElementById("log"), clicks = [];
 let redrawn = false;
 const row = n => {
   const li = document.createElement("li"), a = document.createElement("a");
-  a.href = `#product-${n}`;
+  a.href = link(n);
   a.textContent = `Product ${n}`;
   li.append(a);
   return li;
@@ -29,7 +31,7 @@ const show = items => {
     const a = li.firstChild, n = items[i];
     li.hidden = n === undefined;
     if (n !== undefined) {
-      a.href = `#product-${n}`;
+      a.href = link(n);
       a.textContent = `Product ${n}`;
     }
   });
@@ -56,6 +58,7 @@ document.addEventListener("click", e => {
 }, true);
 list.replaceChildren(...ALL.map(row));
 write();
+if (q.has("landed")) document.querySelector("h1").textContent = `Landed on Product ${q.get("landed")}`;
 </script>
 <script src=probe.js></script>
 </body>

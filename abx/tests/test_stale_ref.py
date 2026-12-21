@@ -693,6 +693,38 @@ def test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1(monkey
     assert fake.pressed == ["Message"]
 
 
+class Leaving(Late):
+    """`Late`, whose press loads a new page when it is released, as a click on a result's link does: `load` makes that
+    page's document. The note of the press stays with the old document, so a read of it after the release finds
+    none."""
+
+    def __init__(self, change, load):
+        super().__init__(change)
+        self.load = load
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        answer = await super().send(method, params, session_id=session_id, timeout=timeout)
+        if method == "Input.dispatchMouseEvent" and (params or {}).get("type") == "mouseReleased" and self.load:
+            self.load, load = None, self.load
+            self.page, self.armed, self.other = load(), None, False
+        return answer
+
+
+@pytest.mark.parametrize("argv", PRESSES, ids=lambda a: a[0])
+def test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_when_the_press_loads_a_page(monkeypatch, tmp_path,
+                                                                                         argv):
+    """The list redraws in place after abx's last look at "Cancel 9:20 AM" and before the press reaches it, and the
+    press loads the page of the row it reached, "Cancel 10:30 AM". abx exits 1 and says that it pressed the node."""
+    process = Process()
+    fake = Leaving(lambda: redraw(fake.page, LATER), lambda: Document(STEP1, [("heading", "10:30 AM")], process))
+    fake.page = Document(LIST, rows(ROWS), process)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert str(err) == f'stale ref, run snapshot ({old} no longer showed "Cancel 9:20 AM" when abx pressed it)'
+    assert fake.pressed == ["Cancel 10:30 AM"]
+
+
 class Looking(Late):
     """`Late`, whose page also runs `look` once just before Chrome handles abx's last look at the node before the press
     (`page.PRESS_JS`), and answers that look as page script would: whether the node shows one of the names."""

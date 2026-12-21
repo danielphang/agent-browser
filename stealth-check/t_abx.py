@@ -789,6 +789,9 @@ ALL_CHECKS = [
     "pointerdown listener, after abx's last look and before the press reaches the row, `click` on the old ref of "
     "Product 3 exits 1 `stale ref` and says it pressed the row, which the page logs as a click on Product 6, 3 of 3 "
     "fresh loads (#355)",
+    "redraw: on arrival.html?when=press&go=1, the same list with links that load a new page, `click` on the old "
+    "ref of Product 3 exits 1 `stale ref` and says it pressed the row, and the page that loads is Product 6's, 3 of "
+    "3 fresh loads (#355)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2242,6 +2245,21 @@ def check_redraw_press():
     check(ALL_CHECKS[293], all(r["old"] and r["click"] == (1, said.format(r["old"]))
                                and r["page"] == ("true", "Product 6#product-6") for r in pressed),
           f"runs={pressed}", "#355 rf2")
+
+
+def check_redraw_press_load():
+    """#355 review, R355-r1-1: check_redraw_press where the rows are links that load a new page
+    (arrival.html?when=press&go=1). The press lands on the rewritten row, whose link loads Product 6's page."""
+    pressed = []
+    for i in range(3):
+        abx("open", f"{BASE}/arrival.html?when=press&go=1&tag=arrivalgo{i}")
+        s = abx("snapshot")
+        old = ref(s.out, "link", "Product 3")
+        c = abx("click", old or "e0")
+        pressed.append({"old": old, "click": (c.code, c.line1), "landed": "Landed on Product 6" in abx("text").out})
+    said = 'error: stale ref, run snapshot ({} no longer showed "Product 3" when abx pressed it)'
+    check(ALL_CHECKS[294], all(r["old"] and r["click"] == (1, said.format(r["old"])) and r["landed"] for r in pressed),
+          f"runs={pressed}", "#355 review R355-r1-1")
 
 
 def check_wizard():
@@ -4210,6 +4228,7 @@ def run_checks():
     check_redraw()
     check_redraw_pointer()
     check_redraw_press()
+    check_redraw_press_load()
     check_wizard()
     check_shop()
     check_autocomplete()
