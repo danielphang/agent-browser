@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>V301</title>
+<style>iframe,object,embed{width:360px;height:110px;border:1px solid #888;display:block;margin:4px 0}</style>
+<body>
+<h1>V301</h1>
+<iframe role=document aria-label="Doc" src="frame.html?name=document"></iframe>
+<iframe role=group aria-label="Grp" src="frame.html?name=group"></iframe>
+<iframe role=button aria-label="Btn" src="frame.html?name=rbutton"></iframe>
+<iframe role=img aria-label="Pic" src="frame.html?name=img"></iframe>
+<object id=xo type="text/html"></object>
+<embed id=xe type="text/html">
+<object style="display:none" data="frame.html?name=hiddenobj" type="text/html"></object>
+<object data="frame.html?name=captcha&vendor=google.com/recaptcha/anchor" type="text/html"></object>
+<object id=xv type="text/html"></object>
+<div id=host></div>
+<script>
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost", o = `${location.protocol}//${other}:${location.port}`;
+document.getElementById("xo").data = `${o}/frame.html?name=xobject`;
+document.getElementById("xe").src = `${o}/frame.html?name=xembed`;
+document.getElementById("xv").data = `${o}/frame.html?name=xcaptcha&vendor=google.com/recaptcha/anchor`;
+const r = document.getElementById("host").attachShadow({mode: "open"});
+r.innerHTML = '<iframe role=region aria-label="Shadow region" src="frame.html?name=shregion" style="width:360px;height:110px"></iframe>' +
+  '<object data="frame.html?name=shobject" type="text/html" style="width:360px;height:110px;display:block"></object>';
+</script>
+</body>

@@ -1,0 +1,19 @@
+# rf1 coder: the SVG cases added to the rf1 tests, against page.py at 5fd83845 (the first rf1 fix, which counts every <object> that holds a frame and every <embed> beside more child frames than the other owners hold)
+$ cd abx && uv run pytest -q tests/test_frames.py -k 'objects_show_images or embeds_hold'
+E       assert [{}, {}, {}] == []
+E         
+E         Left contains 3 more items, first extra item: {}
+E         Use -v to get more diff
+E       assert [{}, {}, {}] == []
+E         
+E         Left contains 3 more items, first extra item: {}
+E         Use -v to get more diff
+E       assert [{}, {}, {}] == []
+E         
+E         Left contains 3 more items, first extra item: {}
+E         Use -v to get more diff
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+3 failed, 6 passed, 55 deselected in 8.31s
+exit=1

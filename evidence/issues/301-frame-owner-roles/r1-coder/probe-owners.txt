@@ -1,0 +1,125 @@
+# main 995b2111, no fix; scratch page _edge.html (not committed, source below): an iframe in a closed shadow root is listed through its AX role Iframe, which no page-script walk reaches
+$ abx open http://127.0.0.1:8785/_edge.html
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx snapshot --find frame button
+ok
+http://127.0.0.1:8785/_edge.html · Edge
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+  - button "closed frame button" [f2e207]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+  - button "plain frame button" [f1e223]
+exit=0
+# --- _edge.html ---
+<!doctype html><meta charset=utf-8><title>Edge</title>
+<body>
+<h1>Edge</h1>
+<div id=closedhost></div>
+<div id=openhost></div>
+<iframe id=plain src="frame.html?name=plain"></iframe>
+<object id=img data="doc.pdf" type="application/pdf" width=300 height=200></object>
+<embed id=pdf src="doc.pdf" type="application/pdf" width=300 height=200>
+<object id=pic data="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E" type="image/svg+xml"></object>
+<script>
+document.getElementById('closedhost').attachShadow({mode: 'closed'}).innerHTML = '<iframe src="frame.html?name=closed"></iframe>';
+document.getElementById('openhost').attachShadow({mode: 'open'}).innerHTML = '<iframe role=region aria-label="Shadow region" src="frame.html?name=openshadow"></iframe>';
+</script>
+</body>
+# --- walk prototype on the same page (scratch, /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r301/proto/walk.py): DOM walk owners vs AX roles ---
+evaluate result: {"type": "object", "subtype": "array", "className": "Array", "description": "Array(5)", "objectId": "7939411578286413573.464.1"}
+index 0 IFRAME backend 281 frameId 46BA116059ACEE4A945C78CAB03AE19E attrs ['id', 'plain', 'src', 'frame.html?name=plain']
+index 1 OBJECT backend 282 frameId 7CE836BC4A027CFF836B0B22B1C2640C attrs ['id', 'img', 'data', 'doc.pdf', 'type', 'application/pdf', 'width', '300', 'height', '200']
+index 2 EMBED backend 284 frameId 5735ED4BD0C55AB86988F8EBED33E9F2 attrs ['id', 'pdf', 'src', 'doc.pdf', 'type', 'application/pdf', 'width', '300', 'height', '200']
+index 3 OBJECT backend 286 frameId AFEA642C835C9A2C5438770BD9D3A276 attrs ['id', 'pic', 'data', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E", 'type', 'image/svg+xml']
+index 4 IFRAME backend 273 frameId BF280600BFAB22A8ED581ED89B27BB4F attrs ['role', 'region', 'aria-label', 'Shadow region', 'src', 'frame.html?name=openshadow']
+index 5 -> {"type": "undefined"}
+AX Iframe ignored False backend 281 owner? True childIds []
+AX PluginObject ignored False backend 282 owner? True childIds []
+AX EmbeddedObject ignored False backend 284 owner? True childIds []
+AX PluginObject ignored False backend 286 owner? True childIds []
+AX Iframe ignored False backend 265 owner? False childIds []
+AX region ignored False backend 273 owner? True childIds []
+target browser_ui CCA542A2667E605A4A85C4706E47DFB8 chrome://omnibox-popup.top-chrome/
+target browser_ui CBCECC2D005EF16A702242E59B09FBEE chrome://omnibox-popup.top-chrome/
+target iframe EB2F33A5E71F38A8244725BCB1C77B38 chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+target iframe D4ECF93ADAEDD7AC5D1180171E40499E chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+target iframe 077AFFB68F05FCCE0173DFABA4FA12FA http://127.0.0.1:8785/doc.pdf
+target iframe 874654294991574B6FD2210ED2873DE0 http://127.0.0.1:8785/doc.pdf
+# --- walk prototype on roleframes.html ---
+evaluate result: {"type": "object", "subtype": "array", "className": "Array", "description": "Array(5)", "objectId": "7939411578286413573.492.1"}
+index 0 IFRAME backend 311 frameId AF7ED3074B519201AAD55F36FBD00568 attrs ['role', 'region', 'aria-label', 'Booking', 'src', 'frame.html?name=region']
+index 1 IFRAME backend 312 frameId D96EF602771AC5D459E951300A45E503 attrs ['id', 'app', 'role', 'application', 'aria-label', 'Checkout', 'src', 'http://localhost:8785/frame.html?name=app']
+index 2 IFRAME backend 313 frameId EDB5866E851099F6F8CD02D9AB12C852 attrs ['id', 'none', 'role', 'none', 'src', 'http://localhost:8785/frame.html?name=none']
+index 3 OBJECT backend 314 frameId B91B5B5FA3FC0E842A5FD7BA9D059E01 attrs ['data', 'frame.html?name=object', 'type', 'text/html']
+index 4 EMBED backend 316 frameId E7A173D5340A0D76505336C1D2284672 attrs ['src', 'frame.html?name=embed', 'type', 'text/html']
+index 5 -> {"type": "undefined"}
+AX region ignored False backend 311 owner? True childIds []
+AX application ignored False backend 312 owner? True childIds []
+AX IframePresentational ignored False backend 313 owner? True childIds []
+AX PluginObject ignored False backend 314 owner? True childIds []
+AX EmbeddedObject ignored False backend 316 owner? True childIds []
+target browser_ui CCA542A2667E605A4A85C4706E47DFB8 chrome://omnibox-popup.top-chrome/
+target iframe D96EF602771AC5D459E951300A45E503 http://localhost:8785/frame.html?name=app
+target iframe EDB5866E851099F6F8CD02D9AB12C852 http://localhost:8785/frame.html?name=none
+target browser_ui CBCECC2D005EF16A702242E59B09FBEE chrome://omnibox-popup.top-chrome/
+# --- walk prototype on a scratch frameset (_frameset.html) ---
+<!doctype html><html><head><meta charset=utf-8><title>Frameset</title></head>
+<frameset cols="50%,50%"><frame src="frame.html?name=left"><frame role=region aria-label="Right" src="frame.html?name=right"></frameset>
+</html>
+evaluate result: {"type": "object", "subtype": "array", "className": "Array", "description": "Array(2)", "objectId": "7939411578286413573.532.1"}
+index 0 FRAME backend 324 frameId 9C07CB8C480F2A2D306037B9AD52E9B9 attrs ['src', 'frame.html?name=left']
+index 1 FRAME backend 325 frameId 53EF3379246B9E195FF8DC3BF0BF244C attrs ['role', 'region', 'aria-label', 'Right', 'src', 'frame.html?name=right']
+index 2 -> {"type": "undefined"}
+AX Iframe ignored False backend 324 owner? True childIds []
+AX region ignored False backend 325 owner? True childIds []
+target browser_ui CCA542A2667E605A4A85C4706E47DFB8 chrome://omnibox-popup.top-chrome/
+target browser_ui CBCECC2D005EF16A702242E59B09FBEE chrome://omnibox-popup.top-chrome/
+# --- prototype script ---
+"""Prototype for #301: frame owners from an isolated-world DOM walk vs AX roles, on a local page."""
+import asyncio, json, sys, urllib.request
+from abx.cdp import CDP
+from abx.page import Tab
+
+port, url = int(sys.argv[1]), sys.argv[2]
+WALK = """(function owners(root) {
+  return [...root.querySelectorAll('iframe, frame, object, embed'),
+    ...[...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? owners(e.shadowRoot) : [])];
+})(document)"""
+
+async def main():
+    ws = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version"))["webSocketDebuggerUrl"]
+    cdp = await CDP.connect(ws)
+    tid = next(t["id"] for t in json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list")) if t["type"] == "page")
+    sid = await cdp.attach(tid)
+    await cdp.send("Page.navigate", {"url": url}, session_id=sid)
+    await asyncio.sleep(3)
+    tab = Tab(cdp, tid, sid)
+    r = await tab._world("Runtime.evaluate", {"expression": WALK}, "contextId")
+    print("evaluate result:", json.dumps(r["result"]))
+    arr = r["result"]["objectId"]
+    owners = {}
+    i = 0
+    while True:
+        el = (await tab.send("Runtime.callFunctionOn", {"objectId": arr, "functionDeclaration": "function (i) { return this[i]; }",
+                                                         "arguments": [{"value": i}]}))["result"]
+        if "objectId" not in el:
+            print("index", i, "->", json.dumps(el)); break
+        node = (await tab.send("DOM.describeNode", {"objectId": el["objectId"]}))["node"]
+        print("index", i, node["nodeName"], "backend", node["backendNodeId"], "frameId", node.get("frameId"), "attrs", node.get("attributes"))
+        if "frameId" in node:
+            owners[node["backendNodeId"]] = node["frameId"]
+        i += 1
+    nodes = (await tab.send("Accessibility.getFullAXTree"))["nodes"]
+    for nd in nodes:
+        be = nd.get("backendDOMNodeId")
+        role = nd.get("role", {}).get("value")
+        if be in owners or role in ("Iframe", "IframePresentational", "PluginObject", "EmbeddedObject"):
+            print("AX", role, "ignored", nd.get("ignored"), "backend", be, "owner?", be in owners, "childIds", nd.get("childIds"))
+    targets = (await cdp.send("Target.getTargets"))["targetInfos"]
+    for t in targets:
+        if t["type"] not in ("page",):
+            print("target", t["type"], t["targetId"], t["url"])
+    await cdp.close()
+
+asyncio.run(main())

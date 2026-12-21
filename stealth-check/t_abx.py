@@ -758,6 +758,15 @@ ALL_CHECKS = [
     "it returns, and it is never the test Chrome",
     "tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) "
     "and chain.html (five loads) each post probe rows, so the probe-wide checks cover them (#361)",
+    "frames: wait --text finds the button text inside a role=region iframe, a cross-site role=application one, a "
+    "cross-site role=none one, an <object> and an <embed> (roleframes.html), and on a page whose only frame is the "
+    "<object> or the <embed> (#301)",
+    "frames: snapshot lists the button inside each of those five frames with a frame ref, under an `- iframe` line "
+    "naming the frame's url (#301)",
+    "frames: text prints each of those five frames' text under its `- iframe` line, not in the page's text (#301)",
+    "frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
+    "frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records "
+    "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2824,6 +2833,70 @@ def check_presentational_frame():
           "#278 click inside a role=presentation iframe")
 
 
+def check_role_frames():
+    """#301: roleframes.html's frames, whose owner elements Chrome gives an AX role other than Iframe: role=region,
+    role=application and role=none iframes (the last two cross-site), an <object> and an <embed>."""
+    other = f"http://localhost:{WEB_PORT}"
+    urls = {"region": BASE, "app": other, "none": other, "object": BASE, "embed": BASE}
+    urls = {k: f"{u}/frame.html?name={k}" for k, u in urls.items()}
+
+    def head(lines, k):
+        return next((ln for ln in lines if ln.startswith('- iframe "') and ln.endswith(f"-> {urls[k]}")), None)
+    o = abx("open", BASE + "/roleframes.html?tag=roleframes")
+    w = [abx("wait", "--text", f"{k} frame button", "--timeout", "5") for k in urls]
+    only = [abx(*a) for k in ("object", "embed") for a in (("open", f"{BASE}/roleframes.html?tag=roleonly&only={k}"),
+                                                           ("wait", "--text", f"{k} frame button", "--timeout", "5"))]
+    check(ALL_CHECKS[282], o.code == 0 and all(x.code == 0 for x in w + only),
+          f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
+          f"only-object/embed open, wait exits={[x.code for x in only]} outs={[x.out[:120] for x in w + only]}",
+          "#301 wait --text inside frames whose owner has another AX role")
+    abx("open", BASE + "/roleframes.html?tag=roleframes")
+    s = abx("snapshot")
+    for _ in range(10):  # the frames load after the page
+        if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in urls):
+            break
+        time.sleep(0.5)
+        s = abx("snapshot")
+    refs = {k: fref(s.out, "button", f"{k} frame button") for k in urls}
+    heads = {k: head(s.out.splitlines(), k) for k in urls}
+    check(ALL_CHECKS[283], s.code == 0 and all(refs.values()) and all(heads.values()),
+          f"exit={s.code} refs={refs} heads={heads} out={s.out[:1500]!r}",
+          "#301 snapshot inside frames whose owner has another AX role")
+    tx = abx("text")
+    sec = text_sections(tx.out)
+    inner = {k: sec.get(head(sec, k), "") for k in urls}
+    check(ALL_CHECKS[284], tx.code == 0 and all(f"{k} frame button" in v for k, v in inner.items())
+          and "frame button" not in sec.get("", ""),
+          f"exit={tx.code} sections={ {h[:80]: v[:80] for h, v in sec.items()} }",
+          "#301 text inside frames whose owner has another AX role")
+    c = [abx("click", refs[k] or "e0") for k in urls]
+    after = abx("text")
+    check(ALL_CHECKS[285], all(x.code == 0 for x in c) and all(f"{k} clicked trusted=true" in after.out for k in urls),
+          f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:900]!r}",
+          "#301 click inside frames whose owner has another AX role")
+
+
+def check_pdf_frames():
+    """#301: OWNERS_JS leaves out the viewer's <embed type="application/x-google-chrome-pdf">, so `snapshot` of a PDF
+    attaches to the viewer's frame and not to the PDF content frame that <embed> holds (#393 asks the owner to rule).
+    Snapshot output is the same either way; the agent's state records each frame snapshot attached to."""
+    pdf = BASE + "/doc.pdf"
+
+    def frame_urls():
+        return {t["id"]: t["url"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                  timeout=5).read()) if t["type"] == "iframe"}
+    o = abx("open", pdf)
+    content = wait_for(lambda: pdf in frame_urls().values())
+    s = abx("snapshot")
+    urls = frame_urls()
+    recorded = [urls.get(f["frame"], f["frame"]) for f in
+                json.loads((HOME / "agents" / f"{AGENT}.json").read_text())["snapshot"].get("frames", [])]
+    check(ALL_CHECKS[286], o.code == 0 and s.code == 0 and content and len(recorded) == 1
+          and recorded[0].startswith("chrome-extension://"),
+          f"open exit={o.code} snapshot exit={s.code} PDF content frame made={content} recorded={recorded} "
+          f"out={s.out[:300]!r}", "#301 PDF: snapshot attaches to the viewer's frame only (#393)")
+
+
 def check_shadow_text():
     """#167: shadow.html renders its results into an open shadow root 1.5 s after loading, with a nested component."""
     o = abx("open", BASE + "/shadow.html?tag=shadow")
@@ -3989,6 +4062,8 @@ def run_checks():
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
     check_presentational_frame()
+    check_role_frames()
+    check_pdf_frames()
     check_shadow_text()
     check_wait_spaces()
     check_mac_keys()

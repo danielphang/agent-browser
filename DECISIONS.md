@@ -4809,3 +4809,120 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   unit suite passes 1047 at d1120ab2 (`rvf1-verifier/unit.txt`), and check 278 passes in the full lane-A2 run at
   d1120ab2 (`rvf1-verifier/integration.txt`).
 - **Undo.** Revert 5c2e550a.
+
+## #301: frame owners found in the DOM, read one at a time, with the PDF viewer's own `<embed>` left out (2026-12-20, #301, burn-down loop 5, r1 coder)
+- **What.** `read_frames` lists a frame when a script in the abx isolated world finds the element that holds it
+  (`Tab.frame_owners`, `OWNERS_JS`: each `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document and its open
+  shadow roots), whatever AX role Chrome gives that element. It still lists an AX `Iframe` or `IframePresentational`
+  node the script cannot reach. `FRAMES_SEEN_JS` counts those of the same elements that hold a frame, so `text` and
+  `wait --text` look into a page whose only frame an `<object>` or `<embed>` holds, and read no AX tree on a page
+  whose `<object>` or `<embed>` shows an image or an SVG (rf1). The script leaves out `<embed
+  type="application/x-google-chrome-pdf">`, in which Chrome's PDF viewer shows the PDF.
+- **Why.** An ARIA role replaces an iframe's AX role, and Chrome gives `<object>` and `<embed>` the roles
+  `PluginObject` and `EmbeddedObject`, so main listed none of them: on roleframes.html its `snapshot` and `text` show
+  only the role=none frame, and `wait --text` times out for the region and the object frames
+  (`evidence/issues/301-frame-owner-roles/r1-coder/repro-main.txt`). The branch lists, reads, waits on and clicks all
+  five (`r1-coder/repro-branch.txt`). Main lists an iframe inside a closed shadow root through its AX role `Iframe`,
+  and no page script reaches it (`r1-coder/probe-owners.txt`), so the AX check stays for that case
+  (`r1-coder/edge-branch.txt`).
+- **Choices made without you.** (1) abx does not attach to the PDF content frame: the owner has not yet ruled on that
+  attach (#393), and that issue names this fix as one that would make it. On a PDF tab the branch records the same one
+  frame as main, the viewer. On a page with a PDF `<object>` or `<embed>`, it lists the frame that element holds and
+  attaches to the viewer inside it, as main does on every PDF tab (`r1-coder/pdf-main-vs-branch.txt`).
+  (2) `frame_owners` evaluates `OWNERS_JS[i]` once per index and stops at the first answer with no object, so the walk
+  runs once per owner plus once. A single evaluate that returns the whole array was tried first: the fakes in 8 test
+  files answer every `Runtime.evaluate` by value, and 54 tests failed on `KeyError: 'objectId'`. Read per index, a
+  by-value answer ends the walk as Chrome's `undefined` does, and those fakes need no change
+  (`r1-coder/prototype-suites.txt`). On a scratch page with 16 000 elements and 20 iframes, `snapshot` and `text` took
+  about 30 to 50 ms longer than on main, against about 0.9 to 1.0 s (`r1-coder/timing-big-page.txt`). Each index walks
+  the whole document again, so the cost grows with owners × elements (the r1 verifier's should-fix V2). One walk takes
+  0.9 to 1.1 ms on a page with 20 000 elements, and with 100 iframes there `frame_owners` takes 158 to 183 ms, so
+  `snapshot` takes 1.64 to 1.87 s against 1.46 to 1.55 s on main, and `text` 1.64 to 1.72 s against 1.42 to 1.52 s
+  (`r1-verifier/walk-cost.txt`, `r1-verifier/timing-many.txt`). Each walk is its own evaluate, so the page sees no
+  long task. One walk needs the array by reference, and then either a guard for an answer Chrome never gives (an array
+  with no object id) or new fakes in those 8 test files, so the per-index form stays (rf1).
+  (3) The two duck-typed `FakeTab`s in `abx/tests/test_snapshot.py` gained a `frame_owners` that returns `{}`, in the
+  tests commit (added lines only).
+  (4) Page script cannot tell an `<embed>` that holds a frame from one that shows an image: `<embed>` has no
+  `contentWindow` (`r1-verifier/contentwindow.txt`). `FRAMES_SEEN_JS` counts a rendered `<embed>` while `window.length`
+  exceeds the frames that the document's `<iframe>`, `<frame>` and `<object>` elements hold. A hidden iframe beside an
+  image `<embed>` makes `window.length` 1, so the r1 verifier's simpler rule, `window.length > 0`, would read the AX tree
+  there, where main reads none (`rf1-coder/seen-after.txt`, `_hidimgembed.html`; `rf1-coder/mutations.txt`, mutation
+  A). `window.length` leaves out frames in shadow roots, so `text` and `wait --text` miss a frame that an `<embed>`
+  in a shadow root holds when the page has no other frame; `snapshot` lists it, and main lists it nowhere
+  (`_shembed.html` in `rf1-coder/seen-after.txt`, `rf1-coder/edge-after.txt`).
+  (5) An SVG in an `<object>`, `<embed>` or `<iframe>` is a frame whose document has no body, so `TEXT_JS` reads no
+  text in it. Counted as a frame (5fd83845), an SVG `<object>` on a 16 000-element page made `text` stall the page 653
+  to 681 ms, where main reads no AX tree (`rf1-coder/stall-svg-before.txt`). `FRAMES_SEEN_JS` leaves out an element
+  whose `type` starts with `image/` and one whose SVG document page script can read (`getSVGDocument()`, same origin)
+  (`rf1-coder/svg-probe.txt`). A same-origin SVG `<iframe>`, which main counts, so no longer makes `text` or `wait
+  --text` read the AX tree. A cross-site SVG in an `<object>` or `<embed>` with no `type` still counts, as page script
+  cannot read its document (`_svgx.html` in `rf1-coder/seen-after.txt`), and on a page with no other frame `text`
+  then reads the AX tree where main reads none. Main's `FRAMES_SEEN_JS` counts every rendered `<iframe>`, a cross-site
+  SVG one too, and a cross-site HTML `<object>` must count for `text` to read it.
+- **Not a tell.** No new CDP method: `Runtime.evaluate` in the abx isolated world and `DOM.describeNode` by object id
+  are on the allowlist. `snapshot` now runs that script in each in-process frame it lists, as `text` and `wait --text`
+  already ran theirs (TELLS.md B13). `FRAMES_SEEN_JS` reads `contentWindow`, `type`, `getSVGDocument()` and
+  `window.length` in the abx isolated world (rf1).
+- **Undo.** Revert the #301 squash commit.
+
+## Ruling: the #301 fix wave's changed lines in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r2 verifier)
+- **What.** After tests commit cbad2941, commit f89b9ec3 adds 55 lines to `abx/tests/test_frames.py`, and commit
+  946ab2f1 changes 8 of them (16 in, 8 out): the section heading and its comment, the `IMAGE_OBJECT`, `EMBED` and
+  `FRAME_OBJECT` stubs (each gains a `type`), the node stub (it gains `getSVGDocument`), and the parametrize list (it
+  gains three SVG cases). No test line from cbad2941 or earlier is removed or changed, and the branch has no merge
+  commit (`evidence/issues/301-frame-owner-roles/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The four earlier cases stay, with the same assertions, and three cases are added. The stubs now
+  carry the `type` and `getSVGDocument()` values that Chrome gives (`rf1-coder/svg-probe.txt`). One side effect stays
+  open as should-fix R2-1 in `r2-verifier/verdict.json`: with `type: "image/png"` on `IMAGE_OBJECT`, the image-type
+  clause alone keeps the `object` cases out, so no test fails when the `<object>` `contentWindow` clause, the V1 fix,
+  is replaced by `true` (`r2-verifier/mutation-object-clause.txt`). Chrome gives `type` "" for an `<object>` with no
+  `type` attribute and a null `contentWindow` when it shows an image (`r2-verifier/contentwindow.txt`), so on such a
+  page only that clause keeps `text` from reading the AX tree (`r2-verifier/seen.txt`, `_uimgobject.html`). The unit
+  suite passes 1072 at 08f47c56 (`r2-verifier/unit.txt`).
+- **Undo.** Revert 946ab2f1.
+
+## Ruling: the #301 rf2 fix wave's changed line in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r3 verifier)
+- **What.** Commit ad5511fa changes one line that f89b9ec3 added and 946ab2f1 changed after tests commit cbad2941:
+  the `IMAGE_OBJECT` stub's `type` goes from `"image/png"` to `""`. No test line from cbad2941 or earlier is removed or
+  changed, and the branch has no merge commit (`evidence/issues/301-frame-owner-roles/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The test cases and their assertions stay as they were. The stub now carries the value Chrome
+  gives an `<object data=_logo.png>` with no `type` attribute: `type` "" and a null `contentWindow`
+  (`r2-verifier/contentwindow.txt`). With the change, replacing the `<object>` clause `? f.contentWindow` with
+  `? true` fails 2 tests in `test_frames.py`; with the old stub it failed none (`r3-verifier/mutation-g.txt`). This
+  closes should-fix R2-1. Dropping the image-type clause still fails the 2 cross-site SVG cases
+  (`r3-verifier/mutation-e.txt`), so the change unpins no clause. The unit suite passes 1072 at ef76a62d
+  (`r3-verifier/unit.txt`).
+- **Undo.** Revert ad5511fa.
+
+## #301 review fix: a t_abx.py check keeps `snapshot` of a PDF tab to the viewer's frame (2026-12-21, #301, burn-down loop 5, rvf1 coder)
+- **What.** A new `t_abx.py` check (`check_pdf_frames`, commit 12de61fa) opens `stealth-check/www/doc.pdf`, waits
+  until Chrome has made the PDF content frame inside the viewer, runs `snapshot` and reads the agent's state. It
+  passes when the state records exactly one frame, the viewer's `chrome-extension://` frame. The check guards the
+  `:not([type="application/x-google-chrome-pdf"])` clause in `OWNERS_JS`, which no test covered: with the clause
+  deleted, all 1072 unit tests still passed (the reviewer's should-fix RV1,
+  `evidence/issues/301-frame-owner-roles/r1-review/mutation-pdf-embed.txt`).
+- **Why it reads the agent's state.** With the clause deleted, `snapshot` prints the same lines, and the state records
+  a second frame, the PDF content frame (`rvf1-coder/proto-state-branch.txt`, `rvf1-coder/proto-state-mut.txt`). A
+  trimmed harness run (the launch check, then this check) fails with the clause deleted and passes on the branch
+  (`rvf1-coder/mutation-pdf-check-mut.txt`, `rvf1-coder/pdf-check-trimmed-branch.txt`).
+- **Why the PDF spike's deferral does not cover it.** The spike's entry above (#364) gives `t_abx.py` no PDF check
+  until the owner rules, and its follow-up (#393) names those checks in its Done-when: `snapshot` lists the PDF's
+  sentences, `text` prints one, and `wait --text` finds it. This check reads no PDF text. It holds the behaviour main
+  has today, where `snapshot` of a PDF tab records one frame, the viewer (`r1-coder/pdf-main-vs-branch.txt`). If the
+  owner allows the attach, the frames this check expects change with it, and that test-line change needs a ruling.
+- **Undo.** Revert 12de61fa.
+
+## #301 gatekeeper: merge with the open nits sent to follow-up issues (2026-12-21, #301, burn-down loop 5, gatekeeper)
+- **What.** PR #430 merges with no fix wave for the open nits. The last verifier (rvf1) and the last reviewer (r2)
+  passed with no blocking or should-fix finding, and the loop was below its cap. The open nits go to issues:
+  the `<embed>` in a shadow root and the cross-site untyped SVG `<object>` (coder nits C3 and C4) to #431, and the
+  `frame_owners` docstring and the fake that pins its call shape (reviewer nit R2-1) to #432. The ARIA-role owner in a
+  closed shadow root (coder nit C1) is a comment on #396, which covers closed shadow roots. The PDF viewer frame
+  listed for an `<object>` or `<embed>` PDF (coder nit C2) waits on the owner's ruling in #393. The stale REPORT.md
+  line and its missing tables (reviewer nit R2-2) are fixed in REPORT.md.
+- **Why.** The merge rule sends only should-fix findings to a fix wave before the cap. Each of these nits needs a
+  design choice or a test fake rewrite outside #301's Done-when.
+- **Evidence.** `evidence/issues/301-frame-owner-roles/gates.txt`, `r2-review/verdict.json`,
+  `rf1-coder/verdict.json`, `r1-coder/verdict.json`, `rebased-tests.txt`.
+- **Undo.** Reopen #301, or work #431 and #432.

@@ -1,0 +1,41 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (fix wave 2 after verify r2)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md",
+    "pstack principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 301; gh pr view 430",
+    "evidence/issues/301-frame-owner-roles/r2-verifier/verdict.json, mutation-object-clause.txt, contentwindow.txt, seen.txt",
+    "evidence/issues/301-frame-owner-roles/rf1-coder/verdict.json, mutations.txt, scripts/mutate.py; r1-verifier/contentwindow.txt",
+    "evidence/issues/301-frame-owner-roles/REPORT.md; DECISIONS.md (#301 entry and the r2 verifier's ruling)",
+    "abx/abx/page.py OWNERS_JS and FRAMES_SEEN_JS; abx/tests/test_frames.py lines 640-750; git show 946ab2f1 and 257e8c71"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ad5511fa: 1072 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff at ad5511fa against the tests commit cbad2941: 63 test lines added in abx/tests/test_frames.py, no line from cbad2941 or earlier removed or changed, no merge commit. This fix wave's commit ad5511fa changes one line that f89b9ec3 added and 946ab2f1 changed (IMAGE_OBJECT's type, \"image/png\" to \"\"), for the r3 verifier to rule",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "not run: this fix wave changes one stub line in abx/tests/test_frames.py and nothing t_abx.py runs; abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56, where the r2 verifier's run passed 282, failed 0 (unchanged-since-r2.txt; r2-verifier/integration/integration.txt). devel-workflow step 4 asks for it when the change touches browser behaviour"
+    },
+    {
+      "name": "issue's Done-when end to end and the main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "not run by the coder: the code they exercise is byte-identical to 08f47c56 (unchanged-since-r2.txt), where the r2 verifier's proof-branch.txt, proof-main.txt and stall.txt pass; left to the r3 verifier's regression run"
+    }
+  ],
+  "findings": [],
+  "summary": "Fix wave rf2 closes the r2 verifier's should-fix R2-1 with a one-line test change and no code change. Reproduced first: at f754dd40, replacing the <object> clause `? f.contentWindow` with `? true` leaves all 9 rf1 tests passing (repro-r2-1.txt). The image <object> stub had type \"image/png\", so the image-type clause alone kept it out. Chrome gives an <object data=_logo.png> with no type attribute the type \"\" and a null contentWindow (r2-verifier/contentwindow.txt), so commit ad5511fa sets IMAGE_OBJECT's type to \"\". Now mutation G fails 2 of the 9 rf1 tests (object, object and embed), mutations A to F still fail 1 to 7 each, and the branch passes 9 of 9 (mutations.txt, scripts/mutations.sh reruns it on a scratch copy of abx/). The image-type clause stays pinned by the cross-site SVG <object> and <embed> cases (mutation E), so the typed image stub pinned nothing those cases do not. Unit suite 1072 passed. The changed test line was added after the tests commit and needs the r3 verifier's ruling in DECISIONS.md. Integration, the Done-when proof and the main-vs-branch run were not rerun: the code they exercise is byte-identical to 08f47c56 (unchanged-since-r2.txt). Comment Sicko was not spawned: the diff adds or changes no comment line, and the comment above the stub still holds for type \"\" (`type` is what the page wrote)."
+}

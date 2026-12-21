@@ -1,0 +1,74 @@
+# rf1 coder: mutations of the final FRAMES_SEEN_JS (scripts/mutate.py), each run against the rf1 tests; page.py restored from the fixed copy after each
+## mutation A: an <embed> counts while the document has any child frame (the r1 verifier's suggestion)
+-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
+-    ? f.contentWindow
+-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
++FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
++    && !f.type?.startsWith('image/') && !f.getSVGDocument?.()
++    && (f.localName !== 'embed'
++      ? f.contentWindow
++      : window.length > 0))
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed and a hidden iframe]
+1 failed, 8 passed, 55 deselected in 8.31s
+## mutation B: an <embed> never counts (its contentWindow is undefined)
+-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
+-    ? f.contentWindow
+-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
++FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
++    && !f.type?.startsWith('image/') && !f.getSVGDocument?.()
++    && (true
++      ? f.contentWindow
++      : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+FAILED tests/test_frames.py::test_text_and_wait_read_the_frames_objects_and_embeds_hold[embed alone]
+1 failed, 8 passed, 55 deselected in 8.15s
+## mutation C: the fix reverted: every rendered owner counts
+-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
+-    ? f.contentWindow
+-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
++FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}))
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object and embed]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed and a hidden iframe]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+7 failed, 2 passed, 55 deselected in 8.26s
+## mutation D: an SVG counts like any frame
+-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
+-    ? f.contentWindow
+-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
++FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
++    && true
++    && (f.localName !== 'embed'
++      ? f.contentWindow
++      : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+3 failed, 6 passed, 55 deselected in 8.23s
+## mutation E: an element's image `type` is ignored
+-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
+-    ? f.contentWindow
+-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
++FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
++    && true && !f.getSVGDocument?.()
++    && (f.localName !== 'embed'
++      ? f.contentWindow
++      : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+2 failed, 7 passed, 55 deselected in 8.23s
+## mutation F: an SVG document page script can read is ignored
+-FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}) && (f.localName !== 'embed'
+-    ? f.contentWindow
+-    : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
++FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
++    && !f.type?.startsWith('image/') && true
++    && (f.localName !== 'embed'
++      ? f.contentWindow
++      : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+1 failed, 8 passed, 55 deselected in 8.23s
+## the fix as written
+9 passed, 55 deselected in 8.16s

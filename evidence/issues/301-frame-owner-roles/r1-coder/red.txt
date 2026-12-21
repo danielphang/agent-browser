@@ -1,0 +1,423 @@
+# 995b2111 (main) + the #301 tests only, no fix
+$ cd abx && uv run pytest -q tests/test_frames.py -k "whatever_role or cannot_reach" tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+FFFFFFFFFFFFFFF.                                                         [100%]
+=================================== FAILURES ===================================
+_______ test_snapshot_lists_a_frame_whatever_role_its_owner_has[region] ________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_snapshot_lists_a_frame_wh0')
+role = 'region'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+        assert code == 0, out
+        lines = out.split("\n")
+>       assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+E       AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E       assert ('- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same' in ['http://127.0.0.1:8771/frames.html · Frames', '- button "Top button" [e7]'])
+
+tests/test_frames.py:649: AssertionError
+_____ test_snapshot_lists_a_frame_whatever_role_its_owner_has[application] _____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_snapshot_lists_a_frame_wh1')
+role = 'application'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+        assert code == 0, out
+        lines = out.split("\n")
+>       assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+E       AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E       assert ('- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same' in ['http://127.0.0.1:8771/frames.html · Frames', '- button "Top button" [e7]'])
+
+tests/test_frames.py:649: AssertionError
+_______ test_snapshot_lists_a_frame_whatever_role_its_owner_has[button] ________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_snapshot_lists_a_frame_wh2')
+role = 'button'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+        assert code == 0, out
+        lines = out.split("\n")
+>       assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+E       AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E         - button "Booking" [e14]
+E       assert ('- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same' in ['http://127.0.0.1:8771/frames.html · Frames', '- button "Top button" [e7]', '- button "Booking" [e14]'])
+
+tests/test_frames.py:649: AssertionError
+____ test_snapshot_lists_a_frame_whatever_role_its_owner_has[PluginObject] _____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_snapshot_lists_a_frame_wh3')
+role = 'PluginObject'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+        assert code == 0, out
+        lines = out.split("\n")
+>       assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+E       AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E       assert ('- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same' in ['http://127.0.0.1:8771/frames.html · Frames', '- button "Top button" [e7]'])
+
+tests/test_frames.py:649: AssertionError
+___ test_snapshot_lists_a_frame_whatever_role_its_owner_has[EmbeddedObject] ____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_snapshot_lists_a_frame_wh4')
+role = 'EmbeddedObject'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+        assert code == 0, out
+        lines = out.split("\n")
+>       assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+E       AssertionError: http://127.0.0.1:8771/frames.html · Frames
+E         - button "Top button" [e7]
+E       assert ('- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same' in ['http://127.0.0.1:8771/frames.html · Frames', '- button "Top button" [e7]'])
+
+tests/test_frames.py:649: AssertionError
+_____ test_text_and_wait_read_a_frame_whatever_role_its_owner_has[region] ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_text_and_wait_read_a_fram0')
+role = 'region'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+>       assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same', 'same frame text', '- iframe "Checkout" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:660: AssertionError
+___ test_text_and_wait_read_a_frame_whatever_role_its_owner_has[application] ___
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_text_and_wait_read_a_fram1')
+role = 'application'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+>       assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same', 'same frame text', '- iframe "Checkout" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:660: AssertionError
+_____ test_text_and_wait_read_a_frame_whatever_role_its_owner_has[button] ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_text_and_wait_read_a_fram2')
+role = 'button'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+>       assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same', 'same frame text', '- iframe "Checkout" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:660: AssertionError
+__ test_text_and_wait_read_a_frame_whatever_role_its_owner_has[PluginObject] ___
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_text_and_wait_read_a_fram3')
+role = 'PluginObject'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+>       assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same', 'same frame text', '- iframe "Checkout" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:660: AssertionError
+_ test_text_and_wait_read_a_frame_whatever_role_its_owner_has[EmbeddedObject] __
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_text_and_wait_read_a_fram4')
+role = 'EmbeddedObject'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+>       assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+E       assert (0, ['Frames', 'Top button']) == (0, ['Frames'... frame text'])
+E         
+E         At index 1 diff: ['Frames', 'Top button'] != ['Frames', 'Top button', '- iframe "Booking" -> http://127.0.0.1:8771/frame.html?name=same', 'same frame text', '- iframe "Checkout" -> http://localhost:8771/frame.html?name=cross', 'cross frame text']
+E         Use -v to get more diff
+
+tests/test_frames.py:660: AssertionError
+________ test_click_reaches_a_frame_whatever_role_its_owner_has[region] ________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_click_reaches_a_frame_wha0')
+role = 'region'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+        state = snapshot(tmp_path, fake)[0].state
+        for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+>           asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+
+tests/test_frames.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:568: in click_ref
+    await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:553: in ref_tab
+    return await self.on_ref(self.frame_tab(ref.frame))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:559: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106ec3770>, key = 1
+
+    async def frame_tab(self, key):
+        """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
+        if key == 0:
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:541: Fail
+_____ test_click_reaches_a_frame_whatever_role_its_owner_has[application] ______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_click_reaches_a_frame_wha1')
+role = 'application'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+        state = snapshot(tmp_path, fake)[0].state
+        for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+>           asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+
+tests/test_frames.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:568: in click_ref
+    await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:553: in ref_tab
+    return await self.on_ref(self.frame_tab(ref.frame))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:559: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106ec2e70>, key = 1
+
+    async def frame_tab(self, key):
+        """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
+        if key == 0:
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:541: Fail
+________ test_click_reaches_a_frame_whatever_role_its_owner_has[button] ________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_click_reaches_a_frame_wha2')
+role = 'button'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+        state = snapshot(tmp_path, fake)[0].state
+        for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+>           asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+
+tests/test_frames.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:568: in click_ref
+    await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:553: in ref_tab
+    return await self.on_ref(self.frame_tab(ref.frame))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:559: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106e7d010>, key = 1
+
+    async def frame_tab(self, key):
+        """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
+        if key == 0:
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:541: Fail
+_____ test_click_reaches_a_frame_whatever_role_its_owner_has[PluginObject] _____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_click_reaches_a_frame_wha3')
+role = 'PluginObject'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+        state = snapshot(tmp_path, fake)[0].state
+        for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+>           asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+
+tests/test_frames.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:568: in click_ref
+    await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:553: in ref_tab
+    return await self.on_ref(self.frame_tab(ref.frame))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:559: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106e7d130>, key = 1
+
+    async def frame_tab(self, key):
+        """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
+        if key == 0:
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:541: Fail
+____ test_click_reaches_a_frame_whatever_role_its_owner_has[EmbeddedObject] ____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2894/test_click_reaches_a_frame_wha4')
+role = 'EmbeddedObject'
+
+    @pytest.mark.parametrize("role", OWNER_ROLES)
+    def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+        fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+        state = snapshot(tmp_path, fake)[0].state
+        for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+>           asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+
+tests/test_frames.py:671: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+abx/cli.py:568: in click_ref
+    await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:553: in ref_tab
+    return await self.on_ref(self.frame_tab(ref.frame))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+abx/cli.py:559: in on_ref
+    return await aw
+           ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <abx.cli.Run object at 0x106ec29f0>, key = 1
+
+    async def frame_tab(self, key):
+        """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
+        anew in each command, once, and is stale unless it still shows the document the snapshot read (`check_ref`)."""
+        if key == 0:
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:541: Fail
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+15 failed, 1 passed, 41 deselected in 0.44s
+exit=1
+
+$ cd abx && uv run pytest -q tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+..                                                                       [100%]
+2 passed in 0.14s
+exit=0

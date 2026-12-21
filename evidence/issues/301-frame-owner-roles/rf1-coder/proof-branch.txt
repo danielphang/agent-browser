@@ -1,0 +1,189 @@
+# rf1 coder: the issue's Done-when on the branch with the final rf1 fix (257e8c71), headless Chrome 159 on 9346, server.py on 8785; scripts/drive.sh (the r1 verifier's, ports changed)
+# loadavg: { 3.24 2.64 2.81 }
+$ abx open http://127.0.0.1:8785/roleframes.html
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/roleframes.html · Role frames
+- heading "Role frames" [e14]
+- iframe "Booking" -> http://127.0.0.1:8785/frame.html?name=region
+  - button "region frame button" [f1e16]
+  - textbox "region frame field" [f1e10]
+  - StaticText "not clicked" [f1e20]
+  - StaticText "nothing typed" [f1e22]
+- iframe "Checkout" -> http://localhost:8785/frame.html?name=app
+  - button "app frame button" [f2e5]
+  - textbox "app frame field" [f2e1]
+  - StaticText "not clicked" [f2e9]
+  - StaticText "nothing typed" [f2e11]
+- iframe "" -> http://localhost:8785/frame.html?name=none
+  - button "none frame button" [f3e12]
+  - textbox "none frame field" [f3e3]
+  - StaticText "not clicked" [f3e16]
+  - StaticText "nothing typed" [f3e18]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=object
+  - button "object frame button" [f4e33]
+  - textbox "object frame field" [f4e8]
+  - StaticText "not clicked" [f4e40]
+  - StaticText "nothing typed" [f4e41]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=embed
+  - button "embed frame button" [f5e42]
+  - textbox "embed frame field" [f5e9]
+  - StaticText "not clicked" [f5e49]
+  - StaticText "nothing typed" [f5e50]
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "Booking" -> http://127.0.0.1:8785/frame.html?name=region
+region frame button 
+
+not clicked
+
+nothing typed
+- iframe "Checkout" -> http://localhost:8785/frame.html?name=app
+app frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://localhost:8785/frame.html?name=none
+none frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=object
+object frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=embed
+embed frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text region frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx wait --text app frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx wait --text none frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx wait --text object frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx wait --text embed frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx click f1e16
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx click f2e5
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx click f3e12
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx click f4e33
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx click f5e42
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+# after clicks: text
+region clicked trusted=true
+app clicked trusted=true
+none clicked trusted=true
+object clicked trusted=true
+embed clicked trusted=true
+exit=0
+## roleframes.html?only=object
+$ abx open http://127.0.0.1:8785/roleframes.html?only=object
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=object title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/roleframes.html?only=object · Role frames
+- heading "Role frames" [e7]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=object
+  - button "object frame button" [f1e12]
+  - textbox "object frame field" [f1e4]
+  - StaticText "not clicked" [f1e19]
+  - StaticText "nothing typed" [f1e20]
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=object
+object frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text object frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=object title=Role frames
+exit=0
+$ abx click f1e12
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=object title=Role frames
+exit=0
+# after clicks: text
+object clicked trusted=true
+exit=0
+## roleframes.html?only=embed
+$ abx open http://127.0.0.1:8785/roleframes.html?only=embed
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=embed title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/roleframes.html?only=embed · Role frames
+- heading "Role frames" [e6]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=embed
+  - button "embed frame button" [f1e11]
+  - textbox "embed frame field" [f1e3]
+  - StaticText "not clicked" [f1e18]
+  - StaticText "nothing typed" [f1e19]
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=embed
+embed frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text embed frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=embed title=Role frames
+exit=0
+$ abx click f1e11
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=embed title=Role frames
+exit=0
+# after clicks: text
+embed clicked trusted=true
+exit=0

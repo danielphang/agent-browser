@@ -568,22 +568,26 @@ class Run:
         await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
 
     async def read_frames(self, nodes):
-        """Every iframe under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
-        [(its `- iframe` line, its Tab)]). `doc` is an out-of-process frame's identity, read before its AX tree as the
-        page's is (cmd_snapshot): a load can move such a frame to a process that numbers nodes afresh. In process it is
-        None: the parent's process numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so
-        no script runs in it first. Captcha/vendor frames are left out, so never listed, read or acted on
-        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
+        """Every frame under the page, breadth first: ([{frame, owner, parent, oopif, doc}], format_snapshot `frames`,
+        [(its `- iframe` line, its Tab)]). A frame's owner is an element `Tab.frame_owners` finds holding it, whatever
+        its AX role (#301), or one the AX tree calls an iframe that page script cannot reach (in a closed shadow root).
+        `doc` is an out-of-process frame's identity, read before its AX tree as the page's is (cmd_snapshot): a load
+        can move such a frame to a process that numbers nodes afresh. In process it is None: the parent's process
+        numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so no script runs in it first.
+        Captcha/vendor frames are left out, so never listed, read or acted on (third-party ones are out of process and
+        not even attached to). A frame that vanishes meanwhile is skipped.
         A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
         for key, tab, ns in queue:
+            owners = await tab.frame_owners()
             for node in ns:
-                if node.get("role", {}).get("value") not in ("Iframe", "IframePresentational") or \
-                        node.get("ignored") or "backendDOMNodeId" not in node:
+                owner = node.get("backendDOMNodeId")
+                framed = owner in owners or node.get("role", {}).get("value") in ("Iframe", "IframePresentational")
+                if node.get("ignored") or owner is None or not framed:
                     continue
-                owner = node["backendDOMNodeId"]
                 with suppress(CDPError, KeyError, IndexError):
-                    fid = (await tab.send("DOM.describeNode", {"backendNodeId": owner}))["node"]["frameId"]
+                    fid = owners.get(owner) or \
+                        (await tab.send("DOM.describeNode", {"backendNodeId": owner}))["node"]["frameId"]
                     if targets is None:  # an out-of-process frame is its own target (no auto-attach needed)
                         infos = (await self.cdp.send("Target.getTargets"))["targetInfos"]
                         targets = {t["targetId"]: t["url"] for t in infos if t["type"] == "iframe"}

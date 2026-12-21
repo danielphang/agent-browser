@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Shadow embed</title>
+<body><h1>Shadow embed</h1><div id=host></div>
+<script>
+// rf1 coder scratch for #301: the page's only frame is an <embed> inside an open shadow root
+document.getElementById("host").attachShadow({mode: "open"}).innerHTML =
+  '<embed src="frame.html?name=shembed" type="text/html" style="width:360px;height:110px;display:block">';
+</script>
+</body>

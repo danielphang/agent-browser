@@ -1,0 +1,73 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md (Verifier)",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 301",
+    "evidence/issues/301-frame-owner-roles/INTENT.md",
+    "evidence/issues/301-frame-owner-roles/r1-coder/verdict.json, repro-main.txt, pdf-main-vs-branch.txt, timing-big-page.txt, edge-branch.txt, nested-late.txt",
+    "git diff 995b2111..661aff5d (abx/abx/cli.py read_frames, listed_frames, cmd_wait; abx/abx/page.py OWNERS_JS, FRAMES_SEEN_JS, Tab.frame_owners, Tab._world, Tab.send; DECISIONS.md, DESIGN-abx.md, TELLS.md B13/B14, skills/browser/SKILL.md)",
+    "git show cbad2941 (tests commit: abx/tests/test_frames.py, abx/tests/test_snapshot.py, stealth-check/t_abx.py, stealth-check/www/roleframes.html)",
+    "abx/tests/test_allowlist.py",
+    "stealth-check/server.py, stealth-check/www/frame.html, stealth-check/t_abx.py port constants"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 661aff5d: 1063 passed, exit 0 (verifier re-run)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 661aff5d (CDP 9341, web 8771-8780, screen locked): 282 PASS, 0 FAIL, 23 not exercised, exit 0; the four #301 checks pass (lines 164-167). A first attempt on web port 8781 stopped with Address already in use because NEWTAB_PORT (web+9 = 8790) collided with the verifier's own ad hoc server; no FAIL there either (integration-branch-try1/NOTE.txt)",
+      "result": "pass",
+      "evidence": "integration-branch/integration.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit cbad2941: no diff under abx/tests or stealth-check/t_abx.py, no merge commits; the tests commit removes or changes 0 lines, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when, end to end on stealth-check/www/roleframes.html (headless Chrome 159): snapshot lists each of the role=region, role=application, role=none, <object> and <embed> frames' buttons with f<k>e<id> refs, text prints each frame's text, wait --text finds each, and click on each ref leaves `<name> clicked trusted=true`",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "main-vs-branch run of the same reproduction: main 995b2111 lists only the role=none frame on roleframes.html and times out wait --text for region, app, object and embed (proof-main.txt); on _v301.html (role=document, group, button, img iframes, cross-site <object> and <embed>, an open-shadow role=region iframe and <object>) main lists none and the branch lists, reads, waits on and clicks all 8, and leaves out a display:none <object> and two captcha-URL <object>s (edge-main.txt, edge-branch.txt). PDF tab: same one recorded frame on both sides (pdf-main-vs-branch.txt). The branch does worse than main on one page shape, recorded as finding V1",
+      "result": "pass",
+      "evidence": "edge-branch.txt"
+    },
+    {
+      "name": "focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus)",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration-branch/screen-state.txt is com.apple.loginwindow; all 23 not-exercised lines in integration-branch/integration.txt name the locked screen. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "stealth / regression (Severity a: main does better than the branch on the same reproduction; TELLS B14)",
+      "location": "abx/abx/page.py:71 FRAMES_SEEN_JS (built on OWNERS_JS), used by cli.py listed_frames and cmd_wait",
+      "claim": "FRAMES_SEEN_JS now counts every visible <object> and <embed>, including ones that hold no frame (an image). On such a page `text`, and each `wait --text` listing, reads the full AX tree, which TELLS B14 limits to pages that show a frame because Chrome builds it on the page's main thread. On a 16 000-element page with one <object data=logo.png>, FRAMES_SEEN_JS is '' on main and '0' on the branch (seen.txt). `abx text` takes 0.88-0.91 s on the branch against 0.14-0.15 s on main, and the page's own 10 ms heartbeat measures a 611-636 ms gap during the branch's `text` against 11-12 ms on main. On the control page with no <object>, both sides measure 11-12 ms (stall-imgobject.txt). The AX read lists nothing there, so the stall buys nothing.",
+      "evidence": "stall-imgobject.txt, seen.txt, pages/_imgobject.html, pages/_imgnone.html, scripts/stall.py",
+      "reproduced": true,
+      "fix": "Count an <object> or <embed> in FRAMES_SEEN_JS only when it may hold a frame. In the abx world a frame-holding <object> has a non-null contentWindow, and a frameless image <object> has null. <embed> has no contentWindow property, so count an <embed> only when the document has a child frame (window.length > 0). contentwindow.txt shows these values on the image, roleframes, _v301 and PDF pages. Add a unit test like the B14 'no AX read on a page with no frame' test for a page whose only owner is a frameless <object>/<embed>, and name <object>/<embed> in the TELLS B14 row."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "performance",
+      "location": "abx/abx/page.py:676 Tab.frame_owners",
+      "claim": "frame_owners evaluates `OWNERS_JS[i]` once per index, and each evaluation walks the whole document again (querySelectorAll('*') for shadow roots), so the work grows with owners × elements. On a 20 000-element page with 100 iframes, one walk takes 0.9-1.1 ms in the page and frame_owners takes 158-183 ms in total for 101 walks plus 201 round trips (walk-cost.txt). Across 3 interleaved rounds of 3 runs, `snapshot` takes 1.46-1.55 s on main and 1.64-1.87 s on the branch, and `text` takes 1.42-1.52 s against 1.64-1.72 s (timing-many.txt). The DECISIONS.md entry gives the cost only at 20 iframes (+30 to 50 ms) and does not say how it grows. Each walk runs on the page's main thread in about 1 ms slices, so there is no long task.",
+      "evidence": "walk-cost.txt, timing-many.txt, pages/_many.html, scripts/walk_cost.py, scripts/timing.sh",
+      "reproduced": true,
+      "fix": "Walk once: evaluate OWNERS_JS without returnByValue to get the array's objectId, then read index i with Runtime.callFunctionOn('function (i) { return this[i] }') on that object. Both methods are allowlisted. A fake that answers evaluate by value returns no objectId, so the walk still ends at once, as it does now. If the per-index form stays, state the owners × elements cost in DECISIONS.md."
+    }
+  ],
+  "summary": "The issue's Done-when holds end to end. On roleframes.html the branch lists, reads, waits on and clicks the region, application, none, <object> and <embed> frames, and main reaches only role=none (proof-branch.txt, proof-main.txt). The branch also reaches role=document, group, button and img iframes, a cross-site <object> and <embed>, and a role=region iframe and an <object> inside an open shadow root. It leaves out a display:none <object> and captcha-URL <object>s, same-origin and cross-site (edge-*.txt). PDF frames are recorded as the coder says (pdf-main-vs-branch.txt). The 15 new owner-role unit tests are red on the tests commit (red.txt). Unit tests: 1063 passed. Integration: 282 PASS, 0 FAIL, 23 not exercised because the screen is locked. Tests are untouched and the tests commit only adds lines, so no ruling is needed. No new CDP method. One blocking finding: V1, an AX-read stall of about 620 ms on frameless pages with an image <object>/<embed>, where main reads nothing (TELLS B14). One should-fix: V2, owners × elements re-walks, +0.2 s at 100 iframes. Pre-existing on main, outside this diff: the t_abx.py docstring says the run uses up to six ports above ABX_IT_WEB_PORT, but NEWTAB_PORT is WEB_PORT + 9."
+}

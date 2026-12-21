@@ -1,0 +1,33 @@
+# main 995b2111 + stealth-check/www/roleframes.html only (no fix); headless Chrome 159.0.8154.112 on 9343, server.py on 127.0.0.1:8785
+$ abx open http://127.0.0.1:8785/roleframes.html
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/roleframes.html · Role frames
+- heading "Role frames" [e177]
+- iframe "" -> http://localhost:8785/frame.html?name=none
+  - button "none frame button" [f1e12]
+  - textbox "none frame field" [f1e4]
+  - StaticText "not clicked" [f1e16]
+  - StaticText "nothing typed" [f1e18]
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "" -> http://localhost:8785/frame.html?name=none
+none frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text region frame button --timeout 4
+error: timeout: text 'region frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r301/home/runs/2026-12-20/210857-wait.png
+exit=1
+$ abx wait --text object frame button --timeout 4
+error: timeout: text 'object frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r301/home/runs/2026-12-20/210901-wait.png
+exit=1

@@ -1,0 +1,100 @@
+# r2 verifier: the same Done-when reproduction on main (origin/main 995b2111, abx/ via git archive into scratch); headless Chrome 159 on 9343, server.py on 8792; scripts/proof.sh -> scripts/drive.sh; integration run in progress on 9341
+# loadavg: { 9.54 6.09 4.56 }
+########## roleframes.html
+$ abx open http://127.0.0.1:8792/roleframes.html
+ok
+url=http://127.0.0.1:8792/roleframes.html title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8792/roleframes.html · Role frames
+- heading "Role frames" [e13]
+- iframe "" -> http://localhost:8792/frame.html?name=none
+  - button "none frame button" [f1e12]
+  - textbox "none frame field" [f1e3]
+  - StaticText "not clicked" [f1e16]
+  - StaticText "nothing typed" [f1e18]
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "" -> http://localhost:8792/frame.html?name=none
+none frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text region frame button --timeout 4
+error: timeout: text 'region frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015753-wait.png
+exit=1
+$ abx wait --text app frame button --timeout 4
+error: timeout: text 'app frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015757-wait.png
+exit=1
+$ abx wait --text none frame button --timeout 4
+ok
+url=http://127.0.0.1:8792/roleframes.html title=Role frames
+exit=0
+$ abx wait --text object frame button --timeout 4
+error: timeout: text 'object frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015802-wait.png
+exit=1
+$ abx wait --text embed frame button --timeout 4
+error: timeout: text 'embed frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015806-wait.png
+exit=1
+# region: no frame ref in snapshot, click skipped
+# app: no frame ref in snapshot, click skipped
+$ abx click f1e12
+ok
+url=http://127.0.0.1:8792/roleframes.html title=Role frames
+exit=0
+# object: no frame ref in snapshot, click skipped
+# embed: no frame ref in snapshot, click skipped
+# after clicks: text
+none clicked trusted=true
+exit=0
+########## roleframes.html?only=object
+$ abx open http://127.0.0.1:8792/roleframes.html?only=object
+ok
+url=http://127.0.0.1:8792/roleframes.html?only=object title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8792/roleframes.html?only=object · Role frames
+- heading "Role frames" [e33]
+exit=0
+$ abx text
+ok
+Role frames
+exit=0
+$ abx wait --text object frame button --timeout 4
+error: timeout: text 'object frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015816-wait.png
+exit=1
+# object: no frame ref in snapshot, click skipped
+# after clicks: text
+exit=0
+########## roleframes.html?only=embed
+$ abx open http://127.0.0.1:8792/roleframes.html?only=embed
+ok
+url=http://127.0.0.1:8792/roleframes.html?only=embed title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8792/roleframes.html?only=embed · Role frames
+- heading "Role frames" [e41]
+exit=0
+$ abx text
+ok
+Role frames
+exit=0
+$ abx wait --text embed frame button --timeout 4
+error: timeout: text 'embed frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015823-wait.png
+exit=1
+# embed: no frame ref in snapshot, click skipped
+# after clicks: text
+exit=0

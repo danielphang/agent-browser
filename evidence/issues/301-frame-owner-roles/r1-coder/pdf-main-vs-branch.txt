@@ -1,0 +1,182 @@
+# PDFs: which frames abx records (and so attaches to) on main 995b2111 and on the branch (fix with the PDF-plugin <embed> left out, uncommitted at run time). Headless Chrome 159.0.8154.112 on 9343; server.py on 127.0.0.1:8785 serving a copy of stealth-check/www plus _edge.html (source in probe-owners.txt).
+
+########## main: PDF tab (doc.pdf, as after a click in pdflink.html)
+$ abx open http://127.0.0.1:8785/doc.pdf
+ok
+url=http://127.0.0.1:8785/doc.pdf title=
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/doc.pdf · 
+- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+  - button "Toggle sidebar" (expanded) [f1e817]
+  - StaticText "abx PDF fixture" [f1e941]
+  - textbox "Page number" = "1" [f1e693]
+  - StaticText "/" [f1e945]
+  - StaticText "2" [f1e946]
+  - button "Zoom out" [f1e948]
+  - textbox "Zoom level" = "53%" [f1e692]
+  - button "Zoom in" [f1e954]
+  - button "Fit to page" [f1e833]
+  - button "Rotate counterclockwise" [f1e837]
+  - button "Add text annotations" [f1e842]
+  - button "Draw" [f1e846]
+  - button "Undo" (disabled) [f1e850]
+  - button "Redo" (disabled) [f1e854]
+  - button "Save to Google Drive" [f1e860]
+  - button "Download" [f1e871]
+  - button "Print" [f1e881]
+  - button "More actions" [f1e885]
+  - tab "Thumbnail for page 1" (selected) [f1e1015]
+    - button "" [f1e911]
+  - tab "Thumbnail for page 2" [f1e695]
+    - button "" [f1e696]
+exit=0
+$ abx text
+ok
+
+exit=0
+# frames the snapshot recorded (agent state file): url of each from Target.getTargets when out of process
+f1 parent=f0 oopif=True url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+frames recorded: 1
+
+########## main: _edge.html (<object> and <embed> showing doc.pdf, an SVG <object>, closed and open shadow root iframes)
+$ abx open http://127.0.0.1:8785/_edge.html
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_edge.html · Edge
+- heading "Edge" [e596]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+  - button "closed frame button" [f2e598]
+  - textbox "closed frame field" [f2e587]
+  - StaticText "not clicked" [f2e602]
+  - StaticText "nothing typed" [f2e604]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+  - button "plain frame button" [f1e614]
+  - textbox "plain frame field" [f1e586]
+  - StaticText "not clicked" [f1e618]
+  - StaticText "nothing typed" [f1e620]
+exit=0
+$ abx text
+ok
+Edge
+   
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+plain frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+closed frame button 
+
+not clicked
+
+nothing typed
+exit=0
+# frames the snapshot recorded (agent state file): url of each from Target.getTargets when out of process
+f1 parent=f0 oopif=False url=(in process)
+f2 parent=f0 oopif=False url=(in process)
+frames recorded: 2
+
+########## branch: PDF tab (doc.pdf, as after a click in pdflink.html)
+$ abx open http://127.0.0.1:8785/doc.pdf
+ok
+url=http://127.0.0.1:8785/doc.pdf title=
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/doc.pdf · 
+- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+  - button "Toggle sidebar" (expanded) [f1e1173]
+  - StaticText "abx PDF fixture" [f1e1299]
+  - textbox "Page number" = "1" [f1e1049]
+  - StaticText "/" [f1e1303]
+  - StaticText "2" [f1e1304]
+  - button "Zoom out" [f1e1306]
+  - textbox "Zoom level" = "53%" [f1e1048]
+  - button "Zoom in" [f1e1312]
+  - button "Fit to page" [f1e1189]
+  - button "Rotate counterclockwise" [f1e1193]
+  - button "Add text annotations" [f1e1198]
+  - button "Draw" [f1e1202]
+  - button "Undo" (disabled) [f1e1206]
+  - button "Redo" (disabled) [f1e1210]
+  - button "Save to Google Drive" [f1e1216]
+  - button "Download" [f1e1227]
+  - button "Print" [f1e1237]
+  - button "More actions" [f1e1241]
+  - tab "Thumbnail for page 1" (selected) [f1e1373]
+    - button "" [f1e1268]
+  - tab "Thumbnail for page 2" [f1e1051]
+    - button "" [f1e1052]
+exit=0
+$ abx text
+ok
+
+exit=0
+# frames the snapshot recorded (agent state file): url of each from Target.getTargets when out of process
+f1 parent=f0 oopif=True url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+frames recorded: 1
+
+########## branch: _edge.html (<object> and <embed> showing doc.pdf, an SVG <object>, closed and open shadow root iframes)
+$ abx open http://127.0.0.1:8785/_edge.html
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_edge.html · Edge
+- heading "Edge" [e654]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+  - button "closed frame button" [f5e656]
+  - textbox "closed frame field" [f5e642]
+  - StaticText "not clicked" [f5e660]
+  - StaticText "nothing typed" [f5e662]
+- iframe "Shadow region" -> http://127.0.0.1:8785/frame.html?name=openshadow
+  - button "openshadow frame button" [f6e664]
+  - textbox "openshadow frame field" [f6e643]
+  - StaticText "not clicked" [f6e668]
+  - StaticText "nothing typed" [f6e670]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+  - button "plain frame button" [f1e672]
+  - textbox "plain frame field" [f1e641]
+  - StaticText "not clicked" [f1e676]
+  - StaticText "nothing typed" [f1e678]
+exit=0
+$ abx text
+ok
+Edge
+   
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+plain frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+closed frame button 
+
+not clicked
+
+nothing typed
+- iframe "Shadow region" -> http://127.0.0.1:8785/frame.html?name=openshadow
+openshadow frame button 
+
+not clicked
+
+nothing typed
+exit=0
+# frames the snapshot recorded (agent state file): url of each from Target.getTargets when out of process
+f1 parent=f0 oopif=False url=(in process)
+f2 parent=f0 oopif=False url=(in process)
+f3 parent=f0 oopif=False url=(in process)
+f4 parent=f0 oopif=False url=(in process)
+f5 parent=f0 oopif=False url=(in process)
+f6 parent=f0 oopif=False url=(in process)
+f7 parent=f2 oopif=True url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+f8 parent=f3 oopif=True url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+frames recorded: 8
