@@ -4857,7 +4857,9 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   whose `type` starts with `image/` and one whose SVG document page script can read (`getSVGDocument()`, same origin)
   (`rf1-coder/svg-probe.txt`). A same-origin SVG `<iframe>`, which main counts, so no longer makes `text` or `wait
   --text` read the AX tree. A cross-site SVG in an `<object>` or `<embed>` with no `type` still counts, as page script
-  cannot read its document (`_svgx.html` in `rf1-coder/seen-after.txt`).
+  cannot read its document (`_svgx.html` in `rf1-coder/seen-after.txt`), and on a page with no other frame `text`
+  then reads the AX tree where main reads none. Main's `FRAMES_SEEN_JS` counts every rendered `<iframe>`, a cross-site
+  SVG one too, and a cross-site HTML `<object>` must count for `text` to read it.
 - **Not a tell.** No new CDP method: `Runtime.evaluate` in the abx isolated world and `DOM.describeNode` by object id
   are on the allowlist. `snapshot` now runs that script in each in-process frame it lists, as `text` and `wait --text`
   already ran theirs (TELLS.md B13). `FRAMES_SEEN_JS` reads `contentWindow`, `type`, `getSVGDocument()` and

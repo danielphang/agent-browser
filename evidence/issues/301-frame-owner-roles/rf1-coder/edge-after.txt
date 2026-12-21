@@ -1,0 +1,74 @@
+# rf1 coder: snapshot, text and wait --text on _shembed.html (the page's only frame is held by an <embed> inside an open shadow root) and _svgobject.html (an SVG in an <object> and an <embed>), main 995b2111 vs the branch with the final rf1 fix (257e8c71); headless Chrome 159 on 9346, server.py on 8785; pages/ has both pages
+## main _shembed.html
+$ abx open http://127.0.0.1:8785/_shembed.html
+ok
+url=http://127.0.0.1:8785/_shembed.html title=Shadow embed
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_shembed.html · Shadow embed
+- heading "Shadow embed" [e6]
+exit=0
+$ abx text
+ok
+Shadow embed
+exit=0
+$ abx wait --text 'shembed frame button' --timeout 2
+error: timeout: text 'shembed frame button' not on the page after 2 s
+exit=1
+## main _svgobject.html
+$ abx open http://127.0.0.1:8785/_svgobject.html
+ok
+url=http://127.0.0.1:8785/_svgobject.html title=SVG object
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_svgobject.html · SVG object
+- heading "SVG object" [e16]
+exit=0
+$ abx text
+ok
+SVG object
+ 
+exit=0
+## branch _shembed.html
+$ abx open http://127.0.0.1:8785/_shembed.html
+ok
+url=http://127.0.0.1:8785/_shembed.html title=Shadow embed
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_shembed.html · Shadow embed
+- heading "Shadow embed" [e6]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=shembed
+  - button "shembed frame button" [f1e12]
+  - textbox "shembed frame field" [f1e3]
+  - StaticText "not clicked" [f1e19]
+  - StaticText "nothing typed" [f1e20]
+exit=0
+$ abx text
+ok
+Shadow embed
+exit=0
+$ abx wait --text 'shembed frame button' --timeout 2
+error: timeout: text 'shembed frame button' not on the page after 2 s
+exit=1
+## branch _svgobject.html
+$ abx open http://127.0.0.1:8785/_svgobject.html
+ok
+url=http://127.0.0.1:8785/_svgobject.html title=SVG object
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_svgobject.html · SVG object
+- heading "SVG object" [e26]
+- iframe "" -> http://127.0.0.1:8785/_logo.svg
+  - StaticText "Logo" [f1e37]
+- iframe "" -> http://127.0.0.1:8785/_logo.svg
+  - StaticText "Logo" [f2e41]
+exit=0
+$ abx text
+ok
+SVG object
+ 
+exit=0

@@ -1,0 +1,15 @@
+# rf1 coder: page-measured longest main-thread gap during one `abx text` on a 16 000-element page whose only frame is an SVG in an <object> (_svgbig.html), main 995b2111 vs the branch at 5fd83845 (the first rf1 fix, which counts every <object> that holds a frame); scripts/stall.py; headless Chrome 159 on 9346, server.py on 8785
+# loadavg: { 1.94 2.48 3.22 }
+_svgbig.html round=1 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_svgbig.html round=1 branch abx text exit=0 secs=0.99 page's longest heartbeat gap ms=671
+_svgbig.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=2 branch abx text exit=0 secs=0.95 page's longest heartbeat gap ms=653
+_svgbig.html round=3 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_svgbig.html round=3 branch abx text exit=0 secs=0.98 page's longest heartbeat gap ms=681
+_imgnone.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=13
+_imgnone.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=2 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=3 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+exit=0

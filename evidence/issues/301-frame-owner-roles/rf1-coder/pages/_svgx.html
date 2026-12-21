@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>SVG cases</title>
+<body><h1>SVG cases</h1>
+<object id=so data="_logo.svg" type="image/svg+xml" width=40 height=40></object>
+<object id=sn data="_logo.svg" width=40 height=40></object>
+<embed id=se src="_logo.svg" type="image/svg+xml" width=40 height=40>
+<iframe id=si src="_logo.svg" width=40 height=40></iframe>
+<object id=xo type="image/svg+xml" width=40 height=40></object>
+<object id=xn width=40 height=40></object>
+<embed id=xe type="image/svg+xml" width=40 height=40>
+<object id=ho data="frame.html?name=ho" type="text/html" width=200 height=60></object>
+<object id=io data="_logo.png" type="image/png" width=40 height=40></object>
+<script>
+// rf1 coder scratch for #301: same-origin SVG in <object> (with and without type), <embed> and <iframe>; cross-origin
+// SVG in <object> (with and without type) and <embed>; an HTML <object>; an image <object>
+const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost", o = `${location.protocol}//${other}:${location.port}`;
+xo.data = `${o}/_logo.svg`; xn.data = `${o}/_logo.svg`; xe.src = `${o}/_logo.svg`;
+</script>
+</body>
