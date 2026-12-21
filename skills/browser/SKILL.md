@@ -388,7 +388,9 @@ closed: you get `page not responding` (exit 3) — hand off as below. So does a 
 answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still open).
 
 Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot, or with `(… no longer
-shows "…")` the page redrew that element — take a new one),
+shows "…")` the page redrew that element — take a new one; with `(… no longer showed "…" when abx pressed it)` the
+page redrew the element as abx pressed it, so the press went to what it shows now: check the page before you act
+again),
 `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
 these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no tab that opened it is open; …`
 (your next command starts in a new, blank agent window), `error: the tab closed before <command> finished: …` with

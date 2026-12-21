@@ -668,3 +668,26 @@ def test_ref_pressed_as_its_hover_label_lands_acts(monkeypatch, tmp_path, argv):
     err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
     assert err is None, err
     assert fake.pressed == ["Unfollow"]
+
+
+@pytest.mark.parametrize("argv", PRESSES, ids=lambda a: a[0])
+def test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1(monkeypatch, tmp_path, argv):
+    """The "Following" button reads "Unfollow" while the pointer is on it, so abx learns that label before the press.
+    Then the page rewrites the button to "Message" after abx's last look and before the press reaches it. abx exits 1
+    and says that it pressed the node."""
+    class Labelled(Late):
+        async def send(self, method, params=None, **kw):
+            answer = await super().send(method, params, **kw)
+            if mouse_moved(method, params or {}) and self.page.name(button) in ("Following", "Unfollow"):
+                on = self.page.at(params["x"], params["y"]) == button
+                redraw(self.page, {"Following": "Unfollow"} if on else {"Unfollow": "Following"})
+            return answer
+
+    fake = Labelled(lambda: redraw(fake.page, {"Following": "Message", "Unfollow": "Message"}))
+    fake.page = Document(LIST, [("heading", "People you follow"), ("button", "Following")], Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Following")
+    button = int(old[1:])
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert str(err) == f'stale ref, run snapshot ({old} no longer showed "Following" when abx pressed it)'
+    assert fake.pressed == ["Message"]

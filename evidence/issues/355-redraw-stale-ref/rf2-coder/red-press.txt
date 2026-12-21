@@ -12,3 +12,11 @@ FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_no
 FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[type]
 2 failed, 54 passed in 0.22s
 exit 1
+# the hover-labelled press-window test, added with the fix, against 91d7334e's abx (page.py and cli.py from 91d7334e, this round's tests)
+$ cd <scratch copy> && uv run pytest -q tests/test_stale_ref.py
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[click]
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[type]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+4 failed, 54 passed in 0.30s
+exit 1

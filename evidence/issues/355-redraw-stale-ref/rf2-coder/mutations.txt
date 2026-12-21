@@ -64,3 +64,39 @@ FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it
 4 failed, 48 passed in 0.28s
 exit 1
 
+# mutations of the press record (fix commit after 91d7334e); M1 to M5 above ran on dc5a8740's move-back change
+## M6: no record of the press (never ask what the node showed when the press came)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                 if name and await self.read(PRESSED_JS, False, 0) is True:
+new:                 if False and await self.read(PRESSED_JS, False, 0) is True:
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[click]
+FAILED tests/test_stale_ref.py::test_old_ref_pressed_as_the_page_rewrites_its_node_exits_1_and_says_it_pressed[type]
+2 failed, 54 passed in 0.27s
+exit 1
+
+## M7: refuse on any recorded change, with no move back
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     if not await self.undoes(backend_id, name, start):
+                        raise NotClickable("renamed when pressed")
+new:                     raise NotClickable("renamed when pressed")
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_its_hover_label_lands_acts[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_its_hover_label_lands_acts[type]
+2 failed, 54 passed in 0.29s
+exit 1
+
+## M8: arm the record with the snapshot name only (drop the hover label learnt before the press)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old: {"value": [n for n in (name, label) if n]}
+new: {"value": [name]}
+56 passed in 0.37s
+exit 0
+
+## M8 again, after test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1 was added
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old: {"value": [n for n in (name, label) if n]}
+new: {"value": [name]}
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[click]
+FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
+2 failed, 56 passed in 0.28s
+exit 1
+

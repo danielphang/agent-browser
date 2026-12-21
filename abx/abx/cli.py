@@ -572,6 +572,9 @@ class Run:
             if str(e) == "renamed":
                 ref, name = self.ref_name()
                 raise Fail(f'stale ref, run snapshot ({ref} no longer shows "{name}")')
+            if str(e) == "renamed when pressed":
+                ref, name = self.ref_name()
+                raise Fail(f'stale ref, run snapshot ({ref} no longer showed "{name}" when abx pressed it)')
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
         except CDPError as e:  # node gone, or its frame (no frame / no target with that id)
             if re.search(r"resolveNode|createIsolatedWorld|attachToTarget", str(e)):

@@ -145,6 +145,21 @@ MISSING_WORDS_JS = """function (name) {
   }
   return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
 }"""
+# Run on a ref's node just before abx presses it, with the names the node may show (#355): a redraw can land after
+# abx's last look and before the press reaches the page. When the trusted pointerdown reaches the window, in the
+# capture phase, before the page's handlers below the window run, note whether the node, which shows one of the names
+# now, shows none of them. PRESSED_JS reads the note and ends it.
+PRESS_JS = """function (names) {
+  const missing = """ + MISSING_WORDS_JS + """;
+  const node = this, win = this.ownerDocument.defaultView, shows = () => names.some(n => !missing.call(node, n));
+  const press = {other: false};
+  const down = e => { if (e.isTrusted) { press.other = !shows(); press.off(); } };
+  press.off = () => win.removeEventListener('pointerdown', down, true);
+  globalThis.abxPress?.off();
+  if (shows()) win.addEventListener('pointerdown', down, true);
+  globalThis.abxPress = press;
+}"""
+PRESSED_JS = "(() => { const p = globalThis.abxPress; globalThis.abxPress = null; p?.off(); return p?.other === true; })()"
 # Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
 # counts (a hit-tested node may be a shadow root or text, which do not).
 SCROLL_BOX_JS = """function (own) {
@@ -970,6 +985,16 @@ class Tab:
         if await self.name_now(backend_id, name) != name:
             raise NotClickable("renamed")
 
+    async def undoes(self, backend_id, name, start):
+        """Whether the node shows `name` again within 1 s of the pointer's going back to `start`, where its move to the
+        node started and the node showed `name` (#355): a hover label undoes there, and a redraw stays."""
+        await self.top.move_to(*start)
+        for _ in range(10):
+            if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+                return True
+            await asyncio.sleep(0.1)
+        return await self.name_now(backend_id, name) == name
+
     async def ax_name(self, backend_id):
         """Chrome's name for the node now, as `format_snapshot` prints it ('' if the AX tree has none). It reads this
         frame's AX tree, which stalls a big page (TELLS B14)."""
@@ -1008,8 +1033,11 @@ class Tab:
         the node. Another name there comes from a hover label ("Unfollow" on a "Following" button, set by the node's
         hover or by an ancestor's) or from a redraw, and the order of the page's tasks cannot tell the two apart. The
         pointer then goes back to where its move started, where the node showed `name`, and waits up to 1 s for it to
-        show `name` again. A redraw stays, and the node is refused. A hover label undoes, and the pointer comes back and
-        presses the node while it shows `name` or the label it showed the first time."""
+        show `name` again (`undoes`). A redraw stays, and the node is refused. A hover label undoes, and the pointer
+        comes back and presses the node while it shows `name` or the label it showed the first time. A redraw can still
+        land after that last look and before the press reaches the page: PRESS_JS notes what the node shows when the
+        press comes, and when it showed neither name and does not show `name` again once the pointer goes back,
+        NotClickable("renamed when pressed") says the press went to the rewritten node."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
@@ -1059,17 +1087,19 @@ class Tab:
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
                 if name and (now := await self.name_now(backend_id, name)) not in (name, label):
-                    if label is not None:
+                    if label is not None or not await self.undoes(backend_id, name, start):
                         raise NotClickable("renamed")
-                    await top.move_to(*start)
-                    for _ in range(10):
-                        if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
-                            break
-                        await asyncio.sleep(0.1)
-                    await self.check_name(backend_id, name)
                     label = now
                     continue
-                return await top.press(px, py) if press else None
+                if not press:
+                    return None
+                if name:
+                    await self.call(backend_id, PRESS_JS, {"value": [n for n in (name, label) if n]})
+                await top.press(px, py)
+                if name and await self.read(PRESSED_JS, False, 0) is True:
+                    if not await self.undoes(backend_id, name, start):
+                        raise NotClickable("renamed when pressed")
+                return None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")
