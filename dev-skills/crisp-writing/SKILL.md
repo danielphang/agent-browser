@@ -141,4 +141,4 @@ Before you return the text, read the source and the rewrite side by side.
 
 ## In this repo
 
-Use it for the prose agents write here: docs, README and SKILL.md text, `REPORT.md`, PR descriptions, issue bodies and walkthroughs. A PR body is a briefing a reviewer reads in under a minute: link logs and tables instead of pasting them. Make every count true at the commit that lands it.
+Use it for the prose agents write here: docs, README and SKILL.md text, `REPORT.md`, PR descriptions, issue bodies and walkthroughs. A PR body is a briefing a reviewer reads in under a minute: link logs and tables instead of pasting them. Make every count true at the commit that lands it. After a rewrite of an existing file, a second agent reads the word diff sentence by sentence against the original and restores each change of fact, strength, actor or negation.

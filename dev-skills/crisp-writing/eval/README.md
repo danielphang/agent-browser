@@ -240,6 +240,8 @@ the review pass on this evidence. Raw data: `evidence/writing-skill-bakeoff/roun
   test passage. Runs without it scored the same on that passage. A scan for shared 4-word sequences missed this leak,
   because the example reused the passage's topic in different words. Read new examples against the passages.
 
+- **Listing a rule is no proof of applying it.** Clean sessions named bold labels as an AI habit, and the no-skill
+  rewrite raised them from 6 to 21. Before cutting a rule as already known, run the no-guidance arm and count.
 - **A generic nudge does not teach a house rule.** "Write clear, plain prose with no AI-writing habits" left the
   bare-ID count unchanged on Fable (34 and 34). One flat line that names the habit removed most of them.
 - **A review pass with no rules can undo the rules.** In one arm with two runs, the reviewer restored the source's
@@ -281,24 +283,30 @@ K=/path/to/scratch/round-4-key  # key.json only
 E=dev-skills/crisp-writing/eval
 ```
 
-1. **Passages.** Write `$R/passages.md`: sections `## P1` … `## Pn`, each with a `Context:` line (who reads it and
+1. **Ask the owner.** Show the owner three no-skill drafts of the real document types and record each objection as
+   a candidate rule and a rubric line.
+2. **Decide first.** Write down the use the text will have (drafting, rewriting or review), the rule that will pick
+   the winner, and the result that ends the work. Build the tasks for that use. Change none of the three after the
+   first arm runs.
+3. **Passages.** Write `$R/passages.md`: sections `## P1` … `## Pn`, each with a `Context:` line (who reads it and
    why) and a `Source:` line, then the passage, 100 to 300 words. Include passages the skill's examples were not
    drawn from.
-2. **Rubric.** Copy `rubric.md` to `$R/`. If you change it, say so at the top and keep the weights unless you mean to
+4. **Rubric.** Copy `rubric.md` to `$R/`. If you change it, say so at the top and keep the weights unless you mean to
    change what wins.
-3. **Rewrites.** Start one agent per arm with `prompts/rewrite.md`. Run each skill at least twice. Keep the exact
+5. **Rewrites.** Start one agent per arm with `prompts/rewrite.md`. Run each skill at least twice. Keep the exact
    skill text each arm used, next to the results. For a clean arm, run `claude -p --setting-sources "" --tools ""`
    from an empty folder outside the repo with the skill text in the prompt, as round 4 did
    (`evidence/writing-skill-bakeoff/round-4/scripts/`). Inside the repo, `AGENTS.md` points every agent at the skill.
-4. **Blind.** `python3 $E/scripts/blind.py $R $K <seed>`. The untouched original is added automatically.
-5. **Judge.** Start two judges with `prompts/judge.md`, on different models.
-6. **Score.** `cp $K/key.json $R/judge/`, then
+6. **Blind.** `python3 $E/scripts/blind.py $R $K <seed>`. The untouched original is added automatically.
+7. **Judge.** Start two judges with `prompts/judge.md`, on different models.
+8. **Score.** `cp $K/key.json $R/judge/`, then
    `python3 $E/scripts/score.py $R $K $R/judge/judge-opus.json $R/judge/judge-fable.json`.
-7. **Measure.** `python3 dev-skills/crisp-writing/check.py --json $R/passages.md $R/arms/*.md` for the house-rule
+9. **Measure.** `python3 dev-skills/crisp-writing/check.py --json $R/passages.md $R/arms/*.md` for the house-rule
    habits, `python3 $E/scripts/voice.py $R` for edit depth, `python3 $E/scripts/tells.py $R/passages.md $R/arms/*.md`
    for mechanical tells.
-8. **Record.** Copy `$R` (with the key) to `evidence/writing-skill-bakeoff/round-N/` and add a section to its
-   `REPORT.md`. Update `../SOURCE.md` with what changed in the skill.
+10. **Record.** Copy `$R` (with the key) to `evidence/writing-skill-bakeoff/round-N/` and add a section to its
+    `REPORT.md`. Update `../SOURCE.md` with what changed in the skill. Install the text the judges scored. A line
+    written after the judging goes in Open items and enters the skill only after a round that includes it.
 
 ## How to build the report
 
