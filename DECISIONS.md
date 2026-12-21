@@ -4825,3 +4825,42 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   over a page that does not hold its scroll is judged as page content.
 - **Undo.** Revert the fix commit; the two new unit tests in `abx/tests/test_move.py` and t_abx.py checks 278 and 279
   fail again.
+
+## #327 rf1: a plain `scroll` keeps main's point over modals, quirks pages and `::before` boxes (2026-12-20, burn-down loop 5, rf1 coder)
+- **What.** The r1 verifier found four layouts where a plain `scroll` did worse than main, 3 of 3 runs each, and a
+  fixed dock that made every candidate point fail (`evidence/issues/327-plain-scroll-wheel-point/r1-verifier/repro-*.txt`).
+  All five reproduced at 5842846b. One more layout fails the same way: on a page whose central half is a `::before`
+  box, `scroll` exited 1 where main scrolled 600 px (`rf1-coder/repro-head.txt`, `repro-main-n1.txt`). The fixes are
+  in `abx/abx/page.py`:
+  - Chrome's hit test returns a pseudo-element for a `::before` box or a dialog's `::backdrop`, and `DOM.resolveNode`
+    gives a `CSSPseudoElement`, which has no `getRootNode`. `WHEEL_JS` threw there and `scroll` exited 1 (V327-2,
+    pseudo.html). `WHEEL_JS` now judges a pseudo-element as its element, `this.element` (`rf1-coder/diag-pseudo.txt`).
+  - With no target (a plain `scroll`), `WHEEL_JS` answers `'fixed'` for a node inside a `position:fixed` box, crossing
+    open shadow roots and slots. `page_wheel_point` needs the page's own content at the point and accepts `'fixed'`
+    along the column the wheel carries. An overlay or a modal dialog under every point leaves main's point (V327-2,
+    V327-3, V327-4). A fixed dock below the point no longer fails every column (V327-5): on footpanel.html a plain
+    `scroll down 600` makes 6 to 14 hit tests, against 206 to 218 at 5842846b (`rf1-coder/count-hits.txt`).
+  - `PAGE_ROOM_JS` reports no room when `document.scrollingElement` is null (quirks mode with a `<body>` that can
+    scroll on its own), where it threw (V327-1). Main's central point then stands.
+  - `PAGE_ROOM_JS` no longer looks for `:modal, [aria-modal=true]` elements. That query missed modals in shadow roots
+    and overlays with no `aria-modal`. The fixed-box test covers both, and the r1 coder's three modal pages
+    (`rf1-coder/compare.txt`, cases ML, MU and D).
+  - `page_wheel_point` runs its own loop over the candidate points, and `_wheel_point` is main's again.
+  After the fix, 13 layouts, 3 runs each, end as on main or better (`rf1-coder/compare.txt`, from `repro-main.txt`
+  and `repro-branch.txt`).
+- **Decided without the user: the modal query goes.** Cost: an `aria-modal` dialog in no fixed box (positioned
+  absolute over a page with no scroll lock) is judged as page content. Unmeasured: no local page has that layout.
+- **Decided without the user: no room on a page with no `scrollingElement`.** How far such a page can scroll is not
+  read, so the fix does not apply there and main's central point stands.
+- **Found while fixing: main's far clicks threw on a `::before` hit too.** On pseudofar.html with the pointer resting
+  on the hero, `click` on a button 5000 px below exited 1 on main with `this.getRootNode is not a function`, 2 of 2
+  (`rf1-coder/farclick-main.txt`). With the `WHEEL_JS` change it scrolls and clicks (`farclick-branch.txt`). A
+  click's cover test (`COVER_JS`) throws on a pseudo-element hit as well: on main, `click` and `hover` on a button
+  filled by its own `::before` exit 1, 2 of 2 (`rf1-coder/pseudo-other-main.txt`). An open issue tracks that (#124).
+  `OFF_PANE_JS` (`scroll` after `hover`, #288) runs on hit nodes the same way. Both are left as they are.
+- **Tests.** The tests commit b6d1c9a1 adds lines only: t_abx.py checks 280 and 281 and four pages, overlaid.html,
+  quirks.html, pseudo.html and dockpanel.html (`rf1-coder/tests-diff.txt`). At 5842846b both checks fail
+  (`rf1-coder/integration-red.txt`). Main's code passes check 280 and fails check 281, where the panel takes the wheel
+  (`integration-main.txt`). The dock check scrolls 3000 px. With 600 px it passed at 5842846b in the integration
+  Chrome, whose taller viewport left columns from high points ending above the dock (`integration-red-dock600.txt`).
+- **Undo.** Revert the rf1 fix commit (ea42db28); t_abx.py checks 280 and 281 fail again.

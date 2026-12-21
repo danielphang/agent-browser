@@ -1,0 +1,104 @@
+$ CODE=<worktree>/abx N=1 ./repro.sh   # branch head 5842846b; loadavg { 3.36 4.16 4.96 }   (case PS ran on the www-extra copy of pseudo.html, since renamed pseudofar.html: the same page with a Far button at the bottom)
+code: /Users/dphang/dev/agent-browser-wt/issue-327/abx   git: 5842846b
+== P run 1
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8794/bigpanel.html?&tag=P1 title=bigpanel
+exit=0 time=3.456 s
+panel=0 page=3000
+pointer: mouse=[1022.4848071832537, 369.5641894003604]
+== F run 1
+$ abx type e410 12
+ok
+url=http://127.0.0.1:8794/midfield.html?&tag=F1 title=midfield
+exit=0 time=1.292 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/midfield.html?&tag=F1 title=midfield
+exit=0 time=1.764 s
+guests=12 page=600
+pointer: mouse=[1051.6461535376106, 339.37051815344495]
+== L run 1
+$ abx type e426 12
+ok
+url=http://127.0.0.1:8794/longform.html?&tag=L1 title=longform
+exit=0 time=1.385 s
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/longform.html?&tag=L1 title=longform
+exit=0 time=1.832 s
+guests=12 name= page=600
+pointer: mouse=[486.3037355907508, 466.44436607391793]
+== A run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/panes.html?&tag=A1 title=panes
+exit=0 time=1.510 s
+list=0 rows=20 zoom=4 mapwheels=6
+pointer: mouse=[533.8682181589032, 434.86367771247376]
+== SA run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/shadowmodal.html?aria&tag=SA1 title=shadowmodal
+exit=0 time=1.743 s
+modal=0 page=600
+pointer: mouse=[1074.2337531715539, 348.7337383220822]
+== SD run 1
+$ abx scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+    at CSSPseudoElement.<anonymous> (<anonymous>:7:79)
+    at CSSPseudoElement.<anonymous> (<anonymous>:13:4)
+exit=1 time=0.252 s
+modal=0 page=0
+pointer: mouse=[1074.2337531715539, 348.7337383220822]
+== O run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/overlay.html?&tag=O1 title=overlay
+exit=0 time=1.475 s
+modal=0 page=600
+pointer: mouse=[1086.3014601869504, 359.8307164504309]
+== Q run 1
+$ abx scroll down 600
+error: CDPError: TypeError: Cannot read properties of null (reading 'scrollTop')
+    at <anonymous>:11:24
+    at <anonymous>:13:3
+exit=1 time=0.205 s
+page=0 scrollingElement=null mode=BackCompat
+pointer: mouse=[1086.3014601869504, 359.8307164504309]
+== K run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/footpanel.html?&tag=K1 title=footpanel
+exit=0 time=2.183 s
+dock=0 page=600
+pointer: mouse=[567.964385729315, 322.9888661456845]
+== ML run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/modal.html?lock&tag=ML1 title=modal
+exit=0 time=1.554 s
+body=600 page=0
+pointer: mouse=[397.74997260880406, 462.12691114325514]
+== MU run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/modal.html?&tag=MU1 title=modal
+exit=0 time=1.810 s
+body=600 page=0
+pointer: mouse=[558.2398142120422, 426.37011763241384]
+== D run 1
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8794/dialog.html?&tag=D1 title=dialog
+exit=0 time=1.450 s
+dialog=600 page=0
+pointer: mouse=[501.2355503476843, 324.9642393099232]
+== PS run 1
+$ abx scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+    at CSSPseudoElement.<anonymous> (<anonymous>:7:79)
+    at CSSPseudoElement.<anonymous> (<anonymous>:13:4)
+exit=1 time=0.219 s
+page=0
+pointer: mouse=[501.2355503476843, 324.9642393099232]

@@ -1,0 +1,10 @@
+$ git diff ea107988 HEAD -- abx/abx | grep '^[+-]' | grep -oE '"(Input|DOM|Page|Runtime|Target|Emulation|Network|Browser|CSS|Overlay)\.[A-Za-z]+"' | sort | uniq -c   # CDP method names the branch adds or removes against main (HEAD=ea42db28)
+(end of list)
+
+$ git diff ea107988 HEAD -- abx/abx | grep '^[+-]' | grep -E 'dispatch|mouseWheel|mouseMoved|keyDown|insertText|scrollTo|scrollBy|scrollIntoView|\.focus\(|\.click\('
++  return [held ? 0 : s.scrollTop, held ? 0 : s.scrollHeight - s.clientHeight - s.scrollTop,
+(end of list; the one hit matches `scrollTo` inside `scrollTop`, a read in the abx isolated world)
+
+$ grep -E 'test_allowlist' evidence/issues/327-plain-scroll-wheel-point/rf1-coder/unit.txt; grep 'probe: no scroll without wheel' evidence/issues/327-plain-scroll-wheel-point/rf1-coder/integration.txt
+PASS probe: no scroll without wheel (C7/C11) — []  [C7/C11]
+(the unit suite, test_allowlist.py included, passed: 1051 passed in 183.80s (0:03:03))

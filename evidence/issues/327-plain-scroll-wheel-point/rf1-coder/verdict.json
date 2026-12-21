@@ -1,0 +1,75 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave after verify r1; folder rf1-coder)",
+  "inputs_read": [
+    "gh issue view 327",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "evidence/issues/327-plain-scroll-wheel-point/r1-verifier/verdict.json, repro.sh, repro-main.txt, repro-branch.txt, diag-backdrop.txt, count_samples.py, www-extra/*.html",
+    "evidence/issues/327-plain-scroll-wheel-point/r1-coder/verdict.json, it_subset.py, regression.py, repro-modal.sh, www-extra/*.html",
+    "evidence/issues/327-plain-scroll-wheel-point/REPORT.md, INTENT.md",
+    "git diff ea107988..5842846b (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_move.py, stealth-check/t_abx.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py (BLOCKED_JS, SCROLL_BOX_JS, SCROLLER_JS, OFF_PANE_JS, WHEEL_JS, PAGE_ROOM_JS, COVER_JS, SPANS_JS, Tab.eval, Tab.call, hit_at, hit_cover, _wheel_toward, page_wheel_point, _wheel_point)",
+    "abx/abx/cli.py (cmd_scroll, main)",
+    "abx/tests/test_move.py, abx/tests/test_allowlist.py",
+    "stealth-check/t_abx.py (abx, check, check_plain_scroll, check_sticky, run_checks), stealth-check/www/bigpanel.html, midfield.html, probe.js",
+    "gh issue view 124"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at the fix (b6d1c9a1 + the fix, committed unchanged as ea42db28): 1051 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "red before the fix: the two t_abx checks this wave adds (280, 281) fail at 5842846b, 0 of 2 pass: four overlaid.html variants scroll the page or exit 1, quirks.html and pseudo.html exit 1, dockpanel.html gives panel=3000 page=0",
+      "result": "pass",
+      "evidence": "integration-red.txt"
+    },
+    {
+      "name": "full integration t_abx.py at ea42db28, lane A (9335/8771), screen locked: 279 PASS, 0 FAIL, 12 not exercised, exit 0; checks 278 to 281 (#327) PASS; probe: no scroll without wheel (C7/C11) PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when): bigpanel.html page=3000 panel=0 and midfield.html guests=12 page=600, 3 of 3 each, in the full run, the subset run and headless (main: panel=3000 page=0; guests 7, 6, 6)",
+      "result": "pass",
+      "evidence": "integration-subset.txt"
+    },
+    {
+      "name": "verifier findings on their own reproductions, headless Chrome 159, 3 fresh loads each: quirks.html page=600 exit 0 (V327-1), shadowmodal.html?dialog modal=600 exit 0 (V327-2), shadowmodal.html?aria modal=600 (V327-3), overlay.html modal=600 (V327-4), footpanel.html page=600 with 6 to 14 hit tests per scroll against 206 to 218 at 5842846b (V327-5, count-hits.txt)",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "main vs branch, headless, the same Chrome, pages and profile, 13 layouts x 3 runs (the verifier's 9, the r1 coder's 3 modal pages, pseudo.html): the branch ends as main or better in every run, better on bigpanel.html and midfield.html; scroll wall times overlap main's",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "main vs branch, integration: all 278 of main's t_abx checks are on the branch; on the branch 274 PASS and 4 not exercised (locked screen), none FAIL; main's code passes check 280 and fails 281 (integration-main.txt)",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched: git diff b6d1c9a1 HEAD -- abx/tests stealth-check/t_abx.py is empty; since the issue's tests commit edb991b6 t_abx.py gains 38 lines and loses 0, abx/tests is unchanged; no ruling due",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no new automation tell: the diff against main adds no CDP method name and no input event; test_allowlist.py passes in the unit suite; the probe counts no scroll without a wheel",
+      "result": "pass",
+      "evidence": "tells.txt"
+    },
+    {
+      "name": "focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) for every integration run: screen-state.txt, screen-state-red.txt, screen-state-subset.txt, screen-state-main.txt; the 12 NOT-EXERCISED lines in integration.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "All five r1 verifier findings reproduced at 5842846b, plus one more layout of the same kind (pseudo.html: a ::before box under the central half made `scroll` exit 1). The fix is in abx/abx/page.py. WHEEL_JS judges a pseudo-element hit (::before, ::backdrop) as its element. With no target it answers 'fixed' for a node in a position:fixed box, and page_wheel_point requires page content at the point but accepts 'fixed' along the carried column. PAGE_ROOM_JS reports no room with a null scrollingElement and drops its :modal/[aria-modal] query, which the fixed-box test now covers. _wheel_point is main's again. Tests first: two t_abx checks and four pages (b6d1c9a1, lines added only), red at 5842846b, green at ea42db28 in the full run (279 PASS, 0 FAIL, 12 not exercised on the locked screen). Headless, 13 layouts x 3 runs end as on main or better. The WHEEL_JS change also stops main's far click from throwing on a ::before hit (farclick-main.txt against farclick-branch.txt). A click's cover test (COVER_JS) throws the same way on main (pseudo-other-main.txt), tracked by open issue #124; OFF_PANE_JS has the same pattern. Both left as they are. Residual, unmeasured: an aria-modal dialog in no fixed box over a page with no scroll lock is judged as page content."
+}

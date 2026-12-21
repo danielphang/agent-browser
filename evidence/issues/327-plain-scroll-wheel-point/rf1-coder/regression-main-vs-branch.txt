@@ -1,0 +1,11 @@
+$ python3 evidence/issues/327-plain-scroll-wheel-point/r1-coder/regression.py evidence/issues/327-plain-scroll-wheel-point/rf1-coder   # at ea42db28: full run it/results.json at this head, subset integration-subset.txt at the same abx/ tree (uncommitted then)
+origin/main ea107988: 278 checks; branch: 282; main's missing from the branch: []
+added on the branch: ['scroll: on bigpanel.html (a panel that scrolls on its own, 7', 'scroll: on midfield.html, `type` 12 into a number field 50vw', 'scroll: a plain `scroll down 600` exits 0 and moves what mai', "scroll: on dockpanel.html (bigpanel.html's panel at the top "]
+branch status of main's checks: {'PASS': 274, 'NOT-EXERCISED': 4}
+branch status of its added checks: [('PASS', [('full', 'PASS'), ('subset', 'PASS')]), ('PASS', [('full', 'PASS'), ('subset', 'PASS')]), ('PASS', [('full', 'PASS'), ('subset', 'PASS')]), ('PASS', [('full', 'PASS'), ('subset', 'PASS')])]
+main's checks not PASS on the branch (NOT-EXERCISED: the screen was locked):
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: launch: frontmost app restored after launch
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation rules); `click` on that lin
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)
+exit=0

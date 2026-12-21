@@ -1,0 +1,41 @@
+# #327 rf1 coder: repro-main.txt against repro-branch.txt, one line per run: exit, the scroll command's wall time
+# (uv startup included on both sides), page state after a plain scroll. Cases: repro.sh's header.
+P  
+   main  : exit 0 3.420s panel=3000 page=0 | exit 0 3.128s panel=3000 page=0 | exit 0 3.379s panel=3000 page=0
+   branch: exit 0 3.299s panel=0 page=3000 | exit 0 3.644s panel=0 page=3000 | exit 0 3.257s panel=0 page=3000
+F  
+   main  : exit 0 1.706s guests=7 page=202 | exit 0 1.882s guests=6 page=207 | exit 0 2.010s guests=6 page=195
+   branch: exit 0 2.036s guests=12 page=600 | exit 0 1.817s guests=12 page=600 | exit 0 1.968s guests=12 page=600
+L  
+   main  : exit 0 1.987s guests=12 name= page=600 | exit 0 2.018s guests=12 name= page=600 | exit 0 2.022s guests=12 name= page=600
+   branch: exit 0 1.908s guests=12 name= page=600 | exit 0 1.827s guests=12 name= page=600 | exit 0 1.804s guests=12 name= page=600
+A  
+   main  : exit 0 1.868s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.790s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.887s list=0 rows=20 zoom=4 mapwheels=6
+   branch: exit 0 1.854s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.760s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.908s list=0 rows=20 zoom=4 mapwheels=6
+SA 
+   main  : exit 0 1.788s modal=600 page=0 | exit 0 1.705s modal=600 page=0 | exit 0 1.825s modal=600 page=0
+   branch: exit 0 1.596s modal=600 page=0 | exit 0 1.770s modal=600 page=0 | exit 0 1.698s modal=600 page=0
+SD 
+   main  : exit 0 1.906s modal=600 page=0 | exit 0 1.687s modal=600 page=0 | exit 0 1.670s modal=600 page=0
+   branch: exit 0 1.990s modal=600 page=0 | exit 0 1.820s modal=600 page=0 | exit 0 1.877s modal=600 page=0
+O  
+   main  : exit 0 1.843s modal=600 page=0 | exit 0 1.532s modal=600 page=0 | exit 0 1.647s modal=600 page=0
+   branch: exit 0 1.917s modal=600 page=0 | exit 0 1.761s modal=600 page=0 | exit 0 1.758s modal=600 page=0
+Q  
+   main  : exit 0 1.660s page=600 | exit 0 1.562s page=600 | exit 0 1.787s page=600
+   branch: exit 0 1.824s page=600 | exit 0 1.662s page=600 | exit 0 1.395s page=600
+K  
+   main  : exit 0 1.774s dock=0 page=600 | exit 0 2.137s dock=0 page=600 | exit 0 2.141s dock=0 page=600
+   branch: exit 0 1.668s dock=0 page=600 | exit 0 2.168s dock=0 page=600 | exit 0 1.866s dock=0 page=600
+ML 
+   main  : exit 0 1.658s body=600 page=0 | exit 0 1.908s body=600 page=0 | exit 0 1.822s body=600 page=0
+   branch: exit 0 1.910s body=600 page=0 | exit 0 1.716s body=600 page=0 | exit 0 1.602s body=600 page=0
+MU 
+   main  : exit 0 1.757s body=600 page=0 | exit 0 1.448s body=600 page=0 | exit 0 1.639s body=600 page=0
+   branch: exit 0 1.844s body=600 page=0 | exit 0 2.041s body=600 page=0 | exit 0 2.063s body=600 page=0
+D  
+   main  : exit 0 1.447s dialog=600 page=0 | exit 0 1.815s dialog=600 page=0 | exit 0 1.690s dialog=600 page=0
+   branch: exit 0 1.542s dialog=600 page=0 | exit 0 1.654s dialog=600 page=0 | exit 0 1.962s dialog=600 page=0
+PS 
+   main  : exit 0 1.792s page=600 | exit 0 1.629s page=600 | exit 0 1.474s page=600
+   branch: exit 0 2.031s page=600 | exit 0 1.522s page=600 | exit 0 1.744s page=600

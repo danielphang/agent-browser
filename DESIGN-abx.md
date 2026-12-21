@@ -379,13 +379,17 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   wheel scrolls the page itself (`Tab.page_wheel_point`, #327): a random point in the central half of the viewport if
   it passes, else the first passing point of a 5x5 grid over the viewport (rows and columns at 0.5, 0.7, 0.3, 0.9 and
   0.1, each +-0.05). A point passes when the focused element's box (`PAGE_ROOM_JS`) is outside the part of its column
-  that the wheel carries under it, and `_wheel_point` (#287) finds the page's own content, in this frame and outside a
-  focused element, at the point and at that column's on-screen points, at most 40 px apart. Without this, a panel that
-  scrolls on its own over the central half took the wheel, and a focused number field below the central point stepped
-  (`evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-main.txt`). With no passing point, or a page a wheel
-  cannot scroll that way (no room, overflow hidden or clip on the viewport, a `:modal` or `[aria-modal=true]` element
-  on screen), the random central point stands, as before: over a page behind a modal or a held scroll, a wheel moves
-  nothing (`…/r1-coder/repro-modal-*.txt`).
+  that the wheel carries under it, and the far acts' hit test (`WHEEL_JS`, #287, here with no target) finds the page's
+  own content at the point: in this frame, outside a focused element and in no `position:fixed` box. At that column's
+  on-screen points, at most 40 px apart, it must find the page's own content or a fixed box, which the page does not
+  carry under the pointer. Without this, a panel that scrolls on its own over the central half took the wheel, and a
+  focused number field below the central point stepped
+  (`evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-main.txt`). With no passing point (an overlay or a
+  modal dialog covers the viewport), or a page a wheel cannot scroll that way (no room, overflow hidden or clip on the
+  viewport, no `document.scrollingElement` in quirks mode), the random central point stands, as before. Over a held
+  scroll a wheel moves nothing, and over a modal with no scroll lock main's point wheels the modal
+  (`…/r1-coder/repro-modal-*.txt`, `…/rf1-coder/repro-*.txt`). The hit test can return a pseudo-element (a `::before`
+  box, a dialog's `::backdrop`), and `WHEEL_JS` judges it as its element.
 - Every pointer movement uses the Bezier path from the saved position and saves the final position.
 - `abx back` → `Page.getNavigationHistory` + `Page.navigateToHistoryEntry`, settle; the entry is taken from a history
   read after the pacer's wait (R106-1: a page may push entries meanwhile). It is the entry before `currentIndex`.
