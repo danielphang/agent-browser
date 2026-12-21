@@ -1,0 +1,114 @@
+$ CODE=$WT/abx N=3 ./repro.sh   # prototype fix, uncommitted, on 267cad53; headless Chrome 159, 1200x800
+ abx/abx/cli.py  | 10 ++++++----
+ abx/abx/page.py | 44 ++++++++++++++++++++++++++++++++++++++------
+ 2 files changed, 44 insertions(+), 10 deletions(-)
+code: /Users/dphang/dev/agent-browser-wt/issue-327/abx   home: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c327/home-ce827c80   git: 267cad53
+== P bigpanel run 1: scroll down 3000
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/bigpanel.html?tag=p1 title=bigpanel
+exit=0
+panel=0 page=3000
+pointer: mouse=[883.9250198133516, 352.18198585059935]
+== F midfield run 1: type 12 into Guests, scroll down 600
+$ abx type e409 12
+ok
+url=http://127.0.0.1:8790/midfield.html?tag=f1 title=midfield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/midfield.html?tag=f1 title=midfield
+exit=0
+guests=12 page=600
+pointer: mouse=[1057.7538746210291, 374.54139421253956]
+== L longform run 1: type 12 into Guests, scroll down 600
+$ abx type e425 12
+ok
+url=http://127.0.0.1:8790/longform.html?tag=l1 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/longform.html?tag=l1 title=longform
+exit=0
+guests=12 name= page=600
+pointer: mouse=[845.4615958536175, 392.64632878227354]
+== A panes run 1: scroll down 600 (no hover)
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/panes.html?tag=a1 title=panes
+exit=0
+list=0 rows=20 zoom=3 mapwheels=7
+pointer: mouse=[747.0107401901545, 256.65198565363875]
+== P bigpanel run 2: scroll down 3000
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/bigpanel.html?tag=p2 title=bigpanel
+exit=0
+panel=0 page=3000
+pointer: mouse=[1019.1093320454577, 347.342096417915]
+== F midfield run 2: type 12 into Guests, scroll down 600
+$ abx type e898 12
+ok
+url=http://127.0.0.1:8790/midfield.html?tag=f2 title=midfield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/midfield.html?tag=f2 title=midfield
+exit=0
+guests=12 page=600
+pointer: mouse=[1027.897340889681, 350.05216101697965]
+== L longform run 2: type 12 into Guests, scroll down 600
+$ abx type e914 12
+ok
+url=http://127.0.0.1:8790/longform.html?tag=l2 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/longform.html?tag=l2 title=longform
+exit=0
+guests=12 name= page=600
+pointer: mouse=[317.9613240741878, 481.38534508984367]
+== A panes run 2: scroll down 600 (no hover)
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/panes.html?tag=a2 title=panes
+exit=0
+list=0 rows=20 zoom=4 mapwheels=6
+pointer: mouse=[407.6790200770829, 245.36375149996377]
+== P bigpanel run 3: scroll down 3000
+$ abx scroll down 3000
+ok
+url=http://127.0.0.1:8790/bigpanel.html?tag=p3 title=bigpanel
+exit=0
+panel=0 page=3000
+pointer: mouse=[1094.8493332160958, 389.4835982389488]
+== F midfield run 3: type 12 into Guests, scroll down 600
+$ abx type e1387 12
+ok
+url=http://127.0.0.1:8790/midfield.html?tag=f3 title=midfield
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/midfield.html?tag=f3 title=midfield
+exit=0
+guests=12 page=600
+pointer: mouse=[1078.9617651266437, 320.97383554253224]
+== L longform run 3: type 12 into Guests, scroll down 600
+$ abx type e1403 12
+ok
+url=http://127.0.0.1:8790/longform.html?tag=l3 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/longform.html?tag=l3 title=longform
+exit=0
+guests=12 name= page=600
+pointer: mouse=[552.9923477436578, 219.0182986265255]
+== A panes run 3: scroll down 600 (no hover)
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8790/panes.html?tag=a3 title=panes
+exit=0
+list=0 rows=20 zoom=4 mapwheels=6
+pointer: mouse=[746.6726129491008, 487.43235634555253]
+exit=0

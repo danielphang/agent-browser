@@ -1,0 +1,57 @@
+$ python3 evidence/issues/327-plain-scroll-wheel-point/r1-coder/regression.py evidence/issues/327-plain-scroll-wheel-point/r1-coder   # at c744b9eb
+origin/main ea107988: 278 checks; branch: 280; main's missing from the branch: []
+added on the branch: ['scroll: on bigpanel.html (a panel that scrolls on its own, 7', 'scroll: on midfield.html, `type` 12 into a number field 50vw']
+branch status of main's checks: {'PASS': 274, 'NOT-EXERCISED': 4}
+branch status of its added checks: [('PASS', [('full', 'PASS'), ('subset', 'PASS')]), ('PASS', [('full', 'PASS'), ('subset', 'PASS')])]
+main's checks not PASS on the branch (NOT-EXERCISED: the screen was locked):
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: launch: frontmost app restored after launch
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation rules); `click` on that lin
+  NOT-EXERCISED [('full', 'NOT-EXERCISED')]: tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)
+exit=0
+
+# Scroll-specific runs, main against the branch, headless 1200x800 (3 fresh loads each):
+# repro-main.txt vs repro-branch.txt:
+== P bigpanel run 1: scroll down 3000|== P bigpanel run 1: scroll down 3000
+panel=3000 page=0|panel=0 page=3000
+== F midfield run 1: type 12 into Guests, scroll down 600|== F midfield run 1: type 12 into Guests, scroll down 600
+guests=5 page=0|guests=12 page=600
+== L longform run 1: type 12 into Guests, scroll down 600|== L longform run 1: type 12 into Guests, scroll down 600
+guests=12 name= page=600|guests=12 name= page=600
+== A panes run 1: scroll down 600 (no hover)|== A panes run 1: scroll down 600 (no hover)
+list=0 rows=20 zoom=3 mapwheels=7|list=0 rows=20 zoom=3 mapwheels=7
+== P bigpanel run 2: scroll down 3000|== P bigpanel run 2: scroll down 3000
+panel=3000 page=0|panel=0 page=3000
+== F midfield run 2: type 12 into Guests, scroll down 600|== F midfield run 2: type 12 into Guests, scroll down 600
+guests=8 page=292|guests=12 page=600
+== L longform run 2: type 12 into Guests, scroll down 600|== L longform run 2: type 12 into Guests, scroll down 600
+guests=12 name= page=600|guests=12 name= page=600
+== A panes run 2: scroll down 600 (no hover)|== A panes run 2: scroll down 600 (no hover)
+list=0 rows=20 zoom=3 mapwheels=7|list=0 rows=20 zoom=4 mapwheels=6
+== P bigpanel run 3: scroll down 3000|== P bigpanel run 3: scroll down 3000
+panel=3000 page=0|panel=0 page=3000
+== F midfield run 3: type 12 into Guests, scroll down 600|== F midfield run 3: type 12 into Guests, scroll down 600
+guests=7 page=272|guests=12 page=600
+== L longform run 3: type 12 into Guests, scroll down 600|== L longform run 3: type 12 into Guests, scroll down 600
+guests=12 name= page=600|guests=12 name= page=600
+== A panes run 3: scroll down 600 (no hover)|== A panes run 3: scroll down 600 (no hover)
+list=0 rows=20 zoom=4 mapwheels=6|list=0 rows=20 zoom=4 mapwheels=6
+# repro-modal-main.txt vs repro-modal-branch.txt:
+== ML run 1: modal.html?lock scroll down 600|== ML run 1: modal.html?lock scroll down 600
+body=600 page=0|body=600 page=0
+== MU run 1: modal.html? scroll down 600|== MU run 1: modal.html? scroll down 600
+body=0 page=600|body=600 page=0
+== D run 1: dialog.html? scroll down 600|== D run 1: dialog.html? scroll down 600
+dialog=600 page=0|dialog=600 page=0
+== ML run 2: modal.html?lock scroll down 600|== ML run 2: modal.html?lock scroll down 600
+body=600 page=0|body=600 page=0
+== MU run 2: modal.html? scroll down 600|== MU run 2: modal.html? scroll down 600
+body=600 page=0|body=600 page=0
+== D run 2: dialog.html? scroll down 600|== D run 2: dialog.html? scroll down 600
+dialog=600 page=0|dialog=600 page=0
+== ML run 3: modal.html?lock scroll down 600|== ML run 3: modal.html?lock scroll down 600
+body=600 page=0|body=600 page=0
+== MU run 3: modal.html? scroll down 600|== MU run 3: modal.html? scroll down 600
+body=600 page=0|body=600 page=0
+== D run 3: dialog.html? scroll down 600|== D run 3: dialog.html? scroll down 600
+dialog=600 page=0|dialog=600 page=0

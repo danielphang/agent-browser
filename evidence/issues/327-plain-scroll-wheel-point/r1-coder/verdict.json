@@ -1,0 +1,71 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "gh issue view 327",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "abx/abx/cli.py (cmd_scroll)",
+    "abx/abx/page.py (WHEEL_JS, OFF_PANE_JS, _wheel_toward, _wheel_point, hit_at)",
+    "abx/abx/human.py (initial_pointer, scroll_steps)",
+    "abx/tests/test_move.py",
+    "abx/tests/test_wheel_point.py",
+    "stealth-check/t_abx.py (check_wheel_point, check_scroll_*)",
+    "DECISIONS.md (#287, #288)",
+    "DESIGN-abx.md (abx scroll)",
+    "TELLS.md C7",
+    "skills/browser/SKILL.md (scroll)",
+    "evidence/issues/288-scroll-keep-pointer/rf1-coder/repro.sh",
+    "evidence/issues/327-plain-scroll-wheel-point/INTENT.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at the head c744b9eb: 1051 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "red at the tests commit edb991b6: only the two symptom tests fail (2 failed, 1049 passed)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit: git diff edb991b6 -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds lines only",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration run, lane A, full t_abx.py at 5c427f2d (same abx/ tree and pages as the head, same-tree.txt): 273 PASS, 0 FAIL, 12 not exercised (locked screen), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration subset at the head: main's 4 slider checks and #327's 2 checks, 6 PASS",
+      "result": "pass",
+      "evidence": "integration-subset.txt"
+    },
+    {
+      "name": "issue's proof, integration Chrome, red: on main's code the two new checks (numbered 274 and 275 before the rebase) fail 3 of 3 (panel=3000 page=0; the field 5, 9, 10); at the branch they pass 3 of 3 in integration.txt and integration-subset.txt",
+      "result": "pass",
+      "evidence": "integration-red.txt"
+    },
+    {
+      "name": "issue's proof, headless 1200x800: bigpanel page=3000 panel=0 and midfield 12/600, 3 of 3 each, where main gave panel=3000 page=0 and 5 to 8",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression: all 278 of main's t_abx checks are on the branch; none FAIL on the branch (274 PASS, 4 not exercised on the locked screen); scroll and modal probes match or beat main",
+      "result": "pass",
+      "evidence": "regression-main-vs-branch.txt"
+    },
+    {
+      "name": "focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) for every integration run: screen-state.txt, screen-state-subset.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "A plain `abx scroll` now wheels from a point where the page itself scrolls (Tab.page_wheel_point): main's random central point when it passes, else a jittered 5x5 grid point; a point passes when the focused element's box is outside the column the wheel carries under it and _wheel_point (#287) finds page content at the point and along that column every 40 px or less. A page a wheel cannot scroll that way (no room, overflow hidden or clip on the viewport, a :modal or aria-modal element on screen) keeps main's point; the first version without that gate did worse than main on three modal probes (repro-modal-prototype.txt), now fixed (repro-modal-branch.txt). Both symptoms reproduce on main 3 of 3 and are fixed 3 of 3 headless and in the integration Chrome. No new CDP method or input event type. Tests commit edb991b6 adds lines only; it was rewritten twice before any push (taller fixture field; renumbered checks after a rebase onto main ea107988), recorded in DECISIONS.md."
+}

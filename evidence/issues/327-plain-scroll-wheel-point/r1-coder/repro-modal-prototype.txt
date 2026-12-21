@@ -1,0 +1,38 @@
+$ CODE=$WT/abx ./repro-modal.sh   # prototype fix as first written (gate: scrollHeight only), uncommitted
+code: /Users/dphang/dev/agent-browser-wt/issue-327/abx
+== ML run 1: modal.html?lock scroll down 600
+ok
+body=0 page=0
+pointer: mouse=[1126.6803744437825, 344.1209270424014]
+== MU run 1: modal.html? scroll down 600
+ok
+body=0 page=600
+pointer: mouse=[1026.4582563626145, 391.6697301283903]
+== D run 1: dialog.html? scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+dialog=0 page=0
+pointer: mouse=[1026.4582563626145, 391.6697301283903]
+== ML run 2: modal.html?lock scroll down 600
+ok
+body=0 page=0
+pointer: mouse=[1076.1364653796927, 366.44714307644796]
+== MU run 2: modal.html? scroll down 600
+ok
+body=0 page=600
+pointer: mouse=[1013.9149913500512, 361.70604383286894]
+== D run 2: dialog.html? scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+dialog=0 page=0
+pointer: mouse=[1013.9149913500512, 361.70604383286894]
+== ML run 3: modal.html?lock scroll down 600
+ok
+body=0 page=0
+pointer: mouse=[1026.7244583477752, 343.54989100891834]
+== MU run 3: modal.html? scroll down 600
+ok
+body=0 page=600
+pointer: mouse=[1071.0875396582244, 382.2763640703555]
+== D run 3: dialog.html? scroll down 600
+error: CDPError: TypeError: this.getRootNode is not a function
+dialog=0 page=0
+pointer: mouse=[1071.0875396582244, 382.2763640703555]
