@@ -59,6 +59,10 @@ Recorded in DECISIONS.md under "#301: frame owners found in the DOM, read one at
   whose SVG document page script can read. A same-origin SVG `<iframe>`, which main counts, so no longer causes an AX
   read there. A cross-site SVG in an `<object>` or `<embed>` with no `type` still counts (`rf1-coder/seen-after.txt`,
   `_svgx.html`). A PDF `<object>` or `<embed>` holds a frame and counts.
+- The image `<object>` stub in the rf1 tests now has `type` "", Chrome's value for an `<object>` with no `type`
+  attribute (`r2-verifier/contentwindow.txt`). With it, a test fails when `FRAMES_SEEN_JS` counts an `<object>`
+  whatever its `contentWindow` (the r2 verifier's should-fix R2-1, fix wave rf2, `rf2-coder/mutations.txt`). The
+  change edits one test line that fix wave rf1 added, for the r3 verifier to rule on.
 - The two duck-typed `FakeTab`s in `abx/tests/test_snapshot.py` gained a `frame_owners` that returns `{}`, in the
   tests commit (added lines only).
 
@@ -123,3 +127,30 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave
 | issue's Done-when at 257e8c71 on headless Chrome 159 (roleframes.html and its ?only=object and ?only=embed pages): snapshot lists each frame's button with an f<k>e<id> ref, text prints its text, wait --text finds it, and 7 of 7 clicks leave `<name> clicked trusted=true`; all 26 commands exit 0 | pass | `rf1-coder/proof-branch.txt` |
 | main-vs-branch run of V1's reproduction (10 interleaved rounds, 16 000-element pages): `abx text` takes 0.14-0.17 s on both sides, and the page's longest heartbeat gap is 12-15 ms on main and 11-13 ms on the branch in 39 of 40 runs (one 48 ms) on the image <object>, image <embed>, SVG <object> and control pages; before the fix the branch measured 607-638 ms (image, stall-before.txt) and 653-681 ms (SVG at 5fd83845, stall-svg-before.txt). One FRAMES_SEEN_JS evaluation takes at most 3.6 ms in the page on the branch (seen-cost.txt). FRAMES_SEEN_JS on 17 pages for main, the pre-fix branch and the final branch: seen-after.txt | pass | `rf1-coder/stall-after.txt` |
 | focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration/integration.txt name the locked screen. The fix wave changes FRAMES_SEEN_JS only, no launch or focus code. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 08f47c56: 1072 passed, exit 0 (verifier re-run) | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at 08f47c56 (CDP 9341, web 8771-8780, screen locked, loadavg 10.61 at start): 282 PASS, 0 FAIL, 23 not exercised, exit 0; the four #301 checks pass (lines 165-168) | pass | `r2-verifier/integration/integration.txt` |
+| tests-untouched diff since the tests commit cbad2941: 63 test lines added, 0 removed, no merge commit; within the fix wave, 946ab2f1 changes 8 lines that f89b9ec3 added. Ruled accepted in DECISIONS.md ('Ruling: the #301 fix wave's changed lines in abx/tests/test_frames.py'), with its side effect kept open as R2-1 | pass | `r2-verifier/tests-untouched.txt` |
+| issue's Done-when end to end on roleframes.html and its ?only=object / ?only=embed pages (headless Chrome 159): snapshot lists the region, application, none, <object> and <embed> frames' buttons with f<k>e<id> refs, text prints each frame's text, wait --text finds each, and 7 of 7 clicks leave `<name> clicked trusted=true`; 26 of 26 commands exit 0 | pass | `r2-verifier/proof-branch.txt` |
+| main-vs-branch regression run. Done-when reproduction on main 995b2111: only the role=none frame is listed, wait --text times out for region, app, object and embed, 1 click of 7 lands (proof-main.txt). V1's reproduction, 5 interleaved rounds on 7 16 000-element pages (typed and untyped image <object>/<embed>, typed and untyped SVG, control): `abx text` takes 0.13-0.17 s on both sides; main's longest gap is 12-14 ms, the branch's 11-12 ms in 30 of 35 runs and 20-49 ms in the other 5, all in round 2 and one of them on the control page with no <object> or <embed>; the pre-fix branch measured 607-638 ms. FRAMES_SEEN_JS is '' on both sides on all 9 pages whose main string is empty (no rendered iframe), and the branch's string covers each frame-holding <object>/<embed> (seen.txt) | pass | `r2-verifier/stall.txt` |
+| focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration/integration.txt name the locked screen. The fix wave changes FRAMES_SEEN_JS only, no launch or focus code. |
+
+Findings:
+- **R2-1** (should-fix) No test pins the V1 fix's own clause. Commit 946ab2f1 gave IMAGE_OBJECT `type: "image/png"`, so the image-type clause alone now keeps the `object` cases out. With `? f.contentWindow` replaced by `? true`, the 9 rf1 tests and all 149 tests in test_frames.py, test_snapshot.py and test_wait_text.py still pass. Chrome gives `type` "" and a null contentWindow for `<object data=_logo.png>` with no type attribute (contentwindow.txt), so on such a page only that clause keeps `text` and `wait --text` from reading the AX tree. The branch's code is right today (seen.txt _uimgobject.html: ''; stall.txt: 11-12 ms), but a later edit could drop the clause and bring V1's 0.6 s stall back with no test failing. — mutation-object-clause.txt, contentwindow.txt, seen.txt
+
+### rf2-coder — coder (fix wave 2 after verify r2) round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave 2 after verify r2)", "failed_checks": [], "not_exercised": ["integration t_abx.py", "issue's Done-when end to end and the main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at ad5511fa: 1072 passed, exit 0 | pass | `rf2-coder/unit.txt` |
+| tests-untouched diff at ad5511fa against the tests commit cbad2941: 63 test lines added in abx/tests/test_frames.py, no line from cbad2941 or earlier removed or changed, no merge commit. This fix wave's commit ad5511fa changes one line that f89b9ec3 added and 946ab2f1 changed (IMAGE_OBJECT's type, "image/png" to ""), for the r3 verifier to rule | pass | `rf2-coder/tests-untouched.txt` |
+| integration t_abx.py | not-exercised | not run: this fix wave changes one stub line in abx/tests/test_frames.py and nothing t_abx.py runs; abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56, where the r2 verifier's run passed 282, failed 0 (unchanged-since-r2.txt; r2-verifier/integration/integration.txt). devel-workflow step 4 asks for it when the change touches browser behaviour |
+| issue's Done-when end to end and the main-vs-branch regression run | not-exercised | not run by the coder: the code they exercise is byte-identical to 08f47c56 (unchanged-since-r2.txt), where the r2 verifier's proof-branch.txt, proof-main.txt and stall.txt pass; left to the r3 verifier's regression run |
