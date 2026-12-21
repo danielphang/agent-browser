@@ -149,7 +149,7 @@ MISSING_WORDS_JS = """function (name) {
 # snapshot's name, and the node's hover label once known) in the node now (MISSING_WORDS_JS). When it does, the same
 # call notes whether the node shows none of them when the next trusted pointerdown (abx's press) reaches the window, in
 # the capture phase, before the page's handlers below the window: a redraw can land after the look and before the
-# press. PRESSED_JS reads the note and ends it.
+# press. PRESSED_JS reads the note and ends it, while the button is down.
 PRESS_JS = """function (names) {
   const missing = """ + MISSING_WORDS_JS + """;
   const node = this, win = this.ownerDocument.defaultView, shows = () => names.some(n => !missing.call(node, n));
@@ -879,10 +879,15 @@ class Tab:
         await self.move_to(x, y, target_width)
         await self.press(x, y)
 
-    async def press(self, x, y):
+    async def press(self, x, y, held=None):
+        """`held` (async, no args) runs while the button is down, after the page has handled the mousedown and before
+        the release's click can load another page, and press returns its answer (#355)."""
         await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
-        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        end = time.monotonic() + human.hold_ms(self.rng) / 1000
+        answer = held and await held()
+        await asyncio.sleep(max(0.0, end - time.monotonic()))
         await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+        return answer
 
     async def box(self, backend_id):
         try:
@@ -991,13 +996,16 @@ class Tab:
 
     async def undoes(self, backend_id, name, start):
         """Whether the node shows `name` again within 1 s of the pointer's going back to `start`, where its move to the
-        node started and the node showed `name` (#355): a hover label undoes there, and a redraw stays."""
+        node started and the node showed `name` (#355): a hover label undoes there, and a redraw stays. A node that is
+        gone, as when the press loaded a new page, does not."""
         await self.top.move_to(*start)
-        for _ in range(10):
-            if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
-                return True
-            await asyncio.sleep(0.1)
-        return await self.name_now(backend_id, name) == name
+        with suppress(CDPError):
+            for _ in range(10):
+                if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+                    return True
+                await asyncio.sleep(0.1)
+            return await self.name_now(backend_id, name) == name
+        return False
 
     async def ax_name(self, backend_id):
         """Chrome's name for the node now, as `format_snapshot` prints it ('' if the AX tree has none). It reads this
@@ -1041,8 +1049,9 @@ class Tab:
         again (`undoes`). A redraw stays, and the node is refused. A hover label undoes, and the pointer comes back and
         presses the node while it shows `name` or the label it showed the first time. A redraw can still land after
         that last look and before the press reaches the page: the look's own call notes what the node shows when the
-        press comes, and when it showed neither name and does not show `name` again once the pointer goes back,
-        NotClickable("renamed when pressed") says the press went to the rewritten node."""
+        press comes, and abx reads the note while the button is down, before the click can load a page without it. When
+        the node showed neither name and does not show `name` again once the pointer goes back, NotClickable("renamed
+        when pressed") says the press went to the rewritten node."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
@@ -1099,12 +1108,8 @@ class Tab:
                     continue
                 if not press:
                     return None
-                await top.press(px, py)
-                try:
-                    other = name and await self.read(PRESSED_JS, False, 0) is True
-                except TabClosed:  # the press closed the tab (#146): the act goes on in its opener
-                    return None
-                if other and not await self.undoes(backend_id, name, start):
+                other = await top.press(px, py, name and (lambda: self.read(PRESSED_JS, False, 0)))
+                if other is True and not await self.undoes(backend_id, name, start):
                     raise NotClickable("renamed when pressed")
                 return None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
