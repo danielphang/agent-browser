@@ -161,7 +161,8 @@ Observe (never paced):
   An off-screen modal (a closed drawer that keeps aria-modal) and non-modal `dialog`/`alertdialog` nodes keep their
   place in the page.
   Cap (default 12000 chars) with a truncation note. Saves the identity of the document it read (`DOC_JS`'s
-  `performance.timeOrigin`, read before that document's AX tree) in the agent state (stale-ref guard).
+  `performance.timeOrigin`, read before that document's AX tree) and each ref's name in the agent state (stale-ref
+  guard).
 - `abx text [--max N]` → `TEXT_JS` from the isolated world (#167): `document.body.innerText`, then the text of
   each open shadow root, nested ones too; then the same for each frame `read_frames` lists (as `snapshot` would),
   each under its `- iframe "<name>" -> <url>` line (none for a frame with no text). Capped as a whole. No frame
@@ -183,13 +184,21 @@ for each `Page.downloadWillBegin` the act's Page-enabled session got, with the s
 ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290):
 - Refs `eN` are refused with `error: stale ref, run snapshot` if the current target differs from the last snapshot's,
   or the page, or an out-of-process frame on a frame ref's way to its node, now shows another document than the one
-  the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames}`, each
-  frame `{frame, owner, parent, oopif, doc}`). The same URL loaded in another renderer process gets new node numbers,
-  so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a change of
-  URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process frame is
-  not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new node.
-  An act checks these documents before its pacing wait, which can last seconds, and again after it, so a load during
-  the wait also makes the ref stale (#309).
+  the snapshot read there, or one that cannot be read (agent state stores `snapshot: {targetId, doc, frames, names}`,
+  each frame `{frame, owner, parent, oopif, doc}`). The same URL loaded in another renderer process gets new node
+  numbers, so an old ref would name another node (#282: it pressed another row's Cancel button and printed ok); a
+  change of URL alone (`history.pushState`/`replaceState`, `#hash`) keeps the document and its refs. An in-process
+  frame is not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new
+  node. In that document the ref's node must still show the name the snapshot printed for it (`names`: {ref: name}
+  for every line with a name, those `--find` and `--max` leave out included), or the ref is refused with
+  `error: stale ref, run snapshot (<ref> no longer shows "<name>")` (#355). A page that redraws a list or calendar in
+  place keeps its document and can rewrite the old ref's node to show another item: main pressed it and printed ok.
+  `MISSING_WORDS_JS`, run on the node in the abx isolated world, lists the name's words (letters, marks and digits,
+  any case) that the node no longer shows in its text, its name attributes, its labels, its CSS content or its open
+  shadow roots; a node that shows no word is not judged, and on a mismatch `DOM.describeNode` (pierce) looks for a
+  closed shadow root under the node, whose text page script cannot read, and then the ref is not refused.
+  An act checks these documents and the name before its pacing wait, which can last seconds, and again after it, so a
+  load or a redraw during the wait also makes the ref stale (#309).
 - **Iframes (#9).** In each document it reads, abx finds the frame owners in the abx isolated world (#301,
   `OWNERS_JS`): every `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document or an open shadow root, read one
   index at a time, with `DOM.describeNode` on each giving its backend id and `frameId`. The AX node with that backend

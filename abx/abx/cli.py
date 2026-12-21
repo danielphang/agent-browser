@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS,
-                   VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line,
-                   modal_ids, pick_option, type_ahead_target)
+from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, MISSING_WORDS_JS, NO_TEXT_JS, SELECT_JS,
+                   SELECTED_JS, TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot,
+                   iframe_line, modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -522,13 +522,22 @@ class Run:
         """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per
         renderer process, so the same URL loaded in another one gives an old id to another node (#282). Each
         out-of-process frame on a frame ref's way to its node is checked the same way: by `frame_tab` as it attaches
-        the frame, and here once attached. A ref act checks before its pacing wait, which can last seconds, and `act`
-        checks again after it: a load can come during the wait (#309)."""
+        the frame, and here once attached. In that document the node must still show the name the snapshot printed
+        for the ref (MISSING_WORDS_JS), unless a closed shadow root under it holds text page script cannot read: a page
+        that redraws a list or calendar in place keeps its document and can rewrite the node to show another item
+        (#355). A ref act checks before its pacing wait, which can last seconds, and `act` checks again after it: a
+        load or a redraw can come during the wait (#309)."""
         snap, self.ref_checked = self.state.get("snapshot") or {}, True
         docs = [(self.tab, snap.get("doc"))] + [(tab, snap["frames"][key - 1].get("doc"))
                                                 for key, tab in self.frame_tabs.items() if tab.oopif]
         if snap.get("targetId") != self.tab.target_id or not all([await shows(tab, doc) for tab, doc in docs]):
             raise Fail("stale ref, run snapshot")
+        ref = self.args.ref if "ref" in self.args else self.args.target
+        if name := snap.get("names", {}).get(str(ref)):
+            el = await self.ref_tab(ref)
+            if (await self.on_ref(el.call(ref.node, MISSING_WORDS_JS, {"value": name}))
+                    and not await self.on_ref(el.closed_shadow(ref.node))):
+                raise Fail(f'stale ref, run snapshot ({ref} no longer shows "{name}")')
 
     async def frame_tab(self, key):
         """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
@@ -624,12 +633,13 @@ class Run:
         if not self.url:
             raise Fail(NO_PAGE, shot=False)
         frames, trees, tabs = await self.read_frames(nodes)
-        self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc}
+        self.state["snapshot"] = {"targetId": self.tab.target_id, "doc": doc, "names": {}}
         if frames:
             self.state["snapshot"]["frames"] = frames
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
-                                         find=self.args.find, on_screen=shown, frames=trees))
+                                         find=self.args.find, on_screen=shown, frames=trees,
+                                         names=self.state["snapshot"]["names"]))
         await self.check_challenge([tab for _, tab in tabs])
 
     async def cmd_text(self):

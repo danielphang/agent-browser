@@ -4926,3 +4926,42 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/301-frame-owner-roles/gates.txt`, `r2-review/verdict.json`,
   `rf1-coder/verdict.json`, `r1-coder/verdict.json`, `rebased-tests.txt`.
 - **Undo.** Reopen #301, or work #431 and #432.
+
+## #355: a ref whose node no longer shows its snapshot name is refused (2026-12-21, #355, burn-down loop 5, r1 coder)
+- **What.** `snapshot` keeps the name it printed for each ref in the agent state (`snapshot.names`, every line with a
+  name, those `--find` and `--max` leave out included). Before a ref act's pacing wait and again after it,
+  `check_ref` runs `MISSING_WORDS_JS` on the ref's node in the abx isolated world. When the node no longer shows
+  every word of that name, the act exits 1 with `stale ref, run snapshot (<ref> no longer shows "<name>")` before
+  any input. A word is a run of letters, marks and digits, compared in upper case. The node shows the words of its
+  text, of each text node, element and open shadow root under it, of their name attributes, of a field's value, of
+  the quoted strings of CSS `::before` and `::after` content, and of its labels and aria-labelledby elements.
+- **Why.** A page that redraws a list or calendar in place keeps its document, so the document check (#282) lets an
+  old ref through. On rerender.html?mode=reuse and on calendar.html, main pressed the node the page had rewritten and
+  printed ok, 3 of 3 loads each (`evidence/issues/355-redraw-stale-ref/r1-coder/red-integration.txt`). The branch
+  refuses both, 3 of 3 (`r1-coder/redraw-branch.txt`).
+- **Choices made without you.** (1) The check matches words: extra words, hidden text and joins between elements
+  do not refuse, so it reads names Chrome takes from aria-label, alt, labels, aria-labelledby, CSS content, title,
+  placeholder and open shadow roots. On a scratch page of 27 such controls the branch clicks every one main clicks
+  (`r1-coder/names-branch.txt`, `r1-coder/names-main.txt`). A node that shows no word at all is not judged: an
+  `<input type=submit>` with no value, which Chrome names "Submit", and a link whose only text is in a closed shadow
+  root. On a mismatch, `DOM.describeNode` with pierce looks for a closed shadow root under the node; with one there
+  the ref is not refused, since page script cannot read its text ("Order status" on the scratch page). The first
+  version refused "Submit", "Track order" and "Order status", because it read CSS `content: none` as a word
+  (`r1-coder/names-branch-before-pool-fixes-transcript.txt`). (2) A control whose name changes by itself is refused
+  once it has changed since the snapshot. On the scratch page, main presses the countdown button `Ends in 8s` and the
+  branch refuses it. abx cannot tell a countdown from a redraw that turns "Product 3" into "Product 6". SKILL.md tells
+  the agent to snapshot and act at once, or click the control's point. Checking the name only when another act came
+  between the snapshot and the ref act was considered and not done: a redraw that ends after the snapshot with no act
+  between would go unchecked. (3) Extra words never refuse, so a node rewritten from "Product 3" to "Product 3 Pro"
+  is still pressed, as on main. A name shared by every row (each row's link named "View details") cannot tell rows
+  apart. (4) After the tests commit, `test_cli_snapshot_find_filters_and_saves_snapshot_state` in
+  `abx/tests/test_snapshot.py` gained two lines: it pops `names` before its unchanged equality line, and asserts that
+  the names keep a line `--find` leaves out. Added lines only. (5) `check_ref` reads the ref from the parsed
+  arguments (`ref`, or `click`'s `target`), so it keeps the signature `abx/tests/test_upload.py` stubs.
+  (6) The `format_snapshot` row of `abx/tests/CONTRACT.md` changes after the tests commit: its signature gains
+  `names` and its text says what `names` gets. It documents the interface and asserts nothing, and this round's
+  verifier rules on it with the test lines.
+- **Not a tell.** No new CDP method. `Runtime.callFunctionOn` in the abx isolated world, one read per check before
+  any input, and `DOM.describeNode`, on a mismatch only, are on the allowlist. TELLS B13 lists the new
+  `DOM.describeNode` use.
+- **Undo.** Revert the #355 squash commit.

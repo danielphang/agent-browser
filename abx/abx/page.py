@@ -111,6 +111,40 @@ BLOCKED_JS = """function () {
   return 'covered by ' + m.localName + (name ? ` "${name.slice(0, 60)}"` : '');
 }"""
 DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : ''; }"
+# Run on a ref's node with the name the snapshot printed for it (#355): '' while the node shows every word of that
+# name, else the words it no longer shows, as when a list or calendar redraws in place and rewrites the node to show
+# another item. A word is a run of letters, marks and digits, in upper case after NFKC, with format characters (soft
+# hyphens, zero-width spaces) dropped. The node shows the words of its text and innerText, of each text node, element
+# and open shadow root under it, of their aria-label, alt, title, placeholder, aria-placeholder and label attributes, a
+# field's value and the quoted strings of CSS ::before and ::after content, and the same for its <label>s and
+# aria-labelledby elements. A node that shows no word at all is not judged (a submit button the browser names, text
+# in a closed shadow root): ''. Text in a closed shadow root under a node that shows other words: `Tab.closed_shadow`.
+MISSING_WORDS_JS = """function (name) {
+  const words = s => (s || '').normalize('NFKC').replace(/\\p{Cf}/gu, '').toUpperCase()
+    .match(/[\\p{L}\\p{M}\\p{N}]+/gu) || [];
+  const shown = new Set(), add = s => words(s).forEach(w => shown.add(w));
+  const read = n => {
+    add(n.textContent);
+    add(n.innerText);
+    if (n.nodeType === 3) return;
+    for (const e of [...(n.nodeType === 1 ? [n] : []), ...n.querySelectorAll('*')]) {
+      e.childNodes.forEach(t => t.nodeType === 3 && add(t.data));
+      ['aria-label', 'alt', 'title', 'placeholder', 'aria-placeholder', 'label'].forEach(a => add(e.getAttribute(a)));
+      if (e.matches('input:not([type=hidden]), textarea')) add(e.value);
+      ['::before', '::after'].forEach(p => add(getComputedStyle(e, p).content.match(/"[^"]*"/g)?.join(' ')));
+      if (e.shadowRoot) read(e.shadowRoot);
+    }
+  };
+  read(this);
+  if (this.nodeType === 1) {
+    [...(this.labels || [])].forEach(read);
+    for (const id of (this.getAttribute('aria-labelledby') || '').split(/\\s+/).filter(Boolean)) {
+      const e = this.getRootNode().getElementById?.(id);
+      if (e) read(e);
+    }
+  }
+  return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
+}"""
 # Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
 # counts (a hit-tested node may be a shadow root or text, which do not).
 SCROLL_BOX_JS = """function (own) {
@@ -334,6 +368,14 @@ def _parts(node, name, value):
         yield from _parts(child, name, value)
 
 
+def _shadow_roots(node):
+    """Each shadow root in `node`'s DOM.describeNode tree (pierce), nested ones too."""
+    for child in node.get("shadowRoots", []) + node.get("children", []):
+        if child.get("shadowRootType"):
+            yield child
+        yield from _shadow_roots(child)
+
+
 def _overlap(box, within):
     """The part of `box` inside `within` (each x, y, w, h), else `box` when they share no area."""
     x, y = max(box[0], within[0]), max(box[1], within[1])
@@ -485,13 +527,15 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
     return f'{role(box)} "{name if len(name) <= 60 else name[:59] + "…"}"', close
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None):
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
+                    names=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
     With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
-    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
+    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
+    `names`, a dict, gets {ref: name} for each line with a name, those `find` and `max_chars` leave out too (#355)."""
     frames = frames or {}
     moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
 
@@ -519,6 +563,8 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
+            if names is not None and name:
+                names[ref] = name
             line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
@@ -916,6 +962,12 @@ class Tab:
             if not await self.hidden(part):
                 return part
         return None if parts and not await self.hidden(backend_id) else backend_id
+
+    async def closed_shadow(self, backend_id):
+        """Whether a closed shadow root is in or under the node. Its text can be part of the node's name, and page
+        script cannot read it (MISSING_WORDS_JS); DOM.describeNode, piercing, lists it (#355)."""
+        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
+        return any(r.get("shadowRootType") == "closed" for r in _shadow_roots(node))
 
     async def thumb(self, backend_id):
         """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
