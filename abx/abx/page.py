@@ -4,7 +4,8 @@ import base64
 import random
 import re
 import time
-from itertools import accumulate, takewhile
+from contextlib import suppress
+from itertools import accumulate, count, takewhile
 
 from . import human
 from .cdp import SESSION_GONE, CDPError
@@ -54,16 +55,21 @@ TEXT_JS = """(() => {
   visit(document);
   return out.filter(Boolean).join('\\n');
 })()"""
-# The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
-# <iframe>/<frame> in the document or an open shadow root (AX leaves hidden ones out, so `snapshot` never lists them),
-# "1" while its document is readable from here (same origin, or the initial about:blank) and "0" once it is not (a
-# cross-site page committed and may have moved out of process). Empty: nothing to list, short of a frame inside a
-# closed shadow root, which page script cannot reach.
-FRAMES_SEEN_JS = """(function frames(root) {
-  return [...root.querySelectorAll('iframe, frame')].filter(f => f.checkVisibility({visibilityProperty: true}))
-    .map(f => f.contentDocument ? 1 : 0).join('')
-    + [...root.querySelectorAll('*')].map(e => e.shadowRoot ? frames(e.shadowRoot) : '').join('');
+# The elements in one document that may hold a frame (#301): each <iframe>, <frame>, <object> and <embed> in it or an
+# open shadow root. Their AX role does not tell: an ARIA role on one replaces it (region, application, ...), and an
+# <object> or <embed> is PluginObject or EmbeddedObject. One inside a closed shadow root is out of page script's reach.
+# Left out: the <embed> in which Chrome's PDF viewer shows the PDF itself, a frame abx has never attached to (#364),
+# until the owner rules on that attach (#393).
+OWNERS_JS = """(function owners(root) {
+  return [...root.querySelectorAll('iframe, frame, object, embed:not([type="application/x-google-chrome-pdf"])'),
+    ...[...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? owners(e.shadowRoot) : [])];
 })(document)"""
+# The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
+# OWNERS_JS element (AX leaves hidden ones out, so `snapshot` never lists them), "1" while its document is readable
+# from here (same origin, or the initial about:blank) and "0" once it is not (a cross-site page committed and may have
+# moved out of process). Empty: nothing to list, short of a frame inside a closed shadow root.
+FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true}))
+  .map(f => f.contentDocument ? 1 : 0).join('')"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
@@ -666,6 +672,21 @@ class Tab:
         return _value(await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
                                                                  "functionDeclaration": fn, "arguments": list(args),
                                                                  "returnByValue": True}))
+
+    async def frame_owners(self):
+        """{backend id: frame id} of each OWNERS_JS element in this document that holds a frame, read one at a time in
+        the abx world until an index past the last. A document that stops answering (it navigated, or its frame went)
+        leaves out the rest."""
+        owners = {}
+        with suppress(CDPError):
+            for i in count():
+                el = (await self._world("Runtime.evaluate", {"expression": f"{OWNERS_JS}[{i}]"}, "contextId"))["result"]
+                if "objectId" not in el:
+                    break
+                node = (await self.send("DOM.describeNode", {"objectId": el["objectId"]}))["node"]
+                if "frameId" in node:
+                    owners[node["backendNodeId"]] = node["frameId"]
+        return owners
 
     async def read(self, expr, default, wait=5.0):
         """eval that rides out navigations (context destroyed / no frame, or held until the new page commits: Loading):

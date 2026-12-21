@@ -4809,3 +4809,34 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   unit suite passes 1047 at d1120ab2 (`rvf1-verifier/unit.txt`), and check 278 passes in the full lane-A2 run at
   d1120ab2 (`rvf1-verifier/integration.txt`).
 - **Undo.** Revert 5c2e550a.
+
+## #301: frame owners found in the DOM, read one at a time, with the PDF viewer's own `<embed>` left out (2026-12-20, #301, burn-down loop 5, r1 coder)
+- **What.** `read_frames` lists a frame when a script in the abx isolated world finds the element that holds it
+  (`Tab.frame_owners`, `OWNERS_JS`: each `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document and its open
+  shadow roots), whatever AX role Chrome gives that element. It still lists an AX `Iframe` or `IframePresentational`
+  node the script cannot reach. `FRAMES_SEEN_JS` counts the same elements, so `text` and `wait --text` look into a page
+  whose only frame an `<object>` or `<embed>` holds. The script leaves out `<embed
+  type="application/x-google-chrome-pdf">`, in which Chrome's PDF viewer shows the PDF.
+- **Why.** An ARIA role replaces an iframe's AX role, and Chrome gives `<object>` and `<embed>` the roles
+  `PluginObject` and `EmbeddedObject`, so main listed none of them: on roleframes.html its `snapshot` and `text` show
+  only the role=none frame, and `wait --text` times out for the region and the object frames
+  (`evidence/issues/301-frame-owner-roles/r1-coder/repro-main.txt`). The branch lists, reads, waits on and clicks all
+  five (`r1-coder/repro-branch.txt`). Main lists an iframe inside a closed shadow root through its AX role `Iframe`,
+  and no page script reaches it (`r1-coder/probe-owners.txt`), so the AX check stays for that case
+  (`r1-coder/edge-branch.txt`).
+- **Choices made without you.** (1) abx does not attach to the PDF content frame: the owner has not yet ruled on that
+  attach (#393), and that issue names this fix as one that would make it. On a PDF tab the branch records the same one
+  frame as main, the viewer. On a page with a PDF `<object>` or `<embed>`, it lists the frame that element holds and
+  attaches to the viewer inside it, as main does on every PDF tab (`r1-coder/pdf-main-vs-branch.txt`).
+  (2) `frame_owners` evaluates `OWNERS_JS[i]` once per index and stops at the first answer with no object, so the walk
+  runs once per owner plus once. A single evaluate that returns the whole array was tried first: the fakes in 8 test
+  files answer every `Runtime.evaluate` by value, and 54 tests failed on `KeyError: 'objectId'`. Read per index, a
+  by-value answer ends the walk as Chrome's `undefined` does, and those fakes need no change
+  (`r1-coder/prototype-suites.txt`). On a scratch page with 16 000 elements and 20 iframes, `snapshot` and `text` took
+  about 30 to 50 ms longer than on main, against about 0.9 to 1.0 s (`r1-coder/timing-big-page.txt`).
+  (3) The two duck-typed `FakeTab`s in `abx/tests/test_snapshot.py` gained a `frame_owners` that returns `{}`, in the
+  tests commit (added lines only).
+- **Not a tell.** No new CDP method: `Runtime.evaluate` in the abx isolated world and `DOM.describeNode` by object id
+  are on the allowlist. `snapshot` now runs that script in each in-process frame it lists, as `text` and `wait --text`
+  already ran theirs (TELLS.md B13).
+- **Undo.** Revert the #301 squash commit.

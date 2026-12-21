@@ -188,9 +188,15 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   not bound itself: its nodes are numbered in its parent's process, which never gives an old number to a new node.
   An act checks these documents before its pacing wait, which can last seconds, and again after it, so a load during
   the wait also makes the ref stale (#309).
-- **Iframes (#9).** An AX `Iframe` node (`IframePresentational` for `role="presentation"` or `"none"`, #278) →
-  `DOM.describeNode` gives its `frameId`. If `Target.getTargets` has an `iframe` target with that id the frame is out
-  of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise
+- **Iframes (#9).** In each document it reads, abx finds the frame owners in the abx isolated world (#301,
+  `OWNERS_JS`): every `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document or an open shadow root, read one
+  index at a time, with `DOM.describeNode` on each giving its backend id and `frameId`. The AX node with that backend
+  id is the frame's, whatever its role: an ARIA role replaces `Iframe` (`region`, `application`, ...), and `<object>`
+  and `<embed>` are `PluginObject` and `EmbeddedObject`. An AX `Iframe` node (`IframePresentational` for
+  `role="presentation"` or `"none"`, #278) that page script cannot reach (inside a closed shadow root) gets its
+  `frameId` from `DOM.describeNode` on its backend id. The `<embed>` in which Chrome's PDF viewer shows the PDF is
+  left out until the owner rules on that attach (#393). If `Target.getTargets` has an `iframe` target with that id
+  the frame is out of process: `Target.attachToTarget` it (no auto-attach) and read its AX tree on that session; otherwise
   `Accessibility.getFullAXTree {frameId}` on the parent's session. Breadth first, nested
   frames too; captcha/vendor frames (`VENDORS`, by target or document URL) are never read. Frame K's content is listed
   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
