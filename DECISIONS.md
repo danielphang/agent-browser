@@ -5017,3 +5017,48 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   TELLS B14 lists the AX read. The watch runs in the abx isolated world: its observer, its listener and its zero-delay
   timer belong to that world, which page script cannot reach.
 - **Undo.** Revert the rf1 commit.
+
+## #355 rf2: the pointer goes back to tell a hover label from a redraw (2026-12-21, #355, burn-down loop 5, rf2 coder)
+- **What.** `WATCH_JS` and `CHANGED_JS` are deleted. Once the pointer is on the ref's node, before the press,
+  `Tab.click_node` reads the node's name again (`Tab.name_now`: the snapshot's name while the node shows it, else
+  Chrome's name for it now). When the node shows another name there, the pointer goes back to the point its move
+  started from, where the node showed the snapshot's name, and waits up to 1 s for that name. A node that does not
+  show it again is refused with `stale ref, run snapshot (<ref> no longer shows "<name>")`, and nothing is pressed.
+  A node that does show it gets the pointer back, and abx presses it while it shows the snapshot's name or the name
+  Chrome gave it under the pointer the first time; any other name refuses. `Tab.move_to` returns the point its path
+  started from.
+- **Why.** rf1's watch told a hover label from a redraw by the page's task order: a change in the task in which the
+  pointer first came over the node counted as hover, and a change in any other task as a redraw. The r2 verifier
+  showed the premise fails both ways. Buttons that read "Unfollow" under the pointer, relabelled after a zero timer,
+  a MessageChannel message or a 50 ms timer, or by the hover of the card around them, were refused 3 of 3 where main
+  presses them (V355-r2-1, `evidence/issues/355-redraw-stale-ref/r2-verifier/hover-branch.txt`, `hover-main.txt`).
+  A redraw in a task already due as the pointer came over the row was pressed with `ok` in 4 of 130 loads
+  (V355-r2-2, `r2-verifier/race-counts.txt`). `stealth-check/www/arrival.html` makes that redraw happen on every
+  load: the rf1 head and main press Product 6 and print `ok` 3 of 3 (`rf2-coder/repro-arrival-head.txt`,
+  `rf2-coder/repro-arrival-main.txt`). A hover label undoes when the pointer leaves, and a redraw stays, so abx tests
+  that.
+- **Choices made without you.** (1) The pointer goes back to the start of its move. A point just off the node can
+  sit inside a card whose hover sets the label. (2) A change that stays after the pointer leaves is refused even when
+  the pointer's arrival caused it, as a "New" badge that hover removes would be; main presses such a node. abx cannot
+  tell it from a redraw that lands as the pointer arrives. (3) A click on a button that relabels under the pointer
+  takes about 0.85 s longer than on main: the move back and the return. On hover.html the mean of the 15 clicks after
+  each load's first is 3.04 s with the fix, 2.19 s on main (`rf2-coder/click-times.txt`). (4) A hover label that
+  takes more than 1 s to undo is refused. (5) Still not caught: a redraw in the few ms between the last check and the
+  mousedown, and one after the mousedown and before the click.
+- **Test lines.** Two edits to `abx/tests/test_stale_ref.py` after the tests commit, for this round's verifier to
+  rule. (a) `Redrawing` loses its model of rf1's watch: the `over`, `settled` and `changed` flags and its answers to
+  `WATCH_JS` and `CHANGED_JS`, which no code sends now. It still runs its redraw once. (b)
+  `test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer` builds its page with `Hovering`, whose button
+  reads "Unfollow" while the pointer is on it and "Following" again once the pointer leaves. Its old `Redrawing`
+  relabelled the button for good, the same shape as the new arrival test's redraw, and with it the fix refuses the
+  button (`rf2-coder/fix-before-test-edit.txt`). Its assertions are unchanged. Added lines: `Hovering`, a test of a
+  card that relabels its button (2 cases) and a test of a redraw as the pointer comes over the node (3 cases, red at
+  the rf1 head: `rf2-coder/red.txt`). `stealth-check/t_abx.py` gains `check_redraw_pointer`, checks 291 and 292,
+  both red at the rf1 head (`rf2-coder/red-pointer-head.txt`); with main's abx 291 passes and 292 fails
+  (`rf2-coder/red-pointer-main.txt`). Each of five mutations of the fix fails at least one case
+  (`rf2-coder/mutations.txt`).
+- **Not a tell.** No new CDP method. The move back and the return are `human.mouse_path` moves sent with
+  `Input.dispatchMouseEvent`, like every other move, and happen only when the node shows another name under the
+  pointer. The abx world no longer holds an observer, a listener or a timer. TELLS B14 lists the AX reads: on that
+  path, at most two more per act.
+- **Undo.** Revert the rf2 commit.

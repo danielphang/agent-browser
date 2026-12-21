@@ -145,32 +145,6 @@ MISSING_WORDS_JS = """function (name) {
   }
   return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
 }"""
-# Run on a ref's node before abx moves the pointer to it (#355): from then on, note whether the page changes what
-# MISSING_WORDS_JS reads (the node, the open shadow roots under it, its <label>s and aria-labelledby elements) in any
-# task but the one in which the pointer first comes over the node, as a button that reads "Unfollow" under the
-# pointer does. Mutation records reach the observer at the end of the task that made them, so a redraw just before
-# that task counts. One watch per document; CHANGED_JS reads it and ends it.
-WATCH_JS = """function () {
-  const w = {node: this, over: false, settled: false, changed: false};
-  w.mo = new MutationObserver(() => { w.changed ||= !w.over || w.settled; });
-  const observe = n => {
-    w.mo.observe(n, {subtree: true, childList: true, characterData: true, attributes: true});
-    n.querySelectorAll?.('*').forEach(e => e.shadowRoot && observe(e.shadowRoot));
-  };
-  const ids = (this.getAttribute?.('aria-labelledby') || '').split(/\\s+/).filter(Boolean);
-  [this, ...(this.labels || []), ...ids.map(id => this.getRootNode().getElementById?.(id))].filter(Boolean)
-    .forEach(observe);
-  this.addEventListener('mouseover', () => { w.over = true; setTimeout(() => { w.settled = true; }); },
-                        {capture: true, once: true});
-  globalThis.abxWatch?.mo.disconnect();
-  globalThis.abxWatch = w;
-}"""
-CHANGED_JS = """function () {
-  const w = globalThis.abxWatch;
-  globalThis.abxWatch = null;
-  w?.mo.disconnect();
-  return !w || w.node !== this || w.changed;
-}"""
 # Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
 # counts (a hit-tested node may be a shadow root or text, which do not).
 SCROLL_BOX_JS = """function (own) {
@@ -870,6 +844,7 @@ class Tab:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
             await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
         self.mouse, self.new_doc = (x, y), False
+        return start
 
     async def wheel(self, total_px, sideways=False, moved=None):
         """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287). Each step waits its
@@ -981,12 +956,18 @@ class Tab:
                 return part
         return None if parts and not await self.hidden(backend_id) else backend_id
 
+    async def name_now(self, backend_id, name):
+        """`name`, the name a snapshot printed for the node, while the node still shows it (#355), else Chrome's name
+        for the node now. Chrome's name is read only when a word of `name` is missing from what page script reads of
+        the node (MISSING_WORDS_JS), as page script cannot read every source of a name: a file input's "Choose File"
+        once it holds a file, a submit button's default "Submit", ElementInternals, a closed shadow root."""
+        if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+            return name
+        return await self.ax_name(backend_id)
+
     async def check_name(self, backend_id, name):
-        """NotClickable("renamed") when the node no longer shows `name`, the name a snapshot printed for it (#355): a
-        word of it is missing from what page script reads of the node (MISSING_WORDS_JS), and Chrome's own name for
-        the node, read only then, is another. Page script cannot read every source of a name: a file input's "Choose
-        File" once it holds a file, a submit button's default "Submit", ElementInternals, a closed shadow root."""
-        if await self.call(backend_id, MISSING_WORDS_JS, {"value": name}) and await self.ax_name(backend_id) != name:
+        """NotClickable("renamed") when the node no longer shows `name` (`name_now`)."""
+        if await self.name_now(backend_id, name) != name:
             raise NotClickable("renamed")
 
     async def ax_name(self, backend_id):
@@ -1023,18 +1004,20 @@ class Tab:
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
         nothing left, `scrolled out of its container`, before any input.
         `name`: the name a snapshot printed for the node, which a page that redraws a list in place can rewrite while
-        the pointer moves (#355). `check_name` judges it before any input, and again after the move when WATCH_JS saw
-        the page change the node other than as the pointer came over it: a button that reads "Unfollow" under the
-        pointer is still pressed."""
+        the pointer moves (#355). `check_name` judges it before any input, and `name_now` again once the pointer is on
+        the node. Another name there comes from a hover label ("Unfollow" on a "Following" button, set by the node's
+        hover or by an ancestor's) or from a redraw, and the order of the page's tasks cannot tell the two apart. The
+        pointer then goes back to where its move started, where the node showed `name`, and waits up to 1 s for it to
+        show `name` again. A redraw stays, and the node is refused. A hover label undoes, and the pointer comes back and
+        presses the node while it shows `name` or the label it showed the first time."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
         if name:
-            await self.call(backend_id, WATCH_JS)
             await self.check_name(backend_id, name)
         part = await self.thumb(backend_id)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
+        top, last, seen, held, stuck, ate, label = self.top, None, None, None, False, set(), None
         anchor, f = backend_id, self
         while f.parent:
             anchor, f = f.owner, f.parent
@@ -1069,14 +1052,23 @@ class Tab:
                         raise NotClickable(reason)
                     held = cover
                     continue
-                await top.move_to(px, py, aw)
+                start = await top.move_to(px, py, aw)
                 # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
                 # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                if name and await self.call(backend_id, CHANGED_JS):
+                if name and (now := await self.name_now(backend_id, name)) not in (name, label):
+                    if label is not None:
+                        raise NotClickable("renamed")
+                    await top.move_to(*start)
+                    for _ in range(10):
+                        if not await self.call(backend_id, MISSING_WORDS_JS, {"value": name}):
+                            break
+                        await asyncio.sleep(0.1)
                     await self.check_name(backend_id, name)
+                    label = now
+                    continue
                 return await top.press(px, py) if press else None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):

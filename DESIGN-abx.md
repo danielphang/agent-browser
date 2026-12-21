@@ -200,12 +200,13 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   name (a file input's "Choose File" once it holds a file, a submit button's default "Submit", ElementInternals, a
   closed shadow root). An act checks these documents and the name before its pacing wait, which can last seconds, and
   again after it, so a load or a redraw during the wait also makes the ref stale (#309). `Tab.click_node` (`click`,
-  `select`, `upload`, `hover`, and `type` when it clicks the ref's own node) judges the name again before any input
-  and starts a watch in the abx isolated world (`WATCH_JS`: a MutationObserver on the node, the open shadow roots under
-  it, its labels and aria-labelledby elements, and a mouseover listener on the node). Once the pointer is there, before
-  the press, it judges the name once more if the page changed any of them in a task other than the one in which the
-  pointer first came over the node (`CHANGED_JS`). A redraw while the pointer moves is refused, and a button that
-  reads "Unfollow" once the pointer is on it is still pressed.
+  `select`, `upload`, `hover`, and `type` when it clicks the ref's own node) judges the name again before any input,
+  and once more when the pointer is on the node, before the press. Another name there comes from a hover label (a
+  "Following" button that reads "Unfollow" under the pointer, set by its own hover or its card's) or from a redraw that
+  landed as the pointer came, and the order of the page's tasks cannot tell the two apart (#355 r2). The pointer then
+  goes back to where its move started, where the node showed the snapshot's name, and waits up to 1 s for that name.
+  A redraw stays, and the ref is refused. A hover label undoes, and the pointer comes back and presses the node while
+  it shows the snapshot's name or the label it showed the first time.
 - **Iframes (#9).** In each document it reads, abx finds the frame owners in the abx isolated world (#301,
   `OWNERS_JS`): every `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document or an open shadow root, read one
   index at a time, with `DOM.describeNode` on each giving its backend id and `frameId`. The AX node with that backend

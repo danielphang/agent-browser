@@ -1,0 +1,66 @@
+## M1: refuse on any other name once the pointer is on the node (no move back)
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     await top.move_to(*start)
+
+new:                     raise NotClickable("renamed")
+
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[hover]
+4 failed, 48 passed in 0.27s
+exit 1
+
+## M2: no name check once the pointer is on the node
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                 if name and (now := await self.name_now(backend_id, name)) not in (name, label):
+new:                 if False and (now := await self.name_now(backend_id, name)) not in (name, label):
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[type]
+7 failed, 45 passed in 0.29s
+exit 1
+
+## M3: take the other name as a hover label without checking that it undid
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     await self.check_name(backend_id, name)
+                    label = now
+new:                     label = now
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it[type]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[type]
+7 failed, 45 passed in 0.28s
+exit 1
+
+## M4: on the return, accept only the snapshot name
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                 if name and (now := await self.name_now(backend_id, name)) not in (name, label):
+new:                 if name and (now := await self.name_now(backend_id, name)) not in (name, label and None):
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[hover]
+4 failed, 48 passed in 0.27s
+exit 1
+
+## M5: no move back; judge the name where the pointer is
+$ python3 evidence/issues/355-redraw-stale-ref/rf2-coder/mutate.py abx $SCRATCH/mut <old> <new>
+old:                     await top.move_to(*start)
+
+new:                     pass
+
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer[hover]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card[hover]
+4 failed, 48 passed in 0.28s
+exit 1
+

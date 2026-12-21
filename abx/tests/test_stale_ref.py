@@ -481,32 +481,18 @@ def test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it(mon
 
 
 class Redrawing(FakeChrome):
-    """The page runs `redraw` once, right after Chrome handles the first call for which `when(method, params)` holds.
-    The watch `page.WATCH_JS` keeps on a node (#355) counts the redraw as a change unless it came while Chrome handled
-    the move that first brought the pointer over that node: in the page, its own task."""
+    """The page runs `redraw` once, right after Chrome handles the first call for which `when(method, params)` holds."""
 
     def __init__(self, when, redraw):
         super().__init__()
-        self.when, self.redraw, self.watch = when, redraw, None
+        self.when, self.redraw = when, redraw
 
     async def send(self, method, params=None, *, session_id=None, timeout=None):
-        params, w = params or {}, self.watch
-        if w and w["over"]:  # a later call than that move: another task in the page
-            w["settled"] = True
-        fn = params.get("functionDeclaration")
-        watch, changed = getattr(page, "WATCH_JS", 0), getattr(page, "CHANGED_JS", 0)
-        if fn in (watch, changed):
-            node = int(params["objectId"].split("|")[1])
-            self.watch = {"node": node, "over": False, "settled": False, "changed": False} if fn == watch else None
-            return {"result": {"value": fn == changed and (not w or w["node"] != node or w["changed"])}}
+        params = params or {}
         answer = await super().send(method, params, session_id=session_id, timeout=timeout)
-        if w and not w["over"] and mouse_moved(method, params) and self.page.at(params["x"], params["y"]) == w["node"]:
-            w["over"] = True
         if self.redraw and self.when(method, params):
             self.redraw, redraw = None, self.redraw
             redraw()
-            if w:
-                w["changed"] = w["changed"] or not w["over"] or w["settled"]
         return answer
 
 
@@ -556,12 +542,9 @@ def test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_re
 
 @pytest.mark.parametrize("argv", [["click", "{}"], ["hover", "{}"]], ids=lambda a: a[0])
 def test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer(monkeypatch, tmp_path, argv):
-    """A "Following" button that reads "Unfollow" once the pointer is on it is the node the snapshot named: it is
-    pressed (main presses it too)."""
-    def in_the_button(method, params):
-        return mouse_moved(method, params) and fake.page.at(params["x"], params["y"]) == button
-
-    fake = Redrawing(in_the_button, lambda: redraw(fake.page, {"Following": "Unfollow"}))
+    """A "Following" button that reads "Unfollow" while the pointer is on it, and "Following" again once it leaves, is
+    the node the snapshot named: it is pressed (main presses it too)."""
+    fake = Hovering("Following", "Unfollow", lambda x, y: fake.page.at(x, y) == button)
     fake.page = Document(LIST, [("heading", "People you follow"), ("button", "Following")], Process())
     out, state = snapshot(monkeypatch, tmp_path, fake)
     button = int(ref_to(out, "button", "Following")[1:])
