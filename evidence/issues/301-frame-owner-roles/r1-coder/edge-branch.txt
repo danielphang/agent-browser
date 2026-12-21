@@ -1,0 +1,87 @@
+# branch + fix; scratch pages _edge.html and _frameset.html (sources in probe-owners.txt); headless Chrome 159 on 9343
+$ abx open http://127.0.0.1:8785/_edge.html
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_edge.html · Edge
+- heading "Edge" [e432]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+  - button "closed frame button" [f5e434]
+  - textbox "closed frame field" [f5e418]
+  - StaticText "not clicked" [f5e438]
+  - StaticText "nothing typed" [f5e440]
+- iframe "Shadow region" -> http://127.0.0.1:8785/frame.html?name=openshadow
+  - button "openshadow frame button" [f6e442]
+  - textbox "openshadow frame field" [f6e419]
+  - StaticText "not clicked" [f6e446]
+  - StaticText "nothing typed" [f6e448]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+  - button "plain frame button" [f1e450]
+  - textbox "plain frame field" [f1e417]
+  - StaticText "not clicked" [f1e454]
+  - StaticText "nothing typed" [f1e456]
+exit=0
+$ abx text
+ok
+Edge
+   
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=plain
+plain frame button 
+
+not clicked
+
+nothing typed
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=closed
+closed frame button 
+
+not clicked
+
+nothing typed
+- iframe "Shadow region" -> http://127.0.0.1:8785/frame.html?name=openshadow
+openshadow frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text openshadow frame button --timeout 5
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx click f5e434
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx wait --text closed clicked trusted=true --timeout 5
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+$ abx open http://127.0.0.1:8785/_frameset.html
+ok
+url=http://127.0.0.1:8785/_frameset.html title=Frameset
+exit=0
+$ abx snapshot --find frame button
+ok
+http://127.0.0.1:8785/_frameset.html · Frameset
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=left
+  - button "left frame button" [f1e493]
+- iframe "Right" -> http://127.0.0.1:8785/frame.html?name=right
+  - button "right frame button" [f2e502]
+exit=0
+$ abx text
+ok
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=left
+left frame button 
+
+not clicked
+
+nothing typed
+- iframe "Right" -> http://127.0.0.1:8785/frame.html?name=right
+right frame button 
+
+not clicked
+
+nothing typed
+exit=0

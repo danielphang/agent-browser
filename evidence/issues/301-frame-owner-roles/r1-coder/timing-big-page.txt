@@ -1,0 +1,57 @@
+# wall time of abx snapshot / text (--max 100000) on scratch _big.html: 16 000 elements, 20 same-origin iframes (source below). Headless Chrome 159 on 9343. Interleaved main/branch rounds; each process run includes uv start-up. loadavg: { 5.74 6.74 7.34 }
+$ abx open http://127.0.0.1:8785/_big.html
+ok
+url=http://127.0.0.1:8785/_big.html title=Big
+exit=0
+## round 1 main 995b2111
+snapshot run=1 exit=0 secs=0.991 frames=0
+snapshot run=2 exit=0 secs=0.968 frames=0
+snapshot run=3 exit=0 secs=0.973 frames=0
+text run=1 exit=0 secs=0.889 frames=20
+text run=2 exit=0 secs=0.892 frames=20
+text run=3 exit=0 secs=0.881 frames=20
+## round 1 branch
+snapshot run=1 exit=0 secs=0.984 frames=0
+snapshot run=2 exit=0 secs=0.983 frames=0
+snapshot run=3 exit=0 secs=0.982 frames=0
+text run=1 exit=0 secs=0.912 frames=20
+text run=2 exit=0 secs=0.94 frames=20
+text run=3 exit=0 secs=0.924 frames=20
+## round 2 main 995b2111
+snapshot run=1 exit=0 secs=0.944 frames=0
+snapshot run=2 exit=0 secs=0.947 frames=0
+snapshot run=3 exit=0 secs=0.947 frames=0
+text run=1 exit=0 secs=0.89 frames=20
+text run=2 exit=0 secs=0.881 frames=20
+text run=3 exit=0 secs=0.88 frames=20
+## round 2 branch
+snapshot run=1 exit=0 secs=0.977 frames=0
+snapshot run=2 exit=0 secs=0.979 frames=0
+snapshot run=3 exit=0 secs=0.973 frames=0
+text run=1 exit=0 secs=0.922 frames=20
+text run=2 exit=0 secs=0.92 frames=20
+text run=3 exit=0 secs=0.913 frames=20
+## round 3 main 995b2111
+snapshot run=1 exit=0 secs=0.944 frames=0
+snapshot run=2 exit=0 secs=0.948 frames=0
+snapshot run=3 exit=0 secs=0.949 frames=0
+text run=1 exit=0 secs=0.965 frames=20
+text run=2 exit=0 secs=0.897 frames=20
+text run=3 exit=0 secs=0.89 frames=20
+## round 3 branch
+snapshot run=1 exit=0 secs=1.002 frames=0
+snapshot run=2 exit=0 secs=0.991 frames=0
+snapshot run=3 exit=0 secs=1.008 frames=0
+text run=1 exit=0 secs=0.925 frames=20
+text run=2 exit=0 secs=0.923 frames=20
+text run=3 exit=0 secs=0.931 frames=20
+# --- _big.html ---
+<!doctype html><meta charset=utf-8><title>Big</title>
+<body><h1>Big</h1><div id=rows></div>
+<script>
+// scratch for #301 timing: 16 000 elements (4 000 rows of 4) and 20 same-origin iframes between them
+const rows = document.getElementById("rows");
+for (let i = 0; i < 4000; i++) rows.insertAdjacentHTML("beforeend", `<div><span>Row ${i}</span><a href="#${i}">link ${i}</a><b>x</b></div>`);
+for (let i = 0; i < 20; i++) rows.insertAdjacentHTML("beforeend", `<iframe src="frame.html?name=f${i}" width=200 height=60></iframe>`);
+</script>
+</body>

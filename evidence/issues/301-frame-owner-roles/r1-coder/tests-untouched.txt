@@ -1,0 +1,11 @@
+# at f25f2a3c
+$ git diff cbad294134baec2d10f03484a3de920aa717f9a3 -- abx/tests stealth-check/t_abx.py
+exit=0 (empty diff: no test line changed after the tests commit)
+
+$ git diff --stat origin/main cbad294134baec2d10f03484a3de920aa717f9a3 -- abx/tests stealth-check/t_abx.py  (the tests commit itself)
+ abx/tests/test_frames.py   | 83 ++++++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_snapshot.py |  6 ++++
+ stealth-check/t_abx.py     | 51 ++++++++++++++++++++++++++++
+ 3 files changed, 140 insertions(+)
+$ git diff origin/main cbad294134baec2d10f03484a3de920aa717f9a3 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'  (removed or changed lines in the tests commit)
+0
