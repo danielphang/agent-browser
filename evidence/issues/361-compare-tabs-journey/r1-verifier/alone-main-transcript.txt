@@ -1,0 +1,485 @@
+$ abx open http://127.0.0.1:8871/tabsjourney.html?tag=tj0
+[exit 0] [4.00s] [t0=1797817535.529]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj0 title=Hotel results
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817540.574]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsjourney.html?tag=tj0 · Hotel results
+- heading "Hotel results" [e4]
+- StaticText "#361: three hotels; each deal opens in a new tab." [e7]
+- StaticText "Harbor View Hotel" [e10]
+- link "View deal" [e11] -> http://127.0.0.1:8871/tabsdetail.html?id=1
+- StaticText "Old Town Inn" [e14]
+- link "View deal" [e15] -> http://127.0.0.1:8871/tabsdetail.html?id=2
+- StaticText "Canal Suites" [e18]
+- link "View deal" [e19] -> http://127.0.0.1:8871/tabsdetail.html?id=3
+--- stderr
+
+$ abx click e11
+[exit 0] [3.48s] [t0=1797817541.771]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/tabsdetail.html?id=1
+url=http://127.0.0.1:8871/tabsdetail.html?id=1 title=Harbor View Hotel
+--- stderr
+
+$ abx wait --text 'per night'
+[exit 0] [0.13s] [t0=1797817546.300]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsdetail.html?id=1 title=Harbor View Hotel
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817547.476]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsdetail.html?id=1 · Harbor View Hotel
+- heading "Harbor View Hotel" [e3]
+- StaticText "Rating: 8.7 / 10" [e6]
+- StaticText "Price: $212 per night" [e8]
+--- stderr
+
+$ abx back
+[exit 0] [0.30s] [t0=1797817548.672]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/tabsdetail.html?id=1
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj0 title=Hotel results
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797817550.026]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsjourney.html?tag=tj0 · Hotel results
+- heading "Hotel results" [e4]
+- StaticText "#361: three hotels; each deal opens in a new tab." [e7]
+- StaticText "Harbor View Hotel" [e10]
+- link "View deal" (focused) [e11] -> http://127.0.0.1:8871/tabsdetail.html?id=1
+- StaticText "Old Town Inn" [e14]
+- link "View deal" [e15] -> http://127.0.0.1:8871/tabsdetail.html?id=2
+- StaticText "Canal Suites" [e18]
+- link "View deal" [e19] -> http://127.0.0.1:8871/tabsdetail.html?id=3
+--- stderr
+
+$ abx click e15
+[exit 0] [3.13s] [t0=1797817551.207]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/tabsdetail.html?id=2
+url=http://127.0.0.1:8871/tabsdetail.html?id=2 title=Old Town Inn
+--- stderr
+
+$ abx wait --text 'per night'
+[exit 0] [1.66s] [t0=1797817555.396]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsdetail.html?id=2 title=Old Town Inn
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817558.099]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsdetail.html?id=2 · Old Town Inn
+- heading "Old Town Inn" [e3]
+- StaticText "Rating: 9.1 / 10" [e6]
+- StaticText "Price: $164 per night" [e10]
+--- stderr
+
+$ abx back
+[exit 0] [0.31s] [t0=1797817559.288]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/tabsdetail.html?id=2
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj0 title=Hotel results
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817560.656]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsjourney.html?tag=tj0 · Hotel results
+- heading "Hotel results" [e4]
+- StaticText "#361: three hotels; each deal opens in a new tab." [e7]
+- StaticText "Harbor View Hotel" [e10]
+- link "View deal" [e11] -> http://127.0.0.1:8871/tabsdetail.html?id=1
+- StaticText "Old Town Inn" [e14]
+- link "View deal" (focused) [e15] -> http://127.0.0.1:8871/tabsdetail.html?id=2
+- StaticText "Canal Suites" [e18]
+- link "View deal" [e19] -> http://127.0.0.1:8871/tabsdetail.html?id=3
+--- stderr
+
+$ abx click e19
+[exit 0] [3.11s] [t0=1797817561.846]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/tabsdetail.html?id=3&r=1
+url=http://127.0.0.1:8871/tabsdetail.html?id=3&r=1 title=Canal Suites
+--- stderr
+
+$ abx wait --text 'per night'
+[exit 0] [0.13s] [t0=1797817566.002]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsdetail.html?id=3&r=1 title=Canal Suites
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817567.193]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsdetail.html?id=3&r=1 · Canal Suites
+- heading "Canal Suites" [e4]
+- StaticText "Rating: 7.9 / 10" [e7]
+- StaticText "Price: $238 per night" [e9]
+--- stderr
+
+$ abx back
+[exit 0] [0.30s] [t0=1797817568.388]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/tabsdetail.html?id=3&r=1
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj0 title=Hotel results
+--- stderr
+
+$ abx open http://127.0.0.1:8871/tabsjourney.html?tag=tj1
+[exit 0] [1.12s] [t0=1797817569.745]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj1 title=Hotel results
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817571.918]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsjourney.html?tag=tj1 · Hotel results
+- heading "Hotel results" [e27]
+- StaticText "#361: three hotels; each deal opens in a new tab." [e30]
+- StaticText "Harbor View Hotel" [e33]
+- link "View deal" [e34] -> http://127.0.0.1:8871/tabsdetail.html?id=1
+- StaticText "Old Town Inn" [e37]
+- link "View deal" [e38] -> http://127.0.0.1:8871/tabsdetail.html?id=2
+- StaticText "Canal Suites" [e41]
+- link "View deal" [e42] -> http://127.0.0.1:8871/tabsdetail.html?id=3
+--- stderr
+
+$ abx click e34
+[exit 0] [3.07s] [t0=1797817573.112]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/tabsdetail.html?id=1
+url=http://127.0.0.1:8871/tabsdetail.html?id=1 title=Harbor View Hotel
+--- stderr
+
+$ abx wait --text 'per night'
+[exit 0] [0.13s] [t0=1797817577.236]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsdetail.html?id=1 title=Harbor View Hotel
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797817578.413]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsdetail.html?id=1 · Harbor View Hotel
+- heading "Harbor View Hotel" [e3]
+- StaticText "Rating: 8.7 / 10" [e6]
+- StaticText "Price: $212 per night" [e8]
+--- stderr
+
+$ abx back
+[exit 0] [0.32s] [t0=1797817579.602]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/tabsdetail.html?id=1
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj1 title=Hotel results
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817580.978]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsjourney.html?tag=tj1 · Hotel results
+- heading "Hotel results" [e27]
+- StaticText "#361: three hotels; each deal opens in a new tab." [e30]
+- StaticText "Harbor View Hotel" [e33]
+- link "View deal" (focused) [e34] -> http://127.0.0.1:8871/tabsdetail.html?id=1
+- StaticText "Old Town Inn" [e37]
+- link "View deal" [e38] -> http://127.0.0.1:8871/tabsdetail.html?id=2
+- StaticText "Canal Suites" [e41]
+- link "View deal" [e42] -> http://127.0.0.1:8871/tabsdetail.html?id=3
+--- stderr
+
+$ abx click e38
+[exit 0] [3.10s] [t0=1797817582.166]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/tabsdetail.html?id=2
+url=http://127.0.0.1:8871/tabsdetail.html?id=2 title=Old Town Inn
+--- stderr
+
+$ abx wait --text 'per night'
+[exit 0] [1.66s] [t0=1797817586.318]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsdetail.html?id=2 title=Old Town Inn
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817589.025]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsdetail.html?id=2 · Old Town Inn
+- heading "Old Town Inn" [e3]
+- StaticText "Rating: 9.1 / 10" [e6]
+- StaticText "Price: $164 per night" [e10]
+--- stderr
+
+$ abx back
+[exit 0] [0.31s] [t0=1797817590.220]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/tabsdetail.html?id=2
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj1 title=Hotel results
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797817591.576]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsjourney.html?tag=tj1 · Hotel results
+- heading "Hotel results" [e27]
+- StaticText "#361: three hotels; each deal opens in a new tab." [e30]
+- StaticText "Harbor View Hotel" [e33]
+- link "View deal" [e34] -> http://127.0.0.1:8871/tabsdetail.html?id=1
+- StaticText "Old Town Inn" [e37]
+- link "View deal" (focused) [e38] -> http://127.0.0.1:8871/tabsdetail.html?id=2
+- StaticText "Canal Suites" [e41]
+- link "View deal" [e42] -> http://127.0.0.1:8871/tabsdetail.html?id=3
+--- stderr
+
+$ abx click e42
+[exit 0] [3.05s] [t0=1797817592.749]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/tabsdetail.html?id=3&r=1
+url=http://127.0.0.1:8871/tabsdetail.html?id=3&r=1 title=Canal Suites
+--- stderr
+
+$ abx wait --text 'per night'
+[exit 0] [0.12s] [t0=1797817596.846]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsdetail.html?id=3&r=1 title=Canal Suites
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817598.020]
+--- stdout
+ok
+http://127.0.0.1:8871/tabsdetail.html?id=3&r=1 · Canal Suites
+- heading "Canal Suites" [e4]
+- StaticText "Rating: 7.9 / 10" [e7]
+- StaticText "Price: $238 per night" [e9]
+--- stderr
+
+$ abx back
+[exit 0] [0.31s] [t0=1797817599.206]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/tabsdetail.html?id=3&r=1
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj1 title=Hotel results
+--- stderr
+
+$ abx open http://127.0.0.1:8871/chain.html?n=1
+[exit 0] [1.16s] [t0=1797817600.557]
+--- stdout
+ok
+url=http://127.0.0.1:8871/chain.html?n=1 title=Chain 1
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817602.760]
+--- stdout
+ok
+http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+- heading "Chain page 1 of 5" [e50]
+- StaticText "#361: one page of a five-tab chain; each page opens the next in a new tab." [e53]
+- link "Next tab" [e55] -> http://127.0.0.1:8871/chain.html?n=2
+--- stderr
+
+$ abx click e55
+[exit 0] [3.28s] [t0=1797817603.944]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/chain.html?n=2
+url=http://127.0.0.1:8871/chain.html?n=2 title=Chain 2
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817608.275]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2 (current)
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817609.464]
+--- stdout
+ok
+http://127.0.0.1:8871/chain.html?n=2 · Chain 2
+- heading "Chain page 2 of 5" [e3]
+- StaticText "#361: one page of a five-tab chain; each page opens the next in a new tab." [e6]
+- link "Next tab" [e8] -> http://127.0.0.1:8871/chain.html?n=3
+--- stderr
+
+$ abx click e8
+[exit 0] [2.97s] [t0=1797817610.648]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/chain.html?n=3
+url=http://127.0.0.1:8871/chain.html?n=3 title=Chain 3
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817614.674]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2
+    - http://127.0.0.1:8871/chain.html?n=3 · Chain 3 (current)
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817615.850]
+--- stdout
+ok
+http://127.0.0.1:8871/chain.html?n=3 · Chain 3
+- heading "Chain page 3 of 5" [e3]
+- StaticText "#361: one page of a five-tab chain; each page opens the next in a new tab." [e6]
+- link "Next tab" [e8] -> http://127.0.0.1:8871/chain.html?n=4
+--- stderr
+
+$ abx click e8
+[exit 0] [3.01s] [t0=1797817617.025]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/chain.html?n=4
+url=http://127.0.0.1:8871/chain.html?n=4 title=Chain 4
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817621.086]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2
+    - http://127.0.0.1:8871/chain.html?n=3 · Chain 3
+      - http://127.0.0.1:8871/chain.html?n=4 · Chain 4 (current)
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797817622.271]
+--- stdout
+ok
+http://127.0.0.1:8871/chain.html?n=4 · Chain 4
+- heading "Chain page 4 of 5" [e3]
+- StaticText "#361: one page of a five-tab chain; each page opens the next in a new tab." [e6]
+- link "Next tab" [e8] -> http://127.0.0.1:8871/chain.html?n=5
+--- stderr
+
+$ abx click e8
+[exit 0] [3.10s] [t0=1797817623.470]
+--- stdout
+ok
+new tab: http://127.0.0.1:8871/chain.html?n=5
+url=http://127.0.0.1:8871/chain.html?n=5 title=Chain 5
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817627.624]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2
+    - http://127.0.0.1:8871/chain.html?n=3 · Chain 3
+      - http://127.0.0.1:8871/chain.html?n=4 · Chain 4
+        - http://127.0.0.1:8871/chain.html?n=5 · Chain 5 (current)
+--- stderr
+
+$ abx back
+[exit 0] [0.30s] [t0=1797817628.805]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/chain.html?n=5
+url=http://127.0.0.1:8871/chain.html?n=4 title=Chain 4
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817630.162]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2
+    - http://127.0.0.1:8871/chain.html?n=3 · Chain 3
+      - http://127.0.0.1:8871/chain.html?n=4 · Chain 4 (current)
+--- stderr
+
+$ abx back
+[exit 0] [0.30s] [t0=1797817631.336]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/chain.html?n=4
+url=http://127.0.0.1:8871/chain.html?n=3 title=Chain 3
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817632.691]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2
+    - http://127.0.0.1:8871/chain.html?n=3 · Chain 3 (current)
+--- stderr
+
+$ abx back
+[exit 0] [0.30s] [t0=1797817633.877]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/chain.html?n=3
+url=http://127.0.0.1:8871/chain.html?n=2 title=Chain 2
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817635.243]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1
+  - http://127.0.0.1:8871/chain.html?n=2 · Chain 2 (current)
+--- stderr
+
+$ abx back
+[exit 0] [0.31s] [t0=1797817636.431]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/chain.html?n=2
+url=http://127.0.0.1:8871/chain.html?n=1 title=Chain 1
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817637.793]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1 (current)
+--- stderr
+
