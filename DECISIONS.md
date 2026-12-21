@@ -4865,3 +4865,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   already ran theirs (TELLS.md B13). `FRAMES_SEEN_JS` reads `contentWindow`, `type`, `getSVGDocument()` and
   `window.length` in the abx isolated world (rf1).
 - **Undo.** Revert the #301 squash commit.
+
+## Ruling: the #301 fix wave's changed lines in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r2 verifier)
+- **What.** After tests commit cbad2941, commit f89b9ec3 adds 55 lines to `abx/tests/test_frames.py`, and commit
+  946ab2f1 changes 8 of them (16 in, 8 out): the section heading and its comment, the `IMAGE_OBJECT`, `EMBED` and
+  `FRAME_OBJECT` stubs (each gains a `type`), the node stub (it gains `getSVGDocument`), and the parametrize list (it
+  gains three SVG cases). No test line from cbad2941 or earlier is removed or changed, and the branch has no merge
+  commit (`evidence/issues/301-frame-owner-roles/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The four earlier cases stay, with the same assertions, and three cases are added. The stubs now
+  carry the `type` and `getSVGDocument()` values that Chrome gives (`rf1-coder/svg-probe.txt`). One side effect stays
+  open as should-fix R2-1 in `r2-verifier/verdict.json`: with `type: "image/png"` on `IMAGE_OBJECT`, the image-type
+  clause alone keeps the `object` cases out, so no test fails when the `<object>` `contentWindow` clause, the V1 fix,
+  is replaced by `true` (`r2-verifier/mutation-object-clause.txt`). Chrome gives `type` "" for an `<object>` with no
+  `type` attribute and a null `contentWindow` when it shows an image (`r2-verifier/contentwindow.txt`), so on such a
+  page only that clause keeps `text` from reading the AX tree (`r2-verifier/seen.txt`, `_uimgobject.html`). The unit
+  suite passes 1072 at 08f47c56 (`r2-verifier/unit.txt`).
+- **Undo.** Revert 946ab2f1.
