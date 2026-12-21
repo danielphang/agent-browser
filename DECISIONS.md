@@ -4814,8 +4814,9 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **What.** `read_frames` lists a frame when a script in the abx isolated world finds the element that holds it
   (`Tab.frame_owners`, `OWNERS_JS`: each `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document and its open
   shadow roots), whatever AX role Chrome gives that element. It still lists an AX `Iframe` or `IframePresentational`
-  node the script cannot reach. `FRAMES_SEEN_JS` counts the same elements, so `text` and `wait --text` look into a page
-  whose only frame an `<object>` or `<embed>` holds. The script leaves out `<embed
+  node the script cannot reach. `FRAMES_SEEN_JS` counts those of the same elements that hold a frame, so `text` and
+  `wait --text` look into a page whose only frame an `<object>` or `<embed>` holds, and read no AX tree on a page
+  whose `<object>` or `<embed>` shows an image (rf1). The script leaves out `<embed
   type="application/x-google-chrome-pdf">`, in which Chrome's PDF viewer shows the PDF.
 - **Why.** An ARIA role replaces an iframe's AX role, and Chrome gives `<object>` and `<embed>` the roles
   `PluginObject` and `EmbeddedObject`, so main listed none of them: on roleframes.html its `snapshot` and `text` show
@@ -4833,9 +4834,25 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   files answer every `Runtime.evaluate` by value, and 54 tests failed on `KeyError: 'objectId'`. Read per index, a
   by-value answer ends the walk as Chrome's `undefined` does, and those fakes need no change
   (`r1-coder/prototype-suites.txt`). On a scratch page with 16 000 elements and 20 iframes, `snapshot` and `text` took
-  about 30 to 50 ms longer than on main, against about 0.9 to 1.0 s (`r1-coder/timing-big-page.txt`).
+  about 30 to 50 ms longer than on main, against about 0.9 to 1.0 s (`r1-coder/timing-big-page.txt`). Each index walks
+  the whole document again, so the cost grows with owners × elements (the r1 verifier's should-fix V2). One walk takes
+  0.9 to 1.1 ms on a page with 20 000 elements, and with 100 iframes there `frame_owners` takes 158 to 183 ms, so
+  `snapshot` takes 1.64 to 1.87 s against 1.46 to 1.55 s on main, and `text` 1.64 to 1.72 s against 1.42 to 1.52 s
+  (`r1-verifier/walk-cost.txt`, `r1-verifier/timing-many.txt`). Each walk is its own evaluate, so the page sees no
+  long task. One walk needs the array by reference, and then either a guard for an answer Chrome never gives (an array
+  with no object id) or new fakes in those 8 test files, so the per-index form stays (rf1).
   (3) The two duck-typed `FakeTab`s in `abx/tests/test_snapshot.py` gained a `frame_owners` that returns `{}`, in the
   tests commit (added lines only).
+  (4) Page script cannot tell an `<embed>` that holds a frame from one that shows an image: `<embed>` has no
+  `contentWindow` (`r1-verifier/contentwindow.txt`). `FRAMES_SEEN_JS` counts a rendered `<embed>` while `window.length`
+  exceeds the frames that the document's `<iframe>`, `<frame>` and `<object>` elements hold. A hidden iframe beside an
+  image `<embed>` makes `window.length` 1, so the r1 verifier's simpler rule, `window.length > 0`, would read the AX tree
+  there, where main reads none (`rf1-coder/seen-after.txt`, `_hidimgembed.html`; `rf1-coder/mutations.txt`, mutation
+  A). `window.length` leaves out frames in shadow roots, so `text` and `wait --text` miss a frame that an `<embed>`
+  in a shadow root holds when the page has no other frame; `snapshot` lists it, and main lists it nowhere
+  (`_shembed.html` in `rf1-coder/seen-after.txt`). An `<object>` or `<embed>` that shows an SVG or a PDF holds a frame,
+  so `text` and `wait --text` read the AX tree on such a page, as main does on a page with a rendered iframe
+  (`_svgobject.html` and `_pdfembed.html` in `rf1-coder/seen-after.txt`).
 - **Not a tell.** No new CDP method: `Runtime.evaluate` in the abx isolated world and `DOM.describeNode` by object id
   are on the allowlist. `snapshot` now runs that script in each in-process frame it lists, as `text` and `wait --text`
   already ran theirs (TELLS.md B13).
