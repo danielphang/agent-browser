@@ -686,15 +686,20 @@ def test_an_iframe_page_script_cannot_reach_is_still_listed(tmp_path):
     assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
 
 
-# ---- an <object> or <embed> that shows an image holds no frame, so text and wait read no AX tree (#301 rf1, V1) ------
+# ---- text and wait read no AX tree when a page's <object> or <embed> shows an image, an SVG one too (#301 rf1, V1) ---
 # The abx world's view of each element, as Chrome 159 gives it: an <iframe> or an <object> that holds a frame has a
 # contentWindow, an <object> that shows an image has null, and an <embed> has no contentWindow property
 # (evidence/issues/301-frame-owner-roles/r1-verifier/contentwindow.txt). window.length counts the frames held by
-# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt).
-IMAGE_OBJECT = {"localName": "object", "contentWindow": None, "contentDocument": None}
-EMBED = {"localName": "embed"}
-FRAME_OBJECT = {"localName": "object", "contentWindow": {}, "contentDocument": {}}
+# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt). An SVG is a frame: getSVGDocument() returns
+# its document when page script may read it (same origin), else null, and `type` is what the page wrote
+# (rf1-coder/svg-probe.txt).
+IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
+EMBED = {"localName": "embed", "type": ""}
+FRAME_OBJECT = {"localName": "object", "type": "text/html", "contentWindow": {}, "contentDocument": {}}
 HIDDEN_IFRAME = {"localName": "iframe", "contentWindow": {}, "contentDocument": {}, "shown": False}
+SVG_OBJECT = {"localName": "object", "type": "", "contentWindow": {}, "contentDocument": {}, "svg": True}
+CROSS_SVG_OBJECT = {"localName": "object", "type": "image/svg+xml", "contentWindow": {}, "contentDocument": None}
+CROSS_SVG_EMBED = {"localName": "embed", "type": "image/svg+xml"}
 
 
 class SeenChrome(OwnersChrome):
@@ -704,7 +709,8 @@ class SeenChrome(OwnersChrome):
     def __init__(self, owners, elements, child_frames, **kw):
         super().__init__(owners, **kw)
         self.dom = (f"const els = {json.dumps(elements)}"
-                    ".map(e => ({...e, checkVisibility: () => e.shown !== false}));\n"
+                    ".map(e => ({...e, checkVisibility: () => e.shown !== false, "
+                    "getSVGDocument: () => e.svg ? {} : null}));\n"
                     "const document = {querySelectorAll: s => els.filter(e => s === '*' || "
                     "s.split(',').some(t => t.trim().split(':')[0] === e.localName))};\n"
                     f"const window = {{length: {child_frames}}};\n")
@@ -719,8 +725,10 @@ class SeenChrome(OwnersChrome):
 
 
 @pytest.mark.parametrize("elements, child_frames", [([IMAGE_OBJECT], 0), ([EMBED], 0),
-                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1)],
-                         ids=["object", "embed", "object and embed", "embed and a hidden iframe"])
+                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1),
+                                                    ([SVG_OBJECT], 1), ([CROSS_SVG_OBJECT], 1), ([CROSS_SVG_EMBED], 1)],
+                         ids=["object", "embed", "object and embed", "embed and a hidden iframe", "svg object",
+                              "cross-site svg object", "cross-site svg embed"])
 def test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images(tmp_path, elements, child_frames):
     fake = SeenChrome({}, elements, child_frames)
     fake.texts, fake.frames["S"][None] = {"T": "Frames\nTop button"}, FRAMELESS
