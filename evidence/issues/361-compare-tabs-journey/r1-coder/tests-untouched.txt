@@ -1,0 +1,7 @@
+$ git diff 1860a8c9 -- abx/tests stealth-check/t_abx.py   # at fc38ee37; empty = untouched since the tests commit
+--- end of diff
+$ git show --numstat --format=%h 1860a8c9   # the tests commit: lines added, removed
+1860a8c9
+
+104	0	stealth-check/t_abx.py
+$ git log --merges --oneline origin/main..HEAD   # merge commits on the branch

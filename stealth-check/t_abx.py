@@ -745,6 +745,19 @@ ALL_CHECKS = [
     "slider: slider.html's sliders sit below the first screen, so in those loads `click` wheels the page down to them "
     "(scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe counts no scroll "
     "without a wheel (#357)",
+    "tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints `new "
+    "tab:` with that deal's tabsdetail.html URL (for the deal that redirects, the URL it lands on), `wait --text "
+    "\"per night\"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s after load, one "
+    "first redirects with location.replace), and `back` prints `closed tab:` with the same URL and then url= of "
+    "tabsjourney.html, 2 of 2 fresh loads (#361)",
+    "tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the next "
+    "chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page before it, the "
+    "last chain.html?n=1; `abx tabs` after each of them lists the chain, 2 to 5 tabs and back to 1, the last one "
+    "marked (current) (#361)",
+    "focus: in the tabs journey (#361), the app frontmost before each command is frontmost again 0.7 to 1.0 s after "
+    "it returns, and it is never the test Chrome",
+    "tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) "
+    "and chain.html (five loads) each post probe rows, so the probe-wide checks cover them (#361)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2454,6 +2467,95 @@ def check_tabs():
             DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
+def check_tabs_journey():
+    """#361: tabsjourney.html lists three hotels, each with a `View deal` link (target=_blank) to tabsdetail.html?id=N,
+    which shows that hotel's price and rating; id=2 draws its price 5 s after load, and id=3 first redirects once with
+    location.replace. chain.html?n=N links to chain.html?n=N+1 in a new tab, up to n=5. After each command the harness
+    waits 1 s, so the focus check reads the front app 0.7 to 1.0 s after it. Own agent and ABX_HOME, after the
+    action-log check; the journey's `back`s close every tab it opens."""
+    env = dict(ENV, ABX_AGENT="tj", ABX_HOME=str(RUN / "home-tj"))
+    steps = []
+
+    def step(*a):
+        steps.append(abx(*a, env=env))
+        time.sleep(1.0)
+        return steps[-1]
+
+    def first(r, prefix):
+        return next((l for l in r.out.splitlines() if l.startswith(prefix)), None)
+
+    def tab_lines(r):
+        return [l for l in r.out.splitlines() if l.startswith(("closed tab: ", "url="))]
+
+    deals = [("$212", "8.7"), ("$164", "9.1"), ("$238", "7.9")]
+    runs = []
+    for i in range(2):
+        start = f"{BASE}/tabsjourney.html?tag=tj{i}"
+        o = step("open", start)
+        read = []
+        for k in range(3):
+            s = step("snapshot")
+            links = [rf for ro, na, rf, _ in refs(s.out) if ro == "link" and na == "View deal"]
+            c = step("click", links[k] if len(links) == 3 else "e0")
+            w = step("wait", "--text", "per night")
+            d = step("snapshot")
+            b = step("back")
+            price, rating = re.search(r"Price: (\$\d+) per night", d.out), re.search(r"Rating: ([\d.]+) / 10", d.out)
+            read.append({"exits": [x.code for x in (s, c, w, d, b)], "new tab": first(c, "new tab: "),
+                         "read": (price and price[1], rating and rating[1]), "back": tab_lines(b)})
+        runs.append({"open": o.code, "start": start, "deals": read})
+
+    def deal_ok(start, k, d):
+        page = f"{BASE}/tabsdetail.html?" + ("id=1", "id=2", "id=3&r=1")[k]
+        return d == {"exits": [0] * 5, "new tab": f"new tab: {page}", "read": deals[k],
+                     "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
+    check(ALL_CHECKS[278], all(r["open"] == 0 and all(deal_ok(r["start"], k, d) for k, d in enumerate(r["deals"]))
+                               for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
+
+    chain = [f"{BASE}/chain.html?n={n}" for n in range(1, 6)]
+
+    def listing(k):
+        return ["ok"] + [f"{'  ' * n}- {chain[n]} · Chain {n + 1}" + (" (current)" if n == k - 1 else "")
+                         for n in range(k)]
+
+    o = step("open", chain[0])
+    got, want = [], []
+    for n in range(1, 5):
+        s = step("snapshot")
+        c = step("click", ref(s.out, "link", "Next tab") or "e0")
+        t = step("tabs")
+        got.append({"exits": [s.code, c.code, t.code], "new tab": first(c, "new tab: "), "tabs": t.out.splitlines()})
+        want.append({"exits": [0, 0, 0], "new tab": f"new tab: {chain[n]}", "tabs": listing(n + 1)})
+    for n in range(4, 0, -1):
+        b = step("back")
+        t = step("tabs")
+        got.append({"exits": [b.code, t.code], "back": tab_lines(b), "tabs": t.out.splitlines()})
+        want.append({"exits": [0, 0], "back": [f"closed tab: {chain[n]}", f"url={chain[n - 1]} title=Chain {n}"],
+                     "tabs": listing(n)})
+    check(ALL_CHECKS[279], o.code == 0 and got == want,
+          f"open exit={o.code} steps differing (got, want)={[(g, w) for g, w in zip(got, want) if g != w]}",
+          "#361 tab chain; abx tabs (#350)")
+
+    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+
+    def front_back(c):
+        pre = [fp_ for (t, fp_, _) in SAMPLES if t < c.t0][-1:]
+        after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
+        return (bool(pre and after and cpid) and pre[0] != cpid and set(after) == {pre[0]}), (pre, after, cpid)
+    moved = [(" ".join(c.argv), seen) for c in steps for ok, seen in [front_back(c)] if not ok]
+    check(ALL_CHECKS[280], bool(steps) and not moved,
+          f"commands={len(steps)} front not back after (command, (before, 0.7-1.0 s after, chrome))={moved[:5]}",
+          "#361 focus; DESIGN v2.2 focus restore")
+
+    pages = ("/tabsjourney.html", "/tabsdetail.html", "/chain.html")
+
+    def loads():
+        return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"] in pages)
+    want_loads = sorted([(pages[0], "tj0"), (pages[0], "tj1")] + [(pages[1], "none")] * 6 + [(pages[2], "none")] * 5)
+    check(ALL_CHECKS[281], wait_for(lambda: loads() == want_loads), f"loads={loads()}",
+          "#361 compare-in-tabs journey; probe-wide checks")
+
+
 def check_clipped():
     """#181: clipped.html cuts a link with an ellipsis in a list item and in a fixed-width table cell, shows a third of
     the strip's Edge button, shows none of Past end in a strip that does not scroll, and holds, inside an
@@ -3944,6 +4046,8 @@ def run_checks():
     check_prerender()
     # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
     check_tabs()
+    # 12j2 three deals compared in new tabs and a five-deep tab chain unwound with back (#361): own agent and ABX_HOME
+    check_tabs_journey()
     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
     check_slow_page()
     check_leave_loading()
