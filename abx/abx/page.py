@@ -127,29 +127,32 @@ OFF_PANE_JS = """function () {
   for (let e = a.parentNode; e; e = e.parentNode || e.host) if (e === box) return 'focused';
   return '';
 }""" % SCROLL_BOX_JS
-# Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it;
-# null for a plain `scroll`, #327): 'focused' inside a focused element that does not hold the target (open shadow roots
-# crossed: a focused number field steps its value on a wheel over it; a focused <main> the target is in does not), else
-# the rect of the scroll container a wheel there moves, the node included (SCROLLER_JS), or null for the page.
+# Run on the node hit at a point the pointer may wheel from (#287), with the act's target (or the <iframe> holding it):
+# 'focused' inside a focused element that does not hold the target (open shadow roots crossed: a focused number field
+# steps its value on a wheel over it; a focused <main> the target is in does not), else the rect of the scroll
+# container a wheel there moves, the node included (SCROLLER_JS), or null for the page. A pseudo-element that the hit
+# test returns (::before, a dialog's ::backdrop) is judged as its element. With no target (null, a plain `scroll`, #327)
+# any focused element counts, and a node inside a position:fixed box (open shadow roots and slots crossed) answers
+# 'fixed' first: the page does not carry that box, and a wheel over a modal's overlay scrolls the page hidden behind it.
 WHEEL_JS = """function (t) {
+  const n = this instanceof Node ? this : this.element;
+  if (!t) for (let e = n; e; e = e.assignedSlot || e.parentNode || e.host)
+    if (e.nodeType === 1 && getComputedStyle(e).position === 'fixed') return 'fixed';
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
   const holds = e => { for (; e; e = e.parentNode || e.host) if (e === a) return true; return false; };
-  return a !== document.body && holds(this) && !holds(t) ? 'focused' : (%s).call(this, true);
+  return a !== document.body && holds(n) && !holds(t) ? 'focused' : (%s).call(n, true);
 }""" % SCROLLER_JS
 # Evaluated for a plain `scroll` (#327): [how far a wheel can scroll the page itself up, how far down, the box of the
 # focused element (open shadow roots crossed) or null when only <body> has focus]. Both are 0 while the page holds its
-# scroll (overflow hidden or clip on the viewport: the root's, or <body>'s when the root's is visible), or while a modal
-# (`:modal`, or `[aria-modal=true]`) is shown on screen: a wheel over the page behind then moves nothing
-# (evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-modal-*.txt). The page carries the focused element
-# under the pointer as it scrolls, and a wheel over it can go to it.
+# scroll (overflow hidden or clip on the viewport: the root's, or <body>'s when the root's is visible), where a wheel
+# over the page moves nothing (evidence/issues/327-plain-scroll-wheel-point/r1-coder/repro-modal-*.txt), and with no
+# document.scrollingElement (quirks mode with a <body> that can scroll on its own), where the room is not read. The
+# page carries the focused element under the pointer as it scrolls, and a wheel over it can go to it.
 PAGE_ROOM_JS = """(() => {
   const s = document.scrollingElement, v = getComputedStyle(document.documentElement).overflowY;
-  const shown = m => { const r = m.getBoundingClientRect();
-    return m.checkVisibility({opacityProperty: true, visibilityProperty: true})
-      && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; };
-  const held = /hidden|clip/.test(v === 'visible' && document.body ? getComputedStyle(document.body).overflowY : v)
-    || [...document.querySelectorAll(':modal, [aria-modal=true]')].some(shown);
+  const held = !s
+    || /hidden|clip/.test(v === 'visible' && document.body ? getComputedStyle(document.body).overflowY : v);
   let a = document.activeElement;
   while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
   const r = a && a !== document.body ? a.getBoundingClientRect() : null;
@@ -1107,10 +1110,11 @@ class Tab:
         """Where a plain `scroll` of `dy` px wheels from (#327): a random point in the viewport's central half, as
         before, if a wheel there scrolls the page itself, else the first such point of a 5x5 grid over the viewport
         (rows and columns at 0.5, 0.7, 0.3, 0.9 and 0.1 of it, each +-0.05). A point passes when the focused element's
-        box is outside the `dy` px of its column that the wheel carries under it, and `_wheel_point` passes the point
-        and that column's on-screen points, at most 40 px apart. With no point passing, or a page a wheel cannot scroll
-        that way (PAGE_ROOM_JS: an app shell whose content pane scrolls, a page that holds its scroll or shows a
-        modal), the random point stands."""
+        box is outside the `dy` px of its column that the wheel carries under it, the hit there (in this frame) is the
+        page's own content (WHEEL_JS: null), and each hit at that column's on-screen points, at most 40 px apart, is the
+        page's content or in a fixed box ('fixed'), which the page does not carry under the pointer. With no point
+        passing (a modal's overlay covers the viewport), or a page a wheel cannot scroll that way (PAGE_ROOM_JS: an app
+        shell whose content pane scrolls, a page that holds its scroll), the random point stands."""
         vw, vh = (await self.viewport())[:2]
         first = human.initial_pointer(vw, vh, self.rng)
         up, down, focus = await self.eval(PAGE_ROOM_JS)
@@ -1122,16 +1126,26 @@ class Tab:
         left, top, w, h = focus or (0, 0, 0, 0)
         lo, hi = sorted((0, dy))
         n = int(abs(dy) // 40) + 1
-        paths = [[(x, y + dy * k / n) for k in range(n + 1) if 0 <= y + dy * k / n < vh] for x, y in [first, *grid]
-                 if not (left <= x < left + w and top < y + hi and y + lo < top + h)]
-        return await self._wheel_point(None, paths, None) or first
+
+        async def hit(x, y):
+            node, frame = await self.hit_at(x, y)
+            return "frame" if frame != self.frame_id else await self.call(node, WHEEL_JS, {"value": None})
+
+        for x, y in [first, *grid]:
+            if (left <= x < left + w and top < y + hi and y + lo < top + h) or await hit(x, y) is not None:
+                continue
+            for k in range(1, n + 1):
+                if 0 <= y + dy * k / n < vh and await hit(x, y + dy * k / n) not in (None, "fixed"):
+                    break
+            else:
+                return x, y
+        return first
 
     async def _wheel_point(self, sc, paths, target, avoid=()):
         """The first point of the first of `paths` at every point of which a wheel moves the scroll container `sc`
         (None: the page), else None: the node the browser hits there is in this frame, not in `avoid`, and WHEEL_JS
-        finds it outside a focused element that does not hold `target` (None: any focused element), with `sc` as its
-        scroll container (#287)."""
-        t = {"objectId": await self._object(target)} if target else {"value": None}
+        finds it outside a focused element that does not hold `target`, with `sc` as its scroll container (#287)."""
+        t = {"objectId": await self._object(target)}
         for path in paths:
             for x, y in path:
                 node, frame = await self.hit_at(x, y)
