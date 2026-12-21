@@ -1,0 +1,82 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code reviewer (burn-down loop 5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 355 (body and comments)",
+    "gh pr view 433 (title, body, commits, files)",
+    "git diff origin/main...HEAD -- abx/abx/cli.py abx/abx/page.py TELLS.md skills/browser/SKILL.md abx/tests/test_stale_ref.py stealth-check/t_abx.py",
+    "DECISIONS.md (#355 rf2 and rvf1 entries, the r3 ruling)",
+    "abx/abx/page.py (MISSING_WORDS_JS, PRESS_JS, PRESSED_JS, _name, format_snapshot, Tab.send, Tab.eval, Tab.call, Tab.read, Tab.move_to, Tab.press, Tab.name_now, Tab.check_name, Tab.undoes, Tab.ax_name, Tab.click_node)",
+    "abx/abx/cli.py (Ref, target_arg, Run.act, check_ref, ref_name, on_ref, click_ref, cmd_click, cmd_hover, cmd_type, cmd_select)",
+    "stealth-check/www/rerender.html",
+    "evidence/issues/355-redraw-stale-ref/REPORT.md (What changed, Proof, section list)",
+    "evidence/issues/355-redraw-stale-ref/r1-review/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/verdict.json",
+    "evidence/issues/355-redraw-stale-ref/rvf1-verifier/integration.txt (checks 287-294 lines, SUMMARY), screen-state.txt",
+    "evidence/issues/355-redraw-stale-ref/r1-verifier/cost.txt, big-branch.txt, big-main.txt",
+    "evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py, rvf1-verifier/edge_check.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 8f3de803 (HEAD): 1114 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched at 8f3de803: no merge commit since tests commit 4cb0acf3 (origin/main 17418195 is an ancestor); only dab75310 (1 line, CONTRACT.md row) and dc5a8740 (22 lines, test_stale_ref.py) remove test lines, ruled accepted in DECISIONS.md by the r1 and r3 verifiers; every other test commit adds lines only; abx/tests/test_allowlist.py unchanged",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue Done-when (read, not rerun): checks 287-290 PASS in the rvf1 verifier's full run at ad5ddf04 (replace mode refused with no mousedown, reuse mode refused, a new snapshot clicks Product 6, the calendar's old ref refused, 3 of 3 loads each); HEAD 8f3de803 changes only evidence after ad5ddf04",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "full integration run",
+      "result": "not-exercised",
+      "evidence": "not rerun by this review: the code at HEAD 8f3de803 equals ad5ddf04 (git diff ad5ddf04 HEAD touches evidence/ only), whose full run is ../rvf1-verifier/integration.txt: 291 PASS, 0 FAIL, 23 not exercised (screen locked)"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) before this review's Chrome runs: screen-state-latency-branch.txt, screen-state-latency2-main.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R355-r2-1",
+      "severity": "blocking",
+      "lens": "stealth (Severity (d) a new automation tell; (a) main does better on the same reproduction)",
+      "location": "abx/abx/page.py:153-162 (PRESS_JS: `down` runs MISSING_WORDS_JS, page.py:122, in a window capture listener for the trusted pointerdown)",
+      "claim": "abx's press note walks the whole subtree of the ref's node inside the dispatch of the trusted pointerdown, before the page's own handlers below the window: for every element, getComputedStyle for ::before and ::after, innerText, six attributes. The page sees its pointerdown handlers delayed in proportion to the node's size, on abx's clicks only. On a link holding 3000 spans, the page's document capture listener ran 67.00 to 83.70 ms after the event's timeStamp, while the page's own window capture listener, added before abx's, ran 0.30 to 1.60 ms after it: abx's listener took the difference. Main: 0.50 to 1.70 ms at the document. A one-text-node link: 0.80 to 2.10 ms on the branch, 0.50 to 1.80 ms on main. Above 50 ms it is a long task with no page script behind it, in the trusted event itself (Long Tasks and Event Timing report it), the same class as TELLS B14's stall, which TELLS lists as a tell. TELLS.md has no row for it, and DECISIONS.md:5083-5087 (rf2, 'Not a tell') says the listener 'only reads the node'. The pre-press look and check_name run the same walk through callFunctionOn (r1-verifier/cost.txt: 26-28 ms on a 12 000-element node); those are separate tasks, outside the event.",
+      "evidence": "latency2-branch.txt (big: w=0.30-1.60 / d=67.00-83.70 ms, 6 clicks over 3 loads); latency2-main.txt (big: d=0.50-1.70 ms); first run without the window baseline: latency-branch.txt (big 49.20-79.70 ms), latency-main.txt (big 0.30-1.00 ms); page pages/latency.html, run by latency_check.py through r1-coder/run_check.py on CDP 9343, web 8795",
+      "reproduced": true,
+      "fix": "Keep the work inside the event small and fixed in cost. For example, at the look (PRESS_JS, a separate task) keep a cheap fingerprint of the node (its textContent and its own name attributes), have `down` compare only that, and run the walk in the handler only when the fingerprint changed, which is the redraw case. Arm the note only when a press follows (R355-r2-2). Measure again with this page, main against the branch. If the orchestrator keeps the cost, record it in TELLS.md (B14 or a new row) with these numbers, and correct the rf2 'Not a tell' entry in DECISIONS.md."
+    },
+    {
+      "id": "R355-r2-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load); stealth",
+      "location": "abx/abx/page.py:1103-1110 (Tab.click_node: PRESS_JS runs inside the `if` condition, before `if not press: return None`)",
+      "claim": "R355-r1-2 is still open. `hover` arms the press note and never reads it, so the listener stays on the window in the abx world until the next trusted pointerdown. Given R355-r2-1's cost, that next pointerdown runs the walk of the hovered node, even when it is the user's own click or an abx point click. The arming side effect also sits inside an `if` condition next to a walrus, so a reader has to know that PRESS_JS writes `globalThis.abxPress` to follow PRESSED_JS.",
+      "evidence": "page.py:1103 calls PRESS_JS for every act with a name; page.py:1109-1110 returns for hover before top.press; PRESSED_JS (page.py:165-166) is the only reader and the only other place that removes the listener; cost of the walk inside a pointerdown: latency2-branch.txt",
+      "reproduced": false,
+      "fix": "For press=False, look with MISSING_WORDS_JS and arm nothing; bind the PRESS_JS answer to a named local before the `if`."
+    },
+    {
+      "id": "R355-r2-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/355-redraw-stale-ref/REPORT.md:261 (last Checks section is rvf1-coder) and the 'Full integration run' bullet in Proof; PR #433 body, Verification",
+      "claim": "REPORT.md's Checks tables stop at the rvf1 coder; the rvf1 verifier's section is missing. The report and the PR body cite the run at 3521837b (290 PASS, 1 FAIL, a flake) where the rvf1 verifier has a clean run at ad5ddf04 (291 PASS, 0 FAIL).",
+      "evidence": "grep '^### ' REPORT.md lists no rvf1-verifier section; ../rvf1-verifier/integration.txt SUMMARY line",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py and cite ../rvf1-verifier/integration.txt in REPORT.md and the PR body."
+    }
+  ],
+  "summary": "Reviewed the whole diff of PR #433 at 8f3de803 against #355. The code is correct on the paths I traced: a name stored per ref at snapshot time; checks before and after the pacing wait and before input; a look with the pointer on the node; the move back that tells a hover label from a redraw; the note read during the hold; frame refs, select's second click, type's date part. No CDP method is added, the allowlist is unchanged, test-line changes are ruled, and SKILL.md, DESIGN-abx.md and TELLS B14 describe the behaviour. The unit tests assert what users observe (exit message, what was pressed, input count). The Done-when holds in the rvf1 verifier's full run at ad5ddf04, and the code has not changed since. Unit suite at HEAD: 1114 passed. One blocking finding, reproduced main against branch: the press note's pointerdown listener walks the ref's whole subtree inside the trusted event. On a link with 3000 spans it delays the page's own handlers by 67 to 84 ms, against under 2 ms on main. That is a long task in the event, the B14 class TELLS treats as a tell, and neither TELLS.md nor DECISIONS.md records it. A small link shows no difference. Two nits: hover still arms a note it never reads (R355-r1-2), and REPORT.md and the PR body predate the rvf1 verifier's clean run."
+}

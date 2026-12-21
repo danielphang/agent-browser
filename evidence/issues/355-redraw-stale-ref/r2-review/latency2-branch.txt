@@ -1,0 +1,9 @@
+# branch: tree . (HEAD 8f3de803, origin/main 17418195); page logs w (page's window capture listener, before abx's) and d (document capture, after it)
+$ ABX_IT_CDP_PORT=9343 ABX_IT_WEB_PORT=8795 ABX_IT_BASE=$TMPDIR/abx-it-355r2 uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py . evidence/issues/355-redraw-stale-ref/r2-review/latency_check.py:run
+ROW load=0 exits=[0, 0, 0, 0] lat=small:w=0.60/d=0.90,big:w=0.40/d=67.00,small:w=0.40/d=0.80,big:w=0.80/d=83.70
+ROW load=1 exits=[0, 0, 0, 0] lat=small:w=0.80/d=1.50,big:w=0.30/d=79.00,small:w=0.50/d=0.90,big:w=0.30/d=73.30
+ROW load=2 exits=[0, 0, 0, 0] lat=small:w=1.60/d=2.10,big:w=0.40/d=74.50,small:w=0.50/d=0.90,big:w=1.60/d=80.50
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355r2/run-20261221-154901
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-355r2/run-20261221-154901/transcript.txt
+exit 0
