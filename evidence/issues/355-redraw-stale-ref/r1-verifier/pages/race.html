@@ -1,0 +1,61 @@
+<!doctype html><meta charset=utf-8><title>Boots</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} li{margin:6px 0}</style>
+<body>
+<h1>Boots</h1>
+<label><input type=checkbox id=waterproof> Waterproof</label>
+<p id=count>10 results</p>
+<ul id=list></ul>
+<p id=log></p>
+<script>
+// #355 r1 verifier copy of stealth-check/www/rerender.html with ?delay=<ms> for the fake fetch and times (ms after
+// the filter change) of the redraw, the first mousemove and the last mousedown after it.
+// #355: a results list the page redraws in place, with no new page load. Ticking Waterproof shows "Loading…" and,
+// after a 500 ms fake fetch, Products 2, 5, 6, 8 and 9. ?mode=replace replaces every row node; ?mode=reuse keeps the
+// row nodes, rewrites their text and href, and hides the rows left over, so the third row node, which showed
+// Product 3, shows Product 6. The log shows each click as the clicked link's text and hash, or `filter`.
+const DELAY = +(new URLSearchParams(location.search).get("delay") || 500); let redrawn = 0, changed = 0, moved = 0, down = 0;
+const mode = new URLSearchParams(location.search).get("mode") === "reuse" ? "reuse" : "replace";
+const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], WATERPROOF = [2, 5, 6, 8, 9];
+const list = document.getElementById("list"), count = document.getElementById("count");
+const log = document.getElementById("log"), clicks = [];
+const row = n => {
+  const li = document.createElement("li"), a = document.createElement("a");
+  a.href = `#product-${n}`;
+  a.textContent = `Product ${n}`;
+  li.append(a);
+  return li;
+};
+const show = items => {
+  if (mode === "reuse" && list.children.length) {
+    [...list.children].forEach((li, i) => {
+      const a = li.firstChild, n = items[i];
+      li.hidden = n === undefined;
+      if (n !== undefined) {
+        a.href = `#product-${n}`;
+        a.textContent = `Product ${n}`;
+      }
+    });
+  } else {
+    list.replaceChildren(...items.map(row));
+  }
+  count.textContent = `${items.length} results`;
+};
+const write = () => { log.textContent = `mode=${mode} delay=${DELAY} redrawn=${redrawn ? Math.round(redrawn - changed) : "no"} firstmove=${moved ? Math.round(moved - changed) : "no"} down=${down ? Math.round(down - changed) : "no"} clicks=${clicks.join(",")} end`; };
+document.getElementById("waterproof").addEventListener("change", e => {
+  count.textContent = "Loading…"; changed = performance.now(); moved = down = 0;
+  const items = e.target.checked ? WATERPROOF : ALL;
+  setTimeout(() => { redrawn = performance.now(); show(items); write(); }, DELAY);
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest("a");
+  if (a) clicks.push(`${a.textContent}${new URL(a.href).hash}@${Math.round(performance.now() - changed)}`);
+  else if (e.target.id === "waterproof") clicks.push("filter");
+  write();
+}, true);
+document.addEventListener("mousemove", () => { if (changed && !moved) moved = performance.now(); }, true);
+document.addEventListener("mousedown", () => { if (changed) down = performance.now(); }, true);
+show(ALL);
+write();
+</script>
+
+</body>

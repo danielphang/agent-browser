@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>Edges</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:16px;counter-reset:st} p{margin:6px 0}
+.cnt::after{content:" (" attr(data-n) ")"} .num::before{counter-increment:st;content:counter(st) ". "}
+.pl::after{content:"s"}
+</style>
+<body>
+<h1>Edges</h1>
+<!-- #355 r1 verifier: controls whose names never change, named in ways the r1 coder's scratch page did not cover.
+     Each click is logged. -->
+<form onsubmit="return false">
+<p><input id=s1 type=submit title="Send the form"></p>
+<p><input id=s2 type=reset title="Clear all fields"></p>
+<p><label for=s18>Send now</label> <input id=s18 type=submit title="Posts it"></p>
+<p><input id=s12 type=image title="Find" width=16 height=16 src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></p>
+</form>
+<p><a id=s4 href="#size">Size<img alt="XL" width=16 height=16 src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></a></p>
+<p><button id=s5 class=cnt data-n="3">Cart</button></p>
+<p><button id=s6 class=num>Shipping</button></p>
+<p><a id=s15 href="#items" class=pl>Item</a></p>
+<p><x-int id=s8 tabindex=0>&#9654; 2:31</x-int></p>
+<p><span id=lb9>Delete row</span> <button id=s9>x</button></p>
+<p><a id=s11 href="#long"></a></p>
+<p><button id=s21>Following</button></p>
+<p><span id=lbl20>Quantity</span> <input id=s20 value="2" aria-labelledby="lbl20 s20"></p>
+<p><select id=s7><option>Economy</option><option>Business</option><option>First</option></select></p>
+<p><input id=s30 type=file></p>
+<p id=log>clicks= end</p>
+<script>
+customElements.define("x-int", class extends HTMLElement {
+  constructor() { super(); const i = this.attachInternals(); i.role = "button"; i.ariaLabel = "Play video"; }
+});
+document.getElementById("s9").ariaLabelledByElements = [document.getElementById("lb9")];
+const words = Array.from({length: 700}, (_, i) => `word${i}`).join(" ");
+document.getElementById("s11").textContent = `Long ${words} end`;
+const f = document.getElementById("s21");
+f.addEventListener("mouseenter", () => { f.textContent = "Unfollow"; });
+f.addEventListener("mouseleave", () => { f.textContent = "Following"; });
+const clicks = [], log = document.getElementById("log");
+document.addEventListener("click", e => {
+  const el = e.target.closest("[id^=s]");
+  if (el) clicks.push(el.id);
+  log.textContent = `clicks=${clicks.join(",")} end`;
+}, true);
+</script>
+</body>

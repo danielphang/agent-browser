@@ -4965,3 +4965,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   any input, and `DOM.describeNode`, on a mismatch only, are on the allowlist. TELLS B13 lists the new
   `DOM.describeNode` use.
 - **Undo.** Revert the #355 squash commit.
+
+## Ruling: the #355 coder's changed line in abx/tests/CONTRACT.md (2026-12-21, #355, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 4cb0acf3, commit dab75310 changes one line of `abx/tests/CONTRACT.md`, the
+  `format_snapshot` row: the signature gains `names: dict | None = None`, and the row gains one sentence on what
+  `names` gets. The same commit adds two lines to `abx/tests/test_snapshot.py` and removes none. No other test line
+  is removed or changed, `stealth-check/t_abx.py` is unchanged, and the branch has no merge commit
+  (`evidence/issues/355-redraw-stale-ref/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The row keeps every earlier word of the contract; the change only adds the new keyword
+  argument, which defaults to None, so every existing caller and assertion holds. The unit suite passes 1086 at
+  e7fb0ed4 (`r1-verifier/unit.txt`). The two lines added to `test_snapshot.py` need no ruling (added lines only);
+  they pop `names` before the unchanged equality line, which still compares every other key of the state.
+- **Undo.** Revert the CONTRACT.md hunk of dab75310.
