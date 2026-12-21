@@ -4894,3 +4894,13 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   and `stealth-check/www/absoverlay.html` (`rf2-coder/tests-diff.txt`). At 01820676 the unit test fails and check 282
   scrolls the page 600 px and the modal 0 for all three kinds (`rf2-coder/red.txt`, `integration-red.txt`).
 - **Undo.** Revert the rf2 fix commit (86b558bb); the unit test and check 282 fail again.
+
+## #327 gatekeeper: PR #427 back to draft at the loop cap (2026-12-20, burn-down loop 5, gatekeeper)
+- **What.** The r3 verifier's gate is `fail` with one `blocking` finding, V327R3-1: on an absolute overlay 1 px or 48 px
+  below the top with no `aria-modal`, the branch scrolls the page behind and main scrolls the modal, 3 of 3 runs each
+  (`evidence/issues/327-plain-scroll-wheel-point/r3-verifier/compare.txt`). The verify loop is at its cap, so the merge
+  rule fails. PR #427 goes back to draft with `POSTMORTEM.md`, and #327 stays open.
+- **Decided without the user: the fullwrap proposal is not a new issue.** The r3 verifier proposed an issue for a page
+  inside a full-page absolute wrapper, where a big inner panel still takes the wheel (case FW). That residual exists only
+  on this unmerged branch, and on main it is #327's symptom 1, so it goes into the #327 comment for the next attempt.
+- **Undo.** Mark PR #427 ready again, or file the fullwrap text from the #327 comment as its own issue.

@@ -1,0 +1,20 @@
+# gatekeeper, loop 5: python3 dev-skills/devel-workflow/scripts/gate.py on every verdict.json under evidence/issues/327-plain-scroll-wheel-point (head 0cf9d78e)
+== r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== r1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression run, same pages, Chrome and profile, 3 runs per case: the branch does worse than main on 4 of 9 cases (quirks.html and shadowmodal.html?dialog exit 1 where main scrolls; shadowmodal.html?aria and overlay.html scroll the page behind where main scrolls the modal); equal on longform, panes, footpanel, tall.png, long.txt, doc.pdf and the coder's three light-DOM modal pages"], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 4, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit=20
+== r2-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": ["main (ea107988) vs branch (64e15ba3) regression run, same Chrome, pages and profile, 25 layouts x 3 runs: the r1 findings' pages (quirks, shadowmodal aria and dialog, overlay, footpanel), the r1 coder's modal pages, pseudo.html, the six overlaid.html kinds and dockpanel.html end as on main or better, except shadowmodal.html?aria run 2 (main's own random point, diag-points.txt); the branch does worse than main on absmodal.html?kind=aria and ?kind=plain, 3 of 3 each (V327R2-1)"], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== r3-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": ["main (995b2111, the same abx tree as ea107988) vs branch (3f04b0bc), headless, same Chrome, pages and profile, 3 fresh loads per case: the rf2 coder's 25 layouts (V327R2-1's absmodal.html both kinds and absoverlay.html three kinds now modal=600 page=0 3 of 3, as main) end as main or better, every scroll exit 0, wall times overlap; the branch does worse than main on partoverlay.html?kind=plain with the absolute overlay 1 px or 48 px below the top, 3 of 3 each (V327R3-1)"], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+== rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave after verify r1; folder rf1-coder)", "failed_checks": [], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== rf2-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave after verify r2; folder rf2-coder)", "failed_checks": [], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== reviewer: no verdict (no reviewer round ran)

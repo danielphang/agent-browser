@@ -1,5 +1,13 @@
 # #327 report: a plain `abx scroll` wheels from a point where the page itself scrolls
 
+## Outcome: not merged
+The verify loop reached its cap of 3 rounds with one `blocking` finding open, V327R3-1, so the merge rule fails and
+PR #427 goes back to draft. On an absolute overlay with no `aria-modal` that leaves 1 px or 48 px of page uncovered at
+the top, main's point scrolls the modal 600 px and the branch scrolls the page behind it 600 px, 3 of 3 runs each, and
+`scroll` prints `ok` (`r3-verifier/compare.txt`, `repro-po-main.txt`, `repro-po-branch.txt`). Each of the three
+verifier rounds found new overlay layouts where the branch did worse than main. `POSTMORTEM.md` covers why and what the
+next attempt should do. No reviewer round ran, and `origin/main` was not merged into the branch.
+
 ## What changed
 - `abx scroll` with no kept hover point used to move to a random point in the viewport's central half and wheel there.
   `Tab.page_wheel_point` (`abx/abx/page.py`) keeps that point when a wheel there scrolls the page itself, else takes
@@ -24,44 +32,49 @@
 - Docs: `skills/browser/SKILL.md` (the `scroll` command, the lazy-list recipe), `DESIGN-abx.md`, `TELLS.md` C7,
   `DECISIONS.md`.
 
-## Proof it works
+## Proof it works (the issue's Done-when)
 - Panel at the top of a long page (bigpanel.html), `scroll down 3000`, 3 fresh loads: main gives panel=3000 page=0
-  each time, in the integration Chrome (`r1-coder/integration-red.txt`) and headless (`rf2-coder/repro-main.txt`). The
-  branch gives page=3000 panel=0 each time (`rf2-coder/integration.txt`, `repro-branch.txt`).
+  each time, in the integration Chrome (`r1-coder/integration-red.txt`) and headless (`r3-verifier/repro-main.txt`).
+  The branch at 3f04b0bc gives page=3000 panel=0 each time (`r3-verifier/compare.txt`).
 - Focused number field mid-page (midfield.html), `type 12` then `scroll down 600`, 3 fresh loads: main steps the
-  field (to 6, 6 and 5 headless, `rf2-coder/repro-main.txt`). The branch keeps 12 and scrolls the page 600 px each time.
-- The first verifier round found four layouts where the branch did worse than main and one where it paid about 0.5 s
-  for nothing (`r1-verifier/verdict.json`). The second found one more: a modal in an overlay with `position:absolute`
-  over a page with no scroll lock, where the branch scrolled the page behind and main scrolled the modal
-  (`r2-verifier/compare.txt`). The same happens with an `aria-modal` dialog and no overlay: at 01820676 the page
-  scrolled in 15 of 15 runs of these five modal kinds (`rf2-coder/repro-r2head.txt`). After the second fix wave, 25
-  layouts, 3 runs each, end as on main or better, every scroll exiting 0: modals in the page and in shadow roots, in a
-  fixed box, in an absolute overlay and with no overlay, a quirks page, a `::before` box under the central half, a
-  fixed dock, and the r1 coder's modal pages (`rf2-coder/compare.txt`). Scroll wall times overlap main's (median
-  1.71 s on main, 1.78 s on the branch, 600 px cases), and over a modal a scroll now makes 1 hit test
-  (`rf2-coder/count-hits.txt`).
-- Unit: 1052 tests pass at the fix (`rf2-coder/unit.txt`). t_abx.py: 280 PASS, 0 FAIL at 86b558bb, so none of main's
-  278 checks fails on the branch (`rf2-coder/integration.txt`). The new unit test and check 282 fail at the code before
-  the second fix wave (`rf2-coder/red.txt`, `integration-red.txt`).
+  field (to 7, 7 and 6 headless). The branch keeps 12 and scrolls the page 600 px each time (`r3-verifier/compare.txt`).
+- Unit: 1052 tests pass at 3f04b0bc (`r3-verifier/unit.txt`). t_abx.py, lane A, full run at 3f04b0bc: 280 PASS,
+  0 FAIL, 12 not exercised on the locked screen; checks 278 to 282 pass (`r3-verifier/integration.txt`).
+- Tests untouched: since the tests commit edb991b6 the branch adds 87 test lines and removes or changes none, with no
+  merge commits, so no ruling is due (`tests-diff-gatekeeper.txt`).
+
+## What fails
+- V327R3-1 (`blocking`, Severity a), the main-vs-branch regression run: partoverlay.html?kind=plain with the overlay
+  1 px or 48 px below the top. The modal test in `WHEEL_JS` needs a fixed or absolute box that covers the whole
+  viewport, so this overlay misses it and a grid point right of the dialog passes as page content
+  (`r3-verifier/verdict.json`, page `r3-verifier/www-extra/partoverlay.html`). The `aria-modal` kind of the same layout
+  matches main.
+- The two earlier rounds failed the same check on other overlay layouts: r1 on a quirks page, shadow-root modals and an
+  overlay with no `aria-modal` (`r1-verifier/verdict.json`), r2 on a modal in an absolute overlay
+  (`r2-verifier/compare.txt`). The fix waves closed those (`rf2-coder/compare.txt`, `r3-verifier/compare.txt`).
 
 ## Unproven or not exercised
 - The screen was locked for every integration run, so the focus and frontmost checks are not exercised
-  (`rf2-coder/screen-state.txt`). The change sends the same input kinds as before: one pointer move, then the wheel
+  (`r3-verifier/screen-state.txt`). The change sends the same input kinds as before: one pointer move, then the wheel
   (`rf2-coder/tells.txt`).
+- A page whose content sits in a full-page absolute wrapper (fullwrap.html) still lets a big inner panel take the
+  wheel: panel=3000 on the branch 3 of 3, on main 2 of 3 (`r3-verifier/compare.txt`, case FW). That is #327's
+  symptom 1 on that layout, no worse than main.
 - A scroll box above or below the viewport that a long wheel carries under the pointer is not hit-tested. An
-  out-of-process iframe is judged as page content, as for far acts (#287). A page whose content sits in an absolute
-  box that covers the viewport keeps main's central point. An overlay that leaves part of the viewport uncovered, with
-  no `aria-modal` and in no fixed box, is judged as page content. All unmeasured.
-- Main already throws on a pseudo-element hit in a click's cover test: `click` on a button filled by its own
-  `::before` exits 1 (`rf1-coder/pseudo-other-main.txt`, open issue #124). This branch leaves that path as it is.
+  out-of-process iframe is judged as page content, as for far acts (#287). Both unmeasured.
+- `git merge-tree` reports a conflict between this branch and origin/main 995b2111 (#361 also adds t_abx.py checks
+  278 to 281, `r3-verifier/verdict.json` summary).
+
+## Deferred
+Nothing is deferred to a follow-up issue: the PR is not merged, and #327 stays open with V327R3-1 and the fullwrap
+case in its comment. V327R3-2 (`nit`, the rf2 diagnostic's `%26` URLs) stays in this folder.
 
 ## Decisions made without you
-Recorded in `DECISIONS.md` under the three #327 sections. Round 1: the central point first, the focused element judged
-by its box, samples 40 px apart, the gate for pages a wheel cannot scroll, and the tests commit rewritten twice before
-any push. First fix wave: the modal query replaced by the fixed-box test, no room on a page with no
-`scrollingElement`, and the `WHEEL_JS` change that also stops main's far clicks from throwing on a `::before` hit
-(`rf1-coder/farclick-main.txt`, `farclick-branch.txt`). Second fix wave: the modal test (an `aria-modal` element, or a
-fixed or absolute box that covers the viewport, measured against `visualViewport`).
+- Branch rounds: recorded in `DECISIONS.md` under the three #327 sections (the central point first, the focused
+  element judged by its box, samples 40 px apart, the gate for pages a wheel cannot scroll, the fixed-box and modal
+  tests, the `WHEEL_JS` change for `::before` hits).
+- Gatekeeper: PR #427 back to draft with `POSTMORTEM.md`, and the fullwrap proposal kept on #327 instead of a new
+  issue, since it only exists on this unmerged branch (`DECISIONS.md`, #327 gatekeeper section).
 
 ## Checks
 ### r1-coder — coder round 1
@@ -149,3 +162,19 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave
 | tests untouched: no merge commits; since the issue's tests commit edb991b6 the branch's commits add 87 lines to abx/tests and t_abx.py and remove or change 0 (b6d1c9a1 and 2c91eeae); the fix commit touches no test; no DECISIONS.md ruling due | pass | `rf2-coder/tests-diff.txt` |
 | no new automation tell: the fix diff adds no CDP method name and no input event; test_allowlist.py passes; the probe counts no scroll without a wheel in integration.txt | pass | `rf2-coder/tells.txt` |
 | focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender) | not-exercised | screen locked (com.apple.loginwindow) for every integration run: screen-state.txt, screen-state-red.txt; the 12 NOT-EXERCISED lines in integration.txt |
+
+### r3-verifier — verifier round 3
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": ["main (995b2111, the same abx tree as ea107988) vs branch (3f04b0bc), headless, same Chrome, pages and profile, 3 fresh loads per case: the rf2 coder's 25 layouts (V327R2-1's absmodal.html both kinds and absoverlay.html three kinds now modal=600 page=0 3 of 3, as main) end as main or better, every scroll exit 0, wall times overlap; the branch does worse than main on partoverlay.html?kind=plain with the absolute overlay 1 px or 48 px below the top, 3 of 3 each (V327R3-1)"], "not_exercised": ["focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at the head 3f04b0bc: 1052 passed, exit 0 | pass | `r3-verifier/unit.txt` |
+| integration run, lane A (9335/8771), full t_abx.py at 3f04b0bc: 280 PASS, 0 FAIL, 12 not exercised (locked screen), exit 0; #327's checks 278-282, 'scroll command: wheel steps' and 'probe: no scroll without wheel (C7/C11)' PASS; load 5.63 5.69 4.75 | pass | `r3-verifier/integration.txt` |
+| tests untouched: no merge commits on the branch; since the tests commit edb991b6 the branch's own commits add 87 lines to abx/tests and t_abx.py and remove or change 0 (b6d1c9a1, 2c91eeae); no DECISIONS.md ruling due | pass | `r3-verifier/tests-diff.txt` |
+| issue's proof (Done-when), headless Chrome 159, 3 fresh loads each: bigpanel.html `scroll down 3000` gives panel=0 page=3000 on the branch (main: panel=3000 page=0, 3 of 3); midfield.html `type 12` then `scroll down 600` gives guests=12 page=600 (main: guests 7, 7, 6); longform.html and panes.html as main; integration checks 278 and 279 PASS | pass | `r3-verifier/compare.txt` |
+| main (995b2111, the same abx tree as ea107988) vs branch (3f04b0bc), headless, same Chrome, pages and profile, 3 fresh loads per case: the rf2 coder's 25 layouts (V327R2-1's absmodal.html both kinds and absoverlay.html three kinds now modal=600 page=0 3 of 3, as main) end as main or better, every scroll exit 0, wall times overlap; the branch does worse than main on partoverlay.html?kind=plain with the absolute overlay 1 px or 48 px below the top, 3 of 3 each (V327R3-1) | fail | `r3-verifier/compare.txt` |
+| focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender) | not-exercised | screen locked (com.apple.loginwindow) for the integration run: screen-state.txt; the 12 NOT-EXERCISED lines in integration.txt |
+
+Findings:
+- **V327R3-1** (blocking) The rf2 fix closes V327R2-1 only for an overlay that covers the whole viewport. Move absoverlay.html's plain overlay (no aria-modal, position:absolute, no scroll lock) down by 1 px or 48 px and shorten it by the same amount (partoverlay.html, the layout DECISIONS.md's rf2 entry names as unmeasured). Main's central point lands on the modal's box and scrolls it 600 px, 3 of 3 for each offset. On the branch the overlay misses the cover test, so the 0.9 grid column (x 1013-1073, right of the box) passes as page content; `scroll down 600` prints ok, exits 0 and scrolls the page behind 600 px with modal=0, carrying the dialog off screen, 3 of 3 for each offset (Severity a). The aria-modal kind of the same layout matches main (modal=600, 3 of 3) because main's point lies in the dialog. — compare.txt (PO-plain-1, PO-plain-48 from repro-po-main.txt, repro-po-branch.txt; pointer lines there); page www-extra/partoverlay.html; repro.sh, up.sh

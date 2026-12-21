@@ -1,0 +1,6 @@
+# gatekeeper test-change check at 0cf9d78e; tests commit edb991b6
+$ git log --merges --oneline edb991b6..HEAD
+(no merge commits)
+$ git log -p --first-parent --no-merges edb991b6..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) '
+added lines: 87
+removed/changed lines: 0
