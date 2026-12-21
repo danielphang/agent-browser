@@ -746,9 +746,10 @@ ALL_CHECKS = [
     "(scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe counts no scroll "
     "without a wheel (#357)",
     "tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints `new "
-    "tab:` with that deal's tabsdetail.html, `wait --text \"per night\"` and `snapshot` read the price and rating the "
-    "deal shows (one draws its price 5 s after load, one first redirects with location.replace), and `back` prints "
-    "`closed tab:` and then url= of tabsjourney.html, 2 of 2 fresh loads (#361)",
+    "tab:` with that deal's tabsdetail.html URL (for the deal that redirects, the URL it lands on), `wait --text "
+    "\"per night\"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s after load, one "
+    "first redirects with location.replace), and `back` prints `closed tab:` with the same URL and then url= of "
+    "tabsjourney.html, 2 of 2 fresh loads (#361)",
     "tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the next "
     "chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page before it, the "
     "last chain.html?n=1; `abx tabs` after each of them lists the chain, 2 to 5 tabs and back to 1, the last one "
@@ -2505,10 +2506,9 @@ def check_tabs_journey():
         runs.append({"open": o.code, "start": start, "deals": read})
 
     def deal_ok(start, k, d):
-        page = f"{BASE}/tabsdetail.html?id={k + 1}"
-        return (d["exits"] == [0] * 5 and (d["new tab"] or "").startswith(f"new tab: {page}") and d["read"] == deals[k]
-                and len(d["back"]) == 2 and d["back"][0].startswith(f"closed tab: {page}")
-                and d["back"][1].startswith(f"url={start} "))
+        page = f"{BASE}/tabsdetail.html?" + ("id=1", "id=2", "id=3&r=1")[k]
+        return d == {"exits": [0] * 5, "new tab": f"new tab: {page}", "read": deals[k],
+                     "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
     check(ALL_CHECKS[278], all(r["open"] == 0 and all(deal_ok(r["start"], k, d) for k, d in enumerate(r["deals"]))
                                for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
 
