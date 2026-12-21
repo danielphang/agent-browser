@@ -1,0 +1,11 @@
+# rf2 red: the new tests at the head's abx (code df72521a), before the fix
+$ cd abx && uv run pytest -q
+E         + None
+
+tests/test_stale_ref.py:619: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[hover]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it[type]
+3 failed, 1100 passed in 200.50s (0:03:20)
+exit 1

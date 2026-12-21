@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><title>Boots</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} li{margin:6px 0}</style>
+<body>
+<h1>Boots</h1>
+<p id=count>10 results</p>
+<ul id=list></ul>
+<p id=log></p>
+<script>
+// #355 r2 verifier, V355-r2-2, on every load: the list keeps its row nodes and rewrites them, as rerender.html
+// ?mode=reuse does, in a timer task that is already due when the pointer comes over the third row's link (the page's
+// document-level mouseover listener sets it, before any listener on the link runs). The third row then shows
+// Product 6 for good; nothing undoes it when the pointer leaves. The log shows each click as the clicked link's text
+// and hash.
+const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], WATERPROOF = [2, 5, 6, 8, 9];
+const list = document.getElementById("list"), count = document.getElementById("count");
+const log = document.getElementById("log"), clicks = [];
+let redrawn = false;
+const row = n => {
+  const li = document.createElement("li"), a = document.createElement("a");
+  a.href = `#product-${n}`;
+  a.textContent = `Product ${n}`;
+  li.append(a);
+  return li;
+};
+const show = items => {
+  [...list.children].forEach((li, i) => {
+    const a = li.firstChild, n = items[i];
+    li.hidden = n === undefined;
+    if (n !== undefined) {
+      a.href = `#product-${n}`;
+      a.textContent = `Product ${n}`;
+    }
+  });
+  count.textContent = `${items.length} results`;
+};
+const write = () => { log.textContent = `redrawn=${redrawn} clicks=${clicks.join(",")} end`; };
+document.addEventListener("mouseover", e => {
+  if (!redrawn && e.target === list.children[2].firstChild) {
+    redrawn = true;
+    setTimeout(() => { show(WATERPROOF); write(); }, 0);
+  }
+}, true);
+document.addEventListener("click", e => {
+  const a = e.target.closest("a");
+  if (a) clicks.push(`${a.textContent}${new URL(a.href).hash}`);
+  write();
+}, true);
+list.replaceChildren(...ALL.map(row));
+write();
+</script>
+<script src=probe.js></script>
+</body>

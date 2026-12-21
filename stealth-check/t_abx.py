@@ -778,6 +778,13 @@ ALL_CHECKS = [
     "redraw: on calendar.html, after Next month, `click` on the ref the snapshot before Next gave `Choose Monday, "
     "January 18th, 2027` (its node now shows February 22nd) is refused, or picks 2027-01-18, 3 of 3 fresh loads (#358, "
     "#355)",
+    "redraw: on follow.html, `click` on each of six buttons that read \"Unfollow <name>\" while the pointer is on them "
+    "(\"Following <name>\" in the snapshot), relabelled in the pointer's own event, after a zero timer, a MessageChannel "
+    "message, an animation frame or a 50 ms timer, or by the hover of the card around it, exits 0 and the page logs the "
+    "click on that button (#355)",
+    "redraw: on arrival.html, whose list rewrites the old ref's row to show Product 6 in a task already due when the "
+    "pointer comes over it, `click` on the old ref of Product 3 exits 1 `stale ref`, the probe sees no mousedown during "
+    "it and the page logs no click, 3 of 3 fresh loads (#355)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2182,6 +2189,36 @@ def check_redraw():
         r["click"][0] == 1 and "stale ref" in r["click"][1] and r["page"] == ("", "", "field,next")
         or r["click"][0] == 0 and r["page"] and r["page"][0] == "2027-01-18") for r in cal),
           f"runs={cal}", "#358 finding C358-1; #355 redraw")
+
+
+def check_redraw_pointer():
+    """#355 r2: a ref's node that changes as the pointer comes over it. follow.html shows six buttons "Following
+    <name>" that read "Unfollow <name>" while the pointer is on them and "Following <name>" again once it leaves, each
+    relabelled at another time after the pointer comes, the last by the hover of the card around it. Its log names each
+    clicked button: `clicks=b-sync,b-t0 end`. arrival.html keeps its row nodes and rewrites them, so the third row
+    shows Product 6, in a task already due when the pointer comes over that row's link; nothing undoes it."""
+    abx("open", f"{BASE}/follow.html?tag=follow")
+    s = abx("snapshot")
+    follow = []
+    for who in ["Ada", "Ben", "Cy", "Dee", "Eve", "Fay"]:
+        c = abx("click", ref(s.out, "button", f"Following {who}") or "e0")
+        follow.append((who, c.code, c.line1))
+    m = re.search(r"clicks=(.*?) end", abx("text").out)
+    log = m and m[1]
+    check(ALL_CHECKS[291], [c[1] for c in follow] == [0] * 6 and log == "b-sync,b-t0,b-mc,b-raf,b-t50,b-card",
+          f"clicks={follow} log={log}", "#355 r2 V355-r2-1")
+    runs = []
+    for i in range(3):
+        abx("open", f"{BASE}/arrival.html?tag=arrival{i}")
+        s = abx("snapshot")
+        old = ref(s.out, "link", "Product 3")
+        c = abx("click", old or "e0")
+        m = re.search(r"redrawn=(\S*) clicks=(.*?) end", abx("text").out)
+        runs.append({"old": old, "c": c, "page": m and m.groups()})
+    for r in runs:
+        r["click"], r["downs"] = (r["c"].code, r["c"].line1), [d["el"] for d in clicks_in(r.pop("c"))]
+    check(ALL_CHECKS[292], all(r["old"] and r["click"][0] == 1 and "stale ref" in r["click"][1] and r["downs"] == []
+                               and r["page"] == ("true", "") for r in runs), f"runs={runs}", "#355 r2 V355-r2-2")
 
 
 def check_wizard():
@@ -4148,6 +4185,7 @@ def run_checks():
     check_shortcuts()
     check_calendar()
     check_redraw()
+    check_redraw_pointer()
     check_wizard()
     check_shop()
     check_autocomplete()

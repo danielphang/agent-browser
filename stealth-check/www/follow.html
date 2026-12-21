@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><title>Follow buttons</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} p{margin:22px 0} .card{border:1px solid #888;padding:18px;width:320px}</style>
+<body>
+<h1>People</h1>
+<!-- #355 r2 verifier (V355-r2-1): buttons that read "Unfollow <x>" while the pointer is on them ("Following <x>"
+     in the snapshot), relabelled at different times after the pointer comes. A person clicking any of them presses
+     that button. The log names each clicked button. -->
+<p><button id=b-sync>Following Ada</button> (mouseenter, same task)</p>
+<p><button id=b-t0>Following Ben</button> (mouseenter, then setTimeout 0)</p>
+<p><button id=b-mc>Following Cy</button> (mouseenter, then a MessageChannel task, as React 18 renders a hover update)</p>
+<p><button id=b-raf>Following Dee</button> (mouseenter, then requestAnimationFrame)</p>
+<p><button id=b-t50>Following Eve</button> (mouseenter, then setTimeout 50 ms)</p>
+<div class=card id=card><p><button id=b-card>Following Fay</button></p>(the card's mouseenter relabels its button)</div>
+<p id=log>clicks= end</p>
+<script>
+const relabel = (b, on) => { b.textContent = (on ? "Unfollow " : "Following ") + b.textContent.split(" ")[1]; };
+const later = {
+  "b-sync": f => f(),
+  "b-t0": f => setTimeout(f, 0),
+  "b-mc": f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); },
+  "b-raf": f => requestAnimationFrame(f),
+  "b-t50": f => setTimeout(f, 50),
+};
+for (const [id, when] of Object.entries(later)) {
+  const b = document.getElementById(id);
+  b.addEventListener("mouseenter", () => when(() => relabel(b, true)));
+  b.addEventListener("mouseleave", () => when(() => relabel(b, false)));
+}
+const card = document.getElementById("card"), cb = document.getElementById("b-card");
+card.addEventListener("mouseenter", () => relabel(cb, true));
+card.addEventListener("mouseleave", () => relabel(cb, false));
+const clicks = [], log = document.getElementById("log");
+document.addEventListener("click", e => {
+  const el = e.target.closest("button");
+  if (el) clicks.push(el.id);
+  log.textContent = `clicks=${clicks.join(",")} end`;
+}, true);
+</script>
+<script src=probe.js></script>
+</body>

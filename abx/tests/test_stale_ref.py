@@ -569,3 +569,52 @@ def test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer(monkeypa
     assert err is None, err
     assert fake.page.name(button) == "Unfollow", "the pointer reached the button"
     assert fake.pressed == ([] if argv[0] == "hover" else ["Unfollow"])
+
+
+class Hovering(FakeChrome):
+    """The page shows the button named `name` as `label` while the pointer is in `area` ((x, y) -> bool: the button,
+    or a card around it) and as `name` again once the pointer leaves, as a "Following" button reads "Unfollow" under
+    the pointer (#355 r2 verifier, V355-r2-1)."""
+
+    def __init__(self, name, label, area):
+        super().__init__()
+        self.name, self.label, self.area = name, label, area
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        answer = await super().send(method, params, session_id=session_id, timeout=timeout)
+        if mouse_moved(method, params or {}):
+            shown = self.label if self.area(params["x"], params["y"]) else self.name
+            self.page.controls = [(r, shown if n in (self.name, self.label) else n, b) for r, n, b in self.page.controls]
+        return answer
+
+
+@pytest.mark.parametrize("argv", [["click", "{}"], ["hover", "{}"]], ids=lambda a: a[0])
+def test_ref_acts_on_a_button_whose_card_relabels_it_while_the_pointer_is_in_the_card(monkeypatch, tmp_path, argv):
+    """The card around a "Following" button shows it as "Unfollow" from the moment the pointer comes into the card,
+    before the pointer reaches the button, until it leaves the card. The button is the node the snapshot named: it is
+    pressed (main presses it too)."""
+    fake = Hovering("Following", "Unfollow", lambda x, y: 0 <= x < 240 and 40 <= y < 100)
+    fake.page = Document(LIST, [("heading", "People you follow"), ("button", "Following")], Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Following")
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert err is None, err
+    assert fake.page.name(int(old[1:])) == "Unfollow", "the pointer is on the button"
+    assert fake.pressed == ([] if argv[0] == "hover" else ["Unfollow"])
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_pointer_comes_over_it(monkeypatch, tmp_path, argv):
+    """#355 r2 verifier V355-r2-2: the list redraws in place in a page task that runs as the pointer comes over the old
+    ref's node, which then shows "Cancel 10:30 AM" wherever the pointer goes. Nothing is pressed."""
+    def over_the_row(method, params):
+        return mouse_moved(method, params) and fake.page.at(params["x"], params["y"]) == row
+
+    fake = Redrawing(over_the_row, lambda: redraw(fake.page, LATER))
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    row = int(old[1:])
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert str(err) == f'stale ref, run snapshot ({old} no longer shows "Cancel 9:20 AM")'
+    assert fake.pressed == []
