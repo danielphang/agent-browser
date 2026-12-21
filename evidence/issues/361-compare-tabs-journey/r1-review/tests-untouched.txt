@@ -1,0 +1,11 @@
+$ git rev-parse HEAD
+48877906e6ffe3ef30a00070fe209347b685dcdf
+$ git diff 1860a8c9 HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log --merges --oneline origin/main..HEAD | wc -l
+       0
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py   (added, removed, path)
+104	0	stealth-check/t_abx.py
+$ git diff --stat origin/main...HEAD -- abx | tail -1   (empty = no abx file changes)
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md | grep -c "^+.*\(Page\|Runtime\|Input\|Target\|DOM\|Network\|Emulation\)\.[a-z]"
+0
