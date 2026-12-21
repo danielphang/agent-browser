@@ -1,0 +1,63 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "inputs_read": [
+    "gh issue view 327 --json title,body,comments",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/327-plain-scroll-wheel-point/INTENT.md",
+    "evidence/issues/327-plain-scroll-wheel-point/r1-verifier/verdict.json, repro.sh, up.sh, diag_backdrop.py, www-extra/shadowmodal.html",
+    "evidence/issues/327-plain-scroll-wheel-point/rf1-coder/verdict.json, repro.sh, up.sh, compare.txt",
+    "evidence/issues/327-plain-scroll-wheel-point/r1-coder/www-extra/modal.html",
+    "git diff 5842846b 64e15ba3 (abx/abx/page.py, stealth-check/t_abx.py, stealth-check/www/overlaid.html, DECISIONS.md, DESIGN-abx.md, TELLS.md)",
+    "abx/abx/page.py (SCROLL_BOX_JS, SCROLLER_JS, OFF_PANE_JS, WHEEL_JS, PAGE_ROOM_JS, page_wheel_point, _wheel_point and its callers)",
+    "abx/abx/human.py (initial_pointer)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at the head 64e15ba3: 1051 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration run, lane A (9335/8771), full t_abx.py at the head 64e15ba3: 279 PASS, 0 FAIL, 12 not exercised (locked screen), exit 0; #327's four checks (bigpanel, midfield, overlaid/quirks/pseudo layouts, dockpanel) PASS; scroll command: wheel steps and probe: no scroll without wheel (C7/C11) PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests untouched: since the tests commit edb991b6 the branch's own commits change abx/tests and t_abx.py only in b6d1c9a1, 38 lines added and 0 removed or changed; no merge commits; no DECISIONS.md ruling due",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue's proof, headless Chrome 159, 3 fresh loads each: bigpanel.html `scroll down 3000` gives panel=0 page=3000 on the branch (main: panel=3000 page=0); midfield.html `type 12` then `scroll down 600` gives guests=12 page=600 on the branch (main: guests 6, 6, 7 and page 175, 102, 280)",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "main (ea107988) vs branch (64e15ba3) regression run, same Chrome, pages and profile, 25 layouts x 3 runs: the r1 findings' pages (quirks, shadowmodal aria and dialog, overlay, footpanel), the r1 coder's modal pages, pseudo.html, the six overlaid.html kinds and dockpanel.html end as on main or better, except shadowmodal.html?aria run 2 (main's own random point, diag-points.txt); the branch does worse than main on absmodal.html?kind=aria and ?kind=plain, 3 of 3 each (V327R2-1)",
+      "result": "fail",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "focus and frontmost checks (launch, focus steal, new-tab focus restore, tabs, prerender)",
+      "result": "not-exercised",
+      "evidence": "screen locked (com.apple.loginwindow) for the integration run: screen-state.txt; the 12 NOT-EXERCISED lines in integration.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V327R2-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py PAGE_ROOM_JS (the `:modal, [aria-modal=true]` query the fix wave removed) and WHEEL_JS (the `'fixed'` walk, which an overlay with position:absolute does not meet)",
+      "claim": "A modal in a position:absolute overlay over the first screen of a long page with no scroll lock (absmodal.html, the layout rf1-coder's DECISIONS.md entry names as an unmeasured cost). Main's central point always lands on the 60vw x 60vh box and scrolls it 600 px, 3 of 3 for each kind. On the branch the centre hits the box (WHEEL_JS answers its rect), every grid point off the box hits the absolute overlay, which WHEEL_JS judges page content (null), so `scroll down 600` wheels from the overlay and scrolls the page behind 600 px, carrying the visible dialog up off screen, with modal=0, exit 0 and `ok`, 3 of 3 for ?kind=aria and 3 of 3 for ?kind=plain (Severity a). The aria-modal kind is a regression of the fix wave itself: the r1 head 5842846b, whose PAGE_ROOM_JS still had the aria-modal query, scrolls the modal 600 px 3 of 3 (repro-r1head.txt).",
+      "evidence": "compare.txt, cases AA and AP (from repro-main.txt, repro-branch.txt, repro-r1head.txt); diag-points.txt (absmodal: centre WHEEL_JS = the box's rect, points (120,71), (120,371), (120,671) hit DIV#overlay with WHEEL_JS = None); page www-extra/absmodal.html",
+      "reproduced": true,
+      "fix": "Keep main's point when the hit at the central point is a scroll box and the candidate point's hit lies in an ancestor of that box (the overlay that holds it), or restore the `:modal, [aria-modal=true]` test with open shadow roots crossed for the aria kind and treat a non-fixed box that covers the whole viewport and holds the central scroll box as an overlay for the plain kind. Add absmodal-like variants to overlaid.html and check 280."
+    }
+  ],
+  "summary": "Narrowed round on the rf1 fix wave (ea42db28, docs 64e15ba3). The five r1 findings hold as fixed on their own pages, 3 of 3 headless: quirks.html page=600 exit 0 (V327-1), shadowmodal.html?dialog modal=600 (V327-2), overlay.html modal=600 (V327-4), footpanel.html dock=0 page=600 with scroll times 1.64-1.95 s against main's 1.75-2.01 s (V327-5); shadowmodal.html?aria (V327-3) scrolled the modal in 2 of 3 runs, and in run 2 the pointer rested at (349,179), where the hit is the dialog's own non-scrolling header area (DIV#dlg, WHEEL_JS 'fixed', diag-points.txt), so the branch returned main's random central point (y range 178-535) and the wheel scrolled the page as main's would at that point: main's own behaviour, not a finding. The issue's proof holds headless and in the full integration run at the head (279 PASS, 0 FAIL, 12 not exercised on the locked screen), unit suite 1051 passed, the test diff since edb991b6 adds lines only, and the fix wave adds no CDP method or input event. The fix wave's removal of the aria-modal query regresses one layout: a modal in a position:absolute overlay with no scroll lock (absmodal.html). Main and the r1 head scroll the modal 600 px, 3 of 3; the branch scrolls the page behind 600 px, 3 of 3, with or without aria-modal (V327R2-1, blocking under Severity a). Integration was the only t_abx run; it had no FAIL, so no flake repeats were due."
+}

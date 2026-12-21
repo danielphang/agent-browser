@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>absmodal</title>
+<style>
+ /* #327 r2 verifier: the residual rf1-coder named ("an aria-modal dialog in no fixed box over a page with no scroll
+    lock"). A long page (5000px), no scroll lock, and an overlay with position:absolute (not fixed) over the first
+    screen (100vw x 100vh) that holds a 60vw x 60vh box that scrolls on its own and covers the viewport's central half.
+    ?kind=aria: the box is role=dialog aria-modal=true (the r1 head's PAGE_ROOM_JS query saw it; the fix wave dropped
+    that query). ?kind=plain: no role, no aria-modal. #st shows the box's scrollTop and the page's scrollY. */
+ body{font-family:-apple-system,sans-serif;margin:0}
+ #st{margin:8px 16px;height:24px}
+ #tail{height:5000px}
+ #overlay{position:absolute;left:0;top:0;width:100vw;height:100vh;background:rgba(0,0,0,.4)}
+ #box{position:absolute;left:20vw;top:20vh;width:60vw;height:60vh;overflow:auto;background:#fff}
+ #box p{height:30px;margin:0}
+</style>
+<body>
+<p id=st>modal=0 page=0</p>
+<div id=tail>The page behind.</div>
+<div id=overlay><div id=box></div></div>
+<script>
+ const kind = new URLSearchParams(location.search).get('kind') || 'aria';
+ if (kind === 'aria') { box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Terms'); }
+ for (let i = 1; i <= 200; i++) box.insertAdjacentHTML('beforeend', `<p>Clause ${i}</p>`);
+ const show = () => st.textContent = `modal=${Math.round(box.scrollTop)} page=${Math.round(scrollY)}`;
+ box.addEventListener('scroll', show);
+ addEventListener('scroll', show);
+</script>
+</body>

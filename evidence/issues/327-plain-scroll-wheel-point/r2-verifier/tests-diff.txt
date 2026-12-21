@@ -1,0 +1,11 @@
+$ git log -p --first-parent --no-merges edb991b6..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(---|\+\+\+) " | cut -c1 | sort | uniq -c
+  38 +
+$ git log --oneline --first-parent edb991b6..HEAD -- abx/tests stealth-check/t_abx.py
+b6d1c9a1 test(scroll): checks for #327's r1 verifier findings
+$ git diff b6d1c9a1 HEAD --stat -- abx/tests stealth-check/t_abx.py   (fix wave after its tests commit)
+(empty above = untouched)
+$ git diff ea107988 edb991b6 --numstat -- abx/tests stealth-check/t_abx.py
+94	0	abx/tests/test_move.py
+35	0	stealth-check/t_abx.py
+$ git log --merges --oneline ea107988..HEAD
+(no merge commits)

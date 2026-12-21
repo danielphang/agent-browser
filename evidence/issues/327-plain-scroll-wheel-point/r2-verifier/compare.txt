@@ -1,0 +1,89 @@
+$ python3 compare.py repro-main.txt repro-branch.txt repro-r1head.txt   # main ea107988, branch 64e15ba3, r1 head 5842846b (AA AP only)
+== P
+   repro-main.txt    : exit 0 3.12s panel=3000 page=0 | exit 0 3.50s panel=3000 page=0 | exit 0 3.14s panel=3000 page=0
+   repro-branch.txt  : exit 0 3.64s panel=0 page=3000 | exit 0 3.10s panel=0 page=3000 | exit 0 3.22s panel=0 page=3000
+   repro-r1head.txt  : 
+== F
+   repro-main.txt    : exit 0 1.74s guests=6 page=175 | exit 0 1.84s guests=6 page=102 | exit 0 1.72s guests=7 page=280
+   repro-branch.txt  : exit 0 1.94s guests=12 page=600 | exit 0 1.99s guests=12 page=600 | exit 0 1.89s guests=12 page=600
+   repro-r1head.txt  : 
+== L
+   repro-main.txt    : exit 0 1.69s guests=12 name= page=600 | exit 0 2.00s guests=12 name= page=600 | exit 0 2.02s guests=12 name= page=600
+   repro-branch.txt  : exit 0 1.76s guests=12 name= page=600 | exit 0 1.89s guests=12 name= page=600 | exit 0 2.08s guests=12 name= page=600
+   repro-r1head.txt  : 
+== A
+   repro-main.txt    : exit 0 2.02s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.72s list=0 rows=20 zoom=3 mapwheels=7 | exit 0 1.97s list=0 rows=20 zoom=4 mapwheels=6
+   repro-branch.txt  : exit 0 1.98s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.75s list=0 rows=20 zoom=4 mapwheels=6 | exit 0 1.89s list=0 rows=20 zoom=4 mapwheels=6
+   repro-r1head.txt  : 
+== SA
+   repro-main.txt    : exit 0 1.55s modal=600 page=0 | exit 0 1.54s modal=600 page=0 | exit 0 1.82s modal=600 page=0
+   repro-branch.txt  : exit 0 1.95s modal=600 page=0 | exit 0 1.76s modal=0 page=600 | exit 0 1.87s modal=600 page=0
+   repro-r1head.txt  : 
+== SD
+   repro-main.txt    : exit 0 1.65s modal=600 page=0 | exit 0 1.78s modal=600 page=0 | exit 0 1.70s modal=600 page=0
+   repro-branch.txt  : exit 0 1.53s modal=600 page=0 | exit 0 1.38s modal=600 page=0 | exit 0 1.82s modal=600 page=0
+   repro-r1head.txt  : 
+== O
+   repro-main.txt    : exit 0 1.93s modal=600 page=0 | exit 0 1.50s modal=600 page=0 | exit 0 1.61s modal=600 page=0
+   repro-branch.txt  : exit 0 1.73s modal=600 page=0 | exit 0 1.74s modal=600 page=0 | exit 0 1.56s modal=600 page=0
+   repro-r1head.txt  : 
+== Q
+   repro-main.txt    : exit 0 1.99s page=600 scrollingElement=null mode=BackCompat | exit 0 1.73s page=600 scrollingElement=null mode=BackCompat | exit 0 1.83s page=600 scrollingElement=null mode=BackCompat
+   repro-branch.txt  : exit 0 1.64s page=600 scrollingElement=null mode=BackCompat | exit 0 1.85s page=600 scrollingElement=null mode=BackCompat | exit 0 1.46s page=600 scrollingElement=null mode=BackCompat
+   repro-r1head.txt  : 
+== K
+   repro-main.txt    : exit 0 2.01s dock=0 page=600 | exit 0 1.75s dock=0 page=600 | exit 0 1.86s dock=0 page=600
+   repro-branch.txt  : exit 0 1.66s dock=0 page=600 | exit 0 1.64s dock=0 page=600 | exit 0 1.95s dock=0 page=600
+   repro-r1head.txt  : 
+== ML
+   repro-main.txt    : exit 0 1.77s body=600 page=0 | exit 0 1.92s body=600 page=0 | exit 0 2.04s body=600 page=0
+   repro-branch.txt  : exit 0 1.62s body=600 page=0 | exit 0 1.62s body=600 page=0 | exit 0 1.54s body=600 page=0
+   repro-r1head.txt  : 
+== MU
+   repro-main.txt    : exit 0 1.80s body=600 page=0 | exit 0 1.78s body=600 page=0 | exit 0 1.60s body=600 page=0
+   repro-branch.txt  : exit 0 1.42s body=600 page=0 | exit 0 1.63s body=600 page=0 | exit 0 1.69s body=600 page=0
+   repro-r1head.txt  : 
+== D
+   repro-main.txt    : exit 0 1.75s dialog=600 page=0 | exit 0 1.92s dialog=600 page=0 | exit 0 1.80s dialog=600 page=0
+   repro-branch.txt  : exit 0 1.85s dialog=600 page=0 | exit 0 1.35s dialog=600 page=0 | exit 0 1.92s dialog=600 page=0
+   repro-r1head.txt  : 
+== PS
+   repro-main.txt    : exit 0 1.91s page=600 | exit 0 1.65s page=600 | exit 0 1.71s page=600
+   repro-branch.txt  : exit 0 1.88s page=600 | exit 0 1.74s page=600 | exit 0 1.87s page=600
+   repro-r1head.txt  : 
+== OV-aria
+   repro-main.txt    : exit 0 1.71s modal=600 page=0 | exit 0 1.52s modal=600 page=0 | exit 0 1.87s modal=600 page=0
+   repro-branch.txt  : exit 0 1.70s modal=600 page=0 | exit 0 1.69s modal=600 page=0 | exit 0 1.98s modal=600 page=0
+   repro-r1head.txt  : 
+== OV-aria-shadow
+   repro-main.txt    : exit 0 1.68s modal=600 page=0 | exit 0 2.08s modal=600 page=0 | exit 0 1.41s modal=600 page=0
+   repro-branch.txt  : exit 0 1.88s modal=600 page=0 | exit 0 1.81s modal=600 page=0 | exit 0 1.55s modal=600 page=0
+   repro-r1head.txt  : 
+== OV-overlay
+   repro-main.txt    : exit 0 1.69s modal=600 page=0 | exit 0 1.88s modal=600 page=0 | exit 0 1.64s modal=600 page=0
+   repro-branch.txt  : exit 0 1.78s modal=600 page=0 | exit 0 2.06s modal=600 page=0 | exit 0 1.56s modal=600 page=0
+   repro-r1head.txt  : 
+== OV-overlay-shadow
+   repro-main.txt    : exit 0 1.78s modal=600 page=0 | exit 0 1.68s modal=600 page=0 | exit 0 1.55s modal=600 page=0
+   repro-branch.txt  : exit 0 1.61s modal=600 page=0 | exit 0 1.85s modal=600 page=0 | exit 0 1.86s modal=600 page=0
+   repro-r1head.txt  : 
+== OV-dialog
+   repro-main.txt    : exit 0 1.77s modal=600 page=0 | exit 0 1.90s modal=600 page=0 | exit 0 1.59s modal=600 page=0
+   repro-branch.txt  : exit 0 1.75s modal=600 page=0 | exit 0 1.69s modal=600 page=0 | exit 0 1.65s modal=600 page=0
+   repro-r1head.txt  : 
+== OV-dialog-shadow
+   repro-main.txt    : exit 0 1.70s modal=600 page=0 | exit 0 1.86s modal=600 page=0 | exit 0 1.69s modal=600 page=0
+   repro-branch.txt  : exit 0 1.71s modal=600 page=0 | exit 0 1.85s modal=600 page=0 | exit 0 1.83s modal=600 page=0
+   repro-r1head.txt  : 
+== DP
+   repro-main.txt    : exit 0 3.24s panel=3000 dock=0 page=0 | exit 0 3.62s panel=3000 dock=0 page=0 | exit 0 3.14s panel=3000 dock=0 page=0
+   repro-branch.txt  : exit 0 3.30s panel=0 dock=0 page=3000 | exit 0 3.47s panel=0 dock=0 page=3000 | exit 0 3.53s panel=0 dock=0 page=3000
+   repro-r1head.txt  : 
+== AA
+   repro-main.txt    : exit 0 1.81s modal=600 page=0 | exit 0 2.04s modal=600 page=0 | exit 0 1.50s modal=600 page=0
+   repro-branch.txt  : exit 0 1.58s modal=0 page=600 | exit 0 1.67s modal=0 page=600 | exit 0 1.48s modal=0 page=600
+   repro-r1head.txt  : exit 0 1.89s modal=600 page=0 | exit 0 1.70s modal=600 page=0 | exit 0 2.01s modal=600 page=0
+== AP
+   repro-main.txt    : exit 0 1.49s modal=600 page=0 | exit 0 1.86s modal=600 page=0 | exit 0 1.65s modal=600 page=0
+   repro-branch.txt  : exit 0 1.43s modal=0 page=600 | exit 0 1.44s modal=0 page=600 | exit 0 1.49s modal=0 page=600
+   repro-r1head.txt  : exit 0 1.71s modal=0 page=600 | exit 0 1.78s modal=0 page=600 | exit 0 1.86s modal=0 page=600
