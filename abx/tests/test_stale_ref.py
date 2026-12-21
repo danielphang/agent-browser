@@ -72,7 +72,8 @@ class Document:
 class FakeChrome:
     """One tab (target T, session S); its page may hold one cross-site iframe (frame F: its own target and session S-F,
     its <iframe> the page's "Iframe" control). `pressed` names what each mousePressed landed on; `inputs` counts every
-    input event. `swap`, if set, runs once right after the next AX read of that session (a load that commits then)."""
+    input event. `swap`, if set, runs once right after the next AX read of that session (a load that commits then).
+    A node shows its control's name now and nothing else: `page.MISSING_WORDS_JS` finds missing any other name."""
 
     def __init__(self):
         self.page = self.frame = None
@@ -125,6 +126,9 @@ class FakeChrome:
             return {"object": {"objectId": f"{session_id}|{params['backendNodeId']}"}}
         if method == "Runtime.callFunctionOn":
             fn = params["functionDeclaration"]
+            if fn == getattr(page, "MISSING_WORDS_JS", None):
+                shows = doc.name(int(params["objectId"].split("|")[1]))
+                return {"result": {"value": "" if shows == params["arguments"][0]["value"] else shows}}
             if fn == page.FRAME_BOX_JS:
                 return {"result": {"value": FRAME_BOX}}
             if fn == page.CHIP_CARET_JS:
@@ -361,3 +365,87 @@ def test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn(mo
     err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", name)))
     assert err is None, err
     assert fake.pressed == [name]
+
+
+def redraw(doc, names):
+    """The page rewrites its controls in place, as a results list that keeps its row nodes after a filter does (#355):
+    each control keeps its node and shows the name `names` gives for its old one."""
+    doc.controls = [(role, names.get(name, name), b) for role, name, b in doc.controls]
+
+
+LATER = {"9:20 AM details": "10:30 AM details", "Cancel 9:20 AM": "Cancel 10:30 AM"}
+
+
+def refused(err, fake):
+    return str(err).startswith("stale ref, run snapshot"), fake.inputs, fake.pressed
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_old_ref_is_refused_once_the_page_rewrites_its_node_to_show_another_row(monkeypatch, tmp_path, argv):
+    """#355: a filter redraws the list in place, in the same document: the page keeps its row nodes and rewrites their
+    text, so the old ref of "Cancel 9:20 AM" names the node that now shows "Cancel 10:30 AM"."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    redraw(fake.page, LATER)
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert refused(err, fake) == (True, 0, [])
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_old_frame_ref_is_refused_once_the_frame_rewrites_its_node(monkeypatch, tmp_path, argv):
+    """#355 in the booking widget's cross-site frame: step 1 rewrites its "Help" button to "Cancel booking" in place."""
+    fake = FakeChrome()
+    booking(fake)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Help")
+    redraw(fake.frame, {"Help": "Cancel booking"})
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert refused(err, fake) == (True, 0, [])
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_page_ref_is_refused_when_the_page_rewrites_its_node_while_the_act_waits_its_turn(monkeypatch, tmp_path, argv):
+    """#355 during the pacing wait (#309): the list redraws in place after the ref's first check."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old), lambda: redraw(fake.page, LATER))
+    assert refused(err, fake) == (True, 0, [])
+
+
+def test_old_ref_is_refused_once_the_page_replaces_its_rows(monkeypatch, tmp_path):
+    """#355 ?mode=replace: the redraw drops the row nodes and makes new ones in the same document."""
+    fake, process = FakeChrome(), Process()
+    fake.page = Document(LIST, rows(ROWS), process)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    fake.page.controls = [(role, name, process.number()) for role, name in rows(["10:30 AM"])]
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", old])
+    assert refused(err, fake) == (True, 0, [])
+
+
+def test_ref_still_clicks_when_the_redraw_left_its_node_showing_the_same(monkeypatch, tmp_path):
+    """A redraw that rewrites other rows leaves a ref whose node still shows its name acting on it."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    redraw(fake.page, {"Cancel 10:30 AM": "Cancel 11:40 AM"})
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
+    assert err is None, err
+    assert fake.pressed == ["Cancel 9:20 AM"]
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_a_snapshot_after_the_redraw_gives_refs_that_act_on_what_they_show(monkeypatch, tmp_path, argv):
+    """The way on after a refusal: a new snapshot names the redrawn node by what it shows now."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    snapshot(monkeypatch, tmp_path, fake)
+    redraw(fake.page, LATER)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", "Cancel 10:30 AM")))
+    assert err is None, err
+    assert fake.pressed == ([] if argv[0] == "hover" else ["Cancel 10:30 AM"])

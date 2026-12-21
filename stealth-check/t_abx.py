@@ -767,6 +767,17 @@ ALL_CHECKS = [
     "frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
     "frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records "
     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
+    "redraw: on rerender.html?mode=replace, `snapshot`, `click` Waterproof, `wait --text \"5 results\"`, then `click` "
+    "the old ref of Product 3, whose row node the page replaced: exit 1 `stale ref`, the probe sees no mousedown "
+    "during it and the page logs no link click, 3 of 3 fresh loads (#355)",
+    "redraw: on rerender.html?mode=reuse, the same steps, where the page kept its row nodes and rewrote them so the "
+    "old ref's node shows Product 6: exit 1 `stale ref` with no mousedown and no link click logged, or a press on a "
+    "link that still shows Product 3, 3 of 3 fresh loads (#355)",
+    "redraw: in those 6 loads, `snapshot` after the old ref's click, then `click` on its ref of Product 6, exits 0 "
+    "and the page logs that click on Product 6 (#355)",
+    "redraw: on calendar.html, after Next month, `click` on the ref the snapshot before Next gave `Choose Monday, "
+    "January 18th, 2027` (its node now shows February 22nd) is refused, or picks 2027-01-18, 3 of 3 fresh loads (#358, "
+    "#355)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2112,6 +2123,65 @@ def check_calendar():
         typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
     check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
           f"runs={typed}", "#358 typed date variant")
+
+
+def check_redraw():
+    """#355: rerender.html lists Product 1 to 10 (links to #product-N) under a Waterproof filter. Ticking it shows
+    `Loading…`, then after 500 ms `5 results`: Products 2, 5, 6, 8 and 9. With ?mode=replace the page replaces every
+    row node; with ?mode=reuse it keeps them and rewrites their text and href, so the node the old ref of Product 3
+    names shows Product 6. The page logs each click: `clicks=filter,Product 6#product-6 end`. calendar.html (#358)
+    rewrites its day buttons in place on Next month."""
+    def logged(out):
+        m = re.search(r"clicks=(.*?) end", out)
+        return m and m[1]
+
+    runs = {"replace": [], "reuse": []}
+    for mode in runs:
+        for i in range(3):
+            o = abx("open", f"{BASE}/rerender.html?mode={mode}&tag=redraw{mode}{i}")
+            s = abx("snapshot")
+            old = ref(s.out, "link", "Product 3")
+            f = abx("click", ref(s.out, "checkbox", "Waterproof") or "e0")
+            w = abx("wait", "--text", "5 results", "--timeout", "10")
+            c = abx("click", old or "e0")
+            t0 = abx("text")
+            s2 = abx("snapshot")
+            n = abx("click", ref(s2.out, "link", "Product 6") or "e0")
+            t = abx("text")
+            runs[mode].append({"exits": [x.code for x in (o, s, f, w, t0, s2, n, t)], "old": old, "c": c,
+                               "clicks": [logged(t0.out), logged(t.out)]})
+    for r in runs["replace"] + runs["reuse"]:
+        r["click"], r["downs"] = (r["c"].code, r["c"].line1), [d["el"] for d in clicks_in(r.pop("c"))]
+
+    def refused(r):
+        return (r["old"] and r["click"][0] == 1 and "stale ref" in r["click"][1] and r["downs"] == []
+                and r["clicks"][0] == "filter")
+
+    def same(r):
+        return r["old"] and r["click"][0] == 0 and r["clicks"][0] == "filter,Product 3#product-3"
+
+    check(ALL_CHECKS[287], all(refused(r) for r in runs["replace"]), f"runs={runs['replace']}", "#355 redraw")
+    check(ALL_CHECKS[288], all(refused(r) or same(r) for r in runs["reuse"]), f"runs={runs['reuse']}", "#355 redraw")
+    check(ALL_CHECKS[289], all(r["exits"] == [0] * 8 and r["clicks"][1] == f"{r['clicks'][0]},Product 6#product-6"
+                               for r in runs["replace"] + runs["reuse"]),
+          f"[exits, clicks]={[(r['exits'], r['clicks']) for r in runs['replace'] + runs['reuse']]}", "#355 redraw")
+    cal = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?tag=redrawcal{i}")
+        s = abx("snapshot")
+        f = abx("click", ref(s.out, "textbox", "Check-in – Check-out") or "e0")
+        s1 = abx("snapshot")
+        old = ref(s1.out, "button", "Choose Monday, January 18th, 2027")
+        n = abx("click", ref(s1.out, "button", "Next month") or "e0")
+        c = abx("click", old or "e0")
+        t = abx("text")
+        m = re.search(r"checkin=(\S*) checkout=(\S*)\s+clicks=(\S*)", t.out)
+        cal.append({"exits": [x.code for x in (o, s, f, s1, n, t)], "old": old, "click": (c.code, c.line1),
+                    "page": m and m.groups()})
+    check(ALL_CHECKS[290], all(r["old"] and r["exits"] == [0] * 6 and (
+        r["click"][0] == 1 and "stale ref" in r["click"][1] and r["page"] == ("", "", "field,next")
+        or r["click"][0] == 0 and r["page"] and r["page"][0] == "2027-01-18") for r in cal),
+          f"runs={cal}", "#358 finding C358-1; #355 redraw")
 
 
 def check_wizard():
@@ -4077,6 +4147,7 @@ def run_checks():
     check_settings()
     check_shortcuts()
     check_calendar()
+    check_redraw()
     check_wizard()
     check_shop()
     check_autocomplete()
