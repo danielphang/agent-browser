@@ -1,0 +1,20 @@
+# verifier rvf1: git archive of HEAD 82a8078c (abx/, stealth-check/), run_checks trimmed to launch + check_pdf_frames; variant=branch (mutation diff: mutation-trimmed.diff)
+# loadavg { 19.55 12.93 8.07 }
+[ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+$ ABX_IT_CDP_PORT=9347 ABX_IT_WEB_PORT=8792 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/it-branch uv run --project abx python stealth-check/t_abx.py  (cwd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/branch)
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/branch/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/branch/abx
+Installed 7 packages in 8ms
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+PASS frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393) — open exit=0 snapshot exit=0 PDF content frame made=True recorded=['chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html'] out='ok\nhttp://127.0.0.1:8792/doc.pdf · \n- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html\n  - button "Toggle sidebar" (expanded) [f1e130]\n  - StaticText "abx PDF fixture" [f1e254]\n  - textbox "Page number" = "1" [f1e5]\n  - StaticText "/" [f1e258]\n  - StaticText "2" [f1e259]\n '  [#301 PDF: snapshot attaches to the viewer's frame only (#393)]
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v/it-branch/run-20261221-041003
+SUMMARY: 2 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit=0
