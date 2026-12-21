@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>Img none</title>
+<body><h1>Img none</h1>
+
+
+<div id=rows></div>
+<script>
+// verifier scratch for #301: 16 000 elements and an image shown by <none> (no frame), so text has no frame to list
+const rows = document.getElementById("rows"); let h = "";
+for (let i = 0; i < 4000; i++) h += `<div><span>Row ${i}</span><a href="#${i}">link ${i}</a><b>x</b></div>`;
+rows.innerHTML = h;
+window.maxGap = 0; let last = performance.now(); setInterval(() => { const n = performance.now(); window.maxGap = Math.max(window.maxGap, n - last); last = n; }, 10);
+</script>
+</body>
