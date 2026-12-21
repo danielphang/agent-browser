@@ -48,3 +48,14 @@ Result: fails rule (a) on both models (+0.141 on Fable, +0.093 on Opus). Rules (
 The three tries and the first unit cost $31.81 of the $45 budget. A fourth try costs about $8 and a confirmation
 about $8, so a fourth try could not be confirmed inside the budget. No try passed, so no confirmation ran and
 `tasks-heldout.md` is unused.
+
+## Try 4: `review-v1.txt` on fresh drafts, under a revised rule
+
+The coordinator judged rule (a) badly posed and fixed a revised rule before any try-4 call: (p) paired preference,
+reviewed draft wins minus first draft wins of 24 judgments at least 6, (c2) rubric gate fails at most F's, (b) and
+(d) as before. The review version is try 1's, chosen before the fresh data because it is the simplest and had the
+fewest gate fails. The drafts are 2 new F runs per model on the four tasks and 2 on the two held-out tasks.
+
+Result: Fable passes ((p) +6, gate fails 1 against 5, counts 6 against 16, 2.09 times the tokens). Opus fails (p)
+with +3 and passes the other three (1 against 4, 10 against 25, 2.10). The claim is not proven under the revised
+rule. No further try runs without the coordinator.

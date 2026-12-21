@@ -188,7 +188,7 @@ Two judge models scored every draft as clean `claude -p` calls. From the repo ro
 ```sh
 python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --score-only   # tables and verdict from saved replies, no model call
 python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --try N        # run review-vN.txt on the saved F drafts, judge and score
-python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --confirm N    # fresh F drafts plus the two held-out tasks
+python3 evidence/writing-skill-bakeoff/round-7/scripts/prove.py --try 4        # review-v1.txt on fresh F drafts and the two held-out tasks, with paired judges
 ```
 
 A call whose saved reply exists is skipped, and no call starts once the saved replies' cost reaches $45.
@@ -200,7 +200,9 @@ A call whose saved reply exists is skipped, and no call starts once the saved re
   fell from 12 to 2 on Fable and from 19 to 0 on Opus.
 - **Review pass.** Not proven. Three versions of the review instruction raised the mean of D3 and D7 by 0.06 to
   0.14, against the 0.25 required. Each version lowered the mechanical counts and the gate fails at 2.1 to 2.3
-  times the tokens per document. No confirmation ran.
+  times the tokens per document. A fourth try ran `review-v1.txt` on fresh drafts and two held-out tasks under a
+  revised rule with a paired judge (reviewed draft wins minus first draft wins of 24 judgments, at least 6). Fable
+  passed with +6 and Opus failed with +3, so the claim is not proven under the revised rule.
 - **Judging noise.** One unchanged anchor text moved by up to 0.44 between packets.
 
 **Decision.** No rules file changed in this round. The round recommends the flat-line edit and does not recommend
@@ -343,7 +345,8 @@ cmp /tmp/round-3.html report/round-3.html && echo identical
 - Round 5's tasks drew no clefts and no script detects a false choice, so drafting has no measure for those two
   house rules yet.
 - Round 7's uplift rule for a review pass asks for 0.25 on the mean of D3 and D7, and one unchanged text moved by
-  up to 0.44 between judge packets. Its two held-out tasks (`round-7/tasks-heldout.md`) are unused.
+  up to 0.44 between judge packets. On its held-out reply the paired judges preferred the first draft, which kept an
+  announcing sentence and labels that the review's rules remove.
 - Round 6 tested round 5's flat "No bold-label lists." line and a single review pass with the six lines. The
   `RULES.md` edit is recommended and not yet made.
 - The "No lead-in sentences that announce what follows" line showed no effect in rounds 5 and 6.

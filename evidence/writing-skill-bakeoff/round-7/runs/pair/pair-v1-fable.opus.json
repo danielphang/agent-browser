@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 31204,
+ "stop_reason": "end_turn",
+ "session_id": "2d5e672b-9ab1-4e55-a432-0fc3ed80efba",
+ "total_cost_usd": 0.27801699999999996,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 25567,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 3648,
+  "output_tokens_details": {
+   "thinking_tokens": 2132
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 25567,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3648,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 25567,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 25567
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 3648,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 25567,
+   "webSearchRequests": 0,
+   "costUSD": 0.27801699999999996,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2132,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 25567,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"pair-1\": {\"better\": 2, \"reason\": \"Nearly identical. Version 2 lists the removed empty .log files (R2-4) under Evidence, where cleanup belongs. Version 1 puts that cleanup under Deferred, which mixes it with the nits that went to #424. Version 2 also glosses R2-1 and R2-4 as review findings.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-2\": {\"better\": 2, \"reason\": \"Otherwise identical. Version 1 says the A2 rerun 'passed all 215', but 6 checks in that run were not exercised. Version 2's '215 checks with 0 failures' states it exactly.\", \"fact_problem_1\": \"'passed all 215' implies every check passed, while 6 checks were not exercised in that run.\", \"fact_problem_2\": \"\"}, \"pair-3\": {\"better\": 2, \"reason\": \"Otherwise identical. Version 2's opening states the actual race window: between attach's target list and cmd_tabs's own. Version 1's 'closes just before it runs' is vaguer and slightly misplaces the window.\", \"fact_problem_1\": \"'closes just before it runs' blurs the window, which runs from attach's target list to cmd_tabs's second Target.getTargets call.\", \"fact_problem_2\": \"\"}, \"pair-4\": {\"better\": \"tie\", \"reason\": \"The two versions are identical.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-5\": {\"better\": 1, \"reason\": \"Version 1 tells the owner up front that two items further down are worth knowing about, then labels them, which helps on a phone. Version 2 repeats 'issue' before every number, which adds clutter, and leaves the two closing paragraphs without any lead-in.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-6\": {\"better\": \"tie\", \"reason\": \"The two versions are identical.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-7\": {\"better\": 2, \"reason\": \"Version 1 files the evidence-commit summary under 'Check before merging', so routine evidence reads as something to verify. Version 2 gives it its own Evidence heading. Version 1's '9 of 10 clicks' and 'new, 195 lines' read slightly better, but the misplaced section matters more.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-8\": {\"better\": 1, \"reason\": \"Version 1 signals the two open items and gives them a label, which suits a phone reader. Version 2 repeats 'deferred to a follow-up issue' five times and leaves the two closing paragraphs without a lead-in.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-9\": {\"better\": 2, \"reason\": \"Nearly identical. Version 2's 'moved in 9 of 10 clicks' and 'is new (195 lines) / gains 18 lines' read more clearly than version 1's 'moved 9 of 10' and 'adds 195 lines and adds 18'.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-10\": {\"better\": 1, \"reason\": \"Version 1 explains what each hash is: the code commit and the verifier re-check commit. Version 2 gives bare hashes, which a one-minute reviewer can't place. Version 2's coverage bullet reads slightly better, but explaining the hashes matters more.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-11\": {\"better\": 2, \"reason\": \"Version 2 lists the four trial criteria as bullets and keeps the deferred list short, which reads better on a phone. Version 1 packs all four criteria into one long sentence and calls #340 a 'thread', which the notes don't say. Version 1 does name the ask a little sooner.\", \"fact_problem_1\": \"Calls #340 'thread #340'; the notes only give '#340' and don't say it is a thread.\", \"fact_problem_2\": \"\"}, \"pair-12\": {\"better\": 1, \"reason\": \"Version 1 says the four bullets are the trial's success conditions ('It succeeds if all four hold'). Version 2 introduces them only as measures 'not computed', so it is unclear they are pass conditions until the last line. Version 1 also names PR #333 and the report in the ask. Version 2's 'Yes, one thing' is direct, but its trial section is ambiguous.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}}",
+ "ttft_ms": 19408,
+ "type": "result",
+ "duration_ms": 31431,
+ "uuid": "1f91c5a0-8741-4e3b-8456-b58098f48ff7",
+ "ttft_stream_ms": 1081,
+ "time_to_request_ms": 223,
+ "first_content_frame_ms": 1081,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

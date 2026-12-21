@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 31443,
+ "stop_reason": "end_turn",
+ "session_id": "a4e20ef6-69c6-4998-8a61-9dde5a17589c",
+ "total_cost_usd": 0.5298086,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 24768,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 3318,
+  "output_tokens_details": {
+   "thinking_tokens": 1895
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 24768,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3318,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 24768,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 24768
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 3318,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 24768,
+   "webSearchRequests": 0,
+   "costUSD": 0.5298086,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1895,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 24768,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"pair-1\": {\"better\": 1, \"reason\": \"The two versions are identical except that version 2 says \\\"exactly one trusted mousedown\\\" where the commit message says \\\"one trusted mousedown\\\". Version 1 keeps the source wording without the added intensifier.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"Says \\\"exactly one\\\" trusted mousedown; the source says only \\\"one trusted mousedown\\\" (minor).\"}, \"pair-2\": {\"better\": \"tie\", \"reason\": \"The two versions are word-for-word identical.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-3\": {\"better\": 2, \"reason\": \"Version 1's bold lead-ins and nested bullets make it easier to skim, but it states that the 21-of-21 red tests include additions to test_type.py, which the material never says. Version 2 reports only the diff stat for test_type.py and stays within the source.\", \"fact_problem_1\": \"Says the input-attribute tests that failed 21 of 21 include additions to abx/tests/test_type.py; the material does not say which commit touched test_type.py.\", \"fact_problem_2\": \"\"}, \"pair-4\": {\"better\": 2, \"reason\": \"The content is the same. Version 2 shows the diff summary as the original stat block, which a one-minute reviewer scans faster than version 1's prose sentence of line counts. Its opening is one connected sentence, and its deferral line is tighter.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-5\": {\"better\": 1, \"reason\": \"The versions are nearly identical. Version 1's lead-in, \\\"The repro uses a fake browser\u2026:\\\", introduces the code block more naturally than version 2's inverted sentence. The difference is marginal.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-6\": {\"better\": \"tie\", \"reason\": \"The only difference is \\\"Five changes\\\" against \\\"Five fixes and tests\\\" in the opening. Both are accurate and read equally well.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-7\": {\"better\": 2, \"reason\": \"Version 2 says \\\"page refs\\\", matching the source's plural \\\"page cases\\\". It also describes the should-fix as the review described it: REPORT.md and the PR body misstated coverage, and REPORT.md now matches the code. Version 1 rephrases that less precisely.\", \"fact_problem_1\": \"Says the tests cover \\\"a page ref\\\" (singular) while the source speaks of page cases; minor.\", \"fact_problem_2\": \"\"}, \"pair-8\": {\"better\": 2, \"reason\": \"For a chat reply read on a phone, version 2's bold labels are lighter than version 1's markdown headers, and the content is otherwise the same. Version 2 drops the \\\"part lookup after the pacer's wait\\\" detail from the #313 line, which is an acceptable trim, not an error.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-9\": {\"better\": 1, \"reason\": \"Version 1 says outright that the saved files do not show which 2 checks failed or why. The owner checking the no-clash claim needs that caveat. Version 2 leaves the parallel A2 failures unexplained and unflagged.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-10\": {\"better\": \"tie\", \"reason\": \"The versions differ only in \\\"open as #425\\\" against \\\"open in #425\\\". Nothing separates them.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-11\": {\"better\": 1, \"reason\": \"Version 1 names each deferred item (\\\"the date-recipe fix (#313)\\\"), so the phone reader does not have to map bare issue numbers back to the merged list. Its opening also states the needed run directly. Version 2 is more compact but leans on bare numbers.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-12\": {\"better\": 1, \"reason\": \"The versions are identical except for the last line. Version 1 ends with a complete sentence pointing to the finding; version 2 ends on a sentence fragment. The difference is marginal.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}}",
+ "ttft_ms": 19410,
+ "type": "result",
+ "duration_ms": 31541,
+ "uuid": "42117c86-92c0-44fa-be57-fc78113c4a1e",
+ "ttft_stream_ms": 489,
+ "time_to_request_ms": 92,
+ "first_content_frame_ms": 489,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

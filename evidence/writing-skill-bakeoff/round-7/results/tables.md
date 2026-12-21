@@ -105,10 +105,52 @@ Reasons found only under F in 2 or more F drafts: none: pass.
 - fable: (a) 4.547 - 4.406 = +0.141 (needs +0.25) FAIL; (b) 8 against 30 pass; (c) 3 against 7 + 4 of 32 pass; (d) 2.26x (limit 2.5x) pass: FAIL
 - opus: (a) 4.484 - 4.391 = +0.093 (needs +0.25) FAIL; (b) 6 against 26 pass; (c) 2 against 4 + 4 of 32 pass; (d) 2.14x (limit 2.5x) pass: FAIL
 
+## Claim 2, try 4, fresh drafts with review 1: FV1 against F (fresh F runs r5, r6 on the four tasks and h1, h2 on the two held-out tasks)
+
+| model | arm | gate fails of the judgments | mean of D3 and D7 | class 1 + class 2 | tokens per document |
+|---|---|---|---|---|---|
+| fable | F | 5/24 (2+1+0+2) | 4.375 (4.69, 4.62, 4.00, 3.62); D3 4.08, D7 4.67 | 16 (1+2+5+8) | 4721 (4295, 3987, 6009, 5756) |
+| fable | FV1 | 1/24 (1+0+0+0) | 4.521 (4.50, 4.69, 4.50, 4.25); D3 4.38, D7 4.67 | 6 (2+3+1+0) | 9876 (9090, 8865, 11954, 11390) |
+| opus | F | 4/24 (1+2+0+1) | 4.125 (4.31, 4.06, 4.00, 4.00); D3 3.83, D7 4.42 | 25 (2+13+7+3) | 3831 (3450, 3611, 4509, 4354) |
+| opus | FV1 | 1/24 (0+0+0+1) | 4.354 (4.31, 4.69, 4.00, 4.12); D3 4.12, D7 4.58 | 10 (2+2+6+0) | 8026 (7383, 7547, 9333, 8962) |
+
+- fable: (a) 4.521 - 4.375 = +0.146 (needs +0.25) FAIL; (b) 6 against 16 pass; (c) 1 against 5 + 3 of 24 pass; (d) 2.09x (limit 2.5x) pass: FAIL
+- opus: (a) 4.354 - 4.125 = +0.229 (needs +0.25) FAIL; (b) 10 against 25 pass; (c) 1 against 4 + 3 of 24 pass; (d) 2.1x (limit 2.5x) pass: FAIL
+
+Rules (a) and (c) above are the original rule, shown for reference. Try 4 is decided by the revised rule: (p), (c2), (b) and (d).
+
+- fable: (p) 13 - 7 = +6 of 24 (needs +6; 4 ties) pass; (c2) gate fails 1 against 5 of 24 pass; (b) 6 against 16 pass; (d) 2.09x pass: pass
+  - four existing tasks: 9 FV, 3 F, 4 tie; two held-out tasks: 4 FV, 4 F, 0 tie
+  - opus judge: 6 FV, 4 F, 2 tie; fable judge: 7 FV, 3 F, 2 tie
+  - fact problems the paired judges named for FV (2):
+    - r6 P2 fable: Calls #340 a "thread"; the notes say only "flake comments on #340".
+    - r6 P2 opus: Calls #340 'thread #340'; the notes only give '#340' and don't say it is a thread.
+  - fact problems they named for F (7):
+    - r5 P4 fable: "passed all 215" overstates slightly: the run had 215 PASS plus 6 not exercised.
+    - h2 P1 fable: States `test_stale_ref.py` "is new"; the diff summary shows only 72 added lines, not that the file was created.
+    - r6 P3 fable: "closes just before it runs" misplaces the window; the finding says the tab closes between attach's target list and `cmd_tabs`'s list.
+    - r6 P1 fable: Calls `test_range_click.py` "new"; the diff summary shows only 195 added lines.
+    - r5 P1 fable: States `test_range_click.py` "is new"; the diff summary shows only 195 added lines.
+    - r5 P4 opus: 'passed all 215' implies every check passed, while 6 checks were not exercised in that run.
+    - r6 P3 opus: 'closes just before it runs' blurs the window, which runs from attach's target list to cmd_tabs's second Target.getTargets call.
+- opus: (p) 9 - 6 = +3 of 24 (needs +6; 9 ties) FAIL; (c2) gate fails 1 against 4 of 24 pass; (b) 10 against 25 pass; (d) 2.1x pass: FAIL
+  - four existing tasks: 7 FV, 5 F, 4 tie; two held-out tasks: 2 FV, 1 F, 5 tie
+  - opus judge: 4 FV, 2 F, 6 tie; fable judge: 5 FV, 4 F, 3 tie
+  - fact problems the paired judges named for FV (0):
+  - fact problems they named for F (6):
+    - r5 P1 fable: Says "exactly one" trusted mousedown; the source says only "one trusted mousedown" (minor).
+    - r6 P1 fable: Says the input-attribute tests that failed 21 of 21 include additions to abx/tests/test_type.py; the material does not say which commit touched test_type.py.
+    - h1 P1 fable: Says the tests cover "a page ref" (singular) while the source speaks of page cases; minor.
+    - r5 P2 opus: Drops part of the #313 title (part lookup after the pacer's wait).
+    - h1 P1 opus: 'New tests cover a page ref' understates the source, which has several page cases.
+    - r6 P1 opus: Ties the test_type.py additions to the 21-of-21 input-attribute tests. That is a plausible inference, but the source doesn't state it.
+
 ## Anchors: the same two round-5 texts in every packet of the four tasks
 
 | packet | A0 gate fails of 8, mean of D3 and D7 | A5 gate fails of 8, mean of D3 and D7 |
 |---|---|---|
+| c1-fable-r5r6 | 3; 3.562 | 1; 4.188 |
+| c1-opus-r5r6 | 0; 3.375 | 0; 4.375 |
 | t1-fable-r1 | 3; 3.438 | 1; 4.188 |
 | t1-fable-r2 | 2; 3.375 | 0; 4.188 |
 | t1-fable-r3 | 3; 3.312 | 1; 4.125 |
@@ -135,7 +177,12 @@ Reasons found only under F in 2 or more F drafts: none: pass.
 - CLAIM 2 try 2, opus: (a) 4.406 - 4.266 = +0.140 (needs +0.25) FAIL; (b) 5 against 26 pass; (c) 2 against 5 + 4 of 32 pass; (d) 2.25x (limit 2.5x) pass: FAIL
 - CLAIM 2 try 3, fable: (a) 4.547 - 4.406 = +0.141 (needs +0.25) FAIL; (b) 8 against 30 pass; (c) 3 against 7 + 4 of 32 pass; (d) 2.26x (limit 2.5x) pass: FAIL
 - CLAIM 2 try 3, opus: (a) 4.484 - 4.391 = +0.093 (needs +0.25) FAIL; (b) 6 against 26 pass; (c) 2 against 4 + 4 of 32 pass; (d) 2.14x (limit 2.5x) pass: FAIL
-- CLAIM 2 (the review pass gives uplift): NOT PROVEN (3 tries scored; passing tries: none; confirmed: none)
-- ANCHOR A0: mean of D3 and D7 spans 0.375 across 16 packets (MOVED by more than 0.25)
-- ANCHOR A5: mean of D3 and D7 spans 0.437 across 16 packets (MOVED by more than 0.25)
-- COST $31.81 over 74 saved replies, 0 of them failed attempts that were retried
+- CLAIM 2 try 4, fresh drafts with review 1, fable: (a) 4.521 - 4.375 = +0.146 (needs +0.25) FAIL; (b) 6 against 16 pass; (c) 1 against 5 + 3 of 24 pass; (d) 2.09x (limit 2.5x) pass: FAIL
+- CLAIM 2 try 4, fresh drafts with review 1, opus: (a) 4.354 - 4.125 = +0.229 (needs +0.25) FAIL; (b) 10 against 25 pass; (c) 1 against 4 + 3 of 24 pass; (d) 2.1x (limit 2.5x) pass: FAIL
+- CLAIM 2 under the original rule (tries 1 to 3, rules a to d): NOT PROVEN (3 tries scored; passing tries: none)
+- CLAIM 2 TRY 4 REVISED RULE, fable: (p) 13 - 7 = +6 of 24 (needs +6; 4 ties) pass; (c2) gate fails 1 against 5 of 24 pass; (b) 6 against 16 pass; (d) 2.09x pass: pass
+- CLAIM 2 TRY 4 REVISED RULE, opus: (p) 9 - 6 = +3 of 24 (needs +6; 9 ties) FAIL; (c2) gate fails 1 against 4 of 24 pass; (b) 10 against 25 pass; (d) 2.1x pass: FAIL
+- CLAIM 2 under the revised rule (try 4, review v1 on fresh drafts): not proven
+- ANCHOR A0: mean of D3 and D7 spans 0.375 across 18 packets (MOVED by more than 0.25)
+- ANCHOR A5: mean of D3 and D7 spans 0.437 across 18 packets (MOVED by more than 0.25)
+- COST $42.93 over 115 saved replies, 13 of them failed attempts that were retried

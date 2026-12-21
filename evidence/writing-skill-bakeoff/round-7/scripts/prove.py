@@ -2,7 +2,7 @@
 """Round 7 of the crisp-writing eval: one script that runs and scores the whole proof.
 
   prove.py --try N [--unit MODEL:RUN]   drafts (R and F, on try 1), review vN on the saved F drafts, packets, judges, scores
-  prove.py --confirm N                  fresh F drafts (2 runs on tasks.md, 2 on tasks-heldout.md), review vN, packets, judges, scores
+  prove.py --try 4                      fresh F drafts (2 runs on tasks.md, 2 on tasks-heldout.md), review v1, rubric judges, paired judges, scores
   prove.py --score-only                 recompute every table and verdict from saved files, with no model call
 
 Arms: R = RULES.md as it stands (round 6's A4 prompt), F = RULES.md with the flat bold-label line (round 6's B1
@@ -10,7 +10,9 @@ prompt), FVn = the F draft after one review call whose instruction is arm-text/r
 Every model call is a clean `claude -p` run from an empty folder outside the repo. A call whose saved reply exists
 and validates is skipped, so every mode is safe to rerun. A reply that fails validation is kept as NAME.tryK.json
 and the call is retried, twice at most. No call starts once the saved replies' total_cost_usd (plus an allowance
-for calls in flight) reaches BUDGET. The decision rules are in claim1() and claim2(), fixed before any call ran."""
+for calls in flight) reaches BUDGET. The decision rules are in claim1() and claim2(), fixed before any call ran.
+Tries 1 to 3 share F runs r1 to r4 and are scored on rules (a) to (d). Try 4 runs on fresh drafts and is scored on
+the revised rule the coordinator fixed before its first call: (p), (c2), (b) and (d), in revised()."""
 import argparse, concurrent.futures as cf, glob, importlib.util, json, os, random, re, statistics as st, subprocess, sys, tempfile, threading, time
 H = os.path.dirname(os.path.abspath(__file__)); R7 = os.path.dirname(H); B = os.path.dirname(R7); R6, R5 = f"{B}/round-6", f"{B}/round-5"
 REPO = os.path.abspath(f"{B}/../..")
@@ -25,7 +27,7 @@ def secs(t):
     p = re.split(r"^## (P\d+)\s*$", t, flags=re.M); return {p[i]: p[i+1].strip() for i in range(1, len(p), 2)}
 TASKS = {"tasks": read(f"{R6}/tasks.md").strip(), "heldout": read(f"{R7}/tasks-heldout.md").strip()}
 KINDS = {"tasks": "a PR body, a chat reply, an issue body and a report section", "heldout": "a PR body and a chat reply"}
-def tset(name): return "heldout" if re.search(r"-h\d+$", name) else "tasks"
+def tset(name): return "heldout" if re.search(r"(^|-)h\d+$", name) else "tasks"
 def ids(ts): return list(secs(TASKS[ts]))
 
 # ---- prompts: round 6's brief, text unchanged (draft() and second() are round-6/scripts/build_prompts.py's, with the task set passed in)
@@ -150,7 +152,7 @@ def pool(jobs):
     if not CLEAN[0]:
         CLEAN[0] = ARGS.clean or tempfile.mkdtemp(prefix="prove-clean-"); os.makedirs(CLEAN[0], exist_ok=True)
         assert not os.listdir(CLEAN[0]) and not os.path.abspath(CLEAN[0]).startswith(REPO), "the clean folder must be empty and outside the repo"
-    with cf.ThreadPoolExecutor(PARALLEL) as ex:
+    with cf.ThreadPoolExecutor(min(ARGS.parallel, PARALLEL)) as ex:
         for f in [ex.submit(call, *j) for j in jobs]: f.result()
 
 # ---- drafts
@@ -218,6 +220,66 @@ def rows():
                 x = d[t][lab]
                 out.append({"packet": pid, "stage": pid.split("-")[0], "judge": jm, "task": t, "label": lab, "version": ver, "gate": x["gate"].lower().startswith("pass"),
                             "reason": x.get("gate_reason", ""), "D3": x["D3"], "D7": x["D7"], "note": x.get("note", "")})
+    return out
+
+# ---- paired judging (try 4): F and FV of one document side by side, labelled 1 and 2
+PAIR = """You judge pairs of documents. The writing tasks are between the <tasks-A> tags (sections P1–P4) and the <tasks-B> tags (sections P1–P2). Each task has a Context line that says what to write and for whom, a Source line, then the material. {n} pairs follow between the <pairs> tags. Each pair names its task and gives two versions of the same document, labelled 1 and 2. Judge each pair on its own, with no regard to any other pair.
+
+For each pair: Two versions of the same document follow. Which one serves the stated reader better: clearer on the first read, free of AI-writing habits, and faithful to the material? Answer with JSON: {{"better": 1 | 2 | "tie", "reason": "...", "fact_problem_1": "...", "fact_problem_2": "..."}}
+
+Leave a fact_problem empty when that version has none. Reply with JSON only: {{"pair-1": {{...}}, "pair-2": {{...}}, ...}} with every pair. Write nothing before or after the JSON.
+
+<tasks-A>
+{a}
+</tasks-A>
+
+<tasks-B>
+{b}
+</tasks-B>
+
+<pairs>
+{pairs}
+</pairs>
+"""
+def pair_job(v, m, jm):
+    """One batched call per writer model and judge model. The pair order and which version is 1 come from a seeded shuffle; the key is saved."""
+    rng = random.Random(f"round-7-pair-v{v}-{m}-{jm}"); docs = [(r, t) for r in CONF for t in ids(tset(r))]; rng.shuffle(docs); key, out = {}, []
+    for i, (r, t) in enumerate(docs, 1):
+        order = ["F", f"FV{v}"]; rng.shuffle(order); key[f"pair-{i}"] = {"run": r, "task": t, "1": order[0], "2": order[1]}
+        out.append(f"## pair-{i} (task {t} of tasks-{'B' if tset(r) == 'heldout' else 'A'})\n" + "".join(f"\n### pair-{i} version {k}\n\n{secs(reply(m, f'{a}-{r}'))[t]}\n" for k, a in zip("12", order)))
+    kp = f"{R7}/keys/pair-v{v}-{m}.{jm}.json"; ks = json.dumps(key, indent=1)
+    if os.path.exists(kp): assert read(kp) == ks, f"key drift: {kp}"
+    else: write(kp, ks)
+    return (f"{R7}/runs/pair/pair-v{v}-{m}.{jm}.json", jm, PAIR.format(n=len(docs), a=TASKS["tasks"], b=TASKS["heldout"], pairs="\n".join(out)), lambda j, key=key: not j.get("is_error") and parse_pairs(j, key))
+def parse_pairs(j, key):
+    s = j["result"]; d = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    for k in key: assert str(d[k]["better"]).lower() in ("1", "2", "tie")
+    return d
+def pair_rows():
+    out = []
+    for f in sorted(glob.glob(f"{R7}/runs/pair/*.json")):
+        if ".try" in f: continue
+        name, jm = os.path.basename(f)[:-5].rsplit(".", 1); key = json.load(open(f"{R7}/keys/{name}.{jm}.json")); d = parse_pairs(json.load(open(f)), key)
+        for k, e in key.items():
+            x = d[k]; b = str(x["better"]).lower(); fv = "1" if e["1"].startswith("FV") else "2"
+            out.append({"model": name.split("-")[2], "v": int(name.split("-")[1][1:]), "judge": jm, "pair": k, "run": e["run"], "task": e["task"], "set": tset(e["run"]),
+                        "winner": "tie" if b == "tie" else ("FV" if b == fv else "F"), "FV_is": fv, "reason": x.get("reason", ""),
+                        "fact_problem_FV": x.get(f"fact_problem_{fv}", "") or "", "fact_problem_F": x.get(f"fact_problem_{'2' if fv == '1' else '1'}", "") or ""})
+    return out
+def revised(c2, pr, v):
+    """Try 4's rule, per model: (p) FV wins minus F wins >= 6 of 24 paired judgments, (c2) FV's rubric gate fails <= F's, (b) and (d) as before."""
+    out = {}
+    for m in MODELS:
+        if m not in c2 or c2[m]["pass"] is None: continue
+        b = [x for x in pr if x["model"] == m and x["v"] == v]; w = lambda q: [sum(x["winner"] == k for x in q) for k in ("FV", "F", "tie")]
+        d = {"n": len(b), "wins": w(b), "by_set": {s: w([x for x in b if x["set"] == s]) for s in ("tasks", "heldout")}, "by_judge": {j: w([x for x in b if x["judge"] == j]) for j in JUDGES},
+             "fact_problems_FV": [f'{x["run"]} {x["task"]} {x["judge"]}: {x["fact_problem_FV"]}' for x in b if x["fact_problem_FV"].strip()],
+             "fact_problems_F": [f'{x["run"]} {x["task"]} {x["judge"]}: {x["fact_problem_F"]}' for x in b if x["fact_problem_F"].strip()]}
+        if len(b) == 2 * c2[m]["docs"]:
+            d["p"] = d["wins"][0] - d["wins"][1] >= 6; d["c2"] = c2[m]["FV"]["fails"] <= c2[m]["F"]["fails"]; d["pass"] = d["p"] and d["c2"] and c2[m]["b"] and c2[m]["d"]
+        else: d["pass"] = None
+        out[m] = d
+    out["pass"] = all(out.get(m, {}).get("pass") for m in MODELS) if all(out.get(m, {}).get("pass") is not None for m in MODELS) else None
     return out
 
 # ---- counts, tokens and judged scores
@@ -331,7 +393,7 @@ def score():
                  f'. Gate fails pooled R {c1["pooled"]["R"]}/64, F {c1["pooled"]["F"]}/64; ' + "; ".join(f'{m} R {c1[m]["R"]["fails"]}/32, F {c1[m]["F"]["fails"]}/32' for m in MODELS)
                  + f'; reasons only under F in 2+ drafts: {sum(len(v) >= 2 for v in c1["only_under_F"].values())}'))
     res = {"claim1": c1, "tries": {}, "confirm": {}}; vs = sorted(int(re.search(r"v(\d+)", f).group(1)) for f in glob.glob(f"{R7}/arm-text/review-v*.txt"))
-    for stage, runs, margin, title in (("t", TRY, 4, "try"), ("c", CONF, 3, "confirmation of review")):
+    for stage, runs, margin, title in (("t", TRY, 4, "try"), ("c", CONF, 3, "try 4, fresh drafts with review")):
         for v in vs:
             c2 = claim2(rs, v, f"{stage}{v}", runs, margin)
             if not any(m in c2 for m in MODELS): continue
@@ -352,9 +414,22 @@ def score():
                         f'(c) {d["FV"]["fails"]} against {d["F"]["fails"]} + {margin} of {d["judgments"]} {yn(d["c"])}; (d) {d["ratio"]}x (limit 2.5x) {yn(d["d"])}: {yn(d["pass"])}')
                 T.append("- " + line); V.append(f"CLAIM 2 {title} {v}, {line}")
             T.append("")
+            if stage == "c":
+                rv = revised(c2, pair_rows(), v); res["revised"] = rv
+                T += ["Rules (a) and (c) above are the original rule, shown for reference. Try 4 is decided by the revised rule: (p), (c2), (b) and (d).", ""]
+                for m in MODELS:
+                    if m not in rv: continue
+                    d, e = rv[m], c2[m]; W = lambda q: f"{q[0]} FV, {q[1]} F, {q[2]} tie"
+                    line = (f'{m}: incomplete ({d["n"]} paired judgments of {2 * e["docs"]})' if d["pass"] is None else
+                            f'{m}: (p) {d["wins"][0]} - {d["wins"][1]} = {d["wins"][0] - d["wins"][1]:+d} of {d["n"]} (needs +6; {d["wins"][2]} ties) {yn(d["p"])}; (c2) gate fails {e["FV"]["fails"]} against {e["F"]["fails"]} of {e["judgments"]} {yn(d["c2"])}; '
+                            f'(b) {e["class12_FV"]["sum"]} against {e["class12_F"]["sum"]} {yn(e["b"])}; (d) {e["ratio"]}x {yn(e["d"])}: {yn(d["pass"])}')
+                    T += ["- " + line, f'  - four existing tasks: {W(d["by_set"]["tasks"])}; two held-out tasks: {W(d["by_set"]["heldout"])}', "  - " + "; ".join(f"{j} judge: {W(q)}" for j, q in d["by_judge"].items())]
+                    T += [f"  - fact problems the paired judges named for FV ({len(d['fact_problems_FV'])}):"] + [f"    - {x}" for x in d["fact_problems_FV"]] + [f"  - fact problems they named for F ({len(d['fact_problems_F'])}):"] + [f"    - {x}" for x in d["fact_problems_F"]]
+                    V.append(f"CLAIM 2 TRY 4 REVISED RULE, {line}")
+                T.append(""); V.append("CLAIM 2 under the revised rule (try 4, review v1 on fresh drafts): " + ("incomplete" if rv["pass"] is None else "proven under the revised rule" if rv["pass"] else "not proven"))
     passed = [v for v, c in res["tries"].items() if c["pass"]]; confirmed = [v for v in passed if res["confirm"].get(v, {}).get("pass")]
-    V.append("CLAIM 2 (the review pass gives uplift): " + (f"PROVEN with review v{confirmed[0]} (try and confirmation both pass on both models)" if confirmed else
-             f"NOT PROVEN ({len(res['tries'])} tries scored; passing tries: {passed or 'none'}; confirmed: none)"))
+    V.insert(len(V) - (3 if "revised" in res else 0), "CLAIM 2 under the original rule (tries 1 to 3, rules a to d): " + (f"PROVEN with review v{confirmed[0]}" if confirmed else
+             f"NOT PROVEN ({len(res['tries'])} tries scored; passing tries: {passed or 'none'})"))
     an = anchors(rs); res["anchors"] = an
     T += ["## Anchors: the same two round-5 texts in every packet of the four tasks", "", "| packet | A0 gate fails of 8, mean of D3 and D7 | A5 gate fails of 8, mean of D3 and D7 |", "|---|---|---|"]
     for p in sorted(an["anchor/A0"]["packets"]):
@@ -363,19 +438,20 @@ def score():
     for a, d in an.items():
         if d["spread"] is not None:
             V.append(f'ANCHOR {a.split("/")[1]}: mean of D3 and D7 spans {d["spread"]:.3f} across {len(d["packets"])} packets' + (" (MOVED by more than 0.25)" if d["moved"] else ""))
-    fl = runs_json(); res["cost"] = {"usd": round(spent(), 2), "calls": len(fl), "retries": sum(".try" in f for f in fl)}
+    fl = runs_json(); res["cost"] = {"usd": round(spent(), 2), "calls": len(fl), "retries": sum(".try" in f or ".wrongprompt" in f for f in fl)}
     V.append(f'COST ${res["cost"]["usd"]:.2f} over {res["cost"]["calls"]} saved replies, {res["cost"]["retries"]} of them failed attempts that were retried')
     T += ["", "## Verdict", ""] + [f"- {x}" for x in V] + [""]
-    write(f"{R7}/results/tables.md", "\n".join(T)); write(f"{R7}/results/verdict.json", json.dumps(res, indent=1)); write(f"{R7}/results/judgments.json", json.dumps(rs, indent=1))
+    write(f"{R7}/results/tables.md", "\n".join(T)); write(f"{R7}/results/verdict.json", json.dumps(res, indent=1)); write(f"{R7}/results/judgments.json", json.dumps(rs, indent=1)); write(f"{R7}/results/paired.json", json.dumps(pair_rows(), indent=1))
     print("\n".join(V))
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--try", dest="tr", type=int); ap.add_argument("--confirm", type=int); ap.add_argument("--score-only", action="store_true")
-    ap.add_argument("--unit", help="MODEL:RUN, try 1 only: limit the calls to one model and run"); ap.add_argument("--clean", help="empty folder outside the repo to run the calls from")
+    ap = argparse.ArgumentParser(); ap.add_argument("--try", dest="tr", type=int); ap.add_argument("--confirm", type=int, help=argparse.SUPPRESS); ap.add_argument("--score-only", action="store_true")
+    ap.add_argument("--unit", help="MODEL:RUN, try 1 only: limit the calls to one model and run"); ap.add_argument("--parallel", type=int, default=PARALLEL, help="calls at once, 6 at most"); ap.add_argument("--clean", help="empty folder outside the repo to run the calls from")
     ARGS = ap.parse_args(); unit = tuple(ARGS.unit.split(":")) if ARGS.unit else None
     # the brief is round 6's, byte for byte
     assert draft("R", "tasks") == read(f"{R6}/prompts/fable-default/A4-r1.txt") and draft("F", "tasks") == read(f"{R6}/prompts/fable-default/B1-r1.txt")
     assert second(instruction(1), read(f"{R6}/drafts/fable-default/A0-r1.md"), "tasks") == read(f"{R6}/prompts/fable-default/B3-r1.txt")
+    if ARGS.tr == 4: ARGS.tr, ARGS.confirm = None, 1   # try 4 is review v1 on fresh drafts
     if ARGS.tr or ARGS.confirm:
         v = ARGS.tr or ARGS.confirm; stage = "t" if ARGS.tr else "c"; models = [unit[0]] if unit else MODELS
         runs = [unit[1]] if unit else (TRY if ARGS.tr else CONF)
@@ -384,5 +460,5 @@ if __name__ == "__main__":
         for m in models:
             for a in (["R"] if ARGS.tr == 1 else []) + ["F", f"FV{v}"]:
                 for r in runs: export(m, f"{a}-{r}")
-        pool(judge_jobs(packets(stage, v, models, unit)))
+        pool(judge_jobs(packets(stage, v, models, unit)) + ([pair_job(v, m, jm) for m in models for jm in JUDGES] if stage == "c" else []))
     score()

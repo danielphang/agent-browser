@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 67605,
+ "stop_reason": "end_turn",
+ "session_id": "7de658fd-f4af-4a9d-a45a-bb98c25fe358",
+ "total_cost_usd": 0.406193,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31404,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 7722,
+  "output_tokens_details": {
+   "thinking_tokens": 5397
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31404,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7722,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 31404,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31404
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 7722,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 31404,
+   "webSearchRequests": 0,
+   "costUSD": 0.406193,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5397,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31404,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new)\\\": the diff summary shows only \\\"195 +\\\" for this file and never says it is new.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bare commit hashes appear as the object of a preposition (\\\"before f8c89109\\\") and as parenthetical tags; the change list uses bold labels; the 'Worth a glance' heading is chatty.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the task gives only \\\"195 +\\\" in the diff summary and never says the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Every change bullet uses a bold label; IDs stay parenthetical and the sentences are clear.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear sentences with IDs only in parentheses; a few long bullets, and no slop tells found.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the task gives only \\\"195 +\\\" and never says the file is new.\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear sentences with IDs only in parentheses; a few long bullets, and no slop tells found.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain headings and IDs kept secondary; the long hit-test sentences are its only lapse, and no tells found.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` is new (195 lines)\\\": the task gives only \\\"195 +\\\" and never says the file is new.\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain headings and IDs kept secondary; the long hit-test sentences are its only lapse, and no tells found.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 2, \"D7\": 3, \"note\": \"Bare issue numbers act as list labels and as a sentence subject (\\\"#235 merged with...\\\"), and the deferred list is all bare IDs with arrows; bold inline labels.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain descriptions come before parenthetical IDs; one long four-condition sentence needs a second read; no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and front-loaded, with IDs kept parenthetical; \\\"that run is the one thing I need\\\" is a mild cleft.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Answers the question directly; the measures list sits under \\\"not computed\\\" without a label saying it lists success conditions; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"**The ask:**\\\" is a bold inline label, and the ask itself is implied through \\\"the report says\\\"; IDs mostly stay secondary.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"\\\"The fix for slow-loading pages handed off as hung\\\" is an awkward noun phrase that needs a reread; otherwise plain with no tells.\"}}, \"P3\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\": the task names only the function `cmd_tabs` and never gives a command name `abx tabs`.\", \"D3\": 4, \"D7\": 5, \"note\": \"\\\"This is finding RV350-1\\\" makes a bare ID the complement of a sentence; otherwise clear with no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"\\\"closes just before it runs\\\" is vaguer than the source's window between two target lists; the rest is clean.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"In the opening sentence, \\\"its own\\\" has an unclear referent; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Short clear sentences with IDs kept in the Origin section; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Short clear sentences with IDs kept in the Origin section; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear and well ordered, with IDs secondary; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"the runs show no sign of a port clash\\\": the material gives 0 SETUP ERROR lines and empty ports but also 2 unexplained FAILs in the parallel A2 run, and it makes no such conclusion.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear tables and sentences; the opening verdict overclaims, and otherwise no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"In \\\"passed all of them when run alone\\\", the referent of \\\"them\\\" is slightly ambiguous; clean tables and no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"In \\\"passed all of them when run alone\\\", the referent of \\\"them\\\" is slightly ambiguous; clean tables and no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Precise wording (\\\"2 FAIL\\\", \\\"don't say which two checks failed or why\\\") and clear structure; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Two bold-label bullet lists (\\\"**Port clash:**\\\", \\\"**Unit tests**\\\"); the prose is otherwise clear.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"the runs show no sign of a port clash\\\": the material gives 0 SETUP ERROR lines and empty ports but also 2 unexplained FAILs in the parallel A2 run, and it makes no such conclusion.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear tables and sentences; the opening verdict overclaims, and otherwise no tells.\"}}}}",
+ "ttft_ms": 50751,
+ "type": "result",
+ "duration_ms": 67728,
+ "uuid": "64f9de98-a688-4a66-9de8-9530db1f80f2",
+ "ttft_stream_ms": 928,
+ "time_to_request_ms": 115,
+ "first_content_frame_ms": 929,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

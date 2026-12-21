@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 49002,
+ "stop_reason": "end_turn",
+ "session_id": "785e8b2c-510c-4d70-9ae1-15455c086900",
+ "total_cost_usd": 0.4552806,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 16190,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 4886,
+  "output_tokens_details": {
+   "thinking_tokens": 3853
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16190,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4886,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 16190,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 16190
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 4886,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 16190,
+   "webSearchRequests": 0,
+   "costUSD": 0.4552806,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 3853,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 16190,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear sentences throughout, but the finding codes (R2-1), (R2-4) are unexplained, the removed-log-files sentence sits under Deferred where it does not belong, and the six generic section headings are heavy for a one-minute read; calling #424 a 'follow-up issue' is a mild inference I let pass.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"IDs are labelled ('issue #424', 'review item R2-1'); lapses are the awkward 'gave 1047 passed' and two meta sentences about what 'the commit messages' do not say, which read as source-leak inside a PR body though both are accurate.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Every hash and finding code is glossed ('the code commit', 'review finding R2-1') and sentences are short and active; the only tell is the generic six-heading scaffold with a long evidence bullet list.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_stale_ref.py` is new (72 lines)\\\" \u2014 the task only gives the diff summary line `abx/tests/test_stale_ref.py | 72 +` (72 lines added) and never says the file is newly created.\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare IDs as objects ('at 6e1a0b43 and again at eaffdf7c', 'deferred to #424', unexplained '(R2-1)'), plus two meta sentences about the commit messages.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Four bare issue numbers as objects ('deferred to #420', '#421', '#424', '#426'), plus the signposting filler 'Two items further down are worth knowing about' and 'The two items to know about:'.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Every number is labelled as an issue or PR and there are no tells; one lapse is 'The slider reviewer's observation is open as issue #425', which names the observation only in the following sentence.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Four bare issue numbers as objects of 'deferred to'; 'Two items remain open' stretches the source's '(open)' on #425 to cover the unexercised integration run (borderline, passed), and the key-holds observation is stated twice in consecutive sentences.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"IDs are all secondary to plain descriptions ('a follow-up issue (#420)') and sentences read cleanly on a phone; the one lapse is the key-holds observation restated in two consecutive sentences.\"}}}",
+ "ttft_ms": 40177,
+ "type": "result",
+ "duration_ms": 49084,
+ "uuid": "dff70e75-dc6e-4d27-beaf-ba2011ca857e",
+ "ttft_stream_ms": 540,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 540,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

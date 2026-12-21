@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 34782,
+ "stop_reason": "end_turn",
+ "session_id": "7c50055d-19a5-4766-8c70-04202a62acda",
+ "total_cost_usd": 0.5557525999999999,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 25567,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 3647,
+  "output_tokens_details": {
+   "thinking_tokens": 1890
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 25567,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3647,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 25567,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 25567
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 3647,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 25567,
+   "webSearchRequests": 0,
+   "costUSD": 0.5557525999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1890,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 25567,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"pair-1\": {\"better\": 1, \"reason\": \"Version 1 states the one request (an unlocked `t_abx.py` run on main) in its opening lines, which answers the owner's question straight away. Version 2 says \\\"I need one thing from you\\\" and makes the reader wait a paragraph for what it is. Version 2's lists are more compact for a phone, and version 1's headers are heavy for chat, but the direct answer matters more.\", \"fact_problem_1\": \"Calls #340 a \\\"thread\\\"; the notes say only \\\"flake comments on #340\\\".\", \"fact_problem_2\": \"\"}, \"pair-2\": {\"better\": 2, \"reason\": \"The two are identical except for one phrase. Version 1 says the rerun \\\"passed all 215\\\", which implies every check passed although 6 were not exercised. Version 2's \\\"passed 215 checks with 0 failures\\\" matches the summary line exactly.\", \"fact_problem_1\": \"\\\"passed all 215\\\" overstates slightly: the run had 215 PASS plus 6 not exercised.\", \"fact_problem_2\": \"\"}, \"pair-3\": {\"better\": 2, \"reason\": \"Version 2 answers \\\"do you need anything\\\" in its second sentence: \\\"Yes, one thing\\\", then the exact run needed. Version 1 buries the request at the end of its second paragraph and adds headers that a chat reply does not need. Version 2's lead-in to the A2 measures is a little awkward, but nothing is lost.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-4\": {\"better\": 2, \"reason\": \"Version 2 tells the reader up front that two open items follow, then lists them under a label, so a phone reader can see where the caveats are. It also drops the repeated \\\"a follow-up issue\\\" wording in favour of bare issue numbers. Version 1 leaves the two caveats as unlabelled trailing paragraphs.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-5\": {\"better\": 1, \"reason\": \"The two are nearly identical. Version 1 says which commits the two unit runs were at (the code commit and the verifier re-check commit), and it keeps to the diff summary by saying the test file \\\"gains 72 lines\\\". Version 2 asserts the file is new, which the material does not establish.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"States `test_stale_ref.py` \\\"is new\\\"; the diff summary shows only 72 added lines, not that the file was created.\"}, \"pair-6\": {\"better\": 1, \"reason\": \"The two differ only in the opening sentence. Version 1 places the failure where the finding does: the tab closes between attach's target list and `cmd_tabs`'s own. Version 2's \\\"closes just before it runs\\\" is easier to read but puts the close before the command, which is not the race the finding describes.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\\\"closes just before it runs\\\" misplaces the window; the finding says the tab closes between attach's target list and `cmd_tabs`'s list.\"}, \"pair-7\": {\"better\": 2, \"reason\": \"Version 2 gives the evidence note its own heading, so it no longer sits under \\\"Check before merging\\\", where it is not something to check. It also reports the test file as \\\"+195\\\", which is what the diff summary shows. Version 1's \\\"in 9 of 10 clicks\\\" reads slightly better, but it calls the test file new without support.\", \"fact_problem_1\": \"Calls `test_range_click.py` \\\"new\\\"; the diff summary shows only 195 added lines.\", \"fact_problem_2\": \"\"}, \"pair-8\": {\"better\": \"tie\", \"reason\": \"The two versions are word-for-word identical.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-9\": {\"better\": \"tie\", \"reason\": \"The two versions are word-for-word identical.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-10\": {\"better\": 2, \"reason\": \"Version 2 says early that two items are worth knowing about and then lists them under a label, so the caveats are easy to find on a phone. It also drops the repeated word \\\"issue\\\" before every number. Version 1 leaves the caveats as unlabelled paragraphs after the list.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}, \"pair-11\": {\"better\": 2, \"reason\": \"The two differ in two phrases. Version 2 says the test file \\\"adds 195 lines\\\", which is what the diff summary shows; version 1 asserts the file is new. Version 1's \\\"in 9 of 10 clicks\\\" is slightly clearer than \\\"moved 9 of 10\\\", but that does not outweigh the unsupported claim.\", \"fact_problem_1\": \"States `test_range_click.py` \\\"is new\\\"; the diff summary shows only 195 added lines.\", \"fact_problem_2\": \"\"}, \"pair-12\": {\"better\": 2, \"reason\": \"Version 2 puts the removal of the empty `.log` files under Evidence. Version 1 puts it under Deferred, where it does not belong because it was done, not deferred. Version 2 also labels R2-1 and R2-4 as review findings, so the reader does not have to guess what the codes mean.\", \"fact_problem_1\": \"\", \"fact_problem_2\": \"\"}}",
+ "ttft_ms": 19623,
+ "type": "result",
+ "duration_ms": 34865,
+ "uuid": "586e539b-9b09-42ff-a104-750ec6609dfd",
+ "ttft_stream_ms": 432,
+ "time_to_request_ms": 81,
+ "first_content_frame_ms": 432,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

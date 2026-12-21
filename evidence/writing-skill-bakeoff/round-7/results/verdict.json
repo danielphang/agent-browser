@@ -775,10 +775,279 @@
    "pass": false
   }
  },
- "confirm": {},
+ "confirm": {
+  "1": {
+   "fable": {
+    "judgments": 24,
+    "docs": 12,
+    "F": {
+     "n": 24,
+     "fails": 5,
+     "fails_runs": [
+      2,
+      1,
+      0,
+      2
+     ],
+     "mean": 4.375,
+     "mean_runs": [
+      4.688,
+      4.625,
+      4.0,
+      3.625
+     ],
+     "D3": 4.08,
+     "D7": 4.67
+    },
+    "FV": {
+     "n": 24,
+     "fails": 1,
+     "fails_runs": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "mean": 4.521,
+     "mean_runs": [
+      4.5,
+      4.688,
+      4.5,
+      4.25
+     ],
+     "D3": 4.38,
+     "D7": 4.67
+    },
+    "class12_F": {
+     "sum": 16,
+     "runs": [
+      1,
+      2,
+      5,
+      8
+     ]
+    },
+    "class12_FV": {
+     "sum": 6,
+     "runs": [
+      2,
+      3,
+      1,
+      0
+     ]
+    },
+    "tokens_F": 4721,
+    "tokens_FV": 9876,
+    "tokens_F_runs": [
+     4295,
+     3987,
+     6009,
+     5756
+    ],
+    "tokens_FV_runs": [
+     9090,
+     8865,
+     11954,
+     11390
+    ],
+    "ratio": 2.09,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "opus": {
+    "judgments": 24,
+    "docs": 12,
+    "F": {
+     "n": 24,
+     "fails": 4,
+     "fails_runs": [
+      1,
+      2,
+      0,
+      1
+     ],
+     "mean": 4.125,
+     "mean_runs": [
+      4.312,
+      4.062,
+      4.0,
+      4.0
+     ],
+     "D3": 3.83,
+     "D7": 4.42
+    },
+    "FV": {
+     "n": 24,
+     "fails": 1,
+     "fails_runs": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mean": 4.354,
+     "mean_runs": [
+      4.312,
+      4.688,
+      4.0,
+      4.125
+     ],
+     "D3": 4.12,
+     "D7": 4.58
+    },
+    "class12_F": {
+     "sum": 25,
+     "runs": [
+      2,
+      13,
+      7,
+      3
+     ]
+    },
+    "class12_FV": {
+     "sum": 10,
+     "runs": [
+      2,
+      2,
+      6,
+      0
+     ]
+    },
+    "tokens_F": 3831,
+    "tokens_FV": 8026,
+    "tokens_F_runs": [
+     3450,
+     3611,
+     4509,
+     4354
+    ],
+    "tokens_FV_runs": [
+     7383,
+     7547,
+     9333,
+     8962
+    ],
+    "ratio": 2.1,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "pass": false
+  }
+ },
+ "revised": {
+  "fable": {
+   "n": 24,
+   "wins": [
+    13,
+    7,
+    4
+   ],
+   "by_set": {
+    "tasks": [
+     9,
+     3,
+     4
+    ],
+    "heldout": [
+     4,
+     4,
+     0
+    ]
+   },
+   "by_judge": {
+    "opus": [
+     6,
+     4,
+     2
+    ],
+    "fable": [
+     7,
+     3,
+     2
+    ]
+   },
+   "fact_problems_FV": [
+    "r6 P2 fable: Calls #340 a \"thread\"; the notes say only \"flake comments on #340\".",
+    "r6 P2 opus: Calls #340 'thread #340'; the notes only give '#340' and don't say it is a thread."
+   ],
+   "fact_problems_F": [
+    "r5 P4 fable: \"passed all 215\" overstates slightly: the run had 215 PASS plus 6 not exercised.",
+    "h2 P1 fable: States `test_stale_ref.py` \"is new\"; the diff summary shows only 72 added lines, not that the file was created.",
+    "r6 P3 fable: \"closes just before it runs\" misplaces the window; the finding says the tab closes between attach's target list and `cmd_tabs`'s list.",
+    "r6 P1 fable: Calls `test_range_click.py` \"new\"; the diff summary shows only 195 added lines.",
+    "r5 P1 fable: States `test_range_click.py` \"is new\"; the diff summary shows only 195 added lines.",
+    "r5 P4 opus: 'passed all 215' implies every check passed, while 6 checks were not exercised in that run.",
+    "r6 P3 opus: 'closes just before it runs' blurs the window, which runs from attach's target list to cmd_tabs's second Target.getTargets call."
+   ],
+   "p": true,
+   "c2": true,
+   "pass": true
+  },
+  "opus": {
+   "n": 24,
+   "wins": [
+    9,
+    6,
+    9
+   ],
+   "by_set": {
+    "tasks": [
+     7,
+     5,
+     4
+    ],
+    "heldout": [
+     2,
+     1,
+     5
+    ]
+   },
+   "by_judge": {
+    "opus": [
+     4,
+     2,
+     6
+    ],
+    "fable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "fact_problems_FV": [],
+   "fact_problems_F": [
+    "r5 P1 fable: Says \"exactly one\" trusted mousedown; the source says only \"one trusted mousedown\" (minor).",
+    "r6 P1 fable: Says the input-attribute tests that failed 21 of 21 include additions to abx/tests/test_type.py; the material does not say which commit touched test_type.py.",
+    "h1 P1 fable: Says the tests cover \"a page ref\" (singular) while the source speaks of page cases; minor.",
+    "r5 P2 opus: Drops part of the #313 title (part lookup after the pacer's wait).",
+    "h1 P1 opus: 'New tests cover a page ref' understates the source, which has several page cases.",
+    "r6 P1 opus: Ties the test_type.py additions to the 21-of-21 input-attribute tests. That is a plausible inference, but the source doesn't state it."
+   ],
+   "p": false,
+   "c2": true,
+   "pass": false
+  },
+  "pass": false
+ },
  "anchors": {
   "anchor/A0": {
    "packets": {
+    "c1-fable-r5r6": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.562
+    },
+    "c1-opus-r5r6": {
+     "n": 8,
+     "fails": 0,
+     "mean": 3.375
+    },
     "t1-fable-r1": {
      "n": 8,
      "fails": 3,
@@ -865,6 +1134,16 @@
   },
   "anchor/A5": {
    "packets": {
+    "c1-fable-r5r6": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.188
+    },
+    "c1-opus-r5r6": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.375
+    },
     "t1-fable-r1": {
      "n": 8,
      "fails": 1,
@@ -951,8 +1230,8 @@
   }
  },
  "cost": {
-  "usd": 31.81,
-  "calls": 74,
-  "retries": 0
+  "usd": 42.93,
+  "calls": 115,
+  "retries": 13
  }
 }

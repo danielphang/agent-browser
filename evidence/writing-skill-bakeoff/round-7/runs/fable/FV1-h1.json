@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 30894,
+ "stop_reason": "end_turn",
+ "session_id": "b2ea5325-63c1-4866-9b67-bc554745da4b",
+ "total_cost_usd": 0.21245659999999997,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4456,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 3509,
+  "output_tokens_details": {
+   "thinking_tokens": 2079
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4456,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3509,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 4456,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4456
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 3509,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 4456,
+   "webSearchRequests": 0,
+   "costUSD": 0.21245659999999997,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2079,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4456,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "## P1\n\nA ref act now refuses with `stale ref, run snapshot` and sends no input when the ref's document loads anew in another renderer process during the act's pacing wait (#309).\n\n### Problem\n\nA ref act checked the page's document before `act` slept for its pacing turn. For type, select and upload, it also checked the ref's out-of-process frames at that point. A load of the same URL into a new renderer process during that sleep gave the old backend id to another node. abx pressed that node and printed ok. In a real Chrome on main, 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM.\n\n### Change\n\n- `check_ref` now also checks the out-of-process frames this command has attached.\n- `act` runs `check_ref` again right after `pacer.before` when the command checked a ref.\n\nThe code change is 17 lines in `abx/abx/cli.py`. `abx/tests/test_stale_ref.py` adds 72 lines of tests, `DESIGN-abx.md` gains 2 lines and `DECISIONS.md` gains 36.\n\n### Tests\n\nThe new tests cover a ref act on a page ref and on a frame ref of `type`. In each, the document loads anew in another renderer process during the pacing wait, and the act must refuse with `stale ref, run snapshot` and send no input. On main's code, the page cases and the frame case of `type` press or move onto another node (`red.txt`).\n\n### Evidence\n\n- In a real Chrome, main pressed the wrong row 3 of 3 times and the branch refused 3 of 3 times.\n- The full unit suite passed 1047 tests at the code commit (6e1a0b43) and again after review fix wave 1 (eaffdf7c).\n- Integration on lane A ports gave 267 PASS, 0 FAIL and 12 not exercised for the locked screen.\n- The verifier re-check after review fix wave 1 passed its gate.\n- Code review round 2 returned pass-with-fixes.\n- `evidence/` also holds the mutants, the tests-untouched diff, the gatekeeper gates and a unit run on the merged branch.\n- The four empty r1-verifier `.log` files are removed (review finding R2-4).\n\n### Unproven\n\n- Page refs of select and upload have no unit test.\n- An upload on a cross-site frame ref is refused before the wait.\n\nReview round 2 found that `REPORT.md` and the PR body misstated this coverage. `REPORT.md` now matches the code (review finding R2-1).\n\n### Deferred\n\nThree review nits are deferred to a follow-up issue (#424), and `DECISIONS.md` records the deferral. Round 2 listed three nits still open from round 1 and one new nit on the pacing slot a refused act keeps.\n\n## P2\n\nFive changes merged on main since midnight, and the notes name nothing that needs your decision. Times are +0800, as of 07:40 on 2026-12-21.\n\n- 00:35: `back` goes back in a tab that is still loading or crashed (#334, PR #417).\n- 04:49: `type` refuses when keys sent into a mention chip leave the editor's text unchanged (#228, PR #419). Two review nits are deferred to a follow-up issue (#420).\n- 05:39: Autocomplete tests add a suggestion-list fixture, checks and a SKILL.md recipe (#356, PR #418). The nits are deferred to a follow-up issue (#421).\n- 06:58: A ref act checks the ref's documents again after the act's pacing wait (#309, PR #422). Three nits are deferred to a follow-up issue (#424).\n- 07:40: Slider tests add a range slider fixture, checks and a SKILL.md keyboard recipe (#357, PR #423). Four nits are deferred to a follow-up issue (#426).\n\nThe ref fix merged without an integration run on the merged branch. The gatekeeper verdict marks `t_abx.py`, focus checks included, as not exercised there. The rounds before the merge gave 267 PASS, 0 FAIL and 12 not exercised (screen locked).\n\nThe slider reviewer observed three equal key holds, and that observation has its own open issue (#425). The page saw three consecutive key holds of exactly 82.7 ms in one `t_abx.py` load, with the screen locked.",
+ "ttft_ms": 21022,
+ "type": "result",
+ "duration_ms": 30983,
+ "uuid": "946591e9-03c9-4cff-bb4f-86df17d5a0cd",
+ "ttft_stream_ms": 576,
+ "time_to_request_ms": 85,
+ "first_content_frame_ms": 577,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

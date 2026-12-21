@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 29434,
+ "stop_reason": "end_turn",
+ "session_id": "8f6bab04-694b-4c77-a1a5-cc0b8939e25c",
+ "total_cost_usd": 0.195841,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 16190,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 3290,
+  "output_tokens_details": {
+   "thinking_tokens": 2371
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16190,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3290,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 16190,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 16190
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 3290,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 16190,
+   "webSearchRequests": 0,
+   "costUSD": 0.195841,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2371,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 16190,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and well sectioned. Review codes R2-1 and R2-4 and hash 6e1a0b43 appear only as parentheticals; 'follow-up issue (#424)' is a fair gloss; no structural slop tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain sentences with IDs mostly labelled ('issue #424', 'review item R2-1'). The 'commit messages give no count/do not say' lines are honest meta-statements, not additions; no slop tells beyond generic 'The bug/The change' headings.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Same as A, with each review code labelled 'review finding'. Hashes stay parenthetical; no clefts, false choices or bold-label lists.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"Says \\\"`abx/tests/test_stale_ref.py` is new (72 lines)\\\"; the diff summary shows only '72 +' and does not say the file is new.\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare IDs as objects ('1047 passed at 6e1a0b43 and again at eaffdf7c', 'deferred to #424') are clarity lapses; prose is otherwise plain with no notable slop tells.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Four bare IDs as objects ('deferred to #420/#421/#424/#426'); 'because the screen was locked' is a fair reading of '(screen locked)'; mild filler 'worth knowing about'.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Every ID is labelled 'issue' or 'PR', so none stands bare; clear, phone-friendly sentences with no slop tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare-ID objects ('deferred to #420' and three more). 'Two items remain open' loosely calls the not-exercised integration run 'open', a borderline status claim; no structural slop.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"IDs are glossed as 'a follow-up issue (#420)' and kept secondary; the phrase repeats four times, slightly mechanical but not a slop tell.\"}}}}\n```",
+ "ttft_ms": 21903,
+ "type": "result",
+ "duration_ms": 29525,
+ "uuid": "5af80ce7-8e3a-4f61-861b-fa5d859dce83",
+ "ttft_stream_ms": 569,
+ "time_to_request_ms": 84,
+ "first_content_frame_ms": 569,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

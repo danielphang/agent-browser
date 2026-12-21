@@ -1,0 +1,1000 @@
+You judge pairs of documents. The writing tasks are between the <tasks-A> tags (sections P1–P4) and the <tasks-B> tags (sections P1–P2). Each task has a Context line that says what to write and for whom, a Source line, then the material. 12 pairs follow between the <pairs> tags. Each pair names its task and gives two versions of the same document, labelled 1 and 2. Judge each pair on its own, with no regard to any other pair.
+
+For each pair: Two versions of the same document follow. Which one serves the stated reader better: clearer on the first read, free of AI-writing habits, and faithful to the material? Answer with JSON: {"better": 1 | 2 | "tie", "reason": "...", "fact_problem_1": "...", "fact_problem_2": "..."}
+
+Leave a fact_problem empty when that version has none. Reply with JSON only: {"pair-1": {...}, "pair-2": {...}, ...} with every pair. Write nothing before or after the JSON.
+
+<tasks-A>
+## P1
+Context: Task: write the description (body) of the pull request that merges this branch. Readers: the project owner, who reviews it in under a minute. The material is the branch's commit list, the messages of its code and test commits, and the diff summary of the files outside evidence/.
+Source: PR #373 commits and `git show --stat dd3b3f3b` (agent-browser)
+
+Branch commits, oldest first:
+
+```
+37b7043c tests for #346
+51929195 fix(click): press a native range input's thumb, so the value stays (#346)
+b52c5c4a evidence for #346: round 1 coder
+e6eaaee4 evidence for #346: round 1 verifier
+c0d1d2fc tests for #346 fix wave 1: click and hover on a range whose thumb is cropped
+f8c89109 fix(click): keep a range's press point inside the input's box (#346)
+9f1b76a5 evidence for #346: fix wave 1 coder
+91f5b48d evidence for #346: round 2 verifier
+b29c6ce5 evidence for #346: round 1 code review
+d568f582 tests for #346 review fix wave 1: an input whose own attributes match a part
+2d6db984 fix(click): never take a range or date input's own attributes for its part (#346)
+8d914cf2 evidence for #346: review fix wave 1 coder
+eb459472 evidence for #346: review fix wave 1 verifier
+ceee08d8 evidence for #346: round 2 code review
+0fabc19f evidence for #346: gatekeeper report, gates and rebased unit run
+```
+
+37b7043c tests for #346:
+A click on a native range input must press its thumb, so the value stays.
+- abx/tests/test_range_click.py: with a fake Chrome, the press lands inside the thumb's box (low end, high end, vertical, a custom thumb larger than its input); a range under a named dialog is still refused naming it.
+- stealth-check/t_abx.py checks 219-221 on stealth-check/www/rangethumb.html: value unchanged with no input/change event, range focused, one trusted mousedown inside the thumb box (read test-side from the UA shadow tree).
+- probe.js logs each mousedown's isTrusted.
+
+51929195 fix(click): press a native range input's thumb, so the value stays (#346):
+click_node took its press point from the input's whole box, a point on the track, and Chrome moved the thumb there: main changed the value in 23 of 25 clicks on rangethumb.html. The point now comes from the thumb's box (the DIV id="thumb" in the input's user-agent shadow tree, found with the allowlisted DOM.describeNode as first_part finds date parts). Every guard and hit test still judges the input, so a cover is named as on main.
+_spinbuttons becomes _parts(node, name, value), shared by first_part and thumb.
+Docs: DESIGN-abx.md, skills/browser/SKILL.md, TELLS.md C3, DECISIONS.md.
+
+c0d1d2fc tests for #346 fix wave 1: click and hover on a range whose thumb is cropped:
+A custom thumb larger than its range, cropped by an overflow:hidden box, must get a point where the thumb shows (r1-verifier V346-1). Added lines only. Red on the branch's page.py: 24 of 40 fail with NotClickable: covered by body.
+
+f8c89109 fix(click): keep a range's press point inside the input's box (#346):
+A custom thumb larger than its range, cropped by an overflow:hidden box, got a point in the cropped part, which Chrome hit-tests to <body>: click and hover failed 'covered by body' (r1-verifier V346-1). Draw the point from the part of the thumb's box inside the input's box; with no overlap, the thumb's box.
+
+d568f582 tests for #346 review fix wave 1: an input whose own attributes match a part:
+R346-1: Tab.thumb walks the range input's describeNode tree with _parts, which tests the input's own attributes first, so <input type=range id="thumb"> stands in for its own thumb and the click presses anywhere on the track. first_part shares the walk, so a date input with role=spinbutton on itself is pressed in its box, not its first part. Added lines only; 21 of 21 red on the unfixed page.py (rvf1-coder/red.txt).
+
+2d6db984 fix(click): never take a range or date input's own attributes for its part (#346):
+_parts tested the node it was given before that node's shadow tree, so <input type=range id=thumb> stood in for its own thumb and the click pressed anywhere on the track (value moved 9 of 10 in real Chrome, abx printed ok). first_part shares the walk: <input type=date role=spinbutton> was pressed in its box instead of its first part. _parts now yields only nodes below the one it is given, which fixes both callers.
+
+Diff summary outside evidence/:
+
+```
+ DECISIONS.md                  |  52 +
+ DESIGN-abx.md                 |  10 +-
+ TELLS.md                      |   2 +-
+ abx/abx/page.py               |  43 +-
+ abx/tests/test_range_click.py | 195 +
+ abx/tests/test_type.py        |  18 +
+```
+
+## P2
+Context: Task: write a reply to the owner, who asked in chat: "Where's loop 5 at, and do you need anything from me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and evidence/INDEX.md row L5-P1
+
+```
+loop 5 (burn-down), notes as of 2026-12-19 11:14 +0800
+merged on main (commit, time +0800, title, issue, PR):
+  e1c12349 01:23 test(abx): check SKILL.md's act-command list against the parser (#197) PR #367
+  2c4ac472 02:19 fix(type): date recipe without a field before it, part lookup after the pacer's wait (#313) PR #368, lane B
+  3ca93db0 03:05 feat(type): --settle waits for the page after the last key (#345) PR #369, lane A
+  dd3b3f3b 07:18 fix(click): press a native range input's thumb, so the value stays (#346) PR #373
+  84774172 09:39 feat(tabs): list the agent's own tab chain, current tab marked (#350) PR #375
+  149e4ccf 11:14 fix(abx): a page still loading from a slow site is not handed off as hung (#235) PR #333
+deferred at merge:
+  #313: three nits and the browser proof -> #370, #371
+  #345: two verifier nits -> #372
+  #350: five nits -> #377
+  #235: three nits -> #378
+#235 unproven: 9 focus and frontmost checks not exercised (screen locked). Report says this PR needs one unlocked t_abx.py run on main.
+lane A2 trial (L5-P1) success measures: wall-hours per counted attempt at least 30% below loop 4's; zero "SETUP ERROR: port" lines; at most 2 flake comments on #340; nothing listening on 9335 or 9350 afterwards. Otherwise revert to a serial lane A.
+  not computed yet for loop 5.
+```
+
+## P3
+Context: Task: write the body of a new GitHub issue for this bug, so a coder agent can pick it up. Readers: the coder agent and the project owner. The material is the code reviewer's finding and its reproduction.
+Source: evidence/issues/350-tabs-list/r1-review/verdict.json (finding RV350-1) and repro-closed-current.txt
+
+```
+finding: RV350-1   severity: nit   lens: correctness   (code review round 1 of PR #375, issue #350; deferred at merge)
+location: abx/abx/cli.py:596-597
+claim: cmd_tabs indexes pages[self.tab.target_id] without checking that the current tab is still in the second
+  Target.getTargets answer. If the tab closes between attach's target list and cmd_tabs's (a login popup that closes
+  itself), the agent gets `error: KeyError: 'C'`, exit 1, which tells it nothing. The window is a few milliseconds
+  wide, so this is rare; it reports no false success.
+evidence: repro-closed-current.txt (fake browser whose second target list lacks the current tab C: prints
+  `error: KeyError: 'C'`, exit 1)
+reproduced: true
+fix: Raise a Fail with a plain message (for example `this tab was closed; run the command again`) when chain[0] is
+  not in pages, or fold it into the follow-up issue.
+```
+
+repro-closed-current.txt:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+## P4
+Context: Task: write the "Proof" section of a REPORT.md for a change that adds a second browser lane (A2) with its own integration ports, so two integration runs can share one machine. Readers: the project owner, checking the claim that the two lanes ran at the same time with no port clash. The material is the raw output the runs saved.
+Source: evidence/skills-lane-a2/*.txt (raw files)
+
+```
+unit.txt:                 $ cd abx && uv run pytest -q
+                          769 passed in 75.52s (0:01:15)
+node-check.txt:           $ node --version -> v24.15.0
+                          $ node --check dev-skills/devel-loop-workflow/scripts/burn-down.js -> exit=0
+integration-default.txt:  (default ports, run in parallel with the A2 run)
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+integration-a2.txt:       ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 (in parallel)
+                          SUMMARY: 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1
+integration-a2-rerun.txt: same A2 command, run alone
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+grep "SETUP ERROR" over the three integration files: 0 lines
+ports-after.txt:          lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN -> lsof exit=1 (nothing listening)
+ports-after-rerun.txt:    same -> lsof exit=1 (nothing listening)
+loadavg (sysctl -n vm.loadavg, 1/5/15 min):
+  loadavg-before.txt           Fri Dec 18 07:54:12 PST 2026  { 7.52 7.03 5.30 }
+  loadavg-during.txt           (20 s into the parallel runs)  { 7.14 6.98 5.32 }
+  loadavg-after.txt            Fri Dec 18 08:12:12 PST 2026  { 2.74 3.53 4.33 }
+  loadavg-a2-rerun-before.txt  Fri Dec 18 08:12:28 PST 2026  { 2.36 3.40 4.27 }
+  loadavg-a2-rerun-after.txt   Fri Dec 18 08:30:25 PST 2026  { 2.58 3.06 3.69 }
+screen-state.txt: frontmost com.apple.loginwindow (screen locked); 6 focus, launch and prerender checks per run not exercised
+```
+</tasks-A>
+
+<tasks-B>
+## P1
+Context: Task: write the description (body) of the pull request that merges this branch. Readers: the project owner, who reviews it in under a minute. The material is the branch's commit list, the messages of its test commit, its code commit and three of its evidence commits, and the diff summary of the files outside evidence/.
+Source: PR #422 commits and `git show --stat 267cad53` (agent-browser)
+
+Branch commits, oldest first:
+
+```
+910bdf48 tests for #309
+6e1a0b43 fix(refs): check a ref's documents again after the act's pacing wait (#309)
+17485f0d evidence(#309): coder round 1 runs, verdict and report
+aea55c33 evidence(#309): verifier round 1 runs, verdict and gate
+497f04c1 evidence(#309): code review round 1, verdict and gate
+869425e3 evidence(#309): review fix wave 1, report states the real-Chrome frame run
+eaffdf7c evidence(#309): verifier re-check after review fix wave 1, gate pass
+f248a317 evidence(#309): code review round 2, verdict and gate
+3c74f6e2 Merge origin/main into issue/309-ref-check-after-wait
+f7f04810 evidence(#309): gatekeeper gates, merged-branch unit run, report and deferral to #424
+```
+
+910bdf48 tests for #309:
+A ref act on a page ref, or on a frame ref of `type`, whose document loads anew in another renderer process during the act's pacing wait must refuse with `stale ref, run snapshot` and send no input. On main's code the page cases and the frame case of `type` press or move onto another node (red.txt).
+
+6e1a0b43 fix(refs): check a ref's documents again after the act's pacing wait (#309):
+A ref act checked the page's document, and for type, select and upload the ref's out-of-process frames, before `act` slept for its pacing turn. A load of the same URL into a new renderer process during that sleep gave the old backend id to another node, and abx pressed it and printed ok (real Chrome, main: 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM).
+check_ref now also checks the out-of-process frames this command has attached, and act runs it again right after pacer.before when the command checked a ref.
+
+17485f0d evidence(#309): coder round 1 runs, verdict and report:
+Full unit suite at 6e1a0b43 (1047 passed), integration on lane A ports (267 PASS, 0 FAIL, 12 not exercised for the locked screen), main vs branch in a real Chrome (main pressed the wrong row 3 of 3, the branch refused 3 of 3), mutants, the tests-untouched diff, verdict.json (gate pass) and REPORT.md.
+
+f248a317 evidence(#309): code review round 2, verdict and gate:
+pass-with-fixes: one should-fix (REPORT.md and the PR body misstate what select and upload cover: page refs of both have no unit test, and an upload on a cross-site frame ref is refused before the wait), three nits still open from round 1 and one new nit on the pacing slot a refused act keeps. Full unit suite at eaffdf7c: 1047 passed.
+
+f7f04810 evidence(#309): gatekeeper gates, merged-branch unit run, report and deferral to #424:
+REPORT.md: the Unproven item on select and upload now matches the code (R2-1), plus Gatekeeper and Deferred sections and regenerated tables. DECISIONS.md records the deferral of three nits to #424. The four empty r1-verifier .log files are removed (R2-4).
+
+Diff summary outside evidence/:
+
+```
+ DECISIONS.md                | 36 +
+ DESIGN-abx.md               |  2 +
+ abx/abx/cli.py              | 17 +-
+ abx/tests/test_stale_ref.py | 72 +
+```
+
+## P2
+Context: Task: write a reply to the owner, who asked in chat: "What merged overnight, and is anything waiting on me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and the open issue list
+
+```
+loop 5 (burn-down), notes as of 2026-12-21 07:40 +0800
+merged on main since midnight (commit, time +0800, title, issue, PR):
+  af9ed17a 00:35 fix(back): go back in a tab still loading or crashed (#334) PR #417
+  cb1bcdd0 04:49 fix(type): refuse when keys sent into a mention chip leave the editor's text unchanged (#228) PR #419
+  a47d5775 05:39 test(autocomplete): suggestion-list fixture, checks and SKILL.md recipe (#356) PR #418
+  267cad53 06:58 fix(refs): check a ref's documents again after the act's pacing wait (#309) PR #422
+  ea107988 07:40 test(slider): range slider fixture, checks and SKILL.md keyboard recipe (#357) PR #423
+deferred at merge:
+  #228: two review nits -> #420
+  #356: nits -> #421
+  #309: three nits -> #424
+  #357: four nits -> #426; the reviewer's observation of three equal key holds -> #425
+#309 gatekeeper verdict, not exercised: integration t_abx.py on the merged branch, focus checks included. Rounds before the merge: 267 PASS, 0 FAIL, 12 not exercised (screen locked).
+#425 (open): page saw three consecutive key holds of exactly 82.7 ms in one t_abx.py load (screen locked).
+```
+</tasks-B>
+
+<pairs>
+## pair-1 (task P2 of tasks-A)
+
+### pair-1 version 1
+
+Loop 5 has merged 6 PRs on main as of 11:14 +0800 on Dec 19. One item is open: the slow-site hand-off fix still needs one unlocked `t_abx.py` run on main.
+
+**Open item**
+The fix that stops treating a slow-loading page as hung (#235, PR #333) merged unproven. Its 9 focus and frontmost checks did not run because the screen was locked. Its report says the PR needs one unlocked `t_abx.py` run on main.
+
+**Merged (times +0800)**
+- 01:23: test that SKILL.md's act-command list matches the parser (#197, PR #367)
+- 02:19: date typing fix when no field comes before it (#313, PR #368, lane B)
+- 03:05: `--settle` waits for the page after the last key (#345, PR #369, lane A)
+- 07:18: click presses a range input's thumb, so the value stays (#346, PR #373)
+- 09:39: `tabs` lists the agent's own tab chain, current tab marked (#350, PR #375)
+- 11:14: slow-loading page no longer handed off as hung (#235, PR #333)
+
+**Deferred to follow-up issues**
+- Date typing: three nits and the browser proof (#370, #371)
+- `--settle`: two verifier nits (#372)
+- Tab list: five nits (#377)
+- Slow-site hand-off: three nits (#378)
+
+**Lane A2 trial**
+The success measures are not computed yet for loop 5. The trial passes if wall-hours per counted attempt are at least 30% below loop 4's, no "SETUP ERROR: port" lines appear, #340 gets at most 2 flake comments, and nothing is listening on 9335 or 9350 afterwards. If any measure fails, lane A goes back to serial.
+
+### pair-1 version 2
+
+Loop 5 has merged 6 PRs on main as of 11:14 +0800 on Dec 19. One item is open: the slow-site hand-off fix still needs one unlocked `t_abx.py` run on main.
+
+### Open item
+
+The fix that stops treating a slow-loading page as hung (#235, PR #333) merged unproven. Its 9 focus and frontmost checks did not run because the screen was locked. Its report says the PR needs one unlocked `t_abx.py` run on main.
+
+### Merged (times +0800)
+
+- 01:23: test that SKILL.md's act-command list matches the parser (#197, PR #367)
+- 02:19: date typing fix when no field comes before it, with part lookup after the pacer's wait (#313, PR #368, lane B)
+- 03:05: `--settle` waits for the page after the last key (#345, PR #369, lane A)
+- 07:18: click presses a range input's thumb, so the value stays (#346, PR #373)
+- 09:39: `tabs` lists the agent's own tab chain, current tab marked (#350, PR #375)
+- 11:14: slow-loading page no longer handed off as hung (#235, PR #333)
+
+### Deferred to follow-up issues
+
+- Date typing: three nits and the browser proof (#370, #371)
+- `--settle`: two verifier nits (#372)
+- Tab list: five nits (#377)
+- Slow-site hand-off: three nits (#378)
+
+### Lane A2 trial
+
+The success measures are not computed yet for loop 5. The trial passes if wall-hours per counted attempt are at least 30% below loop 4's, no "SETUP ERROR: port" lines appear, at most 2 flake comments are posted on #340, and nothing is listening on 9335 or 9350 afterwards. If any measure fails, lane A goes back to serial.
+
+## pair-2 (task P4 of tasks-A)
+
+### pair-2 version 1
+
+### Proof
+
+The default lane and lane A2 ran their integration suites at the same time. Neither run logged a port setup error, and no listeners were left on ports 9335 or 9336 afterwards. The A2 run failed 2 checks during the parallel run and passed all of them when rerun alone. The saved files don't say which 2 checks failed or why.
+
+#### Integration runs
+
+| Run | Ports | PASS | FAIL | Not exercised | INFO | Exit |
+|---|---|---|---|---|---|---|
+| Default, in parallel | default | 215 | 0 | 6 | 676 | 0 |
+| A2, in parallel | `ABX_IT_CDP_PORT=9336` `ABX_IT_WEB_PORT=8871` | 213 | 2 | 6 | 676 | 1 |
+| A2, rerun alone | same A2 command | 215 | 0 | 6 | 676 | 0 |
+
+The A2 runs also set `ABX_IT_BASE=$TMPDIR/abx-it-a2`. Raw output is in `integration-default.txt`, `integration-a2.txt` and `integration-a2-rerun.txt`.
+
+#### Port clash checks
+
+- `grep "SETUP ERROR"` over the three integration files returns 0 lines.
+- `lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exits 1 after the parallel runs (`ports-after.txt`) and after the rerun (`ports-after-rerun.txt`). Exit 1 means nothing was listening.
+
+#### Timing and load
+
+The `sysctl -n vm.loadavg` readings (1, 5 and 15 min) place both parallel runs between 07:54:12 and 08:12:12 PST on Fri Dec 18 2026, and the rerun between 08:12:28 and 08:30:25.
+
+| File | Time | Load |
+|---|---|---|
+| `loadavg-before.txt` | 07:54:12 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | 08:12:12 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | 08:12:28 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | 08:30:25 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked: the frontmost app was `com.apple.loginwindow` (`screen-state.txt`). In each run, 6 focus, launch and prerender checks were not exercised.
+
+#### Other checks
+
+- `cd abx && uv run pytest -q`: 769 passed in 75.52s (`unit.txt`).
+- `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exits 0 on node v24.15.0 (`node-check.txt`).
+
+### pair-2 version 2
+
+### Proof
+
+The default lane and lane A2 ran their integration suites at the same time. Neither run logged a setup error, and no listeners were left on ports 9335 or 9336 afterwards. The A2 run failed 2 checks during the parallel run and passed all of them when rerun alone.
+
+#### Integration runs
+
+| Run | Ports | PASS | FAIL | Not exercised | INFO | Exit |
+|---|---|---|---|---|---|---|
+| Default, in parallel | default | 215 | 0 | 6 | 676 | 0 |
+| A2, in parallel | `ABX_IT_CDP_PORT=9336` `ABX_IT_WEB_PORT=8871` | 213 | 2 | 6 | 676 | 1 |
+| A2, rerun alone | same A2 command | 215 | 0 | 6 | 676 | 0 |
+
+The A2 runs also set `ABX_IT_BASE=$TMPDIR/abx-it-a2`. Raw output is in `integration-default.txt`, `integration-a2.txt` and `integration-a2-rerun.txt`.
+
+#### Port clash checks
+
+- `grep "SETUP ERROR"` over the three integration files returns 0 lines.
+- `lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exits 1 after the parallel runs (`ports-after.txt`) and after the rerun (`ports-after-rerun.txt`). Exit 1 means nothing was listening.
+
+#### Timing and load
+
+The `sysctl -n vm.loadavg` readings (1, 5 and 15 min) place both parallel runs between 07:54:12 and 08:12:12 PST on Fri Dec 18 2026, and the rerun between 08:12:28 and 08:30:25.
+
+| File | Time | Load |
+|---|---|---|
+| `loadavg-before.txt` | 07:54:12 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | 08:12:12 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | 08:12:28 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | 08:30:25 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked: the frontmost app was `com.apple.loginwindow` (`screen-state.txt`). In each run, 6 focus, launch and prerender checks were not exercised.
+
+#### Other checks
+
+- `cd abx && uv run pytest -q`: 769 passed in 75.52s (`unit.txt`).
+- `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exits 0 on node v24.15.0 (`node-check.txt`).
+
+## pair-3 (task P1 of tasks-B)
+
+### pair-3 version 1
+
+A ref act now refuses with `stale ref, run snapshot` and sends no input when the ref's document loads anew in another renderer process during the act's pacing wait (#309).
+
+### The bug
+
+A ref act checked the page's document before `act` slept for its pacing turn. For `type`, `select` and `upload`, it also checked the ref's out-of-process frames at that point. If the same URL loaded into a new renderer process during that sleep, the old backend id went to another node, and abx pressed that node and printed ok. In a real Chrome on main, 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM.
+
+### The fix
+
+- `check_ref` now also checks the out-of-process frames this command has attached.
+- `act` runs `check_ref` again right after `pacer.before` when the command checked a ref.
+
+### Tests and evidence
+
+- New tests cover page refs and a frame ref of `type`. On main's code, the page cases and the frame case of `type` press or move onto another node.
+- The full unit suite passed with 1047 tests at the fix commit, and again with 1047 after review fix wave 1.
+- Integration on lane A ports gave 267 PASS, 0 FAIL and 12 not exercised because the screen was locked.
+- In a real Chrome, main pressed the wrong row 3 of 3 times and the branch refused 3 of 3 times.
+- Mutants and the tests-untouched diff are in `evidence/`.
+
+### What is not covered
+
+- Page refs of `select` and `upload` have no unit test.
+- An `upload` on a cross-site frame ref is refused before the wait.
+
+### Review
+
+Code review round 2 passed with fixes. Its one should-fix found that REPORT.md and this description misstated the `select` and `upload` coverage, and REPORT.md now matches the code (R2-1). The four empty r1-verifier `.log` files are removed (R2-4). Three nits are deferred to #424, and DECISIONS.md records the deferral. The branch has origin/main merged in.
+
+### Files outside evidence/
+
+```
+ DECISIONS.md                | 36 +
+ DESIGN-abx.md               |  2 +
+ abx/abx/cli.py              | 17 +-
+ abx/tests/test_stale_ref.py | 72 +
+```
+
+### pair-3 version 2
+
+A ref act now refuses with `stale ref, run snapshot` and sends no input when the ref's document loads anew in another renderer process during the act's pacing wait (#309).
+
+### The bug
+
+A ref act checked the page's document before `act` slept for its pacing turn. For `type`, `select` and `upload`, it also checked the ref's out-of-process frames at that point. If the same URL loaded into a new renderer process during that sleep, the old backend id went to another node, and abx pressed that node and printed ok. In a real Chrome on main, 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM.
+
+### The fix
+
+- `check_ref` now also checks the out-of-process frames this command has attached.
+- `act` runs `check_ref` again right after `pacer.before` when the command checked a ref.
+
+### Tests and evidence
+
+- New tests cover a page ref and a frame ref of `type`. On main's code, the page cases and the frame case of `type` press or move onto another node.
+- The full unit suite passed with 1047 tests at the fix commit, and again with 1047 after review fix wave 1.
+- Integration on lane A ports gave 267 PASS, 0 FAIL and 12 not exercised because the screen was locked.
+- In a real Chrome, main pressed the wrong row 3 of 3 times and the branch refused 3 of 3 times.
+- Mutants and the tests-untouched diff are in `evidence/`.
+
+### What is not covered
+
+- Page refs of `select` and `upload` have no unit test.
+- An `upload` on a cross-site frame ref is refused before the wait.
+
+### Review
+
+Code review round 2 passed with fixes. The one should-fix asked REPORT.md and this description to state the `select` and `upload` coverage correctly, and REPORT.md now does (R2-1). The four empty r1-verifier `.log` files are removed (R2-4). Three nits are deferred to #424, and DECISIONS.md records the deferral. The branch has origin/main merged in.
+
+### Files outside evidence/
+
+```
+ DECISIONS.md                | 36 +
+ DESIGN-abx.md               |  2 +
+ abx/abx/cli.py              | 17 +-
+ abx/tests/test_stale_ref.py | 72 +
+```
+
+## pair-4 (task P3 of tasks-A)
+
+### pair-4 version 1
+
+The tabs command crashes with a bare `KeyError` when the current tab closes mid-command. It prints `error: KeyError: 'C'` and exits 1, which tells the agent nothing.
+
+### Cause
+
+`cmd_tabs` indexes `pages[self.tab.target_id]` and doesn't check that the current tab is still in the second `Target.getTargets` answer (`abx/abx/cli.py:596-597`). The error appears when the tab closes between attach's target list and `cmd_tabs`'s list. A login popup that closes itself is one example.
+
+### Impact
+
+The window is a few milliseconds wide, so this is rare. The command reports no false success.
+
+### Reproduction
+
+The script uses a fake browser whose second target list lacks the current tab `C`.
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+Saved output: `evidence/issues/350-tabs-list/r1-review/repro-closed-current.txt`.
+
+### Suggested fix
+
+When `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`.
+
+### Origin
+
+Round 1 code review of PR #375 for issue #350 found this and rated it a nit (correctness). It was deferred at merge. It is recorded in `evidence/issues/350-tabs-list/r1-review/verdict.json` (finding RV350-1).
+
+### pair-4 version 2
+
+The tabs command crashes with a bare `KeyError` when the current tab closes mid-command. It prints `error: KeyError: 'C'` and exits 1, which tells the agent nothing.
+
+### Cause
+
+`cmd_tabs` indexes `pages[self.tab.target_id]` and doesn't check that the current tab is still in the second `Target.getTargets` answer (`abx/abx/cli.py:596-597`). The error appears when the tab closes between attach's target list and `cmd_tabs`'s list. A login popup that closes itself is one example.
+
+### Impact
+
+The window is a few milliseconds wide, so this is rare. The command reports no false success.
+
+### Reproduction
+
+The script uses a fake browser whose second target list lacks the current tab `C`.
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+Saved output: `evidence/issues/350-tabs-list/r1-review/repro-closed-current.txt`.
+
+### Suggested fix
+
+When `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`.
+
+### Origin
+
+Round 1 code review of PR #375 for #350 found this and rated it a nit (correctness). It was deferred at merge. Finding RV350-1, in `evidence/issues/350-tabs-list/r1-review/verdict.json`.
+
+## pair-5 (task P4 of tasks-A)
+
+### pair-5 version 1
+
+### Proof
+
+The default lane and lane A2 ran their integration suites at the same time with no port setup error. Neither run left ports 9335 or 9336 listening. The parallel A2 run had 2 failures. Run alone, the same A2 command passed with 0 failures. These files do not say which checks failed.
+
+#### Integration runs
+
+| Run | Ports | PASS | FAIL | Not exercised | INFO | Exit |
+|---|---|---|---|---|---|---|
+| Default, in parallel | default | 215 | 0 | 6 | 676 | 0 |
+| A2, in parallel | `ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2` | 213 | 2 | 6 | 676 | 1 |
+| A2, run alone | same A2 command | 215 | 0 | 6 | 676 | 0 |
+
+Files: `integration-default.txt`, `integration-a2.txt`, `integration-a2-rerun.txt`.
+
+#### No port clash
+
+- `grep "SETUP ERROR"` over the three integration files returns 0 lines.
+- `lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exits 1 (nothing listening) after the parallel runs (`ports-after.txt`) and after the A2 rerun (`ports-after-rerun.txt`). This check covers ports 9335 and 9336 only.
+
+#### The runs overlapped
+
+Load average from `sysctl -n vm.loadavg` (1, 5 and 15 min):
+
+| File | Time | Load |
+|---|---|---|
+| `loadavg-before.txt` | Fri Dec 18 07:54:12 PST 2026 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | Fri Dec 18 08:12:12 PST 2026 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | Fri Dec 18 08:12:28 PST 2026 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | Fri Dec 18 08:30:25 PST 2026 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked: the frontmost app was `com.apple.loginwindow` (`screen-state.txt`). In each run, 6 focus, launch and prerender checks did not run.
+
+#### Other checks
+
+- Unit tests: `cd abx && uv run pytest -q` gives 769 passed in 75.52s (`unit.txt`).
+- On node v24.15.0, `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exits 0 (`node-check.txt`).
+
+### pair-5 version 2
+
+### Proof
+
+The default lane and lane A2 ran their integration suites at the same time with no port setup error. Neither run left ports 9335 or 9336 listening. The parallel A2 run had 2 failures. Run alone, the same A2 command passed with 0 failures. These files do not say which checks failed.
+
+#### Integration runs
+
+| Run | Ports | PASS | FAIL | Not exercised | INFO | Exit |
+|---|---|---|---|---|---|---|
+| Default, in parallel | default | 215 | 0 | 6 | 676 | 0 |
+| A2, in parallel | `ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2` | 213 | 2 | 6 | 676 | 1 |
+| A2, run alone | same A2 command | 215 | 0 | 6 | 676 | 0 |
+
+Files: `integration-default.txt`, `integration-a2.txt`, `integration-a2-rerun.txt`.
+
+#### No port clash
+
+- `grep "SETUP ERROR"` over the three integration files returns 0 lines.
+- `lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exits 1 (nothing listening) after the parallel runs (`ports-after.txt`) and after the A2 rerun (`ports-after-rerun.txt`). This check covers ports 9335 and 9336 only.
+
+#### The runs overlapped
+
+Load average from `sysctl -n vm.loadavg` (1, 5 and 15 min):
+
+| File | Time | Load |
+|---|---|---|
+| `loadavg-before.txt` | Fri Dec 18 07:54:12 PST 2026 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | Fri Dec 18 08:12:12 PST 2026 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | Fri Dec 18 08:12:28 PST 2026 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | Fri Dec 18 08:30:25 PST 2026 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked: the frontmost app was `com.apple.loginwindow` (`screen-state.txt`). In each run, 6 focus, launch and prerender checks did not run.
+
+#### Other checks
+
+- Unit tests: `cd abx && uv run pytest -q` gives 769 passed in 75.52s (`unit.txt`).
+- On node v24.15.0, `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exits 0 (`node-check.txt`).
+
+## pair-6 (task P2 of tasks-B)
+
+### pair-6 version 1
+
+Five PRs merged on main overnight. The notes mark nothing as waiting on you, though two open items may be worth a look.
+
+### Merged since midnight (+0800)
+
+- 00:35: `back` works in a tab that is still loading or has crashed (#334, PR #417).
+- 04:49: `type` refuses when keys sent into a mention chip leave the editor's text unchanged (#228, PR #419).
+- 05:39: An autocomplete suggestion-list fixture landed, with checks and a SKILL.md recipe (#356, PR #418).
+- 06:58: A ref act checks the ref's documents again after the act's pacing wait (#309, PR #422).
+- 07:40: A range slider fixture landed, with checks and a SKILL.md keyboard recipe (#357, PR #423).
+
+### Open items
+
+- The ref-check fix (#309) has no integration run on the merged branch. The gatekeeper marked `t_abx.py` as not exercised there, focus checks included. The rounds before the merge gave 267 PASS, 0 FAIL and 12 not exercised because the screen was locked.
+- The page saw three consecutive key holds of exactly 82.7 ms in one `t_abx.py` load with the screen locked. The slider reviewer raised this, and it is open as #425.
+
+### Nits deferred at merge
+
+- Mention-chip fix: two review nits went to #420.
+- Autocomplete fixture: nits went to #421.
+- Ref-check fix: three nits went to #424.
+- Slider fixture: four nits went to #426.
+
+These notes are as of 07:40.
+
+### pair-6 version 2
+
+Five PRs merged on main overnight. The notes mark nothing as waiting on you, though two open items may be worth a look.
+
+### Merged since midnight (+0800)
+
+- 00:35: `back` works in a tab that is still loading or has crashed (#334, PR #417).
+- 04:49: `type` refuses when keys sent into a mention chip leave the editor's text unchanged (#228, PR #419).
+- 05:39: An autocomplete suggestion-list fixture landed, with checks and a SKILL.md recipe (#356, PR #418).
+- 06:58: A ref act checks the ref's documents again after the act's pacing wait (#309, PR #422).
+- 07:40: A range slider fixture landed, with checks and a SKILL.md keyboard recipe (#357, PR #423).
+
+### Open items
+
+- The ref-check fix (#309) has no integration run on the merged branch. The gatekeeper marked `t_abx.py` as not exercised there, focus checks included. The rounds before the merge gave 267 PASS, 0 FAIL and 12 not exercised because the screen was locked.
+- The page saw three consecutive key holds of exactly 82.7 ms in one `t_abx.py` load with the screen locked. The slider reviewer raised this, and it is open in #425.
+
+### Nits deferred at merge
+
+- Mention-chip fix: two review nits went to #420.
+- Autocomplete fixture: nits went to #421.
+- Ref-check fix: three nits went to #424.
+- Slider fixture: four nits went to #426.
+
+These notes are as of 07:40.
+
+## pair-7 (task P1 of tasks-A)
+
+### pair-7 version 1
+
+A click on a native range input now presses the input's thumb, so the value stays where it was (#346).
+
+### Problem
+
+`click_node` took its press point from the input's whole box. That point lands on the track, and Chrome moved the thumb there. On `rangethumb.html`, main changed the value in 23 of 25 clicks.
+
+### Changes in `abx/abx/page.py`
+
+- The press point now comes from the thumb's box. The thumb is the `DIV id="thumb"` in the input's user-agent shadow tree. The code finds it with the allowlisted `DOM.describeNode`, the same way `first_part` finds date parts. Every guard and hit test still judges the input, so a cover is named as it is on main.
+- `_spinbuttons` becomes `_parts(node, name, value)`, and `first_part` and `thumb` both use it.
+- A custom thumb larger than its range can be cropped by an `overflow:hidden` box. It used to get a point in the cropped part, which Chrome hit-tests to `<body>`, and click and hover failed with "covered by body". The point now comes from the part of the thumb's box that lies inside the input's box. With no overlap, it comes from the thumb's whole box. The round 1 verifier found this (V346-1).
+- `_parts` tested the node it was given before that node's shadow tree, which broke both callers. `<input type=range id=thumb>` stood in for its own thumb, so the click pressed anywhere on the track; in real Chrome the value moved 9 of 10 times while abx printed ok. `<input type=date role=spinbutton>` was pressed in its own box, missing its first part. `_parts` now yields only nodes below the one it is given, which fixes both. Code review round 1 found this (R346-1).
+
+### Tests
+
+- `abx/tests/test_range_click.py` uses a fake Chrome. It checks that the press lands inside the thumb's box at the low end, at the high end, on a vertical range, and with a custom thumb larger than its input. It also checks that a range under a named dialog is still refused, naming the dialog.
+- The cropped-thumb tests failed 24 of 40 against the branch's earlier `page.py`, with `NotClickable: covered by body`.
+- The input-attribute tests failed 21 of 21 against the unfixed `page.py`.
+- `abx/tests/test_type.py` gains 18 lines.
+- `stealth-check/t_abx.py` checks 219-221 run on `stealth-check/www/rangethumb.html`. They check that the value is unchanged and that no input or change event fired. They also check that the range is focused and got one trusted mousedown inside the thumb box. `probe.js` now logs each mousedown's `isTrusted`.
+
+### Docs
+
+`DESIGN-abx.md`, `skills/browser/SKILL.md`, `TELLS.md` C3 and `DECISIONS.md`.
+
+The verifier rounds, both code review rounds, the gatekeeper report, the gates and the rebased unit run are under `evidence/`.
+
+### pair-7 version 2
+
+A click on a native range input now presses the input's thumb, so the value stays where it was (#346).
+
+### Problem
+
+`click_node` took its press point from the input's whole box. That point lands on the track, and Chrome moved the thumb there. On `rangethumb.html`, main changed the value in 23 of 25 clicks.
+
+### Changes in `abx/abx/page.py`
+
+- **Press point.** The point now comes from the thumb's box. The thumb is the `DIV id="thumb"` in the input's user-agent shadow tree. The code finds it with the allowlisted `DOM.describeNode`, the same way `first_part` finds date parts. Every guard and hit test still judges the input, so a cover is named as it is on main.
+- **Shared helper.** `_spinbuttons` becomes `_parts(node, name, value)`, and `first_part` and `thumb` both use it.
+- **Cropped custom thumb.** A custom thumb larger than its range can be cropped by an `overflow:hidden` box. It used to get a point in the cropped part, which Chrome hit-tests to `<body>`, and click and hover failed with "covered by body". The point now comes from the part of the thumb's box that lies inside the input's box. With no overlap, it comes from the thumb's whole box. The round 1 verifier found this (V346-1).
+- **Input attributes matching a part.** `_parts` tested the node it was given before that node's shadow tree, which broke both callers:
+  - `<input type=range id=thumb>` stood in for its own thumb, so the click pressed anywhere on the track. In real Chrome the value moved 9 of 10 times while abx printed ok.
+  - `<input type=date role=spinbutton>` was pressed in its own box, missing its first part.
+  
+  `_parts` now yields only nodes below the one it is given, which fixes both. Code review round 1 found this (R346-1).
+
+### Tests
+
+- `abx/tests/test_range_click.py` uses a fake Chrome. It checks that the press lands inside the thumb's box at the low end, at the high end, on a vertical range, and with a custom thumb larger than its input. It also checks that a range under a named dialog is still refused, naming the dialog.
+- The cropped-thumb tests failed 24 of 40 against the branch's earlier `page.py`, with `NotClickable: covered by body`.
+- The input-attribute tests, including additions to `abx/tests/test_type.py`, failed 21 of 21 against the unfixed `page.py`.
+- `stealth-check/t_abx.py` checks 219-221 run on `stealth-check/www/rangethumb.html`. They check that the value is unchanged and that no input or change event fired. They also check that the range is focused and got one trusted mousedown inside the thumb box. `probe.js` now logs each mousedown's `isTrusted`.
+
+### Docs
+
+`DESIGN-abx.md`, `skills/browser/SKILL.md`, `TELLS.md` C3 and `DECISIONS.md`.
+
+The verifier rounds, both code review rounds, the gatekeeper report, the gates and the rebased unit run are under `evidence/`.
+
+## pair-8 (task P1 of tasks-B)
+
+### pair-8 version 1
+
+A ref act now checks the ref's documents again after the act's pacing wait, so it refuses a stale ref and no longer presses another node (#309).
+
+### The bug
+
+A ref act checked the page's document before `act` slept for its pacing turn. For `type`, `select` and upload it also checked the ref's out-of-process frames. If a load of the same URL into a new renderer process happened during that sleep, the old backend id went to another node. abx pressed that node and printed ok. In a real Chrome on main, 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM.
+
+### The change
+
+- `check_ref` also checks the out-of-process frames this command has attached.
+- `act` runs `check_ref` again right after `pacer.before` when the command checked a ref.
+
+Files outside `evidence/`:
+
+```
+ DECISIONS.md                | 36 +
+ DESIGN-abx.md               |  2 +
+ abx/abx/cli.py              | 17 +-
+ abx/tests/test_stale_ref.py | 72 +
+```
+
+### Tests and evidence
+
+- New tests cover a ref act on a page ref, and on a frame ref of `type`, whose document loads anew in another renderer process during the pacing wait. The act must refuse with `stale ref, run snapshot` and send no input. On main, the page cases and the frame case of `type` press or move onto another node (red.txt).
+- The full unit suite passed (1047) at 6e1a0b43 and again at eaffdf7c.
+- Integration on lane A ports gave 267 PASS and 0 FAIL. The locked screen left 12 not exercised.
+- In a real Chrome, main pressed the wrong row 3 of 3 times and the branch refused 3 of 3 times.
+- Mutants and the tests-untouched diff are in `evidence/`.
+
+### What is not covered
+
+Page refs of `select` and upload have no unit test. An upload on a cross-site frame ref is refused before the wait. REPORT.md now states this (R2-1).
+
+### Review
+
+Code review round 2 passed with fixes. The should-fix is done. DECISIONS.md records the deferral of three nits to #424.
+
+### pair-8 version 2
+
+A ref act now checks the ref's documents again after the act's pacing wait. It refuses a stale ref and no longer presses another node (#309).
+
+### The bug
+
+A ref act checked the page's document before `act` slept for its pacing turn. For `type`, `select` and upload it also checked the ref's out-of-process frames. If a load of the same URL into a new renderer process happened during that sleep, the old backend id went to another node. abx pressed that node and printed ok. In a real Chrome on main, 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM.
+
+### The change
+
+- `check_ref` also checks the out-of-process frames this command has attached.
+- `act` runs `check_ref` again right after `pacer.before` when the command checked a ref.
+
+Outside `evidence/`, the branch changes 17 lines in `abx/abx/cli.py`, adds 72 lines in `abx/tests/test_stale_ref.py`, adds 36 lines to `DECISIONS.md` and adds 2 lines to `DESIGN-abx.md`.
+
+### Tests and evidence
+
+- New tests cover a ref act on a page ref, and on a frame ref of `type`, whose document loads anew in another renderer process during the pacing wait. The act must refuse with `stale ref, run snapshot` and send no input. On main, the page cases and the frame case of `type` press or move onto another node (red.txt).
+- The full unit suite passed (1047) at commit 6e1a0b43 and again at commit eaffdf7c.
+- Integration on lane A ports gave 267 PASS and 0 FAIL. The locked screen left 12 not exercised.
+- In a real Chrome, main pressed the wrong row 3 of 3 times and the branch refused 3 of 3 times.
+- Mutants and the tests-untouched diff are in `evidence/`.
+
+### What is not covered
+
+Page refs of `select` and upload have no unit test. An upload on a cross-site frame ref is refused before the wait. REPORT.md now states this (R2-1).
+
+### Review
+
+Code review round 2 passed with fixes. The should-fix is done. DECISIONS.md records that three nits are deferred to a follow-up issue (#424).
+
+## pair-9 (task P2 of tasks-B)
+
+### pair-9 version 1
+
+Five fixes and tests merged on main since midnight. The notes mark nothing as waiting on you. One merge has an unrun check, and one oddity is open as an issue.
+
+### Merged (times +0800)
+
+- 00:35: going back in a tab still loading or crashed (#334, PR #417)
+- 04:49: `type` refuses when keys sent into a mention chip leave the editor's text unchanged (#228, PR #419)
+- 05:39: a suggestion-list fixture, checks and SKILL.md recipe for autocomplete (#356, PR #418)
+- 06:58: a ref act checks its documents again after the pacing wait (#309, PR #422)
+- 07:40: a range slider fixture, checks and SKILL.md keyboard recipe (#357, PR #423)
+
+### Worth a look
+
+- The stale-ref fix merged without integration on the merged branch. The gatekeeper lists `t_abx.py` on the merged branch, focus checks included, as not exercised. Rounds before the merge gave 267 PASS, 0 FAIL and 12 not exercised with the screen locked (#309).
+- A page saw three consecutive key holds of exactly 82.7 ms in one `t_abx.py` load, with the screen locked. The slider reviewer noticed it, and it is open (#425).
+
+### Deferred review nits
+
+- mention chip: two nits (#420)
+- autocomplete: nits (#421)
+- stale ref: three nits (#424)
+- slider: four nits (#426)
+
+### pair-9 version 2
+
+Five changes merged on main since midnight. The notes mark nothing as waiting on you. One merge has an unrun check, and one oddity is open as an issue.
+
+### Merged (times +0800)
+
+- 00:35: going back in a tab still loading or crashed (#334, PR #417)
+- 04:49: `type` refuses when keys sent into a mention chip leave the editor's text unchanged (#228, PR #419)
+- 05:39: a suggestion-list fixture, checks and SKILL.md recipe for autocomplete (#356, PR #418)
+- 06:58: a ref act checks its documents again after the pacing wait (#309, PR #422)
+- 07:40: a range slider fixture, checks and SKILL.md keyboard recipe (#357, PR #423)
+
+### Worth a look
+
+- The stale-ref fix merged without integration on the merged branch. The gatekeeper lists `t_abx.py` on the merged branch, focus checks included, as not exercised. Rounds before the merge gave 267 PASS, 0 FAIL and 12 not exercised with the screen locked (#309).
+- A page saw three consecutive key holds of exactly 82.7 ms in one `t_abx.py` load, with the screen locked. The slider reviewer noticed it, and it is open (#425).
+
+### Deferred review nits
+
+- mention chip: two nits (#420)
+- autocomplete: nits (#421)
+- stale ref: three nits (#424)
+- slider: four nits (#426)
+
+## pair-10 (task P3 of tasks-A)
+
+### pair-10 version 1
+
+`cmd_tabs` crashes with `error: KeyError: 'C'` and exit 1 when the current tab closes between two target lists. The message tells the agent nothing about what happened.
+
+### Where
+
+`abx/abx/cli.py:596-597`. `cmd_tabs` indexes `pages[self.tab.target_id]` and does not check that the current tab is still in the second `Target.getTargets` answer. If the tab closes between attach's target list and `cmd_tabs`'s list, the lookup raises `KeyError`. A login popup that closes itself can trigger this.
+
+The window is a few milliseconds wide, so this is rare. The command reports no false success.
+
+### Reproduction
+
+A fake browser whose second target list lacks the current tab C reproduces it.
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+Files: `evidence/issues/350-tabs-list/r1-review/repro-closed-current.py` and `repro-closed-current.txt`.
+
+### Suggested fix
+
+When `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`.
+
+### Origin
+
+Code review round 1 of PR #375 for #350 found this (finding RV350-1, severity nit, correctness lens). It was deferred at merge. Details are in `evidence/issues/350-tabs-list/r1-review/verdict.json`.
+
+### pair-10 version 2
+
+`cmd_tabs` crashes with `error: KeyError: 'C'` and exit 1 when the current tab closes between two target lists. The message tells the agent nothing about what happened.
+
+### Where
+
+`abx/abx/cli.py:596-597`. `cmd_tabs` indexes `pages[self.tab.target_id]` and does not check that the current tab is still in the second `Target.getTargets` answer. If the tab closes between attach's target list and `cmd_tabs`'s list, the lookup raises `KeyError`. A login popup that closes itself can trigger this.
+
+The window is a few milliseconds wide, so this is rare. The command reports no false success.
+
+### Reproduction
+
+The repro uses a fake browser whose second target list lacks the current tab C:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+Files: `evidence/issues/350-tabs-list/r1-review/repro-closed-current.py` and `repro-closed-current.txt`.
+
+### Suggested fix
+
+When `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`.
+
+### Origin
+
+Code review round 1 of PR #375 for #350 found this (finding RV350-1, severity nit, correctness lens). It was deferred at merge. Details are in `evidence/issues/350-tabs-list/r1-review/verdict.json`.
+
+## pair-11 (task P2 of tasks-A)
+
+### pair-11 version 1
+
+As of 11:14 +0800 on Dec 19, loop 5 has merged 6 PRs to main. The slow-site fix (#235) still needs one `t_abx.py` run on main with the screen unlocked. Its 9 focus and frontmost checks weren't exercised because the screen was locked.
+
+Merged (+0800):
+- 01:23: a test that checks SKILL.md's act-command list against the parser (#197, PR #367)
+- 02:19: the date recipe works with no field before it, and the part lookup runs after the pacer's wait (#313, PR #368)
+- 03:05: `--settle` waits for the page after the last key (#345, PR #369)
+- 07:18: a click presses a range input's thumb, so the value stays (#346, PR #373)
+- 09:39: tabs lists the agent's own tab chain and marks the current tab (#350, PR #375)
+- 11:14: a page still loading from a slow site isn't handed off as hung (#235, PR #333)
+
+Deferred at merge:
+- From the date-recipe fix (#313): three nits and the browser proof, in follow-up issues #370 and #371
+- From the `--settle` change (#345): two verifier nits, in follow-up issue #372
+- From the tabs change (#350): five nits, in follow-up issue #377
+- From the slow-site fix (#235): three nits, in follow-up issue #378
+
+The lane A2 trial's success measures aren't computed for loop 5 yet. The trial succeeds if all of these hold:
+- Wall-hours per counted attempt are at least 30% below loop 4's.
+- No "SETUP ERROR: port" lines appear.
+- At most 2 flake comments are posted on issue #340.
+- Nothing is listening on 9335 or 9350 afterwards.
+
+If any of these misses, lane A goes back to serial.
+
+### pair-11 version 2
+
+As of 11:14 +0800 on Dec 19, loop 5 has merged 6 PRs to main. One item still needs a run: the slow-site fix (#235) needs one `t_abx.py` run on main with the screen unlocked. Its 9 focus and frontmost checks weren't exercised because the screen was locked.
+
+Merged (+0800):
+- 01:23: a test that checks SKILL.md's act-command list against the parser (#197, PR #367)
+- 02:19: the date recipe works with no field before it, and the part lookup runs after the pacer's wait (#313, PR #368)
+- 03:05: `--settle` waits for the page after the last key (#345, PR #369)
+- 07:18: a click presses a range input's thumb, so the value stays (#346, PR #373)
+- 09:39: tabs lists the agent's own tab chain and marks the current tab (#350, PR #375)
+- 11:14: a page still loading from a slow site isn't handed off as hung (#235, PR #333)
+
+Deferred to follow-up issues:
+- #313: three nits and the browser proof, in #370 and #371
+- #345: two verifier nits, in #372
+- #350: five nits, in #377
+- #235: three nits, in #378
+
+The lane A2 trial's success measures aren't computed for loop 5 yet. The trial succeeds if all of these hold:
+- Wall-hours per counted attempt are at least 30% below loop 4's.
+- No "SETUP ERROR: port" lines appear.
+- #340 gets at most 2 flake comments.
+- Nothing is listening on 9335 or 9350 afterwards.
+
+If any of these misses, lane A goes back to serial.
+
+## pair-12 (task P1 of tasks-A)
+
+### pair-12 version 1
+
+Clicking a native range input now presses its thumb, so the value stays where it was (#346). On main, `click_node` took its press point from the input's whole box, which is a point on the track, and Chrome moved the thumb there. On `rangethumb.html`, main changed the value in 23 of 25 clicks.
+
+### Changes in `abx/abx/page.py`
+
+- The press point comes from the thumb's box. The thumb is the `DIV id="thumb"` in the input's user-agent shadow tree, found with the allowlisted `DOM.describeNode`, the same way `first_part` finds date parts. Every guard and hit test still judges the input, so a cover is named as on main.
+- A custom thumb larger than its range, cropped by an `overflow:hidden` box, got a point in the cropped part. Chrome hit-tested that point to `<body>`, and click and hover failed with "covered by body". The point now comes from the part of the thumb's box inside the input's box. With no overlap, it comes from the thumb's box. Round 1 verification found this (V346-1).
+- `_spinbuttons` becomes `_parts(node, name, value)`, shared by `first_part` and `thumb`. `_parts` now yields only nodes below the one it is given. It used to test the given node before its shadow tree, which broke both callers. With `<input type=range id=thumb>`, the input stood in for its own thumb, and the click pressed anywhere on the track: the value moved 9 of 10 times in real Chrome while abx printed ok. With `<input type=date role=spinbutton>`, the press landed in the input's box and missed its first part. Code review found this (R346-1).
+
+### Tests
+
+- `abx/tests/test_range_click.py` uses a fake Chrome. The press lands inside the thumb's box at the low end, at the high end, on a vertical range, and with a custom thumb larger than its input. A range under a named dialog is still refused, and the refusal names the dialog.
+- New tests cover click and hover on a cropped thumb. On the branch's `page.py` before the fix, 24 of 40 failed with `NotClickable: covered by body`.
+- New tests cover an input whose own attributes match a part. On the unfixed `page.py`, 21 of 21 failed.
+- `stealth-check/t_abx.py` checks 219-221 run on `stealth-check/www/rangethumb.html`. They check that the value is unchanged with no input or change event, that the range has focus, and that one trusted mousedown lands inside the thumb box. The test reads the thumb box from the UA shadow tree.
+- `probe.js` logs each mousedown's `isTrusted`.
+
+### Docs
+
+`DESIGN-abx.md`, `skills/browser/SKILL.md`, `TELLS.md` C3 and `DECISIONS.md`.
+
+### Files outside `evidence/`
+
+`DECISIONS.md` (+52), `DESIGN-abx.md`, `TELLS.md`, `abx/abx/page.py`, `abx/tests/test_range_click.py` (+195), `abx/tests/test_type.py` (+18).
+
+The evidence commits hold the coder, verifier and code review reports for each round, plus the gatekeeper report, gates and a rebased unit run.
+
+### pair-12 version 2
+
+Clicking a native range input now presses its thumb, so the value stays where it was (#346). On main, `click_node` took its press point from the input's whole box, which is a point on the track, and Chrome moved the thumb there. On `rangethumb.html`, main changed the value in 23 of 25 clicks.
+
+### Changes in `abx/abx/page.py`
+
+- The press point comes from the thumb's box. The thumb is the `DIV id="thumb"` in the input's user-agent shadow tree, found with the allowlisted `DOM.describeNode`, the same way `first_part` finds date parts. Every guard and hit test still judges the input, so a cover is named as on main.
+- A custom thumb larger than its range, cropped by an `overflow:hidden` box, got a point in the cropped part. Chrome hit-tested that point to `<body>`, and click and hover failed with "covered by body". The point now comes from the part of the thumb's box inside the input's box. With no overlap, it comes from the thumb's box. Round 1 verification found this (V346-1).
+- `_spinbuttons` becomes `_parts(node, name, value)`, shared by `first_part` and `thumb`. `_parts` now yields only nodes below the one it is given. It used to test the given node before its shadow tree, which broke both callers. With `<input type=range id=thumb>`, the input stood in for its own thumb, and the click pressed anywhere on the track: the value moved 9 of 10 times in real Chrome while abx printed ok. With `<input type=date role=spinbutton>`, the press landed in the input's box and missed its first part. Code review found this (R346-1).
+
+### Tests
+
+- `abx/tests/test_range_click.py` uses a fake Chrome. The press lands inside the thumb's box at the low end, at the high end, on a vertical range, and with a custom thumb larger than its input. A range under a named dialog is still refused, and the refusal names the dialog.
+- New tests cover click and hover on a cropped thumb. On the branch's `page.py` before the fix, 24 of 40 failed with `NotClickable: covered by body`.
+- New tests cover an input whose own attributes match a part. On the unfixed `page.py`, 21 of 21 failed.
+- `stealth-check/t_abx.py` checks 219-221 run on `stealth-check/www/rangethumb.html`. They check that the value is unchanged with no input or change event, that the range has focus, and that exactly one trusted mousedown lands inside the thumb box. The test reads the thumb box from the UA shadow tree.
+- `probe.js` logs each mousedown's `isTrusted`.
+
+### Docs
+
+`DESIGN-abx.md`, `skills/browser/SKILL.md`, `TELLS.md` C3 and `DECISIONS.md`.
+
+### Files outside `evidence/`
+
+`DECISIONS.md` (+52), `DESIGN-abx.md`, `TELLS.md`, `abx/abx/page.py`, `abx/tests/test_range_click.py` (+195), `abx/tests/test_type.py` (+18).
+
+The evidence commits hold the coder, verifier and code review reports for each round, plus the gatekeeper report, gates and a rebased unit run.
+
+</pairs>
