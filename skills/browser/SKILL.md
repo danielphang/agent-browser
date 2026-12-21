@@ -45,6 +45,8 @@ output before the next one.
    shows the name your snapshot printed for it: `error: stale ref, run snapshot (e12 no longer shows "Product 3")`.
    Take a new snapshot after every navigation and every redraw. A control whose text changes by itself (a countdown)
    is refused the same way once it changes: snapshot and act at once, or click its point read off a screenshot.
+   Your own act can change an element's text too: after a `hover` that relabels a button, or a `type` into a field
+   whose name shows its value, take a new snapshot before the next act on that element.
 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
    use `abx wait --text "<something you expect>"` before the snapshot.
    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the

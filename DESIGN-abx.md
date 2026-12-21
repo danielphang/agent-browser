@@ -195,10 +195,17 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   place keeps its document and can rewrite the old ref's node to show another item: main pressed it and printed ok.
   `MISSING_WORDS_JS`, run on the node in the abx isolated world, lists the name's words (letters, marks and digits,
   any case) that the node no longer shows in its text, its name attributes, its labels, its CSS content or its open
-  shadow roots; a node that shows no word is not judged, and on a mismatch `DOM.describeNode` (pierce) looks for a
-  closed shadow root under the node, whose text page script cannot read, and then the ref is not refused.
-  An act checks these documents and the name before its pacing wait, which can last seconds, and again after it, so a
-  load or a redraw during the wait also makes the ref stale (#309).
+  shadow roots; a node that shows no word is not judged. When a word is missing, `Tab.check_name` reads the frame's
+  AX tree and refuses the ref only if Chrome now names the node otherwise: page script cannot read every source of a
+  name (a file input's "Choose File" once it holds a file, a submit button's default "Submit", ElementInternals, a
+  closed shadow root). An act checks these documents and the name before its pacing wait, which can last seconds, and
+  again after it, so a load or a redraw during the wait also makes the ref stale (#309). `Tab.click_node` (`click`,
+  `select`, `upload`, `hover`, and `type` when it clicks the ref's own node) judges the name again before any input
+  and starts a watch in the abx isolated world (`WATCH_JS`: a MutationObserver on the node, the open shadow roots under
+  it, its labels and aria-labelledby elements, and a mouseover listener on the node). Once the pointer is there, before
+  the press, it judges the name once more if the page changed any of them in a task other than the one in which the
+  pointer first came over the node (`CHANGED_JS`). A redraw while the pointer moves is refused, and a button that
+  reads "Unfollow" once the pointer is on it is still pressed.
 - **Iframes (#9).** In each document it reads, abx finds the frame owners in the abx isolated world (#301,
   `OWNERS_JS`): every `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document or an open shadow root, read one
   index at a time, with `DOM.describeNode` on each giving its backend id and `frameId`. The AX node with that backend

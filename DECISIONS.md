@@ -4977,3 +4977,43 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   e7fb0ed4 (`r1-verifier/unit.txt`). The two lines added to `test_snapshot.py` need no ruling (added lines only);
   they pop `names` before the unchanged equality line, which still compares every other key of the state.
 - **Undo.** Revert the CONTRACT.md hunk of dab75310.
+
+## #355 rf1: Chrome's name settles a missing word, and a watch covers the pointer's move (2026-12-21, #355, burn-down loop 5, rf1 coder)
+- **What.** (1) When page script misses a word of a ref's snapshot name, `Tab.check_name` reads the ref's frame's AX
+  tree and refuses the ref only if Chrome now names the node otherwise. This replaces r1's closed shadow root rule
+  (`Tab.closed_shadow`, which used `DOM.describeNode` with pierce); that rule and its helper are deleted.
+  (2) `Tab.click_node`, given the ref's name (`click`, `select`, `upload`, `hover`, and `type` when it clicks the
+  ref's own node), starts a watch in the abx isolated world (`WATCH_JS`), then judges the name before any input. The
+  watch is a MutationObserver on the node, the open shadow roots under it, its labels and its aria-labelledby
+  elements, with a mouseover listener on the node. Before the press (for `hover`, once the pointer is there), when the
+  page changed any of them in a task other than the one in which the pointer first came over the node
+  (`CHANGED_JS`), the name is judged again. (3) SKILL.md step 4 says to snapshot again after a `hover` or `type` that
+  changes the element's own text.
+- **Why.** The r1 verifier found static controls refused on every act, a fresh snapshot included, where main acts
+  (V355-1). At r1's head, a file input after one upload, value-less submit and reset buttons with a title, an
+  ElementInternals label, an element-reflection label and a word joined from CSS `::after` were refused
+  (`evidence/issues/355-redraw-stale-ref/rf1-coder/repro-edges-r1.txt`, `repro-upload-r1.txt`; main:
+  `repro-edges-main.txt`, `repro-upload-main.txt`). The verifier also found that a redraw during the pointer's move
+  got the rewritten row pressed with `ok` (V355-2): 10 of 12 loads at r1's head (`rf1-coder/repro-race-r1.txt`).
+- **Choices made without you.** (1) The name is not judged again at the press as the verifier suggested. A button
+  that reads "Unfollow" while the pointer is on it ("Following" in the snapshot) would then be refused on every click;
+  main and r1 press it (`rf1-coder/repro-follow-main.txt`, `repro-follow-r1.txt`), and so does this round
+  (`rf1-coder/after-follow.txt`). (2) A first version read the name just before and just after the pointer's first
+  move into the element's box. It still pressed the rewritten row once in 20 loads, a redraw that landed between those
+  two reads (`rf1-coder/midpath-race.txt`), so it was replaced by the watch, which orders the redraw and the pointer's
+  arrival by the page's own tasks. (3) Left uncaught: a redraw that lands after the last check and before Chrome handles
+  the mousedown, and one in a page task that was already due when the pointer came over the node. In 30 loads with the
+  watch, abx refused 26, pressed Product 3 in 3, and pressed Product 6 once, with the redraw 5 ms before the mousedown
+  (`rf1-coder/after-race.txt`, counted by `rf1-coder/race_summary.py`).
+  A hover effect that the page applies in a later task (a delayed relabel), or that comes from an ancestor's hover,
+  makes the press check judge the name with that effect, and so refuses. (4) A node that shows no word is still not
+  judged. (5) The AX read is TELLS B14's main-thread stall. It runs only when page script misses a word, at most four
+  times per act.
+- **Test lines.** After the tests commit, this round adds lines only, to `abx/tests/test_stale_ref.py`: two fakes and
+  five tests (12 cases). Ten cases fail on r1's abx for their behaviour (`rf1-coder/red-r1.txt`). The two cases of
+  the button that reads "Unfollow" under the pointer pass there, as r1 presses it; they fail once the name is judged
+  again at every press. Each of four mutations of the fix fails at least one case (`rf1-coder/mutations.txt`).
+- **Not a tell.** No new CDP method; `DOM.describeNode` no longer runs for #355 (TELLS B13 is back to main's text).
+  TELLS B14 lists the AX read. The watch runs in the abx isolated world: its observer, its listener and its zero-delay
+  timer belong to that world, which page script cannot reach.
+- **Undo.** Revert the rf1 commit.

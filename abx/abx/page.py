@@ -118,7 +118,7 @@ DISABLED_JS = "function () { return this.matches?.(':disabled') ? 'disabled' : '
 # and open shadow root under it, of their aria-label, alt, title, placeholder, aria-placeholder and label attributes, a
 # field's value and the quoted strings of CSS ::before and ::after content, and the same for its <label>s and
 # aria-labelledby elements. A node that shows no word at all is not judged (a submit button the browser names, text
-# in a closed shadow root): ''. Text in a closed shadow root under a node that shows other words: `Tab.closed_shadow`.
+# in a closed shadow root): ''. Names page script cannot read: `Tab.check_name`.
 MISSING_WORDS_JS = """function (name) {
   const words = s => (s || '').normalize('NFKC').replace(/\\p{Cf}/gu, '').toUpperCase()
     .match(/[\\p{L}\\p{M}\\p{N}]+/gu) || [];
@@ -144,6 +144,32 @@ MISSING_WORDS_JS = """function (name) {
     }
   }
   return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
+}"""
+# Run on a ref's node before abx moves the pointer to it (#355): from then on, note whether the page changes what
+# MISSING_WORDS_JS reads (the node, the open shadow roots under it, its <label>s and aria-labelledby elements) in any
+# task but the one in which the pointer first comes over the node, as a button that reads "Unfollow" under the
+# pointer does. Mutation records reach the observer at the end of the task that made them, so a redraw just before
+# that task counts. One watch per document; CHANGED_JS reads it and ends it.
+WATCH_JS = """function () {
+  const w = {node: this, over: false, settled: false, changed: false};
+  w.mo = new MutationObserver(() => { w.changed ||= !w.over || w.settled; });
+  const observe = n => {
+    w.mo.observe(n, {subtree: true, childList: true, characterData: true, attributes: true});
+    n.querySelectorAll?.('*').forEach(e => e.shadowRoot && observe(e.shadowRoot));
+  };
+  const ids = (this.getAttribute?.('aria-labelledby') || '').split(/\\s+/).filter(Boolean);
+  [this, ...(this.labels || []), ...ids.map(id => this.getRootNode().getElementById?.(id))].filter(Boolean)
+    .forEach(observe);
+  this.addEventListener('mouseover', () => { w.over = true; setTimeout(() => { w.settled = true; }); },
+                        {capture: true, once: true});
+  globalThis.abxWatch?.mo.disconnect();
+  globalThis.abxWatch = w;
+}"""
+CHANGED_JS = """function () {
+  const w = globalThis.abxWatch;
+  globalThis.abxWatch = null;
+  w?.mo.disconnect();
+  return !w || w.node !== this || w.changed;
 }"""
 # Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
 # counts (a hit-tested node may be a shadow root or text, which do not).
@@ -366,14 +392,6 @@ def _parts(node, name, value):
         if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
             yield child["backendNodeId"]
         yield from _parts(child, name, value)
-
-
-def _shadow_roots(node):
-    """Each shadow root in `node`'s DOM.describeNode tree (pierce), nested ones too."""
-    for child in node.get("shadowRoots", []) + node.get("children", []):
-        if child.get("shadowRootType"):
-            yield child
-        yield from _shadow_roots(child)
 
 
 def _overlap(box, within):
@@ -963,11 +981,18 @@ class Tab:
                 return part
         return None if parts and not await self.hidden(backend_id) else backend_id
 
-    async def closed_shadow(self, backend_id):
-        """Whether a closed shadow root is in or under the node. Its text can be part of the node's name, and page
-        script cannot read it (MISSING_WORDS_JS); DOM.describeNode, piercing, lists it (#355)."""
-        node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        return any(r.get("shadowRootType") == "closed" for r in _shadow_roots(node))
+    async def check_name(self, backend_id, name):
+        """NotClickable("renamed") when the node no longer shows `name`, the name a snapshot printed for it (#355): a
+        word of it is missing from what page script reads of the node (MISSING_WORDS_JS), and Chrome's own name for
+        the node, read only then, is another. Page script cannot read every source of a name: a file input's "Choose
+        File" once it holds a file, a submit button's default "Submit", ElementInternals, a closed shadow root."""
+        if await self.call(backend_id, MISSING_WORDS_JS, {"value": name}) and await self.ax_name(backend_id) != name:
+            raise NotClickable("renamed")
+
+    async def ax_name(self, backend_id):
+        """Chrome's name for the node now, as `format_snapshot` prints it ('' if the AX tree has none). It reads this
+        frame's AX tree, which stalls a big page (TELLS B14)."""
+        return next((_name(n) for n in await self.ax_tree() if n.get("backendDOMNodeId") == backend_id), "")
 
     async def thumb(self, backend_id):
         """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
@@ -978,11 +1003,11 @@ class Tab:
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
         return next(_parts(node, "id", "thumb"), backend_id)
 
-    async def hover_node(self, backend_id):
+    async def hover_node(self, backend_id, name=None):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
-        await self.click_node(backend_id, press=False)
+        await self.click_node(backend_id, press=False, name=name)
 
-    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False, name=None):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
@@ -996,10 +1021,17 @@ class Tab:
         point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
         box around the range can crop that part. Every check still judges the element (#346). The element's box is
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
-        nothing left, `scrolled out of its container`, before any input."""
+        nothing left, `scrolled out of its container`, before any input.
+        `name`: the name a snapshot printed for the node, which a page that redraws a list in place can rewrite while
+        the pointer moves (#355). `check_name` judges it before any input, and again after the move when WATCH_JS saw
+        the page change the node other than as the pointer came over it: a button that reads "Unfollow" under the
+        pointer is still pressed."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
+        if name:
+            await self.call(backend_id, WATCH_JS)
+            await self.check_name(backend_id, name)
         part = await self.thumb(backend_id)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
@@ -1043,6 +1075,8 @@ class Tab:
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
+                if name and await self.call(backend_id, CHANGED_JS):
+                    await self.check_name(backend_id, name)
                 return await top.press(px, py) if press else None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):

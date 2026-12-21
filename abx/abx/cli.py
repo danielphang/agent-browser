@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, MISSING_WORDS_JS, NO_TEXT_JS, SELECT_JS,
-                   SELECTED_JS, TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot,
-                   iframe_line, modal_ids, pick_option, type_ahead_target)
+from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS,
+                   VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line,
+                   modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -523,21 +523,23 @@ class Run:
         renderer process, so the same URL loaded in another one gives an old id to another node (#282). Each
         out-of-process frame on a frame ref's way to its node is checked the same way: by `frame_tab` as it attaches
         the frame, and here once attached. In that document the node must still show the name the snapshot printed
-        for the ref (MISSING_WORDS_JS), unless a closed shadow root under it holds text page script cannot read: a page
-        that redraws a list or calendar in place keeps its document and can rewrite the node to show another item
-        (#355). A ref act checks before its pacing wait, which can last seconds, and `act` checks again after it: a
-        load or a redraw can come during the wait (#309)."""
+        for the ref (`Tab.check_name`): a page that redraws a list or calendar in place keeps its document and can
+        rewrite the node to show another item (#355). A ref act checks before its pacing wait, which can last seconds,
+        and `act` checks again after it: a load or a redraw can come during the wait (#309). The pointer's move to
+        the node checks the name again (`Tab.click_node`)."""
         snap, self.ref_checked = self.state.get("snapshot") or {}, True
         docs = [(self.tab, snap.get("doc"))] + [(tab, snap["frames"][key - 1].get("doc"))
                                                 for key, tab in self.frame_tabs.items() if tab.oopif]
         if snap.get("targetId") != self.tab.target_id or not all([await shows(tab, doc) for tab, doc in docs]):
             raise Fail("stale ref, run snapshot")
+        ref, name = self.ref_name()
+        if name:
+            await self.on_ref((await self.ref_tab(ref)).check_name(ref.node, name))
+
+    def ref_name(self):
+        """This command's ref and the name the last snapshot printed for it (None: it printed none)."""
         ref = self.args.ref if "ref" in self.args else self.args.target
-        if name := snap.get("names", {}).get(str(ref)):
-            el = await self.ref_tab(ref)
-            if (await self.on_ref(el.call(ref.node, MISSING_WORDS_JS, {"value": name}))
-                    and not await self.on_ref(el.closed_shadow(ref.node))):
-                raise Fail(f'stale ref, run snapshot ({ref} no longer shows "{name}")')
+        return ref, (self.state.get("snapshot") or {}).get("names", {}).get(str(ref))
 
     async def frame_tab(self, key):
         """The Tab for frame `key` of the last snapshot (0 = the page); an out-of-process frame's session is attached
@@ -567,6 +569,9 @@ class Run:
         try:
             return await aw
         except NotClickable as e:
+            if str(e) == "renamed":
+                ref, name = self.ref_name()
+                raise Fail(f'stale ref, run snapshot ({ref} no longer shows "{name}")')
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
         except CDPError as e:  # node gone, or its frame (no frame / no target with that id)
             if re.search(r"resolveNode|createIsolatedWorld|attachToTarget", str(e)):
@@ -574,6 +579,8 @@ class Run:
             raise
 
     async def click_ref(self, ref, **kw):
+        if name := self.ref_name()[1]:
+            kw["name"] = name
         await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
 
     async def read_frames(self, nodes):
@@ -738,7 +745,7 @@ class Run:
 
         async def go():
             ref = self.args.ref
-            await self.on_ref((await self.ref_tab(ref)).hover_node(ref.node))
+            await self.on_ref((await self.ref_tab(ref)).hover_node(ref.node, self.ref_name()[1]))
             self.state["hovered"] = list(self.tab.mouse)
             await self.settle()  # a menu that opens on hover (maybe after a delay) is in the page before we return
         await self.act("act", go)
@@ -753,7 +760,8 @@ class Run:
         async def go():
             if (part := await self.on_ref(el.first_part(ref.node))) is None:
                 raise Fail(f"cannot type into {ref} (date or time field shows no part)")
-            await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
+            # keys need a focusable element, not its text
+            await self.on_ref(el.click_node(part, text=False, name=self.ref_name()[1] if part == ref.node else None))
             for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
                 if not (where := await self.on_ref(el.call(ref.node, FOCUS_JS))):
                     break

@@ -449,3 +449,123 @@ def test_a_snapshot_after_the_redraw_gives_refs_that_act_on_what_they_show(monke
     err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", "Cancel 10:30 AM")))
     assert err is None, err
     assert fake.pressed == ([] if argv[0] == "hover" else ["Cancel 10:30 AM"])
+
+
+class Unread(FakeChrome):
+    """Page script reads other words in a node than Chrome's name for it (#355 r1 verifier, V355-1): a file input that
+    holds a file shows its path, and Chrome still names it "Choose File". `reads` = {control name: what page script
+    reads there}."""
+
+    def __init__(self, reads):
+        super().__init__()
+        self.reads = reads
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.MISSING_WORDS_JS:
+            reads = self.reads.get(self.doc(session_id).name(int(params["objectId"].split("|")[1])))
+            if reads is not None:
+                return {"result": {"value": "" if reads == params["arguments"][0]["value"] else reads}}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_ref_acts_when_page_script_misses_its_name_but_chrome_still_gives_it(monkeypatch, tmp_path, argv):
+    """A name page script cannot read is not a redraw: Chrome still names the node "Choose File", so every check of
+    the act, its wait included, lets the ref act."""
+    fake = Unread({"Choose File": "C:\\fakepath\\upload.txt"})
+    fake.page = Document(LIST, [("heading", "Upload"), ("button", "Choose File")], Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", "Choose File")))
+    assert err is None, err
+    assert fake.pressed == ([] if argv[0] == "hover" else ["Choose File"])
+
+
+class Redrawing(FakeChrome):
+    """The page runs `redraw` once, right after Chrome handles the first call for which `when(method, params)` holds.
+    The watch `page.WATCH_JS` keeps on a node (#355) counts the redraw as a change unless it came while Chrome handled
+    the move that first brought the pointer over that node: in the page, its own task."""
+
+    def __init__(self, when, redraw):
+        super().__init__()
+        self.when, self.redraw, self.watch = when, redraw, None
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        params, w = params or {}, self.watch
+        if w and w["over"]:  # a later call than that move: another task in the page
+            w["settled"] = True
+        fn = params.get("functionDeclaration")
+        watch, changed = getattr(page, "WATCH_JS", 0), getattr(page, "CHANGED_JS", 0)
+        if fn in (watch, changed):
+            node = int(params["objectId"].split("|")[1])
+            self.watch = {"node": node, "over": False, "settled": False, "changed": False} if fn == watch else None
+            return {"result": {"value": fn == changed and (not w or w["node"] != node or w["changed"])}}
+        answer = await super().send(method, params, session_id=session_id, timeout=timeout)
+        if w and not w["over"] and mouse_moved(method, params) and self.page.at(params["x"], params["y"]) == w["node"]:
+            w["over"] = True
+        if self.redraw and self.when(method, params):
+            self.redraw, redraw = None, self.redraw
+            redraw()
+            if w:
+                w["changed"] = w["changed"] or not w["over"] or w["settled"]
+        return answer
+
+
+def mouse_moved(method, params):
+    return method == "Input.dispatchMouseEvent" and params.get("type") == "mouseMoved"
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_old_ref_is_refused_when_the_page_rewrites_its_node_while_the_pointer_moves_to_it(monkeypatch, tmp_path,
+                                                                                         argv):
+    """#355 r1 verifier V355-2: the list redraws in place after the act's last check, as the pointer starts toward
+    "Cancel 9:20 AM" (it starts at 600,700, far from the rows). Nothing is pressed."""
+    fake = Redrawing(mouse_moved, lambda: redraw(fake.page, LATER))
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", "Cancel 9:20 AM")))
+    assert str(err) == f'stale ref, run snapshot ({ref_to(out, "button", "Cancel 9:20 AM")} no longer shows ' \
+                       f'"Cancel 9:20 AM")'
+    assert fake.pressed == []
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_old_ref_is_refused_when_the_page_rewrites_its_node_as_the_act_readies_the_tab(monkeypatch, tmp_path, argv):
+    """The redraw lands after the act's check that follows its pacing wait, before the pointer moves (as the act
+    enables Page): the node is judged again before any input."""
+    fake = Redrawing(lambda method, params: method == "Page.enable", lambda: redraw(fake.page, LATER))
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", "Cancel 9:20 AM")))
+    assert refused(err, fake) == (True, 0, [])
+
+
+def test_old_ref_is_refused_when_the_page_rewrites_its_node_after_the_pointer_reached_it(monkeypatch, tmp_path):
+    """The redraw lands after the pointer's last move, before the press: the press is not sent."""
+    moves = []
+
+    def after_the_moves(method, params):
+        moves.append(mouse_moved(method, params))
+        return any(moves) and method == "DOM.getNodeForLocation"
+
+    fake = Redrawing(after_the_moves, lambda: redraw(fake.page, LATER))
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
+    assert refused(err, fake)[0] and fake.pressed == [], err
+
+
+@pytest.mark.parametrize("argv", [["click", "{}"], ["hover", "{}"]], ids=lambda a: a[0])
+def test_ref_acts_on_a_button_that_shows_another_word_under_the_pointer(monkeypatch, tmp_path, argv):
+    """A "Following" button that reads "Unfollow" once the pointer is on it is the node the snapshot named: it is
+    pressed (main presses it too)."""
+    def in_the_button(method, params):
+        return mouse_moved(method, params) and fake.page.at(params["x"], params["y"]) == button
+
+    fake = Redrawing(in_the_button, lambda: redraw(fake.page, {"Following": "Unfollow"}))
+    fake.page = Document(LIST, [("heading", "People you follow"), ("button", "Following")], Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    button = int(ref_to(out, "button", "Following")[1:])
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", "Following")))
+    assert err is None, err
+    assert fake.page.name(button) == "Unfollow", "the pointer reached the button"
+    assert fake.pressed == ([] if argv[0] == "hover" else ["Unfollow"])
