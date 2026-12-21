@@ -347,9 +347,11 @@ cmp /tmp/round-3.html report/round-3.html && echo identical
 - Round 7's uplift rule for a review pass asks for 0.25 on the mean of D3 and D7, and one unchanged text moved by
   up to 0.44 between judge packets. On its held-out reply the paired judges preferred the first draft, which kept an
   announcing sentence and labels that the review's rules remove.
-- Round 6 tested round 5's flat "No bold-label lists." line and a single review pass with the six lines. The
-  `RULES.md` edit is recommended and not yet made.
-- The "No lead-in sentences that announce what follows" line showed no effect in rounds 5 and 6.
+- Round 6 tested round 5's flat "No bold-label lists." line and a single review pass with the six lines. `RULES.md`
+  now holds the flat line, in the text rounds 6 and 7 scored. The review pass was not adopted.
+- The "No lead-in sentences that announce what follows" line showed no effect in rounds 5 and 6. After round 7 the
+  owner removed the counting lead-in rule from `RULES.md`. No round has tested `RULES.md` without it. `SKILL.md` still
+  holds its lead-in rule.
 - Gate strictness varied by judge agent in round 5: one Opus judge failed 11 of 28 drafts where the Fable judge
   failed 1.
 - The full skill has not been run on Sonnet.

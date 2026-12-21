@@ -38,8 +38,8 @@ replies. Write so a tired engineer understands each sentence on the first read.
 
 ## Also cut
 
-Em dashes as connectors, closing sentences that restate, run-ups ("It's worth noting"), stock AI words (crucial,
-robust, leverage, seamless), and counting lead-ins ("It needs three changes:").
+Em dashes as connectors, closing sentences that restate, run-ups ("It's worth noting"), and stock AI words
+(crucial, robust, leverage, seamless).
 
 No bold-label lists.
 
