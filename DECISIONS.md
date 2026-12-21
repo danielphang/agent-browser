@@ -4881,3 +4881,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   page only that clause keeps `text` from reading the AX tree (`r2-verifier/seen.txt`, `_uimgobject.html`). The unit
   suite passes 1072 at 08f47c56 (`r2-verifier/unit.txt`).
 - **Undo.** Revert 946ab2f1.
+
+## Ruling: the #301 rf2 fix wave's changed line in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r3 verifier)
+- **What.** Commit ad5511fa changes one line that f89b9ec3 added and 946ab2f1 changed after tests commit cbad2941:
+  the `IMAGE_OBJECT` stub's `type` goes from `"image/png"` to `""`. No test line from cbad2941 or earlier is removed or
+  changed, and the branch has no merge commit (`evidence/issues/301-frame-owner-roles/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The test cases and their assertions stay as they were. The stub now carries the value Chrome
+  gives an `<object data=_logo.png>` with no `type` attribute: `type` "" and a null `contentWindow`
+  (`r2-verifier/contentwindow.txt`). With the change, replacing the `<object>` clause `? f.contentWindow` with
+  `? true` fails 2 tests in `test_frames.py`; with the old stub it failed none (`r3-verifier/mutation-g.txt`). This
+  closes should-fix R2-1. Dropping the image-type clause still fails the 2 cross-site SVG cases
+  (`r3-verifier/mutation-e.txt`), so the change unpins no clause. The unit suite passes 1072 at ef76a62d
+  (`r3-verifier/unit.txt`).
+- **Undo.** Revert ad5511fa.
