@@ -1,9 +1,12 @@
 # #361 Compare-in-tabs journey: three deals in new tabs, a slow and a redirecting detail page, a five-deep chain
 
+The round 1 coder wrote this report. The gatekeeper updated it at `e6a22673`, after merging `origin/main`
+(`ea107988`, already up to date).
+
 ## What changed
 
 Three local pages and one `stealth-check/t_abx.py` section (`check_tabs_journey`, checks 278 to 281). No abx code
-changed (`r1-coder/abx-vs-main.txt`).
+changed (`r1-coder/abx-vs-main.txt`, `gatekeeper/tests-untouched.txt`).
 
 - `stealth-check/www/tabsjourney.html` lists three hotels, each with a `View deal` link (`target=_blank`).
 - `stealth-check/www/tabsdetail.html?id=N` shows one hotel's price and rating: Harbor View Hotel $212 and 8.7, Old
@@ -20,23 +23,30 @@ each one.
 
 ## Proof
 
-- Deals: in 2 of 2 fresh loads, each `click` prints `new tab:` with that deal's page (`?id=3&r=1` for the deal
+- **Deals.** In 2 of 2 fresh loads, each `click` prints `new tab:` with that deal's page (`?id=3&r=1` for the deal
   that redirects), the snapshot after `wait` reads $212 and 8.7, $164 and 9.1, $238 and 7.9, and each `back` prints
   `closed tab:` with the same URL and then `url=…/tabsjourney.html?tag=tj0` (or `tj1`) `title=Hotel results`
   (check 278). The check compares these lines exactly, so it fails if abx names the redirect's first URL `?id=3`
-  (review R1, `rvf1-coder/stale-url.txt`).
-- Chain: four clicks print `new tab:` for n=2 to n=5, and four `back`s print `closed tab:` for n=5 to n=2, each
+  (review R1, `rvf1-coder/stale-url.txt`, `rvf1-verifier/narrowing.txt`).
+- **Chain.** Four clicks print `new tab:` for n=2 to n=5, and four `back`s print `closed tab:` for n=5 to n=2, each
   followed by `url=` of the page before it, the last `url=…/chain.html?n=1 title=Chain 1`. `abx tabs` lists 2, 3, 4
   and 5 tabs after the clicks and 4, 3, 2 and 1 after the backs, the last one marked `(current)` (check 279).
-- The slow deal: `click` returns about 2.5 s after the page's request, and `wait --text "per night"` then waits
+- **Slow deal.** `click` returns about 2.5 s after the page's request, and `wait --text "per night"` then waits
   1.65 to 1.67 s for the price (`r1-coder/slow-wait.txt`).
-- Each check fails when the behaviour it covers breaks: `wait` returning at once, `back` closing without
+- **Mutants.** Each check fails when the behaviour it covers breaks: `wait` returning at once, `back` closing without
   `closed tab:`, `abx tabs` without `(current)`, `click` not switching to the new tab, the slow price never drawn,
   and deal pages without the probe (`r1-coder/mutation.txt`, `r1-coder/mutation2.txt`).
-- The full `t_abx.py` run in lane A2 at `fc38ee37`: 278 PASS, 0 FAIL, 23 not exercised, exit 0. The probe-wide B5,
-  A11 and B3 checks list all 13 fixture loads (`r1-coder/integration.txt`). Unit suite: 1047 passed
-  (`r1-coder/unit.txt`). After the R1 fix, at `5c2e550a`: the same 278 PASS, 0 FAIL, 23 not exercised, exit 0
-  (`rvf1-coder/integration.txt`), and 1047 passed (`rvf1-coder/unit.txt`).
+- **Main against branch.** The journey alone on main's abx (`ea107988`) with the branch's checks and fixture prints
+  the same commands, exit codes and output as on the branch (`r1-verifier/main-vs-branch.txt`).
+- **Full runs.** The last full lane-A2 run, at `d1120ab2`, gives 278 PASS, 0 FAIL, 23 not exercised, exit 0
+  (`rvf1-verifier/integration.txt`). The code at `e6a22673` differs from `d1120ab2` only in `DECISIONS.md`
+  (`gatekeeper/spot-check.txt`). Earlier runs at `fc38ee37`, `623c7c76` and `5c2e550a` give the same counts. The
+  probe-wide B5, A11 and B3 checks list all 13 fixture loads.
+- **After the merge.** The unit suite passes 1047 tests at `e6a22673` (`gatekeeper/rebased-tests.txt`).
+- **Test changes.** The tests commit (`1860a8c9`) adds 104 lines to `t_abx.py` and removes none. The R1 fix
+  (`5c2e550a`) changes 7 test lines, and the rvf1 verifier ruled them accepted in `DECISIONS.md` ("Ruling: the #361
+  review fix's changed lines"). No other test line changes, and the branch has no merge commit
+  (`gatekeeper/tests-untouched.txt`).
 - abx printed no error on the way, so this change files no defect issue.
 
 ## Decisions made without you
@@ -50,14 +60,28 @@ each one.
   mutation in `r1-coder/mutation.txt`, marked UNEXPECTED there), so this guards a race no run has shown.
 - A fourth check (281), past the Done-when, asserts that the fixture pages post probe rows, so the probe-wide checks
   cover them.
+- `check_tabs_journey` waits 1 s after each of its 53 commands, so its focus check reads the front app 0.7 to 1.0 s
+  after each one. The pauses add about 53 s to a run.
+
+`DECISIONS.md`, "Ruling: the #361 review fix's changed lines …": the rvf1 verifier accepted the 7 changed test lines
+in check 278.
+
+## Deferred
+
+Follow-up issue #429 holds two nits from the r2 review: the journey's focus-sample read is a third copy of that code
+and binds a tuple inside a comprehension (N2), and the journey leaves its tabs open if it fails partway (N3). The
+third r2 nit (N1, this report and the PR body still said the ruling was pending) is fixed in this update.
 
 ## Unproven or not exercised
 
 - The focus check (280) and the run's other focus and frontmost checks: the screen was locked for every run
-  (`r1-coder/screen-state*.txt`), so they are `not-exercised`.
+  (`r1-coder/screen-state*.txt`, `rvf1-verifier/screen-state.txt`), so they are `not-exercised`. The diff touches no
+  launch or focus code.
 - The chain runs once per integration run, as the Done-when asks.
-- The R1 fix changes test lines in check 278 (`rvf1-coder/tests-untouched.txt`). The verifier of the next
-  round rules them in `DECISIONS.md`.
+- The last verifier notes, as no finding, that abx prints `new tab:` before the tab settles, so for the redirecting
+  deal it could in principle read the URL before the redirect. All 20 observations across the evidence show
+  `?id=3&r=1` (`rvf1-verifier/verdict.json`).
+- No real site was used.
 
 ## Checks
 
@@ -121,3 +145,41 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (review f
 | main-vs-branch: no file under abx/ differs from origin/main ea107988, so this run exercises main's abx | pass | `rvf1-coder/abx-vs-main.txt` |
 | tests-untouched diff 1860a8c9..HEAD: 5c2e550a changes check 278's description (3 lines out, 4 in) and deal_ok (4 lines out, 3 in), as review R1 asked; no merge commits | not-exercised | a changed test line is ruled by this round's verifier in DECISIONS.md, never the coder; the diff is in tests-untouched.txt |
 | focus check 280 and the run's other focus and frontmost checks | not-exercised | screen locked: frontmost app com.apple.loginwindow (screen-state.txt) |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1) round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus check 280 and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R1 fixed: deal_ok lifted from 5c2e550a and 810e9e93 and run on 4119 results (the run's output plus single-field mutations); the new one accepts none the old one rejects, rejects 25 the old one accepts, and rejects ?id=3 in new tab:, closed tab: or both; the run's real output passes both | pass | `rvf1-verifier/narrowing.txt` |
+| full unit suite at d1120ab2: 1047 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py, lane A2 (CDP 9350, web 8871) at d1120ab2, screen locked: 278 PASS, 0 FAIL, 23 not exercised (all screen locked), exit 0 | pass | `rvf1-verifier/integration.txt` |
+| issue proof, deals (check 278, integration.txt line 236, new description): 2 of 2 fresh loads, every command exits 0, new tab: and closed tab: name exactly ?id=1, ?id=2 and ?id=3&r=1, snapshots read ($212, 8.7), ($164, 9.1), ($238, 7.9), url= line is tabsjourney.html?tag=tj0/tj1 title=Hotel results; chain and probe rows (checks 279, 281, lines 237 and 239) PASS | pass | `rvf1-verifier/integration.txt` |
+| main-vs-branch: no file under abx/ differs from origin/main ea107988 (git diff --stat empty), so the branch runs main's abx; the change is test-only | pass | `rvf1-verifier/tests-untouched.txt` |
+| tests-untouched diff 1860a8c9..HEAD: only 5c2e550a changes test lines (check 278 description, deal_ok; 7 out, 7 in), no merge commits; ruled accepted in DECISIONS.md by this verifier | pass | `rvf1-verifier/tests-untouched.txt` |
+| focus check 280 and the run's other focus and frontmost checks | not-exercised | screen locked: frontmost app com.apple.loginwindow (screen-state.txt) |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["the journey's focus check (280) and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests-untouched at fa36e670: no merge commits; the only test lines changed after tests commit 1860a8c9 are 5c2e550a's (check 278's description and deal_ok), ruled accepted in DECISIONS.md by the rvf1 verifier; no file under abx/, TELLS.md, skills/, README.md or DESIGN-abx.md changes, so no CDP method is added | pass | `r2-review/tests-untouched.txt` |
+| full unit suite at fa36e670: 1047 passed, exit 0 | pass | `r2-review/unit.txt` |
+| issue proof and integration run, read from the raw lane-A2 run at d1120ab2 (code at fa36e670 differs from it only in DECISIONS.md, tests-untouched.txt): checks 278, 279 and 281 PASS with the exact deal URLs, the full abx tabs listings and 13 probe loads; 280 NOT-EXERCISED (screen locked); SUMMARY 278 PASS, 0 FAIL, 23 not exercised, exit 0 | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| main-vs-branch: no file under abx/ differs from origin/main (merge base ea107988 is origin/main), so the branch runs main's abx; the change adds fixtures and checks only | pass | `r2-review/tests-untouched.txt` |
+| the journey's focus check (280) and the run's other focus and frontmost checks | not-exercised | screen locked: frontmost app com.apple.loginwindow (screen-state.txt, ../rvf1-verifier/screen-state.txt); this reviewer ran no integration |
+
+### gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "09-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus check 280 and the run's other focus and frontmost checks on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| gates: r1-coder, r1-verifier, rvf1-coder, rvf1-verifier and r2-review give pass, r1-review gives pass-with-fixes (its should-fix R1 fixed in 5c2e550a and re-checked by rvf1-verifier); the last verifier (rvf1-verifier) and the last reviewer (r2-review) have no blocking finding, no should-fix and no failed check (3 nits) | pass | `gatekeeper/gates.txt` |
+| spot check: rvf1-verifier/integration.txt lines 236-239 PASS 278, 279, 281 and NOT-EXERCISED 280, SUMMARY 278 PASS 0 FAIL 23 not exercised at d1120ab2 with loginwindow frontmost; narrowing.txt rejects the stale ?id=3; r2-review unit 1047 passed; the ruling is in DECISIONS.md; code at HEAD equals the code r2-review read | pass | `gatekeeper/spot-check.txt` |
+| full unit suite after git merge origin/main (ea107988, already up to date) at e6a22673: 1047 passed, exit 0 | pass | `gatekeeper/rebased-tests.txt` |
+| tests-untouched: no merge commits; the only branch commit after tests commit 1860a8c9 that changes test lines is 5c2e550a, ruled accepted in DECISIONS.md by the rvf1 verifier; no file under abx/, TELLS.md, skills/, README.md or DESIGN-abx.md changes | pass | `gatekeeper/tests-untouched.txt` |
+| focus check 280 and the run's other focus and frontmost checks on the final code | not-exercised | screen locked for every integration run: frontmost app com.apple.loginwindow (../rvf1-verifier/screen-state.txt, ../r1-coder/screen-state.txt); the gatekeeper ran no integration, since the merge was a no-op and the merge rule's test gate is the local unit suite |
