@@ -20,6 +20,8 @@ frame whatever AX role Chrome gives its owner element. An ARIA role on an `<ifra
   shows an image or an SVG gets no AX read, as on main (fix wave rf1, the r1 verifier's blocking finding V1).
 - `OWNERS_JS` leaves out the `<embed type="application/x-google-chrome-pdf">` in which Chrome's PDF viewer shows the
   PDF, so abx still never attaches to the PDF content frame.
+- A `t_abx.py` check opens `doc.pdf`, runs `snapshot` and passes when the agent's state records one frame, the
+  viewer's. It fails when that `<embed>` is no longer left out (review fix wave rvf1, the reviewer's should-fix RV1).
 
 ## Proof it works
 
@@ -35,6 +37,7 @@ frame whatever AX role Chrome gives its owner element. An ARIA role on an `<ifra
 | frames nested in a same-origin and a cross-site frame, and a role=group iframe added 1.5 s after load | none listed | all listed, waited on and clicked | `r1-coder/nested-late.txt` |
 | `text` on a 16 000-element page whose only `<object>` or `<embed>` shows an image: the page's longest main-thread gap | 12 to 13 ms | before rf1: 607 to 638 ms; after rf1: 12 to 13 ms in 19 of 20 runs, one 48 ms (one `FRAMES_SEEN_JS` evaluation takes at most 3.6 ms in the page, `rf1-coder/seen-cost.txt`) | `rf1-coder/stall-before.txt`, `rf1-coder/stall-after.txt` |
 | the same with an SVG in an `<object>` | 12 to 14 ms | at 5fd83845: 653 to 681 ms; after rf1: 12 ms in 10 of 10 runs | `rf1-coder/stall-svg-before.txt`, `rf1-coder/stall-after.txt` |
+| `t_abx.py` PDF check, trimmed harness run (the launch check, then this check): frames `snapshot` records on `doc.pdf` | not run | the viewer only, PASS; with the PDF `<embed>` exclusion deleted, the viewer and the PDF content frame, FAIL | `rvf1-coder/pdf-check-trimmed-branch.txt`, `rvf1-coder/mutation-pdf-check-mut.txt` |
 | roleframes.html after rf1 (headless Chrome 159): `snapshot`, `text`, `wait --text` and `click` on all five frames, and on the pages whose only frame is the `<object>` or the `<embed>` | (see the first rows) | all 26 commands exit 0, 7 of 7 clicks `trusted=true` | `rf1-coder/proof-branch.txt` |
 
 ## Decisions made without you
@@ -63,6 +66,10 @@ Recorded in DECISIONS.md under "#301: frame owners found in the DOM, read one at
   attribute (`r2-verifier/contentwindow.txt`). With it, a test fails when `FRAMES_SEEN_JS` counts an `<object>`
   whatever its `contentWindow` (the r2 verifier's should-fix R2-1, fix wave rf2, `rf2-coder/mutations.txt`). The
   change edits one test line that fix wave rf1 added, for the r3 verifier to rule on.
+- The PDF check reads the agent's state: `snapshot` prints the same lines with and without the PDF `<embed>`
+  exclusion (`rvf1-coder/proto-state-mut.txt`). The PDF spike deferred PDF checks until the owner rules on the attach
+  (#364, #393). This check reads no PDF text and holds the behaviour main has today, so DECISIONS.md records it as
+  outside that deferral.
 - The two duck-typed `FakeTab`s in `abx/tests/test_snapshot.py` gained a `frame_owners` that returns `{}`, in the
   tests commit (added lines only).
 
@@ -154,3 +161,43 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave
 | tests-untouched diff at ad5511fa against the tests commit cbad2941: 63 test lines added in abx/tests/test_frames.py, no line from cbad2941 or earlier removed or changed, no merge commit. This fix wave's commit ad5511fa changes one line that f89b9ec3 added and 946ab2f1 changed (IMAGE_OBJECT's type, "image/png" to ""), for the r3 verifier to rule | pass | `rf2-coder/tests-untouched.txt` |
 | integration t_abx.py | not-exercised | not run: this fix wave changes one stub line in abx/tests/test_frames.py and nothing t_abx.py runs; abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56, where the r2 verifier's run passed 282, failed 0 (unchanged-since-r2.txt; r2-verifier/integration/integration.txt). devel-workflow step 4 asks for it when the change touches browser behaviour |
 | issue's Done-when end to end and the main-vs-branch regression run | not-exercised | not run by the coder: the code they exercise is byte-identical to 08f47c56 (unchanged-since-r2.txt), where the r2 verifier's proof-branch.txt, proof-main.txt and stall.txt pass; left to the r3 verifier's regression run |
+
+### r3-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py at ef76a62d"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at ef76a62d: 1072 passed, exit 0 (verifier re-run) | pass | `r3-verifier/unit.txt` |
+| tests-untouched diff since the tests commit cbad2941: 63 test lines added in abx/tests/test_frames.py, no tests-commit line removed or changed, no merge commit; the rf2 fix wave's ad5511fa changes one line added after the tests commit (IMAGE_OBJECT type "image/png" -> ""), ruled accepted in DECISIONS.md ('Ruling: the #301 rf2 fix wave's changed line'); abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56 | pass | `r3-verifier/tests-untouched.txt` |
+| issue's Done-when end to end on roleframes.html and its ?only=object / ?only=embed pages (headless Chrome 159.0.8154.112 on 9343, server.py on 8792): snapshot lists the region, application, none, <object> and <embed> frames' buttons with f<k>e<id> refs, text prints each frame's text, wait --text finds each, and 7 of 7 clicks leave `<name> clicked trusted=true`; 26 of 26 commands exit 0 | pass | `r3-verifier/proof-branch.txt` |
+| main-vs-branch regression run, Done-when reproduction on main 995b2111 (origin/main has not moved; abx/ via git archive): only the role=none frame is listed, wait --text times out for region, app, object and embed, 1 click of 7 lands, 14 commands exit 0. Main does no better than the branch on any command | pass | `r3-verifier/proof-main.txt` |
+| main-vs-branch regression run, V1's stall reproduction (7 16 000-element pages, 5 interleaved rounds, rule written before the run: a branch gap above 100 ms reopens V1): `abx text` exits 0 in 70 of 70 runs; the page's longest gap is 11-13 ms in all 35 main runs and in 32 of 35 branch runs, and 21, 34 and 35 ms in 3 branch runs, all in round 2. Two follow-up runs on the four pages involved, 5 rounds each, one with the order reversed (stall-reversed.txt) and one in stall.py's own order (stall-again.txt), show 0 of 80 runs above 13 ms on either side, so the round-2 outliers did not repeat (inferred: noise, not the branch's code; FRAMES_SEEN_JS itself costs about 1 ms, rf1-coder/seen-cost.txt) | pass | `r3-verifier/stall.txt` |
+| integration t_abx.py at ef76a62d | not-exercised | not rerun: the rf2 fix wave changes one stub line in abx/tests/test_frames.py, which t_abx.py does not run, and abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56 (tests-untouched.txt), where the r2 verifier's run passed 282, failed 0 (../r2-verifier/integration/integration.txt). The screen is also locked (screen-state.txt: com.apple.loginwindow), so its focus checks would be not-exercised in any case |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py at e8b77dca"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at e8b77dca: 1072 passed, exit 0 (reviewer re-run) | pass | `r1-review/unit.txt` |
+| tests-untouched diff since tests commit cbad2941: the tests commit adds 140 lines and removes none; later commits change only lines added after it (946ab2f1, ad5511fa), both ruled accepted in DECISIONS.md by the r2 and r3 verifiers; no merge commit | pass | `r1-review/tests-untouched.txt` |
+| issue's Done-when proof: read, not rerun. The r3 verifier's run at ef76a62d shows snapshot refs, text, wait --text and trusted clicks for all five frames and the ?only=object / ?only=embed pages (26 of 26 commands exit 0). abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical from 08f47c56 to HEAD e8b77dca (unchanged-since-proof.txt) | pass | `r1-review/../r3-verifier/proof-branch.txt` |
+| integration t_abx.py at e8b77dca | not-exercised | not rerun by the reviewer: the code t_abx.py runs is byte-identical to 08f47c56 (unchanged-since-proof.txt), where the r2 verifier's run passed 282, failed 0 (../r2-verifier/integration/integration.txt). Screen locked now (screen-state.txt: com.apple.loginwindow) |
+
+Findings:
+- **RV1** (should-fix) No test guards the PDF exclusion in OWNERS_JS (`embed:not([type="application/x-google-chrome-pdf"])`). DECISIONS.md (#301, choice 1) says abx must not attach to the PDF content frame until the owner rules on #393 (open, needs-user). With the `:not(...)` clause deleted, the full unit suite still passes 1072 of 1072. SeenChrome's fake querySelectorAll drops everything after ':' in a selector, and t_abx.py has no PDF check (#364 deferred them). A later edit to the selector would make `snapshot` attach to the PDF content frame, the attach #393 has not ruled on, and nothing would fail. — mutation-pdf-embed.txt; r1-coder/pdf-main-vs-branch.txt shows the behaviour today: one recorded frame (the chrome-extension viewer) on a PDF tab, on main and on the branch
+
+### rvf1-coder — coder (review fix wave 1 after review r1) round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder (review fix wave 1 after review r1)", "failed_checks": [], "not_exercised": ["main-vs-branch regression run", "focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 12de61fa: 1072 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| integration t_abx.py at 12de61fa (CDP 9345, web 8780, screen locked, loadavg 3.59 at start): 283 PASS, 0 FAIL, 23 not exercised, exit 0. The new PDF check passes (line 169: one recorded frame, the viewer's chrome-extension:// frame, after the PDF content frame was made) | pass | `rvf1-coder/integration.txt` |
+| issue's proof: the four #301 Done-when checks on roleframes.html (wait --text, snapshot, text, click inside the region, application, none, <object> and <embed> frames) pass at 12de61fa (integration.txt lines 165-168) | pass | `rvf1-coder/integration.txt` |
+| tests-untouched: commit 12de61fa adds 24 lines to stealth-check/t_abx.py and removes or changes none; no merge commit on the branch; the earlier changed test lines (946ab2f1, ad5511fa) are ruled in DECISIONS.md | pass | `rvf1-coder/tests-untouched.txt` |
+| main-vs-branch regression run | not-exercised | not rerun: this round adds one t_abx.py check and no abx code (unchanged-code.txt). The code is byte-identical to 08f47c56, where the r2 and r3 verifiers ran the Done-when reproduction on main and the branch (../r3-verifier/proof-main.txt, proof-branch.txt). Main records the same one frame on a PDF tab (../r1-coder/pdf-main-vs-branch.txt), so the new check is expected to pass on main too (inferred, not run) |
+| focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check | not-exercised | screen locked: screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration.txt name the locked screen. This round touches no launch or focus code |

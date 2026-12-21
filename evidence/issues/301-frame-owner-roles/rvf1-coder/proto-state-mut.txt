@@ -1,0 +1,71 @@
+# prototype before the check was written: the same as proto-state-branch.txt with OWNERS_JS's selector embed:not([type="application/x-google-chrome-pdf"]) changed to embed.
+$ abx open http://127.0.0.1:8789/doc.pdf
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut/abx
+Installed 7 packages in 6ms
+ok
+url=http://127.0.0.1:8789/doc.pdf title=
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8789/doc.pdf · 
+- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+  - button "Toggle sidebar" (expanded) [f1e130]
+  - StaticText "abx PDF fixture" [f1e254]
+  - textbox "Page number" = "1" [f1e5]
+  - StaticText "/" [f1e258]
+  - StaticText "2" [f1e259]
+  - button "Zoom out" [f1e261]
+  - textbox "Zoom level" = "100%" [f1e10]
+  - button "Zoom in" [f1e267]
+  - button "Fit to page" [f1e146]
+  - button "Rotate counterclockwise" [f1e150]
+  - button "Add text annotations" [f1e155]
+  - button "Draw" [f1e159]
+  - button "Undo" (disabled) [f1e163]
+  - button "Redo" (disabled) [f1e167]
+  - button "Save to Google Drive" [f1e173]
+  - button "Download" [f1e184]
+  - button "Print" [f1e194]
+  - button "More actions" [f1e198]
+  - tab "Thumbnail for page 1" (selected) [f1e328]
+    - button "" [f1e224]
+  - tab "Thumbnail for page 2" [f1e7]
+    - button "" [f1e8]
+exit=0
+$ abx text
+ok
+
+exit=0
+# state file snapshot.frames
+[
+ {
+  "frame": "5C1DE1B559146AFEE8B90659BAC51A71",
+  "owner": 6,
+  "parent": 0,
+  "oopif": true,
+  "doc": 1797852033598.6
+ },
+ {
+  "frame": "3DCDC387A4FD6ED1EB80E1EEA7F06DB0",
+  "owner": 231,
+  "parent": 1,
+  "oopif": true,
+  "doc": 1797852033653.2
+ }
+]
+# /json/list targets
+page 0239738F4B46DEC28DA4D7E27C205867 http://127.0.0.1:8789/doc.pdf
+iframe 5C1DE1B559146AFEE8B90659BAC51A71 chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+iframe 3DCDC387A4FD6ED1EB80E1EEA7F06DB0 http://127.0.0.1:8789/doc.pdf
+browser_ui 0902C82C730835AAD23C50F5AC272AA7 chrome://omnibox-popup.top-chrome/
+browser_ui 7EAFFE379D04D20F2BFD70823095C687 chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html
+browser_ui 311C947C8A9B56DB466998C34A612BA5 chrome://omnibox-popup.top-chrome/omnibox_popup_aim.html
+page 36AB09834D7DBA4DA2AE03DB3B2D9F00 chrome://newtab/
+iframe 6221335CFCD4EB778BCA7AADB23D79F0 chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=
+browser_ui 0C78B2BA25E454712A45E96884FAB5FA chrome://omnibox-popup.top-chrome/
+service_worker FDCC19065B1261B480F1DDC01950BD1F chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js
+service_worker D060EC412D9D6DED620A69C9C8075E61 chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js
+service_worker 476D1FB6A9F79D3288DE9739FC3BFAE4 chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js

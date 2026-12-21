@@ -4894,3 +4894,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r3-verifier/mutation-e.txt`), so the change unpins no clause. The unit suite passes 1072 at ef76a62d
   (`r3-verifier/unit.txt`).
 - **Undo.** Revert ad5511fa.
+
+## #301 review fix: a t_abx.py check keeps `snapshot` of a PDF tab to the viewer's frame (2026-12-21, #301, burn-down loop 5, rvf1 coder)
+- **What.** A new `t_abx.py` check (`check_pdf_frames`, commit 12de61fa) opens `stealth-check/www/doc.pdf`, waits
+  until Chrome has made the PDF content frame inside the viewer, runs `snapshot` and reads the agent's state. It
+  passes when the state records exactly one frame, the viewer's `chrome-extension://` frame. The check guards the
+  `:not([type="application/x-google-chrome-pdf"])` clause in `OWNERS_JS`, which no test covered: with the clause
+  deleted, all 1072 unit tests still passed (the reviewer's should-fix RV1,
+  `evidence/issues/301-frame-owner-roles/r1-review/mutation-pdf-embed.txt`).
+- **Why it reads the agent's state.** With the clause deleted, `snapshot` prints the same lines, and the state records
+  a second frame, the PDF content frame (`rvf1-coder/proto-state-branch.txt`, `rvf1-coder/proto-state-mut.txt`). A
+  trimmed harness run (the launch check, then this check) fails with the clause deleted and passes on the branch
+  (`rvf1-coder/mutation-pdf-check-mut.txt`, `rvf1-coder/pdf-check-trimmed-branch.txt`).
+- **Why the PDF spike's deferral does not cover it.** The spike's entry above (#364) gives `t_abx.py` no PDF check
+  until the owner rules, and its follow-up (#393) names those checks in its Done-when: `snapshot` lists the PDF's
+  sentences, `text` prints one, and `wait --text` finds it. This check reads no PDF text. It holds the behaviour main
+  has today, where `snapshot` of a PDF tab records one frame, the viewer (`r1-coder/pdf-main-vs-branch.txt`). If the
+  owner allows the attach, the frames this check expects change with it, and that test-line change needs a ruling.
+- **Undo.** Revert 12de61fa.
