@@ -765,6 +765,8 @@ ALL_CHECKS = [
     "naming the frame's url (#301)",
     "frames: text prints each of those five frames' text under its `- iframe` line, not in the page's text (#301)",
     "frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
+    "frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records "
+    "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2874,6 +2876,27 @@ def check_role_frames():
           "#301 click inside frames whose owner has another AX role")
 
 
+def check_pdf_frames():
+    """#301: OWNERS_JS leaves out the viewer's <embed type="application/x-google-chrome-pdf">, so `snapshot` of a PDF
+    attaches to the viewer's frame and not to the PDF content frame that <embed> holds (#393 asks the owner to rule).
+    Snapshot output is the same either way; the agent's state records each frame snapshot attached to."""
+    pdf = BASE + "/doc.pdf"
+
+    def frame_urls():
+        return {t["id"]: t["url"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                  timeout=5).read()) if t["type"] == "iframe"}
+    o = abx("open", pdf)
+    content = wait_for(lambda: pdf in frame_urls().values())
+    s = abx("snapshot")
+    urls = frame_urls()
+    recorded = [urls.get(f["frame"], f["frame"]) for f in
+                json.loads((HOME / "agents" / f"{AGENT}.json").read_text())["snapshot"].get("frames", [])]
+    check(ALL_CHECKS[286], o.code == 0 and s.code == 0 and content and len(recorded) == 1
+          and recorded[0].startswith("chrome-extension://"),
+          f"open exit={o.code} snapshot exit={s.code} PDF content frame made={content} recorded={recorded} "
+          f"out={s.out[:300]!r}", "#301 PDF: snapshot attaches to the viewer's frame only (#393)")
+
+
 def check_shadow_text():
     """#167: shadow.html renders its results into an open shadow root 1.5 s after loading, with a nested component."""
     o = abx("open", BASE + "/shadow.html?tag=shadow")
@@ -4040,6 +4063,7 @@ def run_checks():
     check_frames()
     check_presentational_frame()
     check_role_frames()
+    check_pdf_frames()
     check_shadow_text()
     check_wait_spaces()
     check_mac_keys()
