@@ -4775,3 +4775,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Why.** The last verifier and the last reviewer have no blocking finding, no should-fix and no failed check, so
   no fix wave is due (`evidence/issues/357-slider-journey/gatekeeper/gates.txt`, `spot-check.txt`).
 - **Undo.** Work #426, or reopen #357.
+
+## #361: the compare-in-tabs journey's price delay, its probe-free redirect page, a fourth check and a 1 s pause (2026-12-20, #361, burn-down loop 5, r1 coder)
+- **What.** The slow deal page (`stealth-check/www/tabsdetail.html?id=2`) draws its price 5 s after load. The issue
+  asked for 2 s. The redirecting deal (`?id=3`) loads `probe.js` only on the page the redirect lands on. A fourth check,
+  past the issue's Done-when, asserts that tabsjourney.html (2 loads), tabsdetail.html (6 loads) and chain.html (5
+  loads) post probe rows. `check_tabs_journey` waits 1 s after each of its 53 commands, so its focus check reads the
+  front app 0.7 to 1.0 s after each one. The chain runs once; the deals run on 2 fresh loads, as the Done-when says.
+- **Why.** With a 2 s timer, `click` returned 2.82 s after the request for the slow page, so the price was already drawn
+  and `wait --text "per night"` returned in 0.13 to 0.14 s. With 5 s, `click` returns 2.52 to 2.57 s after that request
+  and `wait` waits 1.65 to 1.67 s, so a `wait` that returns at once fails the journey check
+  (`evidence/issues/361-compare-tabs-journey/r1-coder/slow-wait.txt`, `mutation.txt`). The probe posts its first row
+  before its worker answers, and the A4 and A11 probe-wide checks read each load's last row. Loading the probe only
+  after the redirect keeps the redirect's first page from posting such a row. A static script tag there posted no row in
+  2 of 2 loads (`mutation.txt`), so this is a guard against a race no run has shown. The fourth check fails when the
+  deal pages load no probe (`mutation2.txt`). The 0.7 to 1.0 s window is the one the new-tab focus check uses (DESIGN
+  v2.2); the pauses add about 53 s to a run.
+- **Undo.** Revert the #361 squash commit, or set the timer in `tabsdetail.html` back to 2000.
