@@ -1,8 +1,9 @@
 # #355 A ref from before an in-place redraw refuses, or presses the item it named
 
 The round 1 coder wrote this report at `dab75310`. The fix wave after the round 1 verifier (rf1) updated it at
-`df72521a`, and the fix wave after the round 2 verifier (rf2) at `a86e6d56` (tests commit `4cb0acf3`, rf2's added
-tests `dc76f690`, base `17418195`, which is `origin/main`).
+`df72521a`, the fix wave after the round 2 verifier (rf2) at `a86e6d56` (tests commit `4cb0acf3`, rf2's added
+tests `dc76f690`, base `17418195`, which is `origin/main`), and the fix wave after the code review (rvf1) for the code
+at `3521837b` (its added tests `b74bbe52`).
 
 ## What changed
 
@@ -23,6 +24,12 @@ An old ref no longer presses a node that the page redrew to show another item.
   button that reads "Unfollow" under the pointer, set by its own hover or by its card's), and the pointer comes back
   and presses the node while it shows the snapshot's name or the label it showed the first time (rf2). This replaced
   the watch from the first fix wave (rf1), which told the two apart by the page's task order and got both wrong.
+- The last look before the press also notes, in the abx isolated world, what the node shows when the trusted
+  pointerdown arrives (rf2). abx reads that note while the button is down, after the page has handled the mousedown
+  and before the release's click can load a new page (rvf1, finding R355-r1-1). The second fix wave read it after the
+  release, so a press on a rewritten row whose link loads a new page printed `ok`. A node that is gone after the press
+  counts as one that does not show its name again, so that act exits 1 with `(… no longer showed "…" when abx pressed
+  it)`.
 - `stealth-check/www/rerender.html` lists Product 1 to 10 under a Waterproof filter. After a 500 ms fake fetch the
   filter replaces every row node (`?mode=replace`) or rewrites the row nodes in place (`?mode=reuse`), so the old ref
   of Product 3 names the node that shows Product 6.
@@ -30,7 +37,8 @@ An old ref no longer presses a node that the page redrew to show another item.
   calendar case found during the popup calendar work (#358): on `calendar.html`, the ref of January 18th after Next
   month. The second fix wave (rf2) adds `check_redraw_pointer`, checks 291 and 292: `follow.html` (the r2 verifier's six
   buttons that relabel under the pointer at different times) and `arrival.html` (a list redraw in a task already due as
-  the pointer comes over the old ref's row).
+  the pointer comes over the old ref's row). The review fix wave (rvf1) adds `check_redraw_press_load`, check 294, on
+  `arrival.html?when=press&go=1`, whose links load a new page.
 - `skills/browser/SKILL.md` says to snapshot again after a redraw, shows both new errors, says what to do about a
   control whose text changes by itself, and (rf1) says to snapshot again after a `hover` or `type` that changes the
   element's own text. `DESIGN-abx.md`, `TELLS.md` (B14), `DECISIONS.md` and the `format_snapshot` row of
@@ -70,6 +78,14 @@ An old ref no longer presses a node that the page redrew to show another item.
   longer showed "Product 3" when abx pressed it)` 3 of 3, and the page logs the click on Product 6 (check 293,
   `rf2-coder/after3-rf2-checks.txt`); `dc5a8740` and main print `ok` (`rf2-coder/red-press-dc5a8740.txt`,
   `rf2-coder/red-press-main.txt`).
+- **The press window on links that load a new page (rvf1, finding R355-r1-1).** The code reviewer's page rewrites the
+  old ref's row in its pointerdown listener, and the row's link loads a new page. Before this fix wave, the branch and
+  main pressed the rewritten row and printed `ok` 3 of 3 (`r1-review/navpress-branch.txt`,
+  `r1-review/navpress-main.txt`), and so did the new check 294 (`rvf1-coder/red-load.txt`). With only the read moved
+  into the hold, abx exited 1 with a bare `stale ref, run snapshot` 3 of 3 (`rvf1-coder/hold-only.txt`). With the fix,
+  abx exits 1 with `stale ref, run snapshot (eN no longer showed "Product 3" when abx pressed it)` 3 of 3 on both
+  pages, and Product 6's page loads (`rvf1-coder/navpress-fix.txt`, check 294 in `rvf1-coder/redraw-fix.txt`). The
+  two new unit cases fail at `3b111335` (`rvf1-coder/red.txt`).
 - **Mutations.** Seven mutations of the rf2 code each fail at least one unit case. The eighth, a note that never
   listens, passes the unit fakes and fails check 293 in real Chrome (`rf2-coder/mutations.txt`,
   `rf2-coder/mutation-m8-check293.txt`).
@@ -80,23 +96,29 @@ An old ref no longer presses a node that the page redrew to show another item.
   tab closes itself: the read of the note after the press met the closed tab and ended the act with an empty error
   (`rf2-coder/integration-33945d4e.txt`). A closed tab now ends the press as before; the check passes alone
   (`rf2-coder/after-close.txt`) and a unit test pins it (red at `33945d4e`: `rf2-coder/red-close.txt`). The same run's
-  settings FAIL passed 3 of 3 alone, a flake, commented on #340 (`rf2-coder/settings-rerun1.txt` to `3`).
-- **Full integration run** at `a86e6d56`: 289 PASS, 1 FAIL, 23 not exercised (all forced by the screen
-  lock). The FAIL, the wait-popup check (#34), passed 3 of 3 alone, a flake, commented on #340
-  (`rf2-coder/waitpopup-rerun1.txt` to `3`); the r2 verifier saw it fail once too (`rf2-coder/integration.txt`).
-- **Unit suite** at `a86e6d56`: 1112 passed (`rf2-coder/unit.txt`).
+  settings FAIL passed 3 of 3 alone, a flake, commented on #340 (`rf2-coder/settings-rerun1.txt` to `3`). The review
+  fix wave reads the note before the release, so that read no longer meets a closed tab, and the guard is deleted. The
+  unit test still passes, and so does the #146 check in the wave's full run (`rvf1-coder/unit.txt`,
+  `rvf1-coder/integration.txt`).
+- **Full integration run** at `3521837b` (rvf1): 290 PASS, 1 FAIL, 23 not exercised (all forced by the screen lock).
+  The FAIL, the wait-popup check (#34), passed 3 of 3 alone, a flake, commented on #340
+  (`rvf1-coder/waitpopup-rerun1.txt` to `3`); the same check flaked in the rf2 run. The r3 verifier's run at
+  `b88c9afd` had 290 PASS and 0 FAIL (`r3-verifier/integration.txt`).
+- **Hold times (rvf1).** The press now waits for the note's read before the release. Across the r3 verifier's full run
+  and this wave's, probe.js logged a mean mousedown-to-mouseup hold of 92.8 and 92.6 ms, and the longest hold was 166
+  and 153 ms (`rvf1-coder/hold-times.txt`).
+- **Unit suite** at `3521837b`: 1114 passed (`rvf1-coder/unit.txt`).
 - **Test lines.** The second fix wave adds tests and changes two in `abx/tests/test_stale_ref.py` (`dc5a8740`): the
   `Redrawing` fake loses its model of the deleted watch, and the "Unfollow" button test uses a label that undoes when
-  the pointer leaves. The next verifier rules on them (`DECISIONS.md`, `rf2-coder/tests-untouched.txt`).
+  the pointer leaves. The r3 verifier accepted both edits (`DECISIONS.md`, `r3-verifier/tests-untouched.txt`). The
+  review fix wave adds lines only (`rvf1-coder/tests-untouched.txt`).
 
 ## Unproven or not exercised
 
-- Focus checks: the screen was locked for every run (`rf2-coder/screen-state*.txt`).
+- Focus checks: the screen was locked for every run (`rf2-coder/screen-state*.txt`, `rvf1-coder/screen-state*.txt`).
 - No real site was used. Frame refs rewritten in place are proven by unit tests only.
 - A redraw after the mousedown and before the click still gets the rewritten row clicked with `ok` (7 of 60 loads
   of the race); main does the same.
-- A redraw in the press window when the press loads a new page: the new document drops the note, so abx prints
-  `ok`. Not reproduced.
 - A control whose name changes by itself is refused once it has changed; main presses it. So is a node whose hover
   change stays after the pointer leaves, and a ref after the agent's own `hover` or `type` changed its text (SKILL.md
   says to snapshot again). Extra words never refuse, so a row rewritten from "Product 3" to "Product 3 Pro" is still
@@ -105,10 +127,11 @@ An old ref no longer presses a node that the page redrew to show another item.
   abx report the press as a redraw. Not reproduced.
 
 ## Decisions made without you
- The three #355 entries in `DECISIONS.md` record them. The second fix wave's: the move back to the start of the
+ The four #355 coder entries in `DECISIONS.md` record them. The second fix wave's: the move back to the start of the
 pointer's move as the test that tells a hover label from a redraw, its cost of about 0.85 s per click on a relabelling
 button, the refusal of a hover change that stays, the note of what the press reached (one call with the last look), and
-the two test edits.
+the two test edits. The review fix wave's: a read of the note that outlasts the drawn hold lengthens the hold, and a
+node that is gone after the press counts as one that does not show its name again.
 
 ## Checks
 
@@ -204,3 +227,50 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave
 | the #146 close check (a click whose tab closes itself) alone at a86e6d56: both close checks pass. It failed in the first full run, at 33945d4e (integration-33945d4e.txt), because this round's read of the note after the press met the closed tab; a86e6d56 returns there, and a unit test of it is red at 33945d4e (red-close.txt) | pass | `rf2-coder/after-close.txt` |
 | red first: the new unit cases fail at the rf1 head or at the rf2 commit before each (red.txt, red-press.txt); checks 291 and 292 fail at the rf1 head, 292 with main's abx (red-pointer-head.txt, red-pointer-main.txt); check 293 fails at dc5a8740 and with main's abx | pass | `rf2-coder/red.txt` |
 | mutations at 33945d4e: M1 to M7 each fail at least one unit case; M8 (the note never listens) passes the unit fakes and fails check 293 in real Chrome (mutation-m8-check293.txt) | pass | `rf2-coder/mutations.txt` |
+
+### r3-verifier — verifier (narrowed round after fix wave rf2, burn-down loop 5) round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (narrowed round after fix wave rf2, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at b88c9afd (code at a86e6d56): 1112 passed, exit 0 | pass | `r3-verifier/unit.txt` |
+| integration t_abx.py at b88c9afd, CDP 9345, web 8785, screen locked: 290 PASS, 0 FAIL, 23 not exercised (all lock-forced: launch, prerender, tabs and focus checks), exit 0. Checks 287 to 293 (the issue's redraw checks and rf2's follow, arrival and press-window checks) pass | pass | `r3-verifier/integration.txt` |
+| focus and frontmost checks of the integration run | not-exercised | screen locked (com.apple.loginwindow) before every run: screen-state.txt, screen-state-*.txt |
+| tests-untouched: since tests commit 4cb0acf3 no merge commit; only dc5a8740 removes test lines (23 removed, 6 added in test_stale_ref.py) besides dab75310's CONTRACT.md line ruled by the r1 verifier; the dc5a8740 edits are ruled accepted in DECISIONS.md by this verifier ('Ruling: the #355 rf2 coder's two test edits') | pass | `r3-verifier/tests-untouched.txt` |
+| issue Done-when on the branch: replace mode refused 3 of 3 with no mousedown; reuse mode refused `no longer shows "Product 3"` 3 of 3 with no mousedown; a new snapshot then clicks Product 6 in all 6 loads; calendar old ref refused 3 of 3 | pass | `r3-verifier/redraw-branch.txt` |
+| main-vs-branch, same run (redraw_checks.py: checks 287 to 293) with main's abx (origin/main 17418195, the merge base) and the branch's fixtures: main fails 4 (reuse presses Product 6 with ok 3 of 3, calendar picks the wrong day 3 of 3, arrival presses Product 6 with ok 3 of 3, the press window prints ok 3 of 3) and passes the 3 that pass on the branch; the branch passes all 7 | pass | `r3-verifier/redraw-main.txt` |
+| V355-r2-1 re-check (r2 verifier's hover_check.py on pages/hover.html, 6 relabel timings x 3 loads): the branch presses 18 of 18 with ok and the page logs each, as main does (hover-main.txt, same session) | pass | `r3-verifier/hover-branch.txt` |
+| V355-r2-2 re-check (r2 verifier's race_over.py, delays 2200 to 2280 ms, 60 loads at b88c9afd): 0 loads pressed another product with ok after a redraw before the mousedown (rf1 head 2 of 60, main 8 of 10); 36 refused, 13 pressed Product 3, 11 pressed Product 6 with the redraw after the mousedown (problem main already has, nit V355-r3-1); counted by rf2-coder/race_summary.py | pass | `r3-verifier/race-counts.txt` |
+
+### r1-review — code reviewer (burn-down loop 5) round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code reviewer (burn-down loop 5)", "failed_checks": [], "not_exercised": ["integration run: not rerun by this review; code unchanged since the r3 verifier's run at b88c9afd (290 PASS, 0 FAIL, 23 lock-forced not exercised)", "focus and frontmost checks"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 7f80117d (code unchanged since a86e6d56): 1112 passed | pass | `r1-review/unit.txt` |
+| tests-untouched at 7f80117d: no merge commit; only dab75310 (CONTRACT.md row) and dc5a8740 (test_stale_ref.py) remove or change test lines, both ruled accepted in DECISIONS.md (r1 verifier, r3 verifier); only DECISIONS.md changed outside evidence since the r3 head b88c9afd | pass | `r1-review/tests-untouched.txt` |
+| issue Done-when (read, not rerun): r3 verifier's run at b88c9afd passes replace mode, reuse mode, the way on and the calendar, 3 of 3 loads each, exit 0; main fails reuse and calendar in the same run | pass | `r1-review/../r3-verifier/redraw-branch.txt` |
+| integration run: not rerun by this review; code unchanged since the r3 verifier's run at b88c9afd (290 PASS, 0 FAIL, 23 lock-forced not exercised) | not-exercised | reviewer round; the last full run is ../r3-verifier/integration.txt and the code has not changed since (tests-untouched.txt, first diff) |
+| focus and frontmost checks | not-exercised | screen locked (com.apple.loginwindow) before this review's Chrome runs: screen-state-navpress.txt, screen-state-navpress-main.txt |
+
+Findings:
+- **R355-r1-1** (should-fix) When a redraw lands in the press window and the link the press reaches loads a new page, abx presses the rewritten row and prints ok, 3 of 3 loads: the note is read after mouseReleased, the click has already started the navigation, the new document drops the note, and read() returns its default False. DECISIONS.md:5060 (rf2 choice 7) and REPORT.md:98-99 list this case as 'Not reproduced'; it is now reproduced. Main does the same (no regression), so this is not blocking by Severity (a); it is the issue's own failure class (another product pressed with ok) on result lists whose rows are real links. — navpress-branch.txt (branch: exit 0 'ok', url=landed.html?p=6, 3 of 3); navpress-main.txt (main: the same 3 of 3); fixture pages/navpress.html (arrival.html?when=press with links to landed.html?p=N), run by navpress_check.py
+
+### rvf1-coder — coder (review fix wave rvf1 after the r1 code review, burn-down loop 5) round 4
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 4, "role": "coder (review fix wave rvf1 after the r1 code review, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| red before the fix, at 3b111335 with the new tests: the two new unit cases fail (click prints ok; type gets a bare stale ref) | pass | `rvf1-coder/red.txt` |
+| red before the fix: new check 294 (arrival.html?when=press&go=1) prints ok 3 of 3 and Product 6's page loads | pass | `rvf1-coder/red-load.txt` |
+| full unit suite at 3521837b: 1114 passed | pass | `rvf1-coder/unit.txt` |
+| the finding's reproduction (r1-review/navpress_check.py) with the fix: exit 1 'stale ref, run snapshot (eN no longer showed "Product 3" when abx pressed it)' 3 of 3, the page lands on Product 6; main printed ok 3 of 3 on the same page (r1-review/navpress-main.txt) | pass | `rvf1-coder/navpress-fix.txt` |
+| issue proof and redraw checks 287 to 294 alone with the fix: 8 PASS, 0 FAIL | pass | `rvf1-coder/redraw-fix.txt` |
+| full integration run t_abx.py at 3521837b (CDP 9335, web 8771), screen locked: 290 PASS, 1 FAIL, 23 not exercised (lock-forced); the FAIL is the wait-popup check (#34), 0 of 3 failing alone (flake, commented on #340); check 294 and the #146 self-closing-tab check pass | pass | `rvf1-coder/integration.txt` |
+| the wait-popup check (#34) alone, 3 reruns with the same command: 3 PASS | pass | `rvf1-coder/waitpopup-rerun1.txt` |
+| tests-untouched for this wave: tests commit b74bbe52 removes 0 lines in abx/tests and stealth-check/t_abx.py; the fix commit touches no test file; no merge commits since 4cb0acf3 | pass | `rvf1-coder/tests-untouched.txt` |
+| hold times: probe.js mousedown-to-mouseup holds in the r3 run (b88c9afd) and this run (3521837b): mean 92.8 vs 92.6 ms, max 166 vs 153 ms | pass | `rvf1-coder/hold-times.txt` |
+| focus and frontmost checks of the integration run | not-exercised | screen locked (com.apple.loginwindow) for every run: screen-state.txt and screen-state-*.txt |

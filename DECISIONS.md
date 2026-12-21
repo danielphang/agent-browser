@@ -5058,7 +5058,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   for it on the window, added before abx's, runs first: if that listener changes the node's name for good (a toggle
   on press), abx reports the press as a redraw; main prints ok. (7) Still not caught: a redraw after the mousedown and
   before the click, and a redraw in the press window when the press loads a new page, whose document takes the note
-  with it.
+  with it. The review fix wave catches the second (its entry below).
 - **Test lines.** Two edits to `abx/tests/test_stale_ref.py` after the tests commit, for this round's verifier to
   rule. (a) `Redrawing` loses its model of rf1's watch: the `over`, `settled` and `changed` flags and its answers to
   `WATCH_JS` and `CHANGED_JS`, which no code sends now. It still runs its redraw once. (b)
@@ -5108,3 +5108,37 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   choice 2.
 - **Undo.** Revert the `abx/tests/test_stale_ref.py` hunks of dc5a8740 (the fix then fails the restored test, as
   `rf2-coder/fix-before-test-edit.txt` shows).
+
+## #355 review fix wave: abx reads its note of the press while the button is down (2026-12-21, #355, burn-down loop 5, rvf1 coder)
+- **What.** `Tab.press` takes `held`, an async call that runs while the button is down: after Chrome answers the
+  mousePressed, so the page has handled the mousedown, and before the mouseReleased. `press` returns what `held`
+  returned. The button stays down for the time `human.hold_ms` drew, or until `held` returns if that comes later. For a
+  ref with a snapshot name, `Tab.click_node` passes the read of `PRESSED_JS` as `held`; the second fix wave (rf2) read
+  the note after the release. The read can no longer meet a tab that the release closed, so the `TabClosed` guard around
+  it is deleted. `Tab.undoes` returns False when a call on the node raises a CDP error, as when the press loaded a new
+  page and the node's document is gone.
+- **Why.** The code reviewer reproduced a redraw in the press window on rows whose links load a new page (finding
+  R355-r1-1). The click that the release fires starts the load, the read after it meets the new document, which has no
+  note, and abx pressed the rewritten row and printed `ok`, 3 of 3 loads, as main does
+  (`evidence/issues/355-redraw-stale-ref/r1-review/navpress-branch.txt`, `navpress-main.txt`). The second fix wave's
+  entry lists this case as not caught (rf2, choice 7). With the read in the hold alone, the new check 294 exits 1 with a
+  bare `stale ref, run snapshot` 3 of 3 (`rvf1-coder/hold-only.txt`): after the press, `undoes` asks Chrome for the old
+  node in the new document, and `DOM.resolveNode` fails. SKILL.md explains that bare error as a new page loaded since
+  the snapshot, and it says nothing about the press. Once `undoes` counts a gone node as one that does not show its name
+  again, the act exits 1 with `stale ref, run snapshot (<ref> no longer showed "Product 3" when abx pressed it)` 3 of 3,
+  on check 294 and on the reviewer's page (`rvf1-coder/redraw-fix.txt`, `rvf1-coder/navpress-fix.txt`).
+- **Choices made without you.** (1) A read that takes longer than the drawn hold lengthens the hold. In the full runs
+  before and after this change, probe.js logged a mean hold of 92.8 and 92.6 ms, and holds over 140 ms in 12 of 387 and
+  16 of 390 clicks, the longest 166 and 153 ms (`rvf1-coder/hold-times.txt`). (2) `undoes` counts every CDP error on the
+  node as "does not show the name again", a JS exception in `MISSING_WORDS_JS` included. Before the press, a node that
+  goes away during the 1 s wait therefore gets `no longer shows "<name>"` where it got a bare `stale ref, run snapshot`.
+  (3) After a press that loads a new page, the pointer still goes back to the start of its move, on the new page, before
+  abx reports the error: abx learns that the node is gone from the move back's own reads.
+- **Test lines.** Added lines only, in tests commit `b74bbe52` (`rvf1-coder/tests-untouched.txt`): `Leaving` and one
+  test (2 cases) in `abx/tests/test_stale_ref.py`, and check 294 (`check_redraw_press_load`) in `stealth-check/t_abx.py`
+  on `arrival.html?when=press&go=1`. At `3b111335` the click case prints `ok`, the type case gets a bare `stale ref, run
+  snapshot`, and check 294 prints `ok` 3 of 3 (`rvf1-coder/red.txt`, `rvf1-coder/red-load.txt`). `arrival.html` gains
+  `go=1`, whose links load the page again with `?landed=<n>`; the heading then reads `Landed on Product <n>`.
+- **Not a tell.** No new CDP method. The read is the same `Runtime.evaluate` in the abx isolated world as before, now
+  sent while the button is down, and page script cannot see it.
+- **Undo.** Revert the fix commit `3521837b` and the tests commit `b74bbe52`.

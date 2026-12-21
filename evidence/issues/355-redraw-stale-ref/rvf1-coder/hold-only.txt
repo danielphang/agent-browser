@@ -1,0 +1,7 @@
+# the hold read alone (Tab.press runs PRESSED_JS during the hold; undoes unchanged), uncommitted on b74bbe52, 14:03:10
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$SCRATCH/rvf1/hold-only uv run --project abx python evidence/issues/355-redraw-stale-ref/r1-coder/run_check.py . check_redraw_press_load
+FAIL redraw: on arrival.html?when=press&go=1, the same list with links that load a new page, `click` on the old ref of Product 3 exits 1 `stale ref` and says it pressed the row, and the page that loads is Product 6's, 3 of 3 fresh loads (#355) — runs=[{'old': 'e16', 'click': (1, 'error: stale ref, run snapshot'), 'landed': True}, {'old': 'e91', 'click': (1, 'error: stale ref, run snapshot'), 'landed': True}, {'old': 'e164', 'click': (1, 'error: stale ref, run snapshot'), 'landed': True}]  [#355 review R355-r1-1]
+SUMMARY: 0 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: $SCRATCH/rvf1/hold-only/run-20261221-140310
+transcript: $SCRATCH/rvf1/hold-only/run-20261221-140310/transcript.txt
+exit 1

@@ -210,9 +210,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   before the press reaches the page (1 to 2 ms before the mousedown, in 3 of 60 loads of the r2 verifier's race). The
   last look is one call in the abx isolated world (`PRESS_JS`): it reads the node's words and, when they show one of
   the names, adds a listener for the trusted `pointerdown` at the window, in the capture phase, which notes whether
-  the node then shows neither name; `PRESSED_JS` reads the note after the press. When the node showed neither and
-  does not show the snapshot's name again once the pointer goes back, the act exits 1 with `error: stale ref, run
-  snapshot (<ref> no longer showed "<name>" when abx pressed it)`: the press went to the rewritten node.
+  the node then shows neither name. `PRESSED_JS` reads the note while the button is down, before the click can load
+  a new page, whose document has no note (#355 review). When the node showed neither and does not show the snapshot's
+  name again once the pointer goes back (a node that is gone, as after such a load, does not), the act exits 1 with
+  `error: stale ref, run snapshot (<ref> no longer showed "<name>" when abx pressed it)`: the press went to the
+  rewritten node.
 - **Iframes (#9).** In each document it reads, abx finds the frame owners in the abx isolated world (#301,
   `OWNERS_JS`): every `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document or an open shadow root, read one
   index at a time, with `DOM.describeNode` on each giving its backend id and `frameId`. The AX node with that backend
