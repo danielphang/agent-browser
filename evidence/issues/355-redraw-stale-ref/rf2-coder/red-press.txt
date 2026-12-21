@@ -20,3 +20,10 @@ FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_
 FAILED tests/test_stale_ref.py::test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1[type]
 4 failed, 54 passed in 0.30s
 exit 1
+
+# the last-look test, added with the merged look, against 2cc60ce9's abx (a separate look before the note; page.py and cli.py from 2cc60ce9, this round's tests)
+$ cd <scratch copy> && uv run pytest -q tests/test_stale_ref.py
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look[click]
+FAILED tests/test_stale_ref.py::test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look[type]
+2 failed, 58 passed in 0.29s
+exit 1

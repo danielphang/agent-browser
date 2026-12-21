@@ -5018,7 +5018,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   timer belong to that world, which page script cannot reach.
 - **Undo.** Revert the rf1 commit.
 
-## #355 rf2: the pointer goes back to tell a hover label from a redraw, and a note of the press (2026-12-21, #355, burn-down loop 5, rf2 coder)
+## #355 rf2: the pointer goes back to tell a hover label from a redraw, and abx notes what the press reached (2026-12-21, #355, burn-down loop 5, rf2 coder)
 - **What.** `WATCH_JS` and `CHANGED_JS` are deleted. Once the pointer is on the ref's node, before the press,
   `Tab.click_node` reads the node's name again (`Tab.name_now`: the snapshot's name while the node shows it, else
   Chrome's name for it now). When the node shows another name there, the pointer goes back to the point its move
@@ -5026,9 +5026,10 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   show it again is refused with `stale ref, run snapshot (<ref> no longer shows "<name>")`, and nothing is pressed.
   A node that does show it gets the pointer back, and abx presses it while it shows the snapshot's name or the name
   Chrome gave it under the pointer the first time; any other name refuses. `Tab.move_to` returns the point its path
-  started from. Just before the press, `PRESS_JS` adds a listener in the abx isolated world for the trusted
-  `pointerdown` at the window, in the capture phase, which notes whether the node, showing one of those names then,
-  shows neither when the press comes; `PRESSED_JS` reads the note after the press. When it did and the node does not
+  started from. That last look is one call in the abx isolated world (`PRESS_JS`): it reads the node's words and,
+  when they show one of those names, adds a listener for the trusted `pointerdown` at the window, in the capture
+  phase, which notes whether the node shows neither when the press comes; `PRESSED_JS` reads the note after the
+  press. When it did and the node does not
   show the snapshot's name again once the pointer goes back, the act exits 1 with `stale ref, run snapshot (<ref> no
   longer showed "<name>" when abx pressed it)`.
 - **Why.** rf1's watch told a hover label from a redraw by the page's task order: a change in the task in which the
@@ -5042,7 +5043,10 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `rf2-coder/repro-arrival-main.txt`). A hover label undoes when the pointer leaves, and a redraw stays, so abx tests
   that. With the move back alone, the r2 verifier's race still pressed Product 6 with `ok` in 3 of 60 loads, each
   with the redraw 1 to 2 ms before the mousedown, after abx's last look (`rf2-coder/after-raceover.txt`, counted by
-  `rf2-coder/race_summary.py`); the note of the press covers that window.
+  `rf2-coder/race_summary.py`); the note of the press covers that window. A first version looked with one call and
+  armed the note with the next: in 60 loads it caught one redraw in the window and pressed Product 6 with `ok` twice,
+  each redraw 6 to 7 ms before the mousedown, between the two calls, where the node no longer showed the name and the
+  note never armed (`rf2-coder/after2-raceover.txt`). The look and the note are now one call.
 - **Choices made without you.** (1) The pointer goes back to the start of its move. A point just off the node can
   sit inside a card whose hover sets the label. (2) A change that stays after the pointer leaves is refused even when
   the pointer's arrival caused it, as a "New" badge that hover removes would be; main presses such a node. abx cannot
@@ -5065,8 +5069,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   card that relabels its button (2 cases) and a test of a redraw as the pointer comes over the node (3 cases, red at
   the rf1 head: `rf2-coder/red.txt`). `stealth-check/t_abx.py` gains `check_redraw_pointer`, checks 291 and 292,
   both red at the rf1 head (`rf2-coder/red-pointer-head.txt`); with main's abx 291 passes and 292 fails
-  (`rf2-coder/red-pointer-main.txt`). For the press window, added lines: `Late` and three tests (6 cases), red at
-  `dc5a8740` or `91d7334e` (`rf2-coder/red-press.txt`), and `check_redraw_press`, check 293 on
+  (`rf2-coder/red-pointer-main.txt`). For the press window, added lines: `Late`, `Looking` and four tests (8
+  cases), red at `dc5a8740`, `91d7334e` or `2cc60ce9` (`rf2-coder/red-press.txt`), and `check_redraw_press`, check 293 on
   `arrival.html?when=press`, red at `dc5a8740` and with main's abx (`rf2-coder/red-press-dc5a8740.txt`,
   `rf2-coder/red-press-main.txt`). Each of eight mutations of the fix fails at least one case; the eighth needed the
   last test added (`rf2-coder/mutations.txt`).
@@ -5075,5 +5079,5 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   pointer. The note's `pointerdown` listener belongs to the abx isolated world, which page script cannot reach, and
   it only reads the node; rf1's observer and timer are gone. TELLS B14 lists the AX reads: at most three more per
   act, and only when the node shows another name under the pointer or as the press comes.
-- **Undo.** Revert the two rf2 fix commits (`dc5a8740` and the one that adds the note of the press) and their tests
-  commits (`dc76f690`, `91d7334e`).
+- **Undo.** Revert the rf2 fix commits (`dc5a8740`, `2cc60ce9` and the one that makes the last look and the note one
+  call) and their tests commits (`dc76f690`, `91d7334e`).

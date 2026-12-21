@@ -145,21 +145,25 @@ MISSING_WORDS_JS = """function (name) {
   }
   return shown.size ? words(name).filter(w => !shown.has(w)).join(' ') : '';
 }"""
-# Run on a ref's node just before abx presses it, with the names the node may show (#355): a redraw can land after
-# abx's last look and before the press reaches the page. When the trusted pointerdown reaches the window, in the
-# capture phase, before the page's handlers below the window run, note whether the node, which shows one of the names
-# now, shows none of them. PRESSED_JS reads the note and ends it.
-PRESS_JS = """function (names) {
+# abx's last look at a ref's node once the pointer is on it (#355): whether page script reads one of `names` (the
+# snapshot's name, and the node's hover label once known) in the node now (MISSING_WORDS_JS). With `arm`, when it does,
+# the same call notes whether the node shows none of them when the trusted pointerdown of abx's press reaches the
+# window, in the capture phase, before the page's handlers below the window: a redraw can land after the look and
+# before the press. PRESSED_JS reads the note and ends it.
+PRESS_JS = """function (names, arm) {
   const missing = """ + MISSING_WORDS_JS + """;
   const node = this, win = this.ownerDocument.defaultView, shows = () => names.some(n => !missing.call(node, n));
   const press = {other: false};
   const down = e => { if (e.isTrusted) { press.other = !shows(); press.off(); } };
   press.off = () => win.removeEventListener('pointerdown', down, true);
   globalThis.abxPress?.off();
-  if (shows()) win.addEventListener('pointerdown', down, true);
   globalThis.abxPress = press;
+  if (!shows()) return false;
+  if (arm) win.addEventListener('pointerdown', down, true);
+  return true;
 }"""
-PRESSED_JS = "(() => { const p = globalThis.abxPress; globalThis.abxPress = null; p?.off(); return p?.other === true; })()"
+PRESSED_JS = ("(() => { const p = globalThis.abxPress; globalThis.abxPress = null; p?.off(); "
+              "return p?.other === true; })()")
 # Run on the element: its nearest scrolling ancestor (crossing shadow roots), or null; with `own`, the element itself
 # counts (a hit-tested node may be a shadow root or text, which do not).
 SCROLL_BOX_JS = """function (own) {
@@ -1029,13 +1033,14 @@ class Tab:
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
         nothing left, `scrolled out of its container`, before any input.
         `name`: the name a snapshot printed for the node, which a page that redraws a list in place can rewrite while
-        the pointer moves (#355). `check_name` judges it before any input, and `name_now` again once the pointer is on
-        the node. Another name there comes from a hover label ("Unfollow" on a "Following" button, set by the node's
-        hover or by an ancestor's) or from a redraw, and the order of the page's tasks cannot tell the two apart. The
-        pointer then goes back to where its move started, where the node showed `name`, and waits up to 1 s for it to
-        show `name` again (`undoes`). A redraw stays, and the node is refused. A hover label undoes, and the pointer
-        comes back and presses the node while it shows `name` or the label it showed the first time. A redraw can still
-        land after that last look and before the press reaches the page: PRESS_JS notes what the node shows when the
+        the pointer moves (#355). `check_name` judges it before any input. Once the pointer is on the node, PRESS_JS
+        looks again, and when page script misses the name there, Chrome's name for the node decides. Another name
+        there comes from a hover label ("Unfollow" on a "Following" button, set by the node's hover or by an
+        ancestor's) or from a redraw, and the order of the page's tasks cannot tell the two apart. The pointer then
+        goes back to where its move started, where the node showed `name`, and waits up to 1 s for it to show `name`
+        again (`undoes`). A redraw stays, and the node is refused. A hover label undoes, and the pointer comes back and
+        presses the node while it shows `name` or the label it showed the first time. A redraw can still land after
+        that last look and before the press reaches the page: the look's own call notes what the node shows when the
         press comes, and when it showed neither name and does not show `name` again once the pointer goes back,
         NotClickable("renamed when pressed") says the press went to the rewritten node."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
@@ -1086,15 +1091,15 @@ class Tab:
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                if name and (now := await self.name_now(backend_id, name)) not in (name, label):
+                look = [{"value": [n for n in (name, label) if n]}, {"value": press}]
+                if name and not await self.call(backend_id, PRESS_JS, *look) and (
+                        now := await self.ax_name(backend_id)) not in (name, label):
                     if label is not None or not await self.undoes(backend_id, name, start):
                         raise NotClickable("renamed")
                     label = now
                     continue
                 if not press:
                     return None
-                if name:
-                    await self.call(backend_id, PRESS_JS, {"value": [n for n in (name, label) if n]})
                 await top.press(px, py)
                 if name and await self.read(PRESSED_JS, False, 0) is True:
                     if not await self.undoes(backend_id, name, start):

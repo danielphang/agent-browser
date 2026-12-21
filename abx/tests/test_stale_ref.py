@@ -691,3 +691,36 @@ def test_ref_pressed_as_the_page_rewrites_its_hover_labelled_node_exits_1(monkey
     err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
     assert str(err) == f'stale ref, run snapshot ({old} no longer showed "Following" when abx pressed it)'
     assert fake.pressed == ["Message"]
+
+
+class Looking(Late):
+    """`Late`, whose page also runs `look` once just before Chrome handles abx's last look at the node before the press
+    (`page.PRESS_JS`), and answers that look as page script would: whether the node shows one of the names."""
+
+    def __init__(self, change, look):
+        super().__init__(change)
+        self.look = look
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        params = params or {}
+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == getattr(page, "PRESS_JS", None):
+            if self.look:
+                self.look, look = None, self.look
+                look()
+            await super().send(method, params, session_id=session_id, timeout=timeout)
+            shows = self.doc(session_id).name(int(params["objectId"].split("|")[1]))
+            return {"result": {"value": shows in params["arguments"][0]["value"]}}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+@pytest.mark.parametrize("argv", PRESSES, ids=lambda a: a[0])
+def test_old_ref_is_refused_when_the_page_rewrites_its_node_as_abx_takes_its_last_look(monkeypatch, tmp_path, argv):
+    """The list redraws in place just as abx takes its last look at "Cancel 9:20 AM" before the press, so that look
+    sees "Cancel 10:30 AM". Nothing is pressed."""
+    fake = Looking(None, lambda: redraw(fake.page, LATER))
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    err, _, _ = command(monkeypatch, tmp_path, fake, state, act_on(argv, old))
+    assert str(err) == f'stale ref, run snapshot ({old} no longer shows "Cancel 9:20 AM")'
+    assert fake.pressed == []
