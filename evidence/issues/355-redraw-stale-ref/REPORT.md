@@ -3,7 +3,29 @@
 The round 1 coder wrote this report at `dab75310`. The fix wave after the round 1 verifier (rf1) updated it at
 `df72521a`, the fix wave after the round 2 verifier (rf2) at `a86e6d56` (tests commit `4cb0acf3`, rf2's added
 tests `dc76f690`, base `17418195`, which is `origin/main`), and the fix wave after the code review (rvf1) for the code
-at `3521837b` (its added tests `b74bbe52`).
+at `3521837b` (its added tests `b74bbe52`). The gatekeeper of burn-down loop 5 added the status section and
+regenerated the checks tables at `fb97327b`, whose code equals `ad5ddf04`.
+
+## Status: left open on one blocking finding
+
+The second code review (r2) found that abx's press note slows the page's own pointerdown handlers on a large node,
+and the PR stays open as a draft until a fix wave answers it (finding R355-r2-1, blocking under Severity (a) and
+(d)). The note's listener walks the ref's whole subtree inside the trusted pointerdown, before the page's handlers
+below the window. On a link holding 3000 spans, the page's document capture listener ran 67.00 to 83.70 ms after the
+event's timeStamp on the branch, and 0.50 to 1.70 ms on main; a one-text-node link shows no difference
+(`r2-review/latency2-branch.txt`, `r2-review/latency2-main.txt`). Above 50 ms that is a long task inside the trusted
+event, the class `TELLS.md` lists as a tell (B14), and neither `TELLS.md` nor `DECISIONS.md` records it. The reviewer's
+suggested fix: keep a cheap fingerprint of the node at the look, compare only that in the listener, walk the subtree
+only when the fingerprint changed, and measure again with `r2-review/latency_check.py`, main against the branch.
+
+The same review's two nits stay open with it: `hover` still arms a press note it never reads (R355-r2-2, also
+R355-r1-2), and this report and the PR body cited an older integration run (R355-r2-3, fixed below).
+
+The rvf1 verifier passed the fix wave for the press window on links that load a new page (R355-r1-1). Its full
+integration run at `ad5ddf04` had 291 PASS, 0 FAIL and 23 not exercised, all forced by the locked screen
+(`rvf1-verifier/integration.txt`). Every test line removed or changed after the tests commit has a ruling in
+`DECISIONS.md` (`dab75310` by the r1 verifier, `dc5a8740` by the r3 verifier); every other test commit adds lines
+only (`r2-review/tests-untouched.txt`). `gates.txt` holds `gate.py`'s result for every verdict.
 
 ## What changed
 
@@ -103,7 +125,9 @@ An old ref no longer presses a node that the page redrew to show another item.
 - **Full integration run** at `3521837b` (rvf1): 290 PASS, 1 FAIL, 23 not exercised (all forced by the screen lock).
   The FAIL, the wait-popup check (#34), passed 3 of 3 alone, a flake, commented on #340
   (`rvf1-coder/waitpopup-rerun1.txt` to `3`); the same check flaked in the rf2 run. The r3 verifier's run at
-  `b88c9afd` had 290 PASS and 0 FAIL (`r3-verifier/integration.txt`).
+  `b88c9afd` had 290 PASS and 0 FAIL (`r3-verifier/integration.txt`). The rvf1 verifier's run at `ad5ddf04`, the
+  code at the PR's head, had 291 PASS, 0 FAIL and 23 not exercised, with checks 293 and 294 and both #146 checks
+  passing (`rvf1-verifier/integration.txt`).
 - **Hold times (rvf1).** The press now waits for the note's read before the release. Across the r3 verifier's full run
   and this wave's, probe.js logged a mean mousedown-to-mouseup hold of 92.8 and 92.6 ms, and the longest hold was 166
   and 153 ms (`rvf1-coder/hold-times.txt`).
@@ -118,7 +142,8 @@ An old ref no longer presses a node that the page redrew to show another item.
 - Focus checks: the screen was locked for every run (`rf2-coder/screen-state*.txt`, `rvf1-coder/screen-state*.txt`).
 - No real site was used. Frame refs rewritten in place are proven by unit tests only.
 - A redraw after the mousedown and before the click still gets the rewritten row clicked with `ok` (7 of 60 loads
-  of the race); main does the same.
+  of the race in the rf2 run, 11 of 60 in the r3 verifier's); main does the same. Filed as #434.
+- The press note's cost inside the trusted pointerdown on a large node is the open blocking finding above.
 - A control whose name changes by itself is refused once it has changed; main presses it. So is a node whose hover
   change stays after the pointer leaves, and a ref after the agent's own `hover` or `type` changed its text (SKILL.md
   says to snapshot again). Extra words never refuse, so a row rewritten from "Product 3" to "Product 3 Pro" is still
@@ -274,3 +299,32 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 4, "role": "coder (review f
 | tests-untouched for this wave: tests commit b74bbe52 removes 0 lines in abx/tests and stealth-check/t_abx.py; the fix commit touches no test file; no merge commits since 4cb0acf3 | pass | `rvf1-coder/tests-untouched.txt` |
 | hold times: probe.js mousedown-to-mouseup holds in the r3 run (b88c9afd) and this run (3521837b): mean 92.8 vs 92.6 ms, max 166 vs 153 ms | pass | `rvf1-coder/hold-times.txt` |
 | focus and frontmost checks of the integration run | not-exercised | screen locked (com.apple.loginwindow) for every run: screen-state.txt and screen-state-*.txt |
+
+### rvf1-verifier — verifier (re-check after review fix wave rvf1, burn-down loop 5) round 5
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 5, "role": "verifier (re-check after review fix wave rvf1, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at ad5ddf04: 1114 passed | pass | `rvf1-verifier/unit.txt` |
+| full integration t_abx.py at ad5ddf04 (CDP 9335, web 8771), screen locked: 291 PASS, 0 FAIL, 23 not exercised, all forced by the locked screen; check 293 (press window), 294 (press window, link loads a new page) and both #146 self-closing-tab checks pass | pass | `rvf1-verifier/integration.txt` |
+| R355-r1-1 fixed: the reviewer's navpress_check.py at ad5ddf04 exits 1 'stale ref, run snapshot (eN no longer showed "Product 3" when abx pressed it)' 3 of 3 loads; the page that loads is Product 6's (the press happened and is reported) | pass | `rvf1-verifier/navpress-branch.txt` |
+| main-vs-branch on the finding's reproduction: main's abx (origin/main 17418195, the merge base) with the same fixtures prints ok 3 of 3 and lands on Product 6; the branch reports the press 3 of 3 (navpress-branch.txt) | pass | `rvf1-verifier/navpress-main.txt` |
+| main-vs-branch on the fix wave's new path (the read in the hold) on pages that act in the mousedown itself, pages/mdalert.html (an alert) and pages/mdnav.html (a load of a new page), via edge_check.py: branch and main give the same result 3 of 3 each, ok with the alert dismissed and title Clicked, and ok on landed.html?p=md; act times 3.3-4.0 s vs 3.4-4.4 s and 2.2-2.3 s vs 2.3-2.4 s (edge-main.txt) | pass | `rvf1-verifier/edge-branch.txt` |
+| tests-untouched for this wave: b74bbe52 removes 0 lines in abx/tests and stealth-check/t_abx.py (32 and 19 added); no commit after it touches them; no merge commits; origin/main 17418195 is an ancestor of HEAD | pass | `rvf1-verifier/tests-untouched.txt` |
+| focus and frontmost checks of the integration run | not-exercised | screen locked (com.apple.loginwindow) before every Chrome run: screen-state.txt, screen-state-navpress-*.txt, screen-state-edge-*.txt |
+
+### r2-review — code reviewer (burn-down loop 5) round 2
+
+gate: `{"gate": "fail", "stage": "07-review", "round": 2, "role": "code reviewer (burn-down loop 5)", "failed_checks": [], "not_exercised": ["full integration run", "focus and frontmost checks"], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 8f3de803 (HEAD): 1114 passed | pass | `r2-review/unit.txt` |
+| tests-untouched at 8f3de803: no merge commit since tests commit 4cb0acf3 (origin/main 17418195 is an ancestor); only dab75310 (1 line, CONTRACT.md row) and dc5a8740 (22 lines, test_stale_ref.py) remove test lines, ruled accepted in DECISIONS.md by the r1 and r3 verifiers; every other test commit adds lines only; abx/tests/test_allowlist.py unchanged | pass | `r2-review/tests-untouched.txt` |
+| issue Done-when (read, not rerun): checks 287-290 PASS in the rvf1 verifier's full run at ad5ddf04 (replace mode refused with no mousedown, reuse mode refused, a new snapshot clicks Product 6, the calendar's old ref refused, 3 of 3 loads each); HEAD 8f3de803 changes only evidence after ad5ddf04 | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| full integration run | not-exercised | not rerun by this review: the code at HEAD 8f3de803 equals ad5ddf04 (git diff ad5ddf04 HEAD touches evidence/ only), whose full run is ../rvf1-verifier/integration.txt: 291 PASS, 0 FAIL, 23 not exercised (screen locked) |
+| focus and frontmost checks | not-exercised | screen locked (com.apple.loginwindow) before this review's Chrome runs: screen-state-latency-branch.txt, screen-state-latency2-main.txt |
+
+Findings:
+- **R355-r2-1** (blocking) abx's press note walks the whole subtree of the ref's node inside the dispatch of the trusted pointerdown, before the page's own handlers below the window: for every element, getComputedStyle for ::before and ::after, innerText, six attributes. The page sees its pointerdown handlers delayed in proportion to the node's size, on abx's clicks only. On a link holding 3000 spans, the page's document capture listener ran 67.00 to 83.70 ms after the event's timeStamp, while the page's own window capture listener, added before abx's, ran 0.30 to 1.60 ms after it: abx's listener took the difference. Main: 0.50 to 1.70 ms at the document. A one-text-node link: 0.80 to 2.10 ms on the branch, 0.50 to 1.80 ms on main. Above 50 ms it is a long task with no page script behind it, in the trusted event itself (Long Tasks and Event Timing report it), the same class as TELLS B14's stall, which TELLS lists as a tell. TELLS.md has no row for it, and DECISIONS.md:5083-5087 (rf2, 'Not a tell') says the listener 'only reads the node'. The pre-press look and check_name run the same walk through callFunctionOn (r1-verifier/cost.txt: 26-28 ms on a 12 000-element node); those are separate tasks, outside the event. — latency2-branch.txt (big: w=0.30-1.60 / d=67.00-83.70 ms, 6 clicks over 3 loads); latency2-main.txt (big: d=0.50-1.70 ms); first run without the window baseline: latency-branch.txt (big 49.20-79.70 ms), latency-main.txt (big 0.30-1.00 ms); page pages/latency.html, run by latency_check.py through r1-coder/run_check.py on CDP 9343, web 8795

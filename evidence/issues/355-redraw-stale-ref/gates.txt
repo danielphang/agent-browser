@@ -1,0 +1,41 @@
+# gate.py over every verdict.json in evidence/issues/355-redraw-stale-ref at fb97327b (2026-12-21T23:55:56Z)
+## r1-coder/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+## r1-verifier/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 2, "should_fix": 2, "nit": 1, "rejected_deviations": 0}
+exit=20
+## rf1-coder/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave rf1 after the r1 verifier, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+exit=0
+## r2-verifier/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r2-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 2, "role": "verifier (narrowed round after fix wave rf1, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 2, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+## rf2-coder/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py rf2-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (fix wave rf2 after the r2 verifier, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}
+exit=0
+## r3-verifier/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r3-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (narrowed round after fix wave rf2, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+## r1-review/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code reviewer (burn-down loop 5)", "failed_checks": [], "not_exercised": ["integration run: not rerun by this review; code unchanged since the r3 verifier's run at b88c9afd (290 PASS, 0 FAIL, 23 lock-forced not exercised)", "focus and frontmost checks"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+## rvf1-coder/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 4, "role": "coder (review fix wave rvf1 after the r1 code review, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+## rvf1-verifier/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 5, "role": "verifier (re-check after review fix wave rvf1, burn-down loop 5)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+## r2-review/verdict.json
+$ python3 dev-skills/devel-workflow/scripts/gate.py r2-review/verdict.json
+{"gate": "fail", "stage": "07-review", "round": 2, "role": "code reviewer (burn-down loop 5)", "failed_checks": [], "not_exercised": ["full integration run", "focus and frontmost checks"], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=20
