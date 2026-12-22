@@ -1,0 +1,48 @@
+$ abx open http://127.0.0.1:8782/index.html?tag=it
+[exit 0] [3.76s] [t0=1797901634.925]
+--- stdout
+ok
+url=http://127.0.0.1:8782/index.html?tag=it title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8782/waitpopup.html
+[exit 0] [1.15s] [t0=1797901638.715]
+--- stdout
+ok
+url=http://127.0.0.1:8782/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797901639.896]
+--- stdout
+ok
+http://127.0.0.1:8782/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e63]
+- button "Open during wait" [e64]
+- StaticText "waiting" [e67]
+--- stderr
+
+$ abx click e64
+[exit 0] [2.38s] [t0=1797901640.051]
+--- stdout
+ok
+url=http://127.0.0.1:8782/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx wait --text 'Opener done' --timeout 15
+[exit 0] [5.37s] [t0=1797901642.468]
+--- stdout
+ok
+url=http://127.0.0.1:8782/waitpopup.html title=Popup during wait
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797901647.891]
+--- stdout
+ok
+http://127.0.0.1:8782/waitpopup.html · Popup during wait
+- StaticText "Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while `abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page." [e63]
+- button "Open during wait" (focused) [e64]
+- StaticText "Opener done" [e70]
+--- stderr
+

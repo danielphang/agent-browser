@@ -1,0 +1,101 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 348 (no comments); gh issue view 363 (its wait --gone part), 349 (shares spinner.html), 149 (the #34 check flake)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (parser, Run, cmd_wait, listed_frames, read_frames, act, settle, log_row, main), abx/abx/page.py (TEXT_JS, OWNERS_JS, FRAMES_SEEN_JS, Tab.send/read/location/settle), abx/abx/chrome.py (ensure, launch)",
+    "abx/tests/test_wait_text.py, test_frames.py, test_it_check_ids.py, test_it_coverage.py, test_it_caps.py, test_skill_act_list.py, CONTRACT.md",
+    "stealth-check/t_abx.py (header, helpers, ALL_CHECKS, check_caps, check_settings, check_slider, check_tabs, check_wait_popup, run_checks, main), www/probe.js, www/settings.html, www/slider.html, www/waitpopup.html, server.py",
+    "skills/browser/SKILL.md (loop, wait entry), DESIGN-abx.md (wait, action log), README.md (commands table)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite: 1091 passed, on a tree identical to 4a15322e (run before the last two commits, no edits after)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 4a15322e, lane A ports 9343/8781, screen locked: 286 PASS, 1 FAIL, 23 not exercised (focus and prerender checks, lock-forced). The FAIL is check 63, the #34 popup-during-wait check, a known flake on main (#149): the page never requested ?popup=1; see finding C1-F2",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 287: after click Search, wait --gone \"Searching…\" started 2.8 to 6.2 s before the page's logged overlay removal and exited 0 30 to 107 ms after it, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 288: after click Sort by price, wait --url \"sort=price\" exited 0 with url=…?tag=spinN&sort=price 29 to 132 ms after the page's logged pushState (2255, 2286 and 2582 ms after its logged click; the page's 2 s timer fired up to 489 ms late on the locked screen), 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 289: wait --gone on text that stays and wait --url on a url that never comes exit 1 with `timeout: \"Flights from SFO\" still on the page after 2 s` and `timeout: \"sort=nothing\" not in the url <url> after 2 s`; wait with no option or two exits 2",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 290: the probe's [inputs, mousemoves, wheels, keys] are unchanged across each wait --gone and each wait --url, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, unit tests: parsing (exactly one option, exit 2), the --gone and --url timeout messages, --gone across frames, the action-log row; red before the implementation",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "issue proof, docs: skills/browser/SKILL.md, DESIGN-abx.md and README.md describe --gone and --url",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 7b87118a -- abx/tests stealth-check/t_abx.py` adds tests and changes 2 lines of check 288 (commit c69d5554), not yet ruled in DECISIONS.md; see finding C1-F1",
+      "result": "fail",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "main-vs-branch: main exits 2 on wait --gone and wait --url; wait --text sends main's exact CDP calls (fake Chrome, 3 cases, empty diff)",
+      "result": "pass",
+      "evidence": "main-vs-branch-usage.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1-F1",
+      "severity": "blocking",
+      "lens": "test-change",
+      "location": "stealth-check/t_abx.py check 288 (ALL_CHECKS[288] text and its gate), commit c69d5554",
+      "claim": "Two lines of check 288 changed after the tests commit: the gate measures wait --url from the page's logged pushState (at most 0.5 s) where it measured 2.5 s from the click. On the locked screen the page's 2 s timer fired 351 to 389 ms late in the ad hoc run and 489 ms late in the full run, where the old gate would have failed spin2 at 2582 ms from the click with abx 93 ms after the push. Blocking until this round's verifier rules in DECISIONS.md (Severity e).",
+      "evidence": "tests-diff.txt; adhoc/run.txt; integration.txt (check 288 detail)",
+      "reproduced": true,
+      "fix": "Verifier rules on the change in DECISIONS.md."
+    },
+    {
+      "id": "C1-F2",
+      "severity": "nit",
+      "lens": "pre-existing",
+      "location": "stealth-check/t_abx.py check_wait_popup (check 63), www/waitpopup.html",
+      "claim": "The #34 popup-during-wait check failed in the full run and in 1 of 8 branch repeats (0 of 8 on main here); in each FAIL Chrome never requested waitpopup.html?popup=1. #149 records the same failure on main (41c5f95, 5d0b1f89, d5b01e1). wait --text sends main's exact CDP calls, so the diff does not reach the page's late window.open.",
+      "evidence": "repeat-34/tally.txt; repeat-34/wait-traffic-diff.txt (empty); integration.txt",
+      "reproduced": true,
+      "fix": "None in this PR; #149 tracks it."
+    },
+    {
+      "id": "C1-F3",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence r1-coder/usage-run-default-profile-refused.txt",
+      "claim": "My first usage comparison ran the branch's abx with ABX_PORT=9345 and no ABX_PROFILE, so abx looked for the default ~/.agent-chrome profile, found the agent Chrome running and refused before any launch (exit 1, chrome.launch's profile_pid check). Nothing connected to port 9222 and no Chrome started. The comparison was redone with a scratch profile and a parse-only branch side.",
+      "evidence": "usage-run-default-profile-refused.txt; main-vs-branch-usage.txt",
+      "reproduced": true,
+      "fix": "None needed; every later ad hoc run set ABX_PROFILE or used the harness."
+    }
+  ],
+  "summary": "abx wait --gone TEXT and --url TEXT are implemented in abx/abx/cli.py (Tab.location takes its retry window as an argument). Exactly one of --text, --gone, --url (exit 2 otherwise); a timeout exits 1 naming what is still there; an unreadable page or listed frame ends no wait; the parsed args hold only the given option, so a wait's action-log row has no null url (the first integration run crashed in check_caps on that null: integration-crash.txt, fixed with a test first, red-log-row.txt). Four test commits (7b87118a, 2615488a, b0a44bbc added lines; c69d5554 changes check 288's gate, needs a ruling). Unit 1091 passed; integration at 4a15322e passes every #348 check 3 of 3 with the screen locked; its one FAIL is the known #149 flake. The six usage-error parametrizations in test_wait_gone_url.py also pass on main (main rejects the unknown flags), as red.txt shows."
+}

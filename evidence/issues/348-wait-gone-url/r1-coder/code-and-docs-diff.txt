@@ -1,0 +1,150 @@
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 46f84119..893c8a1d 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -415,6 +415,14 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   While the page's own read gets nothing (between documents, or held for a slow site's page: each such read takes
+   the 15 s call timeout, #235) frames are not read, and a timeout then takes no error screenshot (its location and
+   layout reads would be held too), so the wait ends within one held read of its `--timeout`.
++  `wait --gone "<substring>"` (#348) polls the same reads and frame listings until neither the page's text nor any
++  listed frame's has the substring; a page that cannot be read does not end it. Timeout: exit 1,
++  `timeout: "<substring>" still on the page after <n> s`. `wait --url "<substring>"` polls `Tab.location`'s url (the
++  `url=` line's, so `history.pushState` counts and Chrome's error page counts as the url it failed to load) every
++  0.3 s with no retry, so a page between documents ends no wait. Timeout: exit 1,
++  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone` and `--url`
++  (argparse, exit 2); the parsed args hold only the one given, so a wait's action-log row has no null `url` beside
++  the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
+ - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
+   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
+   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
+diff --git a/README.md b/README.md
+index f7f83b98..7ce7b41e 100644
+--- a/README.md
++++ b/README.md
+@@ -133,7 +133,7 @@ says so instead of working around it. Open work is tracked in
+ 
+ | | |
+ |---|---|
+-| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text "<s>" [--timeout S]` |
++| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text\|--gone\|--url "<s>" [--timeout S]` (until the text shows, until it has gone, until the url contains it) |
+ | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+ | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
+ | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index a90abf92..5e306501 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -157,8 +157,12 @@ def parser():
+     s.add_argument("ref", type=ref_arg)
+     s.add_argument("files", nargs="+", type=file_arg, metavar="file")
+     sub.add_parser("back", help="go back one page", parents=[act])
+-    s = sub.add_parser("wait", help="wait until the page text contains a string")
+-    s.add_argument("--text", required=True)
++    s = sub.add_parser("wait", help="wait until the page text contains a string, or no longer does, or the url does",
++                       argument_default=argparse.SUPPRESS)
++    until = s.add_mutually_exclusive_group(required=True)
++    until.add_argument("--text", help="until the page or a frame shows TEXT")
++    until.add_argument("--gone", metavar="TEXT", help="until neither the page nor any frame shows TEXT")
++    until.add_argument("--url", metavar="TEXT", help="until the tab's url contains TEXT")
+     s.add_argument("--timeout", type=float, default=15)
+     return p
+ 
+@@ -671,27 +675,37 @@ class Run:
+         self.url = pages[chain[0]]["url"]
+ 
+     async def cmd_wait(self):
+-        """Until the page's text or a listed frame's has the string, any run of whitespace on either side counting as
+-        one space, as `snapshot` prints names (#273). Once the page's own text misses, frames are listed, then again as
+-        soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after max(1 s, 9 × the last
+-        listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX reads take at most
+-        about a tenth of the wait. A page that cannot be read (between two documents, or held while a slow site's page
+-        is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
+-        take if the wait ends there."""
++        """Until the page's text or a listed frame's has the string (`--text`), until none of them has it (`--gone`,
++        #348), or until the tab's url as `url=` prints it has the string (`--url`: a history.pushState counts). Text
++        matches with any run of whitespace on either side counting as one space, as `snapshot` prints names (#273).
++        Once the page's own text misses, frames are listed, then again as soon as FRAMES_SEEN_JS changes (a widget's
++        iframe that comes late), and otherwise after max(1 s, 9 × the last listing's time) for what it cannot see (a
++        frame inside a frame), so on a big page the AX reads take at most about a tenth of the wait. A page that cannot
++        be read (between two documents, or held while a slow site's page is on its way: each read then takes the whole
++        call timeout, #235) ends no wait, has no frames to read, nor a screenshot to take if the wait times out there.
++        A listed frame that cannot be read ends no wait either. Only the option given is in `args`, so the action
++        log's row of a wait has no null `url` beside the url `open` rows give."""
++        text, gone, url = (getattr(self.args, k, None) for k in ("text", "gone", "url"))
++        want, current = gone is None, ""
+         has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
+-               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
++               f".includes({json.dumps(text if want else gone)}.replace(/\\s+/g, ' '))")
+         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
+-        while not (found := await self.tab.read(has, None, 0)):
+-            if found is not None:
++        while True:
++            if url is not None:
++                current = (await self.tab.location(0))[0]
++                found = url in current if current else None
++            elif (found := await self.tab.read(has, None, 0)) is False:
+                 shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
+                 if shown != seen or start >= relist:
+                     frames, seen = await self.listed_frames(), shown
+                     relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
+-                if any([await tab.read(has, False, 0) for _, tab in frames]):
+-                    break
++                found = any([await tab.read(has, not want, 0) for _, tab in frames])
++            if found == want:
++                break
+             if time.monotonic() > end:
+-                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s",
+-                           shot=found is not None)
++                why = (f'"{url}" not in the url {current or "?"}' if url is not None else
++                       f"text {text!r} not on the page" if want else f'"{gone}" still on the page')
++                raise Fail(f"timeout: {why} after {self.args.timeout:g} s", shot=found is not None)
+             await asyncio.sleep(0.3)
+         self.url, title = await self.tab.location()
+         self.lines.append(f"url={self.url} title={title}")
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 8706d3ee..d248e2b9 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -710,12 +710,12 @@ class Tab:
+                     return default
+                 await asyncio.sleep(0.2)
+ 
+-    async def location(self):
+-        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
++    async def location(self, wait=5.0):
++        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for `wait` s. On Chrome's own error page
+         (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain. A tab
+         whose first page has not arrived reads as about:blank (Chrome answers there instead of holding the read) and
+         its history entry has no URL yet, so its url is "", as on a page still loading (#336)."""
+-        url, title = await self.read("[location.href, document.title]", ["", ""])
++        url, title = await self.read("[location.href, document.title]", ["", ""], wait)
+         if url.startswith("chrome-error:") or url == "about:blank":
+             h = await self.send("Page.getNavigationHistory")
+             url = h["entries"][h["currentIndex"]]["url"]
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index c295e33d..c78241a7 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -42,7 +42,8 @@ output before the next one.
+    (a link, `open`, a reload, even of the same URL), they are refused; a script that only changes the address (a
+    filter, a `#section`) keeps them. Take a new snapshot after every navigation.
+ 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
+-   use `abx wait --text "<something you expect>"` before the snapshot.
++   use `abx wait --text "<something you expect>"` before the snapshot. While the page shows a "Searching…" or
++   "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone.
+    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
+    page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
+    A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.
+@@ -260,6 +261,12 @@ Observe (never paced):
+   copied from `snapshot` or `text` is found.
+   It looks inside web components and every iframe the snapshot would list, including one that loads late, and keeps
+   waiting while a slow site's page is still on its way. `error: timeout …` (exit 1) if it never appears.
++- `abx wait --gone "<substring>" [--timeout S]` — wait until neither the page nor those iframes show the substring
++  any more, matched as `--text` matches it: a "Searching…" or "Loading…" overlay has gone. On a timeout the error
++  names it: `error: timeout: "Searching…" still on the page after 15 s` (exit 1).
++- `abx wait --url "<substring>" [--timeout S]` — wait until the tab's url, as `url=` prints it, contains the
++  substring, also when a script changes only the address (a sort or a filter). On a timeout the error names the url
++  the tab still has (exit 1). `wait` takes exactly one of `--text`, `--gone` and `--url`.
+ 
+ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
