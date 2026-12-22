@@ -21,40 +21,69 @@ draws its header row and 29 player rows, each with `aria-rowindex`, and draws th
 
 - Integration check 297, 3 of 3 fresh loads of table.html: the default snapshot's grid line reads
   `rows 1-30 of 500`. Check 298, same loads: after `abx hover` on the grid's cell "1" and `abx scroll down 1500`,
-  it reads `rows 1, 64-92 of 500`, and the page's own line says it drew player rows 64-92
-  (`r1-coder/integration.txt` lines 227 and 228).
+  it reads `rows 1, 64-92 of 500`, and the page's own line says it drew player rows 64-92. Both pass at the first
+  commit (`r1-coder/integration.txt` lines 227 and 228) and at the last code commit b9179860
+  (`r2-verifier/integration.txt` lines 227 and 228; 295 PASS, 0 FAIL).
+- The verifier's own harness reads the page's `aria-rowindex` values in the main world and compares them with the
+  real CLI's output: `rows 1-30 of 500` on 3 of 3 fresh loads, `rows 1, 64-92 of 500` after hover and scroll, and
+  `rows 1, 472-500 of 500` scrolled to the end, each equal to the DOM (`r2-verifier/proof-branch/results.jsonl`).
+- Main and the branch run the same reproduction on table.html, nested.html, nested2.html, kinds.html and
+  framed.html. With each range line undone, every snapshot, `--find Ada` and `text` equals main's (0 mismatches,
+  `r2-verifier/main-vs-branch.txt`).
 - One snapshot of table.html makes 12 CDP calls on main and 15 on the branch: one more isolated-world call and one
-  `DOM.describeNode` (36.7 KB). Main lists no grid line. slider.html makes 9 calls on both
-  (`r1-coder/calls-main.txt`, `r1-coder/calls-branch.txt`).
-- 10 unit tests on a real Chrome 159 capture of table.html fail before the change and pass after
-  (`r1-coder/red.txt`, `r1-coder/unit.txt`: 1117 passed).
+  `DOM.describeNode` (36.7 KB). slider.html makes 9 calls on both (`r1-coder/calls-main.txt`,
+  `r1-coder/calls-branch.txt`).
+- 10 unit tests on a real Chrome 159 capture of table.html failed before the change (`r1-coder/red.txt`). The
+  nested-grid test failed before its fix (`rf1-coder/red.txt`).
 - A master/detail page from the verifier (nested.html) holds a detail grid of 1000 rows in a cell of an outer grid
   of 100. Before the fix the real CLI printed the outer grid as `rows 1-5, 900-902 of 100`
   (`r1-verifier/proof-branch/results.jsonl`). After it, the outer grid reads `rows 1-5 of 100` and the detail grid
-  `rows 900-902 of 1000`, the rows the page's DOM gives each; kinds.html and framed.html print as before
-  (`rf1-coder/nested-vs-r1.txt`). A unit test with a nested grid failed before the fix (`rf1-coder/red.txt`); at the
-  fix commit 1c138461 the unit suite passes (1118) and the integration run has 0 FAIL
-  (`rf1-coder/unit-head.txt`, `rf1-coder/integration.txt`).
+  `rows 900-902 of 1000`. On nested2.html (three levels, plus a grid in a cell's open shadow root) each of the four
+  grids reads only its own rows (`r2-verifier/main-vs-branch.txt`).
+- No test line was removed or changed after the tests commit bfb36eec; the branch has no merge commit
+  (`r1-review/tests-diff.txt`).
+- After `git merge origin/main` (already up to date at 70db86eb), the full unit suite passes on macOS: 1118 passed
+  (`rebased-tests.txt`). Every verdict's gate is in `gates.txt`: the last verifier and the reviewer pass.
 
 ## Decisions made without you
 
-Recorded in `DECISIONS.md`, in the entry for this issue: the grid gets its own line in the default snapshot; the drawn rows print as
-runs where the issue asked for the first and last index, because the header row stays drawn after a scroll; -1 and
-rows with no index each print a form of their own; the read reuses the sort read's script plus one
-`DOM.describeNode`; grids inside iframes print as on main; a grid's range leaves out the rows of a grid inside it
-that sets its own `aria-rowcount`.
+Recorded in `DECISIONS.md`, in the entry for this issue: the grid gets its own line in the default snapshot; the
+drawn rows print as runs where the issue asked for the first and last index, because the header row stays drawn
+after a scroll; -1 and rows with no index each print a form of their own; the read reuses the sort read's script
+plus one `DOM.describeNode`; grids inside iframes print as on main; a grid's range leaves out the rows of a grid
+inside it that sets its own `aria-rowcount`.
+
+The gatekeeper merged with nits open, before the loop cap, and moved them to one follow-up issue (#445). It dropped
+the coder's nit C354-3 from that issue, because the fix for V354-1 closed it. It corrected the PR body's test count
+(reviewer nit R354-1).
 
 ## Unproven or not exercised
 
-- 23 focus and frontmost checks: not exercised, screen locked (`r1-coder/screen-state.txt`,
-  `rf1-coder/screen-state.txt`). The diff touches no launch or focus code.
+- 23 focus and frontmost checks: not exercised in any integration run, screen locked (`r1-coder/screen-state.txt`,
+  `rf1-coder/screen-state.txt`, `r2-verifier/screen-state.txt`). The diff touches no launch or focus code.
 - The first coder round's full integration run failed one check, the wait-popup check (#34), a known flake (#340).
-  It passed 3 of 3 alone on the same ports (`r1-coder/flake34/repeats.txt`). waitpopup.html has no grid or table, so
-  the diff makes no extra call there.
-- Grids inside iframes and the `DOM.describeNode` answer size on a large real grid (coder nits C354-1 and C354-2,
-  verifier nit V354-2).
+  It passed 3 of 3 alone on the same ports (`r1-coder/flake34/repeats.txt`), and the later runs have 0 FAIL.
+- The reviewer did not run the integration test; the code it read equals b9179860, where the r2 verifier ran it
+  (`r1-review/since-verified.txt`).
+
+## Deferred
+
+Follow-up issue #445 holds the open nits:
+
+- Grids inside iframes show no range (C354-1).
+- `DOM.describeNode` reads the whole subtree of the node that holds every grid: 36.7 KB on table.html, 77.5 KB with
+  a second grid in a shadow root (C354-2, V354-2).
 - A grid nested in another grid's cell that sets no `aria-rowcount` of its own still lends its rows to the outer
-  grid's range (coder nit C354-4, `rf1-coder/nested-no-count.txt`).
+  grid's range (C354-4, `rf1-coder/nested-no-count.txt`).
+- The SKILL.md scroll recipe gives no stopping rule for `of unknown` (R354-2).
+- `Tab.rows` passes `_attrs`' `stop` argument by position (R354-3).
+
+## Gatekeeper checks
+
+| check | result | evidence file |
+|---|---|---|
+| gate.py on every verdict.json: r1-coder pass, r1-verifier pass-with-fixes, rf1-coder pass, r2-verifier pass, r1-review pass | pass | `gates.txt` |
+| full unit suite after `git merge origin/main` (already up to date), macOS: 1118 passed | pass | `rebased-tests.txt` |
 
 ### r1-coder — coder round 1
 
@@ -106,3 +135,28 @@ gate: `{"gate": "pass", "stage": "06-code-fix", "round": 1, "role": "coder", "fa
 | tests untouched: git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py adds 23 lines in test_snapshot.py and removes or changes none; no merge commits, so no test line needs a ruling | pass | `rf1-coder/tests-diff.txt` |
 | no CDP method added: the quoted CDP method names in abx/abx/*.py are the same 29 on main 70db86eb and HEAD 1c138461 | pass | `rf1-coder/cdp-methods.txt` |
 | focus and frontmost checks in the integration run | not-exercised | screen locked (screen-state.txt: com.apple.loginwindow); 23 checks reported NOT-EXERCISED by t_abx.py, each citing the lock. The diff touches no launch or focus code. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at b9179860: 1118 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at b9179860, lane ports CDP 9346 / web 8783, screen locked (screen-state.txt), load average 9.33 5.82 4.89 (loadavg.txt): 295 PASS, 0 FAIL, 23 not exercised (each cites the screen lock), exit 0. The #354 grid checks pass at lines 227-228 | pass | `r2-verifier/integration.txt` |
+| tests untouched: git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py adds 23 lines (the rf1 test in test_snapshot.py) and removes or changes 0; no merge commits on the branch, so no test line needs a ruling in DECISIONS.md | pass | `r2-verifier/tests-diff.txt` |
+| issue proof, real abx CLI, oracle = the page's own aria-rowindex values read by the harness in the main world: on 3 of 3 fresh loads of table.html the grid line reads `rows 1-30 of 500` and the DOM holds 1-30; after hover on gridcell "1" and `scroll down 1500` it reads `rows 1, 64-92 of 500`, as the DOM holds; scrolled to the end `rows 1, 472-500 of 500`, as the DOM holds; every command exits 0 | pass | `r2-verifier/proof-branch/results.jsonl` |
+| V354-1 fix: on nested.html the outer grid reads `rows 1-5 of 100` (r1: `rows 1-5, 900-902 of 100`) and the inner `rows 900-902 of 1000`; on the new nested2.html (three levels, plus a grid in an open shadow root of a cell) each grid reads only its own rows: Orders `rows 1-4 of 50`, Lines `rows 10-11 of 200`, Parts `rows 7-8 of 9`, Shadowed `rows 40-41 of 60`, each equal to the oracle (nearest aria-rowcount ancestor in the composed tree, computed by the harness in the main world) | pass | `r2-verifier/main-vs-branch.txt` |
+| main-vs-branch regression run, same reproduction (proof.py) with main 70db86eb's abx and the branch's, same pages: every command exits 0 on both sides; with each range line undone as main prints it, all snapshots, --find Ada and text equal main's on table.html, nested.html, nested2.html, kinds.html and framed.html (mismatches: 0) | pass | `r2-verifier/main-vs-branch.txt` |
+| no CDP method added: the quoted CDP method names in abx/abx/*.py are the same 29 on main 70db86eb and HEAD; the fix wave's added lines contain no method name | pass | `r2-verifier/cdp-methods.txt` |
+| focus and frontmost checks in the integration run | not-exercised | screen locked (screen-state.txt: com.apple.loginwindow); 23 checks reported not exercised by t_abx.py, each citing the lock. The fix wave touches no launch or focus code. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration t_abx.py at HEAD"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at HEAD 408c8ffe: 1118 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests untouched: git log -p --first-parent --no-merges bfb36eec..HEAD -- abx/tests stealth-check/t_abx.py removes or changes 0 lines (the rf1 test commit d30f774f only adds); no merge commits on the branch, so no ruling is needed | pass | `r1-review/tests-diff.txt` |
+| integration t_abx.py at HEAD | not-exercised | not run by the reviewer: the r2 verifier ran it at b9179860 (r2-verifier/integration.txt: 295 PASS, 0 FAIL, 23 lock-forced not exercised; grid checks 297-298 PASS at lines 227-228), and HEAD differs from b9179860 only under evidence/ (since-verified.txt: empty non-evidence diff) |
