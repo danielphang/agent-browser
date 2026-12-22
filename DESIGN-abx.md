@@ -415,6 +415,14 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   While the page's own read gets nothing (between documents, or held for a slow site's page: each such read takes
   the 15 s call timeout, #235) frames are not read, and a timeout then takes no error screenshot (its location and
   layout reads would be held too), so the wait ends within one held read of its `--timeout`.
+  `wait --gone "<substring>"` (#348) polls the same reads and frame listings until neither the page's text nor any
+  listed frame's has the substring; a page that cannot be read does not end it. Timeout: exit 1,
+  `timeout: "<substring>" still on the page after <n> s`. `wait --url "<substring>"` polls `Tab.location`'s url (the
+  `url=` line's, so `history.pushState` counts and Chrome's error page counts as the url it failed to load) every
+  0.3 s with no retry, so a page between documents ends no wait. Timeout: exit 1,
+  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone` and `--url`
+  (argparse, exit 2); the parsed args hold only the one given, so a wait's action-log row has no null `url` beside
+  the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =

@@ -42,7 +42,8 @@ output before the next one.
    (a link, `open`, a reload, even of the same URL), they are refused; a script that only changes the address (a
    filter, a `#section`) keeps them. Take a new snapshot after every navigation.
 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
-   use `abx wait --text "<something you expect>"` before the snapshot.
+   use `abx wait --text "<something you expect>"` before the snapshot. While the page shows a "Searching…" or
+   "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone.
    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
    page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
    A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.
@@ -260,6 +261,12 @@ Observe (never paced):
   copied from `snapshot` or `text` is found.
   It looks inside web components and every iframe the snapshot would list, including one that loads late, and keeps
   waiting while a slow site's page is still on its way. `error: timeout …` (exit 1) if it never appears.
+- `abx wait --gone "<substring>" [--timeout S]` — wait until neither the page nor those iframes show the substring
+  any more, matched as `--text` matches it: a "Searching…" or "Loading…" overlay has gone. On a timeout the error
+  names it: `error: timeout: "Searching…" still on the page after 15 s` (exit 1).
+- `abx wait --url "<substring>" [--timeout S]` — wait until the tab's url, as `url=` prints it, contains the
+  substring, also when a script changes only the address (a sort or a filter). On a timeout the error names the url
+  the tab still has (exit 1). `wait` takes exactly one of `--text`, `--gone` and `--url`.
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
