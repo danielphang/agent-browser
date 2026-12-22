@@ -224,3 +224,57 @@ def test_drag_usage_errors(argv):
     with pytest.raises(SystemExit) as e:
         cli.parser().parse_args(argv)
     assert e.value.code == 2
+
+
+# ---- the drop target: released over the part of it that shows, refused when it is covered (V347-1) ---------------------
+BANNER, BELOW = 11, 12
+
+
+class DropChrome(FakeChrome):
+    """FakeChrome whose target sits inside the boxes `clips` (CLIPS_JS rows [x, y, w, h, wheel], innermost first) and
+    under `banner` ([x, y, w, h]), if any. The hit test finds the target only where it shows: the banner over it, else
+    BELOW where its clips hide it. COVER_JS on the target calls any other hit a div."""
+
+    def __init__(self, clips=(), banner=None):
+        super().__init__()
+        self.clips, self.banner = [list(c) for c in clips], banner
+
+    def at(self, x, y):
+        if self.banner and inside((x, y), self.banner):
+            return BANNER
+        hit = super().at(x, y)
+        return BELOW if hit == TARGET and not all(inside((x, y), c) for c in self.clips) else hit
+
+    async def send(self, method, params=None, **kw):
+        if method == "Accessibility.getFullAXTree":
+            return {"nodes": []}
+        if method == "Runtime.callFunctionOn" and params["objectId"] == f"obj-{TARGET}":
+            fn = params["functionDeclaration"]
+            if fn in (page.CLIPS_JS, page.COVER_JS):
+                self.sent.append((method, params))
+                return {"result": {"value": self.clips if fn == page.CLIPS_JS else "covered by div"}}
+        return await super().send(method, params, **kw)
+
+
+def test_drag_to_a_target_under_a_banner_is_refused_and_presses_nothing(monkeypatch, tmp_path):
+    """`click` refuses an element under a banner; a release there would land on the banner, so `drag --to` refuses it."""
+    fake = DropChrome(banner=[50.0, 150.0, 600.0, 120.0])
+    err = drag(monkeypatch, tmp_path, fake, "--to", f"e{TARGET}")
+    assert str(err) == f"drag: the drop target e{TARGET} is not clickable (covered by div); nothing was pressed"
+    assert all(e["type"] == "mouseMoved" and e["buttons"] == 0 for e in mouse(fake))
+
+
+def test_drag_to_a_target_its_scroll_box_half_hides_releases_on_the_half_that_shows(monkeypatch, tmp_path):
+    """The target spans y 200 to 240 and its scroll box ends at y 220: every release lands on the target."""
+    for i in range(20):
+        fake = DropChrome(clips=[[50.0, 100.0, 600.0, 120.0, True]])
+        assert drag(monkeypatch, tmp_path / str(i), fake, "--to", f"e{TARGET}") is None
+        _, _, _, release, _ = phases(fake)
+        assert fake.at(release["x"], release["y"]) == TARGET
+
+
+def test_drag_to_a_target_its_scroll_box_hides_is_refused_and_presses_nothing(monkeypatch, tmp_path):
+    fake = DropChrome(clips=[[50.0, 100.0, 600.0, 80.0, True]])  # ends at y 180, above the target
+    err = drag(monkeypatch, tmp_path, fake, "--to", f"e{TARGET}")
+    assert str(err) == f"drag: the drop target e{TARGET} is not clickable (off-screen); nothing was pressed"
+    assert all(e["type"] == "mouseMoved" and e["buttons"] == 0 for e in mouse(fake))

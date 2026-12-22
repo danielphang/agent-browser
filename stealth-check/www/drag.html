@@ -19,6 +19,13 @@ li.placeholder{opacity:.3}
 #track{position:relative;width:400px;height:6px;margin:24px 12px;background:#ccc;border-radius:3px}
 #vol{position:absolute;top:-9px;width:24px;height:24px;margin-left:-12px;box-sizing:border-box;border-radius:50%;
   background:#fff;border:2px solid #36c;touch-action:none}
+#box{display:inline-block;height:36px;line-height:36px;padding:0 12px;border:1px solid #bbb;border-radius:6px;
+  user-select:none;touch-action:none;cursor:grab}
+#shelves{height:56px;overflow:auto;margin-top:12px;border:1px solid #888}
+#shelves div{height:36px;line-height:36px;margin:4px;padding:0 8px;background:#eef}
+#floor{height:40px;line-height:40px;background:#efe}
+#tray{position:relative;height:40px;line-height:40px;margin-top:12px;background:#fee}
+#sale{position:absolute;inset:0;background:#fc6}
 </style>
 <body>
 <h1>Plan the week</h1>
@@ -46,6 +53,14 @@ li.placeholder{opacity:.3}
   <h2>Volume</h2>
   <div id=track><div id=vol role=slider aria-label=Volume aria-valuemin=0 aria-valuemax=100></div></div>
   <p id=volume></p>
+</section>
+<section>
+  <h2>Shelves</h2>
+  <span id=box>Box</span>
+  <div id=shelves><div id=shelf-a>Shelf A</div><div id=shelf-b>Shelf B</div><div id=shelf-c>Shelf C</div></div>
+  <div id=floor>Floor</div>
+  <div id=tray>Tray<span id=sale>Sale ends soon</span></div>
+  <p id=dropped>Dropped on: nothing</p>
 </section>
 <script>
 const $ = id => document.getElementById(id);
@@ -148,6 +163,15 @@ vol.addEventListener('pointermove', ev => {
 for (const type of ['pointerup', 'pointercancel'])
   vol.addEventListener(type, ev => { if (slide && ev.pointerId === slide.id) slide = null; });
 drawVolume();
+
+// (f) Shelves: the scroll box shows Shelf A and the top 12 px of Shelf B, with the Floor right under it, and a Sale
+// banner covers all of the Tray. A release after a press on the Box names the element under the pointer.
+let carried = false;
+$('box').addEventListener('pointerdown', ev => { carried = ev.button === 0; });
+addEventListener('pointerup', ev => {
+  if (carried) $('dropped').textContent = `Dropped on: ${ev.target.id || ev.target.localName}`;
+  carried = false;
+});
 </script>
 <script src=probe.js></script>
 </body>

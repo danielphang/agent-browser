@@ -820,6 +820,12 @@ ALL_CHECKS = [
     "drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the confirm "
     "dismissed and the order stays 1, 2, 3, 4; the same drag with `--dialog accept` prints it accepted and the order "
     "becomes 3, 1, 2, 4 (#347)",
+    "drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and "
+    "the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1)",
+    "drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with "
+    "`error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no "
+    "pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` "
+    "(#347 V347-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2629,6 +2635,41 @@ def check_drag():
           and order(a.out) == "1, 2, 3, 4" and f"{asked}accepted" in yes.out and order(b.out) == "3, 1, 2, 4",
           f"exits={[x.code for x in (o, s, no, a, yes, b)]} dismissed={no.out.strip()!r} order={order(a.out)} "
           f"accepted={yes.out.strip()!r} order={order(b.out)}", "abx drag --dialog; #347")
+
+
+def check_drop_target():
+    """#347 V347-1: drag.html's Shelves section has a Box, a scroll box that shows Shelf A and the top 12 px of Shelf
+    B's 36 (the Floor sits right under the box, where the rest of Shelf B would be), and a Tray under a Sale banner that
+    covers all of it. A release after a press on the Box shows `Dropped on: <id of the element under the pointer>`."""
+
+    def dropped(out):
+        m = re.search(r'"Dropped on: ([\w-]+)"', out)
+        return m and m[1]
+
+    loads = []
+    for i in range(3):
+        tag = f"dragdrop{i}"
+        o = abx("open", f"{BASE}/drag.html?tag={tag}")
+        s = abx("snapshot")
+        box = ref(s.out, "StaticText", "Box") or "e0"
+        shelf = abx("drag", box, "--to", ref(s.out, "StaticText", "Shelf B") or "e0")
+        a = abx("snapshot")
+        tray = abx("drag", box, "--to", ref(s.out, "StaticText", "Tray") or "e0")
+        b = abx("snapshot")
+        loads.append({"tag": tag, "exits": [x.code for x in (o, s, shelf, a, b)], "shelf": dropped(a.out),
+                      "tray_out": [tray.code, tray.line1], "after": dropped(b.out), "tray": tray})
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        held = ((page_line("drag.html", r["tag"]) or {}).get("x") or {}).get("held", [])
+        r["tray_seen"] = [h["ty"] for h in in_window(held, r.pop("tray"))]
+    check(ALL_CHECKS[310], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['shelf']) for r in loads]}", "abx drag --to: clipped target; #347 V347-1")
+    check(ALL_CHECKS[311], all(
+        r["tray_out"][0] == 1 and re.fullmatch(r"error: drag: the drop target e\d+ is not clickable \(covered .*\); "
+                                               r"nothing was pressed", r["tray_out"][1] or "")
+        and r["tray_seen"] == [] and r["exits"][4] == 0 and r["after"] == "shelf-b" for r in loads),
+        f"runs={[(r['tag'], r['tray_out'], r['tray_seen'], r['after']) for r in loads]}",
+        "abx drag --to: covered target; #347 V347-1")
 
 
 def check_spinner():
@@ -4495,6 +4536,7 @@ def run_checks():
     check_autocomplete()
     check_slider()
     check_drag()
+    check_drop_target()
     check_spinner()
     check_table_sort()
     check_grid_rows()
