@@ -4985,3 +4985,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `IndexError` there; the same check stops `back` from loading an entry the agent did not ask for.
 - **Undo.** (1) Add `"forward"` beside `"open", "back"` in `Run.act` and test it as `test_hung_page.py` tests `back`.
   (2) Revert the `if not (now := …)` check in `step_history`.
+
+## #351 gatekeeper: merge with the open nits sent to a follow-up issue (2026-12-21, #351, burn-down loop 5, gatekeeper)
+- **What.** PR #438 merges with no fix wave for the open nits. The last verifier (r1) and the last reviewer (r1)
+  passed with no blocking or should-fix finding, and the loop was below its cap. Two doc nits go to follow-up issue
+  #439: SKILL.md says `forward` at the newest entry sends nothing, though abx takes its error screenshot (verifier
+  nit V351-1), and SKILL.md's unreachable-page paragraph does not name `forward` (reviewer nit R351-1). The
+  back/forward-cache restores that `forward` now reaches (verifier nit V351-2, coder nit C1-F2) are a comment on #318,
+  which covers them. The coder's other nits are fixed in the PR (C1-F1), recorded above (C1-F3) or need nothing (C1-F4).
+- **Why.** The merge rule sends only should-fix findings to a fix wave before the cap. Neither doc nit changes what
+  abx does.
+- **Evidence.** `evidence/issues/351-forward/gates.txt`, `r1-verifier/verdict.json`, `r1-review/verdict.json`,
+  `rebased-tests.txt`.
+- **Undo.** Reopen #351, or work #439.
