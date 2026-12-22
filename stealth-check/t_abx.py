@@ -767,6 +767,13 @@ ALL_CHECKS = [
     "frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
     "frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records "
     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
+    "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
+    "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
+    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
+    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+    "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
+    "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
+    "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2417,6 +2424,70 @@ def check_slider():
     check(ALL_CHECKS[277], all((r["scroll"][0] or 0) > 0 and r["scroll"][2] == 0 and r["pressed"] for r in loads),
           f"runs={[(r['tag'], r['scroll']) for r in loads]} (scrollY, wheels, scrollNoWheel, noWheelLog)",
           "#357 slider journey; C7/C11")
+
+
+def check_spinner():
+    """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
+    its Sort by price link pushes ?sort=price 2 s after its click. The page logs each step with its Date.now(), which
+    `text` prints, so a wait's end (the harness's clock, the same machine's) is compared with the page's own times.
+    Each run is a fresh load."""
+
+    def logged(out, what):
+        m = re.search(rf"{what} at (\d+)", out)
+        return int(m[1]) if m else None
+
+    def counts(tag):
+        l = page_line("/spinner.html", tag) or {"inputs": None, "x": {}}
+        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+
+    runs = []
+    for i in range(3):
+        tag = f"spin{i}"
+        o = abx("open", f"{BASE}/spinner.html?tag={tag}")
+        s = abx("snapshot")
+        c = abx("click", ref(s.out, "button", "Search") or "e0")
+        before_gone = counts(tag)
+        g = abx("wait", "--gone", "Searching…")
+        t = abx("text")
+        time.sleep(1.5)  # the probe posts within 150 ms of an input
+        after_gone = counts(tag)
+        s2 = abx("snapshot")
+        k = abx("click", ref(s2.out, "link", "Sort by price") or "e0")
+        before_url = counts(tag)
+        u = abx("wait", "--url", "sort=price")
+        t2 = abx("text")
+        time.sleep(1.5)
+        after_url = counts(tag)
+        removed, clicked, pushed = logged(t.out, "overlay removed"), logged(t2.out, "sort clicked"), \
+            logged(t2.out, "url changed")
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, g, t, s2, k, u, t2)],
+                     "gone": [g.line1, removed and round(g.t0 * 1000 - removed), removed and round(g.t1 * 1000 - removed)],
+                     "url": [u.line1, f"url={BASE}/spinner.html?tag={tag}&sort=price " in u.out,
+                             clicked and round(u.t1 * 1000 - clicked), pushed and round(u.t1 * 1000 - pushed),
+                             pushed and u.t0 * 1000 < pushed],
+                     "inputs": [before_gone, after_gone, before_url, after_url]})
+    check(ALL_CHECKS[287], all(r["exits"] == [0] * 9 and r["gone"][0] == "ok" and r["gone"][1] is not None
+                               and r["gone"][1] < 0 <= r["gone"][2] <= 500 for r in runs),
+          f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
+          "#348 wait --gone")
+    check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
+                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+                               for r in runs),
+          f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
+          f"wait began before the push)", "#348 wait --url")
+    check(ALL_CHECKS[290], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
+                               and r["inputs"][2] == r["inputs"][3] for r in runs),
+          f"runs={[(r['tag'], r['inputs']) for r in runs]} ([inputs, mousemoves, wheels, keys] before and after "
+          f"wait --gone, then wait --url)", "#348 wait reads only")
+    stay = abx("wait", "--gone", "Flights from SFO", "--timeout", "2")
+    never = abx("wait", "--url", "sort=nothing", "--timeout", "2")
+    none, two = abx("wait"), abx("wait", "--gone", "Searching…", "--url", "sort=price")
+    check(ALL_CHECKS[289], [stay.code, never.code, none.code, two.code] == [1, 1, 2, 2]
+          and stay.line1 == 'error: timeout: "Flights from SFO" still on the page after 2 s'
+          and never.line1 == f'error: timeout: "sort=nothing" not in the url {BASE}/spinner.html?tag=spin2&sort=price '
+                             f'after 2 s',
+          f"exits={[stay.code, never.code, none.code, two.code]} gone={stay.line1!r} url={never.line1!r} "
+          f"none={none.err.strip()[-120:]!r} two={two.err.strip()[-120:]!r}", "#348 wait timeouts and usage")
 
 
 def check_tabs():
@@ -4081,6 +4152,7 @@ def run_checks():
     check_shop()
     check_autocomplete()
     check_slider()
+    check_spinner()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
