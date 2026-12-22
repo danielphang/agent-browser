@@ -2473,6 +2473,7 @@ def check_spinner():
           "#348 wait --gone")
     check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
                                and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
+                               and r["url"][4]
                                for r in runs),
           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
           f"wait began before the push)", "#348 wait --url")
