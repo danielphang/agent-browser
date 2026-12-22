@@ -769,9 +769,8 @@ ALL_CHECKS = [
     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
-    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
-    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
-    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
+    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` starts before the page's logged pushState "
+    "and exits 0 with url= the pushed ?sort=price URL 0 to 0.5 s after it, 3 of 3 fresh loads (#348)",
     "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
     "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
     "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
@@ -2429,7 +2428,7 @@ def check_slider():
 
 def check_spinner():
     """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
-    its Sort by price link pushes ?sort=price 2 s after its click. The page logs each step with its Date.now(), which
+    its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
     `text` prints, so a wait's end (the harness's clock, the same machine's) is compared with the page's own times.
     Each run is a fresh load."""
 

@@ -4940,3 +4940,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   while abx returned 25 to 122 ms after the push. The new gate keeps the lower bound and holds abx to the same 500 ms.
   The check still prints the time from the click.
 - **Undo.** Revert `c69d5554`.
+
+## #348: spinner.html pushes `?sort=price` 4 s after the Sort by price click (2026-12-21, burn-down loop 5, rvf1 coder)
+- **What.** The Sort by price link in `stealth-check/www/spinner.html` pushes `?sort=price` from a 4 s `setTimeout`.
+  The issue asked for 2 s, and its Done-when says `wait --url` "returns ok within 2.5 s of the click". Check 288 holds
+  the wait to 0 to 500 ms after the page's logged pushState (the r1 verifier's ruling above), and that bound is
+  unchanged; with the new timer the wait ends about 4 s after the click. Two lines of `stealth-check/t_abx.py` change
+  with the timer, for this round's verifier to rule: check 288's `ALL_CHECKS` text drops "(2.5 s after its logged
+  click when the page's 2 s timer fires on time)" and says the wait starts before the logged pushState, which its gate
+  has required since commit `95c7038a`; the docstring of `check_spinner` says 4 s.
+- **Why.** Check 288 fails when `wait --url` starts after the pushState. `click` settles for at least 1.5 s, and the
+  harness spawned the wait 1825 to 1836 ms after the page's logged click
+  (`evidence/issues/348-wait-gone-url/r2-verifier/url-start.txt`). With a 2 s timer firing on time, about 170 ms
+  separated the spawn from the push, so a slower click would fail check 288 while abx is correct (review finding RV-1,
+  `r1-review/verdict.json`). With 4 s, the harness spawned the wait 1824 to 1837 ms after the click and 2545 to 2573 ms
+  before the push, which fired 369 to 404 ms late on the locked screen; `wait --url` ended 35 to 42 ms after the push
+  (`rvf1-coder/url-start.txt`). With the timer on time the gap would be about 2.16 s (4000 ms less the 1837 ms spawn).
+- **Undo.** Set the timer in `spinner.html` back to 2000 and revert the two `t_abx.py` lines.
