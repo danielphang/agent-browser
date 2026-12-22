@@ -786,6 +786,9 @@ ALL_CHECKS = [
     "`sorted descending` (#353)",
     "table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the "
     "second click fall from a value at least the largest the first click showed (#353)",
+    "table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named "
+    "shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points button line says "
+    "`sorted ascending` (#353)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2590,6 +2593,13 @@ def check_table_sort():
                                and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
           f"runs={[(r['tag'], r['points']) for r in loads]} (Points after the first click, then the second)",
           "#353 the page sorted as the snapshot says")
+    forms = []
+    for i, names in enumerate(("shadowRoot,shadowRoot", "parentNode")):
+        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}&sort=points"), abx("snapshot")]
+        forms.append({"form": names, "exits": [c.code for c in cmds], "sorts": sorts(cmds[1].out),
+                      "errors": [c.line1 for c in cmds if c.code]})
+    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["sorts"] == [('button "Points"', "sorted ascending")]
+                               for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
 
 
 def check_tabs():

@@ -1,0 +1,27 @@
+$ abx open http://127.0.0.1:8786/shadow-probe.html   # throwaway Chrome on 9345, branch 73491b50
+ok
+url=http://127.0.0.1:8786/shadow-probe.html title=Shadow probe
+[exit 0]
+$ uv run --project abx python probe.py
+document.host (img name=host)
+  page world: '[object HTMLImageElement]'
+  abx world:  'undefined'
+typeof document.querySelectorAll (img name=querySelectorAll)
+  page world: 'object'
+  abx world:  'function'
+form.parentNode (input name=parentNode)
+  page world: '[object HTMLInputElement]'
+  abx world:  '[object HTMLInputElement]'
+form.shadowRoot (input name=shadowRoot)
+  page world: '[object HTMLInputElement]'
+  abx world:  '[object HTMLInputElement]'
+typeof form.querySelectorAll (input name=querySelectorAll)
+  page world: 'object'
+  abx world:  'object'
+Node.prototype parentNode getter on form
+  page world: '[object HTMLBodyElement]'
+  abx world:  '[object HTMLBodyElement]'
+Element.prototype shadowRoot getter on form
+  page world: 'null'
+  abx world:  'null'
+[exit 0]
