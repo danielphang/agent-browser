@@ -1,0 +1,61 @@
+$ git log --oneline --merges 06a01e26..HEAD
+(none above = no merge commits)
+
+$ git log -p --first-parent --no-merges 06a01e26..HEAD -- abx/tests stealth-check/t_abx.py
+commit 9c6c95facc338c37e15fce7ef282a71d986d6ea4
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 22 01:52:45 2026 -0800
+
+    test(snapshot): a sorted table inside a form that shadows parentNode or shadowRoot (#353)
+    
+    A form's controls answer to their names on the form itself, ahead of its
+    DOM properties. table.html takes ?form=<name>,<name> and wraps the table
+    in a form holding a hidden input of each name, and ?sort=<key> clicks
+    that column's button once on load. A new t_abx.py check loads it sorted
+    by Points, once with two inputs named shadowRoot and once with one named
+    parentNode, and snapshots.
+    
+    Red run on the branch code (evidence/issues/353-table-sort-state/
+    rf1-coder/red-check.txt): with two inputs named shadowRoot the snapshot
+    exits 1 (`DOM.describeNode: Object id doesn't reference a Node`); with
+    one named parentNode it exits 3 (`page not responding`).
+    repro/shadow-probe.txt shows the abx world sees the form's shadowed
+    properties and leaves document-level names alone.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index ecef85c6..1d28f5ef 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -786,6 +786,9 @@ ALL_CHECKS = [
+     "`sorted descending` (#353)",
+     "table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the "
+     "second click fall from a value at least the largest the first click showed (#353)",
++    "table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named "
++    "shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points button line says "
++    "`sorted ascending` (#353)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2590,6 +2593,13 @@ def check_table_sort():
+                                and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
+           f"runs={[(r['tag'], r['points']) for r in loads]} (Points after the first click, then the second)",
+           "#353 the page sorted as the snapshot says")
++    forms = []
++    for i, names in enumerate(("shadowRoot,shadowRoot", "parentNode")):
++        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}&sort=points"), abx("snapshot")]
++        forms.append({"form": names, "exits": [c.code for c in cmds], "sorts": sorts(cmds[1].out),
++                      "errors": [c.line1 for c in cmds if c.code]})
++    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["sorts"] == [('button "Points"', "sorted ascending")]
++                               for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
+ 
+ 
+ def check_tabs():
+
+$ git diff --numstat 06a01e26 HEAD -- abx/tests stealth-check/t_abx.py
+10	0	stealth-check/t_abx.py
+
+$ removed or changed test lines since the tests commit (lines starting with - excluding ---):
+       0
