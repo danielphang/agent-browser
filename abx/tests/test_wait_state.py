@@ -235,6 +235,25 @@ def test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait(tmp
     assert len(chrome.ax_reads) >= 2 and busy <= 0.1 * secs + 0.2
 
 
+def test_a_slow_tree_still_shows_a_change_that_comes_just_before_the_timeout(tmp_path):
+    """Each read takes 0.2 s, so the wait reads the tree about every 2 s. Continue is enabled at 2.5 s, half a second
+    before the 3 s timeout: the wait must still see it (r1-verifier V1: on a 16 000-element page the wait timed out
+    3.3 s after the change, naming the state read before it)."""
+    chrome = Chrome(page(ax("button", "Continue", disabled=True)), page(ax("button", "Continue")), at=2.5, ax_secs=0.2)
+    code, out, secs = wait(tmp_path, chrome, "--ref", "e12", "--state", "enabled", "--timeout", "3")
+    assert (code, out) == OK
+    assert secs < 3.6
+
+
+def test_the_timeout_names_the_state_the_node_is_in_at_the_timeout(tmp_path):
+    """Each read takes 0.2 s. Fare details is enabled at 2.5 s and never expands: the 3 s timeout must not name the
+    disabled state of an earlier read."""
+    chrome = Chrome(page(ax("button", "Fare details", disabled=True, expanded=False)),
+                    page(ax("button", "Fare details", expanded=False)), at=2.5, ax_secs=0.2)
+    code, out, _ = wait(tmp_path, chrome, "--ref", "e12", "--state", "expanded", "--timeout", "3")
+    assert (code, out) == (1, 'error: timeout: e12 not expanded after 3 s; now: button "Fare details"')
+
+
 @pytest.mark.parametrize("argv", [
     ["--ref", "e12"], ["--state", "enabled"], ["--value", "SFO"], ["--ref", "e12", "--text", "Continue"],
     ["--ref", "e12", "--gone", "Searching…"], ["--ref", "e12", "--url", "sort=price"],
