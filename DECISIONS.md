@@ -4957,3 +4957,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   before the push, which fired 369 to 404 ms late on the locked screen; `wait --url` ended 35 to 42 ms after the push
   (`rvf1-coder/url-start.txt`). With the timer on time the gap would be about 2.16 s (4000 ms less the 1837 ms spawn).
 - **Undo.** Set the timer in `spinner.html` back to 2000 and revert the two `t_abx.py` lines.
+
+## #348: rvf1 verifier rules the two t_abx.py lines changed with the 4 s timer (2026-12-21, burn-down loop 5)
+- **What.** Commit `465c6062` changes two test lines in `stealth-check/t_abx.py`. Check 288's `ALL_CHECKS` text drops
+  "(2.5 s after its logged click when the page's 2 s timer fires on time)" and now says the wait starts before the
+  page's logged pushState. The docstring of `check_spinner` says the push comes 4 s after the click. No line of the
+  check's code changes: `git diff 95c7038a HEAD -- stealth-check/t_abx.py` holds only these lines, and the branch has
+  no merge commit (`evidence/issues/348-wait-gone-url/rvf1-verifier/tests-diff.txt`). Accepted.
+- **Why.** The new text states what the gate asserts. The gate has required `u.t0 * 1000 < pushed` since `95c7038a`
+  and `0 <= ms after the push <= 500` since `c69d5554`; it has not asserted a time from the click since `c69d5554`,
+  so the dropped parenthetical described the old 2 s timer and nothing the check tests. The docstring matches
+  `spinner.html`, whose timer is now 4000 ms. In this verifier's run at `354e7a6f` check 288 passed: the wait was
+  spawned 1816 to 1839 ms after the logged click and 2473 to 2562 ms before the logged pushState, and exited 38 to
+  107 ms after it, 3 of 3 loads (`rvf1-verifier/url-start.txt`, `rvf1-verifier/integration.txt`).
+- **Undo.** Revert `465c6062`.
