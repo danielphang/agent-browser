@@ -1,0 +1,28 @@
+# HEAD db50d57408b673a0d710507fcd50108b1d1bbd84 (tests commit)
+$ cd abx && uv run pytest -q
+        if message:
+            self._print_message(message, _sys.stderr)
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,forward,wait} ...
+abx: error: argument command: invalid choice: 'drag' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, forward, wait)
+=========================== short test summary info ============================
+FAILED tests/test_drag.py::test_drag_by_presses_the_source_moves_with_the_button_held_and_releases_by_the_delta
+FAILED tests/test_drag.py::test_drag_to_releases_on_a_point_inside_the_target
+FAILED tests/test_drag.py::test_drag_by_presses_where_the_drop_point_stays_in_the_viewport
+FAILED tests/test_drag.py::test_drag_refuses_a_drop_point_outside_the_viewport_and_presses_nothing
+FAILED tests/test_drag.py::test_drag_to_a_target_off_screen_is_refused_and_presses_nothing
+FAILED tests/test_drag.py::test_drag_refuses_an_html5_drag_source_before_any_input_or_pacing
+FAILED tests/test_drag.py::test_drag_that_chrome_takes_for_its_own_drag_fails
+FAILED tests/test_drag.py::test_a_drag_that_chrome_does_not_take_reports_nothing_extra
+FAILED tests/test_drag.py::test_drag_refuses_a_source_click_would_refuse_and_presses_nothing[fake0-not clickable (hidden)]
+FAILED tests/test_drag.py::test_drag_refuses_a_source_click_would_refuse_and_presses_nothing[fake1-not clickable (disabled)]
+FAILED tests/test_drag.py::test_drag_refuses_a_stale_ref - SystemExit: 2
+FAILED tests/test_drag.py::test_a_drag_is_one_paced_act - SystemExit: 2
+FAILED tests/test_drag.py::test_drag_parses_a_target_ref_or_a_delta - SystemE...
+13 failed, 1174 passed in 261.83s (0:04:21)
+[exit not captured: the command read PIPESTATUS wrongly; the summary line above shows 13 failed]

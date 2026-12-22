@@ -5116,3 +5116,36 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/349-wait-state/rf1-coder/red.txt` (the two new unit tests fail before the change),
   `min-end-tried.txt`, `unit.txt`, `stale-now/output.txt`, `bench/summary.txt`, `integration.txt`.
 - **Undo.** Revert the rf1 fix commit. `relist = start + 10 * took` alone restores r1's pacing.
+
+## #347: how `abx drag` presses, moves and releases (2026-12-22, burn-down loop 5, r1 coder)
+- **What.** (1) The shape is `abx drag <ref> --to <ref>` or `abx drag <ref> --by <dx> <dy>`, one of the two
+  required. (2) A source that is, or sits in, an element with computed `-webkit-user-drag: element` (what
+  `draggable=true` gives) is refused before any input and before the pacing turn, in the issue's words. (3) Links and
+  images are not refused before the drag. Before the press, abx adds a `pointercancel` listener in the abx world of the
+  source's document; a pointercancel during the drag exits 1 after the release (`drag: Chrome took the drag over as
+  its own …`). (4) With `--by`, the press point comes from the part of the source where the drop point is in the
+  viewport too, when there is one. (5) A drop point outside the viewport is refused before the press. (6) The drag
+  waits `human.hold_ms` (40 to 140 ms) after the press and again before the release, and moves along
+  `human.mouse_path` with the default target width of 40 px. (7) The fixture is a new page,
+  `stealth-check/www/drag.html`, and `probe.js` logs each pointer event sent while a button is down (`x.held`).
+- **Why.** (1) The issue left the shape to the coder. With `--to`, an agent drops one snapshot ref onto another and
+  needs no pixel positions, which a snapshot does not give. With `--by`, the distance is what counts, as on a map or a
+  slider. The delta is two numbers because argparse reads `-200` as a value and `-200,0` as an unknown option (Python
+  3.13.13 here). (2) The issue's rule. Chrome's user-agent style turns `draggable=true` into that computed value, and
+  the computed value also follows a page that overrides it. (3) The spike pressed, moved 25 times with `buttons=1` and
+  released on 8 elements of a local page, on a locked screen with focus emulation on. On a link and an image (computed
+  `auto`), and on a `draggable=true` box, the page got dragstart, pointercancel, a drag and a dragover for each later
+  move and dragend at the release, and no pointerup, mouseup or click; the tab stayed on its page and no tab
+  opened. With `draggable=false`, with `-webkit-user-drag: none`, or with a dragstart listener that cancels it, an
+  image or a link got a full pointer drag: 25 pointermoves with `buttons=1`, then pointerup. The page can cancel
+  Chrome's drag from a script, so a check before the press would refuse drags that work there. The listener catches
+  the drag Chrome took. Whether Chrome hands such a drag to macOS on an unlocked screen, where it could follow the
+  user's own mouse, is unmeasured. (4) The press point is random in the inner 60 % of the source: a map near the
+  viewport's left edge dragged 200 px left would otherwise be refused at random. (5) `human.mouse_path` keeps a path
+  inside the viewport only when both its ends are inside (TELLS C20). (6) A click's press already holds 40 to 140 ms
+  between down and up; the issue asks for the click's curve at hand speed. A person's drag speed is not measured.
+- **Evidence.** `evidence/issues/347-pointer-drag/r1-coder/spike/spike.txt` (the 8 elements);
+  `spike/spike-r1.txt` (the first run, with no focus emulation, where every second `mouseMoved` got no answer within
+  4 s and the others took about 1 s); `r1-coder/red.txt`, `r1-coder/red-unit.txt`; `r1-coder/integration.txt`.
+- **Undo.** Revert the PR. (3) alone: drop the two `DRAG_*_JS` calls from `cmd_drag`, and a drag that Chrome takes
+  prints `ok`.

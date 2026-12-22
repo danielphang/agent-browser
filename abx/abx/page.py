@@ -291,6 +291,20 @@ DATE_FIELD_JS = """function () {
 }"""
 # Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
 RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
+# Run on a `drag` source (#347): true when it or an ancestor in the flat tree is an HTML5 drag source, as
+# draggable=true makes one (Chrome's user-agent style gives it `-webkit-user-drag: element`).
+HTML5_DRAG_JS = """function () {
+  for (let n = this; n; n = n.assignedSlot || n.parentElement || n.getRootNode().host)
+    if (n.nodeType === 1 && getComputedStyle(n).webkitUserDrag === 'element') return true;
+  return false;
+}"""
+# Evaluated in the drag source's document before the press, then DRAG_TAKEN_JS after the release: whether the page got a
+# pointercancel in between, as it does when Chrome starts its own drag of a link, an image or selected text under the
+# pointer; the page then gets no pointerup (evidence/issues/347-pointer-drag/r1-coder/spike/spike.txt). The listener and
+# the flag live in the abx world.
+DRAG_WATCH_JS = ("window.abxTaken = false; "
+                 "window.abxWatch ??= addEventListener('pointercancel', () => { window.abxTaken = true; }, true) ?? 1")
+DRAG_TAKEN_JS = "window.abxTaken"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
 # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
 # NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
@@ -902,7 +916,8 @@ class Tab:
     async def mouse_event(self, **p):
         await self.send("Input.dispatchMouseEvent", p)
 
-    async def move_to(self, x, y, target_width=40):
+    async def move_to(self, x, y, target_width=40, buttons=0):
+        """`buttons` 1: with the left button held (`drag`)."""
         size = (await self.viewport())[:2]
         if self.mouse is None:
             self.mouse = human.initial_pointer(*size, self.rng)
@@ -912,7 +927,8 @@ class Tab:
         t0 = time.monotonic()
         for px, py, t in human.mouse_path(start, (x, y), target_width, self.rng, size)[1:]:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
-            await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+            await self.mouse_event(type="mouseMoved", x=px, y=py, button="left" if buttons else "none",
+                                   buttons=buttons)
         self.mouse, self.new_doc = (x, y), False
 
     async def wheel(self, total_px, sideways=False, moved=None):
@@ -933,6 +949,16 @@ class Tab:
         await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
         await asyncio.sleep(human.hold_ms(self.rng) / 1000)
         await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+
+    async def drag(self, x, y, drop):
+        """Press at (x, y), wait as a press does, move with the left button held along a `mouse_path` to the point the
+        async `drop(x, y)` gives, wait again, release there (#347). `drop` runs before the press, so it may refuse."""
+        ex, ey = await drop(x, y)
+        await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
+        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        await self.move_to(ex, ey, buttons=1)
+        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        await self.mouse_event(type="mouseReleased", x=ex, y=ey, button="left", buttons=0, clickCount=1)
 
     async def box(self, backend_id):
         try:
@@ -1038,7 +1064,7 @@ class Tab:
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
         await self.click_node(backend_id, press=False)
 
-    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False, then=None, room=None):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
@@ -1052,7 +1078,9 @@ class Tab:
         point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
         box around the range can crop that part. Every check still judges the element (#346). The element's box is
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
-        nothing left, `scrolled out of its container`, before any input."""
+        nothing left, `scrolled out of its container`, before any input. `then` (`drag`, #347): called with the point
+        in place of the press, after the same checks. `room` (dx, dy): the point comes from the part where a point dx,
+        dy px further is in the viewport too, when there is one."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
@@ -1082,6 +1110,9 @@ class Tab:
             if not (shown := _shown((x, y, w, h), await self.cuts(backend_id), strip)):
                 raise NotClickable("scrolled out of its container")
             ax, ay, aw, ah = shown if part == backend_id else _overlap(await self.box(part), shown)
+            if room:
+                ax, ay, aw, ah = _overlap((ax, ay, aw, ah), (max(0, -room[0]), max(0, -room[1]),
+                                                             vw - abs(room[0]), vh - abs(room[1])))
             px, py = ax + fx * aw, ay + fy * ah
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             cut = strip and not strip[0] <= px < strip[2]
@@ -1099,7 +1130,7 @@ class Tab:
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                return await top.press(px, py) if press else None
+                return await (then or top.press)(px, py) if press else None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")

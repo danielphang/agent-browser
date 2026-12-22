@@ -1,0 +1,153 @@
+<!doctype html><meta charset=utf-8><title>Plan the week</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif;display:grid;grid-template-columns:320px 520px;gap:16px 48px;
+  align-items:start}
+h1{grid-column:1/-1;margin:0}
+h2{margin:0 0 8px;font-size:18px}
+ul{list-style:none;margin:0;padding:0;width:280px}
+li{height:40px;line-height:40px;margin:0 0 4px;padding:0 12px;border:1px solid #bbb;border-radius:6px;background:#fff;
+  user-select:none;touch-action:none;cursor:grab}
+li.placeholder{opacity:.3}
+.ghost{position:fixed;pointer-events:none;opacity:.85;margin:0;box-shadow:0 4px 12px #0003}
+#map{position:relative;width:480px;height:240px;overflow:hidden;border:1px solid #888;user-select:none;
+  touch-action:none;cursor:grab}
+#tiles{position:absolute;left:-480px;top:-240px;width:1440px;height:720px;background:#e8eef2;
+  background-image:linear-gradient(#cfd8de 1px,transparent 1px),linear-gradient(90deg,#cfd8de 1px,transparent 1px);
+  background-size:60px 60px}
+.store{position:absolute;font-size:12px;background:#fff;padding:2px 4px;border:1px solid #36c;border-radius:4px}
+#hint{position:absolute;left:12px;top:12px;background:#fffd;padding:4px 8px;font-size:13px}
+#track{position:relative;width:400px;height:6px;margin:24px 12px;background:#ccc;border-radius:3px}
+#vol{position:absolute;top:-9px;width:24px;height:24px;margin-left:-12px;box-sizing:border-box;border-radius:50%;
+  background:#fff;border:2px solid #36c;touch-action:none}
+</style>
+<body>
+<h1>Plan the week</h1>
+<section>
+  <h2>To do</h2>
+  <ul id=todo><li>Task 1</li><li>Task 2</li><li>Task 3</li><li>Task 4</li></ul>
+  <p id=order>Order: 1, 2, 3, 4</p>
+  <h2>Errands</h2>
+  <ul id=errands><li draggable=true>Errand A</li><li draggable=true>Errand B</li><li draggable=true>Errand C</li></ul>
+  <p id=errand-order>Errands: A, B, C</p>
+  <p><a href=notes.html>Meeting notes</a></p>
+</section>
+<section>
+  <h2>Stores near you</h2>
+  <div id=map>
+    <div id=tiles>
+      <span class=store style="left:600px;top:300px">Main St store</span>
+      <span class=store style="left:780px;top:380px">Harbor store</span>
+      <span class=store style="left:300px;top:120px">North store</span>
+      <span class=store style="left:1100px;top:560px">Airport store</span>
+    </div>
+    <span id=hint>Drag the map to see more stores</span>
+  </div>
+  <p id=offset>Map offset: 0, 0</p>
+  <h2>Volume</h2>
+  <div id=track><div id=vol role=slider aria-label=Volume aria-valuemin=0 aria-valuemax=100></div></div>
+  <p id=volume></p>
+</section>
+<script>
+const $ = id => document.getElementById(id);
+const CONFIRM = new URLSearchParams(location.search).has('confirm');
+
+// (a) To do: sorted with pointer events only, as SortableJS does with forceFallback. A press on a task and a move of
+// 3 px lift it: a copy follows the pointer, and the task moves before or after each other task the pointer enters.
+const todo = $('todo');
+let lift = null;
+const showOrder = () =>
+  $('order').textContent = 'Order: ' + [...todo.children].map(li => li.textContent.replace('Task ', '')).join(', ');
+todo.addEventListener('pointerdown', ev => {
+  const item = ev.target.closest('li');
+  if (item && ev.button === 0)
+    lift = {item, id: ev.pointerId, x: ev.clientX, y: ev.clientY, ghost: null, before: [...todo.children]};
+});
+addEventListener('pointermove', ev => {
+  if (!lift || ev.pointerId !== lift.id) return;
+  if (!lift.ghost) {
+    if (Math.hypot(ev.clientX - lift.x, ev.clientY - lift.y) < 3) return;
+    const r = lift.item.getBoundingClientRect();
+    Object.assign(lift, {dx: lift.x - r.left, dy: lift.y - r.top});
+    lift.ghost = Object.assign(lift.item.cloneNode(true), {className: 'ghost'});
+    lift.ghost.style.width = `${r.width}px`;
+    document.body.append(lift.ghost);
+    lift.item.classList.add('placeholder');
+  }
+  Object.assign(lift.ghost.style, {left: `${ev.clientX - lift.dx}px`, top: `${ev.clientY - lift.dy}px`});
+  const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#todo li');
+  if (over && over !== lift.item)
+    todo.insertBefore(lift.item, lift.item.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING
+      ? over.nextSibling : over);
+});
+const drop = ev => {
+  if (!lift || ev.pointerId !== lift.id) return;
+  const {item, ghost, before} = lift;
+  lift = null;
+  if (!ghost) return;
+  ghost.remove();
+  item.classList.remove('placeholder');
+  if (ev.type === 'pointercancel' || CONFIRM && !confirm(`Move ${item.textContent} here?`)) todo.append(...before);
+  showOrder();
+};
+addEventListener('pointerup', drop);
+addEventListener('pointercancel', drop);
+
+// (b) Errands: sorted with HTML5 drag-and-drop.
+const errands = $('errands');
+let dragged = null;
+errands.addEventListener('dragstart', ev => { dragged = ev.target; ev.dataTransfer.effectAllowed = 'move'; });
+errands.addEventListener('dragover', ev => {
+  ev.preventDefault();
+  const over = ev.target.closest?.('li');
+  if (dragged && over && over !== dragged)
+    errands.insertBefore(dragged, dragged.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING
+      ? over.nextSibling : over);
+});
+errands.addEventListener('drop', ev => ev.preventDefault());
+errands.addEventListener('dragend', () => {
+  dragged = null;
+  $('errand-order').textContent = 'Errands: ' + [...errands.children].map(li => li.textContent.slice(-1)).join(', ');
+});
+
+// (c) A map that pans with the pointer while its button is held.
+const map = $('map'), offset = {x: 0, y: 0};
+let pan = null;
+map.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0) return;
+  map.setPointerCapture(ev.pointerId);
+  pan = {id: ev.pointerId, x: ev.clientX, y: ev.clientY, ox: offset.x, oy: offset.y};
+});
+map.addEventListener('pointermove', ev => {
+  if (!pan || ev.pointerId !== pan.id) return;
+  offset.x = Math.round(pan.ox + ev.clientX - pan.x);
+  offset.y = Math.round(pan.oy + ev.clientY - pan.y);
+  $('tiles').style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+  $('offset').textContent = `Map offset: ${offset.x}, ${offset.y}`;
+});
+for (const type of ['pointerup', 'pointercancel'])
+  map.addEventListener(type, ev => { if (pan && ev.pointerId === pan.id) pan = null; });
+
+// (d) Volume: a slider thumb that moves on a drag, one step of 1 per 4 px, and takes no keys (it never has focus).
+const vol = $('vol');
+let volume = 20, slide = null;
+const drawVolume = () => {
+  vol.style.left = `${volume * 4}px`;
+  vol.setAttribute('aria-valuenow', volume);
+  $('volume').textContent = `Volume: ${volume}`;
+};
+vol.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0) return;
+  vol.setPointerCapture(ev.pointerId);
+  slide = {id: ev.pointerId, x: ev.clientX, from: volume};
+});
+vol.addEventListener('pointermove', ev => {
+  if (!slide || ev.pointerId !== slide.id) return;
+  volume = Math.max(0, Math.min(100, Math.round(slide.from + (ev.clientX - slide.x) / 4)));
+  drawVolume();
+});
+for (const type of ['pointerup', 'pointercancel'])
+  vol.addEventListener(type, ev => { if (slide && ev.pointerId === slide.id) slide = null; });
+drawVolume();
+</script>
+<script src=probe.js></script>
+</body>

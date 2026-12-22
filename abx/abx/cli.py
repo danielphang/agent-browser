@@ -15,10 +15,10 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS, NO_TEXT_JS, SELECT_JS,
-                   SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES, Crashed, Loading, NotClickable, Tab, TabClosed, _url,
-                   format_snapshot, has_value, iframe_line, in_state, modal_ids, node_line, pick_option,
-                   type_ahead_target)
+from .page import (CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS,
+                   HTML5_DRAG_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES, Crashed, Loading,
+                   NotClickable, Tab, TabClosed, _overlap, _url, format_snapshot, has_value, iframe_line, in_state,
+                   modal_ids, node_line, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -139,6 +139,13 @@ def parser():
         "target", type=target_arg)
     sub.add_parser("hover", help="move the pointer onto a ref and leave it there (opens hover menus)", parents=[act]).add_argument(
         "ref", type=ref_arg)
+    s = sub.add_parser("drag", help="press a ref, move the pointer with the button held, release: onto another ref, "
+                                    "or DX, DY px away (reorder a list, pan a map, move a slider)", parents=[act])
+    s.add_argument("ref", type=ref_arg)
+    to = s.add_mutually_exclusive_group(required=True)
+    to.add_argument("--to", type=ref_arg, metavar="REF", help="release over this ref")
+    to.add_argument("--by", type=float, nargs=2, metavar=("DX", "DY"),
+                    help="release DX px right and DY px down from the press (negative: left, up)")
     s = sub.add_parser("type", help="click a field and type text", parents=[act])
     s.add_argument("ref", type=ref_arg)
     s.add_argument("text", type=checked(lambda s: [human.key_for_char(c) for c in s], "cannot type: "))
@@ -775,6 +782,43 @@ class Run:
             await self.on_ref((await self.ref_tab(ref)).hover_node(ref.node))
             self.state["hovered"] = list(self.tab.mouse)
             await self.settle()  # a menu that opens on hover (maybe after a delay) is in the page before we return
+        await self.act("act", go)
+
+    async def cmd_drag(self):
+        """Press the ref as `click` would, move with the button held, release (#347): over a point of `--to`'s ref, in
+        the part of its box on screen once the source is in view, or `--by` px from the press, which comes from a part
+        of the source that leaves room for it. A source the page made an HTML5 drag source is refused before any input.
+        A drop point off screen is refused before the press. A drag Chrome takes over as its own (on a link, an image or
+        selected text: the page gets a pointercancel, no release) fails after it."""
+        await self.check_ref()
+        ref, to, by = self.args.ref, self.args.to, self.args.by
+        el = await self.ref_tab(ref)
+        if await self.on_ref(el.call(ref.node, HTML5_DRAG_JS)):
+            raise Fail("drag: this page uses HTML5 drag-and-drop, which abx does not drive")
+        target = await self.ref_tab(to) if to is not None else None
+
+        async def drop(x, y):
+            vw, vh = (await self.tab.viewport())[:2]
+            if target is None:
+                ex, ey = x + by[0], y + by[1]
+            else:
+                try:
+                    box = await target.box(to.node)
+                except NotClickable as e:
+                    raise Fail(f"drag: the drop target {to} is not clickable ({e}); nothing was pressed")
+                ex, ey = human.click_point(_overlap(box, (0, 0, vw, vh)), self.tab.rng)
+            if not (0 <= ex < vw and 0 <= ey < vh):
+                raise Fail(f"drag: the drop point {ex:g},{ey:g} is outside the viewport ({vw:g}x{vh:g}); "
+                           f"nothing was pressed")
+            return ex, ey
+
+        async def go():
+            await self.on_ref(el.eval(DRAG_WATCH_JS))
+            await self.on_ref(el.click_node(ref.node, then=lambda x, y: self.tab.drag(x, y, drop), room=by))
+            if await el.read(DRAG_TAKEN_JS, False, 0):
+                raise Fail("drag: Chrome took the drag over as its own (a link, an image or selected text is under "
+                           "the pointer), so the page got no release; drag from another part of the element")
+            await self.settle(nav_s=1.5)
         await self.act("act", go)
 
     async def cmd_type(self):
