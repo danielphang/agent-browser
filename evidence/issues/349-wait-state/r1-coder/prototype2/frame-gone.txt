@@ -1,0 +1,77 @@
+# framegone.py after the fix, removal sent to the frames.html target: the experiment (not abx) removes the ref's iframe 2 s into the wait
+[ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+{ 6.59 7.13 5.89 }
+ok
+url=http://127.0.0.1:8782/index.html title=probe
+$ abx open http://127.0.0.1:8782/frames.html?tag=gone1
+[exit 0]
+ok
+url=http://127.0.0.1:8782/frames.html?tag=gone1 title=Frames
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8782/frames.html?tag=gone1 · Frames
+- heading "Frames" [e68]
+- button "Top button" [e70]
+- iframe "Same-origin frame" -> http://127.0.0.1:8782/frame.html?name=same
+  - button "same frame button" [f1e72]
+  - textbox "same frame field" [f1e65]
+  - StaticText "not clicked" [f1e76]
+  - StaticText "nothing typed" [f1e78]
+- iframe "Cross-site frame" -> http://localhost:8782/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://127.0.0.1:8782/frame.html?name=pres
+  - button "pres frame button" [f3e81]
+  - textbox "pres frame field" [f3e61]
+  - StaticText "not clicked" [f3e85]
+  - StaticText "nothing typed" [f3e87]
+
+(experiment removed #same at +2.0 s: {'result': {'type': 'undefined'}})
+$ abx wait --ref f1e72 --state disabled --timeout 8
+[exit 1] [2.4s]
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/lag/home/runs/2026-12-22/085413-wait.png
+
+$ abx open http://127.0.0.1:8782/frames.html?tag=gone2
+[exit 0]
+ok
+url=http://127.0.0.1:8782/frames.html?tag=gone2 title=Frames
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8782/frames.html?tag=gone2 · Frames
+- heading "Frames" [e101]
+- button "Top button" [e103]
+- iframe "Same-origin frame" -> http://127.0.0.1:8782/frame.html?name=same
+  - button "same frame button" [f1e105]
+  - textbox "same frame field" [f1e99]
+  - StaticText "not clicked" [f1e109]
+  - StaticText "nothing typed" [f1e111]
+- iframe "Cross-site frame" -> http://localhost:8782/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://127.0.0.1:8782/frame.html?name=pres
+  - button "pres frame button" [f3e114]
+  - textbox "pres frame field" [f3e98]
+  - StaticText "not clicked" [f3e118]
+  - StaticText "nothing typed" [f3e120]
+
+(experiment removed #cross at +2.0 s: {'result': {'type': 'undefined'}})
+$ abx wait --ref f2e3 --state disabled --timeout 8
+[exit 1] [2.1s]
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/lag/home/runs/2026-12-22/085416-wait.png
+
+[exit 0]

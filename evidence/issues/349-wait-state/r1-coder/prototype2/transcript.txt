@@ -1,0 +1,261 @@
+$ abx open http://127.0.0.1:8781/index.html?tag=it
+[exit 0] [3.87s] [t0=1797958238.732]
+--- stdout
+ok
+url=http://127.0.0.1:8781/index.html?tag=it title=probe
+--- stderr
+
+$ abx open http://127.0.0.1:8781/waitstate.html?tag=state0
+[exit 0] [1.12s] [t0=1797958242.635]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state0 title=Flight booking
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797958243.788]
+--- stdout
+ok
+http://127.0.0.1:8781/waitstate.html?tag=state0 · Flight booking
+- heading "SFO to JFK, Tue 8:05 AM" [e64]
+- StaticText "From" [e67]
+- textbox "From" [e61]
+- button "Fare details" [e70]
+- button "Continue" (disabled) [e73]
+- StaticText "Log:" [e76]
+--- stderr
+
+$ abx wait --ref e61 --value SFO
+[exit 0] [2.28s] [t0=1797958243.948]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state0 title=Flight booking
+--- stderr
+
+$ abx wait --ref e73 --state enabled
+[exit 0] [1.99s] [t0=1797958246.265]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state0 title=Flight booking
+--- stderr
+
+$ abx click e70
+[exit 0] [2.40s] [t0=1797958249.813]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state0 title=Flight booking
+--- stderr
+
+$ abx wait --ref e70 --state expanded
+[exit 0] [2.94s] [t0=1797958252.248]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state0 title=Flight booking
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797958255.230]
+--- stdout
+ok
+SFO to JFK, Tue 8:05 AM
+
+From 
+
+Fare details
+
+One carry-on bag included. Seat choice from $15.
+
+Continue
+
+Log:
+
+from filled at 1797958245905
+continue enabled at 1797958247905
+details clicked at 1797958250588
+details expanded at 1797958255096
+--- stderr
+
+$ abx open http://127.0.0.1:8781/waitstate.html?tag=state1
+[exit 0] [1.12s] [t0=1797958256.928]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state1 title=Flight booking
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797958258.084]
+--- stdout
+ok
+http://127.0.0.1:8781/waitstate.html?tag=state1 · Flight booking
+- heading "SFO to JFK, Tue 8:05 AM" [e98]
+- StaticText "From" [e101]
+- textbox "From" [e95]
+- button "Fare details" [e104]
+- button "Continue" (disabled) [e107]
+- StaticText "Log:" [e110]
+--- stderr
+
+$ abx wait --ref e95 --value SFO
+[exit 0] [2.94s] [t0=1797958258.250]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state1 title=Flight booking
+--- stderr
+
+$ abx wait --ref e107 --state enabled
+[exit 0] [2.00s] [t0=1797958261.242]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state1 title=Flight booking
+--- stderr
+
+$ abx click e104
+[exit 0] [2.11s] [t0=1797958264.825]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state1 title=Flight booking
+--- stderr
+
+$ abx wait --ref e104 --state expanded
+[exit 0] [3.23s] [t0=1797958266.969]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state1 title=Flight booking
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797958270.247]
+--- stdout
+ok
+SFO to JFK, Tue 8:05 AM
+
+From 
+
+Fare details
+
+One carry-on bag included. Seat choice from $15.
+
+Continue
+
+Log:
+
+from filled at 1797958261057
+continue enabled at 1797958262897
+details clicked at 1797958265349
+details expanded at 1797958270100
+--- stderr
+
+$ abx open http://127.0.0.1:8781/waitstate.html?tag=state2
+[exit 0] [1.14s] [t0=1797958271.937]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state2 title=Flight booking
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797958273.114]
+--- stdout
+ok
+http://127.0.0.1:8781/waitstate.html?tag=state2 · Flight booking
+- heading "SFO to JFK, Tue 8:05 AM" [e132]
+- StaticText "From" [e135]
+- textbox "From" [e129]
+- button "Fare details" [e138]
+- button "Continue" (disabled) [e141]
+- StaticText "Log:" [e144]
+--- stderr
+
+$ abx wait --ref e129 --value SFO
+[exit 0] [2.93s] [t0=1797958273.271]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state2 title=Flight booking
+--- stderr
+
+$ abx wait --ref e141 --state enabled
+[exit 0] [2.00s] [t0=1797958276.254]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state2 title=Flight booking
+--- stderr
+
+$ abx click e138
+[exit 0] [2.19s] [t0=1797958279.807]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state2 title=Flight booking
+--- stderr
+
+$ abx wait --ref e138 --state expanded
+[exit 0] [3.20s] [t0=1797958282.031]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state2 title=Flight booking
+--- stderr
+
+$ abx text
+[exit 0] [0.12s] [t0=1797958285.273]
+--- stdout
+ok
+SFO to JFK, Tue 8:05 AM
+
+From 
+
+Fare details
+
+One carry-on bag included. Seat choice from $15.
+
+Continue
+
+Log:
+
+from filled at 1797958276068
+continue enabled at 1797958277903
+details clicked at 1797958280396
+details expanded at 1797958284908
+--- stderr
+
+$ abx wait --ref e138 --state collapsed --timeout 2
+[exit 1] [2.34s] [t0=1797958286.981]
+--- stdout
+error: timeout: e138 not collapsed after 2 s; now: button "Fare details" (expanded, focused)
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/it/run-20261222-085038/home/runs/2026-12-22/085129-wait.png
+--- stderr
+
+$ abx wait --ref e129 --value LAX --timeout 2
+[exit 1] [2.32s] [t0=1797958289.358]
+--- stdout
+error: timeout: "LAX" not in the value of e129 after 2 s; now: textbox "From" = "SFO"
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/it/run-20261222-085038/home/runs/2026-12-22/085131-wait.png
+--- stderr
+
+$ abx wait --ref e129
+[exit 2] [0.07s] [t0=1797958291.720]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT |
+                --state {enabled,disabled,expanded,collapsed,checked,unchecked} |
+                --value TEXT) [--ref REF] [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url --state --value is required
+
+$ abx open http://127.0.0.1:8781/waitstate.html?tag=state2
+[exit 0] [1.11s] [t0=1797958293.336]
+--- stdout
+ok
+url=http://127.0.0.1:8781/waitstate.html?tag=state2 title=Flight booking
+--- stderr
+
+$ abx wait --ref e141 --state enabled
+[exit 1] [0.16s] [t0=1797958294.476]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/it/run-20261222-085038/home/runs/2026-12-22/085134-wait.png
+--- stderr
+
+$ abx click e141
+[exit 1] [0.14s] [t0=1797958294.666]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/it/run-20261222-085038/home/runs/2026-12-22/085134-click.png
+--- stderr
+

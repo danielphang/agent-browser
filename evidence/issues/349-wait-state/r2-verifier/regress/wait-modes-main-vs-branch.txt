@@ -1,0 +1,32 @@
+$ regress.py <scratch> <worktree abx> <origin/main abx>   # HEAD b124ca05
+branch	open http://127.0.0.1:8790/waitstate.html?tag=rbranch1	[exit 0]	1.17s	ok
+branch	wait --text continue enabled	[exit 0]	4.14s	ok
+branch	wait --url waitstate	[exit 0]	0.14s	ok
+branch	wait --gone zzz absent	[exit 0]	0.13s	ok
+branch	wait --text never there --timeout 2	[exit 1]	2.36s	error: timeout: text 'never there' not on the page after 2 s
+branch	open http://127.0.0.1:8790/waitstate.html?tag=rbranch2	[exit 0]	1.18s	ok
+branch	wait --text continue enabled	[exit 0]	4.15s	ok
+branch	wait --url waitstate	[exit 0]	0.13s	ok
+branch	wait --gone zzz absent	[exit 0]	0.13s	ok
+branch	wait --text never there --timeout 2	[exit 1]	2.37s	error: timeout: text 'never there' not on the page after 2 s
+branch	open http://127.0.0.1:8790/waitstate.html?tag=rbranch3	[exit 0]	1.18s	ok
+branch	wait --text continue enabled	[exit 0]	5.07s	ok
+branch	wait --url waitstate	[exit 0]	0.15s	ok
+branch	wait --gone zzz absent	[exit 0]	0.13s	ok
+branch	wait --text never there --timeout 2	[exit 1]	2.36s	error: timeout: text 'never there' not on the page after 2 s
+main	open http://127.0.0.1:8790/waitstate.html?tag=rmain1	[exit 0]	1.22s	ok
+main	wait --text continue enabled	[exit 0]	4.17s	ok
+main	wait --url waitstate	[exit 0]	0.14s	ok
+main	wait --gone zzz absent	[exit 0]	0.12s	ok
+main	wait --text never there --timeout 2	[exit 1]	2.37s	error: timeout: text 'never there' not on the page after 2 s
+main	open http://127.0.0.1:8790/waitstate.html?tag=rmain2	[exit 0]	1.18s	ok
+main	wait --text continue enabled	[exit 0]	4.18s	ok
+main	wait --url waitstate	[exit 0]	0.14s	ok
+main	wait --gone zzz absent	[exit 0]	0.13s	ok
+main	wait --text never there --timeout 2	[exit 1]	2.35s	error: timeout: text 'never there' not on the page after 2 s
+main	open http://127.0.0.1:8790/waitstate.html?tag=rmain3	[exit 0]	1.16s	ok
+main	wait --text continue enabled	[exit 0]	4.13s	ok
+main	wait --url waitstate	[exit 0]	0.13s	ok
+main	wait --gone zzz absent	[exit 0]	0.13s	ok
+main	wait --text never there --timeout 2	[exit 1]	2.35s	error: timeout: text 'never there' not on the page after 2 s
+[exit 0]

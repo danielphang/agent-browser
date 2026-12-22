@@ -1,0 +1,94 @@
+$ git diff 9d4d943a..HEAD -- skills/browser/SKILL.md DESIGN-abx.md README.md
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 0e0e9609..29135923 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -439,9 +439,28 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+   `timeout: "<substring>" still on the page after <n> s`. `wait --url "<substring>"` polls `Tab.location`'s url (the
+   `url=` line's, so `history.pushState` counts and Chrome's error page counts as the url it failed to load) every
+   0.3 s with no retry, so a page between documents ends no wait. Timeout: exit 1,
+-  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone` and `--url`
+-  (argparse, exit 2); the parsed args hold only the one given, so a wait's action-log row has no null `url` beside
+-  the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
++  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone`, `--url`, `--state`
++  and `--value` (argparse, exit 2); `--state` and `--value` take `--ref`, and `--ref` takes one of them (checked in
++  `main` after parsing, exit 2); the parsed args hold only the options given, so a wait's action-log row has no null
++  `url` beside the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
++  `wait --ref <ref> --state <state>` (#349) polls the ref's AX node until it is in the state, `wait --ref <ref>
++  --value "<substring>"` until its AX value contains the substring (each whitespace run of the substring one space,
++  as `--text` matches). A state is one AX property and the values that count (`page.WAIT_STATES`): `disabled`,
++  `expanded` and `checked` as `snapshot` prints them; `enabled` is `disabled` absent or false; `collapsed` and
++  `unchecked` need `expanded` false or `checked` "false", so a node with no such property (a plain button) is neither,
++  and a mixed checkbox is neither checked nor unchecked. `Tab.ax_node` reads the ref's frame's AX tree and takes the
++  node with the ref's backend id; a node that is missing or ignored (display:none, aria-hidden) is hidden, in no
++  state, when `isConnected` still holds for it in the abx world, and a stale ref when it does not. The ref is checked
++  as an act checks it (`check_ref`) before the wait and on each poll after the read, so a document loaded during the
++  wait refuses the ref (`stale ref, run snapshot`) and no node of another document is read as the ref's. A frame
++  that has gone (Chrome answers `getFullAXTree` with no frame for an in-process frame's id, or no session for an
++  out-of-process one) is a stale ref too. The AX tree is read at the start, then again only once 9 × the last
++  read's time has passed, so past the first read the reads (TELLS B14) take at most about a tenth of the wait: a 12 s
++  wait on a 16 000-element page stalled it for 1.8 to 2.0 s, two reads of about 0.9 s. Timeout: exit 1,
++  `timeout: <ref> not <state> after <n> s; now: <role> "<name>" = "<value>" (<states>)` or
++  `timeout: "<substring>" not in the value of <ref> after <n> s; now: …`, `now: hidden` for a hidden node. Calls:
++  `Accessibility.getFullAXTree` (as `snapshot`), isolated-world reads (`check_ref`), and `DOM.resolveNode` with
++  `Runtime.callFunctionOn` only for a node missing from the tree: no new CDP method.
+ - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
+   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
+   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
+diff --git a/README.md b/README.md
+index f7ffa813..a767efe4 100644
+--- a/README.md
++++ b/README.md
+@@ -133,7 +133,7 @@ says so instead of working around it. Open work is tracked in
+ 
+ | | |
+ |---|---|
+-| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text\|--gone\|--url "<s>" [--timeout S]` (until the text shows, until it has gone, until the url contains it) |
++| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `tabs` (this task's tabs, the current one marked), `wait --text\|--gone\|--url "<s>" [--timeout S]` (until the text shows, until it has gone, until the url contains it), `wait --ref eN --state <state>\|--value "<s>" [--timeout S]` (until the element is enabled, disabled, expanded, collapsed, checked or unchecked, or its value contains the text) |
+ | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `forward` (the page a `back` left), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
+ | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
+ | environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 1fa5c09a..48e8be83 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -44,7 +44,8 @@ output before the next one.
+    filter, a `#section`) keeps them. Take a new snapshot after every navigation.
+ 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
+    use `abx wait --text "<something you expect>"` before the snapshot. While the page shows a "Searching…" or
+-   "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone.
++   "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone. When the button you want shows
++   `(disabled)` until the page enables it, run `abx wait --ref <eN> --state enabled` before you click it.
+    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
+    page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
+    A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.
+@@ -278,7 +279,18 @@ Observe (never paced):
+   names it: `error: timeout: "Searching…" still on the page after 15 s` (exit 1).
+ - `abx wait --url "<substring>" [--timeout S]` — wait until the tab's url, as `url=` prints it, contains the
+   substring, also when a script changes only the address (a sort or a filter). On a timeout the error names the url
+-  the tab still has (exit 1). `wait` takes exactly one of `--text`, `--gone` and `--url`.
++  the tab still has (exit 1).
++- `abx wait --ref <eN> --state <state> [--timeout S]` — wait until that element is in the state, as `snapshot`
++  reads it: `enabled`, `disabled`, `expanded`, `collapsed`, `checked` or `unchecked`. Use it for a "Continue" button
++  that stays `(disabled)` for a while, or a section that expands a moment after its click. `enabled` means its line
++  no longer says `disabled`. `collapsed` and `unchecked` hold only for an element the page marks as able to expand
++  or be checked, so a plain button is never either. `abx wait --ref <eN> --value "<substring>"` waits until a field's
++  value (the `= "…"` part of its line) contains the substring, matched as `--text` matches it. The ref is refused as
++  an act refuses it (`error: stale ref, run snapshot`), also when the page loads another document during the wait.
++  On a timeout the error names the state the element is in (exit 1):
++  `error: timeout: e12 not enabled after 15 s; now: button "Continue" (disabled)`, or `now: hidden` while the page
++  hides it. `wait` takes exactly one of `--text`, `--gone`, `--url`, `--state` and `--value`; `--state` and
++  `--value` need `--ref`.
+ 
+ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
+@@ -296,7 +308,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
+   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
+   disabled button or field takes no click until the page enables it, often once the form is complete: look for an
+-  empty `(required)` or an `(invalid)` field rather than retrying);
++  empty `(required)` or an `(invalid)` field rather than retrying; `abx wait --ref eN --state enabled` waits for the
++  page to enable it);
+   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead;
+   `(scrolled out of its container)` when a box around it that clips and does not scroll shows none of it (a
+   carousel that moves only by its arrows, a collapsed panel): use that box's own arrows or open the panel, then

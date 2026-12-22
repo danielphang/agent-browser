@@ -439,9 +439,32 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   `timeout: "<substring>" still on the page after <n> s`. `wait --url "<substring>"` polls `Tab.location`'s url (the
   `url=` line's, so `history.pushState` counts and Chrome's error page counts as the url it failed to load) every
   0.3 s with no retry, so a page between documents ends no wait. Timeout: exit 1,
-  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone` and `--url`
-  (argparse, exit 2); the parsed args hold only the one given, so a wait's action-log row has no null `url` beside
-  the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
+  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone`, `--url`, `--state`
+  and `--value` (argparse, exit 2); `--state` and `--value` take `--ref`, and `--ref` takes one of them (checked in
+  `main` after parsing, exit 2); the parsed args hold only the options given, so a wait's action-log row has no null
+  `url` beside the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
+  `wait --ref <ref> --state <state>` (#349) polls the ref's AX node until it is in the state, `wait --ref <ref>
+  --value "<substring>"` until its AX value contains the substring (each whitespace run of the substring one space,
+  as `--text` matches). A state is one AX property and the values that count (`page.WAIT_STATES`): `disabled`,
+  `expanded` and `checked` as `snapshot` prints them; `enabled` is `disabled` absent or false; `collapsed` and
+  `unchecked` need `expanded` false or `checked` "false", so a node with no such property (a plain button) is neither,
+  and a mixed checkbox is neither checked nor unchecked. `Tab.ax_node` reads the ref's frame's AX tree and takes the
+  node with the ref's backend id; a node that is missing or ignored (display:none, aria-hidden) is hidden, in no
+  state, when `isConnected` still holds for it in the abx world, and a stale ref when it does not. The ref is checked
+  as an act checks it (`check_ref`) before the wait and on each poll after the read, so a document loaded during the
+  wait refuses the ref (`stale ref, run snapshot`) and no node of another document is read as the ref's. A frame
+  that has gone (Chrome answers `getFullAXTree` with no frame for an in-process frame's id, or no session for an
+  out-of-process one) is a stale ref too. The AX tree is read at the start, then again only once 9 × the last
+  read's time has passed. A read that would be the last before the timeout comes at the timeout instead, so the wait
+  sees a change that comes just before the timeout, and the timeout names the state the node is in then. Past the
+  first read, the reads (TELLS B14) take at most about a tenth of a wait that lasts ten reads or more; a shorter
+  wait reads the tree at its start and at its timeout. A 12 s wait on a 16 000-element page stalled it for 1.6 to
+  2.1 s: two reads of 0.76 to 0.93 s, at its start and at its timeout, and in 2 of 3 trials a third gap of 0.26 to
+  0.36 s between them. Timeout: exit 1,
+  `timeout: <ref> not <state> after <n> s; now: <role> "<name>" = "<value>" (<states>)` or
+  `timeout: "<substring>" not in the value of <ref> after <n> s; now: …`, `now: hidden` for a hidden node. Calls:
+  `Accessibility.getFullAXTree` (as `snapshot`), isolated-world reads (`check_ref`), and `DOM.resolveNode` with
+  `Runtime.callFunctionOn` only for a node missing from the tree: no new CDP method.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =

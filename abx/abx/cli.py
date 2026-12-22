@@ -16,8 +16,9 @@ from urllib.parse import urlsplit
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS, NO_TEXT_JS, SELECT_JS,
-                   SELECTED_JS, TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url,
-                   format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+                   SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES, Crashed, Loading, NotClickable, Tab, TabClosed, _url,
+                   format_snapshot, has_value, iframe_line, in_state, modal_ids, node_line, pick_option,
+                   type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -158,12 +159,15 @@ def parser():
     s.add_argument("files", nargs="+", type=file_arg, metavar="file")
     sub.add_parser("back", help="go back one page", parents=[act])
     sub.add_parser("forward", help="go forward one page (undo a back)", parents=[act])
-    s = sub.add_parser("wait", help="wait until the page text contains a string, or no longer does, or the url does",
-                       argument_default=argparse.SUPPRESS)
+    s = sub.add_parser("wait", help="wait until the page text contains a string, or no longer does, or the url does, "
+                                    "or a ref is in a state", argument_default=argparse.SUPPRESS)
     until = s.add_mutually_exclusive_group(required=True)
     until.add_argument("--text", help="until the page or a frame shows TEXT")
     until.add_argument("--gone", metavar="TEXT", help="until neither the page nor any frame shows TEXT")
     until.add_argument("--url", metavar="TEXT", help="until the tab's url contains TEXT")
+    until.add_argument("--state", choices=WAIT_STATES, help="until the --ref node is in STATE, as snapshot reads it")
+    until.add_argument("--value", metavar="TEXT", help="until the --ref node's value contains TEXT")
+    s.add_argument("--ref", type=ref_arg, help="the snapshot ref --state or --value waits on (e12; f2e5 in an iframe)")
     s.add_argument("--timeout", type=float, default=15)
     return p
 
@@ -565,7 +569,7 @@ class Run:
         except NotClickable as e:
             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
         except CDPError as e:  # node gone, or its frame (no frame / no target with that id)
-            if re.search(r"resolveNode|createIsolatedWorld|attachToTarget", str(e)):
+            if re.search(r"resolveNode|createIsolatedWorld|attachToTarget|getFullAXTree", str(e)):
                 raise Fail("stale ref, run snapshot")
             raise
 
@@ -688,14 +692,34 @@ class Run:
         be read (between two documents, or held while a slow site's page is on its way: each read then takes the whole
         call timeout, #235) ends no wait, has no frames to read, nor a screenshot to take if the wait times out there.
         A listed frame that cannot be read ends no wait either. Only the option given is in `args`, so the action
-        log's row of a wait has no null `url` beside the url `open` rows give."""
-        text, gone, url = (getattr(self.args, k, None) for k in ("text", "gone", "url"))
-        want, current = gone is None, ""
+        log's row of a wait has no null `url` beside the url `open` rows give.
+        `--ref` with `--state` or `--value` (#349): until the ref's AX node is in the state (`page.in_state`) or its
+        value has the string (`page.has_value`), as `snapshot` reads them. The ref is checked as an act checks it,
+        before the wait and on each poll after the read, so a load during the wait makes it stale and no other
+        document's node is taken for it. The AX tree is read at the start, then again only once 9 × the last read's
+        time has passed, so the reads (TELLS B14) take at most about a tenth of the wait past the first. A read that
+        would be the last before the timeout comes at the timeout instead, so a change just before it is seen and the
+        timeout names the node's state then. A node the page hides is in no state; one that has left its document, or
+        whose frame has gone, is a stale ref."""
+        text, gone, url, ref, state, value = (getattr(self.args, k, None)
+                                              for k in ("text", "gone", "url", "ref", "state", "value"))
+        want, current, node = gone is None, "", None
         has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
                f".includes({json.dumps(text if want else gone)}.replace(/\\s+/g, ' '))")
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
+        if ref is not None:
+            await self.check_ref()
+            tab = await self.ref_tab(ref)
         while True:
-            if url is not None:
+            if ref is not None:
+                if time.monotonic() >= relist:
+                    start = time.monotonic()
+                    node = await self.on_ref(tab.ax_node(ref.node))
+                    took = time.monotonic() - start
+                    relist = start + 10 * took if start + 20 * took <= end else end
+                await self.check_ref()
+                found = node is not None and (in_state(node, state) if state else has_value(node, value))
+            elif url is not None:
                 current = (await self.tab.location(0))[0]
                 found = url in current if current else None
             elif (found := await self.tab.read(has, None, 0)) is False:
@@ -708,8 +732,10 @@ class Run:
                 break
             if time.monotonic() > end:
                 why = (f'"{url}" not in the url {current or "?"}' if url is not None else
+                       f"{ref} not {state}" if state else f'"{value}" not in the value of {ref}' if ref is not None else
                        f"text {text!r} not on the page" if want else f'"{gone}" still on the page')
-                raise Fail(f"timeout: {why} after {self.args.timeout:g} s", shot=found is not None)
+                now = f"; now: {node_line(node) if node else 'hidden'}" if ref is not None else ""
+                raise Fail(f"timeout: {why} after {self.args.timeout:g} s{now}", shot=found is not None)
             await asyncio.sleep(0.3)
         self.url, title = await self.tab.location()
         self.lines.append(f"url={self.url} title={title}")
@@ -973,7 +999,10 @@ def log_row(run, line1, t0):
 
 
 def main(argv=None):
-    args = parser().parse_args(argv)
+    p = parser()
+    args = p.parse_args(argv)
+    if args.command == "wait" and hasattr(args, "ref") != (hasattr(args, "state") or hasattr(args, "value")):
+        p.error("wait: --ref goes with --state or --value, and each of those with --ref")
     if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
         print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
         sys.exit(1)

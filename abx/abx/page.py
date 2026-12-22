@@ -411,6 +411,31 @@ def _extra(node, *more):
     return out + (f' ({", ".join(states)})' if states else "")
 
 
+WAIT_STATES = {"enabled": ("disabled", (None, False, "false")), "disabled": ("disabled", (True, "true")),
+               "expanded": ("expanded", (True, "true")), "collapsed": ("expanded", (False, "false")),
+               "checked": ("checked", (True, "true")), "unchecked": ("checked", (False, "false"))}
+
+
+def in_state(node, state):
+    """Whether AX `node` is in `state`, a WAIT_STATES key: its AX property has one of the values listed there (#349).
+    Disabled, expanded and checked are set as `snapshot` prints them; enabled is not disabled; collapsed and unchecked
+    need an expanded or checked state at all, so a plain button is neither, and a mixed checkbox is neither checked
+    nor unchecked."""
+    prop, values = WAIT_STATES[state]
+    return _props(node).get(prop) in values
+
+
+def has_value(node, text):
+    """Whether AX `node`'s whole value, whitespace collapsed as `snapshot` prints it, has `text`, each run of
+    whitespace in `text` one space, as `wait --text` matches (#349)."""
+    return re.sub(r"\s+", " ", text) in f" {_name(node, 'value')} "
+
+
+def node_line(node):
+    """`role "name" = "value" (states)`: AX `node`'s `snapshot` line without its indent and ref."""
+    return f'{node.get("role", {}).get("value", "")} "{_name(node)}"{_extra(node)}'
+
+
 def _drawn(rowcount, indexes):
     """The rows a grid's line names (#354), from its aria-rowcount (-1: the page does not know the total) and the
     aria-rowindex values in it: the indexes as runs, `rows 1, 64-92 of 500`, or `500 rows` when none is a number.
@@ -1249,6 +1274,16 @@ class Tab:
                 flight = min(flight, 600)
             await asyncio.sleep(flight / 1000)
         return False
+
+    async def ax_node(self, backend_id):
+        """The node's AX node as `snapshot` lists it; None while the page hides it (no AX node, or an ignored one:
+        display:none, aria-hidden). NotClickable("detached") once the node has left its document (#349)."""
+        node = next((n for n in await self.ax_tree() if n.get("backendDOMNodeId") == backend_id), None)
+        if node and _rendered(node):
+            return node
+        if not await self.call(backend_id, "function () { return this.isConnected; }"):
+            raise NotClickable("detached")
+        return None
 
     async def expanded(self, backend_id):
         """Whether the node's popup (a <select>'s menu) is open, per the accessibility tree."""

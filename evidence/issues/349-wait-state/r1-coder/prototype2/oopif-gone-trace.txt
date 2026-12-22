@@ -1,0 +1,118 @@
+# tracewait.py
+{ 5.63 7.01 5.80 }
+ok
+url=http://127.0.0.1:8782/frames.html?tag=trace title=Frames
+ok
+http://127.0.0.1:8782/frames.html?tag=trace · Frames
+- heading "Frames" [e9]
+- button "Top button" [e11]
+- iframe "Same-origin frame" -> http://127.0.0.1:8782/frame.html?name=same
+  - button "same frame button" [f1e13]
+  - textbox "same frame field" [f1e7]
+  - StaticText "not clicked" [f1e17]
+  - StaticText "nothing typed" [f1e19]
+- iframe "Cross-site frame" -> http://localhost:8782/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://127.0.0.1:8782/frame.html?name=pres
+  - button "pres frame button" [f3e22]
+  - textbox "pres frame field" [f3e6]
+  - StaticText "not clicked" [f3e26]
+  - StaticText "nothing typed" [f3e28]
+ref=f2e3
+  0.05 +    1ms Target.getTargets  'None' -> ok
+  0.05 +    0ms Target.attachToTarget  "{'targetId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'flatten': " -> ok
+  0.05 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.05 +    0ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  0.05 +    1ms Target.attachToTarget  "{'targetId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'flatten': " -> ok
+  0.05 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.05 +    1ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  0.05 +    1ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  0.05 +    0ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.05 +    0ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  0.06 +    0ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.1', 'functionDeclaratio" -> ok
+  0.06 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.06 +    0ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  0.06 +    0ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.1', 'functionDeclaration" -> ok
+  0.06 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.06 +    0ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  0.06 +    0ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.06 +    0ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  0.36 +    4ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  0.36 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.36 +    1ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  0.37 +    1ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.2', 'functionDeclaratio" -> ok
+  0.37 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.37 +    1ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  0.37 +    1ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.2', 'functionDeclaration" -> ok
+  0.37 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.37 +    0ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  0.37 +    0ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.37 +    1ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  0.67 +    4ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  0.68 +    6ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.68 +    2ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  0.68 +    1ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.3', 'functionDeclaratio" -> ok
+  0.69 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.69 +    0ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  0.69 +    1ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.3', 'functionDeclaration" -> ok
+  0.69 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  0.69 +    0ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  0.69 +    0ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.69 +    0ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  0.99 +    2ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  0.99 +    2ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  0.99 +    1ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  0.99 +    1ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.4', 'functionDeclaratio" -> ok
+  0.99 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.00 +    0ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  1.00 +    0ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.4', 'functionDeclaration" -> ok
+  1.00 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.00 +    0ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  1.00 +    0ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.00 +    0ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  1.30 +    3ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  1.30 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.30 +    1ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  1.30 +    1ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.5', 'functionDeclaratio" -> ok
+  1.31 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.31 +    1ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  1.31 +    2ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.5', 'functionDeclaration" -> ok
+  1.31 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.31 +    1ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  1.31 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.32 +    1ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  1.62 +    3ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  1.62 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.62 +    1ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  1.62 +    1ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.6', 'functionDeclaratio" -> ok
+  1.62 +    2ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.63 +    1ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  1.63 +    1ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.6', 'functionDeclaration" -> ok
+  1.63 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.63 +    1ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  1.63 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.63 +    1ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  1.94 +    3ms Accessibility.getFullAXTree 4C81BE '{}' -> ok
+  1.94 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.94 +    1ms DOM.resolveNode 4C81BE "{'backendNodeId': 3, 'executionContextId': 6}" -> ok
+  1.94 +    1ms Runtime.callFunctionOn 4C81BE "{'objectId': '-4547322303837825389.6.7', 'functionDeclaratio" -> ok
+  1.94 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.94 +    1ms DOM.resolveNode E81FE6 "{'backendNodeId': 21, 'executionContextId': 4}" -> ok
+  1.94 +    0ms Runtime.callFunctionOn E81FE6 "{'objectId': '1862783133968940095.4.7', 'functionDeclaration" -> ok
+  1.94 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  1.94 +    1ms Runtime.evaluate E81FE6 '[performance.timeOrigin, (performance.ge' -> ok
+  1.95 +    1ms Page.createIsolatedWorld 4C81BE "{'frameId': 'B4992ECBB0668A8A1FA9FCAF6DB37BFA', 'worldName':" -> ok
+  1.95 +    0ms Runtime.evaluate 4C81BE '[performance.timeOrigin, (performance.ge' -> ok
+  2.08 EXPERIMENT removed #cross
+  2.25 +    0ms Accessibility.getFullAXTree 4C81BE '{}' -> CDPError: Accessibility.getFullAXTree: Session with given id not found.
+  2.25 +    1ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  2.25 +    1ms Runtime.evaluate E81FE6 '[location.href, document.title]' -> ok
+  2.25 +    1ms Page.getLayoutMetrics E81FE6 'None' -> ok
+  2.25 +    0ms Page.createIsolatedWorld E81FE6 "{'frameId': 'CC57E49EB07F92BAF9A0086874A0FDF0', 'worldName':" -> ok
+  2.25 +    0ms Runtime.evaluate E81FE6 'devicePixelRatio' -> ok
+  2.25 +   58ms Page.captureScreenshot E81FE6 "{'format': 'png', 'clip': {'x': 0, 'y': 0, 'width': 1200, 'h" -> ok
+  2.31 exit 1: ['error: stale ref, run snapshot', 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/349/lag/home/runs/2026-12-22/085340-wait.png']
+[exit 0]
