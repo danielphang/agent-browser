@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><title>Verifier frame</title>
+<style>
+body{margin:8px;font-family:-apple-system,sans-serif}
+.card{display:block;width:200px;height:30px;line-height:30px;margin:4px 0;padding:0 8px;border:1px solid #999;
+  user-select:none;touch-action:none}
+</style>
+<body>
+<span class=card id=pad>Frame pad</span>
+<span class=card id=fdrag draggable=true>Frame draggable</span>
+<a id=flink href="vframe.html?f=nav">Frame link</a>
+<script>
+const F = new URLSearchParams(location.search).get('f');
+const KEEP = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'dragstart'];
+for (const t of KEEP)
+  addEventListener(t, ev => {
+    if (t === 'pointermove' && !ev.buttons) return;
+    parent.postMessage({vlog: [{f: F, t, id: ev.target.id || ev.target.nodeName, tr: ev.isTrusted, buttons: ev.buttons,
+                                pressure: ev.pressure, x: ev.clientX, y: ev.clientY}]}, '*');
+  }, true);
+</script>
+</body>

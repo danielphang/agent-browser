@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><title>Verifier drag cases</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif}
+.card{display:block;width:220px;height:36px;line-height:36px;margin:6px 0;padding:0 10px;border:1px solid #999;
+  background:#fff;user-select:none;touch-action:none}
+#target2{position:absolute;left:600px;top:40px}
+#banner{position:fixed;left:560px;top:20px;width:320px;height:90px;background:#fee;border:1px solid #c66}
+#clip{position:absolute;left:600px;top:200px;width:260px;height:60px;overflow:auto;border:1px solid #333}
+#clip .card{margin:4px}
+#below{position:absolute;left:600px;top:262px;width:260px;height:80px;background:#eef}
+#para{width:300px}
+iframe{width:300px;height:150px;border:1px solid #333}
+</style>
+<body>
+<span class=card id=src1>Card one</span>
+<span class=card id=dst1>Card two</span>
+<span class=card id=upper draggable="TRUE">Upper card</span>
+<div draggable=true id=anc style="width:240px;padding:4px;border:1px dashed #999"><span class=card id=inner draggable=false>Inner handle</span></div>
+<span class=card id=target2>Covered target</span>
+<div id=banner>Cookie banner</div>
+<div id=clip><span class=card id=c1>Clip one</span><span class=card id=c2>Clip two</span><span class=card id=c3>Clip three</span></div>
+<div id=below>Below the box</div>
+<p id=para>Some plain selectable text that a drag selects, a paragraph with nothing special about it at all.</p>
+<iframe id=same src="vframe.html?f=same"></iframe>
+<iframe id=cross></iframe>
+<script>
+document.getElementById('cross').src = location.href.replace('127.0.0.1', 'localhost').replace(/vdrag\.html.*/, 'vframe.html?f=cross');
+window.LOG = [];
+const KEEP = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mousemove', 'mouseup', 'click',
+              'dragstart', 'selectstart'];
+for (const t of KEEP)
+  addEventListener(t, ev => {
+    if ((t === 'pointermove' || t === 'mousemove') && !ev.buttons) return;
+    if (LOG.length > 3000) return;
+    LOG.push({f: 'top', t, id: ev.target.id || ev.target.nodeName, tr: ev.isTrusted, button: ev.button, buttons: ev.buttons,
+              pressure: ev.pressure, w: ev.width, h: ev.height, pt: ev.pointerType, prim: ev.isPrimary,
+              mx: ev.movementX, my: ev.movementY, x: ev.clientX, y: ev.clientY, detail: ev.detail,
+              ts: Math.round(ev.timeStamp)});
+  }, true);
+addEventListener('message', ev => { if (ev.data && ev.data.vlog) LOG.push(...ev.data.vlog); });
+window.DRAGSTYLE = Object.fromEntries([...document.querySelectorAll('[id]')].map(e => [e.id, getComputedStyle(e).webkitUserDrag]));
+</script>
+</body>
