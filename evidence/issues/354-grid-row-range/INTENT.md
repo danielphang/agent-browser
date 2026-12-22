@@ -19,5 +19,5 @@ prints as on main. No new CDP method.
 - `skills/browser/SKILL.md` says what the range means and how to read the rest (hover the grid, then scroll).
 
 **Plan.** Issue mode, tier small: snapshot formatting in `abx/abx/page.py`, one read in `cli.py` on the read path
-#353 added (`Runtime.evaluate` in the abx world, then `DOM.describeNode`). Tests first, then the change. Lane A
-ports (CDP 9335, 9340-9349; web 8771-8799).
+the sort state uses (#353): `Runtime.evaluate` in the abx world, then `DOM.describeNode`. Tests first, then the
+change. Lane A ports (CDP 9335, 9340-9349; web 8771-8799).

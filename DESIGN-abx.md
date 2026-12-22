@@ -154,6 +154,13 @@ Observe (never paced):
   `aria-sort` (open shadow roots included), and one `DOM.describeNode` of that node reads their values. The state
   goes on the header's line, or, when the header is not listed, on the first line listed inside it (its sort
   button, or its text). Headers inside iframes show none.
+  A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` is listed, also without `--all`, its
+  contents one level under it, and its states end in the rows it has drawn (#354): the `aria-rowindex` values in it
+  as runs, out of its count, `rows 1, 64-92 of 500` (`of unknown` for -1; `500 rows` when no index is a number).
+  Chrome's AX tree reports neither attribute. When the AX tree has a grid, treegrid or table, the same script,
+  asked for `aria-rowcount`, returns the node that holds every such element, and one `DOM.describeNode` of it reads
+  each count and the row indexes below it. A count that is no whole number from -1 up prints nothing. Grids inside
+  iframes show none. `text` is unchanged.
   An editing host with no control role (AX `editable` and `focusable` both set: a role-less contenteditable, Quill's
   editor, a TinyMCE/CKEditor 4 iframe's `<body>`, a designMode document's body; not the document itself) is listed as
   `textbox`, with its text as the value (#286). Something focusable inside an editor (a tabindex child) has both set

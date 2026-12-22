@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, HEADERS, NO_TEXT_JS, SELECT_JS, SELECTED_JS,
-                   TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot,
-                   iframe_line, modal_ids, pick_option, type_ahead_target)
+from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS, NO_TEXT_JS, SELECT_JS,
+                   SELECTED_JS, TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url,
+                   format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -633,9 +633,11 @@ class Run:
         if frames:
             self.state["snapshot"]["frames"] = frames
         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
-        sorts = await self.tab.sorts() if any(n.get("role", {}).get("value") in HEADERS for n in nodes) else {}
+        roles = {n.get("role", {}).get("value") for n in nodes}
+        sorts = await self.tab.sorts() if roles & HEADERS else {}
+        rows = await self.tab.rows() if roles & GRIDS else {}
         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
-                                         find=self.args.find, on_screen=shown, frames=trees, sorts=sorts))
+                                         find=self.args.find, on_screen=shown, frames=trees, sorts=sorts, rows=rows))
         await self.check_challenge([tab for _, tab in tabs])
 
     async def cmd_text(self):

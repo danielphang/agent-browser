@@ -115,7 +115,9 @@ Common page patterns:
   again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
   a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
   This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
-  stops changing there, say the list may be incomplete.
+  stops changing there, say the list may be incomplete. A `grid` or `table` line ending in `(rows 1-30 of 500)` has
+  drawn only those rows: `abx hover` one of its cells, `abx scroll down`, then `snapshot` (or `text`) again, and
+  repeat until the range reaches the last row.
 - **Settings with a Save button:** `snapshot` marks a `switch` line `(checked)` when the switch is on. Click the
   switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
   `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
@@ -219,6 +221,11 @@ Observe (never paced):
   with no sort state is unsorted, or the page does not mark it; headers inside an iframe never show one.
   Use this to verify what `type` left in a field, whether a click ticked a box or menu option, opened a section,
   or sorted a column.
+  A grid or table that gives its row count (`aria-rowcount`) gets a line of its own, also without `--all`, with the
+  rows it has drawn and its total after its states: `- grid "Players" (rows 1-30 of 500) [e12]`. A long grid may
+  draw only the rows in view, so its other rows are in neither `snapshot` nor `text`. After a scroll it may show
+  `(rows 1, 64-92 of 500)`: its header row and the rows now in view. `of unknown` means the page does not know the
+  total, and `(500 rows)` alone means its rows carry no row numbers. Grids inside an iframe never show a range.
   A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
   fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
   ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
