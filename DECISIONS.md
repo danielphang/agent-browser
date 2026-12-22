@@ -4998,3 +4998,23 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/351-forward/gates.txt`, `r1-verifier/verdict.json`, `r1-review/verdict.json`,
   `rebased-tests.txt`.
 - **Undo.** Reopen #351, or work #439.
+
+## #353: where the sort state prints, and how abx reads `aria-sort` (2026-12-21, burn-down loop 5, r1 coder)
+- **What.** (1) The default snapshot lists a `columnheader` or `rowheader` only with `--all`, so a sorted header
+  gives `sorted <value>` to the first line listed inside it: its sort button, or its text when it has no button.
+  Later lines in the header get nothing. (2) The read is one script in the abx isolated world (`SORTED_JS`), which
+  returns the deepest node that holds every element with `aria-sort`, then one `DOM.describeNode` of that node (depth
+  -1, pierce), which gives each value with its backend id. It runs only when the AX tree has a column or row header.
+  (3) Only the page's own headers count: headers inside iframes print as on main. (4) Only the values `ascending`,
+  `descending` and `other`, in lower case, print; `none`, other spellings, and `aria-sort` on any other role print
+  nothing.
+- **Why.** (1) The issue asks for the state on the line the default snapshot shows for the header. (2) A script
+  cannot return backend ids, and the snapshot matches AX nodes by them; both CDP methods are on the allowlist. On
+  table.html a snapshot makes one more isolated-world call and one `DOM.describeNode` than main (9 calls on main, 12
+  on the branch); slider.html, with no header, makes 9 on both. The describe answer was 4.3 KB on table.html, 0.5 KB
+  for one sorted header in a shadow root, and 38.8 KB when sorted headers sit in two tables whose nearest common
+  ancestor is the body. (3) Each frame would need its own read, and the issue's proof is on the page. (4) Chrome's AX
+  node for a sorted header carries no sort property, so abx reads the attribute as the page wrote it.
+- **Evidence.** `evidence/issues/353-table-sort-state/r1-coder/calls-main.txt`, `calls-branch.txt`, `capture.txt`.
+- **Undo.** (1) to (4): revert the PR. (3) alone: call `Tab.sorts` for each listed frame's Tab and key the result by
+  frame.

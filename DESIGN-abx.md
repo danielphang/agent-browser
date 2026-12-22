@@ -148,7 +148,12 @@ Observe (never paced):
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/required/invalid/
   focused that are set (#105; tristate "mixed" prints as `mixed`; Chrome sends aria-invalid "spelling" and "grammar" as
   `invalid` "true", so they print `invalid` too; #274: a submit Chrome's form check refuses leaves the url and shows
-  only in `required` and `invalid`).
+  only in `required` and `invalid`). Then `sorted <value>` for a column or row header of the page whose `aria-sort`
+  is `ascending`, `descending` or `other`, which Chrome's AX tree does not report (#353). When the AX tree has a
+  column or row header, one script in the abx isolated world returns the deepest node that holds every element with
+  `aria-sort` (open shadow roots included), and one `DOM.describeNode` of that node reads their values. The state
+  goes on the header's line, or, when the header is not listed, on the first line listed inside it (its sort
+  button, or its text). Headers inside iframes show none.
   An editing host with no control role (AX `editable` and `focusable` both set: a role-less contenteditable, Quill's
   editor, a TinyMCE/CKEditor 4 iframe's `<body>`, a designMode document's body; not the document itself) is listed as
   `textbox`, with its text as the value (#286). Something focusable inside an editor (a tabindex child) has both set

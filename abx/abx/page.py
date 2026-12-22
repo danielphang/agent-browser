@@ -79,6 +79,17 @@ FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProper
       ? f.contentWindow
       : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
   .map(f => f.contentDocument ? 1 : 0).join('')"""
+# The deepest node in one document that holds every element with aria-sort, in it or an open shadow root (a shadow
+# root's host holds it), or undefined when there is none (#353). DOM.describeNode of that node reads their values.
+SORTED_JS = """(() => {
+  const up = n => n.parentNode || n.host;
+  const holds = (top, n) => { for (; n; n = up(n)) if (n === top) return true; return false; };
+  const all = (function sorted(root) {
+    return [...root.querySelectorAll('[aria-sort]'),
+      ...[...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? sorted(e.shadowRoot) : [])];
+  })(document);
+  return all.reduce((top, e) => { while (!holds(top, e)) top = up(top); return top; }, all[0]);
+})()"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
@@ -324,14 +335,21 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
+def _attrs(node, name):
+    """(backend id, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode
+    tree, shadow roots included, in order."""
+    attrs = node.get("attributes", [])
+    if (value := dict(zip(attrs[::2], attrs[1::2])).get(name)) is not None:
+        yield node["backendNodeId"], value
+    for child in node.get("shadowRoots", []) + node.get("children", []):
+        yield from _attrs(child, name)
+
+
 def _parts(node, name, value):
     """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
     roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
     for child in node.get("shadowRoots", []) + node.get("children", []):
-        attrs = child.get("attributes", [])
-        if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
-            yield child["backendNodeId"]
-        yield from _parts(child, name, value)
+        yield from (b for b, v in _attrs(child, name) if v == value)
 
 
 def _overlap(box, within):
@@ -365,20 +383,24 @@ def iframe_line(node, sub):
 STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
           "focused")  # in this order, when set
 VALUE_CUT = 100
+HEADERS = {"columnheader", "rowheader"}
+SORTS = ("ascending", "descending", "other")  # the aria-sort values that print, as `sorted <value>` (#353)
 
 
 def _props(node):
     return {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
 
 
-def _extra(node):
+def _extra(node, sort=None):
     """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at VALUE_CUT chars; Chrome
-    masks passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
+    masks passwords) and the states that are set, then `sort`. Checked/pressed are tristate strings: "mixed" prints as
+    itself."""
     out = ""
     if value := _name(node, "value"):
         out = f' = "{value[:VALUE_CUT]}…"' if len(value) > VALUE_CUT else f' = "{value}"'
     props = _props(node)
     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
+    states += [sort] if sort else []
     return out + (f' ({", ".join(states)})' if states else "")
 
 
@@ -485,17 +507,23 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
     return f'{role(box)} "{name if len(name) <= 60 else name[:59] + "…"}"', close
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None):
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
+                    sorts=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
     With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
-    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
-    frames = frames or {}
+    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
+    `sorts` = {backend id: aria-sort} of the page's elements (`Tab.sorts`). A column or row header of the page whose
+    value is one of SORTS adds `sorted <value>` to the states of its own line, or, when it is not listed, of the first
+    line listed inside it (#353)."""
+    frames, sorts = frames or {}, sorts or {}
     moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
+    sort = None  # a sorted header's state, until a line carries it
 
     def walk(key, by_id, nid, depth, inside, out):
+        nonlocal sort
         node = by_id.get(nid)
         if node is None:
             return
@@ -513,17 +541,23 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         modal = _rendered(node) and _modal(node)
         if modal and key == 0 and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
             out, depth = moved, 0
+        sorted_header = key == 0 and role in HEADERS and sorts.get(node.get("backendDOMNodeId")) in SORTS
+        if sorted_header:
+            sort = f'sorted {sorts[node["backendDOMNodeId"]]}'
         control = role in INTERACTIVE or role == "heading"
         keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
             name and (all_nodes or role == "StaticText") and not (role == "StaticText" and _repeats(name, inside)))))
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
-            line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
+            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, sort)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
+            sort = None
         for c in node.get("childIds", []):
             walk(key, by_id, c, depth + int(keep), node if keep and control else inside, out)
+        if sorted_header:
+            sort = None
 
     if nodes:
         walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, rows)
@@ -696,6 +730,16 @@ class Tab:
                 if "frameId" in node:
                     owners[node["backendNodeId"]] = node["frameId"]
         return owners
+
+    async def sorts(self):
+        """{backend id: aria-sort} of the elements in this document that set aria-sort, open shadow roots included, for
+        `format_snapshot` (#353): one isolated-world call finds the node that holds them all (SORTED_JS), and one
+        DOM.describeNode of it reads their values. Chrome's AX tree has no sort state."""
+        top = (await self._world("Runtime.evaluate", {"expression": SORTED_JS}, "contextId"))["result"]
+        if "objectId" not in top:
+            return {}
+        node = await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True})
+        return dict(_attrs(node["node"], "aria-sort"))
 
     async def read(self, expr, default, wait=5.0):
         """eval that rides out navigations (context destroyed / no frame, or held until the new page commits: Loading):
