@@ -774,6 +774,13 @@ ALL_CHECKS = [
     "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
     "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
     "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
+    "forward: open hist-a.html, click to hist-b.html, click to hist-c.html, `back`, `forward`: `back` prints url= of "
+    "hist-b, `forward` exits 0 with url= of hist-c, and hist-c then shows navigation type `back_forward`, 3 of 3 fresh "
+    "runs (#351)",
+    "forward: at the newest entry (hist-c) `forward` exits 1 `error: no next page in this tab`, Chrome requests no "
+    "page, the probe counts no input on hist-c, and the tab still shows hist-c (#351)",
+    "forward: on leaveguard.html after a click on it, with page2.html after it in the tab's history, `forward` exits 3 "
+    "with the \"Leave site?\" hand-off and no `ok`, and the next snapshot still reads leaveguard.html (#351)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1014,6 +1021,62 @@ def check_leave_site_stays():
               f"exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}", "#284")
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((RUN / "home-ls" / "agents" / "ls.json").read_text())["targetId"]
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
+def check_forward():
+    """#351: `forward` loads the next page in the tab's history, as Cmd+] does. hist-a.html links to hist-b.html, which
+    links to hist-c.html; each shows its navigation entry's type, which a history step reads `back_forward` and a
+    fresh load `navigate`. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    env = dict(ENV, ABX_AGENT="fw", ABX_HOME=str(RUN / "home-fw"))
+    runs = []
+    for i in range(3):
+        tag = f"fw{i}"
+        o = abx("open", f"{BASE}/hist-a.html?tag={tag}", env=env)
+        s = abx("snapshot", env=env)
+        c1 = abx("click", ref(s.out, "link", "Next: History B") or "e0", env=env)
+        s2 = abx("snapshot", env=env)
+        c2 = abx("click", ref(s2.out, "link", "Next: History C") or "e0", env=env)
+        b = abx("back", env=env)
+        f = abx("forward", env=env)
+        t = abx("text", env=env)
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c1, s2, c2, b, f, t)],
+                     "back": f"url={BASE}/hist-b.html?tag={tag} title=History B" in b.out,
+                     "forward": f.out.strip().splitlines()[-1:],
+                     "nav": re.findall(r"navigation type: .*", t.out)})
+    check(ALL_CHECKS[291], all(r["exits"] == [0] * 8 and r["back"]
+                               and r["forward"] == [f"url={BASE}/hist-c.html?tag={r['tag']} title=History C"]
+                               and r["nav"] == ["navigation type: back_forward"] for r in runs),
+          f"runs={runs}", "#351 forward")
+
+    gets = len(HDRLOG.read_text().splitlines())
+    before = page_line("/hist-c.html", "fw2") or {"inputs": None, "x": {}}
+    n = abx("forward", env=env)
+    time.sleep(1.5)  # the probe posts within 150 ms of an input
+    after = page_line("/hist-c.html", "fw2") or {"inputs": None, "x": {}}
+    t = abx("text", env=env)
+    counts = [[l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+              for l in (before, after)]
+    new_gets = HDRLOG.read_text().splitlines()[gets:]
+    check(ALL_CHECKS[292], n.code == 1 and n.line1 == "error: no next page in this tab" and new_gets == []
+          and counts[0][0] is not None and counts[0] == counts[1] and t.code == 0
+          and t.out.splitlines()[1:2] == ["History C"],
+          f"exit={n.code} out={n.out.strip()[:200]!r} new GETs={new_gets[:3]} [inputs, mousemoves, wheels, keys] "
+          f"before/after={counts} then text={t.out.splitlines()[1:2]}", "#351 forward at the newest entry")
+
+    abx("open", BASE + "/leaveguard.html", env=env)
+    abx("open", BASE + "/page2.html", env=env)
+    lb = abx("back", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: leaving now asks "Leave site?"
+    r = abx("forward", env=env)
+    on = abx("snapshot", env=env).out.splitlines()[1:2]
+    check(ALL_CHECKS[293], lb.code == 0 and r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
+          and on == [f"{BASE}/leaveguard.html · Leave guard"],
+          f"back exit={lb.code} forward exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}",
+          "#351 forward; #284")
+    with suppress(OSError, ValueError, KeyError):  # test cleanup only
+        tid = json.loads((RUN / "home-fw" / "agents" / "fw.json").read_text())["targetId"]
         DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
@@ -4182,6 +4245,8 @@ def run_checks():
     check_ordinary_title()
     # 12e "Leave site?" on back and open in the agent's own window (#284): own agent and ABX_HOME, after the log check
     check_leave_site_stays()
+    # 12e2 `forward` through history, at its newest entry, and on a page that asks "Leave site?" (#351): own agent
+    check_forward()
     # 12f a page Chrome shows again from its cache is no answer from the site (#285): own agent and ABX_HOME, pacing on
     check_cached_429()
     # 12g a crashed tab: `open` loads the URL in it again and other commands say it crashed; a JS alert the page left
