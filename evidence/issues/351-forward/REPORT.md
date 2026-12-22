@@ -29,7 +29,7 @@ No test line changed after the tests commit (1d33a87c), which adds lines only, a
 - The focus and frontmost checks did not run: the screen was locked (`com.apple.loginwindow`, `r1-verifier/screen-state.txt`), 23 NOT-EXERCISED lines in each integration run. The diff touches no launch or focus code.
 - Pacing on the next entry's site is proven only with the fake Chrome: abx never paces 127.0.0.1 or localhost (`abx/abx/pace.py`, `pace_skipped`).
 - The history read after the pacing wait is proven only with the fake Chrome; no integration check makes a page navigate during the wait.
-- A back/forward-cache restore going forward still counts as an answer from the site (#318). Check 291's `forward` loaded hist-c fresh every time. A second `forward` from about:blank restored hist-a and hist-b from the cache in 3 of 3 of the verifier's runs (`r1-verifier/proof-branch.txt`, SUMMARY), so abx can now reach #318 itself; that evidence is a comment on #318.
+- A back/forward-cache restore going forward still counts as an answer from the site (#318). Check 291's `forward` loaded hist-c fresh every time. After `back` to about:blank, two `forward`s ended on hist-b restored from the back/forward cache in 3 of 3 of the verifier's runs (`r1-verifier/proof-branch.txt`, SUMMARY), so abx can now reach #318 itself; that evidence is a comment on #318.
 
 ## Deferred
 
