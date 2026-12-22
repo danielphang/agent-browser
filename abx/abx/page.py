@@ -81,12 +81,16 @@ FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProper
   .map(f => f.contentDocument ? 1 : 0).join('')"""
 # The deepest node in one document that holds every element with aria-sort, in it or an open shadow root (a shadow
 # root's host holds it), or undefined when there is none (#353). DOM.describeNode of that node reads their values.
+# It reads parentNode and shadowRoot through the prototypes' getters. A <form> answers to its controls' names ahead of
+# its own properties: with a control named parentNode, form.parentNode is that control, and the climb never ends.
 SORTED_JS = """(() => {
-  const up = n => n.parentNode || n.host;
+  const {get: parent} = Object.getOwnPropertyDescriptor(Node.prototype, 'parentNode');
+  const {get: shadow} = Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot');
+  const up = n => parent.call(n) || (n instanceof ShadowRoot ? n.host : null);
   const holds = (top, n) => { for (; n; n = up(n)) if (n === top) return true; return false; };
   const all = (function sorted(root) {
     return [...root.querySelectorAll('[aria-sort]'),
-      ...[...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? sorted(e.shadowRoot) : [])];
+      ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(sorted)];
   })(document);
   return all.reduce((top, e) => { while (!holds(top, e)) top = up(top); return top; }, all[0]);
 })()"""

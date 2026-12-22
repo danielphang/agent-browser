@@ -5018,3 +5018,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/353-table-sort-state/r1-coder/calls-main.txt`, `calls-branch.txt`, `capture.txt`.
 - **Undo.** (1) to (4): revert the PR. (3) alone: call `Tab.sorts` for each listed frame's Tab and key the result by
   frame.
+
+## #353: the sort read climbs a form's real parent (2026-12-22, burn-down loop 5, rf1 coder)
+- **What.** (1) `SORTED_JS` reads `parentNode` and `shadowRoot` through the getters on `Node.prototype` and
+  `Element.prototype`, and keeps its climb to the deepest node that holds every element with `aria-sort`. (2)
+  `Tab.sorts` gets no `exceptionDetails` check (the r1 verifier's nit V353-2). (3) The new integration check 296 loads
+  table.html with `?sort=points`, so the page's own script sorts the table, and runs no `abx click`.
+- **Why.** (1) A `<form>` answers to its controls' names ahead of its own properties, in the abx world as in the page's.
+  With a control named `parentNode`, the climb never ended and the tab stayed hung; with two controls named
+  `shadowRoot`, the script threw and the snapshot failed. The getters keep the read as the r1 entry above describes it:
+  one script, then one `DOM.describeNode` of the node it returns. (2) The script now reads a property only on
+  `document`, on an open shadow root, or through the getters: `document`'s named properties do not reach the abx world,
+  and a shadow root has none. No page found makes it throw, and the check would turn a script bug into a missing sort
+  state. (3) `abx click` on a button inside such a form leaves the page hung on main as well, because the click path
+  climbs `parentNode` itself; a separate issue covers it.
+- **Evidence.** `evidence/issues/353-table-sort-state/rf1-coder/repro/shadow-probe.txt`, `rf1-coder/red-check.txt`,
+  `rf1-coder/green-check.txt`, `rf1-coder/repro/click-hang-main.txt`.
+- **Undo.** (1) Revert the fix commit. (2) In `Tab.sorts`, return `{}` when the evaluate answer has `exceptionDetails`.
+  (3) Click the Points button with abx once the click path's climb is fixed.
