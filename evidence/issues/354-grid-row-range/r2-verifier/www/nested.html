@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Nested grids</title>
+<!-- r1 verifier (#354): a grid whose second row holds a detail grid in a cell, as a master/detail grid does. The outer
+grid draws rows 1-5 of 100; the inner one draws rows 900-902 of 1000. -->
+<h1>Orders</h1>
+<div role=grid aria-label=Orders aria-rowcount=100>
+  <div role=row aria-rowindex=1><span role=columnheader>Order</span></div>
+  <div role=row aria-rowindex=2><span role=gridcell>A-1</span></div>
+  <div role=row aria-rowindex=3><div role=gridcell>
+    <div role=grid aria-label=Lines aria-rowcount=1000>
+      <div role=row aria-rowindex=900><span role=gridcell>line 900</span></div>
+      <div role=row aria-rowindex=901><span role=gridcell>line 901</span></div>
+      <div role=row aria-rowindex=902><span role=gridcell>line 902</span></div>
+    </div></div></div>
+  <div role=row aria-rowindex=4><span role=gridcell>A-3</span></div>
+  <div role=row aria-rowindex=5><span role=gridcell>A-4</span></div>
+</div>

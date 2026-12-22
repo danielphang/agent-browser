@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>Two grids</title>
+<!-- r1 verifier (#354): two small grids with aria-rowcount, one at the top of the body and one at the bottom, with
+20000 other elements between them, so the node that holds both is the body. -->
+<div role=grid aria-label=Top aria-rowcount=10><div role=row aria-rowindex=1><span role=gridcell>t1</span></div></div>
+<div id=filler></div>
+<div role=grid aria-label=Bottom aria-rowcount=10><div role=row aria-rowindex=2><span role=gridcell>b2</span></div></div>
+<script>
+document.getElementById('filler').innerHTML = Array.from({length: 10000}, (_, i) =>
+  `<p class=f${i % 7}><span>filler ${i}</span></p>`).join('');
+</script>
