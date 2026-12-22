@@ -345,9 +345,12 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   HTML5 drag-and-drop, which abx does not drive`. Then the `click` path and guards to the source, as a press (hidden,
   covered, disabled, wheeled into view, the cover checked again after the move). With `--by` the press point comes
   from the part of the source's shown box where a point dx, dy px further is in the viewport too, when there is one.
-  Before the press, the drop point: with `--by` the press point plus (dx, dy); with `--to` a `click_point` (inner 60 %)
-  of the part of the target's box inside the viewport, read once the source is in view. A drop point outside the
-  viewport → `drag: the drop point <x>,<y> is outside the viewport (<w>x<h>); nothing was pressed`. Then
+  Before the press, the drop point: with `--by` the press point plus (dx, dy), and a drop point outside the viewport
+  → `drag: the drop point <x>,<y> is outside the viewport (<w>x<h>); nothing was pressed`. With `--to`,
+  `Tab.drop_point`, read once the source is in view: a `click_point` (inner 60 %) of the part of the target's box
+  inside the viewport and inside every box `Tab.cuts` lists, on both axes (nothing is wheeled to it), then the click's
+  hit test (`Tab.cover`) at that point. No part left → `off-screen`; a hit on anything else → the cover's name; either
+  way `drag: the drop target <ref> is not clickable (<why>); nothing was pressed` (#347 V347-1). Then
   `mousePressed` (button left, buttons 1, clickCount 1), hold 40–140 ms, `mouseMoved` (button left, buttons 1) along
   `human.mouse_path` from the press point to the drop point (the click's Bezier path and timing, target width 40),
   hold 40–140 ms, `mouseReleased` (button left, buttons 0, clickCount 1) at the drop point, where the pointer stays.

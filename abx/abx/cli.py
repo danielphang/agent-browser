@@ -17,8 +17,8 @@ from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS,
                    HTML5_DRAG_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES, Crashed, Loading,
-                   NotClickable, Tab, TabClosed, _overlap, _url, format_snapshot, has_value, iframe_line, in_state,
-                   modal_ids, node_line, pick_option, type_ahead_target)
+                   NotClickable, Tab, TabClosed, _url, format_snapshot, has_value, iframe_line, in_state, modal_ids,
+                   node_line, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -785,11 +785,11 @@ class Run:
         await self.act("act", go)
 
     async def cmd_drag(self):
-        """Press the ref as `click` would, move with the button held, release (#347): over a point of `--to`'s ref, in
-        the part of its box on screen once the source is in view, or `--by` px from the press, which comes from a part
-        of the source that leaves room for it. A source the page made an HTML5 drag source is refused before any input.
-        A drop point off screen is refused before the press. A drag Chrome takes over as its own (on a link, an image or
-        selected text: the page gets a pointercancel, no release) fails after it."""
+        """Press the ref as `click` would, move with the button held, release (#347): over `--to`'s ref at its
+        `drop_point`, read once the source is in view, or `--by` px from the press, which comes from a part of the
+        source that leaves room for it. A source the page made an HTML5 drag source is refused before any input. A drop
+        point off screen or on a target that is covered is refused before the press. A drag Chrome takes over as its
+        own (on a link, an image or selected text: the page gets a pointercancel, no release) fails after it."""
         await self.check_ref()
         ref, to, by = self.args.ref, self.args.to, self.args.by
         el = await self.ref_tab(ref)
@@ -798,15 +798,13 @@ class Run:
         target = await self.ref_tab(to) if to is not None else None
 
         async def drop(x, y):
-            vw, vh = (await self.tab.viewport())[:2]
-            if target is None:
-                ex, ey = x + by[0], y + by[1]
-            else:
+            if target is not None:
                 try:
-                    box = await target.box(to.node)
+                    return await target.drop_point(to.node)
                 except NotClickable as e:
                     raise Fail(f"drag: the drop target {to} is not clickable ({e}); nothing was pressed")
-                ex, ey = human.click_point(_overlap(box, (0, 0, vw, vh)), self.tab.rng)
+            vw, vh = (await self.tab.viewport())[:2]
+            ex, ey = x + by[0], y + by[1]
             if not (0 <= ex < vw and 0 <= ey < vh):
                 raise Fail(f"drag: the drop point {ex:g},{ey:g} is outside the viewport ({vw:g}x{vh:g}); "
                            f"nothing was pressed")

@@ -5149,3 +5149,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   4 s and the others took about 1 s); `r1-coder/red.txt`, `r1-coder/red-unit.txt`; `r1-coder/integration.txt`.
 - **Undo.** Revert the PR. (3) alone: drop the two `DRAG_*_JS` calls from `cmd_drag`, and a drag that Chrome takes
   prints `ok`.
+
+## #347 rf1: a `--to` drop target is cut to what shows and hit-tested (2026-12-22, burn-down loop 5, rf1 coder, r1-verifier V347-1)
+- **What.** `drag --to` picks its drop point from the part of the target's box inside the viewport and inside every
+  box that clips the target, on both axes, then runs the click's hit test at that point. With no part left it refuses
+  `off-screen`; when the hit test finds something else there it refuses with the cover's name. Both refusals come
+  before the press. abx neither wheels the target into view nor tries a second point.
+- **Why.** Before this, the point came from the box cut to the viewport only, so a release over a banner or below a
+  scroll box printed `ok` (Severity b). A wheel during the drag would move the source the press already chose.
+  `click` also refuses a covered point it cannot wheel from under the cover. A drop target hidden in its scroll box is
+  refused `off-screen`; `click` would wheel that box instead.
+- **Evidence.** `evidence/issues/347-pointer-drag/rf1-coder/repro/shelves-summary.txt` (drag.html's Shelves before
+  and after); `repro/compare.txt` (every r1 verifier scenario before and after); `repro/clip-two-debug.jsonl` (the
+  verifier's Clip two: its scroll box shows none of its text in this Chrome, so `off-screen` is right there);
+  `rf1-coder/red-unit.txt`, `rf1-coder/unit.txt`.
+- **Undo.** Revert the rf1 fix commit; `drag --to` then releases over whatever is at a point of the target's box
+  on screen.

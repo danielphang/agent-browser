@@ -1064,6 +1064,22 @@ class Tab:
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
         await self.click_node(backend_id, press=False)
 
+    async def drop_point(self, backend_id):
+        """Where `drag --to` releases over the element (#347): a `click_point` of the part of its box that the viewport
+        and every box clipping it show, on both axes (no wheel brings more of it into view: the source is pressed where
+        it is), where the browser hit-tests the element. Else NotClickable, before the press."""
+        vw, vh = (await self.top.viewport())[:2]
+        x0, y0, w, h = await self.box(backend_id)
+        x1, y1 = x0 + w, y0 + h
+        for cx, cy, cw, ch, *_ in [*await self.cuts(backend_id), (0, 0, vw, vh)]:
+            x0, y0, x1, y1 = max(x0, cx), max(y0, cy), min(x1, cx + cw), min(y1, cy + ch)
+        if x1 <= x0 or y1 <= y0:
+            raise NotClickable("off-screen")
+        x, y = human.click_point((x0, y0, x1 - x0, y1 - y0), self.rng)
+        if reason := await self.cover(backend_id, x, y):
+            raise NotClickable(reason)
+        return x, y
+
     async def click_node(self, backend_id, text=True, press=True, file_ok=False, then=None, room=None):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
