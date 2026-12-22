@@ -98,3 +98,16 @@ def test_wait_needs_exactly_one_of_text_gone_and_url(argv):
     with pytest.raises(SystemExit) as e:
         cli.main(["wait", *argv])
     assert e.value.code == 2
+
+
+@pytest.mark.parametrize("argv, args", [
+    (["--text", "3 flights"], {"text": "3 flights", "timeout": 15.0}),
+    (["--gone", "Searching…"], {"gone": "Searching…", "timeout": 15.0}),
+    (["--url", "sort=price", "--timeout", "5"], {"url": "sort=price", "timeout": 5.0})])
+def test_the_action_log_row_of_a_wait_names_only_the_option_given(tmp_path, argv, args):
+    """In the action log, args.url is the url `open` was given; a wait's row has no null text, gone or url, which a
+    reader of args.url took for a string (evidence/issues/348-wait-gone-url/r1-coder/integration-crash.txt)."""
+    run = cli.Run(cli.parser().parse_args(["wait", *argv]), {"ABX_HOME": str(tmp_path)})
+    cli.log_row(run, "ok", 0.0)
+    (row,) = [json.loads(ln) for ln in next(tmp_path.glob("runs/*/actions.jsonl")).read_text().splitlines()]
+    assert row["args"] == args
