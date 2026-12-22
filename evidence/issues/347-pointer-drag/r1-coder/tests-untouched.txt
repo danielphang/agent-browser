@@ -1,0 +1,13 @@
+# HEAD e3a19711a5623ed484d8bd61df70daee1dfa8b90; tests commit db50d57408b673a0d710507fcd50108b1d1bbd84
+$ git diff db50d57408b673a0d710507fcd50108b1d1bbd84 -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty diff above: no test line changed after the tests commit)
+
+$ git show --stat --format='%H %s' db50d57408b673a0d710507fcd50108b1d1bbd84
+db50d57408b673a0d710507fcd50108b1d1bbd84 tests for #347
+
+ abx/tests/test_drag.py | 226 +++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 122 ++++++++++++++++++++++++++
+ 2 files changed, 348 insertions(+)
+$ git show db50d57408b673a0d710507fcd50108b1d1bbd84 --numstat
+226	0	abx/tests/test_drag.py
+122	0	stealth-check/t_abx.py
