@@ -399,6 +399,12 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   the dialog is up); if it closes after all, the next command continues in the opener (`attach`, #146). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
   visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
+- `abx forward` (#351) → the same calls with the entry after `currentIndex`, which a `back` left: paced on its
+  domain, settle, the usual act lines; a "Leave site?" it raises ends in the user's hand-off, as for `back`. At
+  the newest entry → exit 1 `error: no next page in this tab` before the act begins: no pacing turn, no
+  navigation. If the history read after the pacer's wait has no entry that way (the page navigated, dropping the
+  entries after it, or went back on its own to the oldest entry), `back` and `forward` load nothing and exit 1 with the
+  same errors. In a crashed tab or one Chrome holds while a page is on its way, `forward` exits 1 as other acts do.
 - `abx upload <eN> <file>...` (#8) → `Page.setInterceptFileChooserDialog {enabled:true}` on the ref's session (Page is
   already enabled by the act, #11), guarded click on the ref (`file_ok`: a see-through file input over a non-file ref
   counts as the target; one file input over another does not), wait ≤ 3 s for `Page.fileChooserOpened` (else error),
@@ -437,8 +443,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   says `expanded`. Never sets the value from script. Then settle.
 
 ## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
-- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, `back` on the
-  domain of the history entry it loads (#275), other acts on the current URL's domain; if an act lands on a different
+- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, `back` and
+  `forward` on the domain of the history entry they load (#275, #351), other acts on the current URL's domain; if an act lands on a different
   domain, set `next_allowed` for that domain too.
   Before an act command: sleep until `next_allowed[domain]`, and reserve the next turn there (`slot + gap`) under
   the lock, so agents on one domain take turns.

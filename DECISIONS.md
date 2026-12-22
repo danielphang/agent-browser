@@ -4971,3 +4971,30 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   spawned 1816 to 1839 ms after the logged click and 2473 to 2562 ms before the logged pushState, and exited 38 to
   107 ms after it, 3 of 3 loads (`rvf1-verifier/url-start.txt`, `rvf1-verifier/integration.txt`).
 - **Undo.** Revert `465c6062`.
+
+## #351: `forward` stays out of a crashed or still-loading tab, and `back` loads nothing when the history runs out during its wait (2026-12-21, burn-down loop 5, r1 coder)
+- **What.** `back` and `forward` share one step through the tab's history (`Run.step_history` in `abx/abx/cli.py`).
+  Two choices came with it. (1) `forward` in a crashed tab, or in one Chrome holds while a page is on its way, exits 1
+  as other acts do; only `open` and `back` go on there (#334). (2) When the history read after the pacing wait has no
+  entry that way, both commands exit 1 with `error: no previous page in this tab` or `error: no next page in this tab`
+  and load nothing. On main, `back` then indexed entry -1 and loaded the tab's newest entry: in the red run main printed
+  `ok` and `url=http://b.test/`, the page the tab was already on (`evidence/issues/351-forward/r1-coder/red.txt`,
+  `test_no_entry_left_that_way_after_the_pacing_wait_loads_nothing[back]`).
+- **Why.** (1) The issue asks for none of it, and the crashed-tab error already tells the agent to `open` the URL.
+  (2) A page that navigates during the wait drops the entries after it, so without the check `forward` raised an
+  `IndexError` there; the same check stops `back` from loading an entry the agent did not ask for.
+- **Undo.** (1) Add `"forward"` beside `"open", "back"` in `Run.act` and test it as `test_hung_page.py` tests `back`.
+  (2) Revert the `if not (now := …)` check in `step_history`.
+
+## #351 gatekeeper: merge with the open nits sent to a follow-up issue (2026-12-21, #351, burn-down loop 5, gatekeeper)
+- **What.** PR #438 merges with no fix wave for the open nits. The last verifier (r1) and the last reviewer (r1)
+  passed with no blocking or should-fix finding, and the loop was below its cap. Two doc nits go to follow-up issue
+  #439: SKILL.md says `forward` at the newest entry sends nothing, though abx takes its error screenshot (verifier
+  nit V351-1), and SKILL.md's unreachable-page paragraph does not name `forward` (reviewer nit R351-1). The
+  back/forward-cache restores that `forward` now reaches (verifier nit V351-2, coder nit C1-F2) are a comment on #318,
+  which covers them. The coder's other nits are fixed in the PR (C1-F1), recorded above (C1-F3) or need nothing (C1-F4).
+- **Why.** The merge rule sends only should-fix findings to a fix wave before the cap. Neither doc nit changes what
+  abx does.
+- **Evidence.** `evidence/issues/351-forward/gates.txt`, `r1-verifier/verdict.json`, `r1-review/verdict.json`,
+  `rebased-tests.txt`.
+- **Undo.** Reopen #351, or work #439.

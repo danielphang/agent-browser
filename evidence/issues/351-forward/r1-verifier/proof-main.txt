@@ -1,0 +1,454 @@
+main SHA=102a57a0603bfd2930422aa472a82a2ce492f048 abx=<scratchpad>/main-abx/abx (git archive origin/main abx) fixtures from the branch's stealth-check/www; ports cdp 9343 web 8795 loadavg={ 5.34 4.48 5.09 } start=2026-12-21 22:44:09
+$ python3 evidence/issues/351-forward/r1-verifier/proof.py <scratchpad>/main-abx/abx main 9343 8795 <scratchpad>/proof-main
+
+===== main run 0 (fresh profile run0/profile) =====
+$ abx open http://127.0.0.1:8795/hist-a.html?tag=main0
+[exit 0] [4.36s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main0 title=History A
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8795/hist-a.html?tag=main0 · History A
+- heading "History A" [e5]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e8]
+- StaticText "back" [e9]
+- StaticText "and" [e10]
+- StaticText "forward" [e11]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e12]
+- StaticText "navigation type: navigate" [e14]
+- link "Next: History B" [e15] -> http://127.0.0.1:8795/hist-b.html?tag=main0
+
+$ abx click e15
+[exit 0] [2.46s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main0 title=History B
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8795/hist-b.html?tag=main0 · History B
+- heading "History B" [e22]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e25]
+- StaticText "back" [e26]
+- StaticText "and" [e27]
+- StaticText "forward" [e28]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e29]
+- StaticText "navigation type: navigate" [e31]
+- link "Next: History C" [e33] -> http://127.0.0.1:8795/hist-c.html?tag=main0
+
+$ abx click e33
+[exit 0] [2.17s]
+ok
+url=http://127.0.0.1:8795/hist-c.html?tag=main0 title=History C
+
+$ abx back
+[exit 0] [1.16s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main0 title=History B
+
+$ abx forward   [traced]
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+cdp methods sent: []
+GETs during forward: []
+$ abx text
+[exit 0] [0.12s]
+ok
+History B
+
+#351: hist-a, hist-b and hist-c link one to the next, for back and forward. The line below says how this document was loaded, from its navigation entry.
+
+navigation type: navigate (restored from the back/forward cache)
+
+Next: History C
+
+$ abx forward   [traced]
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+cdp methods sent: []
+GETs during forward at the newest entry (+1.5 s): []
+$ abx text
+[exit 0] [0.18s]
+ok
+History B
+
+#351: hist-a, hist-b and hist-c link one to the next, for back and forward. The line below says how this document was loaded, from its navigation entry.
+
+navigation type: navigate (restored from the back/forward cache)
+
+Next: History C
+
+$ abx back
+[exit 0] [1.13s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main0 title=History A
+
+$ abx back
+[exit 0] [1.14s]
+ok
+url=about:blank title=
+
+$ abx back
+[exit 1] [0.17s]
+error: no previous page in this tab
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run0/home/runs/2026-12-21/224425-back.png
+
+$ abx forward
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx forward
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx text
+[exit 0] [0.12s]
+ok
+
+
+
+===== main run 1 (fresh profile run1/profile) =====
+$ abx open http://127.0.0.1:8795/hist-a.html?tag=main1
+[exit 0] [3.75s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main1 title=History A
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8795/hist-a.html?tag=main1 · History A
+- heading "History A" [e5]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e8]
+- StaticText "back" [e9]
+- StaticText "and" [e10]
+- StaticText "forward" [e11]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e12]
+- StaticText "navigation type: navigate" [e14]
+- link "Next: History B" [e15] -> http://127.0.0.1:8795/hist-b.html?tag=main1
+
+$ abx click e15
+[exit 0] [2.49s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main1 title=History B
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8795/hist-b.html?tag=main1 · History B
+- heading "History B" [e22]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e25]
+- StaticText "back" [e26]
+- StaticText "and" [e27]
+- StaticText "forward" [e28]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e29]
+- StaticText "navigation type: navigate" [e31]
+- link "Next: History C" [e33] -> http://127.0.0.1:8795/hist-c.html?tag=main1
+
+$ abx click e33
+[exit 0] [2.13s]
+ok
+url=http://127.0.0.1:8795/hist-c.html?tag=main1 title=History C
+
+$ abx back
+[exit 0] [1.13s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main1 title=History B
+
+$ abx forward   [traced]
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+cdp methods sent: []
+GETs during forward: []
+$ abx text
+[exit 0] [0.12s]
+ok
+History B
+
+#351: hist-a, hist-b and hist-c link one to the next, for back and forward. The line below says how this document was loaded, from its navigation entry.
+
+navigation type: navigate (restored from the back/forward cache)
+
+Next: History C
+
+$ abx forward   [traced]
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+cdp methods sent: []
+GETs during forward at the newest entry (+1.5 s): []
+$ abx text
+[exit 0] [0.16s]
+ok
+History B
+
+#351: hist-a, hist-b and hist-c link one to the next, for back and forward. The line below says how this document was loaded, from its navigation entry.
+
+navigation type: navigate (restored from the back/forward cache)
+
+Next: History C
+
+$ abx back
+[exit 0] [1.13s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main1 title=History A
+
+$ abx back
+[exit 0] [1.11s]
+ok
+url=about:blank title=
+
+$ abx back
+[exit 1] [0.14s]
+error: no previous page in this tab
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run1/home/runs/2026-12-21/224441-back.png
+
+$ abx forward
+[exit 2] [0.07s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx forward
+[exit 2] [0.07s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx text
+[exit 0] [0.12s]
+ok
+
+
+
+===== main run 2 (fresh profile run2/profile) =====
+$ abx open http://127.0.0.1:8795/hist-a.html?tag=main2
+[exit 0] [3.75s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main2 title=History A
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8795/hist-a.html?tag=main2 · History A
+- heading "History A" [e5]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e8]
+- StaticText "back" [e9]
+- StaticText "and" [e10]
+- StaticText "forward" [e11]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e12]
+- StaticText "navigation type: navigate" [e14]
+- link "Next: History B" [e15] -> http://127.0.0.1:8795/hist-b.html?tag=main2
+
+$ abx click e15
+[exit 0] [2.63s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main2 title=History B
+
+$ abx snapshot
+[exit 0] [0.13s]
+ok
+http://127.0.0.1:8795/hist-b.html?tag=main2 · History B
+- heading "History B" [e22]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e25]
+- StaticText "back" [e26]
+- StaticText "and" [e27]
+- StaticText "forward" [e28]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e29]
+- StaticText "navigation type: navigate" [e31]
+- link "Next: History C" [e33] -> http://127.0.0.1:8795/hist-c.html?tag=main2
+
+$ abx click e33
+[exit 0] [2.13s]
+ok
+url=http://127.0.0.1:8795/hist-c.html?tag=main2 title=History C
+
+$ abx back
+[exit 0] [1.15s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main2 title=History B
+
+$ abx forward   [traced]
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+cdp methods sent: []
+GETs during forward: []
+$ abx text
+[exit 0] [0.12s]
+ok
+History B
+
+#351: hist-a, hist-b and hist-c link one to the next, for back and forward. The line below says how this document was loaded, from its navigation entry.
+
+navigation type: back_forward
+
+Next: History C
+
+$ abx forward   [traced]
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+cdp methods sent: []
+GETs during forward at the newest entry (+1.5 s): []
+$ abx text
+[exit 0] [0.17s]
+ok
+History B
+
+#351: hist-a, hist-b and hist-c link one to the next, for back and forward. The line below says how this document was loaded, from its navigation entry.
+
+navigation type: back_forward
+
+Next: History C
+
+$ abx back
+[exit 0] [1.10s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main2 title=History A
+
+$ abx back
+[exit 0] [1.12s]
+ok
+url=about:blank title=
+
+$ abx back
+[exit 1] [0.16s]
+error: no previous page in this tab
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run2/home/runs/2026-12-21/224456-back.png
+
+$ abx forward
+[exit 2] [0.07s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx forward
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx text
+[exit 0] [0.12s]
+ok
+
+
+
+===== main: same-document entry, and a page that asks before leaving =====
+$ abx open http://127.0.0.1:8795/hist-a.html?tag=main2sd
+[exit 0] [1.17s]
+ok
+url=http://127.0.0.1:8795/hist-a.html?tag=main2sd title=History A
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8795/hist-a.html?tag=main2sd · History A
+- heading "History A" [e83]
+- StaticText "#351: hist-a, hist-b and hist-c link one to the next, for" [e86]
+- StaticText "back" [e87]
+- StaticText "and" [e88]
+- StaticText "forward" [e89]
+- StaticText ". The line below says how this document was loaded, from its navigation entry." [e90]
+- StaticText "navigation type: navigate" [e92]
+- link "Next: History B" [e94] -> http://127.0.0.1:8795/hist-b.html?tag=main2sd
+
+$ abx click e94
+[exit 0] [2.23s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main2sd title=History B
+
+$ abx open http://127.0.0.1:8795/hist-b.html?tag=main2sd#second
+[exit 0] [1.12s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main2sd#second title=History B
+
+$ abx back
+[exit 0] [1.12s]
+ok
+url=http://127.0.0.1:8795/hist-b.html?tag=main2sd title=History B
+
+$ abx forward
+[exit 2] [0.07s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx open http://127.0.0.1:8795/leaveguard.html
+[exit 0] [1.11s]
+ok
+url=http://127.0.0.1:8795/leaveguard.html title=Leave guard
+
+$ abx open http://127.0.0.1:8795/page2.html
+[exit 0] [1.13s]
+ok
+url=http://127.0.0.1:8795/page2.html title=Page two
+
+$ abx back
+[exit 0] [1.13s]
+ok
+url=http://127.0.0.1:8795/leaveguard.html title=Leave guard
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8795/leaveguard.html · Leave guard
+- heading "Leave guard" [e116]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e119]
+- textbox "Draft" [e114]
+- button "Arm" [e122]
+
+$ abx click e122
+[exit 0] [2.20s]
+ok
+url=http://127.0.0.1:8795/leaveguard.html title=Leave guard
+
+$ abx forward
+[exit 2] [0.07s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ abx snapshot
+[exit 0] [0.12s]
+ok
+http://127.0.0.1:8795/leaveguard.html · Leave guard
+- heading "Leave guard" [e116]
+- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e119]
+- textbox "Draft" [e114]
+- button "Arm" (focused) [e122]
+
+$ abx forward --dialog accept
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+
+SUMMARY main
+{"run": 0, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=main0 title=History B"], "forward": [2, ""], "forward_GETs": [], "nav": ["navigation type: navigate (restored from the back/forward cache)"], "forward_at_newest": [2, []], "newest_GETs": [], "text_after_newest": ["History B"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=main0 title=History A"], [0, "url=about:blank title="], [1, "screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run0/home/runs/2026-12-21/224425-back.png"]], "forward_x2": [[2, ""], [2, ""]], "nav_after_forward_x2": []}
+{"run": 1, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=main1 title=History B"], "forward": [2, ""], "forward_GETs": [], "nav": ["navigation type: navigate (restored from the back/forward cache)"], "forward_at_newest": [2, []], "newest_GETs": [], "text_after_newest": ["History B"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=main1 title=History A"], [0, "url=about:blank title="], [1, "screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run1/home/runs/2026-12-21/224441-back.png"]], "forward_x2": [[2, ""], [2, ""]], "nav_after_forward_x2": []}
+{"run": 2, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=main2 title=History B"], "forward": [2, ""], "forward_GETs": [], "nav": ["navigation type: back_forward"], "forward_at_newest": [2, []], "newest_GETs": [], "text_after_newest": ["History B"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=main2 title=History A"], [0, "url=about:blank title="], [1, "screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run2/home/runs/2026-12-21/224456-back.png"]], "forward_x2": [[2, ""], [2, ""]], "nav_after_forward_x2": []}
+{"same_doc_back": [0, "url=http://127.0.0.1:8795/hist-b.html?tag=main2sd title=History B"], "same_doc_forward": [2, ""], "guard_back": [0, "url=http://127.0.0.1:8795/leaveguard.html title=Leave guard"], "guard_forward": [2, []], "guard_after": ["http://127.0.0.1:8795/leaveguard.html \u00b7 Leave guard"], "guard_accept": [2, ""]}
+exit=0 end=2026-12-21 22:45:09

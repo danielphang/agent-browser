@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><title>History A</title>
+<body><h1>History A</h1>
+<p>#351: hist-a, hist-b and hist-c link one to the next, for <code>back</code> and <code>forward</code>. The line below
+says how this document was loaded, from its navigation entry.</p>
+<p id=nav></p>
+<p><a id=next href="hist-b.html">Next: History B</a></p>
+<script src=probe.js></script>
+<script>
+const nav = document.getElementById('nav'), next = document.getElementById('next');
+nav.textContent = 'navigation type: ' + performance.getEntriesByType('navigation')[0].type;
+addEventListener('pageshow', e => { if (e.persisted) nav.textContent += ' (restored from the back/forward cache)'; });
+if (next) next.search = location.search;
+</script></body>
