@@ -1,6 +1,7 @@
 # #347 `abx drag`: press, move and release the pointer
 
-The round 1 coder wrote this report at `e3a19711` (base `d2c53a0c`, tests commit `db50d574`).
+The round 1 coder wrote this report at `e3a19711` (base `d2c53a0c`, tests commit `db50d574`). The rf1 coder added
+the section on the drop target at `a12e4eac`.
 
 ## What changed
 
@@ -62,6 +63,29 @@ thumb that takes no keys.
   0 FAIL and 23 not exercised on a locked screen, exit 0 (`r1-coder/integration.txt`). The probe-wide checks read the
   four drag.html loads (lines 278 to 289).
 
+## Fix wave rf1: the drop target (V347-1)
+
+The round 1 verifier found that `drag --to` released over whatever covered or clipped the target and printed `ok`
+(`r1-verifier/repro/compare.txt`). abx now takes the drop point from the part of the target's box that the viewport
+and every box clipping it show, and runs the click's hit test there before the press (`Tab.drop_point`). A target
+with no part shown is refused `off-screen`, and a covered one with the cover's name:
+`error: drag: the drop target eN is not clickable (covered by span); nothing was pressed`.
+
+- **Red.** Three new unit tests fail before the fix (`rf1-coder/red-unit.txt`). drag.html gains a Shelves section: a
+  Box, a scroll box that shows the top 12 px of Shelf B, and a Tray under a Sale banner. With the abx at `eef485cf`,
+  `drag <Box> --to <Shelf B>` drops on the Floor below the scroll box and `--to <Tray>` drops on the Sale banner, both
+  exit 0, 5 of 5 runs (`rf1-coder/repro/shelves-summary.txt`).
+- **Green.** With the fix, 5 of 5 runs drop on Shelf B, and `--to <Tray>` exits 1 with the refusal while the
+  probe sees no pointer event (`shelves-summary.txt`). Integration checks 310 and 311 test the same two drags in 3
+  fresh loads (`rf1-coder/integration.txt` lines 228 and 229).
+- **Regression.** A rerun of every r1 verifier scenario changes only the four V347-1 rows
+  (`rf1-coder/repro/compare.txt`). In this Chrome the verifier's scroll box shows none of Clip two's text: its
+  scrollbars leave a client area 45 px tall, which ends 10.5 px above the text
+  (`rf1-coder/repro/clip-two-debug.jsonl`), so `off-screen` is the right refusal there.
+- **Full runs.** The unit suite passes, 1190 tests (`rf1-coder/unit.txt`). The integration run at `a12e4eac` gives
+  308 PASS, 0 FAIL and 23 not exercised on a locked screen, exit 0 (`rf1-coder/integration.txt`). Since the tests
+  commit, the branch adds 96 test lines and removes none (`rf1-coder/tests-untouched.txt`).
+
 ## Unproven or not exercised
 
 - The screen was locked for the whole session (`r1-coder/screen-state.txt`), so the focus checks are not exercised.
@@ -75,6 +99,8 @@ thumb that takes no keys.
 
 See DECISIONS.md, entry "#347: how `abx drag` presses, moves and releases": the `--to` and `--by` shape, links and
 images left to the pointercancel check, the `--by` press point, the holds and the fixture.
+See also the entry "#347 rf1: a `--to` drop target is cut to what shows and hit-tested": a covered or hidden drop
+target is refused before the press, with no wheel and no second point.
 
 ## Checks
 
@@ -101,3 +127,35 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 | mutants: moves sent without the button fail check 304 (and 305, 306, 308); no pointercancel check fails only 308; no HTML5 check fails only 307 | pass | `r1-coder/mutants/moves-without-button.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
 | what a pointer drag on a link or an image does on an unlocked screen (whether Chrome hands it to macOS, where it could follow the user's own mouse) | not-exercised | screen locked for the whole session (spike/screen-state.txt); the spike measured the page's events on a locked screen only (spike/spike.txt) |
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py lane A (CDP 9335, web 8771) at 257384c2: the run was still in progress when this verdict was written; one FAIL so far (strip Dec 25, check_strip, a path the diff leaves unchanged), not yet repeated 3 times", "focus checks"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 257384c2: 1187 passed | pass | `r1-verifier/unit.txt` |
+| tests-untouched: no change to abx/tests or t_abx.py after tests commit db50d574; tests commit removes 0 lines; no merges | pass | `r1-verifier/tests-untouched.txt` |
+| issue proof (a): drag Task 3 --to Task 1 gives Order 3, 1, 2, 4 in 3 of 3 fresh loads; page saw 1 trusted pointerdown, 35-44 trusted pointermoves with buttons=1, 4.8-11.4 px off the chord, 193-238 px/s, 1 pointerup (read from the page by the verifier's own logger) | pass | `r1-verifier/repro/branch.txt` |
+| issue proof (c)(d)(b) and dialog: map --by 150 -60 gives offset 150, -60; Volume --by 200 0 gives 20 -> 70; Errand A refused with the HTML5 message and no pointer or mouse event; confirm dismissed by default, accepted with --dialog accept; each 3 of 3 where repeated | pass | `r1-verifier/repro/compare.txt` |
+| main-vs-branch, same scenarios: main exits 2 on every drag and leaves every page unchanged; abx click on vdrag.html sends the same pointer events on both | pass | `r1-verifier/repro/compare.txt` |
+| integration t_abx.py lane A (CDP 9335, web 8771) at 257384c2: the run was still in progress when this verdict was written; one FAIL so far (strip Dec 25, check_strip, a path the diff leaves unchanged), not yet repeated 3 times | not-exercised | integration.txt is partial; repeat-strip/repeat.sh is ready but not run. Screen locked (screen-state.txt), load in loadavg.txt |
+| focus checks | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow |
+
+Findings:
+- **V347-1** (blocking) Severity (b): `drag --to eM` drops on whatever covers or clips eM and prints ok. With a fixed banner over the target, `click` refuses it (`not clickable (covered by div)`), but `drag --to` exits 0 with the pointerup on the banner. With the target half hidden by its scroll box, 2 of 3 drags exit 0 with the pointerup on the element below the box. — repro/compare.txt rows 'vdrag --to a target under a fixed banner' and 'clipped by its scroll box 0-2'; raw repro/branch.jsonl; page repro/www/vdrag.html
+
+### rf1-coder — coder round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on the fix commit a12e4eac's tree: 1190 passed | pass | `rf1-coder/unit.txt` |
+| integration t_abx.py at a12e4eac on lane ports CDP 9342, web 8783-8792 (an orphaned r1-verifier Chrome held 9335), screen locked: 308 PASS, 0 FAIL, 23 not exercised, exit 0 | pass | `rf1-coder/integration.txt` |
+| V347-1 proof, checks 310 and 311 (integration.txt lines 228 and 229): `drag <Box> --to <Shelf B>`, with 12 px of Shelf B shown by its scroll box, exits 0 and the page shows `Dropped on: shelf-b`; `drag <Box> --to <Tray>` under a Sale banner exits 1 with `error: drag: the drop target eN is not clickable (covered by span); nothing was pressed`, no pointer event, the page still shows shelf-b; 3 of 3 fresh loads | pass | `rf1-coder/integration.txt` |
+| regression run, previous PR head eef485cf vs this fix on the same reproduction (drag.html Shelves, 5 runs each): before, every drop lands on the Floor or the Sale banner with exit 0; after, every drop lands on shelf-b and the Tray drag is refused with no pointer event | pass | `rf1-coder/repro/shelves-summary.txt` |
+| regression run, every r1 verifier vrepro.py scenario at eef485cf (r1-verifier/repro/branch.jsonl) vs this fix (repro/after.jsonl): only the four V347-1 rows change (banner: refused, covered by div; Clip two: refused, off-screen, since its scroll box shows none of its text here, repro/clip-two-debug.jsonl) | pass | `rf1-coder/repro/compare.txt` |
+| red first: the three new unit tests fail before the fix (drag exits ok over the banner, releases on the element below the scroll box, exits ok on a hidden target); 1187 others pass | pass | `rf1-coder/red-unit.txt` |
+| tests-untouched: since the tests commit db50d574 the branch adds 96 test lines (test_drag.py 54, t_abx.py 42) and removes or changes none; no merges | pass | `rf1-coder/tests-untouched.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
