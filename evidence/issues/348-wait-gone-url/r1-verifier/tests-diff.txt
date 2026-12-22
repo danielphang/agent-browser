@@ -1,0 +1,296 @@
+$ git log -p --first-parent --no-merges 7b87118a~1..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" (removed/changed lines are the "-" lines not starting with ---)
+commit c69d5554 test(#348): time the wait --url check from the page's pushState
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 4dd2e1dd..e6db90bf 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -770,7 +770,8 @@ ALL_CHECKS = [
+     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
+     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
+     "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
+-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
++    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
++    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
+     "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
+     "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
+     "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
+@@ -2471,7 +2472,7 @@ def check_spinner():
+           f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
+           "#348 wait --gone")
+     check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
+-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
++                               and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
+                                for r in runs),
+           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
+           f"wait began before the push)", "#348 wait --url")
+commit b0a44bbc tests for #348: a wait's action-log row names only its option
+
+diff --git a/abx/tests/test_wait_gone_url.py b/abx/tests/test_wait_gone_url.py
+index 81a17e2f..49205567 100644
+--- a/abx/tests/test_wait_gone_url.py
++++ b/abx/tests/test_wait_gone_url.py
+@@ -98,3 +98,16 @@ def test_wait_needs_exactly_one_of_text_gone_and_url(argv):
+     with pytest.raises(SystemExit) as e:
+         cli.main(["wait", *argv])
+     assert e.value.code == 2
++
++
++@pytest.mark.parametrize("argv, args", [
++    (["--text", "3 flights"], {"text": "3 flights", "timeout": 15.0}),
++    (["--gone", "Searching…"], {"gone": "Searching…", "timeout": 15.0}),
++    (["--url", "sort=price", "--timeout", "5"], {"url": "sort=price", "timeout": 5.0})])
++def test_the_action_log_row_of_a_wait_names_only_the_option_given(tmp_path, argv, args):
++    """In the action log, args.url is the url `open` was given; a wait's row has no null text, gone or url, which a
++    reader of args.url took for a string (evidence/issues/348-wait-gone-url/r1-coder/integration-crash.txt)."""
++    run = cli.Run(cli.parser().parse_args(["wait", *argv]), {"ABX_HOME": str(tmp_path)})
++    cli.log_row(run, "ok", 0.0)
++    (row,) = [json.loads(ln) for ln in next(tmp_path.glob("runs/*/actions.jsonl")).read_text().splitlines()]
++    assert row["args"] == args
+commit 2615488a tests for #348: wait --gone and listed frames
+
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 5862cc47..e9d97c32 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -783,3 +783,27 @@ def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_cal
+     lines, code = asyncio.run(run.main())
+     assert code == 3, lines
+     assert lines[0].startswith("error: page not responding (JS dialog open, or page hung)")
++
++
++# ---- wait --gone counts the listed frames as wait --text does (#348) -----------------------------------------------
++def test_wait_gone_keeps_waiting_while_a_frame_still_shows_the_text(tmp_path):
++    fake = FakeChrome()
++    fake.texts = dict(TEXTS)
++    assert observe(tmp_path, ["wait", "--gone", "cross frame text", "--timeout", "1.5"], fake) == (
++        1, ['error: timeout: "cross frame text" still on the page after 1.5 s'])
++
++
++def test_wait_gone_returns_once_neither_the_page_nor_a_frame_shows_the_text(tmp_path):
++    fake = FakeChrome()
++    fake.texts = dict(TEXTS)
++    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "3"], fake) == (
++        0, [f"url={MAIN_URL} title=Frames"])
++
++
++def test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read(tmp_path):
++    """A frame between two documents may show the text again once it answers, as an unreadable page may: neither ends
++    a wait."""
++    fake = FakeChrome(gone={"FA"})
++    fake.texts = dict(TEXTS)
++    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "1.5"], fake) == (
++        1, ['error: timeout: "Searching…" still on the page after 1.5 s'])
+commit 7b87118a tests for #348: wait --gone and --url
+
+diff --git a/abx/tests/test_wait_gone_url.py b/abx/tests/test_wait_gone_url.py
+new file mode 100644
+index 00000000..81a17e2f
+--- /dev/null
++++ b/abx/tests/test_wait_gone_url.py
+@@ -0,0 +1,100 @@
++"""#348: `wait --gone TEXT` waits until neither the page nor a listed frame has TEXT; `wait --url TEXT` waits until the
++tab's url has TEXT, a history.pushState change included. Exactly one of --text, --gone and --url; anything else is a
++usage error (exit 2). The fake Chrome runs each expression abx sends in node, on a page with no frame and no shadow
++root that shows `before` until `at` seconds after it is made and `after` from then on; the real-Chrome proof is
++stealth-check/t_abx.py on spinner.html."""
++import asyncio
++import json
++import subprocess
++import time
++
++import pytest
++
++from abx import cli
++from abx.page import Tab
++
++URL = "http://127.0.0.1:8771/spinner.html"
++SORTED = URL + "?sort=price"
++SEARCHING = "Flights from SFO\nSearching…\nSort by price"
++RESULTS = "Flights from SFO\n3 flights\nSort by price"
++
++
++class ChangingChrome:
++    """The abx world of a page whose (url, text) is `before` until `at` seconds after this is made, then `after`."""
++
++    def __init__(self, before, after=None, at=0.0):
++        self.before, self.after, self.change = before, after or before, time.monotonic() + at
++
++    async def send(self, method, params=None, *, session_id=None, timeout=None):
++        if method == "Page.createIsolatedWorld":
++            return {"executionContextId": 1}
++        assert method == "Runtime.evaluate", method
++        url, text = self.before if time.monotonic() < self.change else self.after
++        page = (f"const location = {{href: {json.dumps(url)}}}, document = {{title: 'Flights', "
++                f"body: {{innerText: {json.dumps(text)}}}, createRange: () => ({{}}), querySelectorAll: () => []}};")
++        js = f"{page}\nprocess.stdout.write(JSON.stringify({params['expression']}));"
++        out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
++        return {"result": {"value": json.loads(out)}}
++
++
++def wait(tmp_path, chrome, *argv):
++    """`abx wait <argv>` on `chrome`'s page: (exit code, output, seconds it took)."""
++    run = cli.Run(cli.parser().parse_args(["wait", *argv]), {"ABX_HOME": str(tmp_path)})
++    run.tab = Tab(chrome, "T", "S")
++    start = time.monotonic()
++    try:
++        asyncio.run(run.cmd_wait())
++    except cli.Fail as e:
++        return e.code, f"error: {e}", time.monotonic() - start
++    return 0, "\n".join(run.lines), time.monotonic() - start
++
++
++def test_wait_gone_returns_once_the_text_has_left_the_page(tmp_path):
++    chrome = ChangingChrome((URL, SEARCHING), (URL, RESULTS), at=1.0)
++    code, out, secs = wait(tmp_path, chrome, "--gone", "Searching…", "--timeout", "5")
++    assert (code, out) == (0, f"url={URL} title=Flights")
++    assert 1.0 <= secs < 3
++
++
++def test_wait_gone_returns_at_once_when_the_text_is_not_on_the_page(tmp_path):
++    code, out, secs = wait(tmp_path, ChangingChrome((URL, RESULTS)), "--gone", "Searching…", "--timeout", "5")
++    assert (code, out) == (0, f"url={URL} title=Flights")
++    assert secs < 1
++
++
++def test_wait_gone_times_out_naming_the_text_still_on_the_page(tmp_path):
++    code, out, _ = wait(tmp_path, ChangingChrome((URL, SEARCHING)), "--gone", "Searching…", "--timeout", "1")
++    assert (code, out) == (1, 'error: timeout: "Searching…" still on the page after 1 s')
++
++
++def test_wait_gone_matches_whitespace_as_wait_text_does(tmp_path):
++    page = (URL, "Flights from SFO\nSearching for\tflights…")
++    code, out, _ = wait(tmp_path, ChangingChrome(page), "--gone", "Searching for flights…", "--timeout", "1")
++    assert (code, out) == (1, 'error: timeout: "Searching for flights…" still on the page after 1 s')
++
++
++def test_wait_url_returns_once_a_pushstate_puts_the_text_in_the_url(tmp_path):
++    chrome = ChangingChrome((URL, RESULTS), (SORTED, RESULTS), at=1.0)
++    code, out, secs = wait(tmp_path, chrome, "--url", "sort=price", "--timeout", "5")
++    assert (code, out) == (0, f"url={SORTED} title=Flights")
++    assert 1.0 <= secs < 3
++
++
++def test_wait_url_times_out_naming_the_url_the_tab_still_has(tmp_path):
++    code, out, _ = wait(tmp_path, ChangingChrome((URL, RESULTS)), "--url", "sort=price", "--timeout", "1")
++    assert (code, out) == (1, f'error: timeout: "sort=price" not in the url {URL} after 1 s')
++
++
++def test_wait_url_reads_the_url_and_not_the_page_text(tmp_path):
++    page = (URL, "Flights from SFO\nShare this search: spinner.html?sort=price")
++    code, out, _ = wait(tmp_path, ChangingChrome(page), "--url", "sort=price", "--timeout", "1")
++    assert (code, out) == (1, f'error: timeout: "sort=price" not in the url {URL} after 1 s')
++
++
++@pytest.mark.parametrize("argv", [[], ["--text", "a", "--gone", "b"], ["--text", "a", "--url", "b"],
++                                  ["--gone", "a", "--url", "b"], ["--text", "a", "--gone", "b", "--url", "c"],
++                                  ["--timeout", "3"]])
++def test_wait_needs_exactly_one_of_text_gone_and_url(argv):
++    with pytest.raises(SystemExit) as e:
++        cli.main(["wait", *argv])
++    assert e.value.code == 2
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 2f47eb3b..4dd2e1dd 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -767,6 +767,13 @@ ALL_CHECKS = [
+     "frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
+     "frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records "
+     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
++    "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
++    "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
++    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
++    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
++    "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
++    "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
++    "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2419,6 +2426,70 @@ def check_slider():
+           "#357 slider journey; C7/C11")
+ 
+ 
++def check_spinner():
++    """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
++    its Sort by price link pushes ?sort=price 2 s after its click. The page logs each step with its Date.now(), which
++    `text` prints, so a wait's end (the harness's clock, the same machine's) is compared with the page's own times.
++    Each run is a fresh load."""
++
++    def logged(out, what):
++        m = re.search(rf"{what} at (\d+)", out)
++        return int(m[1]) if m else None
++
++    def counts(tag):
++        l = page_line("/spinner.html", tag) or {"inputs": None, "x": {}}
++        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
++
++    runs = []
++    for i in range(3):
++        tag = f"spin{i}"
++        o = abx("open", f"{BASE}/spinner.html?tag={tag}")
++        s = abx("snapshot")
++        c = abx("click", ref(s.out, "button", "Search") or "e0")
++        before_gone = counts(tag)
++        g = abx("wait", "--gone", "Searching…")
++        t = abx("text")
++        time.sleep(1.5)  # the probe posts within 150 ms of an input
++        after_gone = counts(tag)
++        s2 = abx("snapshot")
++        k = abx("click", ref(s2.out, "link", "Sort by price") or "e0")
++        before_url = counts(tag)
++        u = abx("wait", "--url", "sort=price")
++        t2 = abx("text")
++        time.sleep(1.5)
++        after_url = counts(tag)
++        removed, clicked, pushed = logged(t.out, "overlay removed"), logged(t2.out, "sort clicked"), \
++            logged(t2.out, "url changed")
++        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, g, t, s2, k, u, t2)],
++                     "gone": [g.line1, removed and round(g.t0 * 1000 - removed), removed and round(g.t1 * 1000 - removed)],
++                     "url": [u.line1, f"url={BASE}/spinner.html?tag={tag}&sort=price " in u.out,
++                             clicked and round(u.t1 * 1000 - clicked), pushed and round(u.t1 * 1000 - pushed),
++                             pushed and u.t0 * 1000 < pushed],
++                     "inputs": [before_gone, after_gone, before_url, after_url]})
++    check(ALL_CHECKS[287], all(r["exits"] == [0] * 9 and r["gone"][0] == "ok" and r["gone"][1] is not None
++                               and r["gone"][1] < 0 <= r["gone"][2] <= 500 for r in runs),
++          f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
++          "#348 wait --gone")
++    check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
++                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
++                               for r in runs),
++          f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
++          f"wait began before the push)", "#348 wait --url")
++    check(ALL_CHECKS[290], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
++                               and r["inputs"][2] == r["inputs"][3] for r in runs),
++          f"runs={[(r['tag'], r['inputs']) for r in runs]} ([inputs, mousemoves, wheels, keys] before and after "
++          f"wait --gone, then wait --url)", "#348 wait reads only")
++    stay = abx("wait", "--gone", "Flights from SFO", "--timeout", "2")
++    never = abx("wait", "--url", "sort=nothing", "--timeout", "2")
++    none, two = abx("wait"), abx("wait", "--gone", "Searching…", "--url", "sort=price")
++    check(ALL_CHECKS[289], [stay.code, never.code, none.code, two.code] == [1, 1, 2, 2]
++          and stay.line1 == 'error: timeout: "Flights from SFO" still on the page after 2 s'
++          and never.line1 == f'error: timeout: "sort=nothing" not in the url {BASE}/spinner.html?tag=spin2&sort=price '
++                             f'after 2 s',
++          f"exits={[stay.code, never.code, none.code, two.code]} gone={stay.line1!r} url={never.line1!r} "
++          f"none={none.err.strip()[-120:]!r} two={two.err.strip()[-120:]!r}", "#348 wait timeouts and usage")
++
++
+ def check_tabs():
+     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
+     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
+@@ -4081,6 +4152,7 @@ def run_checks():
+     check_shop()
+     check_autocomplete()
+     check_slider()
++    check_spinner()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+
+$ removed lines (excluding --- headers):
+commit c69d5554
+-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+commit b0a44bbc
+commit 2615488a
+$ git log --merges 7b87118a..HEAD

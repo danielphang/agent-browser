@@ -4926,3 +4926,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/301-frame-owner-roles/gates.txt`, `r2-review/verdict.json`,
   `rf1-coder/verdict.json`, `r1-coder/verdict.json`, `rebased-tests.txt`.
 - **Undo.** Reopen #301, or work #431 and #432.
+
+## #348: r1 verifier rules the two t_abx.py lines of check 288 changed after the tests commit (2026-12-21, burn-down loop 5)
+- **What.** After tests commit `7b87118a`, commit `c69d5554` changes two lines of check 288 (`wait --url`) in
+  `stealth-check/t_abx.py`: its `ALL_CHECKS` text and its gate. The gate was "at most 2500 ms after the page's logged
+  click and no earlier than its logged pushState"; it is now "0 to 500 ms after the logged pushState". The other test
+  commits (`2615488a`, `b0a44bbc`) add lines only, and the branch has no merge commit
+  (`evidence/issues/348-wait-gone-url/r1-verifier/tests-diff.txt`). Accepted.
+- **Why.** The page pushes `?sort=price` from a 2 s `setTimeout`. With the timer on time, both gates give abx the
+  same 500 ms after the push. On the locked screen the timer fired late: the push came 2599 to 2667 ms after the
+  click in this verifier's three loads (`r1-verifier/adhoc-branch/results.json`) and 2495 ms after it in spin1 of the
+  integration run (`r1-verifier/integration.txt`, check 288). The old gate would fail those loads on the page's timer,
+  while abx returned 25 to 122 ms after the push. The new gate keeps the lower bound and holds abx to the same 500 ms.
+  The check still prints the time from the click.
+- **Undo.** Revert `c69d5554`.
