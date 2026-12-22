@@ -1,0 +1,30 @@
+branch	open http://127.0.0.1:8790/waitstate.html?tag=rbranch1	[exit 0]	1.14s	ok
+branch	wait --text continue enabled	[exit 0]	5.07s	ok
+branch	wait --url waitstate	[exit 0]	0.13s	ok
+branch	wait --gone zzz absent	[exit 0]	0.12s	ok
+branch	wait --text never there --timeout 2	[exit 1]	2.35s	error: timeout: text 'never there' not on the page after 2 s
+branch	open http://127.0.0.1:8790/waitstate.html?tag=rbranch2	[exit 0]	1.16s	ok
+branch	wait --text continue enabled	[exit 0]	4.14s	ok
+branch	wait --url waitstate	[exit 0]	0.12s	ok
+branch	wait --gone zzz absent	[exit 0]	0.12s	ok
+branch	wait --text never there --timeout 2	[exit 1]	2.34s	error: timeout: text 'never there' not on the page after 2 s
+branch	open http://127.0.0.1:8790/waitstate.html?tag=rbranch3	[exit 0]	1.14s	ok
+branch	wait --text continue enabled	[exit 0]	4.42s	ok
+branch	wait --url waitstate	[exit 0]	0.13s	ok
+branch	wait --gone zzz absent	[exit 0]	0.12s	ok
+branch	wait --text never there --timeout 2	[exit 1]	2.32s	error: timeout: text 'never there' not on the page after 2 s
+main	open http://127.0.0.1:8790/waitstate.html?tag=rmain1	[exit 0]	1.12s	ok
+main	wait --text continue enabled	[exit 0]	4.13s	ok
+main	wait --url waitstate	[exit 0]	0.12s	ok
+main	wait --gone zzz absent	[exit 0]	0.12s	ok
+main	wait --text never there --timeout 2	[exit 1]	2.34s	error: timeout: text 'never there' not on the page after 2 s
+main	open http://127.0.0.1:8790/waitstate.html?tag=rmain2	[exit 0]	1.12s	ok
+main	wait --text continue enabled	[exit 0]	4.44s	ok
+main	wait --url waitstate	[exit 0]	0.13s	ok
+main	wait --gone zzz absent	[exit 0]	0.13s	ok
+main	wait --text never there --timeout 2	[exit 1]	2.32s	error: timeout: text 'never there' not on the page after 2 s
+main	open http://127.0.0.1:8790/waitstate.html?tag=rmain3	[exit 0]	1.13s	ok
+main	wait --text continue enabled	[exit 0]	4.15s	ok
+main	wait --url waitstate	[exit 0]	0.12s	ok
+main	wait --gone zzz absent	[exit 0]	0.13s	ok
+main	wait --text never there --timeout 2	[exit 1]	2.35s	error: timeout: text 'never there' not on the page after 2 s

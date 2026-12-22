@@ -1,0 +1,248 @@
+$ abx open http://127.0.0.1:8790/waitstate.html?tag=pm0
+[exit 0] [1.18s] [t0=1797962645.022]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pm0 title=Flight booking
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797962646.205]
+--- stdout
+ok
+http://127.0.0.1:8790/waitstate.html?tag=pm0 · Flight booking
+- heading "SFO to JFK, Tue 8:05 AM" [e901]
+- StaticText "From" [e904]
+- textbox "From" [e899]
+- button "Fare details" [e907]
+- button "Continue" (disabled) [e910]
+- StaticText "Log:" [e913]
+--- stderr
+
+$ abx wait --ref e899 --value SFO
+[exit 2] [0.08s] [t0=1797962646.538]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx wait --ref e910 --state enabled
+[exit 2] [0.07s] [t0=1797962646.617]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx click e907
+[exit 0] [2.95s] [t0=1797962648.191]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pm0 title=Flight booking
+--- stderr
+
+$ abx wait --ref e907 --state expanded
+[exit 2] [0.08s] [t0=1797962651.348]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962651.431]
+--- stdout
+ok
+SFO to JFK, Tue 8:05 AM
+
+From 
+
+Fare details
+
+Continue
+
+Log:
+
+from filled at 1797962648308
+details clicked at 1797962649231
+continue enabled at 1797962650330
+--- stderr
+
+$ abx open http://127.0.0.1:8790/waitstate.html?tag=pm1
+[exit 0] [1.19s] [t0=1797962653.064]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pm1 title=Flight booking
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797962654.253]
+--- stdout
+ok
+http://127.0.0.1:8790/waitstate.html?tag=pm1 · Flight booking
+- heading "SFO to JFK, Tue 8:05 AM" [e922]
+- StaticText "From" [e925]
+- textbox "From" [e919]
+- button "Fare details" [e928]
+- button "Continue" (disabled) [e931]
+- StaticText "Log:" [e934]
+--- stderr
+
+$ abx wait --ref e919 --value SFO
+[exit 2] [0.08s] [t0=1797962654.587]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx wait --ref e931 --state enabled
+[exit 2] [0.07s] [t0=1797962654.666]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx click e928
+[exit 0] [2.85s] [t0=1797962656.245]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pm1 title=Flight booking
+--- stderr
+
+$ abx wait --ref e928 --state expanded
+[exit 2] [0.07s] [t0=1797962659.297]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962659.369]
+--- stdout
+ok
+SFO to JFK, Tue 8:05 AM
+
+From 
+
+Fare details
+
+Continue
+
+Log:
+
+from filled at 1797962656380
+details clicked at 1797962656842
+continue enabled at 1797962658366
+--- stderr
+
+$ abx open http://127.0.0.1:8790/waitstate.html?tag=pm2
+[exit 0] [1.14s] [t0=1797962661.012]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pm2 title=Flight booking
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962662.155]
+--- stdout
+ok
+http://127.0.0.1:8790/waitstate.html?tag=pm2 · Flight booking
+- heading "SFO to JFK, Tue 8:05 AM" [e943]
+- StaticText "From" [e946]
+- textbox "From" [e940]
+- button "Fare details" [e949]
+- button "Continue" (disabled) [e952]
+- StaticText "Log:" [e955]
+--- stderr
+
+$ abx wait --ref e940 --value SFO
+[exit 2] [0.08s] [t0=1797962662.499]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx wait --ref e952 --state enabled
+[exit 2] [0.06s] [t0=1797962662.579]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx click e949
+[exit 0] [2.81s] [t0=1797962664.169]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pm2 title=Flight booking
+--- stderr
+
+$ abx wait --ref e949 --state expanded
+[exit 2] [0.08s] [t0=1797962667.188]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962667.266]
+--- stdout
+ok
+SFO to JFK, Tue 8:05 AM
+
+From 
+
+Fare details
+
+Continue
+
+Log:
+
+from filled at 1797962664305
+details clicked at 1797962664765
+continue enabled at 1797962666286
+--- stderr
+
+$ abx wait --ref e949 --state collapsed --timeout 2
+[exit 2] [0.09s] [t0=1797962668.900]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx wait --ref e940 --value LAX --timeout 2
+[exit 2] [0.07s] [t0=1797962668.990]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx open http://127.0.0.1:8790/waitstate.html?tag=pmreload
+[exit 0] [1.16s] [t0=1797962669.056]
+--- stdout
+ok
+url=http://127.0.0.1:8790/waitstate.html?tag=pmreload title=Flight booking
+--- stderr
+
+$ abx wait --ref e952 --state enabled
+[exit 2] [0.07s] [t0=1797962670.216]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx click e952
+[exit 1] [0.15s] [t0=1797962670.285]
+--- stdout
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v349/home-main/runs/2026-12-22/100430-click.png
+--- stderr
+

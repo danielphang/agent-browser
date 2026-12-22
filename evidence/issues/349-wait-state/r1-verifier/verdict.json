@@ -1,0 +1,68 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 349 (no comments)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle-prove-it-works, principle-explain-the-number",
+    "git diff 9d4d943a..5d82ec02: abx/abx/cli.py, abx/abx/page.py, abx/tests/test_wait_state.py, stealth-check/t_abx.py, stealth-check/www/waitstate.html, skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/cli.py (Ref, ref_arg, check_ref, frame_tab, ref_tab, on_ref, cmd_wait, log_row, main), abx/abx/page.py (_name, _props, _extra, _rendered, Tab.send, Tab.ax_tree, Tab.call, Tab.read)",
+    "evidence/issues/349-wait-state/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/integration.txt, r1-coder/bench/summary.txt, bench.py, big.html, r1-coder/repeat-34/tally.txt",
+    "gh issue view 340 (last comments)"
+  ],
+  "checks": [
+    {"name": "full unit suite at HEAD 5d82ec02: 1167 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 5d82ec02, lane CDP 9342 / web 8782, screen locked: 299 PASS, 0 FAIL, 23 not exercised, exit 0; checks 299-302 (#349) pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched: git diff bc9226a3 HEAD and git log -p --first-parent --no-merges bc9226a3..HEAD over abx/tests and t_abx.py are empty; the tests commit only adds lines; no merge commits, so no test line needs a ruling", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, independent of t_abx.py (proof.py on waitstate.html, 3 fresh loads): the From --value, Continue --state enabled and Fare details --state expanded waits each start 1.6 to 2.9 s before the page's logged change and exit 0 21 to 353 ms after it; timeouts exit 1 naming the state; after a reload wait --ref and click both print `error: stale ref, run snapshot`; the probe counts no input during the waits and no page-visible CDP flag in 37 rows", "result": "pass", "evidence": "proof/branch/result.json"},
+    {"name": "edge cases on real Chrome (edges.html): native and ARIA checkbox/switch, mixed checkbox (neither checked nor unchecked), details/summary expanded and collapsed, aria-disabled and fieldset-disabled buttons enabled, select collapsed, plain button never collapsed, contenteditable --value, whitespace collapse, a re-rendered node refused as stale, a node hidden after the snapshot timing out with `now: hidden`; no input and no page-visible CDP flag in the probe rows", "result": "pass", "evidence": "edges/branch-summary.txt"},
+    {"name": "main vs branch, same reproduction: main (9d4d943a) exits 2 on every wait --ref (usage) where the branch proves the Done-when; the existing --text, --url, --gone and --text timeout waits give the same exits and lines on both, 3 loads each; main does better on nothing", "result": "pass", "evidence": "regress/wait-modes-main-vs-branch.txt"},
+    {"name": "no new CDP method: the diff adds no CDP call site (test_allowlist.py passes in unit.txt)", "result": "pass", "evidence": "cdp-methods.txt"},
+    {"name": "focus and frontmost checks of the integration run", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); 23 NOT-EXERCISED lines in integration.txt. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:cmd_wait (relist = time.monotonic() + 9 * (time.monotonic() - start)) and the timeout branch",
+      "claim": "The AX read pacing can skip the deadline: on a 16 000-element page (one read about 0.9 s, next read 9x later) a Continue button enabled about 5 s into an 8 s `wait --ref --state enabled` is never read again, so the wait exits 1 about 3.3 s after the change and its message says `now: button \"Continue\" (disabled)` while a snapshot right after shows it enabled, 3 of 3 loads. The SKILL.md and DESIGN text promise the timeout names the state the element is in. The issue's fixture page is small, so checks 299-300 cannot see this; no unit test changes the state between paced reads before the timeout.",
+      "evidence": "stale-now/output.txt (page stale-now/bigen.html, script stale-now/repro.py)",
+      "reproduced": true,
+      "fix": "Never schedule the next read past the deadline: `relist = min(end, time.monotonic() + 9 * ...)`, so a last read happens at the timeout (no more reads than now in a short wait, at most one more in a long one); add a unit case with ax_secs=0.2 whose node changes before the timeout but after the second scheduled read."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "docs accuracy",
+      "location": "DESIGN-abx.md wait --ref paragraph; TELLS.md B14 row",
+      "claim": "`stalled it for 1.8 to 2.0 s, two reads of about 0.9 s`: in the bench, two of three trials have a third gap (265 ms, 408 ms) besides the two reads of 0.73 to 0.91 s, and those totals reach 1.8 to 2.0 s only with that gap (a --text trial shows a 475 ms gap too, likely the timeout screenshot). The two reads alone are 1.6 to 1.8 s.",
+      "evidence": "../r1-coder/bench/summary.txt (gap_ms [[908, 857], [806, 265, 828], [909, 408, 726]])",
+      "reproduced": true,
+      "fix": "State the two reads (1.6 to 1.8 s) and the third gap separately, or say what the third gap is."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:Tab.ax_node",
+      "claim": "A ref with the wrong frame prefix for an in-process frame (f3e97182, where 97182 is frame 1's button) reads as `now: hidden` instead of a stale ref: isConnected holds for the node in another frame. Snapshot never prints such a ref, so only a mistyped ref hits it.",
+      "evidence": "edges/frames.txt",
+      "reproduced": true,
+      "fix": "None needed now; if wanted, have ax_node treat a connected node missing from its frame's tree whose ownerDocument is another frame's as stale."
+    },
+    {
+      "id": "V4",
+      "severity": "nit",
+      "lens": "usability",
+      "location": "abx/abx/page.py:has_value",
+      "claim": "`wait --ref e12 --value \"\"` prints ok at once on any node, a button included: an empty substring is in every value. `--text \"\"` matches the same way, so this follows the existing rule.",
+      "evidence": "edges/branch-summary.txt (case `empty --value`)",
+      "reproduced": true,
+      "fix": "Optional: refuse an empty or whitespace-only --value as a usage error (exit 2)."
+    }
+  ],
+  "summary": "Independent re-run at 5d82ec02: unit suite green (1167), integration 299 PASS / 0 FAIL / 23 not exercised (screen locked), tests untouched since bc9226a3. My own proof on waitstate.html (3 fresh loads) holds the Done-when: every wait starts before the logged change and exits 0 21 to 353 ms after it, timeouts exit 1 naming the state, a pre-reload ref is refused like click, no input or page-visible CDP flag in the probe. Edge cases on real Chrome (ARIA and native checkboxes, details, fieldset/aria-disabled, select, switch, contenteditable, re-rendered and hidden nodes, frame refs) behave as documented. Main does better on nothing: it rejects wait --ref with exit 2, and the existing wait modes match on both. No new CDP method; the AX reads stay under TELLS B14. One should-fix: on a big page the paced AX read can skip the deadline, so a change about 3 s before the timeout is missed and the timeout names the stale state (V1). Three nits."
+}

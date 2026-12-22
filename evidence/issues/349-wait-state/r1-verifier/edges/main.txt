@@ -1,0 +1,1033 @@
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m0
+[exit 0] [1.72s] [t0=1797962526.251]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m0 title=Edges
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: main-abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v349/main-abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v349/main-abx
+Installed 7 packages in 9ms
+
+$ abx snapshot
+[exit 0] [0.15s] [t0=1797962527.975]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m0 · Edges
+- checkbox "Agree" [e4]
+- checkbox "Some" (mixed) [e5]
+- DisclosureTriangle "More info" [e12]
+- button "Send" (disabled) [e18]
+- StaticText "Pay" [e21]
+- button "Pay now" (disabled) [e22]
+- StaticText "Size" [e25]
+- combobox "Size" = "S" [e2]
+  - option "S" (selected) [e54]
+  - option "M" [e55]
+- button "Replace" (disabled) [e29]
+- button "Plain" [e32]
+- switch "Wifi" [e35]
+- textbox "Notes" [e37]
+- StaticText "Tight" [e39]
+- textbox "Tight" = "a b" [e3]
+--- stderr
+
+$ abx wait --ref e4 --state checked
+[exit 2] [0.06s] [t0=1797962528.128]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962528.192]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m1
+[exit 0] [1.13s] [t0=1797962528.313]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m1 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797962529.444]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m1 · Edges
+- checkbox "Agree" [e60]
+- checkbox "Some" (mixed) [e61]
+- DisclosureTriangle "More info" [e68]
+- button "Send" (disabled) [e74]
+- StaticText "Pay" [e77]
+- button "Pay now" (disabled) [e78]
+- StaticText "Size" [e81]
+- combobox "Size" = "S" [e58]
+  - option "S" (selected) [e110]
+  - option "M" [e111]
+- button "Replace" (disabled) [e85]
+- button "Plain" [e88]
+- switch "Wifi" [e91]
+- textbox "Notes" [e93]
+- StaticText "Tight" [e95]
+- textbox "Tight" = "a b" [e59]
+--- stderr
+
+$ abx wait --ref e60 --state unchecked
+[exit 2] [0.06s] [t0=1797962529.568]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962529.632]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m2
+[exit 0] [1.15s] [t0=1797962529.755]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m2 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962530.909]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m2 · Edges
+- checkbox "Agree" [e116]
+- checkbox "Some" (mixed) [e117]
+- DisclosureTriangle "More info" [e124]
+- button "Send" (disabled) [e130]
+- StaticText "Pay" [e133]
+- button "Pay now" (disabled) [e134]
+- StaticText "Size" [e137]
+- combobox "Size" = "S" [e114]
+  - option "S" (selected) [e166]
+  - option "M" [e167]
+- button "Replace" (disabled) [e141]
+- button "Plain" [e144]
+- switch "Wifi" [e147]
+- textbox "Notes" [e149]
+- StaticText "Tight" [e151]
+- textbox "Tight" = "a b" [e115]
+--- stderr
+
+$ abx wait --ref e117 --state checked --timeout 2
+[exit 2] [0.07s] [t0=1797962531.037]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.13s] [t0=1797962531.104]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m3
+[exit 0] [1.18s] [t0=1797962531.238]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m3 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962532.415]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m3 · Edges
+- checkbox "Agree" [e172]
+- checkbox "Some" (mixed) [e173]
+- DisclosureTriangle "More info" [e180]
+- button "Send" (disabled) [e186]
+- StaticText "Pay" [e189]
+- button "Pay now" (disabled) [e190]
+- StaticText "Size" [e193]
+- combobox "Size" = "S" [e170]
+  - option "S" (selected) [e222]
+  - option "M" [e223]
+- button "Replace" (disabled) [e197]
+- button "Plain" [e200]
+- switch "Wifi" [e203]
+- textbox "Notes" [e205]
+- StaticText "Tight" [e207]
+- textbox "Tight" = "a b" [e171]
+--- stderr
+
+$ abx wait --ref e173 --state unchecked --timeout 2
+[exit 2] [0.06s] [t0=1797962532.542]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962532.607]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m4
+[exit 0] [1.14s] [t0=1797962532.726]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m4 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962533.864]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m4 · Edges
+- checkbox "Agree" [e228]
+- checkbox "Some" (mixed) [e229]
+- DisclosureTriangle "More info" [e236]
+- button "Send" (disabled) [e242]
+- StaticText "Pay" [e245]
+- button "Pay now" (disabled) [e246]
+- StaticText "Size" [e249]
+- combobox "Size" = "S" [e226]
+  - option "S" (selected) [e278]
+  - option "M" [e279]
+- button "Replace" (disabled) [e253]
+- button "Plain" [e256]
+- switch "Wifi" [e259]
+- textbox "Notes" [e261]
+- StaticText "Tight" [e263]
+- textbox "Tight" = "a b" [e227]
+--- stderr
+
+$ abx wait --ref e236 --state expanded
+[exit 2] [0.07s] [t0=1797962533.993]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.14s] [t0=1797962534.059]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m5
+[exit 0] [1.14s] [t0=1797962534.196]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m5 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962535.332]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m5 · Edges
+- checkbox "Agree" [e284]
+- checkbox "Some" (mixed) [e285]
+- DisclosureTriangle "More info" [e292]
+- button "Send" (disabled) [e298]
+- StaticText "Pay" [e301]
+- button "Pay now" (disabled) [e302]
+- StaticText "Size" [e305]
+- combobox "Size" = "S" [e282]
+  - option "S" (selected) [e334]
+  - option "M" [e335]
+- button "Replace" (disabled) [e309]
+- button "Plain" [e312]
+- switch "Wifi" [e315]
+- textbox "Notes" [e317]
+- StaticText "Tight" [e319]
+- textbox "Tight" = "a b" [e283]
+--- stderr
+
+$ abx wait --ref e292 --state collapsed
+[exit 2] [0.06s] [t0=1797962535.458]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962535.522]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m6
+[exit 0] [1.11s] [t0=1797962535.642]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m6 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962536.749]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m6 · Edges
+- checkbox "Agree" [e340]
+- checkbox "Some" (mixed) [e341]
+- DisclosureTriangle "More info" [e348]
+- button "Send" (disabled) [e354]
+- StaticText "Pay" [e357]
+- button "Pay now" (disabled) [e358]
+- StaticText "Size" [e361]
+- combobox "Size" = "S" [e338]
+  - option "S" (selected) [e390]
+  - option "M" [e391]
+- button "Replace" (disabled) [e365]
+- button "Plain" [e368]
+- switch "Wifi" [e371]
+- textbox "Notes" [e373]
+- StaticText "Tight" [e375]
+- textbox "Tight" = "a b" [e339]
+--- stderr
+
+$ abx wait --ref e354 --state enabled
+[exit 2] [0.07s] [t0=1797962536.876]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.13s] [t0=1797962536.942]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m7
+[exit 0] [1.13s] [t0=1797962537.069]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m7 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962538.204]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m7 · Edges
+- checkbox "Agree" [e397]
+- checkbox "Some" (mixed) [e398]
+- DisclosureTriangle "More info" [e404]
+- button "Send" (disabled) [e410]
+- StaticText "Pay" [e413]
+- button "Pay now" (disabled) [e414]
+- StaticText "Size" [e417]
+- combobox "Size" = "S" [e395]
+  - option "S" (selected) [e446]
+  - option "M" [e447]
+- button "Replace" (disabled) [e421]
+- button "Plain" [e424]
+- switch "Wifi" [e427]
+- textbox "Notes" [e429]
+- StaticText "Tight" [e431]
+- textbox "Tight" = "a b" [e396]
+--- stderr
+
+$ abx wait --ref e414 --state enabled
+[exit 2] [0.07s] [t0=1797962538.332]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962538.397]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m8
+[exit 0] [1.12s] [t0=1797962538.518]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m8 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962539.640]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m8 · Edges
+- checkbox "Agree" [e452]
+- checkbox "Some" (mixed) [e453]
+- DisclosureTriangle "More info" [e460]
+- button "Send" (disabled) [e466]
+- StaticText "Pay" [e469]
+- button "Pay now" (disabled) [e470]
+- StaticText "Size" [e473]
+- combobox "Size" = "S" [e450]
+  - option "S" (selected) [e502]
+  - option "M" [e503]
+- button "Replace" (disabled) [e477]
+- button "Plain" [e480]
+- switch "Wifi" [e483]
+- textbox "Notes" [e485]
+- StaticText "Tight" [e487]
+- textbox "Tight" = "a b" [e451]
+--- stderr
+
+$ abx wait --ref e450 --state collapsed
+[exit 2] [0.06s] [t0=1797962539.769]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962539.834]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m9
+[exit 0] [1.11s] [t0=1797962539.953]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m9 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797962541.060]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m9 · Edges
+- checkbox "Agree" [e508]
+- checkbox "Some" (mixed) [e509]
+- DisclosureTriangle "More info" [e516]
+- button "Send" (disabled) [e522]
+- StaticText "Pay" [e525]
+- button "Pay now" (disabled) [e526]
+- StaticText "Size" [e529]
+- combobox "Size" = "S" [e506]
+  - option "S" (selected) [e558]
+  - option "M" [e559]
+- button "Replace" (disabled) [e533]
+- button "Plain" [e536]
+- switch "Wifi" [e539]
+- textbox "Notes" [e541]
+- StaticText "Tight" [e543]
+- textbox "Tight" = "a b" [e507]
+--- stderr
+
+$ abx wait --ref e536 --state collapsed --timeout 2
+[exit 2] [0.07s] [t0=1797962541.202]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.13s] [t0=1797962541.276]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m10
+[exit 0] [1.12s] [t0=1797962541.406]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m10 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962542.531]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m10 · Edges
+- checkbox "Agree" [e564]
+- checkbox "Some" (mixed) [e565]
+- DisclosureTriangle "More info" [e572]
+- button "Send" (disabled) [e578]
+- StaticText "Pay" [e581]
+- button "Pay now" (disabled) [e582]
+- StaticText "Size" [e585]
+- combobox "Size" = "S" [e562]
+  - option "S" (selected) [e614]
+  - option "M" [e615]
+- button "Replace" (disabled) [e589]
+- button "Plain" [e592]
+- switch "Wifi" [e595]
+- textbox "Notes" [e597]
+- StaticText "Tight" [e599]
+- textbox "Tight" = "a b" [e563]
+--- stderr
+
+$ abx wait --ref e595 --state checked
+[exit 2] [0.07s] [t0=1797962542.659]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.14s] [t0=1797962542.734]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m11
+[exit 0] [1.12s] [t0=1797962542.872]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m11 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962543.993]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m11 · Edges
+- checkbox "Agree" [e620]
+- checkbox "Some" (mixed) [e621]
+- DisclosureTriangle "More info" [e628]
+- button "Send" (disabled) [e634]
+- StaticText "Pay" [e637]
+- button "Pay now" (disabled) [e638]
+- StaticText "Size" [e641]
+- combobox "Size" = "S" [e618]
+  - option "S" (selected) [e670]
+  - option "M" [e671]
+- button "Replace" (disabled) [e645]
+- button "Plain" [e648]
+- switch "Wifi" [e651]
+- textbox "Notes" [e653]
+- StaticText "Tight" [e655]
+- textbox "Tight" = "a b" [e619]
+--- stderr
+
+$ abx wait --ref e653 --value hello
+[exit 2] [0.06s] [t0=1797962544.120]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962544.184]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m12
+[exit 0] [1.12s] [t0=1797962544.308]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m12 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962545.431]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m12 · Edges
+- checkbox "Agree" [e676]
+- checkbox "Some" (mixed) [e677]
+- DisclosureTriangle "More info" [e684]
+- button "Send" (disabled) [e690]
+- StaticText "Pay" [e693]
+- button "Pay now" (disabled) [e694]
+- StaticText "Size" [e697]
+- combobox "Size" = "S" [e674]
+  - option "S" (selected) [e726]
+  - option "M" [e727]
+- button "Replace" (disabled) [e701]
+- button "Plain" [e704]
+- switch "Wifi" [e707]
+- textbox "Notes" [e709]
+- StaticText "Tight" [e711]
+- textbox "Tight" = "a b" [e675]
+--- stderr
+
+$ abx wait --ref e675 --value a b
+[exit 2] [0.07s] [t0=1797962545.558]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962545.624]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m13
+[exit 0] [1.13s] [t0=1797962545.743]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m13 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.13s] [t0=1797962546.875]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m13 · Edges
+- checkbox "Agree" [e732]
+- checkbox "Some" (mixed) [e733]
+- DisclosureTriangle "More info" [e740]
+- button "Send" (disabled) [e746]
+- StaticText "Pay" [e749]
+- button "Pay now" (disabled) [e750]
+- StaticText "Size" [e753]
+- combobox "Size" = "S" [e730]
+  - option "S" (selected) [e782]
+  - option "M" [e783]
+- button "Replace" (disabled) [e757]
+- button "Plain" [e760]
+- switch "Wifi" [e763]
+- textbox "Notes" [e765]
+- StaticText "Tight" [e767]
+- textbox "Tight" = "a b" [e731]
+--- stderr
+
+$ abx wait --ref e757 --state enabled
+[exit 2] [0.06s] [t0=1797962547.001]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.14s] [t0=1797962547.065]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=3000&tag=m14
+[exit 0] [1.14s] [t0=1797962547.200]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=3000&tag=m14 title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797962548.342]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=3000&tag=m14 · Edges
+- checkbox "Agree" [e788]
+- checkbox "Some" (mixed) [e789]
+- DisclosureTriangle "More info" [e796]
+- button "Send" (disabled) [e802]
+- StaticText "Pay" [e805]
+- button "Pay now" (disabled) [e806]
+- StaticText "Size" [e809]
+- combobox "Size" = "S" [e786]
+  - option "S" (selected) [e838]
+  - option "M" [e839]
+- button "Replace" (disabled) [e813]
+- button "Plain" [e816]
+- switch "Wifi" [e819]
+- textbox "Notes" [e821]
+- StaticText "Tight" [e823]
+- textbox "Tight" = "a b" [e787]
+--- stderr
+
+$ abx wait --ref e816 --value 
+[exit 2] [0.06s] [t0=1797962548.466]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+
+$ abx text
+[exit 0] [0.12s] [t0=1797962548.530]
+--- stdout
+ok
+ Agree
+
+ Some
+
+More info
+
+Send
+
+Pay
+Pay now
+
+Size 
+S
+M
+
+Replace
+
+Plain
+
+Wifi
+
+Tight 
+--- stderr
+
+$ abx open http://127.0.0.1:8790/edges.html?t=600000&hide=4000&tag=mhide
+[exit 0] [1.16s] [t0=1797962548.653]
+--- stdout
+ok
+url=http://127.0.0.1:8790/edges.html?t=600000&hide=4000&tag=mhide title=Edges
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.12s] [t0=1797962549.809]
+--- stdout
+ok
+http://127.0.0.1:8790/edges.html?t=600000&hide=4000&tag=mhide · Edges
+- checkbox "Agree" [e844]
+- checkbox "Some" (mixed) [e845]
+- DisclosureTriangle "More info" [e852]
+- button "Send" (disabled) [e858]
+- StaticText "Pay" [e861]
+- button "Pay now" (disabled) [e862]
+- StaticText "Size" [e865]
+- combobox "Size" = "S" [e842]
+  - option "S" (selected) [e894]
+  - option "M" [e895]
+- button "Replace" (disabled) [e869]
+- button "Plain" [e872]
+- switch "Wifi" [e875]
+- textbox "Notes" [e877]
+- StaticText "Tight" [e879]
+- textbox "Tight" = "a b" [e843]
+--- stderr
+
+$ abx wait --ref e872 --state disabled --timeout 6
+[exit 2] [0.07s] [t0=1797962549.933]
+--- stdout
+--- stderr
+usage: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)
+                [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --url is required
+

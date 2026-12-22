@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>Edges</title>
+<body>
+<p><label><input type=checkbox id=cb> Agree</label></p>
+<p><label><input type=checkbox id=mixed> Some</label></p>
+<details id=det><summary>More info</summary><p>Inside</p></details>
+<p><button id=ariadis aria-disabled=true>Send</button></p>
+<fieldset id=fs disabled><legend>Pay</legend><button id=pay>Pay now</button></fieldset>
+<p><label>Size <select id=sel><option>S<option>M</select></label></p>
+<p><button id=hid style="display:none">Hidden</button></p>
+<p id=wrap><button id=repl disabled>Replace</button></p>
+<p><button id=plain>Plain</button></p>
+<p><span id=sw role=switch aria-checked=false tabindex=0>Wifi</span></p>
+<div id=ce role=textbox contenteditable aria-label=Notes></div>
+<p><label>Tight <input id=tight value="a  b"></label></p>
+<ol id=log></ol>
+<script>
+const $ = id => document.getElementById(id);
+const log = w => $('log').append(Object.assign(document.createElement('li'), {textContent: `${w} at ${Date.now()}`}));
+$('mixed').indeterminate = true;
+const Q = new URLSearchParams(location.search), T = +(Q.get('t') || 2500);
+if (Q.get('hide')) setTimeout(() => { $('plain').style.display = 'none'; log('hidden'); }, +Q.get('hide'));
+setTimeout(() => {
+  $('cb').checked = true; $('det').open = true; $('ariadis').setAttribute('aria-disabled', 'false');
+  $('fs').disabled = false; $('sw').setAttribute('aria-checked', 'true'); $('ce').textContent = 'hello world';
+  const b = document.createElement('button'); b.id = 'repl'; b.textContent = 'Replace'; $('wrap').replaceChildren(b);
+  log('changed');
+}, T);
+</script>
+<script src=probe.js></script>
+</body>
