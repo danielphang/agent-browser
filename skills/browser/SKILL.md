@@ -44,7 +44,8 @@ output before the next one.
    filter, a `#section`) keeps them. Take a new snapshot after every navigation.
 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
    use `abx wait --text "<something you expect>"` before the snapshot. While the page shows a "Searching…" or
-   "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone.
+   "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone. When the button you want shows
+   `(disabled)` until the page enables it, `abx wait --ref <eN> --state enabled`, then click it.
    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
    page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
    A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.
@@ -278,7 +279,18 @@ Observe (never paced):
   names it: `error: timeout: "Searching…" still on the page after 15 s` (exit 1).
 - `abx wait --url "<substring>" [--timeout S]` — wait until the tab's url, as `url=` prints it, contains the
   substring, also when a script changes only the address (a sort or a filter). On a timeout the error names the url
-  the tab still has (exit 1). `wait` takes exactly one of `--text`, `--gone` and `--url`.
+  the tab still has (exit 1).
+- `abx wait --ref <eN> --state <state> [--timeout S]` — wait until that element is in the state, as `snapshot`
+  reads it: `enabled`, `disabled`, `expanded`, `collapsed`, `checked` or `unchecked`. Use it for a "Continue" button
+  that stays `(disabled)` for a while, or a section that expands a moment after its click. `enabled` means its line
+  no longer says `disabled`. `collapsed` and `unchecked` hold only for an element the page marks as able to expand
+  or be checked, so a plain button is never either. `abx wait --ref <eN> --value "<substring>"` waits until a field's
+  value (the `= "…"` part of its line) contains the substring, matched as `--text` matches it. The ref is refused as
+  an act refuses it (`error: stale ref, run snapshot`), also when the page loads another document during the wait.
+  On a timeout the error names the state the element is in (exit 1):
+  `error: timeout: e12 not enabled after 15 s; now: button "Continue" (disabled)`, or `now: hidden` while the page
+  hides it. `wait` takes exactly one of `--text`, `--gone`, `--url`, `--state` and `--value`; `--state` and
+  `--value` need `--ref`.
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
@@ -296,7 +308,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
   disabled button or field takes no click until the page enables it, often once the form is complete: look for an
-  empty `(required)` or an `(invalid)` field rather than retrying);
+  empty `(required)` or an `(invalid)` field rather than retrying; `abx wait --ref eN --state enabled` waits for the
+  page to enable it);
   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead;
   `(scrolled out of its container)` when a box around it that clips and does not scroll shows none of it (a
   carousel that moves only by its arrows, a collapsed panel): use that box's own arrows or open the panel, then

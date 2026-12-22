@@ -5064,3 +5064,30 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Revert the PR. (2) alone: print `rows <first>-<last>` from the lowest and highest index. (5) alone: call
   `Tab.rows` for each listed frame's Tab and key the result by frame. (6) alone: drop the third argument of the
   `_attrs` call in `Tab.rows`.
+
+## #349: how `abx wait` waits on a control's state (2026-12-22, burn-down loop 5, r1 coder)
+- **What.** (1) The shape is `abx wait --ref <ref> --state enabled|disabled|expanded|collapsed|checked|unchecked` and
+  `abx wait --ref <ref> --value "<text>"`. `--state` and `--value` join `wait`'s one-of group; `--ref` goes with
+  them and nothing else, checked in `cli.main` after parsing (exit 2). (2) The wait reads the ref's AX node, as
+  `snapshot` does, and its AX tree again only after 9 × the last read's time. (3) `collapsed` and `unchecked` need an
+  AX `expanded` false or `checked` "false"; a node with neither property never counts. (4) A frame ref whose frame
+  has gone is refused as a stale ref: `Run.on_ref` now also maps a `getFullAXTree` error to it. (5) The fixture is a
+  new page, `stealth-check/www/waitstate.html`, where the issue suggested `spinner.html`: its From field fills in 3 s
+  after load, Continue is enabled 5 s after load (the issue: 4 s), and Fare details expands 4 s after its click (the
+  issue: 2 s).
+- **Why.** (1) The issue's own example; one option per condition keeps `wait`'s one-of rule. (2) An AX read stalls a
+  big page's main thread (TELLS B14); this keeps the reads to about a tenth of the wait, the bound `wait --text`'s
+  frame listing keeps. On waitstate.html a read takes 1 to 30 ms and the AX tree shows a change within about 30 ms
+  of the DOM, so the waits still end 58 to 370 ms after the change. (3) A wait for a plain button to be "collapsed"
+  would otherwise print ok for a change that never happened. (4) Without it, a removed same-origin iframe printed
+  `error: CDPError: Accessibility.getFullAXTree: Frame with the given frameId is not found.`; a removed cross-site
+  iframe's session is gone (`Session with given id not found`). (5) The `wait --gone` checks on `spinner.html`
+  (#348) time the Search click's settle against a 3 to 8 s overlay, and timers on the same page would change its
+  text during that settle. A `click` settles for 1.5 s or more (the two clicks on spinner.html in #348's integration
+  run took 2.3 and 2.7 s), so a 2 s expansion could land before the next command's wait begins. With Continue at
+  5 s, its waits began 1.6 to 1.8 s before the change in the prototype runs.
+- **Evidence.** `evidence/issues/349-wait-state/r1-coder/prototype/ax-lag.txt`, `ax-first-read.txt`, `output.txt`;
+  `prototype2/output.txt`, `frame-gone.txt`, `oopif-gone-trace.txt`; `r1-coder/red.txt`; the click times:
+  `evidence/issues/348-wait-gone-url/r1-coder/integration/transcript.txt`.
+- **Undo.** Revert the PR. (3) alone: list `None` beside `False` and `"false"` for `collapsed` and `unchecked` in
+  `page.WAIT_STATES`. (4) alone: drop `getFullAXTree` from the pattern in `Run.on_ref`.
