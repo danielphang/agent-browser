@@ -5066,6 +5066,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `_attrs` call in `Tab.rows`.
 
 ## #349: how `abx wait` waits on a control's state (2026-12-22, burn-down loop 5, r1 coder)
+> Changed in rf1: (2) now moves the last paced read before the timeout to the timeout, and the stall numbers below
+> are r1's. See "#349 rf1" below.
 - **What.** (1) The shape is `abx wait --ref <ref> --state enabled|disabled|expanded|collapsed|checked|unchecked` and
   `abx wait --ref <ref> --value "<text>"`. `--state` and `--value` join `wait`'s one-of group; `--ref` goes with
   them and nothing else, checked in `cli.main` after parsing (exit 2). (2) The wait reads the ref's AX node, as
@@ -5093,3 +5095,24 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `evidence/issues/348-wait-gone-url/r1-coder/integration/transcript.txt`.
 - **Undo.** Revert the PR. (3) alone: list `None` beside `False` and `"false"` for `collapsed` and `unchecked` in
   `page.WAIT_STATES`. (4) alone: drop `getFullAXTree` from the pattern in `Run.on_ref`.
+
+## #349 rf1: a ref wait reads the node at its timeout (2026-12-22, burn-down loop 5, rf1 coder, r1-verifier V1)
+- **What.** In `cmd_wait`, a read that would be the last paced read before the timeout comes at the timeout
+  instead: after a read that started at `start` and took `took`, the next comes at `start + 10 * took` when the read
+  after it could still start by the timeout (`start + 20 * took <= end`), and at the timeout otherwise.
+- **Why.** On a 16 000-element page (reads of about 0.9 s), the next read came 9 × the last read's time later, past
+  the timeout of an 8 s wait. A Continue button enabled about 3 s before the timeout was never read again: the wait
+  exited 1 and named the state `(disabled)`, 3 of 3 loads (`r1-verifier/stale-now/output.txt`). With this change
+  the same repro exits 0 in 3 of 3 loads, 3.8 to 4.0 s after the change (`rf1-coder/stale-now/output.txt`).
+  The verifier proposed `relist = min(end, …)`. That change fixes the repro, but it reads the tree once more, at the
+  timeout, less than 9 × a read's time after the read before it. Its 3 s wait with 0.2 s reads made three reads, and
+  the existing pacing test (`test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait`) failed
+  (`rf1-coder/min-end-tried.txt`). Moving the last paced read keeps reads at least 9 × a read's time apart, except
+  in a wait shorter than ten reads, which reads at its start and at its timeout. A 12 s wait on a 16 000-element
+  page still logged two read gaps, and 1.6 to 2.1 s of stall in all (r1: 1.8 to 2.0 s).
+  Cost: (a) a wait that times out now ends after the read at its timeout: 13.3 to 13.6 s for that 12 s wait (r1:
+  12.3 to 12.4 s). (b) On a page whose read takes `took`, a change less than `19 * took` before the timeout may be seen
+  only at the timeout read. With 30 ms reads, that window is at most 0.57 s.
+- **Evidence.** `evidence/issues/349-wait-state/rf1-coder/red.txt` (the two new unit tests fail before the change),
+  `min-end-tried.txt`, `unit.txt`, `stale-now/output.txt`, `bench/summary.txt`, `integration.txt`.
+- **Undo.** Revert the rf1 fix commit. `relist = start + 10 * took` alone restores r1's pacing.

@@ -697,8 +697,10 @@ class Run:
         value has the string (`page.has_value`), as `snapshot` reads them. The ref is checked as an act checks it,
         before the wait and on each poll after the read, so a load during the wait makes it stale and no other
         document's node is taken for it. The AX tree is read at the start, then again only once 9 × the last read's
-        time has passed, so past the first read the reads (TELLS B14) take at most about a tenth of the wait. A node
-        the page hides is in no state; one that has left its document, or whose frame has gone, is a stale ref."""
+        time has passed, so the reads (TELLS B14) take at most about a tenth of the wait past the first. A read that
+        would be the last before the timeout comes at the timeout instead, so a change just before it is seen and the
+        timeout names the node's state then. A node the page hides is in no state; one that has left its document, or
+        whose frame has gone, is a stale ref."""
         text, gone, url, ref, state, value = (getattr(self.args, k, None)
                                               for k in ("text", "gone", "url", "ref", "state", "value"))
         want, current, node = gone is None, "", None
@@ -713,7 +715,8 @@ class Run:
                 if time.monotonic() >= relist:
                     start = time.monotonic()
                     node = await self.on_ref(tab.ax_node(ref.node))
-                    relist = time.monotonic() + 9 * (time.monotonic() - start)
+                    took = time.monotonic() - start
+                    relist = start + 10 * took if start + 20 * took <= end else end
                 await self.check_ref()
                 found = node is not None and (in_state(node, state) if state else has_value(node, value))
             elif url is not None:

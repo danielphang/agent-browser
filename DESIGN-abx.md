@@ -455,8 +455,12 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   wait refuses the ref (`stale ref, run snapshot`) and no node of another document is read as the ref's. A frame
   that has gone (Chrome answers `getFullAXTree` with no frame for an in-process frame's id, or no session for an
   out-of-process one) is a stale ref too. The AX tree is read at the start, then again only once 9 × the last
-  read's time has passed, so past the first read the reads (TELLS B14) take at most about a tenth of the wait: a 12 s
-  wait on a 16 000-element page stalled it for 1.8 to 2.0 s, two reads of about 0.9 s. Timeout: exit 1,
+  read's time has passed. A read that would be the last before the timeout comes at the timeout instead, so the wait
+  sees a change that comes just before the timeout, and the timeout names the state the node is in then. Past the
+  first read, the reads (TELLS B14) take at most about a tenth of a wait that lasts ten reads or more; a shorter
+  wait reads the tree at its start and at its timeout. A 12 s wait on a 16 000-element page stalled it for 1.6 to
+  2.1 s: two reads of 0.76 to 0.93 s, at its start and at its timeout, and in 2 of 3 trials a third gap of 0.26 to
+  0.36 s between them. Timeout: exit 1,
   `timeout: <ref> not <state> after <n> s; now: <role> "<name>" = "<value>" (<states>)` or
   `timeout: "<substring>" not in the value of <ref> after <n> s; now: …`, `now: hidden` for a hidden node. Calls:
   `Accessibility.getFullAXTree` (as `snapshot`), isolated-world reads (`check_ref`), and `DOM.resolveNode` with
