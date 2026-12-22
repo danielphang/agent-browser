@@ -783,3 +783,27 @@ def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_cal
     lines, code = asyncio.run(run.main())
     assert code == 3, lines
     assert lines[0].startswith("error: page not responding (JS dialog open, or page hung)")
+
+
+# ---- wait --gone counts the listed frames as wait --text does (#348) -----------------------------------------------
+def test_wait_gone_keeps_waiting_while_a_frame_still_shows_the_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--gone", "cross frame text", "--timeout", "1.5"], fake) == (
+        1, ['error: timeout: "cross frame text" still on the page after 1.5 s'])
+
+
+def test_wait_gone_returns_once_neither_the_page_nor_a_frame_shows_the_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "3"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+
+
+def test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read(tmp_path):
+    """A frame between two documents may show the text again once it answers, as an unreadable page may: neither ends
+    a wait."""
+    fake = FakeChrome(gone={"FA"})
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "1.5"], fake) == (
+        1, ['error: timeout: "Searching…" still on the page after 1.5 s'])
