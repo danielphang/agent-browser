@@ -1,0 +1,47 @@
+{
+  "stage": "issue-348-review",
+  "round": 1,
+  "role": "code reviewer (fresh, burn-down loop 5; whole PR #435 diff at HEAD fc25963c vs merge-base origin/main 17418195)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 348 --comments (no comments), gh pr view 435, gh pr diff 435 (code part; evidence skimmed by size)",
+    "git diff origin/main...HEAD -- abx/abx stealth-check skills README.md DESIGN-abx.md DECISIONS.md abx/tests",
+    "abx/abx/cli.py log_row and main, Tab.read and Tab.location in abx/abx/page.py, stealth-check/t_abx.py check_caps",
+    "evidence/issues/348-wait-gone-url/INTENT.md, r2-verifier/{verdict.json,gate.txt,integration.txt,main-vs-branch.txt,url-start.txt,screen-state.txt,loadavg.txt}, r1-verifier/gate.txt, rf1-coder/gate.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD fc25963c: 1091 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit 7b87118a: the only removed test lines are check 288's two lines changed by c69d5554, ruled accepted in DECISIONS.md (#348 r1 verifier); every other test commit adds lines; no merge commit", "result": "pass", "evidence": "review-greps.txt"},
+    {"name": "no CDP method added: no method token in the abx/abx diff; test_allowlist.py and TELLS.md unchanged against origin/main (wait --url reuses Tab.location's Runtime.evaluate and Page.getNavigationHistory)", "result": "pass", "evidence": "review-greps.txt"},
+    {"name": "integration t_abx.py at 7235e31f (code identical to HEAD), raw opened by reviewer: SUMMARY 287 PASS, 0 FAIL, 23 not exercised; checks 287-290 (#348) PASS", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "issue proof and main-vs-branch, raw opened by reviewer: --gone ends 48-57 ms after the logged removal, --url 49-71 ms after the logged pushState, timeouts exit 1 naming what is there, zero/two options exit 2, probe unchanged; main exits 2 on every new option and matches the branch on wait --text", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked during the verifier's runs: ../r2-verifier/screen-state.txt (com.apple.loginwindow)"},
+    {"name": "integration run by the reviewer itself", "result": "not-exercised", "evidence": "reviewer role reads the diff; the r2 verifier ran t_abx.py on the same code (7235e31f vs HEAD differ in evidence only)"}
+  ],
+  "findings": [
+    {"id": "RV-1", "severity": "should-fix", "lens": "test reliability", "location": "stealth-check/t_abx.py:2476 with stealth-check/www/spinner.html:40",
+     "claim": "Check 288 now also requires `wait --url` to start before the page's pushState (r[\"url\"][4]). The page pushes 2000 ms after its logged click, and the harness spawns the wait 1825-1836 ms after that click (the click's settle(nav_s=1.5) plus process exit). With the page's timer on time that leaves about 170 ms; a slower click or a loaded machine starts the wait after the push and check 288 fails while abx is correct. On the locked screen the timer fired 2224-2252 ms after the click, which hid this. No failing run seen yet.",
+     "evidence": "../r2-verifier/url-start.txt (spawn_after_click 1825-1836, push_after_click 2224-2252); review-greps.txt (spinner.html:40 `}, 2000);`, cli.py settle(nav_s=1.5), t_abx.py:2476)",
+     "reproduced": false,
+     "fix": "Lengthen the sort link's timer in spinner.html (for example 4000 ms; a fixture change, not a test line), and update or drop ALL_CHECKS[288]'s '(2.5 s after its logged click when the page's 2 s timer fires on time)' (t_abx.py:772-774), a changed test line the next verifier rules in DECISIONS.md."},
+    {"id": "RV-2", "severity": "nit", "lens": "correctness", "location": "abx/abx/cli.py:706-707",
+     "claim": "The --gone and --url timeout lines put the raw value inside double quotes, while --text uses repr. A value with a newline splits the error over two output lines, and a value with a double quote reads ambiguously: `error: timeout: \"Say \"hi\"` then `now\" still on the page after 0.5 s`.",
+     "evidence": "msg-repro.txt", "reproduced": true,
+     "fix": "Format the value with json.dumps(value, ensure_ascii=False), which keeps the documented \"Searching…\" form and escapes newlines and quotes."},
+    {"id": "RV-3", "severity": "nit", "lens": "readability (minimize reader load)", "location": "abx/abx/cli.py:689-692",
+     "claim": "Under --url, `has` is still built, from json.dumps(None), into `.includes(null.replace(...))`, an expression that throws if evaluated; and `want = gone is None` is True for --url only because gone is absent. A reader has to work out both to see that the --url branch never touches `has` or the frame state.",
+     "evidence": "review-greps.txt (cli.py 677-712)", "reproduced": true,
+     "fix": "Build `has` from `gone if gone is not None else text` only when url is None, or name the end condition directly (e.g. `ends_when = gone is None`)."},
+    {"id": "RV-4", "severity": "nit", "lens": "readability (minimize reader load)", "location": "abx/abx/cli.py:160-161 and 686-687",
+     "claim": "Why the wait parser uses argument_default=argparse.SUPPRESS (no null url in the action-log row, which check_caps reads) is stated in cmd_wait's docstring, not at the parser, where a reader meets SUPPRESS.",
+     "evidence": "review-greps.txt", "reproduced": true,
+     "fix": "Move that sentence to the parser lines."},
+    {"id": "RV-5", "severity": "nit", "lens": "evidence/report", "location": "evidence/issues/348-wait-gone-url/REPORT.md (missing)",
+     "claim": "REPORT.md does not exist yet, and the PR body's Verification links it. Merge rule (4) needs it.",
+     "evidence": "review-greps.txt (ls REPORT.md: No such file)", "reproduced": true,
+     "fix": "Gatekeeper writes it with scripts/report.py before merge."}
+  ],
+  "summary": "The change does what #348 asks. cmd_wait keeps --text's matching, frame listing, messages and calls; --gone polls the same reads, treats an unreadable page or listed frame as still showing, and ends when neither the page nor any listed frame has the text; --url polls Tab.location(0) and treats an unreadable page as no answer. The parser takes exactly one of the three options (exit 2 otherwise), and SUPPRESS keeps a null url out of a wait's action-log row. Docs (SKILL.md, README.md, DESIGN-abx.md) describe both options. No CDP method added; allowlist and TELLS.md unchanged. Tests assert exit codes, output lines, timing and the action-log row through the CLI, with a negative case for page text vs url. The only changed test lines (c69d5554) are ruled in DECISIONS.md. Unit suite 1091 passed at HEAD; the r2 verifier's integration (287 PASS, 0 FAIL) and main-vs-branch runs prove the Done-when, focus not exercised (locked screen). One should-fix: check 288's new 'wait began before the push' gate has about 170 ms of headroom when the page's 2 s timer is on time, so it can fail on harness timing; lengthen the fixture's timer. Four nits: unescaped values in the new timeout lines, `has` built from None under --url, the SUPPRESS rationale placed away from the parser, REPORT.md still to write."
+}

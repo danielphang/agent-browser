@@ -1,0 +1,66 @@
+$ git diff 02dda6b7..HEAD -- . ":(exclude)evidence"
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 26ab3c33..b7e4c603 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4940,3 +4940,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+   while abx returned 25 to 122 ms after the push. The new gate keeps the lower bound and holds abx to the same 500 ms.
+   The check still prints the time from the click.
+ - **Undo.** Revert `c69d5554`.
++
++## #348: spinner.html pushes `?sort=price` 4 s after the Sort by price click (2026-12-21, burn-down loop 5, rvf1 coder)
++- **What.** The Sort by price link in `stealth-check/www/spinner.html` pushes `?sort=price` from a 4 s `setTimeout`.
++  The issue asked for 2 s, and its Done-when says `wait --url` "returns ok within 2.5 s of the click". Check 288 holds
++  the wait to 0 to 500 ms after the page's logged pushState (the r1 verifier's ruling above), and that bound is
++  unchanged; with the new timer the wait ends about 4 s after the click. Two lines of `stealth-check/t_abx.py` change
++  with the timer, for this round's verifier to rule: check 288's `ALL_CHECKS` text drops "(2.5 s after its logged
++  click when the page's 2 s timer fires on time)" and says the wait starts before the logged pushState, which its gate
++  has required since commit `95c7038a`; the docstring of `check_spinner` says 4 s.
++- **Why.** Check 288 fails when `wait --url` starts after the pushState. `click` settles for at least 1.5 s, and the
++  harness spawned the wait 1825 to 1836 ms after the page's logged click
++  (`evidence/issues/348-wait-gone-url/r2-verifier/url-start.txt`). With a 2 s timer firing on time, about 170 ms
++  separated the spawn from the push, so a slower click would fail check 288 while abx is correct (review finding RV-1,
++  `r1-review/verdict.json`). With 4 s, the harness spawned the wait 1824 to 1837 ms after the click and 2545 to 2573 ms
++  before the push, which fired 369 to 404 ms late on the locked screen; `wait --url` ended 35 to 42 ms after the push
++  (`rvf1-coder/url-start.txt`). With the timer on time the gap would be about 2.16 s (4000 ms less the 1837 ms spawn).
++- **Undo.** Set the timer in `spinner.html` back to 2000 and revert the two `t_abx.py` lines.
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 95e5bf40..57e069d1 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -769,9 +769,8 @@ ALL_CHECKS = [
+     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
+     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
+     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
+-    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
+-    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
+-    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
++    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` starts before the page's logged pushState "
++    "and exits 0 with url= the pushed ?sort=price URL 0 to 0.5 s after it, 3 of 3 fresh loads (#348)",
+     "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
+     "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
+     "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
+@@ -2429,7 +2428,7 @@ def check_slider():
+ 
+ def check_spinner():
+     """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
+-    its Sort by price link pushes ?sort=price 2 s after its click. The page logs each step with its Date.now(), which
++    its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
+     `text` prints, so a wait's end (the harness's clock, the same machine's) is compared with the page's own times.
+     Each run is a fresh load."""
+ 
+diff --git a/stealth-check/www/spinner.html b/stealth-check/www/spinner.html
+index 79e8a619..cda8bb59 100644
+--- a/stealth-check/www/spinner.html
++++ b/stealth-check/www/spinner.html
+@@ -37,7 +37,7 @@ $('sort').addEventListener('click', ev => {
+     q.set('sort', 'price');
+     history.pushState(null, '', '?' + q);
+     log('url changed');
+-  }, 2000);
++  }, 4000);
+ });
+ </script>
+ <script src=probe.js></script>
+$ git diff --stat 02dda6b7..HEAD -- abx/abx skills DESIGN-abx.md abx/tests
+[empty stat means no abx code, skill, design or unit-test change]

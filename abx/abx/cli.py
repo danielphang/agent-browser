@@ -157,8 +157,12 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("files", nargs="+", type=file_arg, metavar="file")
     sub.add_parser("back", help="go back one page", parents=[act])
-    s = sub.add_parser("wait", help="wait until the page text contains a string")
-    s.add_argument("--text", required=True)
+    s = sub.add_parser("wait", help="wait until the page text contains a string, or no longer does, or the url does",
+                       argument_default=argparse.SUPPRESS)
+    until = s.add_mutually_exclusive_group(required=True)
+    until.add_argument("--text", help="until the page or a frame shows TEXT")
+    until.add_argument("--gone", metavar="TEXT", help="until neither the page nor any frame shows TEXT")
+    until.add_argument("--url", metavar="TEXT", help="until the tab's url contains TEXT")
     s.add_argument("--timeout", type=float, default=15)
     return p
 
@@ -671,27 +675,37 @@ class Run:
         self.url = pages[chain[0]]["url"]
 
     async def cmd_wait(self):
-        """Until the page's text or a listed frame's has the string, any run of whitespace on either side counting as
-        one space, as `snapshot` prints names (#273). Once the page's own text misses, frames are listed, then again as
-        soon as FRAMES_SEEN_JS changes (a widget's iframe that comes late), and otherwise after max(1 s, 9 × the last
-        listing's time) for what it cannot see (a frame inside a frame), so on a big page the AX reads take at most
-        about a tenth of the wait. A page that cannot be read (between two documents, or held while a slow site's page
-        is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
-        take if the wait ends there."""
+        """Until the page's text or a listed frame's has the string (`--text`), until none of them has it (`--gone`,
+        #348), or until the tab's url as `url=` prints it has the string (`--url`: a history.pushState counts). Text
+        matches with any run of whitespace on either side counting as one space, as `snapshot` prints names (#273).
+        Once the page's own text misses, frames are listed, then again as soon as FRAMES_SEEN_JS changes (a widget's
+        iframe that comes late), and otherwise after max(1 s, 9 × the last listing's time) for what it cannot see (a
+        frame inside a frame), so on a big page the AX reads take at most about a tenth of the wait. A page that cannot
+        be read (between two documents, or held while a slow site's page is on its way: each read then takes the whole
+        call timeout, #235) ends no wait, has no frames to read, nor a screenshot to take if the wait times out there.
+        A listed frame that cannot be read ends no wait either. Only the option given is in `args`, so the action
+        log's row of a wait has no null `url` beside the url `open` rows give."""
+        text, gone, url = (getattr(self.args, k, None) for k in ("text", "gone", "url"))
+        want, current = gone is None, ""
         has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
-               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
+               f".includes({json.dumps(text if want else gone)}.replace(/\\s+/g, ' '))")
         end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
-        while not (found := await self.tab.read(has, None, 0)):
-            if found is not None:
+        while True:
+            if url is not None:
+                current = (await self.tab.location(0))[0]
+                found = url in current if current else None
+            elif (found := await self.tab.read(has, None, 0)) is False:
                 shown, start = await self.tab.read(FRAMES_SEEN_JS, "", 0), time.monotonic()
                 if shown != seen or start >= relist:
                     frames, seen = await self.listed_frames(), shown
                     relist = time.monotonic() + max(1, 9 * (time.monotonic() - start))
-                if any([await tab.read(has, False, 0) for _, tab in frames]):
-                    break
+                found = any([await tab.read(has, not want, 0) for _, tab in frames])
+            if found == want:
+                break
             if time.monotonic() > end:
-                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s",
-                           shot=found is not None)
+                why = (f'"{url}" not in the url {current or "?"}' if url is not None else
+                       f"text {text!r} not on the page" if want else f'"{gone}" still on the page')
+                raise Fail(f"timeout: {why} after {self.args.timeout:g} s", shot=found is not None)
             await asyncio.sleep(0.3)
         self.url, title = await self.tab.location()
         self.lines.append(f"url={self.url} title={title}")

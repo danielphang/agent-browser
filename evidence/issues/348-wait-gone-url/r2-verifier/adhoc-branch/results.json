@@ -1,0 +1,268 @@
+{
+ "project": "abx",
+ "loads": [
+  {
+   "tag": "v0",
+   "exits": {
+    "open": 0,
+    "snapshot": 0,
+    "click": 0,
+    "wait_gone": 0,
+    "text": 0,
+    "snapshot2": 0,
+    "click_sort": 0,
+    "wait_url": 0,
+    "text2": 0
+   },
+   "wait_gone": {
+    "stdout": "ok\nurl=http://127.0.0.1:8789/spinner.html?tag=v0 title=Flight search\n",
+    "start_ms_after_removal": -3163,
+    "end_ms_after_removal": 57
+   },
+   "wait_url": {
+    "stdout": "ok\nurl=http://127.0.0.1:8789/spinner.html?tag=v0&sort=price title=Flight search\n",
+    "start_ms_after_push": -995,
+    "end_ms_after_push": 60,
+    "end_ms_after_click": 2675,
+    "push_ms_after_click": 2615
+   },
+   "probe_counts": {
+    "before_gone": [
+     3,
+     63,
+     0,
+     0
+    ],
+    "after_gone": [
+     3,
+     63,
+     0,
+     0
+    ],
+    "before_url": [
+     6,
+     91,
+     0,
+     0
+    ],
+    "after_url": [
+     6,
+     91,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "tag": "v1",
+   "exits": {
+    "open": 0,
+    "snapshot": 0,
+    "click": 0,
+    "wait_gone": 0,
+    "text": 0,
+    "snapshot2": 0,
+    "click_sort": 0,
+    "wait_url": 0,
+    "text2": 0
+   },
+   "wait_gone": {
+    "stdout": "ok\nurl=http://127.0.0.1:8789/spinner.html?tag=v1 title=Flight search\n",
+    "start_ms_after_removal": -4686,
+    "end_ms_after_removal": 48
+   },
+   "wait_url": {
+    "stdout": "ok\nurl=http://127.0.0.1:8789/spinner.html?tag=v1&sort=price title=Flight search\n",
+    "start_ms_after_push": -1044,
+    "end_ms_after_push": 49,
+    "end_ms_after_click": 2740,
+    "push_ms_after_click": 2691
+   },
+   "probe_counts": {
+    "before_gone": [
+     3,
+     32,
+     0,
+     0
+    ],
+    "after_gone": [
+     3,
+     32,
+     0,
+     0
+    ],
+    "before_url": [
+     6,
+     58,
+     0,
+     0
+    ],
+    "after_url": [
+     6,
+     58,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "tag": "v2",
+   "exits": {
+    "open": 0,
+    "snapshot": 0,
+    "click": 0,
+    "wait_gone": 0,
+    "text": 0,
+    "snapshot2": 0,
+    "click_sort": 0,
+    "wait_url": 0,
+    "text2": 0
+   },
+   "wait_gone": {
+    "stdout": "ok\nurl=http://127.0.0.1:8789/spinner.html?tag=v2 title=Flight search\n",
+    "start_ms_after_removal": -2563,
+    "end_ms_after_removal": 51
+   },
+   "wait_url": {
+    "stdout": "ok\nurl=http://127.0.0.1:8789/spinner.html?tag=v2&sort=price title=Flight search\n",
+    "start_ms_after_push": -994,
+    "end_ms_after_push": 71,
+    "end_ms_after_click": 2691,
+    "push_ms_after_click": 2620
+   },
+   "probe_counts": {
+    "before_gone": [
+     3,
+     30,
+     0,
+     0
+    ],
+    "after_gone": [
+     3,
+     30,
+     0,
+     0
+    ],
+    "before_url": [
+     6,
+     61,
+     0,
+     0
+    ],
+    "after_url": [
+     6,
+     61,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "extra": {
+  "timeouts_usage": {
+   "gone_stays": [
+    1,
+    "error: timeout: \"Flights from SFO\" still on the page after 2 s",
+    ""
+   ],
+   "url_never": [
+    1,
+    "error: timeout: \"sort=nothing\" not in the url http://127.0.0.1:8789/spinner.html?tag=v2&sort=price after 2 s",
+    ""
+   ],
+   "none": [
+    2,
+    "",
+    "abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)\n                [--timeout TIMEOUT]\nabx wait: error: one of the arguments --text --gone --url is required"
+   ],
+   "two": [
+    2,
+    "",
+    "ge: abx wait [-h] (--text TEXT | --gone TEXT | --url TEXT)\n                [--timeout TIMEOUT]\nabx wait: error: argument --url: not allowed with argument --gone"
+   ],
+   "text_absent": [
+    1,
+    "error: timeout: text 'zzz absent' not on the page after 2 s",
+    ""
+   ]
+  },
+  "wait_text_spinner": [
+   [
+    0,
+    "ok",
+    -3480,
+    57
+   ],
+   [
+    0,
+    "ok",
+    -6248,
+    50
+   ],
+   [
+    0,
+    "ok",
+    -7324,
+    217
+   ]
+  ],
+  "frames_html": {
+   "text_cross": [
+    0,
+    "ok",
+    0.18
+   ],
+   "gone_cross_stays": [
+    1,
+    "error: timeout: \"cross frame button\" still on the page after 3 s",
+    3.46
+   ],
+   "gone_same_stays": [
+    1,
+    "error: timeout: \"same frame button\" still on the page after 3 s",
+    3.45
+   ],
+   "gone_absent": [
+    0,
+    "ok",
+    0.14
+   ],
+   "url_frames": [
+    0,
+    "ok",
+    0.12
+   ]
+  },
+  "roleframes_gone_absent": [
+   0,
+   "ok",
+   0.19
+  ],
+  "pdf": {
+   "gone_absent": [
+    0,
+    "ok",
+    0.17
+   ],
+   "url_doc": [
+    0,
+    "ok",
+    0.11
+   ]
+  },
+  "full_navigation": {
+   "click": [
+    0,
+    "ok"
+   ],
+   "url": [
+    0,
+    "ok\nurl=http://127.0.0.1:8789/index.html?tag=p2link title=probe"
+   ],
+   "gone": [
+    0,
+    "ok\nurl=http://127.0.0.1:8789/index.html?tag=p2link title=probe"
+   ]
+  }
+ }
+}
