@@ -1,0 +1,194 @@
+$ cd abx && uv run pytest -q   # at the tests commit, before any implementation
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+..........................................FFFFFFFF...................... [ 84%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+______________ test_the_sorted_columns_button_line_says_which_way ______________
+
+    def test_the_sorted_columns_button_line_says_which_way():
+        nodes = table()
+>       out = page.format_snapshot(nodes, URL, "Player stats", sorts=page_sorts(nodes))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: format_snapshot() got an unexpected keyword argument 'sorts'
+
+tests/test_snapshot.py:950: TypeError
+____________________ test_ascending_and_other_print_as_set _____________________
+
+    def test_ascending_and_other_print_as_set():
+        nodes = table()
+        for value in ("ascending", "other"):
+>           out = page.format_snapshot(nodes, URL, "Player stats", sorts=page_sorts(nodes, value))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: format_snapshot() got an unexpected keyword argument 'sorts'
+
+tests/test_snapshot.py:959: TypeError
+______________ test_a_header_with_no_direction_prints_as_on_main _______________
+
+    def test_a_header_with_no_direction_prints_as_on_main():
+        """`none`, no aria-sort at all, a value ARIA does not define, and aria-sort on an element that is not a column or
+        row header print nothing."""
+        nodes = table()
+        main = page.format_snapshot(nodes, URL, "Player stats")
+        points = backend(nodes, "columnheader", "Points")
+        for sorts in ({}, page_sorts(nodes, "none"), {points: ""}, {points: "asc"},
+                      {backend(nodes, "button", "Points"): "descending"},
+                      {backend(nodes, "table", "Season scoring"): "ascending"}):
+>           assert page.format_snapshot(nodes, URL, "Player stats", sorts=sorts) == main, sorts
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: format_snapshot() got an unexpected keyword argument 'sorts'
+
+tests/test_snapshot.py:972: TypeError
+________________ test_with_all_the_header_line_carries_the_sort ________________
+
+    def test_with_all_the_header_line_carries_the_sort():
+        nodes = table()
+>       out = page.format_snapshot(nodes, URL, "Player stats", all_nodes=True, sorts=page_sorts(nodes))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: format_snapshot() got an unexpected keyword argument 'sorts'
+
+tests/test_snapshot.py:977: TypeError
+__________________ test_the_sort_comes_after_the_other_states __________________
+
+    def test_the_sort_comes_after_the_other_states():
+        nodes = table()
+        button = next(x for x in nodes if x.get("backendDOMNodeId") == backend(nodes, "button", "Points"))
+        button["properties"] = button.get("properties", []) + [prop("focused", "booleanOrUndefined", True)]
+>       out = page.format_snapshot(nodes, URL, "Player stats", sorts=page_sorts(nodes))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: format_snapshot() got an unexpected keyword argument 'sorts'
+
+tests/test_snapshot.py:986: TypeError
+_____ test_a_header_with_no_button_carries_the_sort_on_its_first_line_only _____
+
+    def test_a_header_with_no_button_carries_the_sort_on_its_first_line_only():
+        """A header the default snapshot does not list gives its sort to the first line listed inside it, and to no other
+        line: a header that lists nothing inside it passes its sort on to nothing."""
+        nodes = [n(1, "RootWebArea", TITLE, 1, [2]),
+                 n(2, "table", "", 2, [3, 10], parent=1),
+                 n(3, "row", "", 3, [4, 7, 8], parent=2),
+                 n(4, "columnheader", "Date", 4, [5, 6], parent=3),
+                 n(5, "StaticText", "Date", 5, parent=4),
+                 n(6, "button", "Sort by date", 6, parent=4),
+                 n(7, "columnheader", "", 7, parent=3),
+                 n(8, "columnheader", "Team", 8, [9], parent=3),
+                 n(9, "StaticText", "Team", 9, parent=8),
+                 n(10, "row", "", 10, [11], parent=2),
+                 n(11, "rowheader", "Price", 11, [12], parent=10),
+                 n(12, "StaticText", "Price", 12, parent=11)]
+>       out = page.format_snapshot(nodes, URL, TITLE, sorts={4: "ascending", 7: "descending", 11: "other"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: format_snapshot() got an unexpected keyword argument 'sorts'
+
+tests/test_snapshot.py:1005: TypeError
+____ test_tab_reads_aria_sort_with_one_isolated_world_call_and_one_describe ____
+
+    def test_tab_reads_aria_sort_with_one_isolated_world_call_and_one_describe():
+        """The read is one script run in the abx world, which returns the node holding every element with aria-sort, then
+        one DOM.describeNode of that node, whole and through shadow roots."""
+        import asyncio
+        th = lambda b, *attrs, **more: {"backendNodeId": b, "nodeType": 1, "nodeName": "TH", "attributes": list(attrs),
+                                        **more}
+        row = {"backendNodeId": 11, "nodeType": 1, "nodeName": "TR", "attributes": [], "children": [
+            th(20, "scope", "col", "aria-sort", "none", children=[th(21, "type", "button")]),
+            th(26, "aria-sort", "descending"),
+            th(30, "class", "x-head", shadowRoots=[{"backendNodeId": 31, "nodeType": 11, "nodeName": "#document-fragment",
+                                                     "children": [th(32, "role", "columnheader", "aria-sort", "ascending")]}])]}
+        sent = []
+    
+        class FakeCDP:
+            def __init__(self, found):
+                self.found = found
+    
+            async def send(self, method, params=None, session_id=None, **kw):
+                sent.append(method)
+                if method == "Page.createIsolatedWorld":
+                    assert params["worldName"] == "abx"
+                    return {"executionContextId": 9}
+                if method == "Runtime.evaluate":
+                    assert params["contextId"] == 9
+                    return {"result": {"type": "object", "subtype": "node", "objectId": "row"} if self.found
+                            else {"type": "undefined"}}
+                assert method == "DOM.describeNode" and params["objectId"] == "row", (method, params)
+                whole = params.get("depth") == -1 and params.get("pierce")
+                return {"node": row if whole else {**row, "children": []}}
+    
+>       assert asyncio.run(page.Tab(FakeCDP(True), "T", "S").sorts()) == {20: "none", 26: "descending", 32: "ascending"}
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Tab' object has no attribute 'sorts'
+
+tests/test_snapshot.py:1040: AttributeError
+____ test_cli_snapshot_reads_sorts_once_and_only_when_the_page_has_a_header ____
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3085/test_cli_snapshot_reads_sorts_0')
+
+    def test_cli_snapshot_reads_sorts_once_and_only_when_the_page_has_a_header(tmp_path):
+        import asyncio
+        from abx import cli
+    
+        asked = []
+    
+        class FakeTab:
+            target_id = "T1"
+    
+            def __init__(self, nodes):
+                self.nodes = nodes
+    
+            async def send(self, method, params=None, **kw):
+                assert method == "Accessibility.getFullAXTree"
+                return {"nodes": self.nodes}
+    
+            async def sorts(self):
+                asked.append(self.nodes)
+                return page_sorts(self.nodes)
+    
+            async def location(self):
+                return URL, "Player stats"
+    
+            async def challenge(self):
+                return None
+    
+            async def read(self, expr, default, wait=5.0):
+                assert expr == cli.DOC_JS, expr
+                return [1.0, 200]
+    
+            async def frame_owners(self):
+                return {}
+    
+        def snapshot(nodes):
+            run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+            run.tab = FakeTab(nodes)
+            asyncio.run(run.cmd_snapshot())
+            return "\n".join(run.lines)
+    
+        nodes = table()
+>       assert line_for(snapshot(nodes), "button", "Points") == '- button "Points" (sorted descending) [e27]'
+E       assert '- button "Points" [e27]' == '- button "Po...ending) [e27]'
+E         
+E         - - button "Points" (sorted descending) [e27]
+E         + - button "Points" [e27]
+
+tests/test_snapshot.py:1087: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_the_sorted_columns_button_line_says_which_way
+FAILED tests/test_snapshot.py::test_ascending_and_other_print_as_set - TypeEr...
+FAILED tests/test_snapshot.py::test_a_header_with_no_direction_prints_as_on_main
+FAILED tests/test_snapshot.py::test_with_all_the_header_line_carries_the_sort
+FAILED tests/test_snapshot.py::test_the_sort_comes_after_the_other_states - T...
+FAILED tests/test_snapshot.py::test_a_header_with_no_button_carries_the_sort_on_its_first_line_only
+FAILED tests/test_snapshot.py::test_tab_reads_aria_sort_with_one_isolated_world_call_and_one_describe
+FAILED tests/test_snapshot.py::test_cli_snapshot_reads_sorts_once_and_only_when_the_page_has_a_header
+8 failed, 1099 passed in 211.16s (0:03:31)
+[exit 1]

@@ -781,6 +781,11 @@ ALL_CHECKS = [
     "page, the probe counts no input on hist-c, and the tab still shows hist-c (#351)",
     "forward: on leaveguard.html after a click on it, with page2.html after it in the tab's history, `forward` exits 3 "
     "with the \"Leave site?\" hand-off and no `ok`, and the next snapshot still reads leaveguard.html (#351)",
+    "table sort: on 3 of 3 fresh loads of table.html no snapshot line says sorted before any click; after one click on "
+    "the Points header's button only the Points button line says `sorted ascending`, after a second click only it says "
+    "`sorted descending` (#353)",
+    "table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the "
+    "second click fall from a value at least the largest the first click showed (#353)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2554,6 +2559,39 @@ def check_spinner():
           f"none={none.err.strip()[-120:]!r} two={two.err.strip()[-120:]!r}", "#348 wait timeouts and usage")
 
 
+def check_table_sort():
+    """#353: table.html lists 120 players, 10 to a page. Team, Games, Goals, Assists and Points each hold a button and
+    start with aria-sort=none; Player has no aria-sort. A click on a header's button sorts the rows by that column,
+    ascending first, then descending on the next click, sets aria-sort on that header and none on the others. Each
+    load is fresh; `text` prints each row's cells tab-separated, Points last."""
+
+    def sorts(out):
+        return re.findall(r'^\s*- (\S+ ".*?")(?: = ".*?")? \((?:[a-z]+, )*(sorted [a-z]+)\) \[', out, re.M)
+
+    def points(out):
+        cells = [row.split("\t") for row in out.splitlines()]
+        return [int(c[-1]) for c in cells if len(c) == 6 and c[-1].isdigit()]
+
+    loads = []
+    for i in range(3):
+        tag = f"sort{i}"
+        cmds = [abx("open", f"{BASE}/table.html?tag={tag}"), abx("snapshot")]
+        cmds.append(abx("click", ref(cmds[-1].out, "button", "Points") or "e0"))
+        cmds += [abx("snapshot"), abx("text")]
+        cmds.append(abx("click", ref(cmds[-2].out, "button", "Points") or "e0"))
+        cmds += [abx("snapshot"), abx("text")]
+        loads.append({"tag": tag, "exits": [c.code for c in cmds],
+                      "sorts": [sorts(cmds[k].out) for k in (1, 3, 6)],
+                      "points": [points(cmds[k].out) for k in (4, 7)]})
+    check(ALL_CHECKS[294], all(r["exits"] == [0] * 8 and r["sorts"] == [
+        [], [('button "Points"', "sorted ascending")], [('button "Points"', "sorted descending")]] for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['sorts']) for r in loads]}", "#353 aria-sort in the snapshot")
+    check(ALL_CHECKS[295], all(len(up) == len(down) == 10 and up == sorted(up) and down == sorted(down, reverse=True)
+                               and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
+          f"runs={[(r['tag'], r['points']) for r in loads]} (Points after the first click, then the second)",
+          "#353 the page sorted as the snapshot says")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -4217,6 +4255,7 @@ def run_checks():
     check_autocomplete()
     check_slider()
     check_spinner()
+    check_table_sort()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
