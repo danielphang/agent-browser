@@ -1,0 +1,47 @@
+$ git diff --stat bfb36eec HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_snapshot.py | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+$ git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (removed or changed test lines)
+0
+
+$ git log --oneline bfb36eec..HEAD -- abx/tests stealth-check/t_abx.py
+d30f774f test(snapshot): a grid in another grid's cell keeps its row indexes (#354)
+
+$ git log --merges --oneline bfb36eec..HEAD
+
+$ git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_snapshot.py b/abx/tests/test_snapshot.py
+index 64770bc3..b4f2fff8 100644
+--- a/abx/tests/test_snapshot.py
++++ b/abx/tests/test_snapshot.py
+@@ -1249,6 +1249,29 @@ def test_tab_reads_row_counts_with_one_isolated_world_call_and_one_describe():
+     assert sent == ["Page.createIsolatedWorld", "Runtime.evaluate"], "no element with aria-rowcount: nothing to describe"
+ 
+ 
++def test_a_grid_in_a_cell_of_another_grid_keeps_its_row_indexes_to_itself():
++    """A master/detail grid draws, in a cell of its row 3, a detail grid that sets its own aria-rowcount. The detail
++    grid's aria-rowindex values number its own rows: the outer grid reads only rows 1 to 5."""
++    import asyncio
++    div = lambda b, *attrs, children=(): {"backendNodeId": b, "nodeType": 1, "nodeName": "DIV",
++                                          "attributes": list(attrs), "children": list(children)}
++    row = lambda b, i, *children: div(b, "role", "row", "aria-rowindex", i, children=children)
++    orders = div(11, "role", "grid", "aria-rowcount", "100", children=[
++        row(12, "1"), row(13, "2"),
++        row(14, "3", div(15, "role", "gridcell", children=[div(16, "role", "grid", "aria-rowcount", "1000", children=[
++            row(17, "900"), row(18, "901"), row(19, "902")])])),
++        row(20, "4"), row(21, "5")])
++
++    class FakeCDP:
++        async def send(self, method, params=None, session_id=None, **kw):
++            return {"Page.createIsolatedWorld": {"executionContextId": 9},
++                    "Runtime.evaluate": {"result": {"type": "object", "subtype": "node", "objectId": "orders"}},
++                    "DOM.describeNode": {"node": orders}}[method]
++
++    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").rows()) == {11: ("100", ["1", "2", "3", "4", "5"]),
++                                                                 16: ("1000", ["900", "901", "902"])}
++
++
+ def test_cli_snapshot_reads_rows_once_and_only_when_the_page_has_a_grid_or_table(tmp_path):
+     import asyncio
+     from abx import cli
