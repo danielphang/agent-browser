@@ -157,6 +157,7 @@ def parser():
     s.add_argument("ref", type=ref_arg)
     s.add_argument("files", nargs="+", type=file_arg, metavar="file")
     sub.add_parser("back", help="go back one page", parents=[act])
+    sub.add_parser("forward", help="go forward one page (undo a back)", parents=[act])
     s = sub.add_parser("wait", help="wait until the page text contains a string, or no longer does, or the url does",
                        argument_default=argparse.SUPPRESS)
     until = s.add_mutually_exclusive_group(required=True)
@@ -888,18 +889,36 @@ class Run:
         await self.act("act", go)
 
     async def cmd_back(self):
-        h = await self.tab.send("Page.getNavigationHistory")
-        if h["currentIndex"] == 0:
-            return await self.close_to_opener()
-        prev = h["entries"][h["currentIndex"] - 1]
+        await self.step_history(-1)
+
+    async def cmd_forward(self):
+        await self.step_history(1)
+
+    async def step_history(self, step):
+        """Load the entry `step` from the current one in the tab's history (-1 `back`, 1 `forward`), paced on its page's
+        domain (#275). The entry is read again after the pacing wait: a page may add entries meanwhile (R106-1), and
+        one that navigates or goes back on its own can leave no entry that way, so nothing loads. With no previous
+        page, `back` closes an adopted tab instead (#106); with no next page, `forward` sends nothing."""
+        end = f"no {'previous' if step < 0 else 'next'} page in this tab"
+        if not (entry := await self.history_entry(step)):
+            if step < 0:
+                return await self.close_to_opener()
+            raise Fail(end)
 
         async def go():
-            h = await self.tab.send("Page.getNavigationHistory")
-            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][h["currentIndex"] - 1]["id"]})
+            if not (now := await self.history_entry(step)):
+                raise Fail(end)
+            await self.tab.send("Page.navigateToHistoryEntry", {"entryId": now["id"]})
             if self.unready:
                 await self.ready_tab()
             await self.settle()
-        await self.act("act", go, pace.domain_of(prev["url"]))
+        await self.act("act", go, pace.domain_of(entry["url"]))
+
+    async def history_entry(self, step):
+        """The entry `step` from the current one in the tab's history, None past either end."""
+        h = await self.tab.send("Page.getNavigationHistory")
+        i = h["currentIndex"] + step
+        return h["entries"][i] if 0 <= i < len(h["entries"]) else None
 
     async def close_to_opener(self):
         """No previous page in this tab: if the tab that opened it is still open, close this one as a person would

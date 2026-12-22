@@ -8,7 +8,8 @@ description: Browse the web in the user's real, visible Chrome (the agent window
 `abx` drives a dedicated, visible Chrome window ("the agent window") the way a person would: real mouse paths, real
 key presses, wheel scrolling, human pacing. It gives keyboard focus back to the user after each command; a tab the
 page opens after a command returned can leave the agent window in front until the user switches away. You see the page
-through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`.
+through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`,
+`forward`.
 
 ## Setup (once per shell call)
 
@@ -156,8 +157,8 @@ If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act p
 <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
 it happens again; `paced: waiting 131.0s (backoff after HTTP 429/503 on <site>)`). A block page (exit 3) can carry
 the same `backoff:` line; the hold still applies after the user clears the check. Don't retry sooner (not with curl
-or another agent either): an early retry is what gets you blocked. `back` counts on the site it goes back to, so
-leaving that site with `back` does not wait and going `back` to it does. An act sleeps at most 9 min for pacing: run act
+or another agent either): an early retry is what gets you blocked. `back` and `forward` count on the site they go to,
+so leaving that site with either does not wait and going to it does. An act sleeps at most 9 min for pacing: run act
 commands with a 10-minute timeout (`timeout: 600000` on the Bash tool), because a wait killed by a timeout still
 counts against the budget. A longer wait (a cap or a backoff can ask for hours) is not slept: the act prints
 `error: paced: next act on <site> allowed in 3412s (cap 400 per 1h); not waiting` (or `(backoff after HTTP
@@ -176,7 +177,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
 | 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), `error: page not responding (JS dialog open, or page hung)`, or a page that asks "Leave site?" | **stop and ask the user** (below) |
 
-Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+Every act command (`open click hover type select press scroll upload back forward`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran),
 `closed tab: <url>` (the tab you were in closed itself, as a seat, date or sign-in picker does once you pick, or the user
@@ -366,6 +367,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   goes up through. A page you typed into may ask "Leave site?" instead (or a page may be slow to close): `back` then
   exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry. If the tab
   closes after all, your next command continues in the tab that opened it and starts with `closed tab: <url>`.
+- `abx forward` — next page in this tab: the page a `back` left, as Cmd+] goes forward. Its `url=` line names the
+  page. With no next page it exits 1 `error: no next page in this tab` and sends nothing. A "Leave site?" it
+  raises is handed to the user, as with `back` (see JS dialogs below).
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
   input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
@@ -379,8 +383,8 @@ and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it ans
 a prompt returns nothing). To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes
 it; a prompt gets its pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like
 is a commit — ask the user (Rules, Autonomy).
-A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `open`, a click or a key
-raises is answered Cancel too, so you stay on the page, and the act exits 3: `error: this page asks before leaving
+A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `forward`, `open`, a click or
+a key raises is answered Cancel too, so you stay on the page, and the act exits 3: `error: this page asks before leaving
 ("Leave site?") and abx stayed on it — ask the user whether to leave …`. Leaving drops those changes: ask the user,
 and only if they say leave, repeat the act with `--dialog accept`. (When `back` would close the tab, the dialog stays
 up in the window for the user to answer instead; see `back`.)
