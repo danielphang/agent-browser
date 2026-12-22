@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>Two sorted tables, 16 000 elements apart</title>
+<body>
+<h1>League</h1>
+<table id=a><thead><tr><th aria-sort=ascending><button>Rank</button></th><th aria-sort=none><button>Club</button></th></tr></thead>
+<tbody><tr><td>1</td><td>Bears</td></tr></tbody></table>
+<main id=filler></main>
+<table id=b><thead><tr><th aria-sort=none><button>Name</button></th><th aria-sort=descending><button>Goals</button></th></tr></thead>
+<tbody><tr><td>Ada</td><td>9</td></tr></tbody></table>
+<script>
+// 4000 list items of 4 elements each between the two tables: their nearest common ancestor is <body>.
+const ul = document.createElement('ul');
+for (let i = 0; i < 4000; i++) {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class=n>Item ${i}</span> <a href="#i${i}">link ${i}</a> <em>note</em>`;
+  ul.append(li);
+}
+document.getElementById('filler').append(ul);
+</script>

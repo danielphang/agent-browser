@@ -1,0 +1,76 @@
+<!doctype html><meta charset=utf-8><title>Player stats</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif}
+table{border-collapse:collapse;margin:12px 0}
+th,td{padding:4px 10px;border-bottom:1px solid #ddd;text-align:right}
+th[scope=row],thead th:first-child{text-align:left}
+thead button{font:inherit;font-weight:bold;border:0;background:none;cursor:pointer;padding:0}
+.arrow{display:inline-block;width:1em;color:#36c}
+</style>
+<body>
+<h1>Player stats</h1>
+<label>Rows per page <select id=size><option>10<option>25<option>50</select></label>
+<form><input type=hidden name=parentNode><input type=hidden name=parentNode>
+<table id=stats>
+  <caption>Season scoring</caption>
+  <thead><tr>
+    <th scope=col>Player</th>
+    <th scope=col aria-sort=none><button type=button data-key=team>Team</button><span class=arrow aria-hidden=true></span></th>
+    <th scope=col aria-sort=none><button type=button data-key=games>Games</button><span class=arrow aria-hidden=true></span></th>
+    <th scope=col aria-sort=none><button type=button data-key=goals>Goals</button><span class=arrow aria-hidden=true></span></th>
+    <th scope=col aria-sort=none><button type=button data-key=assists>Assists</button><span class=arrow aria-hidden=true></span></th>
+    <th scope=col aria-sort=none><button type=button data-key=points>Points</button><span class=arrow aria-hidden=true></span></th>
+  </tr></thead>
+  <tbody></tbody>
+</table></form>
+<p><button type=button id=prev>Previous</button> <span id=range></span> <button type=button id=next>Next</button></p>
+<script>
+// 120 players, the same on every load. A click on a header's button sorts by that column, ascending first, then
+// flips the direction on each further click; the header gets aria-sort, every other sortable header aria-sort=none.
+const FIRST = ['Ada', 'Ben', 'Cal', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal', 'Ivy', 'Jo', 'Kai', 'Lou'];
+const LAST = ['Archer', 'Brooks', 'Castro', 'Dunn', 'Ellis', 'Frost', 'Grant', 'Hayes', 'Irwin', 'Joyce'];
+const TEAMS = ['Bears', 'Comets', 'Hawks', 'Otters', 'Pilots', 'Storm'];
+let seed = 7;
+const rand = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+const players = Array.from({length: 120}, (_, i) => {
+  const goals = rand(40), assists = rand(50);
+  return {name: `${FIRST[i % 12]} ${LAST[Math.floor(i / 12)]}`, team: TEAMS[rand(6)], games: 40 + rand(43), goals,
+          assists, points: goals + assists};
+});
+const $ = id => document.getElementById(id);
+let rows = players.slice(), page = 0, by = null, dir = null;
+
+function draw() {
+  const size = +$('size').value, last = Math.max(0, Math.ceil(rows.length / size) - 1);
+  page = Math.min(page, last);
+  const shown = rows.slice(page * size, (page + 1) * size);
+  document.querySelector('#stats tbody').replaceChildren(...shown.map(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<th scope=row>${p.name}</th><td>${p.team}</td><td>${p.games}</td><td>${p.goals}</td>`
+      + `<td>${p.assists}</td><td>${p.points}</td>`;
+    return tr;
+  }));
+  $('range').textContent = `Rows ${page * size + 1}-${page * size + shown.length} of ${rows.length}`;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page === last;
+}
+
+document.querySelectorAll('thead button').forEach(b => b.addEventListener('click', () => {
+  dir = by === b.dataset.key && dir === 'ascending' ? 'descending' : 'ascending';
+  by = b.dataset.key;
+  const sign = dir === 'ascending' ? 1 : -1;
+  rows = players.slice().sort((p, q) => sign * (p[by] < q[by] ? -1 : p[by] > q[by] ? 1 : 0)
+                                        || p.name.localeCompare(q.name));
+  document.querySelectorAll('thead button').forEach(o => {
+    o.parentElement.setAttribute('aria-sort', o === b ? dir : 'none');
+    o.nextElementSibling.textContent = o === b ? (dir === 'ascending' ? '▲' : '▼') : '';
+  });
+  page = 0;
+  draw();
+}));
+$('size').addEventListener('change', () => { page = 0; draw(); });
+$('prev').addEventListener('click', () => { page--; draw(); });
+$('next').addEventListener('click', () => { page++; draw(); });
+draw();
+</script>
+<script src=probe.js></script>

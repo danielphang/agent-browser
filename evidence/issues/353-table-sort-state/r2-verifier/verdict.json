@@ -1,0 +1,58 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 353 (no comments)",
+    "evidence/issues/353-table-sort-state/r1-verifier/verdict.json, repro/run.py, repro/clobber-parent-x3.txt, repro/clobber-parent.html",
+    "evidence/issues/353-table-sort-state/rf1-coder/verdict.json, repro/mvb.py",
+    "fix wave diff: git show 9c6c95fa 55ada615 (abx/abx/page.py SORTED_JS, DECISIONS.md #353 rf1 entry, stealth-check/t_abx.py check 296, stealth-check/www/table.html ?form and ?sort); abx/abx/page.py Tab.sorts at 55ada615"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 55ada615: 1107 passed, exit 0 (includes test_allowlist.py; the fix wave adds no CDP method, only changes SORTED_JS's JavaScript)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 55ada615, ports 9347/8775, screen locked: 293 PASS, 0 FAIL, 23 not exercised (all 23 name the locked screen), exit 0. A first attempt on web port 8788 crashed when it reached its check_new_tab_loading server on 8797 (WEB_PORT+9), which another process held; the checks before the crash, the three table-sort checks included, passed (integration-attempt1-port-clash.txt). That collision came from my port choice, not from the diff",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when 1), checks 294 and 295 in that run: on 3 of 3 fresh loads of table.html no line says sorted before a click, only `button \"Points\"` says `sorted ascending` after one click and `sorted descending` after two, 8 of 8 commands exit 0 per load, and the Points values rise (0..12) then fall (80..70)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "fix wave's own check 296 in that run: table.html sorted by Points inside a form with two inputs named shadowRoot, and inside a form with one named parentNode: open and snapshot exit 0 on both, and only the Points button says `sorted ascending`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "V353-1 re-check, main 260204a3 vs branch 55ada615 on the r1 verifier's clobber-parent.html, 3 fresh Chromes per side: every snapshot exits 0 in 0.13-0.15 s and the page's main world answers right after and 15 s later on both sides (in r1 the branch exited 3 after 16.15 s and the page stayed hung, 3 of 3)",
+      "result": "pass",
+      "evidence": "repro/clobber-parent-x3.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, one fresh Chrome per case: table.html, ?sort=points, ?form=parentNode&sort=points, ?form=shadowRoot,shadowRoot&sort=points, ?form=parentNode, and doc-qsa.html?sort=points (an <img name=querySelectorAll> that makes document.querySelectorAll an HTMLImageElement in the page's world). Every open and snapshot exits 0 on both sides in 0.13-0.14 s and the page answers afterwards; the Team and Points lines and refs match main's, and the branch adds `(sorted ascending)` only on the Points button of the four sorted pages",
+      "result": "pass",
+      "evidence": "repro/main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits since the tests commit 06a01e26; the branch's commits since then change abx/tests and stealth-check/t_abx.py only by adding 10 lines (9c6c95fa) and remove or change none, so DECISIONS.md needs no ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow at both runs); t_abx.py reported 23 checks NOT-EXERCISED, every one naming the locked screen. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "pass. The fix wave closes V353-1. SORTED_JS now reads parentNode and shadowRoot through the Node.prototype and Element.prototype getters, and reads host only off a ShadowRoot. The r1 reproduction (a sorted table inside <form><input name=parentNode>) now exits 0 in 0.13 s on the branch, as on main, 3 of 3, and the page stays live. Check 296 covers the parentNode and shadowRoot forms and passes. Unit 1107 passed; integration 293 PASS, 0 FAIL, 23 not exercised because the screen was locked. Done-when 1 holds on 3 of 3 loads. The regression run shows main's output on every page plus the sort state, including a page that shadows document.querySelectorAll. The tests diff only adds lines, so no ruling is needed. No flake to log on #340 (0 FAIL). Nit V353-2 (no exceptionDetails check) stays open by the DECISIONS.md rf1 entry. Problem main already has: t_abx.py uses web ports up to WEB_PORT+9 while its docstring says six (#378 tracks the +7/+8 drift). The click-path hang inside such a form is on main too (rf1 coder's C353-rf1-1); I carry it forward as a proposed issue."
+}

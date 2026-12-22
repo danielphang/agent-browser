@@ -1,0 +1,71 @@
+$ SNAPS=5 uv run --project abx python evidence/issues/353-table-sort-state/r1-verifier/repro/run.py abx <scratchpad>/main/abx big.html   # branch 93f3d246, main 260204a3; load { 3.74 4.13 4.31 }
+
+===== main: big.html  (abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx)
+$ abx open http://127.0.0.1:8785/big.html
+[exit 0] [3.83s]
+  out| ok
+  out| url=http://127.0.0.1:8785/big.html title=Two sorted tables, 16 000 elements apart
+$ abx snapshot
+[exit 0] [1.83s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [1.86s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [1.94s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [1.90s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [1.94s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| … truncated (11706 more lines; use --max)
+liveness: page main world answered 2 in 0.00s
+
+===== branch: big.html  (abx project /Users/dphang/dev/agent-browser-wt/issue-353/abx)
+$ abx open http://127.0.0.1:8785/big.html
+[exit 0] [3.78s]
+  out| ok
+  out| url=http://127.0.0.1:8785/big.html title=Two sorted tables, 16 000 elements apart
+$ abx snapshot
+[exit 0] [1.97s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| - button "Rank" (sorted ascending) [e46]
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [1.99s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| - button "Rank" (sorted ascending) [e46]
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [2.04s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| - button "Rank" (sorted ascending) [e46]
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [1.98s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| - button "Rank" (sorted ascending) [e46]
+  out| … truncated (11706 more lines; use --max)
+$ abx snapshot
+[exit 0] [2.05s]
+  out| ok
+  out| http://127.0.0.1:8785/big.html · Two sorted tables, 16 000 elements apart
+  out| - button "Rank" (sorted ascending) [e46]
+  out| … truncated (11706 more lines; use --max)
+liveness: page main world answered 2 in 0.00s
+[exit 0]
