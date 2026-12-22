@@ -217,8 +217,8 @@ Observe (never paced):
   `sorted descending` or `sorted other` after them, on the first line listed inside the header, usually its sort
   button (`- button "Points" (sorted descending) [e27]`), or on the header's own line with `--all`. A header
   with no sort state is unsorted, or the page does not mark it; headers inside an iframe never show one.
-  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, opened a section or
-  sorted a column.
+  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, opened a section,
+  or sorted a column.
   A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
   fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
   ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
