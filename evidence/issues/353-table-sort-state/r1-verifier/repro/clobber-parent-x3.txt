@@ -1,0 +1,77 @@
+$ REPEAT=3 LATER=60 uv run --project abx python evidence/issues/353-table-sort-state/r1-verifier/repro/run.py abx <scratchpad>/main/abx clobber-parent.html   # branch 93f3d246, main 260204a3; load { 8.93 5.42 4.64 }
+
+===== main: clobber-parent.html  (abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx)
+$ abx open http://127.0.0.1:8785/clobber-parent.html
+[exit 0] [3.74s]
+  out| ok
+  out| url=http://127.0.0.1:8785/clobber-parent.html title=Player stats
+$ abx snapshot
+[exit 0] [0.13s]
+  out| ok
+  out| http://127.0.0.1:8785/clobber-parent.html · Player stats
+  out| - button "Team" [e15]
+  out| - button "Points" [e27]
+liveness: page main world answered 2 in 0.00s
+liveness 60 s later: page main world answered 2 in 0.00s
+
+===== branch: clobber-parent.html  (abx project /Users/dphang/dev/agent-browser-wt/issue-353/abx)
+$ abx open http://127.0.0.1:8785/clobber-parent.html
+[exit 0] [3.92s]
+  out| ok
+  out| url=http://127.0.0.1:8785/clobber-parent.html title=Player stats
+$ abx snapshot
+[exit 3] [16.15s]
+  out| error: page not responding (JS dialog open, or page hung) — ask the user to check the "v353" window, then continue
+liveness: page main world did NOT answer within 5s (TimeoutError)
+liveness 60 s later: page main world did NOT answer within 5s (TimeoutError)
+
+===== main: clobber-parent.html  (abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx)
+$ abx open http://127.0.0.1:8785/clobber-parent.html
+[exit 0] [3.84s]
+  out| ok
+  out| url=http://127.0.0.1:8785/clobber-parent.html title=Player stats
+$ abx snapshot
+[exit 0] [0.13s]
+  out| ok
+  out| http://127.0.0.1:8785/clobber-parent.html · Player stats
+  out| - button "Team" [e15]
+  out| - button "Points" [e27]
+liveness: page main world answered 2 in 0.00s
+liveness 60 s later: page main world answered 2 in 0.00s
+
+===== branch: clobber-parent.html  (abx project /Users/dphang/dev/agent-browser-wt/issue-353/abx)
+$ abx open http://127.0.0.1:8785/clobber-parent.html
+[exit 0] [3.80s]
+  out| ok
+  out| url=http://127.0.0.1:8785/clobber-parent.html title=Player stats
+$ abx snapshot
+[exit 3] [16.15s]
+  out| error: page not responding (JS dialog open, or page hung) — ask the user to check the "v353" window, then continue
+liveness: page main world did NOT answer within 5s (TimeoutError)
+liveness 60 s later: page main world did NOT answer within 5s (TimeoutError)
+
+===== main: clobber-parent.html  (abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main/abx)
+$ abx open http://127.0.0.1:8785/clobber-parent.html
+[exit 0] [3.88s]
+  out| ok
+  out| url=http://127.0.0.1:8785/clobber-parent.html title=Player stats
+$ abx snapshot
+[exit 0] [0.13s]
+  out| ok
+  out| http://127.0.0.1:8785/clobber-parent.html · Player stats
+  out| - button "Team" [e15]
+  out| - button "Points" [e27]
+liveness: page main world answered 2 in 0.00s
+liveness 60 s later: page main world answered 2 in 0.00s
+
+===== branch: clobber-parent.html  (abx project /Users/dphang/dev/agent-browser-wt/issue-353/abx)
+$ abx open http://127.0.0.1:8785/clobber-parent.html
+[exit 0] [3.85s]
+  out| ok
+  out| url=http://127.0.0.1:8785/clobber-parent.html title=Player stats
+$ abx snapshot
+[exit 3] [16.15s]
+  out| error: page not responding (JS dialog open, or page hung) — ask the user to check the "v353" window, then continue
+liveness: page main world did NOT answer within 5s (TimeoutError)
+liveness 60 s later: page main world did NOT answer within 5s (TimeoutError)
+[exit 0]
