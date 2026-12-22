@@ -45,7 +45,7 @@ output before the next one.
 5. Repeat. On app-like pages that render after load (booking widgets, search results, "Loading…"),
    use `abx wait --text "<something you expect>"` before the snapshot. While the page shows a "Searching…" or
    "Loading…" message, `abx wait --gone "Searching…"` waits until it has gone. When the button you want shows
-   `(disabled)` until the page enables it, `abx wait --ref <eN> --state enabled`, then click it.
+   `(disabled)` until the page enables it, run `abx wait --ref <eN> --state enabled` before you click it.
    Some buttons navigate only after a script delay: `click`/`press` wait 1.5 s for the URL to change, but if the
    page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
    A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.

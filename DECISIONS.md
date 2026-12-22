@@ -5076,9 +5076,10 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   after load, Continue is enabled 5 s after load (the issue: 4 s), and Fare details expands 4 s after its click (the
   issue: 2 s).
 - **Why.** (1) The issue's own example; one option per condition keeps `wait`'s one-of rule. (2) An AX read stalls a
-  big page's main thread (TELLS B14); this keeps the reads to about a tenth of the wait, the bound `wait --text`'s
-  frame listing keeps. On waitstate.html a read takes 1 to 30 ms and the AX tree shows a change within about 30 ms
-  of the DOM, so the waits still end 58 to 370 ms after the change. (3) A wait for a plain button to be "collapsed"
+  big page's main thread (TELLS B14); past the first read this keeps the reads to about a tenth of the wait, the
+  bound `wait --text`'s frame listing keeps. A 12 s wait on a 16 000-element page stalled it for 1.8 to 2.0 s, two
+  reads of about 0.9 s (`wait --text` there: 0 to 475 ms). On waitstate.html a read takes 1 to 30 ms and the AX tree
+  shows a change within about 30 ms of the DOM, so the waits still end 58 to 370 ms after the change. (3) A wait for a plain button to be "collapsed"
   would otherwise print ok for a change that never happened. (4) Without it, a removed same-origin iframe printed
   `error: CDPError: Accessibility.getFullAXTree: Frame with the given frameId is not found.`; a removed cross-site
   iframe's session is gone (`Session with given id not found`). (5) The `wait --gone` checks on `spinner.html`
@@ -5087,7 +5088,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   run took 2.3 and 2.7 s), so a 2 s expansion could land before the next command's wait begins. With Continue at
   5 s, its waits began 1.6 to 1.8 s before the change in the prototype runs.
 - **Evidence.** `evidence/issues/349-wait-state/r1-coder/prototype/ax-lag.txt`, `ax-first-read.txt`, `output.txt`;
-  `prototype2/output.txt`, `frame-gone.txt`, `oopif-gone-trace.txt`; `r1-coder/red.txt`; the click times:
+  `prototype2/output.txt`, `frame-gone.txt`, `oopif-gone-trace.txt`; `r1-coder/red.txt`; `r1-coder/bench/summary.txt`
+  (the stall); the click times:
   `evidence/issues/348-wait-gone-url/r1-coder/integration/transcript.txt`.
 - **Undo.** Revert the PR. (3) alone: list `None` beside `False` and `"false"` for `collapsed` and `unchecked` in
   `page.WAIT_STATES`. (4) alone: drop `getFullAXTree` from the pattern in `Run.on_ref`.
