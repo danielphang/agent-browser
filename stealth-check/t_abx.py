@@ -789,6 +789,10 @@ ALL_CHECKS = [
     "table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named "
     "shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points button line says "
     "`sorted ascending` (#353)",
+    "grid rows: on 3 of 3 fresh loads of table.html the default snapshot lists the Players grid (aria-rowcount=500) as "
+    "`- grid \"Players\" (rows 1-30 of 500) [eN]` (#354)",
+    "grid rows: on each of those loads, after `hover` on the grid's cell \"1\" and `scroll down 1500`, the grid's line "
+    "shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line names (#354)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2602,6 +2606,36 @@ def check_table_sort():
                                for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
 
 
+def check_grid_rows():
+    """#354: table.html's Players grid (role=grid, aria-rowcount=500) draws its header row (aria-rowindex 1) and 29 of
+    its 499 player rows, from the first one in view, each with its aria-rowindex, and draws them again as it scrolls.
+    The page's `Drawn: rows a-b` line names the player rows it drew. Each load is fresh."""
+
+    def grid_line(out):
+        m = re.search(r'^\s*- grid "Players" \((.*)\) \[e\d+\]$', out, re.M)
+        return m and m.group(1)
+
+    def drawn(out):
+        m = re.search(r'^\s*- StaticText "Drawn: rows (\d+)-(\d+)" \[', out, re.M)
+        return m and (int(m.group(1)), int(m.group(2)))
+
+    loads = []
+    for i in range(3):
+        tag = f"grid{i}"
+        cmds = [abx("open", f"{BASE}/table.html?tag={tag}"), abx("snapshot")]
+        cmds.append(abx("hover", ref(cmds[-1].out, "gridcell", "1") or "e0"))
+        cmds += [abx("scroll", "down", "1500"), abx("snapshot")]
+        loads.append({"tag": tag, "exits": [c.code for c in cmds], "grid": [grid_line(cmds[k].out) for k in (1, 4)],
+                      "drawn": [drawn(cmds[k].out) for k in (1, 4)]})
+    check(ALL_CHECKS[297], all(r["exits"][:2] == [0, 0] and r["grid"][0] == "rows 1-30 of 500"
+                               and r["drawn"][0] == (2, 30) for r in loads),
+          f"runs={[(r['tag'], r['exits'][:2], r['grid'][0], r['drawn'][0]) for r in loads]}", "#354 the rows drawn")
+    check(ALL_CHECKS[298], all(r["exits"] == [0] * 5 and r["drawn"][1] and r["drawn"][1][0] > 2
+                               and r["grid"][1] == "rows 1, {}-{} of 500".format(*r["drawn"][1]) for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['grid'][1], r['drawn'][1]) for r in loads]}",
+          "#354 the range follows the scroll")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -4266,6 +4300,7 @@ def run_checks():
     check_slider()
     check_spinner()
     check_table_sort()
+    check_grid_rows()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
