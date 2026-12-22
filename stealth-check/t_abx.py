@@ -770,7 +770,8 @@ ALL_CHECKS = [
     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
     "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
+    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
     "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
     "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
     "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
@@ -2471,7 +2472,7 @@ def check_spinner():
           f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
           "#348 wait --gone")
     check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+                               and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
                                for r in runs),
           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
           f"wait began before the push)", "#348 wait --url")
