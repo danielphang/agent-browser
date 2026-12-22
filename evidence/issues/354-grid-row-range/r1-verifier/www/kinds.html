@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>Grid kinds</title>
+<!-- r1 verifier (#354): a native table with aria-rowcount, a grid with no aria-rowcount, a hidden grid with one, a
+grid whose rows carry no aria-rowindex, and a grid whose aria-rowindex sits on its cells only. -->
+<h1>Kinds</h1>
+<table aria-label=Ledger aria-rowcount=1000>
+  <thead><tr aria-rowindex=1><th>Date</th><th>Amount</th></tr></thead>
+  <tbody>
+    <tr aria-rowindex=101><td>Jan 1</td><td>10</td></tr>
+    <tr aria-rowindex=102><td>Jan 2</td><td>11</td></tr>
+    <tr aria-rowindex=103><td>Jan 3</td><td>12</td></tr>
+  </tbody>
+</table>
+<div role=grid aria-label=Plain>
+  <div role=row><span role=gridcell>p1</span></div>
+  <div role=row><span role=gridcell>p2</span></div>
+</div>
+<div role=grid aria-label=Hidden aria-rowcount=50 style="display:none">
+  <div role=row aria-rowindex=1><span role=gridcell>h1</span></div>
+</div>
+<div role=grid aria-label=Unnumbered aria-rowcount=70>
+  <div role=row><span role=gridcell>u1</span></div>
+  <div role=row><span role=gridcell>u2</span></div>
+</div>
+<div role=grid aria-label=CellIndexed aria-rowcount=40>
+  <div role=row><span role=gridcell aria-rowindex=7>c7</span></div>
+  <div role=row><span role=gridcell aria-rowindex=8>c8</span></div>
+</div>
