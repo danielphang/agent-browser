@@ -793,6 +793,15 @@ ALL_CHECKS = [
     "`- grid \"Players\" (rows 1-30 of 500) [eN]` (#354)",
     "grid rows: on each of those loads, after `hover` on the grid's cell \"1\" and `scroll down 1500`, the grid's line "
     "shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line names (#354)",
+    "wait --ref: on waitstate.html, `wait --ref <From> --value SFO`, `wait --ref <Continue> --state enabled` and, "
+    "after `click` Fare details, `wait --ref <Fare details> --state expanded` each start before the page's logged "
+    "change and exit 0 at most 0.5 s after it, 3 of 3 fresh loads (#349)",
+    "wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded "
+    "Fare details the click focused, `--value LAX` on the filled From field); `wait --ref` with neither `--state` nor "
+    "`--value` exits 2 (#349)",
+    "wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with "
+    "`error: stale ref, run snapshot` (#349)",
+    "wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2636,6 +2645,72 @@ def check_grid_rows():
           "#354 the range follows the scroll")
 
 
+def check_wait_state():
+    """#349: waitstate.html fills its From field 3 s after load, enables its Continue button 5 s after load, and
+    expands its Fare details disclosure 4 s after a click on it. The page logs each change with its Date.now(), which
+    `text` prints, so a wait's start and end (the harness's clock, the same machine's) are compared with the page's own
+    times. Each run is a fresh load."""
+
+    def logged(out, what):
+        m = re.search(rf"{what} at (\d+)", out)
+        return int(m[1]) if m else None
+
+    def counts(tag):
+        l = page_line("/waitstate.html", tag) or {"inputs": None, "x": {}}
+        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+
+    def timing(w, at):
+        return [w.line1, at and round(w.t0 * 1000 - at), at and round(w.t1 * 1000 - at)]
+
+    runs = []
+    for i in range(3):
+        tag = f"state{i}"
+        o = abx("open", f"{BASE}/waitstate.html?tag={tag}")
+        s = abx("snapshot")
+        field, go, details = (ref(s.out, *n) or "e0" for n in
+                              (("textbox", "From"), ("button", "Continue"), ("button", "Fare details")))
+        before = counts(tag)
+        f = abx("wait", "--ref", field, "--value", "SFO")
+        c = abx("wait", "--ref", go, "--state", "enabled")
+        time.sleep(1.5)  # the probe posts within 150 ms of an input
+        after = counts(tag)
+        k = abx("click", details)
+        clicked = counts(tag)
+        d = abx("wait", "--ref", details, "--state", "expanded")
+        t = abx("text")
+        time.sleep(1.5)
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, f, c, k, d, t)],
+                     "waits": [timing(f, logged(t.out, "from filled")), timing(c, logged(t.out, "continue enabled")),
+                               timing(d, logged(t.out, "details expanded"))],
+                     "inputs": [before, after, clicked, counts(tag)]})
+    check(ALL_CHECKS[299], all(r["exits"] == [0] * 7 and all(
+              w[0] == "ok" and w[1] is not None and w[1] < 0 <= w[2] <= 500 for w in r["waits"]) for r in runs),
+          f"runs={[(r['tag'], r['exits'], r['waits']) for r in runs]} (per wait: line1, its start and end in ms after "
+          f"the page's logged change; From, Continue, Fare details)", "#349 wait --ref")
+    late = abx("wait", "--ref", details, "--state", "collapsed", "--timeout", "2")
+    full = abx("wait", "--ref", field, "--value", "LAX", "--timeout", "2")
+    bare = abx("wait", "--ref", field)
+    time.sleep(1.5)
+    quiet = counts(tag)
+    check(ALL_CHECKS[300], [late.code, full.code, bare.code] == [1, 1, 2]
+          and late.line1 == f'error: timeout: {details} not collapsed after 2 s; now: button "Fare details" '
+                            f'(expanded, focused)'
+          and full.line1 == f'error: timeout: "LAX" not in the value of {field} after 2 s; now: textbox "From" = "SFO"',
+          f"exits={[late.code, full.code, bare.code]} collapsed={late.line1!r} value={full.line1!r} "
+          f"bare={bare.err.strip()[-120:]!r}", "#349 wait --ref timeouts and usage")
+    o2 = abx("open", f"{BASE}/waitstate.html?tag={tag}")
+    w = abx("wait", "--ref", go, "--state", "enabled")
+    k2 = abx("click", go)
+    check(ALL_CHECKS[301], [o2.code, w.code, k2.code] == [0, 1, 1]
+          and w.line1 == k2.line1 == "error: stale ref, run snapshot",
+          f"exits={[o2.code, w.code, k2.code]} wait={w.line1!r} click={k2.line1!r}", "#349 a ref from before a reload")
+    check(ALL_CHECKS[302], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
+                               and r["inputs"][2] == r["inputs"][3] for r in runs) and quiet == runs[-1]["inputs"][3],
+          f"runs={[(r['tag'], r['inputs']) for r in runs]} last after the timeouts={quiet} ([inputs, mousemoves, "
+          f"wheels, keys] before and after the From and Continue waits, then after the click and the Fare details "
+          f"wait)", "#349 wait --ref reads only")
+
+
 def check_tabs():
     """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
     in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
@@ -4301,6 +4376,7 @@ def run_checks():
     check_spinner()
     check_table_sort()
     check_grid_rows()
+    check_wait_state()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
