@@ -5036,3 +5036,31 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `rf1-coder/green-check.txt`, `rf1-coder/repro/click-hang-main.txt`.
 - **Undo.** (1) Revert the fix commit. (2) In `Tab.sorts`, return `{}` when the evaluate answer has `exceptionDetails`.
   (3) Click the Points button with abx once the click path's climb is fixed.
+
+## #354: how the snapshot names the rows a grid has drawn (2026-12-22, burn-down loop 5, r1 coder)
+- **What.** (1) A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` gets a line in the default
+  snapshot, and its contents move one level under it. (2) The line names the drawn rows as runs of their
+  `aria-rowindex` values, `rows 1, 64-92 of 500`, where the issue asked for the first and last index. (3)
+  `aria-rowcount=-1` prints `of unknown`; a grid whose rows carry no index that is a number prints `500 rows`; a count
+  that is no whole number from -1 up, or -1 with no index, prints nothing. (4) `Tab.rows` reads the attributes with
+  the script `Tab.sorts` uses (`SORTED_JS`, renamed `HOLDER_JS` and given the attribute's name), then one
+  `DOM.describeNode` of the node it returns. It runs only when the AX tree has a grid, treegrid or table. (5) Only
+  the page's own grids count: grids inside iframes print as on main. (6) (rf1 coder) A grid's range leaves out the
+  rows inside a grid in it that sets its own `aria-rowcount`. The rows of a grid in it without one still count.
+- **Why.** (1) The issue asks for the range on the grid's line, and the default snapshot lists no grid. (2) A grid's
+  header row stays drawn while its body scrolls: on table.html after a scroll the drawn indexes are 1 and 64 to 92,
+  so the first and last index would print `rows 1-92` and name rows the page has not drawn. (3) ARIA defines -1 as
+  "total unknown", the case where an agent most needs to hear the grid is partial. (4) Chrome 159's AX tree carries
+  neither attribute (`capture.txt`). Both CDP methods are on the allowlist. On table.html a snapshot makes 15 calls
+  on the branch and 12 on main: one more isolated-world call and one `DOM.describeNode`, whose answer is 36.7 KB for
+  the 30 drawn rows, and 77.5 KB when a second grid sits in a shadow root elsewhere in the body. With
+  `aria-rowcount` removed it makes 14 and prints as on main; slider.html makes 9 on both. (5) Each frame would need
+  its own read, as with the sort state (#353). (6) On the verifier's nested.html, an outer grid of 100 rows that
+  draws rows 1-5 printed `rows 1-5, 900-902 of 100`, taking the rows of the detail grid in its row 3 (V354-1). A
+  grid with its own count gets its own line and range. To tell the rows of a nested grid without one apart, the read
+  would need each element's role, and `DOM.describeNode` gives a role only when the page sets the attribute.
+- **Evidence.** `evidence/issues/354-grid-row-range/r1-coder/capture.txt`, `calls-main.txt`, `calls-branch.txt`;
+  (6) `r1-verifier/proof-branch/results.jsonl` (step nested.html), `rf1-coder/red.txt`, `rf1-coder/nested.jsonl`.
+- **Undo.** Revert the PR. (2) alone: print `rows <first>-<last>` from the lowest and highest index. (5) alone: call
+  `Tab.rows` for each listed frame's Tab and key the result by frame. (6) alone: drop the third argument of the
+  `_attrs` call in `Tab.rows`.

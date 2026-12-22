@@ -5,7 +5,7 @@ import random
 import re
 import time
 from contextlib import suppress
-from itertools import accumulate, count, takewhile
+from itertools import accumulate, count, groupby, takewhile
 
 from . import human
 from .cdp import SESSION_GONE, CDPError
@@ -79,21 +79,22 @@ FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProper
       ? f.contentWindow
       : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
   .map(f => f.contentDocument ? 1 : 0).join('')"""
-# The deepest node in one document that holds every element with aria-sort, in it or an open shadow root (a shadow
-# root's host holds it), or undefined when there is none (#353). DOM.describeNode of that node reads their values.
+# Called with an attribute's name (`aria-sort`, #353; `aria-rowcount`, #354): the deepest node in one document that
+# holds every element with that attribute, in it or an open shadow root (a shadow root's host holds it), or undefined
+# when there is none. DOM.describeNode of that node reads their values.
 # It reads parentNode and shadowRoot through the prototypes' getters. A <form> answers to its controls' names ahead of
 # its own properties: with a control named parentNode, form.parentNode is that control, and the climb never ends.
-SORTED_JS = """(() => {
+HOLDER_JS = """(attr => {
   const {get: parent} = Object.getOwnPropertyDescriptor(Node.prototype, 'parentNode');
   const {get: shadow} = Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot');
   const up = n => parent.call(n) || (n instanceof ShadowRoot ? n.host : null);
   const holds = (top, n) => { for (; n; n = up(n)) if (n === top) return true; return false; };
-  const all = (function sorted(root) {
-    return [...root.querySelectorAll('[aria-sort]'),
-      ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(sorted)];
+  const all = (function marked(root) {
+    return [...root.querySelectorAll(`[${attr}]`),
+      ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(marked)];
   })(document);
   return all.reduce((top, e) => { while (!holds(top, e)) top = up(top); return top; }, all[0]);
-})()"""
+})"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
@@ -339,21 +340,22 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
-def _attrs(node, name):
-    """(backend id, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode
-    tree, shadow roots included, in order."""
+def _attrs(node, name, stop=None):
+    """(node, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode tree,
+    shadow roots included, in order. An element below `node` that has attribute `stop` is skipped, and all below it."""
     attrs = node.get("attributes", [])
     if (value := dict(zip(attrs[::2], attrs[1::2])).get(name)) is not None:
-        yield node["backendNodeId"], value
+        yield node, value
     for child in node.get("shadowRoots", []) + node.get("children", []):
-        yield from _attrs(child, name)
+        if stop not in child.get("attributes", [])[::2]:
+            yield from _attrs(child, name, stop)
 
 
 def _parts(node, name, value):
     """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
     roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
     for child in node.get("shadowRoots", []) + node.get("children", []):
-        yield from (b for b, v in _attrs(child, name) if v == value)
+        yield from (n["backendNodeId"] for n, v in _attrs(child, name) if v == value)
 
 
 def _overlap(box, within):
@@ -389,23 +391,39 @@ STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", 
 VALUE_CUT = 100
 HEADERS = {"columnheader", "rowheader"}
 SORTS = ("ascending", "descending", "other")  # the aria-sort values that print, as `sorted <value>` (#353)
+GRIDS = {"grid", "treegrid", "table"}
 
 
 def _props(node):
     return {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
 
 
-def _extra(node, sort=None):
+def _extra(node, *more):
     """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at VALUE_CUT chars; Chrome
-    masks passwords) and the states that are set, then `sort`. Checked/pressed are tristate strings: "mixed" prints as
-    itself."""
+    masks passwords) and the states that are set, then each of `more` that is set. Checked/pressed are tristate strings:
+    "mixed" prints as itself."""
     out = ""
     if value := _name(node, "value"):
         out = f' = "{value[:VALUE_CUT]}…"' if len(value) > VALUE_CUT else f' = "{value}"'
     props = _props(node)
     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
-    states += [sort] if sort else []
+    states += [m for m in more if m]
     return out + (f' ({", ".join(states)})' if states else "")
+
+
+def _drawn(rowcount, indexes):
+    """The rows a grid's line names (#354), from its aria-rowcount (-1: the page does not know the total) and the
+    aria-rowindex values in it: the indexes as runs, `rows 1, 64-92 of 500`, or `500 rows` when none is a number.
+    None when the count is no whole number from -1 up, or is -1 with no index."""
+    if not re.fullmatch(r"-1|\d+", rowcount.strip()):
+        return None
+    total = int(rowcount)
+    rows = sorted({int(i) for i in indexes if re.fullmatch(r"\d+", i.strip())} - {0})
+    runs = [[i for _, i in run] for _, run in groupby(enumerate(rows), lambda p: p[1] - p[0])]
+    shown = ", ".join(f"{run[0]}-{run[-1]}" if len(run) > 1 else f"{run[0]}" for run in runs)
+    if not shown:
+        return f"{total} rows" if total >= 0 else None
+    return f"rows {shown} of {total if total >= 0 else 'unknown'}"
 
 
 def _repeats(text, control):
@@ -512,7 +530,7 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
 
 
 def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
-                    sorts=None):
+                    sorts=None, rows=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
@@ -521,9 +539,11 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
     frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
     `sorts` = {backend id: aria-sort} of the page's elements (`Tab.sorts`). A column or row header of the page whose
     value is one of SORTS adds `sorted <value>` to the states of its own line, or, when it is not listed, of the first
-    line listed inside it (#353)."""
-    frames, sorts = frames or {}, sorts or {}
-    moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
+    line listed inside it (#353).
+    `rows` = {backend id: (aria-rowcount, [aria-rowindex values in it])} of the page's elements (`Tab.rows`). A grid,
+    treegrid or table of the page with one is listed, its states ending in the rows it has drawn (`_drawn`) (#354)."""
+    frames, sorts, rows = frames or {}, sorts or {}, rows or {}
+    moved, listed = [], []  # (depth, role, name and value: what `find` reads, line)
     sort = None  # a sorted header's state, until a line carries it
 
     def walk(key, by_id, nid, depth, inside, out):
@@ -543,18 +563,20 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
                 out.pop()
             return
         modal = _rendered(node) and _modal(node)
-        if modal and key == 0 and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
+        if modal and key == 0 and out is listed and (on_screen is None or node["backendDOMNodeId"] in on_screen):
             out, depth = moved, 0
         sorted_header = key == 0 and role in HEADERS and sorts.get(node.get("backendDOMNodeId")) in SORTS
         if sorted_header:
             sort = f'sorted {sorts[node["backendDOMNodeId"]]}'
+        grid = rows.get(node.get("backendDOMNodeId")) if key == 0 and role in GRIDS else None
+        drawn = grid and _drawn(*grid)
         control = role in INTERACTIVE or role == "heading"
-        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
+        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or drawn or (
             name and (all_nodes or role == "StaticText") and not (role == "StaticText" and _repeats(name, inside)))))
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
-            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, sort)} [{ref}]'
+            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, sort, drawn)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
             sort = None
@@ -564,17 +586,17 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
             sort = None
 
     if nodes:
-        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, rows)
-    rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
+        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, listed)
+    listed, k = moved + listed, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()
-        for i, (depth, role, words, _) in enumerate(rows):
+        for i, (depth, role, words, _) in enumerate(listed):
             path[depth:] = [i]  # this row and its kept ancestors
             if needle in role.casefold() or needle in words.casefold():
                 hits.update(path)
         k = sum(i < k for i in hits)
-        rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
-    lines = [row[-1] for row in rows]
+        listed = [r for i, r in enumerate(listed) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
+    lines = [row[-1] for row in listed]
     out = [f"{url} · {title}"] + lines[:k] + [BEHIND_NOTE] * bool(k) + lines[k:]
     text = "\n".join(out)
     if len(text) <= max_chars:
@@ -735,15 +757,28 @@ class Tab:
                     owners[node["backendNodeId"]] = node["frameId"]
         return owners
 
-    async def sorts(self):
-        """{backend id: aria-sort} of the elements in this document that set aria-sort, open shadow roots included, for
-        `format_snapshot` (#353): one isolated-world call finds the node that holds them all (SORTED_JS), and one
-        DOM.describeNode of it reads their values. Chrome's AX tree has no sort state."""
-        top = (await self._world("Runtime.evaluate", {"expression": SORTED_JS}, "contextId"))["result"]
+    async def _holder(self, attr):
+        """The DOM.describeNode tree, whole and through shadow roots, of the node in this document that holds every
+        element with attribute `attr`, open shadow roots included, found by one isolated-world call (HOLDER_JS); None
+        when no element has it."""
+        top = (await self._world("Runtime.evaluate", {"expression": f"{HOLDER_JS}('{attr}')"}, "contextId"))["result"]
         if "objectId" not in top:
-            return {}
-        node = await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True})
-        return dict(_attrs(node["node"], "aria-sort"))
+            return None
+        return (await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True}))["node"]
+
+    async def sorts(self):
+        """{backend id: aria-sort} of the elements in this document that set aria-sort, for `format_snapshot` (#353).
+        Chrome's AX tree has no sort state."""
+        top = await self._holder("aria-sort")
+        return {n["backendNodeId"]: value for n, value in _attrs(top, "aria-sort")} if top else {}
+
+    async def rows(self):
+        """{backend id: (aria-rowcount, [aria-rowindex of each element in it, in order])} of the elements in this
+        document that set aria-rowcount, for `format_snapshot` (#354). Rows inside a grid in it that sets its own
+        aria-rowcount are that grid's, not its. Chrome's AX tree has neither attribute."""
+        top = await self._holder("aria-rowcount")
+        return {n["backendNodeId"]: (rowcount, [i for _, i in _attrs(n, "aria-rowindex", "aria-rowcount")])
+                for n, rowcount in _attrs(top, "aria-rowcount")} if top else {}
 
     async def read(self, expr, default, wait=5.0):
         """eval that rides out navigations (context destroyed / no frame, or held until the new page commits: Loading):

@@ -1,0 +1,68 @@
+$ python3 compare.py proof-main/results.jsonl proof-branch/results.jsonl
+== table.html fresh load v0
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e167]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e167]']
+   expected_before (page DOM): rows 1-30 of 500
+   expected_after (page DOM): rows 1, 64-92 of 500
+   snapshot_before: branch with ranges undone == main: True
+   snapshot_after: branch with ranges undone == main: True
+== table.html fresh load v1
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e766]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e766]']
+   expected_before (page DOM): rows 1-30 of 500
+   expected_after (page DOM): rows 1, 64-92 of 500
+   snapshot_before: branch with ranges undone == main: True
+   snapshot_after: branch with ranges undone == main: True
+== table.html fresh load v2
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e1365]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e1365]']
+   expected_before (page DOM): rows 1-30 of 500
+   expected_after (page DOM): rows 1, 64-92 of 500
+   snapshot_before: branch with ranges undone == main: True
+   snapshot_after: branch with ranges undone == main: True
+== table.html scrolled to the end 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- grid "Players" (rows 1, 472-500 of 500) [e1365]']
+   expected (page DOM): rows 1, 472-500 of 500
+== table.html text, --find Ada, --all 
+   exits main [0, 0, 0, 0] branch [0, 0, 0, 0]
+   all_grid: main ['- table "Season scoring" [e2010]', '- grid "Players" [e2168]'] | branch ['- table "Season scoring" [e2010]', '- grid "Players" (rows 1-30 of 500) [e2168]']
+   text: branch with ranges undone == main: True
+   find: branch with ranges undone == main: True
+== nested.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- grid "Orders" (rows 1-5 of 100) [e2410]', '    - grid "Lines" (rows 900-902 of 1000) [e2417]']
+   expected (page DOM): ['Orders rows 1-5 of 100', 'Lines rows 900-902 of 1000']
+   snapshot: branch with ranges undone == main: True
+== nested2.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- grid "Orders" (rows 1-4 of 50) [e2441]', '    - grid "Lines" (rows 10-11 of 200) [e2446]', '        - grid "Parts" (rows 7-8 of 9) [e2451]', '    - grid "Shadowed" (rows 40-41 of 60) [e2457]']
+   expected (page DOM): ['Orders rows 1-4 of 50', 'Lines rows 10-11 of 200', 'Parts rows 7-8 of 9', 'Shadowed rows 40-41 of 60']
+   snapshot: branch with ranges undone == main: True
+== kinds.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- table "Ledger" (rows 1, 101-103 of 1000) [e2468]', '- grid "Unnumbered" (70 rows) [e2508]', '- grid "CellIndexed" (rows 7-8 of 40) [e2513]']
+   expected (page DOM): None
+   snapshot: branch with ranges undone == main: True
+== framed.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch []
+   expected (page DOM): None
+   snapshot: branch with ranges undone == main: True
+== cost big.html?count 
+   exits main [0] branch [0]
+   grid: main [] | branch ['- table "Big" (rows 1-3001 of 3001) [e2581]']
+   snapshot wall s: main [0.47, 0.476, 0.471] | branch [0.572, 0.531, 0.532]; chars main [12022, 12022, 12022] | branch [12042, 12042, 12042]
+== cost big.html 
+   exits main [0] branch [0]
+   grid: main [] | branch []
+   snapshot wall s: main [0.473, 0.473, 0.469] | branch [0.464, 0.494, 0.476]; chars main [12018, 12018, 12018] | branch [12018, 12018, 12018]
+== cost twogrids.html 
+   exits main [0] branch [0]
+   grid: main [] | branch ['- grid "Top" (rows 1 of 10) [e64614]']
+   snapshot wall s: main [0.51, 0.455, 0.502] | branch [0.548, 0.566, 0.543]; chars main [12012, 12012, 12012] | branch [12016, 12016, 12016]
+mismatches: 0
+exit=0

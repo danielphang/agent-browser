@@ -1,0 +1,23 @@
+$ git log --oneline origin/main..HEAD
+be7e50d7 test(snapshot): r1 coder evidence and report for #354
+aa362ae1 feat(snapshot): show which rows of a long grid are drawn (#354)
+bfb36eec test(snapshot): tests for #354
+$ git merge-base origin/main HEAD
+70db86ebeb41f373b002980591233482a1ac8ca4
+$ git rev-parse origin/main
+70db86ebeb41f373b002980591233482a1ac8ca4
+
+$ git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py | wc -l   # test lines changed after the tests commit
+       0
+$ git log -p --first-parent --no-merges bfb36eec..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git show --numstat --format=%h bfb36eec -- abx/tests stealth-check/t_abx.py   # added, removed per file in the tests commit
+bfb36eec
+
+555	0	abx/tests/ax_grid.json
+215	0	abx/tests/test_snapshot.py
+35	0	stealth-check/t_abx.py
+$ git show bfb36eec -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l   # removed or changed test lines in the tests commit
+       0
+$ git log --merges --oneline bfb36eec..HEAD
+(none above = no merge commits)

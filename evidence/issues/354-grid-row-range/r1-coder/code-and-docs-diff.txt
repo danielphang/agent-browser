@@ -1,0 +1,340 @@
+$ git diff 70db86eb aa362ae1 -- abx/abx skills/browser/SKILL.md DESIGN-abx.md TELLS.md DECISIONS.md
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 5a368d48..bf8ec77f 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -5036,3 +5036,25 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+   `rf1-coder/green-check.txt`, `rf1-coder/repro/click-hang-main.txt`.
+ - **Undo.** (1) Revert the fix commit. (2) In `Tab.sorts`, return `{}` when the evaluate answer has `exceptionDetails`.
+   (3) Click the Points button with abx once the click path's climb is fixed.
++
++## #354: how the snapshot names the rows a grid has drawn (2026-12-22, burn-down loop 5, r1 coder)
++- **What.** (1) A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` gets a line in the default
++  snapshot, and its contents move one level under it. (2) The line names the drawn rows as runs of their
++  `aria-rowindex` values, `rows 1, 64-92 of 500`, where the issue asked for the first and last index. (3)
++  `aria-rowcount=-1` prints `of unknown`; a grid whose rows carry no index that is a number prints `500 rows`; a count
++  that is no whole number from -1 up, or -1 with no index, prints nothing. (4) `Tab.rows` reads the attributes with
++  the script `Tab.sorts` uses (`SORTED_JS`, renamed `HOLDER_JS` and given the attribute's name), then one
++  `DOM.describeNode` of the node it returns. It runs only when the AX tree has a grid, treegrid or table. (5) Only
++  the page's own grids count: grids inside iframes print as on main.
++- **Why.** (1) The issue asks for the range on the grid's line, and the default snapshot lists no grid. (2) A grid's
++  header row stays drawn while its body scrolls: on table.html after a scroll the drawn indexes are 1 and 64 to 92,
++  so the first and last index would print `rows 1-92` and name rows the page has not drawn. (3) ARIA defines -1 as
++  "total unknown", the case where an agent most needs to hear the grid is partial. (4) Chrome 159's AX tree carries
++  neither attribute (`capture.txt`). Both CDP methods are on the allowlist. On table.html a snapshot makes 15 calls
++  on the branch and 12 on main: one more isolated-world call and one `DOM.describeNode`, whose answer is 36.7 KB for
++  the 30 drawn rows, and 77.5 KB when a second grid sits in a shadow root elsewhere in the body. With
++  `aria-rowcount` removed it makes 14 and prints as on main; slider.html makes 9 on both. (5) Each frame would need
++  its own read, as with the sort state (#353).
++- **Evidence.** `evidence/issues/354-grid-row-range/r1-coder/capture.txt`, `calls-main.txt`, `calls-branch.txt`.
++- **Undo.** Revert the PR. (2) alone: print `rows <first>-<last>` from the lowest and highest index. (5) alone: call
++  `Tab.rows` for each listed frame's Tab and key the result by frame.
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 6eda3c4d..a1cdcc9e 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -154,6 +154,13 @@ Observe (never paced):
+   `aria-sort` (open shadow roots included), and one `DOM.describeNode` of that node reads their values. The state
+   goes on the header's line, or, when the header is not listed, on the first line listed inside it (its sort
+   button, or its text). Headers inside iframes show none.
++  A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` is listed, also without `--all`, its
++  contents one level under it, and its states end in the rows it has drawn (#354): the `aria-rowindex` values in it
++  as runs, out of its count, `rows 1, 64-92 of 500` (`of unknown` for -1; `500 rows` when no index is a number).
++  Chrome's AX tree reports neither attribute. When the AX tree has a grid, treegrid or table, the same script,
++  asked for `aria-rowcount`, returns the node that holds every such element, and one `DOM.describeNode` of it reads
++  each count and the row indexes below it. A count that is no whole number from -1 up prints nothing. Grids inside
++  iframes show none. `text` is unchanged.
+   An editing host with no control role (AX `editable` and `focusable` both set: a role-less contenteditable, Quill's
+   editor, a TinyMCE/CKEditor 4 iframe's `<body>`, a designMode document's body; not the document itself) is listed as
+   `textbox`, with its text as the value (#286). Something focusable inside an editor (a tabindex child) has both set
+diff --git a/TELLS.md b/TELLS.md
+index 1cf17d49..15637080 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -32,7 +32,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+ | B8 | Navigation metadata from CDP `Page.navigate` (abx `open`) may differ from a typed URL or a clicked link: `Sec-Fetch-Site/-User`, `Referer`, `Upgrade-Insecure-Requests` (`hdr.fetch_meta.impossible`, `beh.nav.referer_broken`) | prefer clicking the site's own links; `open` only for the entry URL | `t_abx.py` "nav headers" checks: server logs every GET's headers (order kept); `open` vs same-tab and target=_blank link clicks | TESTED (#14, Chrome 158): `open` sends the typed-URL profile (`Sec-Fetch-Site: none`, `-Mode: navigate`, `-Dest: document`, `-User: ?1`, `Upgrade-Insecure-Requests: 1`, no `Referer`), the same from a launch or from an open page; link clicks send `same-origin` + `Referer`; header names and order identical apart from `Referer`. A URL typed by hand was not captured; that leg is out of scope (#60, closed by triage: it needs a person at an unlocked screen and cannot change abx or the SKILL rule) — the reference is the Fetch Metadata spec's user-typed profile. Remaining signal is behavioural: many `open`s = many typed URLs with no Referer (`beh.nav.referer_broken`), hence the SKILL rule to click links |
+ | B9 | Request interception / resource blocking (`page.route`, `Fetch.enable`) → no CSS/JS/images fetched, odd timing (`beh.nav.no_assets`) | never route or block anything | server counts asset requests per page load | TODO |
+ | B10 | Side-channel HTTP to the target site from outside the browser (agent uses curl/WebFetch/requests, or `fetch()` via evaluate): tool TLS + UA, no cookies, no page before API (`tls.known_tool`, `hdr.ua.tool` = hard override ≥80, `beh.nav.api_direct`) | SKILL forbids it; abx has no raw-fetch command; evaluate is read-only DOM | review SKILL + abx command list | TODO |
+-| B13 | Iframe access (#9): attaching a CDP session to an out-of-process iframe and reading frame AX trees / `DOM.describeNode` (since #283 also a date or time input's user-agent subtree, to click its first part; since #353 the node that holds a page's `aria-sort` elements, found by a script in the abx isolated world, to print a table column's sort state). None of these is page-visible (no domain enabled, no script injected, no `Target.setAutoAttach`/`waitForDebuggerOnStart`, which would pause new frames); input into frames is the page's own trusted mouse/keys routed by Chrome. Residual: the mouse path is planned in the top page, so a frame sees only the moves after the pointer enters it (a person's pointer also enters from the frame's edge) | attach per command only to frames a snapshot lists (`snapshot`; since #167 also `text` and `wait --text`, which read those frames' text in the abx isolated world, and only on a page that shows a rendered iframe; `wait` lists them again when the page's frames change, else after max(1 s, 9 × the last listing's time), reusing each frame's session and isolated world). Since #301 each listing finds the frame owners (`<iframe>`, `<frame>`, `<object>`, `<embed>`, whatever their AX role) with a script in the abx isolated world of the page and of each listed frame, and so attaches to frames an `<object>` or `<embed>` holds; it leaves out the `<embed>` in which Chrome's PDF viewer shows the PDF, whose attach waits on the owner's ruling (#393); never read captcha/vendor frames | t_abx.py "frames: …" (same-origin + cross-site OOPIF on local pages): click reported `isTrusted`; `wait --text` and `text` see frame text (#167). Since #187 `frame.html` loads the probe, so both frame documents post their own rows and every probe-wide check (A1, A4, A11, B1, B2, B3, B5, C1, C7/C11, C10, mousedown `buttons`) judges them; t_abx.py "frames: the same-origin and the cross-site iframe documents each post probe rows …" fails if they stop. The move count before a frame's mousedown prints as INFO, not gated (the path enters from the page around the frame) | TESTED locally (`evidence/issues/9-iframes/r1-coder/integration.txt`; in-frame probe `evidence/issues/187-frame-probe/r1-coder/integration.txt`); in-frame move count INFO only |
++| B13 | Iframe access (#9): attaching a CDP session to an out-of-process iframe and reading frame AX trees / `DOM.describeNode` (since #283 also a date or time input's user-agent subtree, to click its first part; since #353 the node that holds a page's `aria-sort` elements, found by a script in the abx isolated world, to print a table column's sort state; since #354, by the same script, the node that holds a page's `aria-rowcount` elements, to print the rows a grid has drawn). None of these is page-visible (no domain enabled, no script injected, no `Target.setAutoAttach`/`waitForDebuggerOnStart`, which would pause new frames); input into frames is the page's own trusted mouse/keys routed by Chrome. Residual: the mouse path is planned in the top page, so a frame sees only the moves after the pointer enters it (a person's pointer also enters from the frame's edge) | attach per command only to frames a snapshot lists (`snapshot`; since #167 also `text` and `wait --text`, which read those frames' text in the abx isolated world, and only on a page that shows a rendered iframe; `wait` lists them again when the page's frames change, else after max(1 s, 9 × the last listing's time), reusing each frame's session and isolated world). Since #301 each listing finds the frame owners (`<iframe>`, `<frame>`, `<object>`, `<embed>`, whatever their AX role) with a script in the abx isolated world of the page and of each listed frame, and so attaches to frames an `<object>` or `<embed>` holds; it leaves out the `<embed>` in which Chrome's PDF viewer shows the PDF, whose attach waits on the owner's ruling (#393); never read captcha/vendor frames | t_abx.py "frames: …" (same-origin + cross-site OOPIF on local pages): click reported `isTrusted`; `wait --text` and `text` see frame text (#167). Since #187 `frame.html` loads the probe, so both frame documents post their own rows and every probe-wide check (A1, A4, A11, B1, B2, B3, B5, C1, C7/C11, C10, mousedown `buttons`) judges them; t_abx.py "frames: the same-origin and the cross-site iframe documents each post probe rows …" fails if they stop. The move count before a frame's mousedown prints as INFO, not gated (the path enters from the page around the frame) | TESTED locally (`evidence/issues/9-iframes/r1-coder/integration.txt`; in-frame probe `evidence/issues/187-frame-probe/r1-coder/integration.txt`); in-frame move count INFO only |
+ | B14 | Main-thread stall from an AX tree read (#167 rf1, r1-verifier V1): Chrome builds `Accessibility.getFullAXTree` on the page's renderer main thread, ~1 s on a 16 000-element page, so the page's timers, rendering and input wait that long. A page that times its own event loop (a worker heartbeat, a long-task observer) sees a long task with no script of its own behind it, once per read | one AX read per `snapshot`; `text` and `wait --text` read it only when `page.FRAMES_SEEN_JS` finds a rendered element that holds a frame in the page or its open shadow roots (an `<iframe>` or `<frame>`, and since #301 an `<object>` or `<embed>` that holds one; an `<object>` that shows an image never counts, an `<embed>` that shows one counts only on a page where another `<embed>` holds a frame, and an SVG counts only when its element has no image `type` and page script cannot read its document), and `wait` lists again only when that changes, else after max(1 s, 9 × the last listing's time), so AX reads take at most about a tenth of a wait | unit `test_frames.py` (no AX read on a page with no frame, nor on one whose `<object>` or `<embed>` shows an image or an SVG, #301 rf1; a slow listing repeated after 9× its time; a late frame listed at once); page-logged gaps on a 16 000-element page, main vs branch, `evidence/issues/167-frame-shadow-text/rf1-coder/bench/summary.txt` and, with an image or SVG `<object>` or an image `<embed>`, `evidence/issues/301-frame-owner-roles/rf1-coder/stall-after.txt` | TESTED locally: no gap on a page with no frame, nor on one whose only `<object>` or `<embed>` shows an image or a same-origin or typed SVG (as on main); a page with a rendered iframe still stalls once per listing (and once per `snapshot`/`text`) |
+ | B12 | JS dialog answered by automation (#11): answered in a few ms (a page can time `confirm()`/`alert()` from call to return), and `Page.enable` on the acting session (puppeteer/playwright enable Page too; no page-visible effect known — unlike `Runtime.enable`, B1) | answer after a human pause (`human.dialog_ms`: 0.7–1.3 s reaction + 30 ms/char, ≤ 4.3 s); `Page.enable` only on act sessions, never `Runtime`/`Console` | t_abx.py "dialog: …" (page-measured open time ≥ 500 ms) + probe `cdpNow`/`cdpEver` on the dialog page | TESTED locally (`evidence/issues/11-close-js-dialogs/`) |
+ | B7 | Emulation overrides patchright may send (`setDeviceMetricsOverride` when a viewport is set, `setEmulatedMedia`) | connect with no viewport (`no_viewport`), never set media/locale/tz | probe inner/outer size, matchMedia vs OS settings | PROBE |
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index b178dd11..e99de618 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -15,9 +15,9 @@ from urllib.parse import urlsplit
+ 
+ from . import chrome, human, pace
+ from .cdp import CDP, CDPError
+-from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, HEADERS, NO_TEXT_JS, SELECT_JS, SELECTED_JS,
+-                   TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot,
+-                   iframe_line, modal_ids, pick_option, type_ahead_target)
++from .page import (CHIP_CARET_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS, NO_TEXT_JS, SELECT_JS,
++                   SELECTED_JS, TEXT_JS, VENDORS, Crashed, Loading, NotClickable, Tab, TabClosed, _url,
++                   format_snapshot, iframe_line, modal_ids, pick_option, type_ahead_target)
+ 
+ # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
+ DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+@@ -633,9 +633,11 @@ class Run:
+         if frames:
+             self.state["snapshot"]["frames"] = frames
+         shown = await self.tab.on_screen(ids) if (ids := modal_ids(nodes)) else set()
+-        sorts = await self.tab.sorts() if any(n.get("role", {}).get("value") in HEADERS for n in nodes) else {}
++        roles = {n.get("role", {}).get("value") for n in nodes}
++        sorts = await self.tab.sorts() if roles & HEADERS else {}
++        rows = await self.tab.rows() if roles & GRIDS else {}
+         self.lines.append(format_snapshot(nodes, self.url, title, all_nodes=self.args.all, max_chars=self.args.max,
+-                                         find=self.args.find, on_screen=shown, frames=trees, sorts=sorts))
++                                         find=self.args.find, on_screen=shown, frames=trees, sorts=sorts, rows=rows))
+         await self.check_challenge([tab for _, tab in tabs])
+ 
+     async def cmd_text(self):
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 9b0ec00f..a4ff9bba 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -5,7 +5,7 @@ import random
+ import re
+ import time
+ from contextlib import suppress
+-from itertools import accumulate, count, takewhile
++from itertools import accumulate, count, groupby, takewhile
+ 
+ from . import human
+ from .cdp import SESSION_GONE, CDPError
+@@ -79,21 +79,22 @@ FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProper
+       ? f.contentWindow
+       : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+   .map(f => f.contentDocument ? 1 : 0).join('')"""
+-# The deepest node in one document that holds every element with aria-sort, in it or an open shadow root (a shadow
+-# root's host holds it), or undefined when there is none (#353). DOM.describeNode of that node reads their values.
++# Called with an attribute's name (`aria-sort`, #353; `aria-rowcount`, #354): the deepest node in one document that
++# holds every element with that attribute, in it or an open shadow root (a shadow root's host holds it), or undefined
++# when there is none. DOM.describeNode of that node reads their values.
+ # It reads parentNode and shadowRoot through the prototypes' getters. A <form> answers to its controls' names ahead of
+ # its own properties: with a control named parentNode, form.parentNode is that control, and the climb never ends.
+-SORTED_JS = """(() => {
++HOLDER_JS = """(attr => {
+   const {get: parent} = Object.getOwnPropertyDescriptor(Node.prototype, 'parentNode');
+   const {get: shadow} = Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot');
+   const up = n => parent.call(n) || (n instanceof ShadowRoot ? n.host : null);
+   const holds = (top, n) => { for (; n; n = up(n)) if (n === top) return true; return false; };
+-  const all = (function sorted(root) {
+-    return [...root.querySelectorAll('[aria-sort]'),
+-      ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(sorted)];
++  const all = (function marked(root) {
++    return [...root.querySelectorAll(`[${attr}]`),
++      ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(marked)];
+   })(document);
+   return all.reduce((top, e) => { while (!holds(top, e)) top = up(top); return top; }, all[0]);
+-})()"""
++})"""
+ 
+ # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
+ # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
+@@ -340,11 +341,11 @@ def _url(node):
+ 
+ 
+ def _attrs(node, name):
+-    """(backend id, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode
+-    tree, shadow roots included, in order."""
++    """(node, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode tree,
++    shadow roots included, in order."""
+     attrs = node.get("attributes", [])
+     if (value := dict(zip(attrs[::2], attrs[1::2])).get(name)) is not None:
+-        yield node["backendNodeId"], value
++        yield node, value
+     for child in node.get("shadowRoots", []) + node.get("children", []):
+         yield from _attrs(child, name)
+ 
+@@ -353,7 +354,7 @@ def _parts(node, name, value):
+     """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
+     roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
+     for child in node.get("shadowRoots", []) + node.get("children", []):
+-        yield from (b for b, v in _attrs(child, name) if v == value)
++        yield from (n["backendNodeId"] for n, v in _attrs(child, name) if v == value)
+ 
+ 
+ def _overlap(box, within):
+@@ -389,25 +390,41 @@ STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly",
+ VALUE_CUT = 100
+ HEADERS = {"columnheader", "rowheader"}
+ SORTS = ("ascending", "descending", "other")  # the aria-sort values that print, as `sorted <value>` (#353)
++GRIDS = {"grid", "treegrid", "table"}
+ 
+ 
+ def _props(node):
+     return {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
+ 
+ 
+-def _extra(node, sort=None):
++def _extra(node, *more):
+     """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at VALUE_CUT chars; Chrome
+-    masks passwords) and the states that are set, then `sort`. Checked/pressed are tristate strings: "mixed" prints as
+-    itself."""
++    masks passwords) and the states that are set, then each of `more` that is set. Checked/pressed are tristate strings:
++    "mixed" prints as itself."""
+     out = ""
+     if value := _name(node, "value"):
+         out = f' = "{value[:VALUE_CUT]}…"' if len(value) > VALUE_CUT else f' = "{value}"'
+     props = _props(node)
+     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
+-    states += [sort] if sort else []
++    states += [m for m in more if m]
+     return out + (f' ({", ".join(states)})' if states else "")
+ 
+ 
++def _drawn(rowcount, indexes):
++    """The rows a grid's line names (#354), from its aria-rowcount (-1: the page does not know the total) and the
++    aria-rowindex values in it: the indexes as runs, `rows 1, 64-92 of 500`, or `500 rows` when none is a number.
++    None when the count is no whole number from -1 up, or is -1 with no index."""
++    if not re.fullmatch(r"-1|\d+", rowcount.strip()):
++        return None
++    total = int(rowcount)
++    rows = sorted({int(i) for i in indexes if re.fullmatch(r"\d+", i.strip())} - {0})
++    runs = [[i for _, i in run] for _, run in groupby(enumerate(rows), lambda p: p[1] - p[0])]
++    shown = ", ".join(f"{run[0]}-{run[-1]}" if len(run) > 1 else f"{run[0]}" for run in runs)
++    if not shown:
++        return f"{total} rows" if total >= 0 else None
++    return f"rows {shown} of {total if total >= 0 else 'unknown'}"
++
++
+ def _repeats(text, control):
+     """Whether a StaticText inside the kept `control` node (None outside one) adds nothing to the control's line: the
+     control has a value, which the text only draws (a date part's "01" for 1, an empty one's "mm"), its name already
+@@ -512,7 +529,7 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
+ 
+ 
+ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
+-                    sorts=None):
++                    sorts=None, rows=None):
+     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
+     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
+     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
+@@ -521,9 +538,11 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
+     frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
+     `sorts` = {backend id: aria-sort} of the page's elements (`Tab.sorts`). A column or row header of the page whose
+     value is one of SORTS adds `sorted <value>` to the states of its own line, or, when it is not listed, of the first
+-    line listed inside it (#353)."""
+-    frames, sorts = frames or {}, sorts or {}
+-    moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
++    line listed inside it (#353).
++    `rows` = {backend id: (aria-rowcount, [aria-rowindex values in it])} of the page's elements (`Tab.rows`). A grid,
++    treegrid or table of the page with one is listed, its states ending in the rows it has drawn (`_drawn`) (#354)."""
++    frames, sorts, rows = frames or {}, sorts or {}, rows or {}
++    moved, listed = [], []  # (depth, role, name and value: what `find` reads, line)
+     sort = None  # a sorted header's state, until a line carries it
+ 
+     def walk(key, by_id, nid, depth, inside, out):
+@@ -543,18 +562,20 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
+                 out.pop()
+             return
+         modal = _rendered(node) and _modal(node)
+-        if modal and key == 0 and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
++        if modal and key == 0 and out is listed and (on_screen is None or node["backendDOMNodeId"] in on_screen):
+             out, depth = moved, 0
+         sorted_header = key == 0 and role in HEADERS and sorts.get(node.get("backendDOMNodeId")) in SORTS
+         if sorted_header:
+             sort = f'sorted {sorts[node["backendDOMNodeId"]]}'
++        grid = rows.get(node.get("backendDOMNodeId")) if key == 0 and role in GRIDS else None
++        drawn = grid and _drawn(*grid)
+         control = role in INTERACTIVE or role == "heading"
+-        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
++        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or drawn or (
+             name and (all_nodes or role == "StaticText") and not (role == "StaticText" and _repeats(name, inside)))))
+         if keep:
+             link = _url(node) if role == "link" else None
+             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
+-            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, sort)} [{ref}]'
++            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, sort, drawn)} [{ref}]'
+                     + (f" -> {link}" if link else ""))
+             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
+             sort = None
+@@ -564,17 +585,17 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
+             sort = None
+ 
+     if nodes:
+-        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, rows)
+-    rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
++        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, listed)
++    listed, k = moved + listed, len(moved)  # the first k rows are the moved ones
+     if find is not None:
+         needle, path, hits = find.casefold(), [], set()
+-        for i, (depth, role, words, _) in enumerate(rows):
++        for i, (depth, role, words, _) in enumerate(listed):
+             path[depth:] = [i]  # this row and its kept ancestors
+             if needle in role.casefold() or needle in words.casefold():
+                 hits.update(path)
+         k = sum(i < k for i in hits)
+-        rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
+-    lines = [row[-1] for row in rows]
++        listed = [r for i, r in enumerate(listed) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
++    lines = [row[-1] for row in listed]
+     out = [f"{url} · {title}"] + lines[:k] + [BEHIND_NOTE] * bool(k) + lines[k:]
+     text = "\n".join(out)
+     if len(text) <= max_chars:
+@@ -735,15 +756,27 @@ class Tab:
+                     owners[node["backendNodeId"]] = node["frameId"]
+         return owners
+ 
+-    async def sorts(self):
+-        """{backend id: aria-sort} of the elements in this document that set aria-sort, open shadow roots included, for
+-        `format_snapshot` (#353): one isolated-world call finds the node that holds them all (SORTED_JS), and one
+-        DOM.describeNode of it reads their values. Chrome's AX tree has no sort state."""
+-        top = (await self._world("Runtime.evaluate", {"expression": SORTED_JS}, "contextId"))["result"]
++    async def _holder(self, attr):
++        """The DOM.describeNode tree, whole and through shadow roots, of the node in this document that holds every
++        element with attribute `attr`, open shadow roots included, found by one isolated-world call (HOLDER_JS); None
++        when no element has it."""
++        top = (await self._world("Runtime.evaluate", {"expression": f"{HOLDER_JS}('{attr}')"}, "contextId"))["result"]
+         if "objectId" not in top:
+-            return {}
+-        node = await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True})
+-        return dict(_attrs(node["node"], "aria-sort"))
++            return None
++        return (await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True}))["node"]
++
++    async def sorts(self):
++        """{backend id: aria-sort} of the elements in this document that set aria-sort, for `format_snapshot` (#353).
++        Chrome's AX tree has no sort state."""
++        top = await self._holder("aria-sort")
++        return {n["backendNodeId"]: value for n, value in _attrs(top, "aria-sort")} if top else {}
++
++    async def rows(self):
++        """{backend id: (aria-rowcount, [aria-rowindex of each element in it, in order])} of the elements in this
++        document that set aria-rowcount, for `format_snapshot` (#354). Chrome's AX tree has neither attribute."""
++        top = await self._holder("aria-rowcount")
++        return {n["backendNodeId"]: (rowcount, [i for _, i in _attrs(n, "aria-rowindex")])
++                for n, rowcount in _attrs(top, "aria-rowcount")} if top else {}
+ 
+     async def read(self, expr, default, wait=5.0):
+         """eval that rides out navigations (context destroyed / no frame, or held until the new page commits: Loading):
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index c9d406cd..1fa5c09a 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -115,7 +115,9 @@ Common page patterns:
+   again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
+   a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
+   This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
+-  stops changing there, say the list may be incomplete.
++  stops changing there, say the list may be incomplete. A `grid` or `table` line ending in `(rows 1-30 of 500)` has
++  drawn only those rows: `abx hover` one of its cells, `abx scroll down`, then `snapshot` (or `text`) again, and
++  repeat until the range reaches the last row.
+ - **Settings with a Save button:** `snapshot` marks a `switch` line `(checked)` when the switch is on. Click the
+   switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
+   `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
+@@ -219,6 +221,11 @@ Observe (never paced):
+   with no sort state is unsorted, or the page does not mark it; headers inside an iframe never show one.
+   Use this to verify what `type` left in a field, whether a click ticked a box or menu option, opened a section,
+   or sorted a column.
++  A grid or table that gives its row count (`aria-rowcount`) gets a line of its own, also without `--all`, with the
++  rows it has drawn and its total after its states: `- grid "Players" (rows 1-30 of 500) [e12]`. A long grid may
++  draw only the rows in view, so its other rows are in neither `snapshot` nor `text`. After a scroll it may show
++  `(rows 1, 64-92 of 500)`: its header row and the rows now in view. `of unknown` means the page does not know the
++  total, and `(500 rows)` alone means its rows carry no row numbers. Grids inside an iframe never show a range.
+   A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
+   fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
+   ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),
