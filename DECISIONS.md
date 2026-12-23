@@ -5172,3 +5172,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Undo.** Revert the rf1 fix commit; `drag --to` then releases over whatever is at a point of the target's box
   on screen. Revert the rvf1 fix commit alone; `drag --to` then tests one point and refuses at random a target that
   a cover hides only in part.
+
+## #347 gatekeeper: pressure 0 is not a new tell; four nits deferred (2026-12-22, burn-down loop 5, gatekeeper)
+- **What.** (1) The page sees pressure 0 on a drag's held pointermoves. The gatekeeper rules this a tell main already
+  has, not a new one under Severity (d), and files it as #451. (2) Review nits R347-2, R347-3, R347-5 and R347-6 are
+  deferred to #452, and PR #450 merges with them open.
+- **Why.** (1) On main, every abx click already gives the page a pointerdown with pressure 0 and buttons 1. A page
+  that reads pressure sees that on the drag's pointerdown before any move, on main and on the branch alike. Both come
+  from the same `Input.dispatchMouseEvent` call sent with no `force` (TELLS C8). (2) The last reviewer and the last
+  verifier left no blocking or should-fix finding; the four are nits.
+- **Evidence.** `evidence/issues/347-pointer-drag/r1-verifier/repro/compare.txt` (main's `vdrag click` row:
+  pointerdown pressure 0, buttons 1), `r1-verifier/repro/force.txt`; `r2-review/verdict.json`.
+- **Undo.** (1) Reopen it as a blocking finding: send `force` 0.5 on the press and on held moves (#451) before
+  merging the next drag change. (2) Work #452.

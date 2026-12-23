@@ -1,7 +1,32 @@
 # #347 `abx drag`: press, move and release the pointer
 
-The round 1 coder wrote this report at `e3a19711` (base `d2c53a0c`, tests commit `db50d574`). The rf1 coder added
-the section on the drop target at `a12e4eac`.
+The round 1 coder wrote this report at `e3a19711` (base `d2c53a0c`, tests commit `db50d574`). The rf1 and rvf1
+coders added a section each on the drop target. The gatekeeper wrote the summary below and the sections from
+"Unproven or not exercised" on, at `f9d05746`.
+
+## Gatekeeper summary
+
+`abx drag <eN> --to <eM>` and `abx drag <eN> --by <dx> <dy>` press, move with the button held and release, with only
+`Input.dispatchMouseEvent`. Every Done-when item passes at the final code. The rvf1 verifier's integration run gives
+308 PASS, 0 FAIL and 23 not exercised, all 23 from the locked screen. Its nine drag checks, lines 220 to 228, show
+the list order `3, 1, 2, 4` in 3 of 3 loads, 37 to 44 trusted moves with `buttons` 1 per drag at 177 to 221 px/s,
+map offsets `150, -60` then `-50, -20`, Volume 20 to 70, the HTML5 list refused with no mousedown or pointerdown,
+the link drag refused, and `--dialog` handled as for `click` (`rvf1-verifier/integration.txt`). That run is at
+`eaaa9063`, and the commits after it add evidence files only (`r2-review/head-vs-verified.txt`).
+
+- **Gates.** Every verdict passes `gate.py` except two that later rounds closed: r1-verifier (fail, V347-1) and
+  r1-review (pass-with-fixes, R347-1) (`gates.txt`). The last verifier (rvf1-verifier) and the last reviewer
+  (r2-review, which read the final diff) both pass with no blocking or should-fix finding.
+- **Fix waves.** rf1 fixed V347-1: a drop over a banner or below a scroll box printed ok, and now refuses before the
+  press. rvf1 fixed R347-1: a target half under a banner was refused at random in 5 of 12 loads, and now gets the
+  release in 12 of 12 (`rvf1-verifier/repro/summary.txt`).
+- **Test changes.** Since the tests commit `db50d574`, the branch adds 74 lines to `abx/tests/test_drag.py` and 42 to
+  `stealth-check/t_abx.py` and removes or changes none. The branch has no merge commits. No ruling is needed
+  (`r2-review/cdp-and-tests.txt`). `test_allowlist.py` is unchanged.
+- **Merge rule.** `origin/main` is still the merge base `d2c53a0c`, so `git merge origin/main` changed nothing. The
+  full unit suite then passes, 1192 tests (`rebased-tests.txt`).
+- **Spot checks.** `rvf1-verifier/integration.txt` lines 220 to 228 and its summary line, `rvf1-verifier/repro/summary.txt`
+  and `r2-review/mutant-no-watch.txt` (23 passed with the watch call removed) say what their verdicts claim.
 
 ## What changed
 
@@ -107,12 +132,24 @@ everywhere is still refused before the press.
 
 ## Unproven or not exercised
 
-- The screen was locked for the whole session (`r1-coder/screen-state.txt`), so the focus checks are not exercised.
-  The diff touches no launch or focus code.
+- The screen was locked for the whole session (`rvf1-verifier/screen-state.txt` shows `com.apple.loginwindow`), so
+  the focus checks and the #233 prerender check are not exercised. The diff touches neither `chrome.py` nor the
+  `cli.py` code around `restore_front`.
 - On an unlocked screen, Chrome may hand a link or image drag to macOS, where it could follow the user's own mouse.
   The spike measured only the page's events, on a locked screen.
 - Whether a person drags at the speed they point, and whether a detector scores the difference, is unmeasured
   (TELLS C21).
+- A drop target in another frame than the source (R347-6) has no t_abx.py check. In the r2 verifier's repro, drops
+  from the top page onto a pad in a same-origin frame and in a cross-site frame got the pointerup on the pad
+  (`r2-verifier/repro/compare.txt`).
+
+## Deferred
+
+- #452: review nits R347-2 (the drop point passes through three callbacks), R347-3 (the unit fake reports a
+  pointercancel with no watch armed), R347-5 (a loose assertion in the off-screen `--to` test) and R347-6 (a `--to`
+  target in another frame). Source: `r2-review/verdict.json`.
+- #451: every abx press gives the page pressure 0 with a button down, where a mouse gives 0.5. Main's clicks already
+  do this; a drag's held moves do it too (`r1-verifier/repro/compare.txt`, `r1-verifier/repro/force.txt`).
 
 ## Decisions made without you
 
@@ -121,6 +158,8 @@ images left to the pointercancel check, the `--by` press point, the holds and th
 See also the entry "#347 rf1: a `--to` drop target is cut to what shows and hit-tested": a covered or hidden drop
 target is refused before the press, with no wheel. After a covered point, abx tries up to 3 more beside the cover
 (rvf1).
+The entry "#347 gatekeeper" records two rulings. Pressure 0 on a drag's held moves is a tell main already has on
+every click's pointerdown, so it does not block this PR (#451). The four review nits go to #452.
 
 ## Checks
 
@@ -222,3 +261,28 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "
 | mutants, each run 3 times on test_drag.py: one point only, random points of the same part (no cut), never refusing a covered target, and stopping at the first cover each fail a drag test in 3 of 3 runs | pass | `rvf1-coder/mutants.txt` |
 | tests-untouched: since the tests commit db50d574 no test line is removed or changed; this round adds 20 lines to abx/tests/test_drag.py; no merges; test_allowlist.py unchanged vs origin/main; this round's code adds or removes no CDP method name | pass | `rvf1-coder/tests-untouched.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
+
+### rvf1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restores, tabs and tabs-journey frontmost) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at eaaa9063 (merge base = origin/main d2c53a0c, no merge needed): 1192 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py at eaaa9063, lane ports CDP 9346, web 8781-8787, screen locked: 308 PASS, 0 FAIL, 23 not exercised (all 23 screen-locked), exit 0; the nine drag checks (lines 220-228) pass, among them 228: a Tray under a banner over all of it is still refused with no pointer event | pass | `rvf1-verifier/integration.txt` |
+| R347-1 fixed: drag --to a target partly under a fixed banner, fresh loads per run. Head eaaa9063: half 12/12, strip (bottom 10 px) 6/6, left half covered 6/6, middle band covered 6/6, banner of 12 links over the top half 6/6 exit 0 with `Dropped on: half`; a target the banner covers wholly is still refused 3/3 with `covered by div; nothing was pressed` and 0 presses. Before the fix (ed6ce81b) the same cases drop on the target in 5/12, 0/6, 3/6, 0/6, 2/6 | pass | `rvf1-verifier/repro/summary.txt` |
+| R347-1 docs and tests: SKILL.md:335-337 says a covered target is refused and a partly covered one gets the release on the part that shows; DECISIONS.md:5157-5158 drops `nor tries a second point` and states the 4-point cut; DESIGN-abx.md:353 matches; two unit tests (half, strip; 20 drags each) pass | pass | `rvf1-verifier/docs-and-tests.txt` |
+| tests-untouched since tests commit db50d574: no removed or changed line in abx/tests or stealth-check/t_abx.py, no merges; this wave adds 20 lines to test_drag.py (added lines only, no ruling needed); test_allowlist.py unchanged vs origin/main; no CDP method name added or removed under abx/abx in this wave | pass | `rvf1-verifier/tests-untouched.txt` |
+| main-vs-branch regression: main has no drag command, so the comparison is the head before the fix wave (ed6ce81b) vs the fix on the same six cover cases; the fix does better on every partly covered case and equal on the wholly covered one | pass | `rvf1-verifier/repro/summary.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restores, tabs and tabs-journey frontmost) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED, each screen-locked. The fix wave touches no launch, focus or prerender code |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["focus checks and the #233 prerender check in the verifier's integration run"], "blocking": 0, "should_fix": 0, "nit": 4, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at the PR head 62f89e3f (merge base is origin/main d2c53a0c, so no merge needed): 1192 passed, exit 0 | pass | `r2-review/unit.txt` |
+| tests-untouched since the tests commit db50d574: no removed or changed line in abx/tests or stealth-check/t_abx.py, no merges, only added lines (a1749e19, b3e31368); test_allowlist.py unchanged vs origin/main and passes; no CDP method name added under abx/abx (drag sends Input.dispatchMouseEvent, on the allowlist) | pass | `r2-review/cdp-and-tests.txt` |
+| issue Done-when proof: the rvf1 verifier's integration run at eaaa9063, whose code equals the head (eaaa9063..HEAD adds evidence files only: head-vs-verified.txt): 308 PASS, 0 FAIL; lines 220-228 show (a) order 3, 1, 2, 4 in 3 of 3 loads with 1 trusted down, 37-44 trusted moves with buttons=1, 4.6-9.4 px off the chord, 177-221 px/s, 1 up; (c) offsets [150,-60] then [-50,-20]; (d) volume 20 to 70; (b) HTML5 list refused with the issue's text and no mousedown or pointerdown; the link drag exits 1; --dialog dismiss and accept both behave as for click | pass | `r2-review/../rvf1-verifier/integration.txt` |
+| focus checks and the #233 prerender check in the verifier's integration run | not-exercised | screen locked: ../rvf1-verifier/screen-state.txt shows com.apple.loginwindow; the diff touches no launch, focus or prerender code |
