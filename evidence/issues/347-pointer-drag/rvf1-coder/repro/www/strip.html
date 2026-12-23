@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>Drop target covered but for a strip</title>
+<style>
+body{margin:0;font:16px sans-serif}
+#src{position:absolute;left:40px;top:300px;width:120px;height:40px;line-height:40px;background:#eef;user-select:none;touch-action:none}
+#half{position:absolute;left:300px;top:100px;width:300px;height:80px;background:#efe}
+#banner{position:fixed;left:280px;top:60px;width:340px;height:110px;background:#fc6}
+#dropped{position:absolute;left:40px;top:400px}
+</style>
+<div id=src>Source card</div>
+<div id=half role=button aria-label="Half target"></div>
+<div id=banner>Banner over all but the bottom 10 px</div>
+<p id=dropped>Dropped on: nothing</p>
+<script>
+let carried = false;
+document.getElementById('src').addEventListener('pointerdown', ev => { carried = ev.button === 0; });
+addEventListener('pointerup', ev => {
+  if (carried) document.getElementById('dropped').textContent = `Dropped on: ${ev.target.id || ev.target.localName}`;
+  carried = false;
+});
+</script>

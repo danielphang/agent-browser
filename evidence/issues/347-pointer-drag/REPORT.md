@@ -86,6 +86,25 @@ with no part shown is refused `off-screen`, and a covered one with the cover's n
   308 PASS, 0 FAIL and 23 not exercised on a locked screen, exit 0 (`rf1-coder/integration.txt`). Since the tests
   commit, the branch adds 96 test lines and removes none (`rf1-coder/tests-untouched.txt`).
 
+## Fix wave rvf1: a drop target partly under a banner (R347-1)
+
+The code reviewer found that `drag --to` hit-tested one point of the target and refused when that point was covered.
+A target half under a banner was refused on 5 of 12 fresh loads and got the release on the other 7
+(`r2-verifier/repro/partial.txt`). After a covered point, abx now takes the next one from the largest part left above,
+below, left or right of the box of the node it hit, 4 points at most (`Tab.drop_point`). A target the cover hides
+everywhere is still refused before the press.
+
+- **Red.** Two new unit tests fail before the fix: a target half under a banner, and one covered but for a strip below
+  every first point (`rvf1-coder/red-unit.txt`). Four mutants each fail a drag test in 3 of 3 runs, among them more
+  random points of the same part (`rvf1-coder/mutants.txt`).
+- **Green.** On the reviewer's reproduction, 12 of 12 fresh loads drop on the half-covered target
+  (`rvf1-coder/repro/partial.txt`). With the banner over all but the bottom 10 px, the abx at `ed6ce81b` refuses
+  6 of 6 loads and the fix drops on the target in 6 of 6 (`rvf1-coder/repro/strip-base.txt`, `strip-branch.txt`).
+- **Full runs.** The unit suite passes, 1192 tests (`rvf1-coder/unit.txt`). The integration run at `5388e925` gives
+  308 PASS, 0 FAIL and 23 not exercised on a locked screen, exit 0. abx still refuses a drop on the Tray under its
+  Sale banner (check 311, `rvf1-coder/integration.txt` line 228). This round adds 20 test lines and removes none
+  (`rvf1-coder/tests-untouched.txt`).
+
 ## Unproven or not exercised
 
 - The screen was locked for the whole session (`r1-coder/screen-state.txt`), so the focus checks are not exercised.
@@ -100,7 +119,8 @@ with no part shown is refused `off-screen`, and a covered one with the cover's n
 See DECISIONS.md, entry "#347: how `abx drag` presses, moves and releases": the `--to` and `--by` shape, links and
 images left to the pointercancel check, the `--by` press point, the holds and the fixture.
 See also the entry "#347 rf1: a `--to` drop target is cut to what shows and hit-tested": a covered or hidden drop
-target is refused before the press, with no wheel and no second point.
+target is refused before the press, with no wheel. After a covered point, abx tries up to 3 more beside the cover
+(rvf1).
 
 ## Checks
 
@@ -158,4 +178,47 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | regression run, every r1 verifier vrepro.py scenario at eef485cf (r1-verifier/repro/branch.jsonl) vs this fix (repro/after.jsonl): only the four V347-1 rows change (banner: refused, covered by div; Clip two: refused, off-screen, since its scroll box shows none of its text here, repro/clip-two-debug.jsonl) | pass | `rf1-coder/repro/compare.txt` |
 | red first: the three new unit tests fail before the fix (drag exits ok over the banner, releases on the element below the scroll box, exits ok on a hidden target); 1187 others pass | pass | `rf1-coder/red-unit.txt` |
 | tests-untouched: since the tests commit db50d574 the branch adds 96 test lines (test_drag.py 54, t_abx.py 42) and removes or changes none; no merges | pass | `rf1-coder/tests-untouched.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restores, abx tabs and tabs-journey frontmost) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at b337c2d8 (PR head; origin/main d2c53a0c is the merge base, no merge needed): 1190 passed, test_allowlist.py among them and unchanged since the tests commit | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at b337c2d8, lane ports CDP 9342, web 8783-8789 (9335 held by the orphaned r1-verifier Chrome), screen locked: 308 PASS, 0 FAIL, 23 not exercised, exit 0; drag checks at lines 221-229 pass, V347-1 checks 310/311 at lines 228/229 (load: loadavg.txt, loadavg-end.txt; screen: screen-state.txt) | pass | `r2-verifier/integration.txt` |
+| tests-untouched: since tests commit db50d574 the branch adds 96 test lines (test_drag.py 54, t_abx.py 42) and removes or changes none; the tests commit adds only; no merge commits, so no ruling is needed in DECISIONS.md | pass | `r2-verifier/tests-untouched.txt` |
+| V347-1 re-check, drag.html Shelves at b337c2d8, 5 fresh loads: `drag <Box> --to <Shelf B>` (12 px of it shown by its scroll box) exits 0, page `Dropped on: shelf-b`, pointerup at y 724-725 inside the shown part; `drag <Box> --to <Tray>` under the Sale banner exits 1 `drag: the drop target eN is not clickable (covered by span); nothing was pressed`, no pointer event, page unchanged. Main's abx exits 2 on both (no drag command) | pass | `r2-verifier/repro/shelves.txt` |
+| V347-1 re-check on the r1 verifier's own page (vdrag.html): the banner row now refuses `covered by div` (click refuses the same target the same way); the three scroll-box rows refuse `off-screen` before the press, with no pointer event, where r1 head released on the banner or below the box with exit 0 | pass | `r2-verifier/repro/compare.txt` |
+| issue proof (a)-(d) and --dialog at b337c2d8 on drag.html, read from the page's own event log: list Order 3, 1, 2, 4 in 3 of 3 fresh loads with 1 trusted pointerdown, 36-46 trusted pointermoves with buttons=1, 7.3-9.5 px off the chord, 181-227 px/s, 1 pointerup; map offset 150, -60; Volume 20 -> 70; HTML5 Errand A refused with the issue's message and no pointer or mouse event; confirm dismissed by default, accepted with --dialog accept (also repro/compare.txt, raw repro/branch.jsonl) | pass | `r2-verifier/repro/proof.txt` |
+| main-vs-branch regression run: r1 verifier's vrepro.py, 33 scenarios, main's abx (git archive d2c53a0c) vs b337c2d8, same www: main exits 2 on every drag and leaves every page unchanged; `abx click` on vdrag.html gives the same pointerup on both. Main does better than the branch on none. Branch head vs rf1 coder's after.jsonl (a12e4eac): 33 of 33 rows SAME (raw repro/main.jsonl, repro/branch.jsonl; load repro/loadavg-main.txt, repro/loadavg-branch.txt) | pass | `r2-verifier/repro/compare.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restores, abx tabs and tabs-journey frontmost) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The fix wave touches no launch, focus or prerender code |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 7e040648 (PR head; merge base is origin/main d2c53a0c, so no merge needed): 1190 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched since tests commit db50d574: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py, no merges; test_allowlist.py unchanged vs main; no CDP method name added under abx/abx (drag uses Tab.mouse_event, i.e. Input.dispatchMouseEvent) | pass | `r1-review/cdp-and-tests.txt` |
+
+Findings:
+- **R347-1** (should-fix) drop_point hit-tests one random click_point of the target's shown part and refuses on a cover there. A drop target only partly under a banner (a sticky header over the top of a list item is common) is therefore refused at random: 5 of 12 fresh loads exit 1 `not clickable (covered by div)` while the other 7 drop on the target with ok. The refusal is safe (nothing pressed), but the agent gets a coin flip, and SKILL.md tells it a target 'under a banner' is refused, which reads as deterministic. — ../r2-verifier/repro/partial.txt (runs 0,3,6,8,10 refused; 1,2,4,5,7,9,11 ok, Dropped on: half); code page.py:1077-1080 picks one point and raises on its cover
+
+### rvf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 5388e925's tree: 1192 passed (1190 before plus the two new drag tests) | pass | `rvf1-coder/unit.txt` |
+| integration t_abx.py at 5388e925 on lane ports CDP 9341, web 8781-8787 (an orphaned Chrome from an earlier #347 run, scratchpad v347/it/run-20261222-142706, holds 9335), screen locked: 308 PASS, 0 FAIL, 23 not exercised, exit 0 | pass | `rvf1-coder/integration.txt` |
+| issue proof, the nine drag checks (integration.txt lines 220 to 228) pass at 5388e925, among them check 311: `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, still exits 1 with `not clickable (covered …); nothing was pressed` and no pointer event, 3 of 3 loads | pass | `rvf1-coder/integration.txt` |
+| regression run on the reviewer's reproduction (r2-verifier/repro/partial.py, a target whose top half sits under a fixed banner, 12 fresh loads): with one point (b337c2d8, r2-verifier/repro/partial.txt) 5 of 12 exit 1 `covered by div` and 7 drop on the target; at 5388e925, 12 of 12 exit 0 with `Dropped on: half` | pass | `rvf1-coder/repro/partial.txt` |
+| regression run, base ed6ce81b vs the fix on a target the banner covers but for its bottom 10 px, below every first point (repro/strip.py, www/strip.html, 6 fresh loads each): base 6 of 6 exit 1 `covered by div` (repro/strip-base.txt); the fix 6 of 6 exit 0 with `Dropped on: half` | pass | `rvf1-coder/repro/strip-branch.txt` |
+| red first: at ed6ce81b plus the tests commit b3e31368, the two new unit tests (a target half under a banner, and one covered but for a strip, 20 drags each) fail with `covered by div`; 21 others in test_drag.py pass | pass | `rvf1-coder/red-unit.txt` |
+| mutants, each run 3 times on test_drag.py: one point only, random points of the same part (no cut), never refusing a covered target, and stopping at the first cover each fail a drag test in 3 of 3 runs | pass | `rvf1-coder/mutants.txt` |
+| tests-untouched: since the tests commit db50d574 no test line is removed or changed; this round adds 20 lines to abx/tests/test_drag.py; no merges; test_allowlist.py unchanged vs origin/main; this round's code adds or removes no CDP method name | pass | `rvf1-coder/tests-untouched.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code |
