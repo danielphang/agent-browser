@@ -332,8 +332,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `error: drag: the drop point <x>,<y> is outside the viewport (<w>x<h>)` (`--by`), or
   `error: drag: the drop target eM is not clickable (off-screen)` when no part of `eM` shows in the viewport and in
   every box that clips it, such as a list that scrolls (`--to`). Scroll so both elements show (`--to`), or drag a
-  shorter distance (`--by`). A drop target under a banner or a dialog is refused the same way, before the press,
-  with `not clickable (covered by …)`. A list that uses the browser's own drag-and-drop (`draggable`) is refused before anything is sent:
+  shorter distance (`--by`). A drop target that a banner or a dialog covers is refused the same way, before the
+  press, with `not clickable (covered by …)`. When the cover leaves part of `eM` showing, abx releases over that
+  part. A list that uses the browser's own drag-and-drop (`draggable`) is refused before anything is sent:
   `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`; say so in your report.
   `error: drag: Chrome took the drag over as its own …` means the press was on a link, an image or selected text,
   which Chrome drags itself, so the page saw no release: drag from text or a part of the item outside the link.

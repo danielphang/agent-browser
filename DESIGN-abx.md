@@ -349,8 +349,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   → `drag: the drop point <x>,<y> is outside the viewport (<w>x<h>); nothing was pressed`. With `--to`,
   `Tab.drop_point`, read once the source is in view: a `click_point` (inner 60 %) of the part of the target's box
   inside the viewport and inside every box `Tab.cuts` lists, on both axes (nothing is wheeled to it), then the click's
-  hit test (`Tab.cover`) at that point. No part left → `off-screen`; a hit on anything else → the cover's name; either
-  way `drag: the drop target <ref> is not clickable (<why>); nothing was pressed` (#347 V347-1). Then
+  hit test (`Tab.hit_cover`) at that point. Where it hits another node, the next point comes from the largest part
+  of the remaining part above, below, left or right of that node's box, 4 points at most (#347 R347-1). Nothing on
+  screen → `off-screen`; 4 covered points, nothing left beside a cover, or a cover with no node to cut out (one that
+  spans the viewport) → the cover's name; either way
+  `drag: the drop target <ref> is not clickable (<why>); nothing was pressed` (#347 V347-1). Then
   `mousePressed` (button left, buttons 1, clickCount 1), hold 40–140 ms, `mouseMoved` (button left, buttons 1) along
   `human.mouse_path` from the press point to the drop point (the click's Bezier path and timing, target width 40),
   hold 40–140 ms, `mouseReleased` (button left, buttons 0, clickCount 1) at the drop point, where the pointer stays.

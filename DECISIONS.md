@@ -5154,14 +5154,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **What.** `drag --to` picks its drop point from the part of the target's box inside the viewport and inside every
   box that clips the target, on both axes, then runs the click's hit test at that point. With no part left it refuses
   `off-screen`; when the hit test finds something else there it refuses with the cover's name. Both refusals come
-  before the press. abx neither wheels the target into view nor tries a second point.
+  before the press. abx does not wheel the target into view. After a covered point, the next one comes from the
+  largest part of what is left above, below, left or right of the box of the node it hit, 4 points at most (rvf1,
+  review finding R347-1).
 - **Why.** Before this, the point came from the box cut to the viewport only, so a release over a banner or below a
   scroll box printed `ok` (Severity b). A wheel during the drag would move the source the press already chose.
   `click` also refuses a covered point it cannot wheel from under the cover. A drop target hidden in its scroll box is
-  refused `off-screen`; `click` would wheel that box instead.
+  refused `off-screen`; `click` would wheel that box instead. With one point, a target half under a banner was
+  refused on 5 of 12 fresh loads and got the release in the other 7. More random points of the same part would still
+  refuse at random; cutting out the cover's box reaches a strip below every point a first try can take.
 - **Evidence.** `evidence/issues/347-pointer-drag/rf1-coder/repro/shelves-summary.txt` (drag.html's Shelves before
   and after); `repro/compare.txt` (every r1 verifier scenario before and after); `repro/clip-two-debug.jsonl` (the
   verifier's Clip two: its scroll box shows none of its text in this Chrome, so `off-screen` is right there);
-  `rf1-coder/red-unit.txt`, `rf1-coder/unit.txt`.
+  `rf1-coder/red-unit.txt`, `rf1-coder/unit.txt`. The half-covered target: `r2-verifier/repro/partial.txt` (one
+  point), `rvf1-coder/repro/partial.txt` (with the cut); `rvf1-coder/red-unit.txt`, `rvf1-coder/mutants.txt` (more
+  random points of the same part fail the strip test).
 - **Undo.** Revert the rf1 fix commit; `drag --to` then releases over whatever is at a point of the target's box
-  on screen.
+  on screen. Revert the rvf1 fix commit alone; `drag --to` then tests one point and refuses at random a target that
+  a cover hides only in part.

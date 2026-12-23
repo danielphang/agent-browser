@@ -379,6 +379,16 @@ def _overlap(box, within):
     return (x, y, right - x, bottom - y) if x < right and y < bottom else box
 
 
+def _outside(box, cut):
+    """The largest part of `box` above, below, left or right of `cut` (each x, y, w, h), else None when `cut` covers
+    all of it."""
+    x0, y0, x1, y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
+    c0, d0, c1, d1 = cut[0], cut[1], cut[0] + cut[2], cut[1] + cut[3]
+    parts = [(x0, y0, x1, min(y1, d0)), (x0, max(y0, d1), x1, y1), (x0, y0, min(x1, c0), y1), (max(x0, c1), y0, x1, y1)]
+    left, top, right, bottom = max(parts, key=lambda p: max(p[2] - p[0], 0) * max(p[3] - p[1], 0))
+    return (left, top, right - left, bottom - top) if left < right and top < bottom else None
+
+
 def _shown(box, clips, strip=None):
     """`box` ([x, y, w, h]) cut to what `clips` (`Tab.cuts`) show on the axes no wheel can change: every clip's width,
     and the height of each clip inside the innermost one a wheel scrolls. Those move with the element; the wheel moves
@@ -1067,7 +1077,10 @@ class Tab:
     async def drop_point(self, backend_id):
         """Where `drag --to` releases over the element (#347): a `click_point` of the part of its box that the viewport
         and every box clipping it show, on both axes (no wheel brings more of it into view: the source is pressed where
-        it is), where the browser hit-tests the element. Else NotClickable, before the press."""
+        it is), where the browser hit-tests the element. Where it hits something else, the next point comes from the
+        largest part outside that node's box, 4 points at most: a banner over half the element leaves the other half
+        (R347-1). Else NotClickable, before the press, also at once for a cover `hit_cover` gives no node for (one that
+        spans the viewport)."""
         vw, vh = (await self.top.viewport())[:2]
         x0, y0, w, h = await self.box(backend_id)
         x1, y1 = x0 + w, y0 + h
@@ -1075,10 +1088,18 @@ class Tab:
             x0, y0, x1, y1 = max(x0, cx), max(y0, cy), min(x1, cx + cw), min(y1, cy + ch)
         if x1 <= x0 or y1 <= y0:
             raise NotClickable("off-screen")
-        x, y = human.click_point((x0, y0, x1 - x0, y1 - y0), self.rng)
-        if reason := await self.cover(backend_id, x, y):
-            raise NotClickable(reason)
-        return x, y
+        part = (x0, y0, x1 - x0, y1 - y0)
+        for _ in range(4):
+            x, y = human.click_point(part, self.rng)
+            reason, cover = await self.hit_cover(backend_id, x, y)
+            if not reason:
+                return x, y
+            if not cover:
+                break
+            frame, (node, _), _ = cover
+            if not (part := _outside(part, await frame.box(node))):
+                break
+        raise NotClickable(reason)
 
     async def click_node(self, backend_id, text=True, press=True, file_ok=False, then=None, room=None):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
