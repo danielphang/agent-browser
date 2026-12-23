@@ -105,3 +105,58 @@ Refused commands (permission system; recorded, not routed around):
 - `git -C /Users/dphang/dev/agent-browser-wt/issue-17 push --force-with-lease origin issue/17-pacing-check` (#17 / PR #44)
 - `cd …/agent-browser-wt/issue-72 && git fetch origin && git rebase origin/main … && git push --force-with-lease origin issue/72-probe-key-location` (#72 / PR #91)
 - `git push --force-with-lease origin issue/8-file-upload` from `…/agent-browser-wt/issue-8`, chained after `git fetch -q origin && git rev-parse --short origin/issue/8-file-upload` (#8 / PR #65)
+
+## Burn-down loop 5 (2026-12-22)
+Per-issue evidence: `evidence/issues/<N>-*/` (REPORT.md, gates.txt). Main after the loop: `8118f244`, unit suite 1192 passed.
+Outcomes: 38 merged (5 of them with a follow-up issue), 7 left open, 1 abandoned. Focus checks were not exercised in the 38 merged PRs → #453 (one unlocked `t_abx.py` run on main).
+pstack folder: `/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51`. Scanners that returned nothing: none.
+| issue | PR | outcome | gatekeeper spot-check | next |
+|---|---|---|---|---|
+| #279 | #302 | left open, ready (main moved; the merge renumbers a check index, which needs a verifier ruling) | gate.py re-run on all 6 verdicts: 4 pass, 2 pass-with-fixes | merge origin/main, verifier rules the index change (GK5-1) |
+| #345 | #369 | merged (3ca93db0) | mutation-rates.txt: 0/300 failures on the shipped `settle(nav_s=1.5)` | #372; #453 |
+| #346 | #373 | merged (dd3b3f3b) | integration.txt 170-172: three range checks PASS, 25 of 25 runs | #453 |
+| #350 | #375 | merged with follow-up (84774172) | r2-verifier integration.txt: the four `tabs` lines match the verdict | #377; #453 |
+| #235 | #333 | merged (149e4ccf) | r4-verifier integration.txt: 227 PASS, 0 FAIL; lines 194-197 pass | #378; #453 (touches focus) |
+| #175 | #193 | merged (4b17a7a6) | r4-verifier flows.txt: click-home main 139 s, branch 270 s with the streak kept | #382; #453 |
+| #273 | #291 | merged (c83809f4) | code-unchanged.txt empty; review2 unit 893 passed | #385; #453 |
+| #146 | #232 | merged (ee5afb3d) | main-vs-branch.txt R.0-R.2: the prefix run prints a cached HTTP 404, the branch prints none | #387; #453 (touches focus) |
+| #180 | #255 | left open, draft (blocking RVV1-1) | repro: branch `covered by section`, main `not clickable (hidden)` | fix RVV1-1 (clip or clip-path on the target or an ancestor) |
+| #17 | #44 | merged (7b34b0c6) | r4-verifier integration.txt 136-137: both pacing rows PASS | #398; #453 |
+| #171 | #234 | left open, draft (blocking RV4-1) | spa-guard replace runs: main 1.11-1.20 s, branch 10.26-10.30 s | fix RV4-1 (`back` on an SPA whose popstate calls replaceState) |
+| #181 | #258 | merged (6d55cbdd) | integration.txt 132-141 PASS; the one FAIL is the #34 wait-popup check | #402; #453 |
+| #165 | #208 | left open, draft (blocking R4-B1) | samename-HEAD.txt: three image or link cards, all exit 0 `ok` | fix R4-B1 (same-name exemption compares innerText, which leaves out images) |
+| #311 | #406 | left open, draft (blocking R311-r2-1) | r2-verifier integration.txt: 253 PASS, 0 FAIL | fix R311-r2-1 (a 24-hour time typed into a 12-hour time field) |
+| #312 | #411 | merged (b9638e64) | main-vs-branch.txt: main prints ok, branch exits 1 "date or time field shows no part" | #453 |
+| #336 | #414 | merged with follow-up (2f200b32) | integration.txt 224-225: both #336 checks PASS | #416; #453 (touches focus) |
+| #334 | #417 | merged (af9ed17a) | integration.txt 223: back while loading PASS; 259 PASS, 0 FAIL | #453 (touches focus) |
+| #228 | #419 | merged (cb1bcdd0) | calls.txt: 12 calls of each on the branch, 11 on main, 13 with the caret in a chip | #420; #453 |
+| #309 | #422 | merged with follow-up (267cad53) | unit.txt 1047 passed; tests-diff empty since 910bdf48 | #424; #453 (touches focus) |
+| #327 | #427 | abandoned, draft (blocking V327R3-1 at the verify cap) | PO-plain-48 run 1: branch modal=0 page=600, main modal=600 | POSTMORTEM.md in the evidence folder |
+| #301 | #430 | merged (17418195) | integration.txt: 283 PASS, 0 FAIL; lines 165-168 are the four Done-when checks | #431 #432; #453 |
+| #355 | #433 | left open, draft (blocking R355-r2-1) | latency2: big link 67.00-83.70 ms on the branch, 0.50-1.70 ms on main | fix R355-r2-1 (press note delays the page's pointerdown handlers) |
+| #348 | #435 | merged (102a57a0) | url-start.txt: end_minus_push 38, 43 and 107 ms, exit 0 | #436; #453 |
+| #351 | #438 | merged (260204a3) | tests-diff.txt empty; the #34 wait-popup check passes 3 of 3 alone (flake) | #439; #453 |
+| #353 | #440 | merged (70db86eb) | integration.txt: 293 PASS, 0 FAIL; checks 294-296 PASS | #443; #453 |
+| #354 | #444 | merged (9d4d943a) | integration.txt 227-228 `PASS grid rows`; 295 PASS, 0 FAIL | #445; #453 |
+| #349 | #446 | merged (d2c53a0c) | integration.txt 229-232: checks 299-302 PASS, waits end 37-365 ms after the change | #449; #453 |
+| #347 | #450 | merged (8118f244) | integration.txt 220-228: nine drag checks PASS; 308 PASS, 0 FAIL | #452; #453 |
+| #72 | #91 | left open, draft (blocking G5-1) | integration.txt 201: all four left modifiers at location 1 (C13) | verifier rules the C13 move to [222] (G5-1); #374 removes these index moves |
+| #270 | #376 | merged (5d0b1f89) | analysis-merged-scratch.txt: 90 'not reported' FAIL rows, the 34 removed functions | #380; #453 |
+| #271 | #381 | merged (b99fa780) | repro: the old pattern matched 13 processes, the new one only the browser pid | #383; #453 |
+| #307 | #386 | merged (31d5d8b6) | main-vs-branch.txt: main 229 PASS / 1 FAIL, branch 230 PASS / 0 FAIL | #453 |
+| #209 | #390 | merged (7d09915b) | repro-live.txt: main 8 FAIL, branch 0 of 36 | #391; #453 |
+| #140 | #392 | merged (3e1bed13) | rvf1 unit.txt 915 passed; tests-since-ruling diff identical to the ruling | #453 |
+| #364 | #394 | merged (68cbe694) | loadavg.txt matches the V1 claim; t_abx.txt 230 PASS | #397; #453 |
+| #363 | #399 | merged (d5b01e16) | unit 919 passed; settings checks PASS with wait 0.12-0.14 s | #437; #453 |
+| #360 | #400 | merged (d7a31a78) | integration.txt 177-179: three press checks PASS | #401; #453 |
+| #358 | #403 | merged (319c655c) | r358-1.txt: 3 runs, all 15 exits 0, gridcell e219 with button e220 | #404; #453 |
+| #362 | #405 | merged with follow-up (72bf2f98) | integration.txt 194-197: checks 254-257 PASS | #407; #453 |
+| #359 | #410 | merged (401d9d0d) | integration.txt 199-202 shop checks PASS; 262 PASS, 0 FAIL | #453 |
+| #356 | #418 | merged (a47d5775) | integration.txt 203-206 autocomplete PASS; 267 PASS, 0 FAIL | #421; #453 |
+| #357 | #423 | merged with follow-up (ea107988) | integration.txt 212-215 slider PASS; 275 PASS, 0 FAIL | #426; #453 |
+| #361 | #428 | merged (995b2111) | integration.txt 236-239: 278, 279 and 281 PASS, 280 not exercised | #429; #453 |
+| #201 | #366 | merged (a70bcc17) | suite-branch-m2.txt fails at test_cdp.py:226 (`assert 'N1' is None`) | #453 |
+| #197 | #367 | merged (e1c12349) | cases.txt: branch and main pass, b4c1679-drift fails | #453 |
+| #313 | #368 | merged (2c4ac472) | unit.txt 771 passed; tests-untouched log empty | #370 #371; #453 |
+
+Refused commands: none.
