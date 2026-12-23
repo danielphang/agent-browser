@@ -1,0 +1,153 @@
+$ git log --merges db50d574..HEAD --oneline
+$ git diff --stat db50d574 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_drag.py | 54 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 42 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 96 insertions(+)
+$ removed or changed test lines (git diff db50d574 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-" minus headers):
+count=0
+$ git show --stat db50d574 (tests commit: lines removed)
+commit db50d57408b673a0d710507fcd50108b1d1bbd84
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 22 13:15:22 2026 -0800
+
+    tests for #347
+    
+    Failing tests for `abx drag <ref> --to <ref> | --by <dx> <dy>`: unit tests on a
+    fake Chrome (abx/tests/test_drag.py) and seven integration checks on a new
+    fixture, stealth-check/www/drag.html (check_drag in stealth-check/t_abx.py).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+226	0	abx/tests/test_drag.py
+122	0	stealth-check/t_abx.py
+$ git diff a1749e19~1 HEAD -- abx/tests stealth-check/t_abx.py  (this fix wave)
+diff --git a/abx/tests/test_drag.py b/abx/tests/test_drag.py
+index 2e64fcbc..73b17a0b 100644
+--- a/abx/tests/test_drag.py
++++ b/abx/tests/test_drag.py
+@@ -224,3 +224,57 @@ def test_drag_usage_errors(argv):
+     with pytest.raises(SystemExit) as e:
+         cli.parser().parse_args(argv)
+     assert e.value.code == 2
++
++
++# ---- the drop target: released over the part of it that shows, refused when it is covered (V347-1) ---------------------
++BANNER, BELOW = 11, 12
++
++
++class DropChrome(FakeChrome):
++    """FakeChrome whose target sits inside the boxes `clips` (CLIPS_JS rows [x, y, w, h, wheel], innermost first) and
++    under `banner` ([x, y, w, h]), if any. The hit test finds the target only where it shows: the banner over it, else
++    BELOW where its clips hide it. COVER_JS on the target calls any other hit a div."""
++
++    def __init__(self, clips=(), banner=None):
++        super().__init__()
++        self.clips, self.banner = [list(c) for c in clips], banner
++
++    def at(self, x, y):
++        if self.banner and inside((x, y), self.banner):
++            return BANNER
++        hit = super().at(x, y)
++        return BELOW if hit == TARGET and not all(inside((x, y), c) for c in self.clips) else hit
++
++    async def send(self, method, params=None, **kw):
++        if method == "Accessibility.getFullAXTree":
++            return {"nodes": []}
++        if method == "Runtime.callFunctionOn" and params["objectId"] == f"obj-{TARGET}":
++            fn = params["functionDeclaration"]
++            if fn in (page.CLIPS_JS, page.COVER_JS):
++                self.sent.append((method, params))
++                return {"result": {"value": self.clips if fn == page.CLIPS_JS else "covered by div"}}
++        return await super().send(method, params, **kw)
++
++
++def test_drag_to_a_target_under_a_banner_is_refused_and_presses_nothing(monkeypatch, tmp_path):
++    """`click` refuses an element under a banner; a release there would land on the banner, so `drag --to` refuses it."""
++    fake = DropChrome(banner=[50.0, 150.0, 600.0, 120.0])
++    err = drag(monkeypatch, tmp_path, fake, "--to", f"e{TARGET}")
++    assert str(err) == f"drag: the drop target e{TARGET} is not clickable (covered by div); nothing was pressed"
++    assert all(e["type"] == "mouseMoved" and e["buttons"] == 0 for e in mouse(fake))
++
++
++def test_drag_to_a_target_its_scroll_box_half_hides_releases_on_the_half_that_shows(monkeypatch, tmp_path):
++    """The target spans y 200 to 240 and its scroll box ends at y 220: every release lands on the target."""
++    for i in range(20):
++        fake = DropChrome(clips=[[50.0, 100.0, 600.0, 120.0, True]])
++        assert drag(monkeypatch, tmp_path / str(i), fake, "--to", f"e{TARGET}") is None
++        _, _, _, release, _ = phases(fake)
++        assert fake.at(release["x"], release["y"]) == TARGET
++
++
++def test_drag_to_a_target_its_scroll_box_hides_is_refused_and_presses_nothing(monkeypatch, tmp_path):
++    fake = DropChrome(clips=[[50.0, 100.0, 600.0, 80.0, True]])  # ends at y 180, above the target
++    err = drag(monkeypatch, tmp_path, fake, "--to", f"e{TARGET}")
++    assert str(err) == f"drag: the drop target e{TARGET} is not clickable (off-screen); nothing was pressed"
++    assert all(e["type"] == "mouseMoved" and e["buttons"] == 0 for e in mouse(fake))
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index be238a00..dc8f9ac4 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -820,6 +820,12 @@ ALL_CHECKS = [
+     "drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the confirm "
+     "dismissed and the order stays 1, 2, 3, 4; the same drag with `--dialog accept` prints it accepted and the order "
+     "becomes 3, 1, 2, 4 (#347)",
++    "drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and "
++    "the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1)",
++    "drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with "
++    "`error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no "
++    "pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` "
++    "(#347 V347-1)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2631,6 +2637,41 @@ def check_drag():
+           f"accepted={yes.out.strip()!r} order={order(b.out)}", "abx drag --dialog; #347")
+ 
+ 
++def check_drop_target():
++    """#347 V347-1: drag.html's Shelves section has a Box, a scroll box that shows Shelf A and the top 12 px of Shelf
++    B's 36 (the Floor sits right under the box, where the rest of Shelf B would be), and a Tray under a Sale banner that
++    covers all of it. A release after a press on the Box shows `Dropped on: <id of the element under the pointer>`."""
++
++    def dropped(out):
++        m = re.search(r'"Dropped on: ([\w-]+)"', out)
++        return m and m[1]
++
++    loads = []
++    for i in range(3):
++        tag = f"dragdrop{i}"
++        o = abx("open", f"{BASE}/drag.html?tag={tag}")
++        s = abx("snapshot")
++        box = ref(s.out, "StaticText", "Box") or "e0"
++        shelf = abx("drag", box, "--to", ref(s.out, "StaticText", "Shelf B") or "e0")
++        a = abx("snapshot")
++        tray = abx("drag", box, "--to", ref(s.out, "StaticText", "Tray") or "e0")
++        b = abx("snapshot")
++        loads.append({"tag": tag, "exits": [x.code for x in (o, s, shelf, a, b)], "shelf": dropped(a.out),
++                      "tray_out": [tray.code, tray.line1], "after": dropped(b.out), "tray": tray})
++    time.sleep(1.5)  # the last load's probe post
++    for r in loads:
++        held = ((page_line("drag.html", r["tag"]) or {}).get("x") or {}).get("held", [])
++        r["tray_seen"] = [h["ty"] for h in in_window(held, r.pop("tray"))]
++    check(ALL_CHECKS[310], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
++          f"runs={[(r['tag'], r['exits'], r['shelf']) for r in loads]}", "abx drag --to: clipped target; #347 V347-1")
++    check(ALL_CHECKS[311], all(
++        r["tray_out"][0] == 1 and re.fullmatch(r"error: drag: the drop target e\d+ is not clickable \(covered .*\); "
++                                               r"nothing was pressed", r["tray_out"][1] or "")
++        and r["tray_seen"] == [] and r["exits"][4] == 0 and r["after"] == "shelf-b" for r in loads),
++        f"runs={[(r['tag'], r['tray_out'], r['tray_seen'], r['after']) for r in loads]}",
++        "abx drag --to: covered target; #347 V347-1")
++
++
+ def check_spinner():
+     """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
+     its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
+@@ -4495,6 +4536,7 @@ def run_checks():
+     check_autocomplete()
+     check_slider()
+     check_drag()
++    check_drop_target()
+     check_spinner()
+     check_table_sort()
+     check_grid_rows()
