@@ -26,6 +26,7 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 import argparse
 import http.server
 import json
+import math
 import os
 import re
 import shutil
@@ -802,6 +803,29 @@ ALL_CHECKS = [
     "wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with "
     "`error: stale ref, run snapshot` (#349)",
     "wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
+    "drag: on drag.html, `drag <Task 3> --to <Task 1>` on a To do list sorted with pointer events only exits 0 and the "
+    "page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads (#347)",
+    "drag: in those drags the probe saw one trusted pointerdown, then 10 or more trusted pointermoves with buttons=1 "
+    "on a curve (more than 1 px off the straight line) over 150 ms or more at under 3000 px/s, then one trusted "
+    "pointerup, and no pointercancel (#347)",
+    "drag: in those loads `drag <map hint> --by 150 -60` and then `--by -200 40` exit 0, and the map's offset changes "
+    "by each delta within 10 px (#347)",
+    "drag: in those loads `drag <Volume> --by 200 0` on a slider thumb that takes no keys exits 0, and its value goes "
+    "from 20 to 70 within one step (#347)",
+    "drag: in those loads `drag <Errand A> --to <Errand C>` on a list sorted with HTML5 drag-and-drop (draggable=true) "
+    "exits 1 with `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`, and the probe saw no "
+    "mousedown and no pointerdown during it (#347)",
+    "drag: in those loads `drag <Meeting notes> --by 0 80` on a link exits 1 with `error: drag: Chrome …`; the probe "
+    "saw one pointerdown, a pointercancel and no pointerup during it, and the next snapshot still reads drag.html (#347)",
+    "drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the confirm "
+    "dismissed and the order stays 1, 2, 3, 4; the same drag with `--dialog accept` prints it accepted and the order "
+    "becomes 3, 1, 2, 4 (#347)",
+    "drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and "
+    "the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1)",
+    "drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with "
+    "`error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no "
+    "pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` "
+    "(#347 V347-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2508,6 +2532,144 @@ def check_slider():
     check(ALL_CHECKS[277], all((r["scroll"][0] or 0) > 0 and r["scroll"][2] == 0 and r["pressed"] for r in loads),
           f"runs={[(r['tag'], r['scroll']) for r in loads]} (scrollY, wheels, scrollNoWheel, noWheelLog)",
           "#357 slider journey; C7/C11")
+
+
+def check_drag():
+    """#347: drag.html has (a) a To do list of Task 1 to Task 4 sorted with pointer events only, as SortableJS does
+    with forceFallback: a press on a task and a move of 3 px or more lift it (a copy follows the pointer), the task
+    moves before or after each other task the pointer enters, and the release drops it and shows `Order: <tasks>`;
+    with ?confirm the release first asks `Move Task <n> here?`, and a dismissed confirm puts the list back. (b) an
+    Errands list sorted with HTML5 drag-and-drop (draggable=true). (c) a map that pans with the pointer while its
+    button is held and shows `Map offset: <x>, <y>`. (d) a Volume slider thumb (role=slider, not focusable, no key
+    handler) that moves one step of 1 per 4 px of a drag, from 20. (e) a Meeting notes link. The probe logs every
+    pointer event while a button is held (`x.held`)."""
+
+    def text(out, pattern):
+        m = re.search(pattern, out)
+        return m and [int(v) for v in m.groups()]
+
+    def order(out):
+        m = re.search(r'"Order: ([\d, ]+)"', out)
+        return m and m[1]
+
+    def held(tag, r):
+        line = page_line("drag.html", tag) or {}
+        return in_window((line.get("x") or {}).get("held", []), r)
+
+    loads = []
+    for i in range(3):
+        tag = f"drag{i}"
+        o = abx("open", f"{BASE}/drag.html?tag={tag}")
+        s = abx("snapshot")
+        task = lambda n: ref(s.out, "StaticText", f"Task {n}") or "e0"
+        hint = ref(s.out, "StaticText", "Drag the map to see more stores") or "e0"
+        lst = abx("drag", task(3), "--to", task(1))
+        a = abx("snapshot")
+        m1 = abx("drag", hint, "--by", "150", "-60")
+        b = abx("snapshot")
+        m2 = abx("drag", hint, "--by", "-200", "40")
+        c = abx("snapshot")
+        vol = abx("drag", ref(s.out, "slider", "Volume") or "e0", "--by", "200", "0")
+        d = abx("snapshot")
+        h5 = abx("drag", ref(s.out, "StaticText", "Errand A") or "e0", "--to",
+                 ref(s.out, "StaticText", "Errand C") or "e0")
+        lk = abx("drag", ref(s.out, "link", "Meeting notes") or "e0", "--by", "0", "80")
+        e = abx("snapshot")
+        loads.append({"tag": tag, "exits": [x.code for x in (o, s, lst, a, m1, b, m2, c, vol, d, h5, e)],
+                      "order": order(a.out), "volume": [text(x.out, r'- slider "Volume" = "(\d+)"') for x in (s, d)],
+                      "offsets": [text(x.out, r'"Map offset: (-?\d+), (-?\d+)"') for x in (s, b, c)],
+                      "lk_out": [lk.code, lk.line1], "h5_out": [h5.code, h5.line1], "after": e.out.split("\n")[1:2],
+                      "drags": (lst, h5, lk)})
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        lst, h5, lk = r.pop("drags")
+        ev = held(r["tag"], lst)
+        downs, ups = [h for h in ev if h["ty"] == "down"], [h for h in ev if h["ty"] == "up"]
+        moves = [h for h in ev if h["ty"] == "move" and h["b"] == 1]
+        pts = [(h["x"], h["y"]) for h in downs[:1] + moves]
+        (x0, y0), (x1, y1) = (pts[0], pts[-1]) if len(pts) > 1 else ((0, 0), (0, 1))
+        span = moves[-1]["t"] - moves[0]["t"] if moves else 0
+        path = sum(math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in zip(pts, pts[1:]))
+        r["list"] = {"downs": len(downs), "ups": len(ups), "moves": len(moves),
+                     "cancels": sum(h["ty"] == "cancel" for h in ev), "trusted": all(h["tr"] for h in ev),
+                     "off": round(max((abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / math.hypot(x1 - x0, y1 - y0)
+                                       for x, y in pts), default=0), 1),
+                     "span_ms": round(span), "px_s": round(path / span * 1000) if span else None}
+        r["h5_seen"] = [[c["el"], c["tr"]] for c in clicks_in(h5) if c["page"].endswith("/drag.html")] + \
+            [h["ty"] for h in held(r["tag"], h5) if h["ty"] == "down"]
+        r["lk_seen"] = [h["ty"] for h in held(r["tag"], lk) if h["ty"] != "move"]
+    check(ALL_CHECKS[303], all(r["exits"][:4] == [0] * 4 and r["order"] == "3, 1, 2, 4" for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['order']) for r in loads]}", "abx drag --to; #347")
+    check(ALL_CHECKS[304], all(
+        (l := r["list"])["downs"] == 1 and l["ups"] == 1 and l["cancels"] == 0 and l["trusted"] and l["moves"] >= 10
+        and l["off"] > 1 and l["span_ms"] >= 150 and l["px_s"] is not None and l["px_s"] < 3000 for r in loads),
+        f"runs={[(r['tag'], r['list']) for r in loads]}", "abx drag; C1, C2, C4, C9")
+
+    def moved(offsets, want, after):
+        return offsets[after] and offsets[after - 1] and all(
+            abs(n - p - w) <= 10 for n, p, w in zip(offsets[after], offsets[after - 1], want))
+    check(ALL_CHECKS[305], all(r["exits"][4:8] == [0] * 4 and r["offsets"][0] == [0, 0]
+                               and moved(r["offsets"], (150, -60), 1) and moved(r["offsets"], (-200, 40), 2)
+                               for r in loads),
+          f"runs={[(r['tag'], r['exits'][4:8], r['offsets']) for r in loads]}", "abx drag --by; #347")
+    check(ALL_CHECKS[306], all(r["exits"][8:10] == [0, 0] and r["volume"][0] == [20] and r["volume"][1]
+                               and abs(r["volume"][1][0] - 70) <= 1 for r in loads),
+          f"runs={[(r['tag'], r['exits'][8:10], r['volume']) for r in loads]}", "abx drag --by; #347")
+    check(ALL_CHECKS[307], all(r["h5_out"] == [1, "error: drag: this page uses HTML5 drag-and-drop, which abx does not "
+                                                  "drive"] and r["h5_seen"] == [] for r in loads),
+          f"runs={[(r['tag'], r['h5_out'], r['h5_seen']) for r in loads]}", "abx drag: HTML5 refused; #347")
+    check(ALL_CHECKS[308], all(r["lk_out"][0] == 1 and r["lk_out"][1].startswith("error: drag: Chrome ")
+                               and r["lk_seen"] == ["down", "cancel"] and r["exits"][11] == 0
+                               and r["after"] and "/drag.html?tag=" in r["after"][0] for r in loads),
+          f"runs={[(r['tag'], r['lk_out'], r['lk_seen'], r['after']) for r in loads]}", "abx drag: a link; #347")
+    o = abx("open", f"{BASE}/drag.html?tag=dragconfirm&confirm")
+    s = abx("snapshot")
+    no = abx("drag", ref(s.out, "StaticText", "Task 3") or "e0", "--to", ref(s.out, "StaticText", "Task 1") or "e0")
+    a = abx("snapshot")
+    yes = abx("drag", ref(a.out, "StaticText", "Task 3") or "e0", "--to", ref(a.out, "StaticText", "Task 1") or "e0",
+              "--dialog", "accept")
+    b = abx("snapshot")
+    asked = 'dialog: confirm "Move Task 3 here?" -> '
+    check(ALL_CHECKS[309], [x.code for x in (o, s, no, a, yes, b)] == [0] * 6
+          and f"{asked}dismissed (to answer OK instead, rerun with --dialog accept)" in no.out
+          and order(a.out) == "1, 2, 3, 4" and f"{asked}accepted" in yes.out and order(b.out) == "3, 1, 2, 4",
+          f"exits={[x.code for x in (o, s, no, a, yes, b)]} dismissed={no.out.strip()!r} order={order(a.out)} "
+          f"accepted={yes.out.strip()!r} order={order(b.out)}", "abx drag --dialog; #347")
+
+
+def check_drop_target():
+    """#347 V347-1: drag.html's Shelves section has a Box, a scroll box that shows Shelf A and the top 12 px of Shelf
+    B's 36 (the Floor sits right under the box, where the rest of Shelf B would be), and a Tray under a Sale banner that
+    covers all of it. A release after a press on the Box shows `Dropped on: <id of the element under the pointer>`."""
+
+    def dropped(out):
+        m = re.search(r'"Dropped on: ([\w-]+)"', out)
+        return m and m[1]
+
+    loads = []
+    for i in range(3):
+        tag = f"dragdrop{i}"
+        o = abx("open", f"{BASE}/drag.html?tag={tag}")
+        s = abx("snapshot")
+        box = ref(s.out, "StaticText", "Box") or "e0"
+        shelf = abx("drag", box, "--to", ref(s.out, "StaticText", "Shelf B") or "e0")
+        a = abx("snapshot")
+        tray = abx("drag", box, "--to", ref(s.out, "StaticText", "Tray") or "e0")
+        b = abx("snapshot")
+        loads.append({"tag": tag, "exits": [x.code for x in (o, s, shelf, a, b)], "shelf": dropped(a.out),
+                      "tray_out": [tray.code, tray.line1], "after": dropped(b.out), "tray": tray})
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        held = ((page_line("drag.html", r["tag"]) or {}).get("x") or {}).get("held", [])
+        r["tray_seen"] = [h["ty"] for h in in_window(held, r.pop("tray"))]
+    check(ALL_CHECKS[310], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['shelf']) for r in loads]}", "abx drag --to: clipped target; #347 V347-1")
+    check(ALL_CHECKS[311], all(
+        r["tray_out"][0] == 1 and re.fullmatch(r"error: drag: the drop target e\d+ is not clickable \(covered .*\); "
+                                               r"nothing was pressed", r["tray_out"][1] or "")
+        and r["tray_seen"] == [] and r["exits"][4] == 0 and r["after"] == "shelf-b" for r in loads),
+        f"runs={[(r['tag'], r['tray_out'], r['tray_seen'], r['after']) for r in loads]}",
+        "abx drag --to: covered target; #347 V347-1")
 
 
 def check_spinner():
@@ -4373,6 +4535,8 @@ def run_checks():
     check_shop()
     check_autocomplete()
     check_slider()
+    check_drag()
+    check_drop_target()
     check_spinner()
     check_table_sort()
     check_grid_rows()

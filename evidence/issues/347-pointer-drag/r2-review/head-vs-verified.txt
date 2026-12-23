@@ -1,0 +1,28 @@
+$ git diff --stat eaaa9063..HEAD -- . ':!evidence'   # code at the verifier's integration run vs PR head
+(empty = same code)
+$ git diff --stat eaaa9063..HEAD
+ .../rvf1-verifier/docs-and-tests.txt               |    12 +
+ .../issues/347-pointer-drag/rvf1-verifier/gate.txt |     2 +
+ .../347-pointer-drag/rvf1-verifier/head-sha.txt    |     1 +
+ .../347-pointer-drag/rvf1-verifier/integration.txt |  1959 ++
+ .../rvf1-verifier/integration/focus-samples.json   |     1 +
+ .../rvf1-verifier/integration/headers.jsonl        |   280 +
+ .../rvf1-verifier/integration/probe-abx.jsonl.gz   |   Bin 0 -> 931509 bytes
+ .../rvf1-verifier/integration/results.json         | 11726 ++++++++
+ .../rvf1-verifier/integration/transcript.txt       | 29719 +++++++++++++++++++
+ .../347-pointer-drag/rvf1-verifier/loadavg-end.txt |     1 +
+ .../347-pointer-drag/rvf1-verifier/loadavg.txt     |     1 +
+ .../347-pointer-drag/rvf1-verifier/repro/base.txt  |    46 +
+ .../rvf1-verifier/repro/branch.txt                 |    41 +
+ .../347-pointer-drag/rvf1-verifier/repro/cover.py  |    47 +
+ .../rvf1-verifier/repro/loadavg-base.txt           |     1 +
+ .../rvf1-verifier/repro/loadavg-branch.txt         |     1 +
+ .../rvf1-verifier/repro/screen-state-base.txt      |     6 +
+ .../rvf1-verifier/repro/screen-state-branch.txt    |     6 +
+ .../rvf1-verifier/repro/summary.txt                |    13 +
+ .../rvf1-verifier/repro/www/cover.html             |    37 +
+ .../rvf1-verifier/screen-state.txt                 |     6 +
+ .../rvf1-verifier/tests-untouched.txt              |    48 +
+ .../issues/347-pointer-drag/rvf1-verifier/unit.txt |    20 +
+ .../347-pointer-drag/rvf1-verifier/verdict.json    |    56 +
+ 24 files changed, 44030 insertions(+)

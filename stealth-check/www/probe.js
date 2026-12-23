@@ -64,6 +64,14 @@ addEventListener('click', ev => {
   if (X.inputEv.length < 800) X.inputEv.push({ty: t, it: ev.inputType || null, data: ev.data, tr: ev.isTrusted,
     wall: Date.now(), el: desc(ev.target)});
   kick(); }, true));
+// #347: pointer events while a button is down (a drag): each pointerdown, pointermove with a button held, pointerup and
+// pointercancel, with its trust, buttons, point and time.
+X.held = [];
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => addEventListener(t, ev => {
+  if ((t !== 'pointermove' || ev.buttons) && X.held.length < 400)
+    X.held.push({ty: t.slice(7), b: ev.buttons, tr: ev.isTrusted, x: ev.clientX, y: ev.clientY,
+      t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now()});
+  kick(); }, true));
 addEventListener('wheel', ev => { X.wheels++; X.lastWheel = now(); kick(); }, {capture: true, passive: true});
 document.addEventListener('scroll', ev => {
   X.scrolls++;

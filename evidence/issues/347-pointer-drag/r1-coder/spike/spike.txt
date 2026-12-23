@@ -1,0 +1,71 @@
+$ uv run --project abx python evidence/issues/347-pointer-drag/r1-coder/spike/spike.py . evidence/issues/347-pointer-drag/r1-coder/spike
+front app: [ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none
+== plain: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=plain title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.009, 0.001, 0.005, 0.001, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.003])
+  ('mousePressed', {}, 0.001)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.002)
+  ('3 mouseMoved after, buttons=0', [({}, 0.002), ({}, 0.011), ({}, 0.009)])
+  page: ["http://127.0.0.1:8780/links.html?el=plain",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"selectstart bundefined":1,"pointermove b1":25,"mousemove b1":25,"pointerup b0":1,"mouseup b0":1,"click b0":1},"pointermovex12(plain,b0) pointerdown(plain,b1) mousedown(plain,b1) selectstart(plain,b) pointermovex22(plain,b1) pointermovex3(BODY,b1) pointerup(BODY,b0) mouseup(BODY,b0) click(BODY,b0) pointermovex3(HTML,b0)"]
+  page tabs: ['http://127.0.0.1:8780/links.html?el=plain', 'chrome://newtab/']
+== html5: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=html5 title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.007, 0.001, 0.007, 0.0, 0.004, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001])
+  ('mousePressed', {}, 0.001)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.001)
+  ('3 mouseMoved after, buttons=0', [({}, 0.003), ({}, 0.014), ({}, 0.008)])
+  page: ["http://127.0.0.1:8780/links.html?el=html5",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":1,"mousemove b1":1,"dragstart b1":1,"pointercancel b0":1,"drag b1":24,"dragenter b1":2,"dragover b1":24,"drag b0":1,"dragend b0":1},"pointermovex12(html5,b0) pointerdown(html5,b1) mousedown(html5,b1) pointermove(html5,b1) dragstart(html5,b1) pointercancel(html5,b0) dragenter(html5,b1) dragoverx22(html5,b1) dragenter(BODY,b1) dragoverx2(BODY,b1) dragend(html5,b0) pointermovex3(BODY,b0)"]
+  page tabs: ['http://127.0.0.1:8780/links.html?el=html5', 'chrome://newtab/']
+== link: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=link title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.013, 0.006, 0.031, 0.001, 0.001, 0.002, 0.003, 0.001, 0.008, 0.001, 0.003, 0.002])
+  ('mousePressed', {}, 0.002)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.003)
+  ('3 mouseMoved after, buttons=0', [({}, 0.021), ({}, 0.014), ({}, 0.016)])
+  page: ["http://127.0.0.1:8780/links.html?el=link",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":13,"mousemove b0":13,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":1,"mousemove b1":1,"dragstart b1":1,"pointercancel b0":1,"drag b1":24,"dragenter b1":2,"dragover b1":24,"drag b0":1,"dragend b0":1},"pointermovex3(HTML,b0) pointermovex6(BODY,b0) pointermove(link,b0) pointerdown(link,b1) mousedown(link,b1) pointermove(link,b1) dragstart(link,b1) pointercancel(link,b0) dragenter(link,b1) dragoverx6(link,b1) dragenter(P,b1) dragoverx18(P,b1) dragend(link,b0) pointermovex3(BODY,b0)"]
+  page tabs: ['chrome://newtab/', 'http://127.0.0.1:8780/links.html?el=link']
+== img: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=img title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.011, 0.001, 0.001, 0.006, 0.001, 0.001, 0.007, 0.001, 0.001, 0.005, 0.001, 0.002])
+  ('mousePressed', {}, 0.003)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.018)
+  ('3 mouseMoved after, buttons=0', [({}, 0.01), ({}, 0.004), ({}, 0.017)])
+  page: ["http://127.0.0.1:8780/links.html?el=img",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":1,"mousemove b1":1,"dragstart b1":1,"pointercancel b0":1,"drag b1":24,"dragenter b1":2,"dragover b1":24,"drag b0":1,"dragend b0":1},"pointermovex12(img,b0) pointerdown(img,b1) mousedown(img,b1) pointermove(img,b1) dragstart(img,b1) pointercancel(img,b0) dragenter(img,b1) dragoverx9(img,b1) dragenter(BODY,b1) dragoverx15(BODY,b1) dragend(img,b0) pointermovex3(BODY,b0)"]
+  page tabs: ['chrome://newtab/', 'http://127.0.0.1:8780/links.html?el=img']
+== img_nodrag: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=img_nodrag title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.01, 0.001, 0.001, 0.002, 0.001, 0.011, 0.008, 0.001, 0.004, 0.001, 0.006, 0.007])
+  ('mousePressed', {}, 0.006)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.003)
+  ('3 mouseMoved after, buttons=0', [({}, 0.001), ({}, 0.009), ({}, 0.008)])
+  page: ["http://127.0.0.1:8780/links.html?el=img_nodrag",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":25,"mousemove b1":25,"pointerup b0":1,"mouseup b0":1,"click b0":1},"pointermovex12(img_nodrag,b0) pointerdown(img_nodrag,b1) mousedown(img_nodrag,b1) pointermovex9(img_nodrag,b1) pointermovex16(BODY,b1) pointerup(BODY,b0) mouseup(BODY,b0) click(BODY,b0) pointermovex3(BODY,b0)"]
+  page tabs: ['http://127.0.0.1:8780/links.html?el=img_nodrag', 'chrome://newtab/']
+== img_css: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=img_css title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.007, 0.001, 0.001, 0.006, 0.002, 0.002, 0.001, 0.005, 0.001, 0.001, 0.001, 0.001])
+  ('mousePressed', {}, 0.003)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.003)
+  ('3 mouseMoved after, buttons=0', [({}, 0.004), ({}, 0.006), ({}, 0.017)])
+  page: ["http://127.0.0.1:8780/links.html?el=img_css",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":25,"mousemove b1":25,"pointerup b0":1,"mouseup b0":1,"click b0":1},"pointermovex12(img_css,b0) pointerdown(img_css,b1) mousedown(img_css,b1) pointermovex9(img_css,b1) pointermovex16(BODY,b1) pointerup(BODY,b0) mouseup(BODY,b0) click(BODY,b0) pointermovex3(BODY,b0)"]
+  page tabs: ['chrome://newtab/', 'http://127.0.0.1:8780/links.html?el=img_css']
+== img_cancel: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=img_cancel title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.001, 0.001, 0.001, 0.004, 0.001, 0.018, 0.008, 0.001, 0.001, 0.008, 0.001, 0.002])
+  ('mousePressed', {}, 0.002)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.003)
+  ('3 mouseMoved after, buttons=0', [({}, 0.002), ({}, 0.012), ({}, 0.017)])
+  page: ["http://127.0.0.1:8780/links.html?el=img_cancel",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":25,"mousemove b1":25,"dragstart b1":1,"pointerup b0":1,"mouseup b0":1,"click b0":1},"pointermovex12(img_cancel,b0) pointerdown(img_cancel,b1) mousedown(img_cancel,b1) pointermove(img_cancel,b1) dragstart(img_cancel,b1) pointermovex8(img_cancel,b1) pointermovex16(BODY,b1) pointerup(BODY,b0) mouseup(BODY,b0) click(BODY,b0) pointermovex3(BODY,b0)"]
+  page tabs: ['chrome://newtab/', 'http://127.0.0.1:8780/links.html?el=img_cancel']
+== link_css: abx open exit 0: url=http://127.0.0.1:8780/links.html?el=link_css title=Drag spike
+  ('12 mouseMoved before, buttons=0: seconds each', [0.004, 0.001, 0.003, 0.0, 0.002, 0.002, 0.008, 0.001, 0.002, 0.002, 0.007, 0.002])
+  ('mousePressed', {}, 0.004)
+  ('25 mouseMoved, buttons=1: slow or failed', [])
+  ('mouseReleased', {}, 0.002)
+  ('3 mouseMoved after, buttons=0', [({}, 0.003), ({}, 0.006), ({}, 0.008)])
+  page: ["http://127.0.0.1:8780/links.html?el=link_css",{"link":"auto","img":"auto","img_nodrag":"none","img_css":"none","img_cancel":"auto","link_css":"none","html5":"element","plain":"auto","log":"auto"},{"pointermove b0":15,"mousemove b0":15,"pointerdown b1":1,"mousedown b1":1,"pointermove b1":25,"mousemove b1":25,"pointerup b0":1,"mouseup b0":1,"click b0":1},"pointermovex11(BODY,b0) pointermove(link_css,b0) pointerdown(link_css,b1) mousedown(link_css,b1) pointermovex15(link_css,b1) pointermovex10(P,b1) pointerup(P,b0) mouseup(P,b0) click(P,b0) pointermovex3(html5,b0)"]
+  page tabs: ['chrome://newtab/', 'http://127.0.0.1:8780/links.html?el=link_css']
+[exit 0]

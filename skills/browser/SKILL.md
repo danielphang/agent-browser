@@ -104,7 +104,9 @@ Common page patterns:
   and `End` to its highest, `PageUp` and `PageDown` move it a big step, and `ArrowRight` and `ArrowLeft` one small
   step. After each key, `abx snapshot` and read the value on the thumb's line. Stop when it reads the value you want.
   On a range with two thumbs, each thumb may stop at the other's value: `Home` on the upper thumb can leave it at the
-  lower thumb's value.
+  lower thumb's value. A thumb that the snapshot after the click does not mark `(focused)`, or whose value stays the
+  same after a key, takes no keys: drag it with `abx drag <thumb ref> --by <px> 0` (a positive number moves it
+  right), `abx snapshot`, and read the value; drag again a shorter distance until it reads the value you want.
 - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
   `abx hover <menu ref>`, `abx snapshot`, then `abx click <item ref>`.
   If clicking an item says `not clickable (hidden)`, the menu opened below the bottom of the screen and closed
@@ -180,7 +182,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
 | 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), `error: page not responding (JS dialog open, or page hung)`, or a page that asks "Leave site?" | **stop and ask the user** (below) |
 
-Every act command (`open click hover type select press scroll upload back forward`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+Every act command (`open click hover drag type select press scroll upload back forward`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran),
 `closed tab: <url>` (the tab you were in closed itself, as a seat, date or sign-in picker does once you pick, or the user
@@ -321,6 +323,21 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   hovered) and leave it there, no click. For menus that open on mouseover: `hover` the menu, `snapshot` again to see
   its items, then `click` one.
   Any other pointer command (click elsewhere, scroll) moves the pointer away and the menu may close.
+- `abx drag <eN> --to <eM>` or `abx drag <eN> --by <dx> <dy>` — press the element (same path and checks as
+  `click`), move the pointer with the button held, and release it over `eM`, or `dx` px right and `dy` px down from
+  where it pressed (negative numbers go left and up: `--by -200 0`). Use `--to` to reorder a list or a board you
+  rearrange by dragging (`abx drag <Task 3 ref> --to <Task 1 ref>`), and `--by` to pan a map or move a slider thumb
+  that takes no keys (see Sliders). `ok` means the drag was sent: `abx snapshot` to see what the page did with it.
+  The drop point must be on screen: when it is not, abx presses nothing and says
+  `error: drag: the drop point <x>,<y> is outside the viewport (<w>x<h>)` (`--by`), or
+  `error: drag: the drop target eM is not clickable (off-screen)` when no part of `eM` shows in the viewport and in
+  every box that clips it, such as a list that scrolls (`--to`). Scroll so both elements show (`--to`), or drag a
+  shorter distance (`--by`). A drop target that a banner or a dialog covers is refused the same way, before the
+  press, with `not clickable (covered by …)`. When the cover leaves part of `eM` showing, abx releases over that
+  part. A list that uses the browser's own drag-and-drop (`draggable`) is refused before anything is sent:
+  `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`; say so in your report.
+  `error: drag: Chrome took the drag over as its own …` means the press was on a link, an image or selected text,
+  which Chrome drags itself, so the page saw no release: drag from text or a part of the item outside the link.
 - `abx type <eN> "<text>" [--clear] [--settle]` — click the field (not a `StaticText` ref: `error: not clickable (not an element)`; use the textbox ref), then type the text key by key.
   A control that takes no text is refused before anything is clicked: `error: cannot type into e8 (button)`,
   `(disabled input)`, `(read-only input)`, `(checkbox)`, `(link)`, `(select)` (use `abx select`),

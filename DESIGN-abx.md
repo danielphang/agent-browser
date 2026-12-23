@@ -217,7 +217,7 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   under `- iframe "<name>" -> <url>` with refs `fKeN` (OOPIF backend ids collide with the main frame's); the snapshot
   stores `frames: [{frame, owner, parent, oopif, doc}]` (only when there are frames) and each act re-attaches. Frame
   content's challenge check (`FRAMES_JS` + title) runs on snapshot. Only the page's own modals are moved first.
-  Every command that takes a ref (`click`, `type`, `hover`, `select`) sends it only to the Tab of its frame
+  Every command that takes a ref (`click`, `type`, `hover`, `drag`, `select`) sends it only to the Tab of its frame
   (`Run.ref_tab`); the Tab is given the plain backend id. Points: everything in `Tab.click_node` is in the page's
   (top-level) viewport; `Tab.cover` converts to its local root's document coordinates itself, and is re-run after
   the pointer moves, as on the page. An OOPIF's quads are local to it, so add its `<iframe>` content-box
@@ -339,6 +339,29 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   no press; the pointer position is saved as for a click, and as `"hovered"` for `scroll` (#288). Then settle (a
   hover menu that renders late is in the page before the command returns). Refusals reuse the click wording
   (`not clickable (…)`).
+- `abx drag <eN> --to <eM> | --by <dx> <dy>` (#347) → before any input and before the pacing turn, refuse a source
+  that is, or sits in, an HTML5 drag source (`HTML5_DRAG_JS`: it or an ancestor in the flat tree has computed
+  `-webkit-user-drag: element`, which Chrome's user-agent style gives `draggable=true`) with `drag: this page uses
+  HTML5 drag-and-drop, which abx does not drive`. Then the `click` path and guards to the source, as a press (hidden,
+  covered, disabled, wheeled into view, the cover checked again after the move). With `--by` the press point comes
+  from the part of the source's shown box where a point dx, dy px further is in the viewport too, when there is one.
+  Before the press, the drop point: with `--by` the press point plus (dx, dy), and a drop point outside the viewport
+  → `drag: the drop point <x>,<y> is outside the viewport (<w>x<h>); nothing was pressed`. With `--to`,
+  `Tab.drop_point`, read once the source is in view: a `click_point` (inner 60 %) of the part of the target's box
+  inside the viewport and inside every box `Tab.cuts` lists, on both axes (nothing is wheeled to it), then the click's
+  hit test (`Tab.hit_cover`) at that point. Where it hits another node, the next point comes from the largest part
+  of the remaining part above, below, left or right of that node's box, 4 points at most (#347 R347-1). Nothing on
+  screen → `off-screen`; 4 covered points, nothing left beside a cover, or a cover with no node to cut out (one that
+  spans the viewport) → the cover's name; either way
+  `drag: the drop target <ref> is not clickable (<why>); nothing was pressed` (#347 V347-1). Then
+  `mousePressed` (button left, buttons 1, clickCount 1), hold 40–140 ms, `mouseMoved` (button left, buttons 1) along
+  `human.mouse_path` from the press point to the drop point (the click's Bezier path and timing, target width 40),
+  hold 40–140 ms, `mouseReleased` (button left, buttons 0, clickCount 1) at the drop point, where the pointer stays.
+  Before the press, `DRAG_WATCH_JS` adds a `pointercancel` listener in the abx world of the source's document (once
+  per document) and clears its flag; after the release `DRAG_TAKEN_JS` reads it. A pointercancel means Chrome started
+  its own drag of a link, an image or selected text under the pointer, and the page got no pointerup → exit 1
+  `drag: Chrome took the drag over as its own …`. Then settle as `click` does. One pacing turn, `--dialog` as for
+  `click`.
 - `abx type <eN> "<text>" [--clear] [--settle]` → refuse a native control that takes no text before any input (`NO_TEXT_JS`: an
   input/textarea/select/button/link not matching `:read-write`, except an enabled `<button role=combobox>` (a custom
   select's trigger) → `cannot type into <ref> (<why>)`, #164); click the

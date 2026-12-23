@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8><title>Partly covered drop target</title>
+<style>
+body{margin:0;font:16px sans-serif}
+#src{position:absolute;left:40px;top:300px;width:120px;height:40px;line-height:40px;background:#eef;user-select:none;touch-action:none}
+#half{position:absolute;left:300px;top:100px;width:300px;height:80px;background:#efe}
+#banner{position:fixed;background:#fc6}
+#banner a{display:inline-block;padding:4px 6px;margin:2px;background:#fa3}
+#out{position:absolute;left:40px;top:400px}
+</style>
+<div id=src>Source card</div>
+<div id=half role=button aria-label="Half target"></div>
+<div id=banner></div>
+<p id=out>Dropped on: nothing; presses: 0</p>
+<script>
+// The target is x 300-600, y 100-180. Each case places a fixed banner over part or all of it.
+const cases = {
+  half:  [280, 60, 340, 80],   // covers y 100-140: bottom half shows (the reviewer's partial.html)
+  strip: [280, 60, 340, 110],  // covers y 100-170: bottom 10 px show
+  left:  [280, 60, 170, 160],  // covers x 300-450: right half shows
+  band:  [280, 120, 340, 40],  // covers y 120-160: top and bottom 20 px show
+  kids:  [280, 60, 340, 80],   // as half, but the banner is a row of links that the hit test finds first
+  full:  [280, 60, 340, 160],  // covers all of it: must be refused before the press
+};
+const c = new URLSearchParams(location.search).get('case');
+const [l, t, w, h] = cases[c];
+Object.assign(document.getElementById('banner').style, {left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px'});
+if (c === 'kids') document.getElementById('banner').innerHTML =
+  Array.from({length: 12}, (_, i) => `<a href="#k${i}">Link ${i}</a>`).join('');
+let carried = false, presses = 0, dropped = 'nothing';
+const show = () => { document.getElementById('out').textContent = `Dropped on: ${dropped}; presses: ${presses}`; };
+addEventListener('pointerdown', ev => { presses++; show(); });
+document.getElementById('src').addEventListener('pointerdown', ev => { carried = ev.button === 0; });
+addEventListener('pointerup', ev => {
+  if (carried) { dropped = ev.target.id || ev.target.localName; show(); }
+  carried = false;
+});
+</script>

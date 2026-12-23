@@ -1,0 +1,9 @@
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py | wc -l
+       0
+$ git diff origin/main...HEAD -- abx/abx | grep -oE '"[A-Z][a-zA-Z]+\.[a-zA-Z]+"' | sort -u
+$ git rev-parse HEAD origin/main; git merge-base origin/main HEAD
+7e040648d32cc0603527b0423a17ef3a77115cf1
+d2c53a0c8924c38672d1d54b44268eebaec544cb
+d2c53a0c8924c38672d1d54b44268eebaec544cb
+$ git log -p --first-parent --no-merges db50d574..HEAD -- abx/tests stealth-check/t_abx.py | grep -cE '^-[^-]'
+0
