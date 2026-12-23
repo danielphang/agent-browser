@@ -1,0 +1,24 @@
+## tests-untouched: git log -p --first-parent --no-merges db50d574..HEAD -- abx/tests stealth-check/t_abx.py | removed/changed lines (^-[^-])
+removed-lines-grep-exit=1 (1 = none)
+## merges on branch since tests commit
+(end)
+## added lines per commit
+b3e31368 test(drag): a drop target half under a banner, or covered but for a strip (#347 R347-1)
+
+20	0	abx/tests/test_drag.py
+a1749e19 test(drag): a drop target under a banner or half hidden by its scroll box (#347 V347-1)
+
+54	0	abx/tests/test_drag.py
+42	0	stealth-check/t_abx.py
+## test_allowlist.py vs origin/main
+(empty = unchanged)
+## CDP method names added in abx/abx ("Domain.method" strings on + lines)
+(end)
+## allowlist covers Input.dispatchMouseEvent, DOM.getNodeForLocation, DOM.getContentQuads, Runtime.evaluate
+9:    "Accessibility.getFullAXTree", "DOM.getContentQuads", "DOM.getNodeForLocation", "DOM.resolveNode", "Page.createIsolatedWorld",
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+75:    for m in ["Accessibility.getFullAXTree", "Input.dispatchMouseEvent", "Input.dispatchKeyEvent",
+77:              "DOM.getContentQuads", "Page.captureScreenshot", "Page.navigate"]:
+## allowlist test run
+.....                                                                    [100%]
+5 passed in 0.06s
