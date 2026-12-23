@@ -72,7 +72,8 @@ issue, continue. The final report lists these commands as one block.
 
 ## Project rules (every agent's brief includes these)
 
-- Python via `uv` only; never pip. Unit tests: `cd abx && uv run pytest -q`. Integration:
+- Python via `uv` only; never pip. Unit tests: `cd abx && uv run pytest -q -n 12`. A failure there is rerun
+  without `-n`: the serial result decides, and a test that fails only in parallel becomes an issue. Integration:
   `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page on 8771).
   Lane A2 runs it on its own ports and scratch folder: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871
   ABX_IT_BASE=$TMPDIR/abx-it-a2`. Lane B never runs it.
@@ -136,8 +137,9 @@ resolution). Test lines main changed are not this PR's changes; a removed or cha
 resolution is ruled like any other.
 
 **Integration flakes.** Save `sysctl -n vm.loadavg` beside `screen-state.txt` for each integration run. Repeat a FAIL
-that the diff does not explain 3 times with the same command. 0 of 3 failing is a flake: comment on #340 with the
-check, lane and load average; it is not a finding. Otherwise it is a finding.
+that the diff does not explain 3 times with the same command; a check with an open flake issue gets the repeats too.
+0 of 3 failing is a flake, not a finding: comment on the check's open flake issue with the lane and load average, or
+return a proposed issue `t_abx.py flake: <check>` when it has none. Otherwise it is a finding.
 
 **Merge rule.** Squash-merge when all hold: (1) no open `blocking` finding and no failed check in the last verifier
 and last reviewer verdicts; (2) a reviewer has read the final diff — if the verify loop reached its cap with only
