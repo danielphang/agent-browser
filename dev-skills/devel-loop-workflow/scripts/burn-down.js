@@ -3,6 +3,7 @@ export const meta = {
   description: 'One devel loop: merge ready PRs, finish carry-over PRs, tier-high redesigns, then backlog; capped issue attempts; wrap-up ledger',
   phases: [
     { title: 'Ready merges', detail: 'PRs that already pass: merge main in, local tests, squash-merge' },
+    { title: 'Prep', detail: 'issues every later branch builds on, one at a time, before the lanes' },
     { title: 'Lane A (code)', detail: 'carry-overs, tier-high redesigns, backlog; integration allowed' },
     { title: 'Lane A2 (code)', detail: 'browser issues on files disjoint from lane A; integration on its own ports (trial)' },
     { title: 'Lane B (unit-only/docs)', detail: 'pacing and docs issues; no integration runs' },
@@ -46,11 +47,11 @@ const A = (prompt, opts = {}) => {
   return agent(p.pre + prompt, { ...p.opts, ...opts })
 }
 
-// Lanes A and A2 both run the integration test, each on its own ports and scratch folder (loop 5 trial, INDEX.md L5-P1).
+// Lanes A and A2 both run the integration test, each on its own ports and scratch folder (trial, INDEX.md L6-P1).
 const BROWSER = lane => lane === 'A' || lane === 'A2'
 const INTEGRATION = {
-  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799; never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
-  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899; never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
+  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799 (t_abx.py uses its web port and the nine above it); never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
+  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899 (t_abx.py uses its web port and the nine above it); never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
   B: ' Do NOT run stealth-check/t_abx.py (lane A owns its ports); unit tests only.',
 }
 const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop ${LOOP} for ${REPO} (GitHub danielphang/agent-browser, private).
@@ -59,8 +60,9 @@ FIRST read ${SKILL}/SKILL.md fully (Proceed-by-default, Project rules, Gates: Se
 Project: abx = Python CLI (abx/abx/*.py) driving a real Chrome via raw CDP without automation tells; skills/browser/SKILL.md = shipped skill; stealth-check/ = integration test (t_abx.py, throwaway Chrome + probe server on your lane's ports); DESIGN-abx.md, TELLS.md, DECISIONS.md.
 Hard rules:
 - Work ONLY in the worktree ${WT}/issue-${n} on the issue's branch. If it doesn't exist, the coder creates it: \`git -C ${REPO} fetch origin\` then \`git -C ${REPO} worktree add ${WT}/issue-${n} -b issue/${n}-<slug> origin/main\`. Never change branches or files in ${REPO} itself (it stays on main).
-- uv only, never pip. Unit: \`cd abx && uv run pytest -q\`.${INTEGRATION[lane]}
+- uv only, never pip. Unit: \`cd abx && uv run pytest -q -n 12\`; rerun a failure without -n, and the serial result decides.${INTEGRATION[lane]}
 - Before any integration run save \`lsappinfo info -only bundleid "$(lsappinfo front)"\` to screen-state.txt in your evidence folder, and \`sysctl -n vm.loadavg\` to loadavg.txt beside it. Locked (com.apple.loginwindow) = warning only: run anyway, record focus checks as not-exercised, never wait.
+- Before you return, stop every Chrome and server you started (\`pkill -f "user-data-dir=<your scratch folder>"\` for a Chrome): a background t_abx.py run is terminated when you return and leaves its Chrome behind.
 - NO real websites; local pages under stealth-check/www/ only. Never use port 9222 / ~/.agent-chrome / the everyday Chrome.
 - CDP allowlist in abx/tests/test_allowlist.py; a new method is a recorded stealth decision (DECISIONS.md + TELLS.md).
 - Evidence: raw files under evidence/issues/${n}-<slug>/r<round>-<role>/ (or the issue's existing evidence folder) with verdict.json per ${SKILL}/references/verdict.schema.json; gates via \`${GATE} <verdict.json>\`. Defect reproductions are finding evidence, NOT checks; checks = unit suite, integration run, tests-untouched diff, the issue's proof, the main-vs-branch regression run. A check that cannot run is not-exercised.
@@ -116,7 +118,7 @@ async function verifyReview(ctx, n, lane, phaseName, where, startRound, maxRound
 ROLE: verifier, round ${r}, issue #${n}. ${where}
 Do not trust the coder's report. Re-run the unit tests${BROWSER(lane) ? ' and the integration test if browser behaviour changed' : ''} yourself and save them. Produce the PROOF the issue's Done-when holds, end to end on local pages, raw output saved, and a main-vs-branch run of the same reproduction for regressions.
 ${narrow ? 'NARROWED ROUND: check only (a) the findings the last fix wave addressed (read the previous verifier/review verdicts in the evidence folder), (b) the regression run, (c) the fix wave\'s own diff. New non-blocking discoveries go in new_issues and do NOT fail this round.' : 'Round 1: also hunt for paths the tests miss, new automation tells, and claims the raw files do not support.'}
-Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times with the same command. 0 of 3 failing is a flake: comment on #340 with the check, lane and load average; it is not a finding. Otherwise it is a finding.' : ''}
+Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times with the same command; a check with an open flake issue gets the repeats too. 0 of 3 failing is a flake, not a finding: comment on the check\'s open flake issue with the lane and load average, or return a proposed issue `t_abx.py flake: <check>` in new_issues when it has none. Otherwise it is a finding.' : ''}
 Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return its gate. Commit + push evidence only.`,
       { label: `#${n} verify r${r}`, phase: phaseName, schema: VERDICT_SCHEMA })
     if (!v) break
@@ -128,7 +130,7 @@ Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return it
 ROLE: coder, fix wave after verify r${r}, issue #${n}. ${where}
 ${r + 1 === last ? 'You are a FRESH coder for the final round: re-read code and findings without anchoring on earlier approaches. ' : ''}Findings (evidence under evidence/issues/${n}-*/r${r}-verifier/):
 ${JSON.stringify(actionable(v), null, 1)}
-Reproduce each first; fix blocking then should-fix (prefer deletions). Save unit${BROWSER(lane) ? '/integration' : ''} runs to rf${r}-coder/ with verdict.json; commit; push. If a finding is wrong, say so with evidence instead of changing code.`,
+Reproduce each first; fix blocking then should-fix (prefer deletions). Save the unit run and each finding's reproduction on the fixed code (no full t_abx.py run: the verifier after you runs it) to rf${r}-coder/ with verdict.json; commit; push. If a finding is wrong, say so with evidence instead of changing code.`,
       { label: `#${n} coder fix r${r}`, phase: phaseName, schema: CODER_SCHEMA })
     if (fix) newIssues.push(...(fix.new_issues || []))
   }
@@ -149,13 +151,13 @@ Write evidence/issues/${n}-*/r${k}-review/verdict.json (use review2 folder name 
       await A(`${ctx}
 
 ROLE: coder, review fix wave ${k}, issue #${n}. ${where}
-Fix these review findings (prefer deletions), re-run tests, save to rvf${k}-coder/ with verdict.json, commit, push:
+Fix these review findings (prefer deletions). Save the unit run and each finding's reproduction on the fixed code (no full t_abx.py run: the verifier after you runs it) to rvf${k}-coder/ with verdict.json, commit, push:
 ${JSON.stringify(todo, null, 1)}`,
         { label: `#${n} coder review-fix ${k}`, phase: phaseName, schema: CODER_SCHEMA })
       const re = await A(`${ctx}
 
 ROLE: verifier, re-check after review fix wave ${k}, issue #${n}. ${where}
-Check ONLY that these findings are fixed, plus a full regression run (unit${BROWSER(lane) ? ' + integration if browser behaviour changed' : ''}). Save to evidence/issues/${n}-*/rvf${k}-verifier/ with verdict.json, run ${GATE}, return its gate. Commit + push evidence only.
+Check ONLY that these findings are fixed, plus a full regression run (unit${BROWSER(lane) ? ' + integration unless the fix wave changed only docs or evidence' : ''}). Save to evidence/issues/${n}-*/rvf${k}-verifier/ with verdict.json, run ${GATE}, return its gate. Commit + push evidence only.
 ${JSON.stringify(todo, null, 1)}`,
         { label: `#${n} re-verify ${k}`, phase: phaseName, schema: VERDICT_SCHEMA })
       if (re) { v = re; newIssues.push(...(re.new_issues || [])) }
@@ -250,7 +252,7 @@ If it cannot be done here (needs the user, an external site, or a different desi
 }
 
 // --- Ready merges (do not count against the cap)
-const unlabelled = [...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
+const unlabelled = [...(args.prep || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
 if (unlabelled.length) throw new Error(`lane items need labels copied from gh issue list --json number,labels: #${unlabelled.join(', #')}`)
 phase('Ready merges')
 const ready = []
@@ -284,6 +286,8 @@ const runLanes = (la, la2, lb) => parallel([
   () => lane(la2, 'A2', 'Lane A2 (code)'),
   () => lane(lb, 'B', 'Lane B (unit-only/docs)'),
 ])
+// Prep: one at a time, merged before any lane starts (they count against the cap)
+const prep = await lane(args.prep || [], 'A', 'Prep')
 let a = [], a2 = [], b = []
 if (args.laneA || args.laneA2 || args.laneB) {
   const [ra, ra2, rb] = await runLanes(args.laneA || [], args.laneA2 || [], args.laneB || [])
@@ -299,7 +303,7 @@ const FILED_SCHEMA = { type: 'object', properties: { filed: { type: 'array', ite
   n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'A2', 'B'] }, title: { type: 'string' }, existing: { type: 'boolean' }, labels: { type: 'array', items: { type: 'string' } } }, required: ['n', 'lane'] } },
   dropped: { type: 'array', items: { type: 'string' } } }, required: ['filed'] }
 const seenTitles = []
-const worked = new Set([...(args.ready || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].map(i => i.n))
+const worked = new Set([...(args.ready || []), ...(args.prep || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].map(i => i.n))
 const scanFailures = []
 for (let round = 1; args.scan && attempts < args.cap && round <= (args.scanRounds || 4); round++) {
   phase(`Scan ${round}`)
@@ -328,19 +332,20 @@ Findings: ${JSON.stringify(findings)}`,
 
 // --- Wrap-up: unfiled issues, needs-user unlocked run, ledger rows
 phase('Wrap-up')
-const all = [...ready, ...a, ...a2, ...b]
+const all = [...ready, ...prep, ...a, ...a2, ...b]
 const unfiled = all.flatMap(x => x.unfiled_issues || [])
 const noFocus = all.filter(x => (x.outcome || '').startsWith('merged') && x.focus_exercised === false).map(x => ({ n: x.n, pr: x.pr_url, touches: x.touches_focus_or_launch }))
 const refused = all.flatMap(x => x.refused_commands || [])
 const wrap = await A(`You are the orchestrator's wrap-up agent for burn-down loop ${LOOP} in ${REPO} (GitHub danielphang/agent-browser). Read ${SKILL}/SKILL.md.
 ${AUTH}
-1. \`git -C ${REPO} pull --ff-only\` (main, clean tree) and run the unit suite there (\`cd ${REPO}/abx && uv run pytest -q\`), report the count.
+1. \`git -C ${REPO} pull --ff-only\` (main, clean tree) and run the unit suite there (\`cd ${REPO}/abx && uv run pytest -q -n 12\`; rerun a failure without -n, and the serial result decides), report the count.
 2. File these unfiled issues after dedup (\`gh issue list --state all --limit 200\`), standalone gh calls: ${JSON.stringify(unfiled)}
 3. If this list is non-empty, file ONE needs-user issue "Run t_abx.py unlocked on main <sha>" naming main's SHA and each PR merged without exercised focus checks, marking those that touch launch/focus code: ${JSON.stringify(noFocus)}
 4. Append a "Burn-down loop ${LOOP}" section to ${REPO}/evidence/INDEX.md (one row per issue: issue, PR, outcome, the gatekeeper's spot-check in a few words, next) from these results, plus a "Refused commands" block if any: ${JSON.stringify(all.map(x => ({ n: x.n, kind: x.kind, outcome: x.outcome, pr: x.pr_url || x.pr, spot: (x.spot_check || '').slice(0, 200), reason: (x.reason || '').slice(0, 300) })))} Refused: ${JSON.stringify(refused)}
    Also record in that section: pstack folder ${PSTACK || 'none (plain agents)'}; scanners that returned nothing: ${JSON.stringify(scanFailures)}.
    Commit it on a branch \`ledger/loop${LOOP}\`, push, open a PR, and merge it (squash), all standalone gh calls.
-Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused.`,
+5. Leftovers: \`lsof -nP -iTCP -sTCP:LISTEN\`, rows on ports 9335-9359, 8771-8799, 8871-8899. For each pid read \`ps -ww -o command= -p <pid>\`; stop it only when the command line holds a path under $TMPDIR or the session scratchpad (\`pkill -f "user-data-dir=<that profile>"\` for a Chrome, \`kill <pid>\` for a server). Leave anything else and report it.
+Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused, processes stopped.`,
   { label: 'wrap-up', phase: 'Wrap-up' })
 
-return { ready, laneA: a, laneA2: a2, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }
+return { ready, prep, laneA: a, laneA2: a2, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }
