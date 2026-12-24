@@ -60,3 +60,23 @@ The skill's description now reads "Use when writing or editing prose here", in t
 **After round 4 (untested).** Removed the stacked-verdict example from the cleft rule. It rewrote "It is right, and it
 handled every request" as "It handled every request, so keep it.", which drops the verdict; a full-skill run made the
 same cut on the owner's P4 sentence and failed the fact check.
+
+## Round 8 (2026-12-24): four lines from the owner's "Plain, concrete writing" rules
+
+The owner supplied a 275-word rule set and asked what it would add. Eight of its lines that `RULES.md` lacked were
+tested as a block on six tasks (three writers per rule set, two blind checkers). Four are now in `RULES.md` under
+"Make it concrete":
+
+- Concrete terms: explained labels left without their meaning fell from 3.5, 3.5 and 4.0 of 12 to 2.0, 1.0 and 0.5.
+  The line alone helped on Fable and did nothing in the one Opus run.
+- Warnings first: the prerequisite and the warning came before their step in 2 of 2 cases in every run, against 1, 1
+  and 0.
+- No search accounts or identifier lists: a status reply fell from 422 words to 349.
+- A list for sentence-length table cells: 0 cells over 15 words, against 6.
+
+Left out: "say each fact once" (inside the run-to-run spread), "say what is unverified" and "leave clear prose alone"
+(no effect), and "one name per thing" (not measured). The owner's rules alone wrote 68 bold-label list items against 3
+and 15.5 unsupported claims against 9.0, so they do not replace `RULES.md`.
+
+The block's heading was "Make it concrete and say it once" in the test; the shorter heading is untested. Results,
+protocol, tasks and all 90 outputs: `evidence/writing-skill-bakeoff/round-8/` (`results.md` first).

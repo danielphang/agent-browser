@@ -1,0 +1,22 @@
+## 3. Run the burn-down
+
+**Launch only from the loop request's own turn.** If the launching turn carries another request, finish that request first and ask the user to send the loop command on its own. Every agent is briefed with the user message current at launch. Loop 2 was started in a turn whose message was an unrelated walkthrough edit, and 32 of 33 agents refused to merge or file as "beyond the user's request" (5.2 h, nothing merged).
+
+The script also states the loop's authority in every brief (`AUTH` in `burn-down.js`). Keep it there.
+
+Give every lane item `labels`, copied from the step-2 `gh issue list` JSON. Do not type them from memory. The script refuses to start without them. It skips `needs-user` and `blocked` items without spending an agent (outcome `skipped-label`).
+
+Run the Workflow tool with `scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js` and args:
+
+```json
+{ "cap": 30, "loop": 3,
+  "ready": [{"n": 17, "pr": 44, "branch": "issue/17-pacing-check"}],
+  "prep": [{"n": 374, "kind": "new", "labels": ["enhancement"]}],
+  "laneA": [{"n": 81, "kind": "new", "labels": ["bug"]},
+            {"n": 3, "kind": "carry", "pr": 37, "branch": "issue/3-snapshot-modal-first", "hint": "what is left", "labels": []},
+            {"n": 1, "kind": "high", "pr": 35, "branch": "issue/1-settle-carousel", "related": [36], "labels": []}],
+  "laneA2": [{"n": 90, "kind": "new", "labels": ["bug"]}],
+  "laneB": [{"n": 78, "kind": "new", "labels": []}] }
+```
+
+While it runs, don't poll. You are notified when it ends. The user can pause it by stopping the task. To resume, use `resumeFromRunId` and the same args. Finished agents are reused.

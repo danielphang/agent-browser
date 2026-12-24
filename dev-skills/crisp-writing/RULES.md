@@ -43,6 +43,14 @@ Em dashes as connectors, closing sentences that restate, run-ups ("It's worth no
 
 No bold-label lists.
 
+## Make it concrete
+
+- **Concrete terms.** Replace a metaphor or an abstract label with the thing it stands for: the file, lock, command,
+  queue or state. Use only the meaning the source gives. If the source doesn't say what the term means, keep the term.
+- **Warnings first.** Put a warning or prerequisite before the command or step it governs.
+- Cut accounts of how you searched, and lists of identifiers the reader doesn't need.
+- Use a list when the cells of a table would hold full sentences.
+
 Before you finish, read the source beside your text.
 
 For long documents and rewrites, read [`SKILL.md`](SKILL.md) in full.
