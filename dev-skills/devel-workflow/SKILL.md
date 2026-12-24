@@ -170,6 +170,7 @@ the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merg
 6. **Reviewer** (fresh agent) reads the diff: correctness, readability, deletions preferred, docs (`SKILL.md`,
    `README.md`) updated when behaviour changed, prose written per `dev-skills/crisp-writing/SKILL.md`. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
    findings plus a regression run.
+   Before each reviewer round, run `python3 ${CLAUDE_SKILL_DIR}/scripts/report.py --check evidence/issues/<N>-<slug>` and update `REPORT.md` until it prints nothing.
 7. **Acceptance** only when the issue changes what an agent using the skill experiences on real sites, and only with
    the real-site budget: a naive agent that reads only `skills/browser/SKILL.md` runs a task from `ACCEPTANCE.md`.
 8. **Report, PR, merge.** Write `REPORT.md`, commit evidence with the change, push, open the PR: title,
