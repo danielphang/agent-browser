@@ -150,7 +150,9 @@ run locally on macOS, saved as `rebased-tests.txt` (this local run is the only t
 the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merge: first file ONE follow-up issue
 (`Follow-up to #N: …`; each finding's id, claim, evidence path, suggested fix), cite its number under "Deferred" in
 `REPORT.md` and the PR body, and record the deferral in `DECISIONS.md`. A `blocking` finding at the cap → draft PR,
-`POSTMORTEM.md`, issue comment (Abandon).
+`POSTMORTEM.md`, issue comment (Abandon). A FAIL may be excused as a known flake only while
+`python3 ${CLAUDE_SKILL_DIR}/scripts/flake_budget.py` exits 0 on a fetched `origin/main`; a flake it prints as
+`OVER BUDGET` is the next issue to fix. A flake issue has a row in `flakes.tsv`, and its fixing PR fills in that row.
 
 ## Issue mode (one issue → one PR)
 
