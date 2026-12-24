@@ -1,0 +1,38 @@
+Flake budget replay over 125 first-parent commits of origin/main (2026-12-04 to 2026-12-23, head da7277cb), budget 3
+Check exits 1 at 88 of 125 commits. Excuse dates that differ between the check and the replay: 0.
+
+| flake issue | check | merges that excused it while open | first excuse | check first fails at | excuses after that commit | fixed | excuses merged after the fix |
+|---|---|---|---|---|---|---|---|
+| #140 | caps: third open under a 2/30s cap waits | 0 | - | never | - | 2026-12-19 3e1bed13 (PR #392) | 0 |
+| #149 | wait: tab the page opened during `wait --text` is adopted by the next command | 38 | 2026-12-05 | 2026-12-05 6137f0d9 (PR #93) | 35 | still open | 0 |
+| #209 | type: the #164 V1 and RV1 checks, key window catches the previous command's last keyup | 34 | 2026-12-06 | 2026-12-06 b095b8b6 (PR #221) | 31 | 2026-12-19 7d09915b (PR #390) | 1 |
+| #271 | launch: exact Chrome flags | 1 | 2026-12-08 | never | - | 2026-12-19 b99fa780 (PR #381) | 0 |
+| #340 | flake reports from every check, commented on one issue (check 199 grid.html far click in its title) | 15 | 2026-12-19 | 2026-12-19 c83809f4 (PR #291) | 12 | still open | 0 |
+
+Excuses the budget would have stopped (merged after the check first failed, flake still open): 78
+Merged changes that excused at least one flake while it was open: 53; 50 of them merged after the check first failed for a flake they excused
+Flakes that never reached the budget: 2 of 5 (#140, #271)
+
+Other budgets, same history (excuses stopped / flakes that never reach the budget):
+  budget 1: 84 / 1
+  budget 2: 81 / 2
+  budget 3: 78 / 2
+  budget 5: 72 / 2
+  budget 8: 63 / 2
+
+Merges that excused each flake while it was open, in merge order (* = after the check first failed):
+  #140: none   [PR, month-day, evidence/issues folder number]
+  #149: #41 12-05 2; #59 12-05 14; #93 12-05 73; *#192 12-05 163; *#194 12-05 164; *#213 12-06 166; *#217 12-06 167; *#221 12-06 168; *#223 12-06 169; *#237 12-06 172; *#243 12-07 174; *#247 12-07 177; *#249 12-07 178; *#260 12-07 182; *#264 12-07 183; *#266 12-08 187; *#268 12-08 188; *#292 12-08 274; *#294 12-08 275; *#304 12-08 280; *#314 12-08 284; *#317 12-08 285; *#319 12-09 286; *#325 12-09 288; *#328 12-09 289; *#369 12-18 345; *#375 12-19 350; *#376 12-19 270; *#291 12-19 273; *#232 12-19 146; *#400 12-20 360; *#258 12-20 181; *#405 12-20 362; *#414 12-20 336; *#417 12-20 334; *#430 12-21 301; *#435 12-22 348; *#440 12-22 353   [PR, month-day, evidence/issues folder number]
+  #209: #213 12-06 166; #217 12-06 167; #221 12-06 168; *#223 12-06 169; *#237 12-06 172; *#240 12-06 173; *#243 12-07 174; *#245 12-07 176; *#247 12-07 177; *#249 12-07 178; *#260 12-07 182; *#264 12-07 183; *#266 12-08 187; *#268 12-08 188; *#292 12-08 274; *#294 12-08 275; *#299 12-08 277; *#300 12-08 278; *#304 12-08 280; *#310 12-08 283; *#314 12-08 284; *#317 12-08 285; *#319 12-09 286; *#322 12-09 287; *#325 12-09 288; *#328 12-09 289; *#337 12-09 233; *#369 12-18 345; *#375 12-19 350; *#376 12-19 270; *#381 12-19 271; *#291 12-19 273; *#232 12-19 146; *#386 12-19 307   [PR, month-day, evidence/issues folder number]
+  #271: #268 12-08 188   [PR, month-day, evidence/issues folder number]
+  #340: #375 12-19 350; #376 12-19 270; #291 12-19 273; *#400 12-20 360; *#405 12-20 362; *#414 12-20 336; *#410 12-20 359; *#417 12-20 334; *#419 12-20 228; *#418 12-20 356; *#435 12-22 348; *#438 12-22 351; *#440 12-22 353; *#444 12-22 354; *#446 12-22 349   [PR, month-day, evidence/issues folder number]
+
+Against PR bodies (prs.json, 124 merged PRs). A body cites a flake when it has the word flake or flaky and the issue number.
+| flake issue | PR bodies that cite it | evidence folders that excuse it (any date) | PRs in both | only in the PR body | only in the evidence |
+|---|---|---|---|---|---|
+| #140 | 0 | 0 | 0 | - | 0 |
+| #149 | 16 | 38 | 14 | #54 #381 | 24 |
+| #209 | 10 | 35 | 10 | - | 25 |
+| #271 | 2 | 1 | 1 | #381 | 0 |
+| #340 | 4 | 15 | 2 | #337 #365 | 13 |
+Merged PRs whose body cites at least one of these flakes: 21
