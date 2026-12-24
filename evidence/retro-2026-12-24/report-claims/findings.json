@@ -1,0 +1,1572 @@
+[
+ {
+  "n": 1,
+  "issue": "1-settle-carousel",
+  "folder": "r1-review",
+  "id": "RV-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/1-settle-carousel/REPORT.md:1-40",
+  "claim": "REPORT.md is still loop 2's: it describes r3's replaced rule ('no new [href, length:hash, readyState] key'), lists V3-1 as an open fail and says 'left open as a draft'. Merge rule (4) needs a REPORT.md whose table proves the Done-when; merging with this one would paste a wrong description into the PR."
+ },
+ {
+  "n": 2,
+  "issue": "11-close-js-dialogs",
+  "folder": "r3-review",
+  "id": "RV3-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/11-close-js-dialogs/REPORT.md:5-6,13,17-19,20,32,46,74,77 (and PR 54 body, which is a copy)",
+  "claim": "REPORT.md and the PR body describe the round-3 state, not the code under review: 'left open as a draft', 'reviewer stage did not run', E5 FAIL (fixed since: ../c2-verifier/e2e-branch.txt E5 exit 0), 'Run.close() clears the handlers' (dropped in the rebase, DECISIONS.md (e)), tell 'B11' (now B12), act list without hover/select, unit '150 passed' (now 406), open finding V5 (fixed). Merge rule (4) ne"
+ },
+ {
+  "n": 3,
+  "issue": "110-delete-dead-spikes",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "DECISIONS.md:232-233; PR #121 body 'Decisions made without you' bullet 1",
+  "claim": "Part 3 of #110 is recorded as 'left on the issue for the operator', but the PR says 'Closes #110', so on merge the issue that holds part 3 is closed and the only durable record points at a closed issue. Part 3 is actually tracked by open #111, which neither DECISIONS.md nor the PR body cites (the PR says 'Proposed as its own issue'). Same as verifier V2, still open at head ca0961b; raised to shoul"
+ },
+ {
+  "n": 4,
+  "issue": "110-delete-dead-spikes",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #121 body 'Decisions made without you'; DECISIONS.md:234-235",
+  "claim": "Part 3 of #110 is already tracked by open issue #111 ('Decide: stop committing raw evidence trees'), but the PR says 'Proposed as its own issue' and DECISIONS.md says 'left on the issue for the operator' (wrong once Closes #110 merges). Neither cites #111, so a cold reader can't find where part 3 lives."
+ },
+ {
+  "n": 5,
+  "issue": "110-delete-dead-spikes",
+  "folder": "r2-review",
+  "id": "RV2-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/110-delete-dead-spikes/REPORT.md (absent)",
+  "claim": "No REPORT.md in the issue's evidence folder at ad6d6e5; merge rule (4) requires it. Orchestrator's step-8 item, not a code defect; listed so the merge is not attempted without it."
+ },
+ {
+  "n": 6,
+  "issue": "110-delete-dead-spikes",
+  "folder": "r2-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": true,
+  "location": "DECISIONS.md:232-233; PR #121 body 'Decisions made without you' line 1",
+  "claim": "Still open (fix wave 1 did not address it): part 3 of #110 is tracked by open issue #111, but DECISIONS.md still says 'left on the issue for the operator' (stale once Closes #110 merges) and the PR body says 'Proposed as its own issue' without citing #111."
+ },
+ {
+  "n": 7,
+  "issue": "110-delete-dead-spikes",
+  "folder": "rvf1-verifier",
+  "id": "R1",
+  "severity": "nit",
+  "carried": true,
+  "location": "DECISIONS.md:233; PR #121 body",
+  "claim": "RESOLVED by review fix wave 1: part 3 now cites open #111 in DECISIONS.md and the PR body. Kept only to record closure; nothing to do."
+ },
+ {
+  "n": 8,
+  "issue": "114-pacer-turns",
+  "folder": "r1-review",
+  "id": "RV1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #190 body, Verification bullet 1 (r1-review/pr-body.txt:24); evidence/issues/114-pacer-turns/REPORT.md:3",
+  "claim": "Both are stale after d31f6f9: the PR body still says the CONTRACT.md row is one 'the r1 verifier must rule on' (it was ruled accepted in DECISIONS.md), and REPORT.md still says 'Status: coder round 1' with no verifier or reviewer section. A reader of the PR would think a blocking (e) item is still open."
+ },
+ {
+  "n": 9,
+  "issue": "14-nav-header-parity",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #59 body line 1 'Closes #14'; issue #14 Proof (c); TELLS.md:31,84; DECISIONS.md:83",
+  "claim": "Issue #14's proof names three legs; leg (c), a URL typed by hand, was never captured (the reference is the Fetch Metadata spec profile). Merging with 'Closes #14' closes the only tracker for it: no open issue covers the hand-typed capture, yet TELLS/DECISIONS say 'hand-typed capture pending'. The pending item would then point at nothing."
+ },
+ {
+  "n": 10,
+  "issue": "14-nav-header-parity",
+  "folder": "r2-review",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": true,
+  "location": "PR #59 body line 1 'Closes #14' and line 26; TELLS.md:31; TELLS.md:84; DECISIONS.md:83",
+  "claim": "Carried from round 1, still unfixed. Issue #14's proof leg (c), a URL typed by hand, was never captured. No issue tracks it (search returns only #14; newest issue is #58). PR body line 26 says only 'A follow-up was proposed.' Merging with 'Closes #14' closes the only tracker. TELLS.md:84 would then say 'hand-typed capture pending' with nothing behind it. The coder cannot file issues under the loop"
+ },
+ {
+  "n": 11,
+  "issue": "14-nav-header-parity",
+  "folder": "r3-review",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": true,
+  "location": "PR #59 body line 1 'Closes #14' and line 26; TELLS.md:31; TELLS.md:84; DECISIONS.md:83",
+  "claim": "Carried from rounds 1-2, unchanged. Leg (c) of #14 (a URL typed by hand) was never captured, and no issue tracks it: searches return only #14, newest issue is #58. Merging with 'Closes #14' closes the only tracker and leaves 'hand-typed capture pending' in TELLS.md:84 pointing at nothing. This is NOT a coder fix: the coder may not file issues, so another coder/verifier wave cannot converge (rf1, r"
+ },
+ {
+  "n": 12,
+  "issue": "14-nav-header-parity",
+  "folder": "r4-verifier",
+  "id": "V4L3-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/14-nav-header-parity/REPORT.md / PR #59 body, Proof table row 'Unit suite: 160 passed (latest run)'",
+  "claim": "Stale row: the latest unit run is 474 passed on the rebased branch (c2-coder/rebased-tests.txt, r4-verifier/loop3/pytest.txt). A separate row already shows 474, so nothing is misstated about the final state, only the 'latest run' label."
+ },
+ {
+  "n": 13,
+  "issue": "14-nav-header-parity",
+  "folder": "review3",
+  "id": "RV3-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/14-nav-header-parity/REPORT.md:23 (same line in PR #59 body); DECISIONS.md:85",
+  "claim": "After the RV2-1 fix (c81e091) SKILL.md allows one exception (re-open a list page `back` could not return to), but REPORT.md:23 and the PR body still say '`open` is only for a URL the user gave you', and DECISIONS.md:85 quotes the rule ending at 'only a URL the user gave you'. REPORT's proof table also has no rows for review2/rvf1. Descriptive only; the shipped SKILL.md is consistent."
+ },
+ {
+  "n": 14,
+  "issue": "14-nav-header-parity",
+  "folder": "rf1-verifier",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": true,
+  "location": "TELLS.md:31, TELLS.md:84, DECISIONS.md:83, PR #59 body line 26",
+  "claim": "Still open after fix wave 1. The coder could not file issues under the hard rule, so it drafted the follow-up in new_issues (rf1-coder/verdict.json). Nobody filed it. Merging PR #59 with 'Closes #14' would close the only issue that tracks leg (c), the hand-typed URL capture, and leave 'hand-typed capture pending' in TELLS/DECISIONS with no tracker."
+ },
+ {
+  "n": 15,
+  "issue": "14-nav-header-parity",
+  "folder": "rf2-verifier",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": true,
+  "location": "TELLS.md:31, TELLS.md:84, DECISIONS.md:83, PR #59 body line 26",
+  "claim": "Still open after fix wave 2. This is the third round with the same state. The coder may not file issues, and nobody else has filed the drafted follow-up. Merging PR #59 with 'Closes #14' would close the only issue that tracks leg (c), the hand-typed URL capture, and leave 'hand-typed capture pending' in TELLS and DECISIONS with no tracker. The loop will not converge until the orchestrator files th"
+ },
+ {
+  "n": 16,
+  "issue": "140-caps-check-gap",
+  "folder": "r1-review",
+  "id": "R1-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/140-caps-check-gap/REPORT.md:35 and :52; PR #392 body, Verification, line 28",
+  "claim": "REPORT.md and the PR body still say the changed t_abx.py lines 'await the verifier's ruling', and REPORT.md's Rounds section stops at r1-coder. At aeeeaf9b DECISIONS.md holds the r1 verifier's ruling (accepted) and r1-verifier/ holds the live main-vs-branch repro and mutation runs, which the report does not cite. If it merges as is, the report a cold reader opens lists a ruled test change as open "
+ },
+ {
+  "n": 17,
+  "issue": "146-closed-tab-opener",
+  "folder": "r1-review",
+  "id": "R146-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #232 body, ## Scope (line 16 of r1-review/pr-body.txt)",
+  "claim": "The PR body says V146-3 is not changed: 'a picker that opens a tab and closes itself: the new tab is announced on the next command'. The r2 verifier measured the opposite at ad69c4e: S10 prints `closed tab: \u2026d=61`, `new tab: \u2026d=62`, `url=\u2026d=62` in the same act (2.1 s), because adopt_new_tab now runs after the closed tab was left. A user reading the merged PR gets a wrong residual."
+ },
+ {
+  "n": 18,
+  "issue": "146-closed-tab-opener",
+  "folder": "r3-review",
+  "id": "R3-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/146-closed-tab-opener/REPORT.md:3-6, 52-64; PR #232 body",
+  "claim": "The PR body links REPORT.md, which still reads as loop 4's gatekeeper wrote it: 'Gatekeeper at 3400951', R2-1 listed as open, unit 604 (rebased-tests.txt), and its tables stop at r2-review (no c2-coder or r4-verifier rows). The live PR body is 41 lines (pr-body.txt), one over the 40-line limit. Neither changes code; both are the gatekeeper's to refresh before the merge rule's condition (4) is judg"
+ },
+ {
+  "n": 19,
+  "issue": "146-closed-tab-opener",
+  "folder": "rvf1-verifier",
+  "id": "VF1-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #232 body, Evidence line",
+  "claim": "The Evidence line lists INTENT.md, r1-coder/, r1-verifier/, rf1-coder/ but not r2-verifier/, which the corrected Scope line now cites (r2-verifier/main-vs-branch.txt S10). A reader following the list misses the folder the claim rests on."
+ },
+ {
+  "n": 20,
+  "issue": "15-tells-status",
+  "folder": "r1-verifier",
+  "id": "V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #69 body / r1-coder/provenance.txt",
+  "claim": "Issue #15 asks for 'a passing run'. The cited run exits 1 (49 PASS, 3 FAIL): the 3 FAILs are focus checks marked NOT EXERCISED because the screen was locked, none of them cited by TELLS.md. Every cited check PASSes in it, so the mapping is proven, but the PR should say the run as a whole was exit 1 for that reason (or a lane-A run with the screen unlocked could replace it)."
+ },
+ {
+  "n": 21,
+  "issue": "15-tells-status",
+  "folder": "r2-review",
+  "id": "R2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #69 body, 'Changed rows (proof)' paragraph and 'Gate: pass (r1-coder/gate.txt)'; evidence/issues/15-tells-status/REPORT.md (absent)",
+  "claim": "Issue #15's proof is 'a table ... and a passing run'. The body calls evidence/issues/19-named-profiles/r2-verifier/integration.txt 'the latest full integration run' without saying it ends 'SUMMARY: 49 PASS, 3 FAIL, 35 INFO; exit 1' (the 3 FAILs are focus checks NOT EXERCISED with the screen locked, none cited by TELLS.md). The body is also stale: it reports the r1-coder gate only, its C14 row/diff"
+ },
+ {
+  "n": 22,
+  "issue": "163-surrogate-output",
+  "folder": "r2-review",
+  "id": "R5",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/163-surrogate-output/REPORT.md:37-48",
+  "claim": "REPORT.md only has the r1-coder table. It lacks r1-verifier, r1-review, rvf1-coder, rvf1-verifier and r2-review, and its row 'tests untouched after the tests commit b70ed0f (empty diff)' is stale now that 55ea6bf added one line. The Done-when is still proven by the rows it has."
+ },
+ {
+  "n": 23,
+  "issue": "164-type-refuses-non-text",
+  "folder": "r1-review",
+  "id": "RV1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "abx/abx/page.py:128 (NO_TEXT_JS matches every `button`); DECISIONS.md:1268-1271; PR #194 body, Tradeoffs",
+  "claim": "The PR body says \"Combobox/listbox widgets ... still get the keys, as on main\" and DECISIONS.md:1270 lists \"a tabindex listbox or combobox with type-ahead\" among what keeps working. That is false for `<button role=combobox>`, the usual custom-select trigger: NO_TEXT_JS refuses it before the click as `cannot type into eN (button)`, while the snapshot calls it `combobox`. `abx select` refuses it too"
+ },
+ {
+  "n": 24,
+  "issue": "164-type-refuses-non-text",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "abx/abx/cli.py cmd_type (FOCUS_JS after a click that navigates); REPORT.md 'Unproven' (C2)",
+  "claim": "When the clicked ref navigates the page, the branch prints `error: stale ref, run snapshot`, which elsewhere means nothing was done, though the click happened and the page is now page2. It fails closed (no key sent; main typed into the new page and printed ok), so it is a wording issue. REPORT.md says this case gives a raw CDPError (C2, not reproduced); the run shows the worded stale-ref error, so"
+ },
+ {
+  "n": 25,
+  "issue": "166-challenge-once-per-document",
+  "folder": "r1-review",
+  "id": "RV1-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/166-challenge-once-per-document/REPORT.md",
+  "claim": "REPORT.md's tables stop at rf2-coder: the final verifier round (r3-verifier, gate pass at d944f3b) and this review are not in it, so the report the PR links does not show the last verifier's runs on the final code."
+ },
+ {
+  "n": 26,
+  "issue": "168-newtab-focus-checks",
+  "folder": "r2-review",
+  "id": "R168-3",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/168-newtab-focus-checks/REPORT.md:44; PR #221 body line 34",
+  "claim": "Both say the R168-1 harness lines still await a ruling ('The two changed t_abx.py lines need the next verifier's ruling'; 'R168-1 gate lines await a ruling'). The rvf1 verifier ruled them accepted at DECISIONS.md:1546. REPORT.md was last written at 3ba5e23, before that ruling, and has no rvf1-verifier table. A cold reader or the gatekeeper reading the report would see an unruled test change, which"
+ },
+ {
+  "n": 27,
+  "issue": "17-pacing-check",
+  "folder": "r1-review2",
+  "id": "R2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/17-pacing-check/REPORT.md:55-60; PR #44 body, Verification bullet 3",
+  "claim": "REPORT.md's Unproven section says the loop-5 test-line changes 'have no ruling yet' and that there is 'No main-vs-branch regression run in loop 5'. Both are false at this head: the r4 verifier ruled the four lines accepted in DECISIONS.md:3920-3936 and ran main 7d09915b vs the branch (r4-verifier/main-vs-branch.txt: 0 shared checks main passes and the branch fails). The proof table has no r4-verif"
+ },
+ {
+  "n": 28,
+  "issue": "17-pacing-check",
+  "folder": "r2-review",
+  "id": "R3-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #44 body, Blast Radius",
+  "claim": "'Every paced act on a real site waits at least 1 s' restates the misreading #17 fixes. The floor bounds the gap after an act ends (Pacer.after sets next = now + gap); an act whose agent thought longer than the gap waits 0 (Pacer.before returns 0 when slot <= now). Acceptance r1's real log has waited_s > 0 on only 2 of 15 acts."
+ },
+ {
+  "n": 29,
+  "issue": "17-pacing-check",
+  "folder": "rvf1-verifier",
+  "id": "V5-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/17-pacing-check/REPORT.md:96",
+  "claim": "The Claude Code attribution footer sits in the middle of REPORT.md, before the Loop 4 and Loop 5 sections. It was already there before this wave (line 89 at 9baa9003); a reader may take the report as ending there."
+ },
+ {
+  "n": 30,
+  "issue": "172-port-profile-boundary",
+  "folder": "r2-review",
+  "id": "RV2-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/172-port-profile-boundary/REPORT.md (Checks by round)",
+  "claim": "REPORT.md stops at rvf1-coder; the rvf1-verifier round (gate pass, commit 8debdfc) is not in its checks table."
+ },
+ {
+  "n": 31,
+  "issue": "173-lsof-timeout",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #240 body, Verification bullet 4; evidence/issues/173-lsof-timeout/REPORT.md:21-22",
+  "claim": "Both say the 2 s timeout caps the wait 'either way'. That holds only for an lsof that dies on SIGKILL. On timeout, CPython's subprocess.run calls process.kill() and then an unbounded process.wait(), so an lsof stuck in an uninterruptible kernel call would still hold abx. This is the verifier's V1, still open at 919335c, and the PR body repeats it. The same bullet also still calls the -b effect 'in"
+ },
+ {
+  "n": 32,
+  "issue": "173-lsof-timeout",
+  "folder": "r1-verifier",
+  "id": "V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/173-lsof-timeout/REPORT.md 'Unproven or not exercised' bullet 1; r1-coder/verdict.json C3",
+  "claim": "'the 2 s timeout bounds the wait either way' is proven only for an lsof that dies on SIGKILL (fake lsof: exec sleep, a pipe-holding child, a killed shell \u2014 proof-branch.txt #2, #3). On timeout CPython's subprocess.run kills lsof and then calls process.wait() on it; an lsof parent stuck in an uninterruptible kernel call would not exit until that call returns, so the wait would not be bounded. man l"
+ },
+ {
+  "n": 33,
+  "issue": "173-lsof-timeout",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/173-lsof-timeout/REPORT.md Proof table row 4; r1-coder/verdict.json check 'issue proof, unit'",
+  "claim": "'chrome_pid returns None in 2.0 s' is not in r1-coder/pytest.txt: pytest -q prints no durations, the file only shows 611 passed (the test asserts < 3 s). The number is true: r1-verifier/unit-chrome-pid.txt measures 2.01 s with --durations=0."
+ },
+ {
+  "n": 34,
+  "issue": "174-sticky-bar-click",
+  "folder": "r1-review",
+  "id": "RV3",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #243 body, Scope ('the cover wording (#2) are unchanged'); abx/abx/page.py:699-701",
+  "claim": "A refusal for an element in an in-process frame covered by a node of an outer frame used to read `covered (by something outside its frame)`; it now carries the outer frame's judgement (e.g. `covered by div`, or a named dialog with an outer-frame close ref, for a page backdrop over the frame). DECISIONS.md records 'named by that frame', but the PR Scope line says the wording is unchanged. Inferred "
+ },
+ {
+  "n": 35,
+  "issue": "175-landed-domain-reset",
+  "folder": "r1-review",
+  "id": "RV1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/175-landed-domain-reset/REPORT.md:3-4,21,28,37-43; PR #193 body lines 10, 26, 28",
+  "claim": "REPORT.md and the PR body describe the state before verifier round 3. REPORT.md says 're-verify and reviewer rounds pending', marks the real-abx row 'not rerun at rf2', lists the real-abx reruns as unproven ('the next verifier owns them') and the test lines as 'Needs a ruling', and has no r3-verifier gate section, although r3-verifier reran them (269 s/272 s vs main 143 s/139 s; V2 137 s vs main 1"
+ },
+ {
+  "n": 36,
+  "issue": "175-landed-domain-reset",
+  "folder": "r2-review",
+  "id": "RW3",
+  "severity": "nit",
+  "carried": false,
+  "location": "DESIGN-abx.md:210-214; DECISIONS.md:1246, 1348; evidence/issues/175-landed-domain-reset/REPORT.md:6",
+  "claim": "r1-review nits RV2 and RV3 are still open. The DESIGN bullet splits the reset rule around the start-status sentence. The first #175 DECISIONS heading states the superseded rule. The r3 ruling credits the CONTRACT.md row change to d0a573a, which does not touch abx/tests. REPORT.md's status line still says 'Pending: the re-check of RV1', which rvf1-verifier finished."
+ },
+ {
+  "n": 37,
+  "issue": "175-landed-domain-reset",
+  "folder": "r3-review",
+  "id": "RV5-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/175-landed-domain-reset/REPORT.md:3; PR #193 body, Verification",
+  "claim": "REPORT.md's status line is 'Status at 7683f3f (coder wave c2 ...)' and ends 'Next: the narrowed re-verify ..., and one reviewer round'; the report cites no r4-verifier file. The PR body still says 'Needs the verifier's ruling: merge 8df2d85 kept the branch's Pacer.response row', which the r4 verifier has since ruled accepted (DECISIONS.md, 'Ruling: merge 8df2d85's Pacer.response row'). A cold read"
+ },
+ {
+  "n": 38,
+  "issue": "176-open-needs-scheme",
+  "folder": "r1-review",
+  "id": "RV3",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #245 body (Verification, 'The new tests are red before each fix and green after') and REPORT.md Proof row 5",
+  "claim": "Five of the nine tests in the tests commit pass on main: the 4 full-URL parse cases and test_open_on_another_site_does_not_wait_out_the_current_sites_hold. They are regression guards. The Done-when line 'open https://b.test/ with the tab on a held a.test does not wait' was already true on main, because domain_of('https://b.test/') is 'b.test'. The red runs prove the bare-host and hostless cases on"
+ },
+ {
+  "n": 39,
+  "issue": "178-snapshot-control-states",
+  "folder": "r1-review",
+  "id": "R3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/178-snapshot-control-states/REPORT.md:3-4; PR #249 body, Verification",
+  "claim": "REPORT.md still says 'Verifier round 2 and the reviewer round have not run yet' and has no r2-verifier section; the PR body cites only the rf1 integration run (136 PASS at 7201245), not r2's at 126e065 (134 PASS, 2 FAIL: the open flakes #209 and #149, which main fails too). Both are stale, not wrong, and the merge rule needs REPORT.md to prove the Done-when at the final head."
+ },
+ {
+  "n": 40,
+  "issue": "181-clipped-click-point",
+  "folder": "r3-review",
+  "id": "R3-N2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #258 body (Blast Radius); evidence/issues/181-clipped-click-point/REPORT.md (Status, Unproven)",
+  "claim": "The PR body says the merge's test lines and check 239's four changed lines 'need the verifier's ruling', and REPORT.md's Status (head 05a6d35) and Unproven sections say they 'need the c2 verifier's ruling'. The r4 verifier ruled both accepted in DECISIONS.md at dc801a45. A reader of the PR would think a ruling is still open."
+ },
+ {
+  "n": 41,
+  "issue": "183-mouse-path-viewport",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "DECISIONS.md #183 entry, choice (1); INTENT.md Out of scope ('statistics for any move that already fits ... unchanged')",
+  "claim": "Overstated. The text says a path that fits is the one main draws for that seed. In fact the convex-hull bound also flips paths whose curve stayed inside while a control point fell outside. Measured for the same seeds, branch vs main: uniform 1280x800 moves, 285 of 19785 fitting paths differ (1.4%); top-bar moves, 1531 of 14352 (10.7%); 3-px edge moves, 748 of 16069. All are flips at the same bow s"
+ },
+ {
+  "n": 42,
+  "issue": "184-skill-portable-path",
+  "folder": "r1-review",
+  "id": "RV2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/184-skill-portable-path/REPORT.md:22-24; PR #196 body Verification",
+  "claim": "REPORT.md and the PR body still list `uv tool install --editable <root>/abx` as not exercised, and REPORT.md's tables stop at r1-coder. The verifier ran the install into a scratch UV_TOOL_DIR and it passed (r1-verifier/verdict.json check 5, tool-install.txt)."
+ },
+ {
+  "n": 43,
+  "issue": "184-skill-portable-path",
+  "folder": "r2-review",
+  "id": "R2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/184-skill-portable-path/REPORT.md:5,17-20,23,29-42",
+  "claim": "REPORT.md describes the pre-fix head, not the PR. Line 5 gives the setup unquoted (`realpath <this skill's directory>/../..`, `<root>/abx`) while SKILL.md:18,23,25 now quote it; line 23 and table row 42 still say `uv tool install --editable` was not run, but rvf1-coder/space-path-after.txt and rvf1-verifier/fixed-head.txt ran it (exit 0 into a scratch UV_TOOL_DIR); the tables stop at r1-coder, so "
+ },
+ {
+  "n": 44,
+  "issue": "185-log-redaction-hang-tests",
+  "folder": "r1-review",
+  "id": "R2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/185-log-redaction-hang-tests/REPORT.md:31,49; PR #198 body, Verification",
+  "claim": "REPORT.md and the PR body still say the main-vs-branch run was not exercised. r1-verifier ran it and it passed (main 498, branch 500, new file on main's code 2 passed). The report understates the proof. It does not overstate it."
+ },
+ {
+  "n": 45,
+  "issue": "186-docs-drift",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/186-docs-drift/REPORT.md:24 and PR #200 body line 24 (Blast Radius)",
+  "claim": "Both still say the CONTRACT.md rows await the verifier's ruling. The ruling landed in 13c2341 (DECISIONS.md:1293, accepted). REPORT.md also has only the r1-coder table, not the r1-verifier one. A reader of the linked report sees an open test-change ruling that is closed."
+ },
+ {
+  "n": 46,
+  "issue": "187-frame-probe",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "REPORT.md 'What changed'; DECISIONS.md #187 'Found by the new coverage'; INTENT.md",
+  "claim": "'Main prints that wrong url= line in 541 of 904 saved t_abx transcripts' counts copies of the same transcript across worktrees. Recounted: 541 of 907 files, but 109 of 156 unique transcripts by content. The rate (60% vs 70%) supports the claim; the denominator is mostly duplicates."
+ },
+ {
+  "n": 47,
+  "issue": "188-upload-in-t-abx",
+  "folder": "r1-review",
+  "id": "RV3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/188-upload-in-t-abx/REPORT.md (Unproven / not exercised; Checks)",
+  "claim": "REPORT.md predates the r1-verifier round: it says the main-vs-branch regression run is left to the verifier and its table has only r1-coder rows. The run exists (r1-verifier/main-vs-branch.txt). For the orchestrator at report time, not a coder fix wave."
+ },
+ {
+  "n": 48,
+  "issue": "189-paced-wait-limit",
+  "folder": "r1-review",
+  "id": "RV1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/189-paced-wait-limit/REPORT.md:3-5",
+  "claim": "REPORT.md is stale at the PR head. Its status line still says the work is at verifier round 1 gate `fail`, `awaiting the round 2 re-verify`, and it has no r2-verifier gate section, although the r2 verifier evidence was committed in 52c1e85 with gate pass. The PR body links this file as the full evidence, so a cold reader is told the PR is failing."
+ },
+ {
+  "n": 49,
+  "issue": "189-paced-wait-limit",
+  "folder": "r2-review",
+  "id": "RR3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/189-paced-wait-limit/REPORT.md:127",
+  "claim": "REPORT.md has gate sections up to rvf1-coder; rvf1-verifier and this r2-review have none, and the status prose stops at rvf1. Whoever writes the final report must rerun report.py before the merge (merge rule 4)."
+ },
+ {
+  "n": 50,
+  "issue": "197-act-list-test",
+  "folder": "r1-verifier",
+  "id": "V4",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #367 body, Verification",
+  "claim": "The PR body links evidence/issues/197-act-list-test/REPORT.md, which does not exist at 2aae58b3 (only INTENT.md and r1-coder/). The merge rule needs it written before merge."
+ },
+ {
+  "n": 51,
+  "issue": "2-name-covering-dialog",
+  "folder": "r1-review",
+  "id": "RV1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/2-name-covering-dialog/REPORT.md:3 (and PR 41 body)",
+  "claim": "REPORT.md and the PR body are the abandoned loop-2 report: 'Outcome: abandoned', code head f47186e, the old describe_cover(nodes, hit) signature, F1 listed as a failing blocking row. None of it describes the loop-3 code (R0-R6, describe_cover(nodes, hit, target, *, spans, shown), name_cover, SEEN_JS/SPANS_JS) or its proof. Merge rule (4) needs a REPORT.md whose table proves the Done-when; shipped "
+ },
+ {
+  "n": 52,
+  "issue": "201-lone-orphan-tab",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/201-lone-orphan-tab/REPORT.md:30-44",
+  "claim": "REPORT.md was generated after the coder round only: its Evidence section has an r1-coder table and no r1-verifier (or r1-review) table, although r1-verifier/verdict.json holds the independent source-mutant proof. The PR body links this report as the full evidence."
+ },
+ {
+  "n": 53,
+  "issue": "209-key-window-prev-keyup",
+  "folder": "r1-review",
+  "id": "RV1-N3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/209-key-window-prev-keyup/REPORT.md:31-32,51; PR #390 body (Verification, last bullet)",
+  "claim": "REPORT.md and the PR body still say the changed t_abx.py line needs a verifier's ruling, and REPORT.md has no r1-verifier round. The ruling now exists (DECISIONS.md, 'Ruling: the #209 fix's changed line', r1 verifier, accepted)."
+ },
+ {
+  "n": 54,
+  "issue": "228-chip-type-drop",
+  "folder": "r1-review",
+  "id": "R1-228-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #419 body, ## Blast Radius; abx/abx/cli.py:746",
+  "claim": "The PR body says \"Everywhere else, the same calls as main.\" That is false. cli.py:746 asks CHIP_CARET_JS on every `type` (one DOM.resolveNode and one Runtime.callFunctionOn in the isolated world, after the chord and before the first key), including <input>, <textarea> and editors whose caret sits in editable text. Only the second read (cli.py:748) is limited to a caret in a chip. A user reading th"
+ },
+ {
+  "n": 55,
+  "issue": "228-chip-type-drop",
+  "folder": "r2-review",
+  "id": "R2-228-2",
+  "severity": "nit",
+  "carried": true,
+  "location": "evidence/issues/228-chip-type-drop/INTENT.md:5,22,24; evidence/issues/228-chip-type-drop/REPORT.md:82-127",
+  "claim": "Still open from V2-228-1. INTENT.md (last changed in a94c9a95) says a refusal sends no key and the page sees no key; since rf1 the keys go out first. REPORT.md's Gates section stops at rf1-coder and has no r2-verifier, r1-review, rvf1-coder or rvf1-verifier table, so its tables do not show the r2 verifier's regression run (68 runs per side) or the review rounds."
+ },
+ {
+  "n": 56,
+  "issue": "23-cite-chrome136-source",
+  "folder": "r1-verifier",
+  "id": "V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/23-cite-chrome136-source/r1-coder/grep-claim.txt (DECISIONS.md:11 line)",
+  "claim": "Coder's grep-claim.txt was captured before a final wording edit: it shows DECISIONS.md:11 as '...; never tested against the real default profile, by design].' but the committed line reads '...in the installed binary (evidence/...); never run against the real profile, by design].' The coder's raw file does not match the shipped text. The substantive claims (link present, stale tag gone) still hold "
+ },
+ {
+  "n": 57,
+  "issue": "233-prerender-frame-id",
+  "folder": "r1-review",
+  "id": "R233-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #337 body, ## Scope",
+  "claim": "The body says `abx/abx/page.py only (+19 -10)`. git diff --numstat origin/main...HEAD gives 20 added, 10 removed."
+ },
+ {
+  "n": 58,
+  "issue": "235-slow-page-not-hung",
+  "folder": "r1-review2",
+  "id": "RV2-235-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/235-slow-page-not-hung/REPORT.md:51 and :70; PR #333 body, Verification",
+  "claim": "REPORT.md and the PR body describe the c2 head, not this one. REPORT.md:70 still lists 'The c2 verifier must rule on the four renumbered check() lines' as open, and :51 reports integration 226 PASS 1 FAIL, while the r4 verifier ruled on the merge's five changed t_abx.py lines (DECISIONS.md #235 entry) and measured 227 PASS 0 FAIL at the same code (../r4-verifier/verdict.json). The PR body says 'Th"
+ },
+ {
+  "n": 59,
+  "issue": "235-slow-page-not-hung",
+  "folder": "r2-review",
+  "id": "R2-235-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/235-slow-page-not-hung/REPORT.md:44",
+  "claim": "REPORT.md is stale against the head. Its proof line says 'Integration at a9b7c62f', which is before fix wave b9757c43. The PR body already cites the b9757c43 run. Its Verdicts section (line 60) has only r1-coder, with no r1-verifier, r1-review, rvf1-coder or rvf1-verifier table. 'Open nits' (line 55) lists C235-1 and C235-2 but not V235-1 or R235-2."
+ },
+ {
+  "n": 60,
+  "issue": "270-unreported-checks",
+  "folder": "r1-review",
+  "id": "R4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/270-unreported-checks/REPORT.md (Checks section); PR #376 body, Verification",
+  "claim": "REPORT.md's checks tables stop at rf1-coder; the r2 verifier's merged-tree runs (Done-when 7 of 7 with 34 calls removed, unmodified merged tree 227 PASS / 0 FAIL, all 230 names) are committed (da482352) but not linked from REPORT.md or the PR body. The Done-when is already proven by the r1 rows, so this does not block the merge rule."
+ },
+ {
+  "n": 61,
+  "issue": "271-chrome-main-pid",
+  "folder": "r1-review",
+  "id": "R1-STALE-REPORT",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/271-chrome-main-pid/REPORT.md:3, :40-42, :57, :59; PR #381 body (Blast Radius, Verification)",
+  "claim": "REPORT.md and the PR body describe the state before the r1 verifier round. REPORT.md says 'Rounds so far: r1 coder', that the main-vs-branch run 'is left to the verifier', and that the t_abx.py line 'needs the r1 verifier's ruling'; the PR body repeats the last two. The verifier has since run main-vs-branch (r1-verifier/repro-main-vs-branch.txt, fail-tally.txt) and ruled the line accepted (DECISIO"
+ },
+ {
+  "n": 62,
+  "issue": "273-wait-text-whitespace",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #291 body `## Blast Radius`; DECISIONS.md #273 entry; REPORT.md `Decisions made without you`; r1-coder/verdict.json C1",
+  "claim": "The PR body says wait 'may now succeed where it used to time out, and never the other way'. DECISIONS.md says text copied from `abx text` 'must still match'. Both are false at b01f96ad (V1's three rows). Coder nit C1 describes only the direction where the branch fails to improve (snapshot copy of a U+0085/U+001C-1F page), not the direction where it regresses. If V1's fix lands the 'never the other"
+ },
+ {
+  "n": 63,
+  "issue": "273-wait-text-whitespace",
+  "folder": "r2-verifier",
+  "id": "R2-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #291 body, `## What changed` last bullet and `## Blast Radius`",
+  "claim": "The body says the test_frames.py change 'waits for the r2 verifier's ruling'; it is now ruled (accepted, DECISIONS.md). Blast Radius cites 33 waits; this round measured 48 with the same result (0 worse than main)."
+ },
+ {
+  "n": 64,
+  "issue": "273-wait-text-whitespace",
+  "folder": "r3-review",
+  "id": "RV3-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/273-wait-text-whitespace/REPORT.md:7,13,39,67; PR 291 body line 11",
+  "claim": "REPORT.md and the PR body still say the two test changes from loop 5 (d8783c10 in test_slow_page.py, the ALL_CHECKS[230] move in merge eca30258) wait for a verifier ruling, and REPORT.md's status line says it is waiting for the re-verify. The r4 verifier ruled both accepted in DECISIONS.md:2266 and :2276, and REPORT.md has no r4-verifier section in its checks table. A gatekeeper or user reading RE"
+ },
+ {
+  "n": 65,
+  "issue": "274-required-invalid-states",
+  "folder": "r1-review",
+  "id": "RV3",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/274-required-invalid-states/REPORT.md:9,37,85; PR #292 body line 9",
+  "claim": "REPORT.md and the PR body still say the CONTRACT.md:50 change awaits the next verifier's ruling, but r2-verifier ruled it (DECISIONS.md:2235). REPORT.md has no r2-verifier table (headings stop at rf1-coder), so the report the merge rule reads omits the round that ruled the test change and ran the latest main-vs-branch run."
+ },
+ {
+  "n": 66,
+  "issue": "274-required-invalid-states",
+  "folder": "r1-verifier",
+  "id": "V1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "DESIGN-abx.md:110-111; abx/tests/test_snapshot.py test_required_and_invalid_fields_are_marked (Notes node); PR #292 Tradeoffs; REPORT.md What changed",
+  "claim": "The claim that Chrome's \"spelling\" and \"grammar\" stay silent is false in real Chrome. Chrome 158 reports aria-invalid=spelling as invalid \"true\", so the branch prints `- textbox \"Notes\" = \"teh\" (invalid)`. The unit test's `invalid: \"spelling\"` node is a shape Chrome does not send, so it passes without testing real behaviour. The cost is small, because aria-invalid=spelling is rare, but DESIGN-abx."
+ },
+ {
+  "n": 67,
+  "issue": "276-challenge-status-backoff",
+  "folder": "r1-review",
+  "id": "R1-N2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #297 body lines 7 and 25",
+  "claim": "The body says `check_status` never raises (Tab.read raises a timeout on a hung page, page.py:487-489; the verifier noted the same) and lists 'check 178 on main (left to the verifier)' as not exercised, though the verifier ran it and it fails on main (../r1-verifier/integration-main.txt:146)."
+ },
+ {
+  "n": 68,
+  "issue": "276-challenge-status-backoff",
+  "folder": "r1-verifier",
+  "id": "V1-N1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/276-challenge-status-backoff/REPORT.md 'What changed' bullet 1; PR #297 body",
+  "claim": "'check_status never raises' is not exact: it calls Tab.read and Tab.location, and Tab.read raises a timeout when the page does not answer (abx/abx/page.py:487-489). The outcome is unchanged from main, because check_challenge's own read would raise the same timeout first on main, giving the same exit-3 `page not responding`; only the wording is off."
+ },
+ {
+  "n": 69,
+  "issue": "277-disabled-click-refuse",
+  "folder": "r1-review",
+  "id": "R2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/277-disabled-click-refuse/REPORT.md:34-35; PR #299 body lines 13 and 25",
+  "claim": "REPORT.md and the PR body still say the main-vs-branch regression run is left to the verifier and that upload on a disabled file input was read from the code, not run. r1-verifier ran both: repro-compare.txt row 11 (upload: main presses and fails `no file chooser opened`, branch refuses `not clickable (disabled)` with no page event) and rows 1-14 (main does better on no row). REPORT.md's checks ta"
+ },
+ {
+  "n": 70,
+  "issue": "278-presentational-iframe",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/278-presentational-iframe/REPORT.md:34, REPORT.md:64; PR #300 body, Verification bullets 4-5",
+  "claim": "REPORT.md and the PR body predate the verifier round. Both still say the full t_abx.py on main is left to the verifier, the checks table has only the r1-coder rows (main-vs-branch regression is not-exercised there), and the PR quotes the coder's 184/183 PASS with #209 flakes. The verifier has since run it: main 181 PASS / 0 FAIL vs branch 185 PASS / 0 FAIL, no regression (r1-verifier/main-vs-branc"
+ },
+ {
+  "n": 71,
+  "issue": "280-block-title-match",
+  "folder": "r1-review",
+  "id": "R1-N1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/280-block-title-match/REPORT.md:3, REPORT.md:47; PR #304 body Verification bullet 'Test changes'",
+  "claim": "REPORT.md and the PR body still describe the state before the r2 verifier: REPORT.md:3 says 'Re-verify, reviewer and gatekeeper to follow', REPORT.md:47 and the PR body say the fix-wave CONTRACT.md:51 change 'awaits' the r2 verifier's ruling, and the checks table has no r2-verifier section. DECISIONS.md already holds that ruling and r2-verifier/gate.txt is pass, so a reader of the report sees an o"
+ },
+ {
+  "n": 72,
+  "issue": "282-ref-document-binding",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/282-ref-document-binding/r1-coder/mutants.py mutant 1, REPORT.md proof table",
+  "claim": "Mutant 1 is labelled \"check_ref compares the URL again (main's rule)\", but the branch's snapshot no longer saves `url`, so the mutant compares None with the live URL and refuses every page ref; it is not main's rule (the page-case tests pass under it). Main's rule failing those tests is shown by red.txt and r1-verifier/changed-tests-on-main.txt, so the proof holds; only the label overstates."
+ },
+ {
+  "n": 73,
+  "issue": "283-date-field-type",
+  "folder": "r1-review",
+  "id": "R5",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/283-date-field-type/REPORT.md",
+  "claim": "REPORT.md's checks section stops at rf1-coder: the r2 verifier round (gate pass, V1 fixed, the test-line ruling in DECISIONS.md) is not in it, and the PR body links it as the checks table."
+ },
+ {
+  "n": 74,
+  "issue": "283-date-field-type",
+  "folder": "r2-review",
+  "id": "R2-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/283-date-field-type/REPORT.md:15-17",
+  "claim": "r1 review R5 still open and now also inaccurate: REPORT.md stops at rf1-coder (no r2-verifier, r1-review, rvf1 rounds or the SKILL covered-by recipe), and says `Every test change since 1cdfdd9a adds lines only` while b18d4c88 changed two lines (ruled in DECISIONS.md). The Done-when table itself still holds."
+ },
+ {
+  "n": 75,
+  "issue": "285-cached-entry-pacing",
+  "folder": "r1-review",
+  "id": "RV285-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #317 body, ## Tradeoffs, line '**To rule (rf1 verifier):** in 5cdb075c ...'",
+  "claim": "Stale: the 5cdb075c test lines are already ruled accepted by the r2 verifier (DECISIONS.md:2562). A reader of the PR body is told a test change is still unruled, which under Severity (e) would read as blocking."
+ },
+ {
+  "n": 76,
+  "issue": "286-contenteditable-textbox",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "abx/abx/page.py:275-279 (_editing_host); DECISIONS.md '#286' entry ('the pair picks exactly one node per editor'); DESIGN-abx.md:118-120 ('what is inside it is editable only'); REPORT.md 'What changed'",
+  "claim": "editable+focusable is not only the editing host: a focusable element inside an editor (`<div contenteditable><div tabindex=0>tab child</div></div>`, e.g. a mention chip or widget with tabindex) is editable and focusable too, so the snapshot prints a second, nested `textbox \"\" [e65]` with no value under the host, and its text again as a StaticText line. The coder's ax-editable-nodes.txt had no such"
+ },
+ {
+  "n": 77,
+  "issue": "287-wheel-under-pointer",
+  "folder": "r2-review",
+  "id": "R287-R2-4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/287-wheel-under-pointer/REPORT.md (no rvf1-verifier section); PR #322 body, Verification ('Integration at 9625e1e4: 205 PASS, 1 FAIL')",
+  "claim": "REPORT.md's checks tables stop at rvf1-coder, and the PR body cites rvf1-coder's run with the #209 flake rather than the rvf1 verifier's run at ef3c9f79 (206 PASS, 0 FAIL, 5 not exercised). The Done-when is still proven by the rows present."
+ },
+ {
+  "n": 78,
+  "issue": "288-scroll-keep-pointer",
+  "folder": "r2-review",
+  "id": "R2-288-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #325 body, Verification (lines 27-28, 31 of pr-body.txt)",
+  "claim": "The PR body links REPORT.md at d60740b6, which predates the review fix wave (bbd5824a, the SKILL.md iframe exception) and REPORT.md's rvf1 rows, and its Verification cites unit and integration at 860ad92a with no line for the review round. A reader following the link sees a report that does not mention R288-1. No behaviour is affected."
+ },
+ {
+  "n": 79,
+  "issue": "289-crashed-tab-open",
+  "folder": "r1-review",
+  "id": "R289-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/289-crashed-tab-open/REPORT.md:40, REPORT.md:42, REPORT.md:54; PR #328 body '## Tradeoffs' last bullet; DECISIONS.md:2916",
+  "claim": "REPORT.md and the PR body are stale against the round they now describe. REPORT.md:40 and the PR body say check 213 'awaits the r1 verifier's ruling'; the ruling exists (DECISIONS.md 'Ruling: #289 test lines changed after the tests commit', Accepted). REPORT.md:42 says a SIGKILL of the renderer was not run; r1-verifier ran it (P4) and it passed. 'Checks by round' has only r1-coder (REPORT.md:54), "
+ },
+ {
+  "n": 80,
+  "issue": "289-crashed-tab-open",
+  "folder": "r1-verifier",
+  "id": "V289-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/289-crashed-tab-open/REPORT.md, 'Unproven or not exercised'",
+  "claim": "REPORT.md lists 'A SIGKILL of the renderer process was not run' as unproven. r1-verifier ran it: every renderer pid of a headed throwaway Chrome SIGKILLed, then snapshot says the tab crashed and open loads the URL (P4). The REPORT should move it to the proof table."
+ },
+ {
+  "n": 81,
+  "issue": "289-crashed-tab-open",
+  "folder": "r2-review",
+  "id": "R2-289-4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/289-crashed-tab-open/REPORT.md, 'Unproven or not exercised'",
+  "claim": "Every measurement that tells a crash from a dialog-held page (spike_shot.txt normal and minimized windows, r1-verifier P3 background tab, checks 211-213) ran with the screen locked (screen-state-spike.txt and r1-verifier/screen-state.txt: com.apple.loginwindow). A visible window on an unlocked screen was never measured. The safe direction holds unless Chrome refuses (CDPError) rather than stalls a"
+ },
+ {
+  "n": 82,
+  "issue": "29-readme-schedule-local-chrome",
+  "folder": "r2-review",
+  "id": "R2-N3",
+  "severity": "nit",
+  "carried": false,
+  "location": "DECISIONS.md:209-216; PR #87 body",
+  "claim": "The DECISIONS.md #29 entry and the PR body still describe only round 1 (cite r1-coder, '191 passed'); the fix wave's recommendation to pre-allow abx with --allowedTools for headless runs is not recorded, and REPORT.md does not exist yet (merge rule 4)."
+ },
+ {
+  "n": 83,
+  "issue": "29-readme-schedule-local-chrome",
+  "folder": "review2",
+  "id": "RV2-N2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #87 body",
+  "claim": "PR body is stale: cites only r1-coder evidence and '191 passed' (rebased branch has 241), and no REPORT.md exists in the evidence folder yet; merge rule (4) needs REPORT.md pasted into the PR."
+ },
+ {
+  "n": 84,
+  "issue": "290-download-report",
+  "folder": "r1-review",
+  "id": "R290-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "DECISIONS.md:2948 and :2958; TELLS.md:40 (B15); PR body Tradeoffs",
+  "claim": "Both events the feature reads, Page.downloadWillBegin and Page.downloadProgress, are marked deprecated=True in Chrome 158's own protocol (the coder's spike printed it), and nothing in the change says so. The record covers only isDownload being experimental and says that if Chrome drops it `open` fails as on main. When Chrome drops the two Page events, the click falls back to main's bare `ok`, and "
+ },
+ {
+  "n": 85,
+  "issue": "290-download-report",
+  "folder": "r2-review",
+  "id": "R2-290-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/290-download-report/REPORT.md:37-39",
+  "claim": "The generated Checks section covers only r1-coder. The r1-verifier (integration rerun, main-vs-branch paths, mutations, test-change ruling), r1-review, rvf1 and this round's gates are not in it, though REPORT.md's prose cites them. A cold reader of REPORT.md sees one round's table."
+ },
+ {
+  "n": 86,
+  "issue": "290-download-report",
+  "folder": "rvf1-verifier",
+  "id": "RVF1-V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #329 body Tradeoffs and Verification; DECISIONS.md #290 deprecation bullet",
+  "claim": "'t_abx.py checks 214/215' are 0-based indexes into ALL_CHECKS (1-based 215/216; the 173rd/174th PASS lines in integration.txt). A reader counting checks lands on the wrong ones. Not caused by this wave alone: the Verification section used the numbers before it."
+ },
+ {
+  "n": 87,
+  "issue": "3-snapshot-modal-first",
+  "folder": "r1-review2",
+  "id": "RV-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/3-snapshot-modal-first/REPORT.md:5-67",
+  "claim": "REPORT.md describes the superseded old-branch code, not this diff: it says the PR is a draft blocked by R3-1, that the moved block is cut to max_chars // 2 by a new `_cap` helper, cites 'Unit suite, 121 passed (HEAD 799358d)', a failing half-cap row, and 'No new CDP method ... (for example DOM.getBoxModel)'. The code at HEAD has no half-cap and no _cap (grep exit 1), the suite is 293, and the snap"
+ },
+ {
+  "n": 88,
+  "issue": "3-snapshot-modal-first",
+  "folder": "r2-review",
+  "id": "R4",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #37 body (What changed / Evidence / Unproven)",
+  "claim": "The PR description is stale: it says rendered dialog/alertdialog nodes are moved first (now only AX-modal ones are), cites 117 passed (now 120), only r1-coder evidence, and lists showModal() as unproven although rf1-verifier/e2e.txt (native.html) proves it."
+ },
+ {
+  "n": 89,
+  "issue": "301-frame-owner-roles",
+  "folder": "r1-review",
+  "id": "RV3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/301-frame-owner-roles/REPORT.md:77",
+  "claim": "REPORT.md is stale: its 'Unproven' list still says a full t_abx.py run on main is 'left to the verifier', and it has no r3-verifier section. The PR body is 41 lines, one over the 40-line limit."
+ },
+ {
+  "n": 90,
+  "issue": "301-frame-owner-roles",
+  "folder": "r2-review",
+  "id": "R2-2",
+  "severity": "nit",
+  "carried": true,
+  "location": "evidence/issues/301-frame-owner-roles/REPORT.md:84",
+  "claim": "Carried over in part from r1 nit RV3. The PR body is now 39 lines, so that half is fixed. REPORT.md's 'Unproven or not exercised' list still says a full t_abx.py run on main 'is left to the verifier', while the r3 verifier ran the Done-when reproduction on main (r3-verifier/proof-main.txt) and the rvf1 verifier ran the PDF check against main's code (rvf1-verifier/pdf-check-trimmed-main.txt). The c"
+ },
+ {
+  "n": 91,
+  "issue": "307-harness-loopback-no-proxy",
+  "folder": "r1-review",
+  "id": "RV2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/307-harness-loopback-no-proxy/REPORT.md:37, :52-96",
+  "claim": "REPORT.md is stale. Line 37 says the integration run was not repeated after the source-level case, but the r2 verifier ran it 4 more times behind a refusing proxy. The Gates section has no r2-verifier block, and the PR body links REPORT.md at f6b06369."
+ },
+ {
+  "n": 92,
+  "issue": "307-harness-loopback-no-proxy",
+  "folder": "r2-review",
+  "id": "R2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/307-harness-loopback-no-proxy/REPORT.md:16-18, :30, :37, :52-96",
+  "claim": "REPORT.md was last written at f6b06369 and now states things that are no longer true at the head. Lines 16-18 call #232 'another open PR' whose calls 'the case fails on'; #232 merged as ee5afb3d, the branch merged it in 1f337dd9 and swapped its two calls in 24fd4204, and the report says none of this. Line 30 gives 881 passed; the head gives 910. Line 37 says the integration run was not repeated af"
+ },
+ {
+  "n": 93,
+  "issue": "307-harness-loopback-no-proxy",
+  "folder": "r2-review",
+  "id": "R2-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #386 body, Tradeoffs bullet 3 (pr-body.txt:21) and Verification link (pr-body.txt:27)",
+  "claim": "The bullet still says the 3 swapped t_abx.py lines 'need the next verifier's ruling'; the rvf1 verifier ruled them accepted in DECISIONS.md (rvf1-verifier finding RVF1-V1, not yet applied). The REPORT.md link is pinned to f6b06369."
+ },
+ {
+  "n": 94,
+  "issue": "307-harness-loopback-no-proxy",
+  "folder": "rvf1-verifier",
+  "id": "RVF1-V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #386 body, Tradeoffs, third bullet",
+  "claim": "The bullet says the 3 swapped lines 'need the next verifier's ruling'. This round ruled them accepted in DECISIONS.md, so the bullet is stale once this evidence lands."
+ },
+ {
+  "n": 95,
+  "issue": "309-ref-check-after-wait",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/309-ref-check-after-wait/REPORT.md:56; PR #422 body line 36 (pr-body.txt)",
+  "claim": "REPORT.md says 'The frame case has unit tests only. No real-Chrome run covers it.' and the PR body lists 'the frame case in a real Chrome' as not covered. The verifier has since run it (frames.html, type into the cross-site frame, frame moved to b.localhost during the wait): the branch refused with 'stale ref, run snapshot' 3 of 3, and main also refused 3 of 3 ('not clickable (not an element)' onc"
+ },
+ {
+  "n": 96,
+  "issue": "309-ref-check-after-wait",
+  "folder": "r2-review",
+  "id": "R2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/309-ref-check-after-wait/REPORT.md:54-55; PR #422 body, Verification 'Not covered' line; abx/abx/cli.py:850-851; abx/tests/test_stale_ref.py:196",
+  "claim": "REPORT.md's Unproven item says only frame refs of `select` and `upload` lack a unit test and that they 'reach the same `check_ref` call in `act` as `type`'. Both parts are off. ACTS (test_stale_ref.py:196) is click, hover and type, so page refs of `select` and `upload` have no unit test either, and the report and PR body do not say so. An `upload` on an out-of-process frame ref never reaches `act`"
+ },
+ {
+  "n": 97,
+  "issue": "336-newtab-about-blank",
+  "folder": "r1-review",
+  "id": "RV4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/336-newtab-about-blank/REPORT.md (Checks section); PR #414 body, Verification",
+  "claim": "REPORT.md's checks tables and the PR's `Gates:` line stop at rf1-coder; the r2 verifier round (gate pass, nits R2-1 and V3, the test_slow_page.py ruling) and this review are missing."
+ },
+ {
+  "n": 98,
+  "issue": "345-type-settle",
+  "folder": "r1-review",
+  "id": "R345-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/345-type-settle/REPORT.md:52",
+  "claim": "'Comment Sicko done by hand' is a pstack-internal agent name that a cold reader of REPORT.md cannot decode. The coder's nit C345-2 means the no-comments pass was applied by hand because no subagent tool was available."
+ },
+ {
+  "n": 99,
+  "issue": "345-type-settle",
+  "folder": "r1-review",
+  "id": "R345-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/345-type-settle/INTENT.md:11",
+  "claim": "INTENT.md cites `r1-coder/prototype-default.txt`. The file is at `r1-coder/measure/prototype-default.txt`, as DECISIONS.md and REPORT.md cite it."
+ },
+ {
+  "n": 100,
+  "issue": "345-type-settle",
+  "folder": "r2-review",
+  "id": "R2-345-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/345-type-settle/REPORT.md:50-75; PR #369 body lines 9 and 24",
+  "claim": "REPORT.md and the PR body describe round 1 only. REPORT.md's checks table has the r1-coder section alone (report.py now yields r1-verifier, r1-review, rvf1-coder and rvf1-verifier too), its only unit row says 771 passed, and 'Nothing deferred' at :52 lists three r1-coder nits while V345-1, V345-2, R345-2 and R345-3 are open and unlisted. The PR body says 'two tests in abx/tests/test_type.py' and '"
+ },
+ {
+  "n": 101,
+  "issue": "346-range-thumb-click",
+  "folder": "r1-review",
+  "id": "R346-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/346-range-thumb-click/REPORT.md:3; PR #373 body, Verification",
+  "claim": "REPORT.md still says 'waiting for the round 2 verifier' and has no r2-verifier table. The PR body quotes the fix-wave integration run (219 PASS, 1 FAIL), while the r2 verifier's run at 9f1b76a5 gave 220 PASS, 0 FAIL (r2-verifier/integration.txt). Regenerate both at the final head."
+ },
+ {
+  "n": 102,
+  "issue": "346-range-thumb-click",
+  "folder": "r2-review",
+  "id": "R2-346-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/346-range-thumb-click/REPORT.md:3, :65-66; PR #373 body lines 11, 20, 24-25",
+  "claim": "REPORT.md and the PR body stop at fix wave 1. REPORT.md line 3 still says it waits for the round 2 verifier and the reviewer, quotes 820 unit tests and 219 PASS / 1 FAIL, and has no table for r2-verifier, r1-review, rvf1-coder or rvf1-verifier (0 mentions). The PR body cites only test commits 37b7043c and c0d1d2fc (not d568f582 or test_type.py), reports 820 passed and 219 PASS / 1 FAIL where HEAD "
+ },
+ {
+  "n": 103,
+  "issue": "348-wait-gone-url",
+  "folder": "r1-review",
+  "id": "RV-5",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/348-wait-gone-url/REPORT.md (missing)",
+  "claim": "REPORT.md does not exist yet, and the PR body's Verification links it. Merge rule (4) needs it."
+ },
+ {
+  "n": 104,
+  "issue": "348-wait-gone-url",
+  "folder": "r2-review",
+  "id": "R2-N2",
+  "severity": "nit",
+  "carried": false,
+  "location": "abx/abx/cli.py:160-161, 688-691, 705-706; evidence/issues/348-wait-gone-url/REPORT.md",
+  "claim": "r1 nits RV-2 (raw value in double quotes in the --gone/--url timeout lines), RV-3 (`has` built from json.dumps(None) under --url; `want = gone is None` true for --url by accident of absence), RV-4 (SUPPRESS rationale in cmd_wait's docstring, not at the parser) are unchanged at HEAD. RV-5: REPORT.md does not exist yet, which merge rule (4) needs; RVF1V-N2 asks it to state the --url proof against th"
+ },
+ {
+  "n": 105,
+  "issue": "349-wait-state",
+  "folder": "r1-review",
+  "id": "R5",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #446 body",
+  "claim": "The PR body is 41 lines with the attribution footer; the bar is at most 40."
+ },
+ {
+  "n": 106,
+  "issue": "350-tabs-list",
+  "folder": "r1-review",
+  "id": "RV350-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/350-tabs-list/REPORT.md:3",
+  "claim": "REPORT.md still says \"State after the r1 coder ... verifier and reviewer rounds still to run\" and its checks table has only the r1-coder rows. The r1 verifier, the rf1 docs fix (V350-1) and the r2 verifier run (223 PASS, 0 FAIL at 32344542) are cited only in the PR body. Its r1-coder rows already prove the Done-when, so merge rule (4) holds; the report is just behind."
+ },
+ {
+  "n": 107,
+  "issue": "350-tabs-list",
+  "folder": "r1-verifier",
+  "id": "V350-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "DESIGN-abx.md:146-147 (`abx tabs` entry); DECISIONS.md #350 entry, Coder's choices (e); evidence/issues/350-tabs-list/INTENT.md Goal",
+  "claim": "The docs say a closed tab in the middle of the chain cuts it: DESIGN says the chain ends 'below [the agent's window] when a tab in between was closed', DECISIONS (e) says 'the tabs above it are not listed, and back cannot reach them either'. In real Chrome this is false. Once an opener closes, Chrome reports the nearest open ancestor as openerId. With tabs2.html closed, `abx tabs` in tabs3.html li"
+ },
+ {
+  "n": 108,
+  "issue": "351-forward",
+  "folder": "r1-verifier",
+  "id": "V351-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "skills/browser/SKILL.md:371, evidence/issues/351-forward/REPORT.md (What changed), abx/tests/test_forward.py:121",
+  "claim": "`forward` at the newest entry is documented as sending nothing, but in a real Chrome it takes abx's usual error screenshot: after Page.getNavigationHistory it sends Page.createIsolatedWorld, Runtime.evaluate, Page.getLayoutMetrics and Page.captureScreenshot, and prints a `screenshot:` line. Nothing reaches the site (no GET, no input, no navigation), and `back`'s `no previous page` error does the s"
+ },
+ {
+  "n": 109,
+  "issue": "353-table-sort-state",
+  "folder": "r1-review",
+  "id": "R353-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #440 body, What changed, third bullet",
+  "claim": "\"a sorted table inside a form with a control named `parentNode` used to hang the tab\" reads as a hang on main. The hang existed only at this branch's first commit (r1-verifier V353-1); main never ran SORTED_JS. A reader of the merged PR may look for a main bug that is not there."
+ },
+ {
+  "n": 110,
+  "issue": "354-grid-row-range",
+  "folder": "r1-review",
+  "id": "R354-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #444 body, What changed, line 10",
+  "claim": "The PR body says `test_snapshot.py` gains 10 tests on a real Chrome 159 capture. The branch adds 11 test functions (the rf1 fix wave added the nested-grid test), and three of them build their own trees instead of using the capture. A reader checking the count against the diff finds it wrong."
+ },
+ {
+  "n": 111,
+  "issue": "356-autocomplete-journey",
+  "folder": "r2-review",
+  "id": "R2-356-1",
+  "severity": "nit",
+  "carried": true,
+  "location": "evidence/issues/356-autocomplete-journey/REPORT.md:117; PR #418 body line 22 (Blast Radius); REPORT.md:134-230 (Checks)",
+  "claim": "Confirms the verifier's RVF1-N1 at e19ae727: REPORT.md's unproven list and the PR body still say the merge's four changed test lines wait for a ruling, which DECISIONS.md line 4584 now gives. REPORT.md's Checks section also has no table for the rvf1-verifier round, so the latest verifier gate is missing from the report."
+ },
+ {
+  "n": 112,
+  "issue": "356-autocomplete-journey",
+  "folder": "rvf1-verifier",
+  "id": "RVF1-N1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/356-autocomplete-journey/REPORT.md:117; PR #418 body, Blast Radius",
+  "claim": "REPORT.md's unproven list and the PR body's Blast Radius still say the merge's four changed index lines await the next verifier's ruling in DECISIONS.md. This round rules them accepted, so both sentences are stale."
+ },
+ {
+  "n": 113,
+  "issue": "357-slider-journey",
+  "folder": "r1-review",
+  "id": "R357-4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/357-slider-journey/r1-coder/it/transcript.txt, r1-verifier/it/transcript.txt",
+  "claim": "The two integration transcripts are committed uncompressed, 22,836 lines each, about 45,700 of the PR's 70,559 added lines; #356's evidence commits transcript.txt.gz. No REPORT.md or verdict.json cites the transcripts by path."
+ },
+ {
+  "n": 114,
+  "issue": "357-slider-journey",
+  "folder": "r1-verifier",
+  "id": "V357-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/357-slider-journey/REPORT.md, Proof, 'Other keys'",
+  "claim": "REPORT.md says End, PageDown, ArrowLeft and ArrowRight each move the value on all three sliders, citing spike.txt and spike2.txt. spike.txt ran on a draft fixture before the fixture commit (thumb ids dmin/dmax in its probe keys, page at scrollY 0; file time 13:45, commit 8b309e17 at 13:54), and neither spike presses ArrowRight on Maximum distance. The behaviour holds on the committed fixture: the "
+ },
+ {
+  "n": 115,
+  "issue": "358-popup-calendar",
+  "folder": "r2-review",
+  "id": "R2-358-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/358-popup-calendar/REPORT.md:3, :21 and the checks section from :70; PR #403 body, What changed (SKILL.md bullet) and Verification links pinned to d4c01ae7",
+  "claim": "REPORT.md still reads 'Written by the round 1 coder at 2365307d' and has a checks table for r1-coder only: no r1-verifier, r1-review, rvf1-coder, rvf1-verifier or r2-review rows. Its SKILL.md bullet and the PR body's describe the recipe as it stood before the fix wave, which added the gridcell-and-button pair and the `(disabled)`-on-the-button-line sentences. The Done-when proof in the table still"
+ },
+ {
+  "n": 116,
+  "issue": "359-shop-journey",
+  "folder": "r1-review",
+  "id": "RV2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/359-shop-journey/REPORT.md:3, :58-60, :96; PR #410 body (Tradeoffs bullet 1, Verification last bullet)",
+  "claim": "REPORT.md and the PR body still say the --clear test line needs or awaits a verifier's ruling, but DECISIONS.md holds the r2 verifier's ruling (accepted, commit f09b9931). REPORT.md line 3 calls 72bf2f98 origin/main, which is now b9638e64. REPORT.md has no r2-verifier section, so its checks table omits the r2 runs (4 full runs at 183fcb43, two with the #34 FAIL that main shares, R2-N1). A reader o"
+ },
+ {
+  "n": 117,
+  "issue": "359-shop-journey",
+  "folder": "r2-review",
+  "id": "RV2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/359-shop-journey/REPORT.md:60-65 and :70-74; PR #410 body lines 15, 25 and 30",
+  "claim": "REPORT.md and the PR body still say the merge commit's four changed index lines in check_shop need or await a verifier's ruling. The rvf1 verifier ruled them accepted in DECISIONS.md (commit 2b7fe72b). Both also give the coder's run at ea00e946 (261 PASS, 1 FAIL) as the latest full run, while the rvf1 verifier's run at cebdee91 gives 262 PASS, 0 FAIL, and REPORT.md has no rvf1-verifier table. A ga"
+ },
+ {
+  "n": 118,
+  "issue": "359-shop-journey",
+  "folder": "rvf1-verifier",
+  "id": "RVF1-N1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/359-shop-journey/REPORT.md lines 70-73 and 'Decisions made without you'; PR #410 body Tradeoffs and Verification",
+  "claim": "REPORT.md and the PR body say the merge's four index lines await a verifier's ruling. This round rules them accepted in DECISIONS.md, so that text is now stale; REPORT.md also has no rvf1-verifier table yet."
+ },
+ {
+  "n": 119,
+  "issue": "360-press-chords",
+  "folder": "r1-coder",
+  "id": "C360-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/360-press-chords/REPORT.md",
+  "claim": "The Write tool refused REPORT.md ('Subagents should return findings as text, not write report files'). It was written with a shell redirect, as devel-workflow SKILL.md says to when the file-writing tool refuses."
+ },
+ {
+  "n": 120,
+  "issue": "360-press-chords",
+  "folder": "r2-review",
+  "id": "RR2-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/360-press-chords/REPORT.md:27",
+  "claim": "REPORT.md says test_human.py gets 68 test cases; the fix waves brought it to 80 (the PR body says 80). Its checks table also stops at rvf1-coder; the rvf1-verifier and this round are not in it yet."
+ },
+ {
+  "n": 121,
+  "issue": "361-compare-tabs-journey",
+  "folder": "r2-review",
+  "id": "N1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/361-compare-tabs-journey/REPORT.md:60; PR #428 body, Verification",
+  "claim": "REPORT.md still says the R1 test change waits for a ruling ('The verifier of the next round rules them in DECISIONS.md'), its checks tables stop at rvf1-coder (no rvf1-verifier or r2-review section), and its 'Decisions made without you' leaves out the 1 s pause that DECISIONS.md and the PR body record. The PR body says the same in the future tense ('the verifier rules them'). The ruling is in DECI"
+ },
+ {
+  "n": 122,
+  "issue": "362-wizard-journey",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #405 body, Blast Radius",
+  "claim": "The PR says the run gains 38 abx commands; check_wizard issues 40 (16 per journey run x 2, snapshot and Submit, 6 for the taken email). The coder's own transcript holds 40 commands from the wiz0 open to the last wiztaken snapshot, 80.0 s of command time and 81.6 s wall, so the 80 s figure holds."
+ },
+ {
+  "n": 123,
+  "issue": "362-wizard-journey",
+  "folder": "r2-review",
+  "id": "R2-6",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/362-wizard-journey/REPORT.md:170",
+  "claim": "REPORT.md's checks-by-round tables end at rvf1-coder; the rvf1-verifier round, whose integration run is the latest at the code head, is missing."
+ },
+ {
+  "n": 124,
+  "issue": "363-settings-saved-message",
+  "folder": "r1-review",
+  "id": "R363-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/363-settings-saved-message/REPORT.md:48; PR #399 body, Verification bullets 3 and 4",
+  "claim": "The prose lags the r2 round. REPORT.md:48 still says the two renumbered test lines wait \"for the next verifier to rule\" (r2-verifier ruled them accepted in DECISIONS.md), and REPORT.md has no r2-verifier gate table; this is V363-4, still open at 64035b6f. The PR body's Verification likewise cites only rf1-coder/tests-untouched.txt for the renumbering, and cites r1-verifier/proof-branch.txt for \"0."
+ },
+ {
+  "n": 125,
+  "issue": "363-settings-saved-message",
+  "folder": "r1-verifier",
+  "id": "V363-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/363-settings-saved-message/REPORT.md (Proof, \"The message goes away\"); r1-coder/fixture-timing.txt",
+  "claim": "fixture-timing.txt was recorded at 10:16 on the ::after draft of the fixture, not the committed one: its click on 'Security alerts' exits 1 with the #124 TypeError, which only the ::after draft produces. The REPORT cites it as proof for the committed fixture without saying so. The 3 s timer code is the same in both drafts, and proof-branch.txt now shows the message going away on the committed fixt"
+ },
+ {
+  "n": 126,
+  "issue": "363-settings-saved-message",
+  "folder": "r1-verifier",
+  "id": "V363-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "stealth-check/t_abx.py check_settings (ALL_CHECKS[233], `wait` < 1 s); REPORT.md Proof",
+  "claim": "Explaining the number: `wait --text \"Saved\"` returns in 0.11-0.15 s because \"Saved\" is already on the page when `click` Save returns (that click takes 2.17-2.35 s, its settle outlasting the page's 400 ms request), so the first read finds it. The 1 s bound measures uv start-up plus one read; check 233 never exercises wait's polling. The margin an agent has is what remains of the 3 s message after t"
+ },
+ {
+  "n": 127,
+  "issue": "363-settings-saved-message",
+  "folder": "r2-verifier",
+  "id": "V363-4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/363-settings-saved-message/REPORT.md (Proof, last bullet: \"for the next verifier to rule\")",
+  "claim": "REPORT.md still says the two renumbered test lines await a ruling; this round ruled them accepted in DECISIONS.md."
+ },
+ {
+  "n": 128,
+  "issue": "364-pdf-viewer-spike",
+  "folder": "r1-review",
+  "id": "R1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/364-pdf-viewer-spike/REPORT.md:85, REPORT.md:91-103; PR #394 body, Verification section",
+  "claim": "REPORT.md and the PR body say the integration run and the main-vs-branch run are not-exercised, but the r1 verifier ran both and both passed. REPORT.md also omits the verifier's extra path (abx open straight to doc.pdf and doc.pdf#page=2 gives the same result). A reader of the report or the PR is told two checks are missing that exist."
+ },
+ {
+  "n": 129,
+  "issue": "364-pdf-viewer-spike",
+  "folder": "r2-review",
+  "id": "R2-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/364-pdf-viewer-spike/REPORT.md:5, DECISIONS.md:3951",
+  "claim": "Both say 'The text sits in a third frame' as a measured fact, but the spike never read that frame (REPORT.md:7 says so). The frame's URL is doc.pdf and its owner is an <embed type=application/x-google-chrome-pdf>, so the claim is a sound inference, not a measurement. A reader of DECISIONS.md, which lacks the REPORT.md:7 caveat, takes it as proven."
+ },
+ {
+  "n": 130,
+  "issue": "364-pdf-viewer-spike",
+  "folder": "r2-review",
+  "id": "R2-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/364-pdf-viewer-spike/REPORT.md:142-149",
+  "claim": "The check tables stop at rvf1-coder. The rvf1-verifier round (committed in 2ddac81b) and this r2-review round are missing, so REPORT.md does not show the verifier's re-check of R1 or its V1 nit."
+ },
+ {
+  "n": 131,
+  "issue": "364-pdf-viewer-spike",
+  "folder": "rvf1-verifier",
+  "id": "V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/364-pdf-viewer-spike/REPORT.md:124 (from r1-verifier/verdict.json:22)",
+  "claim": "The integration row cites 'load 4.01 4.69 5.69 at start', but no raw file holds that number: r1-verifier/integration/loadavg.txt holds { 4.96 4.87 5.55 }. No result depends on it. Found in a round-2+ re-check outside R1, so it goes on the follow-up list (SKILL.md Issue mode step 5) and does not fail this round."
+ },
+ {
+  "n": 132,
+  "issue": "4-prove-focus-restore",
+  "folder": "r1-review",
+  "id": "RV2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #26 description",
+  "claim": "The PR description is stale against HEAD: 'What changed' omits abx/tests/test_focus.py (the 52-line test added in round 3), the unit row says '109 passed' (HEAD: 110), and it does not mention that the late-window.open gap is accepted and not fixed (the round-2 attempt was reverted). The description is the report the user reads on merge."
+ },
+ {
+  "n": 133,
+  "issue": "4-prove-focus-restore",
+  "folder": "r1-review",
+  "id": "RV4",
+  "severity": "nit",
+  "carried": false,
+  "location": "DECISIONS.md:56-59, REPORT.md:46-47",
+  "claim": "The entries narrate the PR's internal rounds ('Round 2 tried to ... and round 3 removed it', 'The round-2 unit test was rewritten', 'Round 3 only deleted code'). In DECISIONS.md this collides with the file's own '## Round 1..4' build headings (docs.txt) and will mean nothing to a cold reader after merge; the decision itself (abx moves focus only inside the command that caused the change, because i"
+ },
+ {
+  "n": 134,
+  "issue": "4-prove-focus-restore",
+  "folder": "r1-verifier",
+  "id": "V1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "REPORT.md:44-46 (and DECISIONS.md:49-55)",
+  "claim": "REPORT.md now says focus is proven and 'Chrome front ~0.5 s during launch only'. Raw samples contradict 'only': a target=_blank click puts the agent Chrome frontmost for ~2.4 s (front-intervals.txt, both runs), and a page that opens a tab after the act returns leaves the agent Chrome frontmost indefinitely - the user's next keystrokes go to the agent window (edge/edge.log S4/S4b). Shipping the doc"
+ },
+ {
+  "n": 135,
+  "issue": "4-prove-focus-restore",
+  "folder": "r2-review",
+  "id": "R2V2",
+  "severity": "nit",
+  "carried": false,
+  "location": "DECISIONS.md:59-64, REPORT.md:46",
+  "claim": "r1-review RV4 still open: the 'Known gaps' entry narrates PR-internal rounds ('Round 2 tried to ... round 3 removed it', 'The round-2 unit test was rewritten'), which collides with DECISIONS.md's own '## Round 0..4' build headings (lines 5-43) and is opaque to a cold reader after merge."
+ },
+ {
+  "n": 136,
+  "issue": "4-prove-focus-restore",
+  "folder": "r2-verifier",
+  "id": "R2V2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "DECISIONS.md:56-60, REPORT.md:44-49",
+  "claim": "Docs say a late popup 'takes the front until the next abx command; that command adopts the tab and re-activates' the recorded app. False when the popup lands while a non-act command runs (agent does `click` then `wait --text`, which easily spans the 3 s delay): cmd_wait/snapshot have no restore_front, close() then records front=Chrome and the popup in `seen`, so the next command neither adopts nor"
+ },
+ {
+  "n": 137,
+  "issue": "4-prove-focus-restore",
+  "folder": "r2-verifier",
+  "id": "R2V3",
+  "severity": "nit",
+  "carried": false,
+  "location": "REPORT.md:44",
+  "claim": "REPORT.md says focus is 'proven in #4 with the screen unlocked: integration 44/44', but the 44/44 run (r1) is of the round-1 code; the round-2 code changing attach() has no unlocked integration or S4b run (coder and verifier both hit a locked screen). The report should say the round-2 restore is unit-tested only until an unlocked re-run."
+ },
+ {
+  "n": 138,
+  "issue": "4-prove-focus-restore",
+  "folder": "rf1-verifier",
+  "id": "RF1V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "REPORT.md:12",
+  "claim": "Build-report table still says 'Unit tests ... 109 tests'; HEAD has 110 (test_focus.py added in this PR). Harmless snapshot of the build, but the PR body says it was regenerated from REPORT.md."
+ },
+ {
+  "n": 139,
+  "issue": "42-modal-dialog-inert-click",
+  "folder": "r1-verifier",
+  "id": "V2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/42-modal-dialog-inert-click/r1-coder/red-integration.txt; DECISIONS.md #42 entry",
+  "claim": "The coder's red run (old main 1ec5375) showed `ok` for the behind-dialog click; on current main cb442d8 (after #66/#108 fail-closed) the same click is no longer reported ok but fails with 'error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')' (the ::backdrop pseudo-element hit, #124). The branch's improvement on the rebased base is a correct message instead of a "
+ },
+ {
+  "n": 140,
+  "issue": "5-ci-unit-tests",
+  "folder": "r1-review",
+  "id": "R3",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #25 body",
+  "claim": "Issue proof says 'link to the run'; the PR body points at the evidence folder but does not contain the run URL itself."
+ },
+ {
+  "n": 141,
+  "issue": "6-native-select",
+  "folder": "r1-review",
+  "id": "R4",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/6-native-select/REPORT.md:3",
+  "claim": "REPORT.md is still the round-3 gatekeeper report ('left open as a draft', 142 unit tests, 44 integration PASS, C15/C16 names); it does not cover loop 3, rf4 or r5, so it does not yet prove the Done-when at HEAD (merge rule 4)."
+ },
+ {
+  "n": 142,
+  "issue": "6-native-select",
+  "folder": "r2-review",
+  "id": "RV2-3",
+  "severity": "nit",
+  "carried": true,
+  "location": "evidence/issues/6-native-select/REPORT.md:3-5",
+  "claim": "Carried from r1 R4, still present: REPORT.md is the round-3 gatekeeper report ('left open as a draft', 'No reviewer ran', V7/V8 open). It does not reflect loop 3, rf4, the review fix wave or this review, so merge rule 4 is not yet met at HEAD."
+ },
+ {
+  "n": 143,
+  "issue": "62-outer-zero-hidden",
+  "folder": "r1-review",
+  "id": "R2",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #97 body line 1 ('Closes #62 (partly ...)') and DECISIONS.md:151-153",
+  "claim": "The PR closes #62 but the issue's own open question (occluded, unminimised window on an unlocked screen) is only 'proposed as a needs-user follow-up', with no issue number. Merging closes the only tracker for that question. The merge rule needs deferred items in ONE follow-up issue cited in REPORT.md and the PR body. REPORT.md does not exist yet either."
+ },
+ {
+  "n": 144,
+  "issue": "62-outer-zero-hidden",
+  "folder": "review3",
+  "id": "RR1",
+  "severity": "nit",
+  "carried": true,
+  "location": "DECISIONS.md:1066 (and PR #97 body / REPORT.md:25 'Undo: delete the A12 row.')",
+  "claim": "Carried from review2 RV3, still open and now wider: the undo line says only 'delete the A12 row', but the PR also adds A12 references to A4 (TELLS.md:13), A10 (TELLS.md:18) and env.headless.traits (TELLS.md:99). Following the undo as written leaves three dangling A12 pointers."
+ },
+ {
+  "n": 145,
+  "issue": "62-outer-zero-hidden",
+  "folder": "review3",
+  "id": "RR2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/62-outer-zero-hidden/REPORT.md:7; PR #97 body",
+  "claim": "REPORT.md and the PR body predate the review2/rvf2 round: they say 'A10 and the env.headless.traits coverage row point to A12' (A4 now does too, commit 8551c0c) and have no review2, rvf2-coder or rvf2-verifier sections; the PR body's checks stop at rvf1-coder. The Done-when proof in the table still holds, so this does not affect the merge rule, but the gatekeeper should regenerate both before merg"
+ },
+ {
+  "n": 146,
+  "issue": "64-portable-it-base",
+  "folder": "r1-verifier",
+  "id": "V64-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #99 body 'What changed'; r1-review/verdict.json summary",
+  "claim": "The PR body and the reviewer summary say README.md and DESIGN-abx.md both document ABX_IT_BASE; only README.md does (DESIGN-abx.md only lists t_profiles.py, which is all #64 asks). The claim overstates the docs change."
+ },
+ {
+  "n": 147,
+  "issue": "64-portable-it-base",
+  "folder": "review2",
+  "id": "RV4",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #99 body; evidence/issues/64-portable-it-base/REPORT.md, POSTMORTEM.md",
+  "claim": "PR body and REPORT.md still describe the loop-2 state ('draft, no verifier verdict, unruled t_abx.py change'), which the r1 verifier has since resolved; PR body also says DESIGN-abx.md documents ABX_IT_BASE, which only README.md does (verifier V64-1). A merged PR with this body would mislead a cold reader."
+ },
+ {
+  "n": 148,
+  "issue": "66-click-statictext",
+  "folder": "r2-review",
+  "id": "R3-S1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #89 head (origin/issue/66-click-statictext 95d691a) vs local branch 8c018b6",
+  "claim": "PR 89 on GitHub was 19 commits behind the reviewed branch and based on old main: it lacked the R2-B1 fix (abx type on a StaticText ref reports ok while keys go to BODY), the R2V-1 SKILL.md fix and three rebases. Squash-merging the PR as it stood would ship review2's blocking bug. PR body is also stale (r1 numbers: 191 unit, 52 PASS) and REPORT.md does not exist (merge rule 4)."
+ },
+ {
+  "n": 149,
+  "issue": "66-click-statictext",
+  "folder": "review2",
+  "id": "R2-N4",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #89 body",
+  "claim": "PR body is stale (cites r1 coder runs: 191 unit tests, 52 PASS) and there is no REPORT.md yet; merge rule (4) needs REPORT.md."
+ },
+ {
+  "n": 150,
+  "issue": "73-screenshot-css-px",
+  "folder": "r1-verifier-loop3",
+  "id": "V3-3",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #93 body",
+  "claim": "PR body is stale after the rebase: it says unit suite 191 passed and cites only r1-coder files; the rebased branch runs 474 unit tests and 103 integration PASS. Carry-over nits from the earlier verifier (r1-verifier V1 scrollbar oracle, V2 positional ALL_CHECKS[-2]/[-1]) still apply; V2 held through this rebase only because the C14 names were appended last."
+ },
+ {
+  "n": 151,
+  "issue": "73-screenshot-css-px",
+  "folder": "r2-review",
+  "id": "R2-1",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "PR #93 description (gh pr view 93 body)",
+  "claim": "The PR body describes the removed design and is wrong about the current code. It says the click check 'decodes the PNG (stdlib zlib + struct), takes the centre of the magenta pixel box', cites r1-coder evidence and a PNG decoder self-check, says the device-px mutant makes 'both C14 checks FAIL' (now only the size check fails: r2-verifier/mutant-integration.txt:73 shows the click check PASS), says "
+ },
+ {
+  "n": 152,
+  "issue": "73-screenshot-css-px",
+  "folder": "r2-verifier",
+  "id": "V2-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "stealth-check/t_abx.py:402 (ALL_CHECKS name) and TELLS.md C14 test column",
+  "claim": "After the fix wave the click check no longer reads anything off the screenshot (it clicks shot.html's fixed CSS centre), yet it is still named \"click x,y: point read off the screenshot lands on that button (C14)\". It PASSes under the device-px mutant (mutant-integration.txt), so the name overstates what it proves; the size check is the only C14 discriminator. TELLS' prose does say 'CSS centre', so"
+ },
+ {
+  "n": 153,
+  "issue": "8-file-upload",
+  "folder": "r1-review",
+  "id": "R1-3",
+  "severity": "should-fix",
+  "carried": false,
+  "location": "evidence/issues/8-file-upload/REPORT.md:3, :19, :31, :39",
+  "claim": "REPORT.md describes the loop-2 state, not the branch under review: outcome `left open as a draft`, allowlist lists `Page.enable`/`Page.disable` (Page.disable is gone and Page.enable comes from #11), TELLS `B11 / C16` (now C18), unit suite `205 passed` (now 491), and a FAIL row for V3-1 (fixed in c2). The merge rule needs a REPORT.md whose table proves the Done-when; as committed it contradicts the"
+ },
+ {
+  "n": 154,
+  "issue": "8-file-upload",
+  "folder": "r2-review",
+  "id": "R2-2",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/8-file-upload/REPORT.md:6, :47",
+  "claim": "REPORT.md still says 'Next: a narrowed re-verify' and 'The R1-1 and R1-2 fixes have not yet been re-checked by an independent verifier', and its proof table cites rvf1-coder runs; rvf1-verifier has since passed them (rvf1-verifier/verdict.json). Same as RVF1-V1, still open; the gatekeeper must regenerate before the merge rule (4)."
+ },
+ {
+  "n": 155,
+  "issue": "8-file-upload",
+  "folder": "r3-review",
+  "id": "R3-5",
+  "severity": "nit",
+  "carried": false,
+  "location": "PR #65 body line 32; evidence/issues/8-file-upload/REPORT.md:3-8 and the R2-1 and merge-ruling table rows",
+  "claim": "The PR body and REPORT.md still list the narrowed re-verify and the ruling on the merge's test_allowlist.py as pending. rvf2-verifier has since passed both (gate pass, D-8 rvf2-verifier ruling). This recurs as R2-2/RVF1-V1: the gatekeeper's regeneration step."
+ },
+ {
+  "n": 156,
+  "issue": "8-file-upload",
+  "folder": "rvf1-verifier",
+  "id": "RVF1-V1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/8-file-upload/REPORT.md (Unproven section)",
+  "claim": "REPORT.md still says 'The R1-1 and R1-2 fixes have not yet been re-checked by an independent verifier' and 'Next: a narrowed re-verify'. True when written; regenerate with report.py and update the prose after this round so merge rule (4) reads current state."
+ },
+ {
+  "n": 157,
+  "issue": "81-not-exercised-status",
+  "folder": "r1-review2",
+  "id": "RV2-1",
+  "severity": "nit",
+  "carried": false,
+  "location": "evidence/issues/81-not-exercised-status/REPORT.md:3, :20-24, :27-36",
+  "claim": "REPORT.md still says 'Outcome: left open (draft)', 'No verifier round exists' and 'Main-vs-branch regression run: not exercised'; the r1 verifier (faf52e6) now covers those. It is also pasted in the PR body. Merge rule (4) needs a REPORT whose table proves the Done-when, so the gatekeeper must regenerate it (report.py) before merging."
+ }
+]
