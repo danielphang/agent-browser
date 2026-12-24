@@ -27,6 +27,8 @@ Preflight, each a standalone command: `git -C <repo> status` (on `main`, clean, 
 main, `gh auth status`, `.claude/settings.json` allowing the narrow `gh issue`/`gh pr` commands, and nothing listening
 on the lanes' ports (`lsof -nP -iTCP -sTCP:LISTEN`, rows on 9335-9359, 8771-8799, 8871-8899; stop a leftover only when
 its command line holds a path under `$TMPDIR` or the session scratchpad, otherwise tell the user).
+Run `python3 dev-skills/devel-workflow/scripts/unlocked_run_debt.py` on main and start the message to the user with
+the line it prints; exit 1 is a warning, never a reason to wait.
 With `pstack`: `test -f <pstack>/skills/poteto-mode/worker.md`; the wrap-up records the pstack folder (its version) in the ledger.
 
 ## 2. Plan the backlog

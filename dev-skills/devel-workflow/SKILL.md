@@ -150,7 +150,8 @@ run locally on macOS, saved as `rebased-tests.txt` (this local run is the only t
 the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merge: first file ONE follow-up issue
 (`Follow-up to #N: …`; each finding's id, claim, evidence path, suggested fix), cite its number under "Deferred" in
 `REPORT.md` and the PR body, and record the deferral in `DECISIONS.md`. A `blocking` finding at the cap → draft PR,
-`POSTMORTEM.md`, issue comment (Abandon).
+`POSTMORTEM.md`, issue comment (Abandon). While `python3 ${CLAUDE_SKILL_DIR}/scripts/unlocked_run_debt.py` exits 1
+on main, the PR body quotes the line it prints once and leaves out its own "not exercised (screen locked)" text.
 
 ## Issue mode (one issue → one PR)
 
