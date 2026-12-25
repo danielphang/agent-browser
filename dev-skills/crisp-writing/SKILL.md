@@ -1,11 +1,9 @@
 ---
 name: crisp-writing
 description: |
-  Write or rewrite technical prose so it is clear on the first read and free of AI tells. Rewrites
-  sentence voicing (actor, verb, tense, order), not only word choice. Use for docs, READMEs, SKILL.md
-  text, reports, PR descriptions, issue bodies and commit messages, and when reviewing prose for
-  AI tells: not-X-but-Y contrasts, staged openers, forced triads, dash chains, inflated claims,
-  stock AI words, bold-label lists or filler.
+  The writing standard for prose in this repo: clear on the first read, faithful to its sources, and free
+  of AI-writing habits. Use when writing or editing prose here: docs, READMEs, skill text, reports,
+  PR descriptions, issue bodies, commit messages, artifacts, and replies to the owner.
 license: MIT AND CC-BY-3.0 (see LICENSE)
 ---
 
@@ -79,7 +77,7 @@ Check the draft, then check your rewrite. One match proves little; clusters do. 
 
 - **Not X but Y.** This includes "not just X, but Y", "X, not Y", "X rather than Y", "X instead of Y", "less X, more Y", "refused, not slept" and a denial followed by a correction. State X alone. If the negative half carries a fact (an option the team considered and rejected, or a wrong assumption the reader is likely to hold), state that fact in its own positive sentence: "The notes were deferred rather than sent to a second fix round" becomes "The notes go to a follow-up issue. A second fix round was considered and not run."
 - **False choices.** Don't present two things as alternatives when both happen, both apply or they work at different times. "Instead of", "rather than", "X or Y?" and "not X but Y" often hide this. Say how they relate: order, scope or condition. "Use the cache instead of the database" becomes "Read from the cache. On a miss, read the database."
-- **"The part that" and other clefts.** "X is the part that produced Y", "the thing that", "the one that", "the reason is that", "what makes X work is", "it is X that". State it directly: "X produced Y". "The parser is the part that caused the outage" becomes "The parser caused the outage." Also merge a verdict stacked on its evidence: "It is right, and it handled every request" becomes "It handled every request, so keep it."
+- **"The part that" and other clefts.** "X is the part that produced Y", "the thing that", "the one that", "the reason is that", "what makes X work is", "it is X that". State it directly: "X produced Y". "The parser is the part that caused the outage" becomes "The parser caused the outage."
 - **Closers and verdicts.** Cut a final sentence that restates the paragraph ("That's the real win", "This matters because…", a closing "Overall" or "Ultimately"). After an example or number, don't add a moral. Keep a consequence the reader couldn't infer.
 - **Run-ups.** Cut announcements of the next sentence: "Here's the thing", "Let's dive in", "The part nobody tells you", "It's worth noting that", "Note that". Don't pre-announce what a list or section will say.
 - **Self-answered questions.** "The result? Faster builds." becomes "Builds are faster."
@@ -143,4 +141,4 @@ Before you return the text, read the source and the rewrite side by side.
 
 ## In this repo
 
-Use it for the prose agents write here: docs, README and SKILL.md text, `REPORT.md`, PR descriptions, issue bodies and walkthroughs. A PR body is a briefing a reviewer reads in under a minute: link logs and tables instead of pasting them. Make every count true at the commit that lands it.
+Use it for the prose agents write here: docs, README and SKILL.md text, `REPORT.md`, PR descriptions, issue bodies and walkthroughs. A PR body is a briefing a reviewer reads in under a minute: link logs and tables instead of pasting them. Make every count true at the commit that lands it. After a rewrite of an existing file, a second agent reads the word diff sentence by sentence against the original and restores each change of fact, strength, actor or negation.

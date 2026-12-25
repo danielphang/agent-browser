@@ -1,0 +1,107 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write the description (body) of the pull request that merges this branch. Readers: the project owner, who reviews it in under a minute. The material is the branch's commit list, the messages of its code and test commits, and the diff summary of the files outside evidence/.
+Source: PR #373 commits and `git show --stat dd3b3f3b` (agent-browser)
+
+Branch commits, oldest first:
+
+```
+37b7043c tests for #346
+51929195 fix(click): press a native range input's thumb, so the value stays (#346)
+b52c5c4a evidence for #346: round 1 coder
+e6eaaee4 evidence for #346: round 1 verifier
+c0d1d2fc tests for #346 fix wave 1: click and hover on a range whose thumb is cropped
+f8c89109 fix(click): keep a range's press point inside the input's box (#346)
+9f1b76a5 evidence for #346: fix wave 1 coder
+91f5b48d evidence for #346: round 2 verifier
+b29c6ce5 evidence for #346: round 1 code review
+d568f582 tests for #346 review fix wave 1: an input whose own attributes match a part
+2d6db984 fix(click): never take a range or date input's own attributes for its part (#346)
+8d914cf2 evidence for #346: review fix wave 1 coder
+eb459472 evidence for #346: review fix wave 1 verifier
+ceee08d8 evidence for #346: round 2 code review
+0fabc19f evidence for #346: gatekeeper report, gates and rebased unit run
+```
+
+37b7043c tests for #346:
+A click on a native range input must press its thumb, so the value stays.
+- abx/tests/test_range_click.py: with a fake Chrome, the press lands inside the thumb's box (low end, high end, vertical, a custom thumb larger than its input); a range under a named dialog is still refused naming it.
+- stealth-check/t_abx.py checks 219-221 on stealth-check/www/rangethumb.html: value unchanged with no input/change event, range focused, one trusted mousedown inside the thumb box (read test-side from the UA shadow tree).
+- probe.js logs each mousedown's isTrusted.
+
+51929195 fix(click): press a native range input's thumb, so the value stays (#346):
+click_node took its press point from the input's whole box, a point on the track, and Chrome moved the thumb there: main changed the value in 23 of 25 clicks on rangethumb.html. The point now comes from the thumb's box (the DIV id="thumb" in the input's user-agent shadow tree, found with the allowlisted DOM.describeNode as first_part finds date parts). Every guard and hit test still judges the input, so a cover is named as on main.
+_spinbuttons becomes _parts(node, name, value), shared by first_part and thumb.
+Docs: DESIGN-abx.md, skills/browser/SKILL.md, TELLS.md C3, DECISIONS.md.
+
+c0d1d2fc tests for #346 fix wave 1: click and hover on a range whose thumb is cropped:
+A custom thumb larger than its range, cropped by an overflow:hidden box, must get a point where the thumb shows (r1-verifier V346-1). Added lines only. Red on the branch's page.py: 24 of 40 fail with NotClickable: covered by body.
+
+f8c89109 fix(click): keep a range's press point inside the input's box (#346):
+A custom thumb larger than its range, cropped by an overflow:hidden box, got a point in the cropped part, which Chrome hit-tests to <body>: click and hover failed 'covered by body' (r1-verifier V346-1). Draw the point from the part of the thumb's box inside the input's box; with no overlap, the thumb's box.
+
+d568f582 tests for #346 review fix wave 1: an input whose own attributes match a part:
+R346-1: Tab.thumb walks the range input's describeNode tree with _parts, which tests the input's own attributes first, so <input type=range id="thumb"> stands in for its own thumb and the click presses anywhere on the track. first_part shares the walk, so a date input with role=spinbutton on itself is pressed in its box, not its first part. Added lines only; 21 of 21 red on the unfixed page.py (rvf1-coder/red.txt).
+
+2d6db984 fix(click): never take a range or date input's own attributes for its part (#346):
+_parts tested the node it was given before that node's shadow tree, so <input type=range id=thumb> stood in for its own thumb and the click pressed anywhere on the track (value moved 9 of 10 in real Chrome, abx printed ok). first_part shares the walk: <input type=date role=spinbutton> was pressed in its box instead of its first part. _parts now yields only nodes below the one it is given, which fixes both callers.
+
+Diff summary outside evidence/:
+
+```
+ DECISIONS.md                  |  52 +
+ DESIGN-abx.md                 |  10 +-
+ TELLS.md                      |   2 +-
+ abx/abx/page.py               |  43 +-
+ abx/tests/test_range_click.py | 195 +
+ abx/tests/test_type.py        |  18 +
+```
+</task>
+
+<draft>
+A click on a native range input now presses its thumb, so the value stays (#346). On main, `click_node` took its press point from the input's whole box, a point on the track, and Chrome moved the thumb there: the value changed in 23 of 25 clicks on `rangethumb.html`.
+
+### What changed
+
+All code changes are in `abx/abx/page.py`.
+
+- **Press point comes from the thumb's box** (51929195). The thumb is the `DIV id="thumb"` in the input's user-agent shadow tree, found with the allowlisted `DOM.describeNode`, the same way `first_part` finds date parts. Every guard and hit test still judges the input, so a cover is named as on main. `_spinbuttons` becomes `_parts(node, name, value)`, shared by `first_part` and `thumb`.
+- **The point stays inside the input's box** (f8c89109, r1-verifier V346-1). A custom thumb larger than its range and cropped by an `overflow:hidden` box got a point in the cropped part, which Chrome hit-tests to `<body>`, so click and hover failed with `covered by body`. The point is now drawn from the part of the thumb's box inside the input's box, or from the thumb's box if there is no overlap.
+- **An input's own attributes never stand in for its part** (2d6db984, review R346-1). `_parts` tested the node it was given before that node's shadow tree. This fixes both callers, because `_parts` now yields only nodes below the one it is given:
+  - `<input type=range id=thumb>` stood in for its own thumb, and the click pressed anywhere on the track. The value moved 9 of 10 times in real Chrome while abx printed ok.
+  - `<input type=date role=spinbutton>` was pressed in its box instead of its first part.
+
+### Tests
+
+- `abx/tests/test_range_click.py` (new) runs against a fake Chrome. The press lands inside the thumb's box at the low end, at the high end, on a vertical range, and on a custom thumb larger than its input. A range under a named dialog is still refused, naming the dialog.
+- The cropped-thumb tests for click and hover failed 24 of 40 before f8c89109, with `NotClickable: covered by body`.
+- The own-attribute tests failed 21 of 21 on the unfixed `page.py` (`rvf1-coder/red.txt`).
+- `abx/tests/test_type.py` gains 18 lines.
+
+The commit messages record these red runs but do not quote the passing ones. The last commit, 0fabc19f, adds the gatekeeper report, gates and rebased unit run under `evidence/`.
+
+### Worth a glance
+
+- `DECISIONS.md` gains 52 lines; `DESIGN-abx.md` and `TELLS.md` (C3) are updated.
+- The commit messages also name `skills/browser/SKILL.md`, `stealth-check/t_abx.py` checks 219-221, `stealth-check/www/rangethumb.html` and a `probe.js` change. None of these appear in the diff summary outside `evidence/`.
+</draft>
+
+<review>
+1. "**Press point comes from the thumb's box**", "**The point stays inside the input's box**", "**An input's own attributes never stand in for its part**": breaks "Don't bold phrases for emphasis; reserve bold for terms the reader must find when scanning." These are whole bolded sentences, not search terms.
+2. "`_parts` tested the node it was given before that node's shadow tree. This fixes both callers, because `_parts` now yields only nodes below the one it is given:": breaks "Split any sentence the reader must read twice." "This" points back at the bug, not the fix, and the two symptoms come after the fix they explain. It also breaks "State what changed and why before describing how."
+3. "r1-verifier V346-1" and "review R346-1": breaks "Don't use labels you coined during the work; describe the thing they refer to" and "Link to the source." These are finding IDs from the work process, given with no definition and no link.
+4. "The point is now drawn from the part of the thumb's box inside the input's box": breaks "Use the active voice with a named actor." The same applies to "`DESIGN-abx.md` and `TELLS.md` (C3) are updated."
+5. "The commit messages also name `skills/browser/SKILL.md`, `stealth-check/t_abx.py` checks 219-221, `stealth-check/www/rangethumb.html` and a `probe.js` change. None of these appear in the diff summary outside `evidence/`.": breaks "Order content by what the reader needs to act." This is the one discrepancy the owner must check before merging, and it is the last bullet under "Worth a glance". The opening paragraph also cites the "23 of 25 clicks on `rangethumb.html`" result before the reader learns that page is not in the diff.
+6. "The cropped-thumb tests for click and hover failed 24 of 40 before f8c89109" and "The own-attribute tests failed 21 of 21 on the unfixed `page.py`": dropped fact. Both test commits say "Added lines only", which tells the owner that no existing test was edited or weakened.
+</review>

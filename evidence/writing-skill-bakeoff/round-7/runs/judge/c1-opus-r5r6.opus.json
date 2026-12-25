@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 63681,
+ "stop_reason": "end_turn",
+ "session_id": "75376996-7367-4798-901a-9727b2d93ebf",
+ "total_cost_usd": 0.396025,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31173,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 7306,
+  "output_tokens_details": {
+   "thinking_tokens": 5299
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31173,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7306,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 31173,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31173
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 7306,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 31173,
+   "webSearchRequests": 0,
+   "costUSD": 0.396025,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5299,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31173,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label list items under Changes are a structural tell; the IDs V346-1 and R346-1 sit in parentheses, so they are secondary; some long bullets carry two or three ideas.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No slop tells found; one dense _parts bullet runs several ideas together; the IDs sit in parentheses after a plain description.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same as B; 'exactly one trusted mousedown' reads the source's 'one' as a count, not a strengthening; no tells; one dense _parts bullet.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'The input-attribute tests, including additions to `abx/tests/test_type.py`, failed 21 of 21': the task never ties test_type.py's +18 lines to the 21-of-21 red run; it gives only the diff line count.\", \"D3\": 4, \"D7\": 3, \"note\": \"Four bold-label list items under Changes; otherwise clear prose with the IDs in parentheses.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullets with long bold sentences, commit hashes woven into the labels and text, and a cute 'Worth a glance' heading; several sentences stack clauses.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"No bold labels; the _parts bullet packs several sentences with a semicolon join; otherwise clean.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clean; front-loads the open item; mild heading-heavy structure for a phone reply; the IDs are parenthetical.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Same content as A with bold pseudo-headings instead of Markdown headings; no other tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Plain descriptions lead each list item with the IDs secondary; the list of success measures is apt; no clear tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold labels ('What I need:', 'Merged:', 'Lane A2 trial (L5-P1):') and arrows; in both lists bare issue numbers lead as the subject; '#235 merged with...' uses a bare ID as subject.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"One bold label ('The ask:'); descriptions lead the lists; L5-P1 is parenthetical.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"The deferred list leads with bare issue numbers, and '#340 gets at most 2 flake comments' makes a bare ID the subject; no structural tells.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"The 'Where' section opens with a bare path fragment; otherwise clear; no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear sections that state the cause and impact plainly; RV350-1 is secondary; no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Clear; the second paragraph opens 'This is finding RV350-1', which makes the ID the complement; 'the command fails, but with a useless message' is a mild contrast flourish.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same as A; the bare path fragment opens 'Where'; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear; it ends on a verbless fragment 'Finding RV350-1, in ...', which leads with the bare ID.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, with the ID parenthetical at the end; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Five bold-label bullets across the Integration runs and Other checks sections; otherwise clear, and it honestly flags the undiagnosed failures and the uncovered port 8871.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No tells; the timing sentence is long but readable.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, front-loaded and well structured; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Short, clear sentences; descriptive headings; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same as B plus a sentence noting that the files don't say which checks failed; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Identical to D; clear, no tells.\"}}}}\n```",
+ "ttft_ms": 48953,
+ "type": "result",
+ "duration_ms": 63773,
+ "uuid": "5da08a18-1826-4939-8a3c-eff3da5a0624",
+ "ttft_stream_ms": 877,
+ "time_to_request_ms": 89,
+ "first_content_frame_ms": 877,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 92857,
+ "stop_reason": "end_turn",
+ "session_id": "f5a66ff6-3e24-4a11-9327-8a6e0ae463ae",
+ "total_cost_usd": 0.8399526,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 27902,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 9818,
+  "output_tokens_details": {
+   "thinking_tokens": 7575
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27902,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 9818,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 27902,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 27902
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 9818,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 27902,
+   "webSearchRequests": 0,
+   "costUSD": 0.8399526,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7575,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 27902,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Dense but clear; finding IDs stay in parentheses beside a plain description; plain-sentence bullets with no bold labels; 'coder ... reports' is slightly loose for the coder evidence.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The verifier, code review and gatekeeper reports for each round are in the evidence commits.\\\" The commit list has one gatekeeper report (0fabc19f, 'gatekeeper report, gates and rebased unit run'), not one per round, and the verifier and code review evidence is labelled by round and fix wave.\", \"D3\": 4, \"D7\": 3, \"note\": \"Four bold-label bullets (Press point, Cropped thumb, Input's own attributes, Refactor), generic 'What was wrong'/'What changed' headings, and nested bullets that mix old bugs with the fix.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets; 'Before this fix' used twice; the 'r1-verifier V346-1' round label sits in a parenthesis; otherwise clear and accurate.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Dense but clear; IDs are secondary and in parentheses; no bold labels and no structural tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bare commit hash as object ('before f8c89109') and hashes in bullet heads; vague 'This fixes both callers, because...' introduces bullets that describe the old bugs; three bold-label bullets and a chatty 'Worth a glance' heading.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bare issue numbers are the subject of the deferred list (#313, #345, #350, #235) and of '#235 merged with...'; four bold labels; 'today' replaces the stated date, which I let pass as the notes' date.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"One bold label ('The ask'); each item is described in plain words with IDs in parentheses; timestamps add some clutter for a phone.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Opens with the ask and folds deferrals into each merged item; one sentence of about 45 words lists all four success measures; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain and clear with no tells; one bare ID as subject ('#340 has at most 2 flake comments').\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Follow-up IDs in bare parentheses leave their role unclear; 'current tab marked' is slightly telegraphic; 'unproven until' states the report's requirement without attributing it to the report; no slop tells.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear short sentences, finding ID secondary, deferral kept passive as in the material; 'just before it runs' loosely paraphrases the window; no tells.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"Code review round 1 of the tabs-list PR (#375, issue #350) found this, reproduced it, and deferred it at merge.\\\" The material says only 'deferred at merge' and names no one who deferred it; the draft makes the code review the actor.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear overall; the 'found this, reproduced it, and deferred it' triad; 'while cmd_tabs runs' blurs the stated window slightly.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\" The material names only the function `cmd_tabs` in abx/abx/cli.py; the command name `abx tabs` is not in the task.\", \"D3\": 4, \"D7\": 4, \"note\": \"'This is finding RV350-1' leads the second paragraph with the ID; 'no false success: the command fails, but with a useless message' restates the opener; otherwise clear.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"The opener's 'between two target lists' is vague until the Cause section explains it; no tells.\"}, \"E\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"Code review round 1 of the tabs-list PR (#375, issue #350) found this, reproduced it, and deferred it at merge.\\\" The material says only 'deferred at merge' and names no one who deferred it; the draft makes the code review the actor.\", \"D3\": 4, \"D7\": 4, \"note\": \"The opening sentence states the exact condition; the 'found this, reproduced it, and deferred it' triad in Origin.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'The material here does not name...' is writer-side wording that reads oddly in a report; the 'during' row has an empty time cell; otherwise clear tables and plain bullets.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"The opener states only what the files show; plain labels, varied punctuation, no tells; dates are reformatted without changing their meaning.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Five bold-label bullets; the port bullets sit under the 'Integration runs' heading; the note that 8871 is unchecked follows from the lsof command shown.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and without tells; 'Which 2 checks failed..., and why, is not recorded here' is slightly awkward; the 'during' row has an empty time cell.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Honest opener; the Result column packs the whole summary line into one cell and the 'Ports' column also holds ABX_IT_BASE; no slop tells.\"}}}}",
+ "ttft_ms": 73630,
+ "type": "result",
+ "duration_ms": 92928,
+ "uuid": "a19d6660-0496-46a8-9487-c8e84b275996",
+ "ttft_stream_ms": 656,
+ "time_to_request_ms": 70,
+ "first_content_frame_ms": 656,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 94783,
+ "stop_reason": "end_turn",
+ "session_id": "a4f0c811-e363-4127-8e5b-b49d97e05101",
+ "total_cost_usd": 0.8850886,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30778,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 9796,
+  "output_tokens_details": {
+   "thinking_tokens": 7542
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30778,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 9796,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 30778,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30778
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 9796,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 30778,
+   "webSearchRequests": 0,
+   "costUSD": 0.8850886,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 7542,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30778,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Every statement traces to the commits or the diff summary; nested bullets turn nearly every sentence into a list item, which fragments the reading, but there are no bold labels or structural tells.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"The round label and finding codes '(r1-verifier V346-1)' and '(R346-1)' are left unexplained, and 'was pressed in its box where it should get its first part' needs a reread; no tells counted.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Three bold-label bullets (structural tell) and a chatty 'Worth a glance' heading; the bare commit hash in 'before f8c89109' is the object of the phrase, and 'r1-verifier' is an unexplained round label.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":4,\"note\":\"Finding codes are explained in words ('The round 1 verifier found this'); runs of short declaratives ('It should be pressed in its first part. The change fixes both callers.') read slightly staccato.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"'exactly one trusted mousedown' adds emphasis to the task's 'one' without changing meaning; IDs are secondary and explained, and no tells counted.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Three bold-label bullets (structural tell); the round label 'r1-verifier V346-1' is unexplained and '21 of 21 red' is jargon.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Every item is described in plain words with IDs in parentheses; no tells counted ('follow-up issues' is a mild inference from the arrows in the notes).\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"'The fix that stops a page still loading from a slow site being handed off as hung' needs a reread; otherwise plain, with IDs secondary and no tells.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Bare IDs carry the sentence in the follow-up list ('#370, #371, #372, #377 and #378'), in 'browser proof for #313' and in '#340 gets at most 2 flake comments'; 'those follow-ups' blurs the fact that the proof went to #370 and #371 only.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"One bold inline label ('The ask:'); the 02:19 item is a verbless fragment copied from the commit title, and 'one unlocked t_abx.py run' is a compressed noun phrase.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Bare IDs stand as subject or label six times ('The #235 fix', the four deferred-list entries, '#340 gets at most 2 flake comments'); no slop tells.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Four bold paragraph labels and arrow shorthand; bare issue numbers lead every merged and deferred item, and '#235 merged with\u2026' has a bare ID as subject.\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Plain description comes first and the finding code is parenthetical; no tells counted ('handler' is a harmless gloss on cmd_tabs).\"},\"B\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\" adds a command invocation the task lacks; the task names only the function `cmd_tabs` in `abx/abx/cli.py` and never gives the CLI string.\",\"D3\":4,\"D7\":4,\"note\":\"'about what happened or what to do next' pads the task's 'tells it nothing', and 'This is finding RV350-1\u2026' leans on the ID; otherwise clear.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"The Origin sentence is long, with a four-item parenthetical; 'tab-chain listing work' is a loose gloss on the tabs-list name; no tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"'A login popup that closes itself can close the tab inside that window' is confusing and refers to a window not yet introduced; a file path is a sentence subject, and 'PR #375 for #350' uses a bare ID as object.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Clear, front-loaded, IDs secondary; no tells counted.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"'between two target lists' is vague on first read, and 'about what happened or what to do next' pads the task's 'tells it nothing'.\"}},\"P4\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"All figures match the raw output, and the note that the summary lines don't identify the failures is accurate; no tells counted.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Opens by asserting 'no port clash' (the claim from the Context line) but immediately discloses the 2 failures and the unchecked port 8871; no tells counted.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Faithful and plain; the Result column packs five values into one cell, but there are no lapses or tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Faithful and plain; the Result column packs five values into one cell, but there are no lapses or tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Opens by asserting 'no port clash' (the claim from the Context line) but discloses the 2 failures and the unchecked port 8871; no tells counted.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Five bold-label bullets (structural tell); '1/5/15 min' and the 'Port clash:' label are shorthand.\"}}}}",
+ "ttft_ms": 75574,
+ "type": "result",
+ "duration_ms": 94874,
+ "uuid": "d71861fd-6f4b-4635-9740-2c1c4affcb19",
+ "ttft_stream_ms": 689,
+ "time_to_request_ms": 88,
+ "first_content_frame_ms": 689,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

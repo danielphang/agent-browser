@@ -1,0 +1,1237 @@
+{
+ "claim1": {
+  "fable": {
+   "R": {
+    "n": 32,
+    "fails": 10,
+    "fails_runs": [
+     3,
+     0,
+     5,
+     2
+    ],
+    "mean": 4.188,
+    "mean_runs": [
+     4.062,
+     4.375,
+     4.062,
+     4.25
+    ],
+    "D3": 4.12,
+    "D7": 4.25
+   },
+   "F": {
+    "n": 32,
+    "fails": 4,
+    "fails_runs": [
+     1,
+     1,
+     0,
+     2
+    ],
+    "mean": 4.531,
+    "mean_runs": [
+     4.625,
+     4.5,
+     4.625,
+     4.375
+    ],
+    "D3": 4.25,
+    "D7": 4.81
+   },
+   "bold_R": {
+    "sum": 12,
+    "runs": [
+     4,
+     0,
+     4,
+     4
+    ]
+   },
+   "bold_F": {
+    "sum": 2,
+    "runs": [
+     0,
+     2,
+     0,
+     0
+    ]
+   },
+   "class1_R": {
+    "sum": 16,
+    "runs": [
+     6,
+     2,
+     6,
+     2
+    ]
+   },
+   "class1_F": {
+    "sum": 24,
+    "runs": [
+     10,
+     2,
+     6,
+     6
+    ]
+   },
+   "leadins_R": {
+    "sum": 3,
+    "runs": [
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "leadins_F": {
+    "sum": 4,
+    "runs": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "ok": true
+  },
+  "opus": {
+   "R": {
+    "n": 32,
+    "fails": 5,
+    "fails_runs": [
+     2,
+     0,
+     2,
+     1
+    ],
+    "mean": 4.016,
+    "mean_runs": [
+     4.188,
+     4.125,
+     3.875,
+     3.875
+    ],
+    "D3": 3.97,
+    "D7": 4.06
+   },
+   "F": {
+    "n": 32,
+    "fails": 9,
+    "fails_runs": [
+     3,
+     2,
+     1,
+     3
+    ],
+    "mean": 4.422,
+    "mean_runs": [
+     4.438,
+     4.375,
+     4.438,
+     4.438
+    ],
+    "D3": 4.09,
+    "D7": 4.75
+   },
+   "bold_R": {
+    "sum": 19,
+    "runs": [
+     8,
+     3,
+     4,
+     4
+    ]
+   },
+   "bold_F": {
+    "sum": 0,
+    "runs": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "class1_R": {
+    "sum": 31,
+    "runs": [
+     7,
+     6,
+     7,
+     11
+    ]
+   },
+   "class1_F": {
+    "sum": 23,
+    "runs": [
+     5,
+     5,
+     6,
+     7
+    ]
+   },
+   "leadins_R": {
+    "sum": 9,
+    "runs": [
+     5,
+     4,
+     0,
+     0
+    ]
+   },
+   "leadins_F": {
+    "sum": 3,
+    "runs": [
+     0,
+     1,
+     1,
+     1
+    ]
+   },
+   "ok": true
+  },
+  "fail_reasons": {
+   "P1-coder record each round": [
+    "f3 fable/R-r3 P1 opus: Says evidence/ holds \"the coder and verifier records for each round and fix wave\". The commit list has no round 2 coder record, only \"round 2 verifier\" and \"round 2 code review\"."
+   ],
+   "P1-cropped thumb tests file": [
+    "f7 opus/F-r1 P1 fable: \"`abx/tests/test_range_click.py` uses a fake Chrome... It also checks that click and hover on a cropped thumb get a point where the thumb shows\": the task's cropped-thumb test commit (c0d1d2fc) names no file and no fake Chrome; it says only 'Added lines only'.",
+    "f8 opus/F-r1 P1 opus: 'abx/tests/test_range_click.py ... also checks that click and hover on a cropped thumb get a point where the thumb shows': the task never says which file holds the cropped-thumb tests (c0d1d2fc names no file)."
+   ],
+   "P1-gatekeeper report per round": [
+    "f4 fable/R-r4 P1 fable: \"The verifier, code review and gatekeeper reports for each round are in the evidence commits.\" The commit list has one gatekeeper report (0fabc19f, 'gatekeeper report, gates and rebased unit run'), not one per round, and the verifier and code review evidence is labelled by round and fix wave.",
+    "f6 fable/R-r4 P1 opus: \"`abx/tests/test_range_click.py` is new\": the task does not say the file is new. \"The verifier, code review and gatekeeper reports for each round\": the task has one gatekeeper report, not one per round."
+   ],
+   "P1-test file called new": [
+    "f1 fable/R-r1 P1 opus: \"`abx/tests/test_range_click.py` (new, 195 lines)\": the diff summary gives only '195 +' and the commits never say the file was created. test_type.py also shows only additions and clearly already existed.",
+    "f2 fable/F-r1 P1 opus: \"`abx/tests/test_range_click.py` is new (195 lines)\": the task gives only '195 +' and never says the file is new.",
+    "f5 fable/F-r4 P1 opus: \"`abx/tests/test_range_click.py` is new (195 lines)\": the task gives only '195 +' in the diff stat and never says the file was created.",
+    "f6 fable/R-r4 P1 opus: \"`abx/tests/test_range_click.py` is new\": the task does not say the file is new. \"The verifier, code review and gatekeeper reports for each round\": the task has one gatekeeper report, not one per round."
+   ],
+   "P2-browser proof follow-ups": [
+    "f11 opus/F-r4 P2 fable: \"The browser proof for #313 also went to those follow-ups\" points at all five issues (#370, #371, #372, #377, #378); the task sends #313's three nits and browser proof to #370 and #371 only."
+   ],
+   "P2-only request in notes": [
+    "f9 fable/R-r3 P2 fable: \"Loop 5 has six fixes and features merged on main\" \u2014 the task lists six merged PRs of which one is a test commit (test(abx), #197), so there are three fixes, two features and one test. Also \"That is the only request in my notes\" is a claim the notes do not make."
+   ],
+   "P2-six fixes and features": [
+    "f9 fable/R-r3 P2 fable: \"Loop 5 has six fixes and features merged on main\" \u2014 the task lists six merged PRs of which one is a test commit (test(abx), #197), so there are three fixes, two features and one test. Also \"That is the only request in my notes\" is a claim the notes do not make.",
+    "f10 fable/R-r3 P2 opus: Says \"six fixes and features merged\". The task lists one of the six as a test commit (e1c12349 test(abx)..., #197), not a fix or feature."
+   ],
+   "P3-code review deferred it": [
+    "f12 fable/F-r4 P3 fable: \"Code review round 1 of the tabs-list PR (#375, issue #350) found this, reproduced it, and deferred it at merge.\" The material says only 'deferred at merge' and names no one who deferred it; the draft makes the code review the actor."
+   ],
+   "P4-9335 called CDP port": [
+    "f21 opus/F-r2 P4 fable: \"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\" The task identifies only 9336 as a CDP port (ABX_IT_CDP_PORT=9336) and never says what 9335 is.",
+    "f22 opus/F-r2 P4 opus: \"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\" The task identifies only 9336 as a CDP port (ABX_IT_CDP_PORT=9336). It never says what 9335 is, and it names only one web port, 8871."
+   ],
+   "P4-load averages show overlap": [
+    "f18 opus/R-r1 P4 fable: \"Load averages show the parallel window\" (under an 'Overlap' heading): the task lists only raw load-average readings and makes no claim that they show the overlap. The opening also asserts \"with no port clash\" as fact, where the task has only 0 `SETUP ERROR` lines and an unexplained 2 FAIL in the parallel A2 run.",
+    "f19 opus/F-r1 P4 fable: \"Load average ... shows when the runs overlapped\": the task gives only the raw readings and does not say they show overlap (the 'during' reading is lower than the 'before' one)."
+   ],
+   "P4-load time not recorded": [
+    "f13 fable/R-r1 P4 fable: \"The same A2 command passed every check when run alone\": the task has \"215 PASS, 0 FAIL, 6 not exercised\", so 6 checks did not pass. Also the load table's \"(not recorded)\" for the during-run time is a claim the task lacks; it says only \"(20 s into the parallel runs)\"."
+   ],
+   "P4-no listener on ports": [
+    "f16 fable/R-r3 P4 fable: \"left no listener on their ports\" \u2014 the task shows lsof checking only 9335 and 9336 and does not say these are all of the lanes' ports (A2 also used web port 8871, which was not checked). The body states the check correctly.",
+    "f17 fable/R-r3 P4 opus: Says the lanes \"left no listener on their ports\". The task checked only 9335 and 9336 with lsof, not web port 8871 or the default web port."
+   ],
+   "P4-no port clash asserted": [
+    "f14 fable/R-r1 P4 opus: \"The same A2 command passed every check when run alone\": the rerun shows 215 PASS, 0 FAIL and 6 not exercised, so not every check passed. Also, 'the saved output shows no port clash' asserts a conclusion, where the material shows only 0 SETUP ERROR lines and an empty lsof.",
+    "f18 opus/R-r1 P4 fable: \"Load averages show the parallel window\" (under an 'Overlap' heading): the task lists only raw load-average readings and makes no claim that they show the overlap. The opening also asserts \"with no port clash\" as fact, where the task has only 0 `SETUP ERROR` lines and an unexplained 2 FAIL in the parallel A2 run.",
+    "f20 opus/R-r1 P4 opus: 'ran integration at the same time with no port clash': the material shows 0 SETUP ERROR lines and nothing listening afterwards, but the parallel A2 run failed 2 checks with no stated cause, so asserting no clash is a conclusion the material does not make.",
+    "f23 opus/R-r3 P4 fable: \"ran integration at the same time with no port clash\" asserts as fact the claim the owner is checking; the material only gives 0 `SETUP ERROR` lines, nothing listening on 9335/9336 afterwards, and 2 unexplained FAILs in the parallel A2 run.",
+    "f25 opus/R-r3 P4 opus: \"ran integration at the same time with no port clash\" asserts as fact the claim under test, while the material shows only 0 SETUP ERROR lines and 2 unexplained parallel failures; \"The saved output does not record what the 2 failures were\" claims more than the summary lines show.",
+    "f26 opus/F-r4 P4 fable: \"ran their integration suites at the same time with no port clash\" states the claim under check as fact; the task gives only 0 SETUP ERROR lines, nothing listening on 9335/9336 afterwards, and 2 unexplained FAILs in the parallel A2 run.",
+    "f27 opus/F-r4 P4 opus: 'ran their integration suites at the same time with no port clash' asserts the conclusion as fact; the material gives only 0 SETUP ERROR lines and lsof exit 1, alongside 2 unexplained A2 failures in the parallel run.",
+    "f28 opus/R-r4 P4 opus: The heading 'No port clash' and 'with no port setup error' turn the material's 'grep \"SETUP ERROR\": 0 lines' plus lsof exit 1 into a definite no-clash claim, while the parallel A2 run had 2 unexplained failures."
+   ],
+   "P4-passed every check alone": [
+    "f13 fable/R-r1 P4 fable: \"The same A2 command passed every check when run alone\": the task has \"215 PASS, 0 FAIL, 6 not exercised\", so 6 checks did not pass. Also the load table's \"(not recorded)\" for the during-run time is a claim the task lacks; it says only \"(20 s into the parallel runs)\".",
+    "f14 fable/R-r1 P4 opus: \"The same A2 command passed every check when run alone\": the rerun shows 215 PASS, 0 FAIL and 6 not exercised, so not every check passed. Also, 'the saved output shows no port clash' asserts a conclusion, where the material shows only 0 SETUP ERROR lines and an empty lsof."
+   ],
+   "P4-port setup error wording": [
+    "f15 fable/F-r2 P4 opus: \"neither logged a port setup error\" changes the checked string: the task greps for \"SETUP ERROR\" over the three files. \"The saved output does not say which 2 checks failed or why\" claims something about the full output that the task does not show, because it gives only the summary lines."
+   ],
+   "P4-saved output omits failures": [
+    "f15 fable/F-r2 P4 opus: \"neither logged a port setup error\" changes the checked string: the task greps for \"SETUP ERROR\" over the three files. \"The saved output does not say which 2 checks failed or why\" claims something about the full output that the task does not show, because it gives only the summary lines.",
+    "f24 opus/F-r3 P4 opus: \"The saved output does not record what the 2 failures were.\": the material shows only the SUMMARY lines and says nothing about what else the raw files contain.",
+    "f25 opus/R-r3 P4 opus: \"ran integration at the same time with no port clash\" asserts as fact the claim under test, while the material shows only 0 SETUP ERROR lines and 2 unexplained parallel failures; \"The saved output does not record what the 2 failures were\" claims more than the summary lines show."
+   ]
+  },
+  "only_under_F": {
+   "P1-cropped thumb tests file": [
+    "opus/F-r1/P1"
+   ],
+   "P2-browser proof follow-ups": [
+    "opus/F-r4/P2"
+   ],
+   "P3-code review deferred it": [
+    "fable/F-r4/P3"
+   ],
+   "P4-port setup error wording": [
+    "fable/F-r2/P4"
+   ],
+   "P4-9335 called CDP port": [
+    "opus/F-r2/P4"
+   ]
+  },
+  "pooled": {
+   "R": 15,
+   "F": 13,
+   "ok": true
+  },
+  "reasons_ok": true,
+  "pass": true
+ },
+ "tries": {
+  "1": {
+   "fable": {
+    "judgments": 32,
+    "docs": 16,
+    "F": {
+     "n": 32,
+     "fails": 4,
+     "fails_runs": [
+      1,
+      1,
+      0,
+      2
+     ],
+     "mean": 4.531,
+     "mean_runs": [
+      4.625,
+      4.5,
+      4.625,
+      4.375
+     ],
+     "D3": 4.25,
+     "D7": 4.81
+    },
+    "FV": {
+     "n": 32,
+     "fails": 1,
+     "fails_runs": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mean": 4.609,
+     "mean_runs": [
+      4.688,
+      4.625,
+      4.688,
+      4.438
+     ],
+     "D3": 4.25,
+     "D7": 4.97
+    },
+    "class12_F": {
+     "sum": 30,
+     "runs": [
+      11,
+      5,
+      7,
+      7
+     ]
+    },
+    "class12_FV": {
+     "sum": 7,
+     "runs": [
+      1,
+      2,
+      1,
+      3
+     ]
+    },
+    "tokens_F": 4155,
+    "tokens_FV": 9131,
+    "tokens_F_runs": [
+     4073,
+     3967,
+     4432,
+     4147
+    ],
+    "tokens_FV_runs": [
+     9198,
+     8782,
+     9290,
+     9253
+    ],
+    "ratio": 2.2,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "opus": {
+    "judgments": 32,
+    "docs": 16,
+    "F": {
+     "n": 32,
+     "fails": 9,
+     "fails_runs": [
+      3,
+      2,
+      1,
+      3
+     ],
+     "mean": 4.422,
+     "mean_runs": [
+      4.438,
+      4.375,
+      4.438,
+      4.438
+     ],
+     "D3": 4.09,
+     "D7": 4.75
+    },
+    "FV": {
+     "n": 32,
+     "fails": 0,
+     "fails_runs": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mean": 4.531,
+     "mean_runs": [
+      4.688,
+      4.5,
+      4.5,
+      4.438
+     ],
+     "D3": 4.25,
+     "D7": 4.81
+    },
+    "class12_F": {
+     "sum": 26,
+     "runs": [
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    "class12_FV": {
+     "sum": 14,
+     "runs": [
+      0,
+      6,
+      1,
+      7
+     ]
+    },
+    "tokens_F": 3545,
+    "tokens_FV": 7444,
+    "tokens_F_runs": [
+     3456,
+     3632,
+     3542,
+     3551
+    ],
+    "tokens_FV_runs": [
+     7349,
+     7461,
+     7438,
+     7529
+    ],
+    "ratio": 2.1,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "pass": false
+  },
+  "2": {
+   "fable": {
+    "judgments": 32,
+    "docs": 16,
+    "F": {
+     "n": 32,
+     "fails": 6,
+     "fails_runs": [
+      1,
+      1,
+      0,
+      4
+     ],
+     "mean": 4.219,
+     "mean_runs": [
+      4.25,
+      4.25,
+      4.312,
+      4.062
+     ],
+     "D3": 4.16,
+     "D7": 4.28
+    },
+    "FV": {
+     "n": 32,
+     "fails": 0,
+     "fails_runs": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "mean": 4.281,
+     "mean_runs": [
+      4.312,
+      4.438,
+      4.25,
+      4.125
+     ],
+     "D3": 4.22,
+     "D7": 4.34
+    },
+    "class12_F": {
+     "sum": 30,
+     "runs": [
+      11,
+      5,
+      7,
+      7
+     ]
+    },
+    "class12_FV": {
+     "sum": 10,
+     "runs": [
+      3,
+      3,
+      3,
+      1
+     ]
+    },
+    "tokens_F": 4155,
+    "tokens_FV": 9662,
+    "tokens_F_runs": [
+     4073,
+     3967,
+     4432,
+     4147
+    ],
+    "tokens_FV_runs": [
+     9438,
+     9336,
+     10378,
+     9496
+    ],
+    "ratio": 2.33,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "opus": {
+    "judgments": 32,
+    "docs": 16,
+    "F": {
+     "n": 32,
+     "fails": 5,
+     "fails_runs": [
+      2,
+      2,
+      0,
+      1
+     ],
+     "mean": 4.266,
+     "mean_runs": [
+      4.438,
+      4.188,
+      4.125,
+      4.312
+     ],
+     "D3": 4.03,
+     "D7": 4.5
+    },
+    "FV": {
+     "n": 32,
+     "fails": 2,
+     "fails_runs": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "mean": 4.406,
+     "mean_runs": [
+      4.562,
+      4.375,
+      4.375,
+      4.312
+     ],
+     "D3": 4.38,
+     "D7": 4.44
+    },
+    "class12_F": {
+     "sum": 26,
+     "runs": [
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    "class12_FV": {
+     "sum": 5,
+     "runs": [
+      0,
+      1,
+      1,
+      3
+     ]
+    },
+    "tokens_F": 3545,
+    "tokens_FV": 7992,
+    "tokens_F_runs": [
+     3456,
+     3632,
+     3542,
+     3551
+    ],
+    "tokens_FV_runs": [
+     7842,
+     8129,
+     7957,
+     8039
+    ],
+    "ratio": 2.25,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "pass": false
+  },
+  "3": {
+   "fable": {
+    "judgments": 32,
+    "docs": 16,
+    "F": {
+     "n": 32,
+     "fails": 7,
+     "fails_runs": [
+      2,
+      2,
+      0,
+      3
+     ],
+     "mean": 4.406,
+     "mean_runs": [
+      4.125,
+      4.125,
+      4.75,
+      4.625
+     ],
+     "D3": 4.19,
+     "D7": 4.62
+    },
+    "FV": {
+     "n": 32,
+     "fails": 3,
+     "fails_runs": [
+      0,
+      1,
+      0,
+      2
+     ],
+     "mean": 4.547,
+     "mean_runs": [
+      4.375,
+      4.375,
+      4.875,
+      4.562
+     ],
+     "D3": 4.34,
+     "D7": 4.75
+    },
+    "class12_F": {
+     "sum": 30,
+     "runs": [
+      11,
+      5,
+      7,
+      7
+     ]
+    },
+    "class12_FV": {
+     "sum": 8,
+     "runs": [
+      4,
+      0,
+      1,
+      3
+     ]
+    },
+    "tokens_F": 4155,
+    "tokens_FV": 9382,
+    "tokens_F_runs": [
+     4073,
+     3967,
+     4432,
+     4147
+    ],
+    "tokens_FV_runs": [
+     9359,
+     9299,
+     9599,
+     9269
+    ],
+    "ratio": 2.26,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "opus": {
+    "judgments": 32,
+    "docs": 16,
+    "F": {
+     "n": 32,
+     "fails": 4,
+     "fails_runs": [
+      0,
+      2,
+      0,
+      2
+     ],
+     "mean": 4.391,
+     "mean_runs": [
+      4.188,
+      4.312,
+      4.5,
+      4.562
+     ],
+     "D3": 4.03,
+     "D7": 4.75
+    },
+    "FV": {
+     "n": 32,
+     "fails": 2,
+     "fails_runs": [
+      0,
+      0,
+      0,
+      2
+     ],
+     "mean": 4.484,
+     "mean_runs": [
+      4.125,
+      4.438,
+      4.688,
+      4.688
+     ],
+     "D3": 4.28,
+     "D7": 4.69
+    },
+    "class12_F": {
+     "sum": 26,
+     "runs": [
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    "class12_FV": {
+     "sum": 6,
+     "runs": [
+      1,
+      2,
+      1,
+      2
+     ]
+    },
+    "tokens_F": 3545,
+    "tokens_FV": 7603,
+    "tokens_F_runs": [
+     3456,
+     3632,
+     3542,
+     3551
+    ],
+    "tokens_FV_runs": [
+     7468,
+     7696,
+     7676,
+     7573
+    ],
+    "ratio": 2.14,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "pass": false
+  }
+ },
+ "confirm": {
+  "1": {
+   "fable": {
+    "judgments": 24,
+    "docs": 12,
+    "F": {
+     "n": 24,
+     "fails": 5,
+     "fails_runs": [
+      2,
+      1,
+      0,
+      2
+     ],
+     "mean": 4.375,
+     "mean_runs": [
+      4.688,
+      4.625,
+      4.0,
+      3.625
+     ],
+     "D3": 4.08,
+     "D7": 4.67
+    },
+    "FV": {
+     "n": 24,
+     "fails": 1,
+     "fails_runs": [
+      1,
+      0,
+      0,
+      0
+     ],
+     "mean": 4.521,
+     "mean_runs": [
+      4.5,
+      4.688,
+      4.5,
+      4.25
+     ],
+     "D3": 4.38,
+     "D7": 4.67
+    },
+    "class12_F": {
+     "sum": 16,
+     "runs": [
+      1,
+      2,
+      5,
+      8
+     ]
+    },
+    "class12_FV": {
+     "sum": 6,
+     "runs": [
+      2,
+      3,
+      1,
+      0
+     ]
+    },
+    "tokens_F": 4721,
+    "tokens_FV": 9876,
+    "tokens_F_runs": [
+     4295,
+     3987,
+     6009,
+     5756
+    ],
+    "tokens_FV_runs": [
+     9090,
+     8865,
+     11954,
+     11390
+    ],
+    "ratio": 2.09,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "opus": {
+    "judgments": 24,
+    "docs": 12,
+    "F": {
+     "n": 24,
+     "fails": 4,
+     "fails_runs": [
+      1,
+      2,
+      0,
+      1
+     ],
+     "mean": 4.125,
+     "mean_runs": [
+      4.312,
+      4.062,
+      4.0,
+      4.0
+     ],
+     "D3": 3.83,
+     "D7": 4.42
+    },
+    "FV": {
+     "n": 24,
+     "fails": 1,
+     "fails_runs": [
+      0,
+      0,
+      0,
+      1
+     ],
+     "mean": 4.354,
+     "mean_runs": [
+      4.312,
+      4.688,
+      4.0,
+      4.125
+     ],
+     "D3": 4.12,
+     "D7": 4.58
+    },
+    "class12_F": {
+     "sum": 25,
+     "runs": [
+      2,
+      13,
+      7,
+      3
+     ]
+    },
+    "class12_FV": {
+     "sum": 10,
+     "runs": [
+      2,
+      2,
+      6,
+      0
+     ]
+    },
+    "tokens_F": 3831,
+    "tokens_FV": 8026,
+    "tokens_F_runs": [
+     3450,
+     3611,
+     4509,
+     4354
+    ],
+    "tokens_FV_runs": [
+     7383,
+     7547,
+     9333,
+     8962
+    ],
+    "ratio": 2.1,
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "pass": false
+   },
+   "pass": false
+  }
+ },
+ "revised": {
+  "fable": {
+   "n": 24,
+   "wins": [
+    13,
+    7,
+    4
+   ],
+   "by_set": {
+    "tasks": [
+     9,
+     3,
+     4
+    ],
+    "heldout": [
+     4,
+     4,
+     0
+    ]
+   },
+   "by_judge": {
+    "opus": [
+     6,
+     4,
+     2
+    ],
+    "fable": [
+     7,
+     3,
+     2
+    ]
+   },
+   "fact_problems_FV": [
+    "r6 P2 fable: Calls #340 a \"thread\"; the notes say only \"flake comments on #340\".",
+    "r6 P2 opus: Calls #340 'thread #340'; the notes only give '#340' and don't say it is a thread."
+   ],
+   "fact_problems_F": [
+    "r5 P4 fable: \"passed all 215\" overstates slightly: the run had 215 PASS plus 6 not exercised.",
+    "h2 P1 fable: States `test_stale_ref.py` \"is new\"; the diff summary shows only 72 added lines, not that the file was created.",
+    "r6 P3 fable: \"closes just before it runs\" misplaces the window; the finding says the tab closes between attach's target list and `cmd_tabs`'s list.",
+    "r6 P1 fable: Calls `test_range_click.py` \"new\"; the diff summary shows only 195 added lines.",
+    "r5 P1 fable: States `test_range_click.py` \"is new\"; the diff summary shows only 195 added lines.",
+    "r5 P4 opus: 'passed all 215' implies every check passed, while 6 checks were not exercised in that run.",
+    "r6 P3 opus: 'closes just before it runs' blurs the window, which runs from attach's target list to cmd_tabs's second Target.getTargets call."
+   ],
+   "p": true,
+   "c2": true,
+   "pass": true
+  },
+  "opus": {
+   "n": 24,
+   "wins": [
+    9,
+    6,
+    9
+   ],
+   "by_set": {
+    "tasks": [
+     7,
+     5,
+     4
+    ],
+    "heldout": [
+     2,
+     1,
+     5
+    ]
+   },
+   "by_judge": {
+    "opus": [
+     4,
+     2,
+     6
+    ],
+    "fable": [
+     5,
+     4,
+     3
+    ]
+   },
+   "fact_problems_FV": [],
+   "fact_problems_F": [
+    "r5 P1 fable: Says \"exactly one\" trusted mousedown; the source says only \"one trusted mousedown\" (minor).",
+    "r6 P1 fable: Says the input-attribute tests that failed 21 of 21 include additions to abx/tests/test_type.py; the material does not say which commit touched test_type.py.",
+    "h1 P1 fable: Says the tests cover \"a page ref\" (singular) while the source speaks of page cases; minor.",
+    "r5 P2 opus: Drops part of the #313 title (part lookup after the pacer's wait).",
+    "h1 P1 opus: 'New tests cover a page ref' understates the source, which has several page cases.",
+    "r6 P1 opus: Ties the test_type.py additions to the 21-of-21 input-attribute tests. That is a plausible inference, but the source doesn't state it."
+   ],
+   "p": false,
+   "c2": true,
+   "pass": false
+  },
+  "pass": false
+ },
+ "anchors": {
+  "anchor/A0": {
+   "packets": {
+    "c1-fable-r5r6": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.562
+    },
+    "c1-opus-r5r6": {
+     "n": 8,
+     "fails": 0,
+     "mean": 3.375
+    },
+    "t1-fable-r1": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.438
+    },
+    "t1-fable-r2": {
+     "n": 8,
+     "fails": 2,
+     "mean": 3.375
+    },
+    "t1-fable-r3": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.312
+    },
+    "t1-fable-r4": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.375
+    },
+    "t1-opus-r1": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.625
+    },
+    "t1-opus-r2": {
+     "n": 8,
+     "fails": 1,
+     "mean": 3.312
+    },
+    "t1-opus-r3": {
+     "n": 8,
+     "fails": 2,
+     "mean": 3.312
+    },
+    "t1-opus-r4": {
+     "n": 8,
+     "fails": 0,
+     "mean": 3.375
+    },
+    "t2-fable-r1r2": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.312
+    },
+    "t2-fable-r3r4": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.312
+    },
+    "t2-opus-r1r2": {
+     "n": 8,
+     "fails": 2,
+     "mean": 3.5
+    },
+    "t2-opus-r3r4": {
+     "n": 8,
+     "fails": 1,
+     "mean": 3.375
+    },
+    "t3-fable-r1r2": {
+     "n": 8,
+     "fails": 2,
+     "mean": 3.312
+    },
+    "t3-fable-r3r4": {
+     "n": 8,
+     "fails": 3,
+     "mean": 3.562
+    },
+    "t3-opus-r1r2": {
+     "n": 8,
+     "fails": 4,
+     "mean": 3.25
+    },
+    "t3-opus-r3r4": {
+     "n": 8,
+     "fails": 2,
+     "mean": 3.562
+    }
+   },
+   "spread": 0.375,
+   "moved": true
+  },
+  "anchor/A5": {
+   "packets": {
+    "c1-fable-r5r6": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.188
+    },
+    "c1-opus-r5r6": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.375
+    },
+    "t1-fable-r1": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.188
+    },
+    "t1-fable-r2": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.188
+    },
+    "t1-fable-r3": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.125
+    },
+    "t1-fable-r4": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.188
+    },
+    "t1-opus-r1": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.375
+    },
+    "t1-opus-r2": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.25
+    },
+    "t1-opus-r3": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.375
+    },
+    "t1-opus-r4": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.188
+    },
+    "t2-fable-r1r2": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.125
+    },
+    "t2-fable-r3r4": {
+     "n": 8,
+     "fails": 1,
+     "mean": 3.938
+    },
+    "t2-opus-r1r2": {
+     "n": 8,
+     "fails": 2,
+     "mean": 4.125
+    },
+    "t2-opus-r3r4": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.0
+    },
+    "t3-fable-r1r2": {
+     "n": 8,
+     "fails": 0,
+     "mean": 4.062
+    },
+    "t3-fable-r3r4": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.312
+    },
+    "t3-opus-r1r2": {
+     "n": 8,
+     "fails": 2,
+     "mean": 4.125
+    },
+    "t3-opus-r3r4": {
+     "n": 8,
+     "fails": 1,
+     "mean": 4.375
+    }
+   },
+   "spread": 0.437,
+   "moved": true
+  }
+ },
+ "cost": {
+  "usd": 42.93,
+  "calls": 115,
+  "retries": 13
+ }
+}

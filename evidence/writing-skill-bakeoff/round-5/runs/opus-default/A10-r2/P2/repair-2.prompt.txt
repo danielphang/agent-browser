@@ -1,0 +1,73 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write a reply to the owner, who asked in chat: "Where's loop 5 at, and do you need anything from me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and evidence/INDEX.md row L5-P1
+
+```
+loop 5 (burn-down), notes as of 2026-12-19 11:14 +0800
+merged on main (commit, time +0800, title, issue, PR):
+  e1c12349 01:23 test(abx): check SKILL.md's act-command list against the parser (#197) PR #367
+  2c4ac472 02:19 fix(type): date recipe without a field before it, part lookup after the pacer's wait (#313) PR #368, lane B
+  3ca93db0 03:05 feat(type): --settle waits for the page after the last key (#345) PR #369, lane A
+  dd3b3f3b 07:18 fix(click): press a native range input's thumb, so the value stays (#346) PR #373
+  84774172 09:39 feat(tabs): list the agent's own tab chain, current tab marked (#350) PR #375
+  149e4ccf 11:14 fix(abx): a page still loading from a slow site is not handed off as hung (#235) PR #333
+deferred at merge:
+  #313: three nits and the browser proof -> #370, #371
+  #345: two verifier nits -> #372
+  #350: five nits -> #377
+  #235: three nits -> #378
+#235 unproven: 9 focus and frontmost checks not exercised (screen locked). Report says this PR needs one unlocked t_abx.py run on main.
+lane A2 trial (L5-P1) success measures: wall-hours per counted attempt at least 30% below loop 4's; zero "SETUP ERROR: port" lines; at most 2 flake comments on #340; nothing listening on 9335 or 9350 afterwards. Otherwise revert to a serial lane A.
+  not computed yet for loop 5.
+```
+</task>
+
+<draft>
+Can you do one `t_abx.py` run on main with the screen unlocked? That's the only thing I need from you. It's what #235 still needs to be proven: its 9 focus and frontmost checks weren't exercised because the screen was locked.
+
+Loop 5 (burn-down), as of 11:14 +0800 today: six PRs merged on main.
+
+- PR #367: checks `SKILL.md`'s act-command list against the parser (#197)
+- PR #368: date recipe works without a field before it, and part lookup now happens after the pacer's wait (#313)
+- PR #369: `--settle` waits for the page after the last key (#345)
+- PR #373: clicking a native range input presses its thumb, so the value stays (#346)
+- PR #375: `tabs` lists the agent's own tab chain, with the current tab marked (#350)
+- PR #333: a page still loading from a slow site should no longer be handed off as hung (#235). This is unproven until your unlocked run.
+
+#313 merged without its browser proof. I moved the proof and its three nits to #370 and #371.
+
+I deferred these nits at merge:
+
+- #345: two verifier nits, now in #372
+- #350: five nits, now in #377
+- #235: three nits, now in #378
+
+I haven't computed the lane A2 trial (L5-P1) measures for loop 5 yet. The trial succeeds only if all four hold:
+
+- wall-hours per counted attempt are at least 30% below loop 4's
+- there are zero "SETUP ERROR: port" lines
+- #340 gets at most 2 flake comments
+- nothing is listening on 9335 or 9350 afterwards
+
+If any measure is missed, we revert to a serial lane A.
+</draft>
+
+<review>
+1. "PR #333: a page still loading from a slow site should no longer be handed off as hung (#235). This is unproven until your unlocked run." breaks "State uncertainty once, at the claim it applies to": the opening paragraph already says #235 is unproven. "should no longer" adds a second hedge to the same claim.
+2. "It's what #235 still needs to be proven" breaks "Proofread for every sentence that requires a second read; rewrite it."
+3. "PR #367: checks `SKILL.md`'s act-command list against the parser (#197)" (and the other five PR bullets) breaks "Name the specific file, function, flag, version, or commit instead of describing it": it drops the commit hashes e1c12349, 2c4ac472, 3ca93db0, dd3b3f3b, 84774172 and 149e4ccf.
+4. "PR #368: date recipe works without a field before it…" and "PR #369: `--settle` waits…" drop facts: #368 came from lane B and #369 from lane A. The owner needs this context for the lane A2 trial and the possible revert to a serial lane A.
+5. "PR #367: checks `SKILL.md`'s act-command list against the parser" drops a fact: the commit is a test (`test(abx)`). The bullet reads as if the change adds a runtime check.
+</review>

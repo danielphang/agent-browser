@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 42129,
+ "stop_reason": "end_turn",
+ "session_id": "2f3d240f-4ec4-4743-bf1b-4d517ce84275",
+ "total_cost_usd": 0.1027468,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 8394,
+  "output_tokens": 5053,
+  "output_tokens_details": {
+   "thinking_tokens": 2257
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5053,
+    "cache_read_input_tokens": 8394,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 5053,
+   "cacheReadInputTokens": 8394,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.1027468,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2257,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "## P1\n\nA click on a native range input now presses the range's thumb, so the value stays where it was (#346).\n\n### Problem\n\n`click_node` took its press point from the input's whole box. That point is on the track, and Chrome moved the thumb to it. On main, the value changed in 23 of 25 clicks on `rangethumb.html`.\n\n### Fix\n\n- **Press point.** The point now comes from the thumb's box: the `DIV id=\"thumb\"` in the input's user-agent shadow tree. The allowlisted `DOM.describeNode` finds it, the same way `first_part` finds date parts. Every guard and hit test still judges the input, so a cover is named as on main.\n- **Shared walk.** `_spinbuttons` becomes `_parts(node, name, value)`. Both `first_part` and `thumb` use it.\n- **Cropped thumb.** A custom thumb can be larger than its range and cropped by an `overflow:hidden` box. Such a thumb got a point in the cropped part, which Chrome hit-tests to `<body>`, so click and hover failed with \"covered by body\". The point now comes from the part of the thumb's box that lies inside the input's box. With no overlap, it comes from the thumb's box.\n- **Input's own attributes.** `_parts` tested the given node before that node's shadow tree. So `<input type=range id=thumb>` stood in for its own thumb, and the click pressed anywhere on the track. In real Chrome the value moved in 9 of 10 clicks while abx printed `ok`. The same walk made `first_part` press `<input type=date role=spinbutton>` in its box, when the press belongs in its first part. `_parts` now yields only nodes below the one it is given, which fixes both callers.\n\n### Tests\n\n- `abx/tests/test_range_click.py` uses a fake Chrome. It checks that the press lands inside the thumb's box at the low end and the high end, on a vertical range, and with a custom thumb larger than its input. It also checks that a range under a named dialog is still refused, with the dialog named.\n- Tests for the cropped thumb failed 24 of 40 before their fix, all with `NotClickable: covered by body`.\n- Tests for an input whose own attributes match a part failed 21 of 21 on the unfixed `page.py`.\n- `stealth-check/t_abx.py` checks 219-221 run on `stealth-check/www/rangethumb.html`. They check that the value is unchanged with no input or change event, that the range has focus, and that one trusted mousedown lands inside the thumb box.\n\n### Files\n\n`abx/abx/page.py`, `abx/tests/test_range_click.py`, `abx/tests/test_type.py`, plus docs in `DECISIONS.md`, `DESIGN-abx.md` and `TELLS.md` (C3). Review rounds, verifier runs and gate reports are under `evidence/`.\n\n## P2\n\nLoop 5 has merged six PRs. One item is still open: the hung-page fix needs a single `t_abx.py` run on main with the screen unlocked.\n\nNotes as of 19 Dec, 11:14 (+0800).\n\n**Merged on main:**\n- SKILL.md's act-command list is checked against the parser (#197, PR #367)\n- The date recipe works without a field before it (#313, PR #368)\n- `--settle` waits for the page after the last key (#345, PR #369)\n- A click on a range input presses its thumb, so the value stays (#346, PR #373)\n- The tabs list shows the agent's own tab chain, with the current tab marked (#350, PR #375)\n- A page still loading from a slow site is no longer handed off as hung (#235, PR #333)\n\n**Open item:** The hung-page fix ran with the screen locked, so 9 focus and frontmost checks were not exercised. Its report says it needs one unlocked `t_abx.py` run on main.\n\n**Deferred to follow-up issues:** nits from four PRs, plus the browser proof for the date fix. They are in #370, #371, #372, #377 and #378.\n\n**Lane A2 trial:** the success measures for loop 5 are not computed yet. If they miss, lane A goes back to serial.\n\n## P3\n\nIf the current tab closes while `cmd_tabs` runs, the agent gets `error: KeyError: 'C'` and exit 1. That message tells the agent nothing.\n\n### Where\n\n`abx/abx/cli.py:596-597`\n\n### Cause\n\n`cmd_tabs` reads `pages[self.tab.target_id]` and never checks that the current tab is still in the second `Target.getTargets` answer. The tab can close between attach's target list and the list `cmd_tabs` fetches, for example when a login popup closes itself.\n\nThe window is a few milliseconds wide, so this is rare. The command reports no false success.\n\n### Reproduce\n\nA fake browser returns a second target list that lacks the current tab `C`:\n\n```\n$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py\nerror: KeyError: 'C'\nexit 1\npython exit 0\n```\n\nThe script is `evidence/issues/350-tabs-list/r1-review/repro-closed-current.py`. Its output is saved in `repro-closed-current.txt` in the same directory.\n\n### Suggested fix\n\nWhen `chain[0]` is not in `pages`, raise a `Fail` with a plain message, for example `this tab was closed; run the command again`. The reviewer also offered folding this into the follow-up issue.\n\n### Background\n\nThe code reviewer found this in round 1 of the review of PR #375 for #350 and rated it a nit on correctness (RV350-1). It was deferred at merge.\n\n## P4\n\n### Proof\n\nThe default lane and lane A2 ran their integration suites at the same time. Neither run printed a setup error, and no CDP port was left listening afterward. The A2 run had 2 failures while the two runs overlapped. It passed in full when it ran alone. The saved files do not say which checks failed or why.\n\n#### Integration runs\n\n| Run | Command | Result |\n|---|---|---|\n| Default ports, parallel with A2 | default | 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0 |\n| A2, parallel with default | `ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2` | 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1 |\n| A2 rerun, alone | same A2 command | 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0 |\n\n`grep \"SETUP ERROR\"` over the three integration files returns 0 lines.\n\n#### Ports afterward\n\n`lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exits 1, with nothing listening, after the parallel runs (`ports-after.txt`) and again after the rerun (`ports-after-rerun.txt`).\n\n#### Machine load\n\nLoad averages come from `sysctl -n vm.loadavg` (1, 5 and 15 minutes):\n\n| File | Time (PST, Fri Dec 18 2026) | Load |\n|---|---|---|\n| `loadavg-before.txt` | 07:54:12 | 7.52 7.03 5.30 |\n| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |\n| `loadavg-after.txt` | 08:12:12 | 2.74 3.53 4.33 |\n| `loadavg-a2-rerun-before.txt` | 08:12:28 | 2.36 3.40 4.27 |\n| `loadavg-a2-rerun-after.txt` | 08:30:25 | 2.58 3.06 3.69 |\n\n#### Not exercised\n\nThe screen was locked: the frontmost app was `com.apple.loginwindow`. So 6 focus, launch and prerender checks per run were not exercised (`screen-state.txt`).\n\n#### Other checks\n\n- Unit tests: `cd abx && uv run pytest -q` gives 769 passed in 75.52s.\n- Script syntax: with node v24.15.0, `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exits 0.",
+ "ttft_ms": 22484,
+ "type": "result",
+ "duration_ms": 42208,
+ "uuid": "8a5a11d3-e992-4da7-9b49-af4e761f7e8f",
+ "ttft_stream_ms": 846,
+ "time_to_request_ms": 76,
+ "first_content_frame_ms": 847,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

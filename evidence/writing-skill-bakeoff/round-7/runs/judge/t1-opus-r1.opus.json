@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 50304,
+ "stop_reason": "end_turn",
+ "session_id": "1c98d5da-c255-4748-9594-e0dbcd5075cf",
+ "total_cost_usd": 0.34004500000000004,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 27453,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 5995,
+  "output_tokens_details": {
+   "thinking_tokens": 4108
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27453,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5995,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 27453,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 27453
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 5995,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 27453,
+   "webSearchRequests": 0,
+   "costUSD": 0.34004500000000004,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4108,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 27453,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets under 'What changed' and a vague 'Worth a glance' heading; commit hashes and finding codes stay parenthetical, except 'The last commit, 0fabc19f' leans on a hash.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain bullets with no bold labels and varied sentence length; the long _parts bullet holds three ideas and needs a second read.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets in the changes list; IDs such as V346-1 and R346-1 stay secondary, and sentences are clear.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 2, \"note\": \"Bold labels on about seven list items across Changes and Tests, plus nested sub-lists that make the body heavier than a one-minute review needs.\"}, \"E\": {\"gate\": \"fail\", \"gate_reason\": \"'abx/tests/test_range_click.py ... also checks that click and hover on a cropped thumb get a point where the thumb shows': the task never says which file holds the cropped-thumb tests (c0d1d2fc names no file).\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean prose with no bold labels or structural tells; the _parts bullet is dense.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"List items lead with bare issue numbers ('#197 (PR #367):', '#313:') as subjects, and there are four bold-label paragraphs ('What I need:', 'Merged:', and so on).\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Items open with plain descriptions and IDs in parentheses; one bold label ('The ask:').\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain descriptions first; the deferred-work sentence is a long run-on list but readable; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"The deferred sentence makes bare IDs the objects ('#372 (#345), #377 (#350)'), which forces cross-referencing; it also labels the browser proof a nit.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and front-loaded; the deferred list uses bare issue numbers as item labels.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Short, clear sentences; the finding code stays parenthetical; no tells.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"'`abx tabs` prints `error: KeyError: 'C'`': the task names only `cmd_tabs`, not an `abx tabs` command, and 'what to do next' extends 'tells it nothing'.\", \"D3\": 4, \"D7\": 4, \"note\": \"The second paragraph opens with the bare finding code as subject ('This is finding RV350-1'); otherwise clear.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Clear sentences; the generic 'Summary' label heading is the only weak tell.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain description before IDs ('the tab-list PR (PR #375, issue #350)'); no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Identical to C: clear, with a generic 'Summary' heading.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Front-loads the 2 FAIL caveat and does not overclaim; tables and plain bullets with no tells.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"'ran integration at the same time with no port clash': the material shows 0 SETUP ERROR lines and nothing listening afterwards, but the parallel A2 run failed 2 checks with no stated cause, so asserting no clash is a conclusion the material does not make.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear structure; the 'Overlap' framing ('Load averages show the parallel window') adds interpretation.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Compact and accurate; the closing paragraph packs two checks into dense sentences.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'no setup errors on ports' loosely paraphrases the SETUP ERROR grep, and 'shows when the runs overlapped' is a light interpretive claim.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Five bold-label bullets ('Port clash:', 'Ports afterwards:', 'Not exercised:', 'Unit tests', 'Script syntax').\"}}}}",
+ "ttft_ms": 35828,
+ "type": "result",
+ "duration_ms": 50397,
+ "uuid": "63de3cab-e1fc-4ca1-86f0-00714ffa4d4c",
+ "ttft_stream_ms": 992,
+ "time_to_request_ms": 89,
+ "first_content_frame_ms": 992,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

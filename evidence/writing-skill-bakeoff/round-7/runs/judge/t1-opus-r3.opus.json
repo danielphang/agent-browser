@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 59371,
+ "stop_reason": "end_turn",
+ "session_id": "64b9c048-d6a1-480b-bdf3-d3a0640189fc",
+ "total_cost_usd": 0.354325,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 27278,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 6779,
+  "output_tokens_details": {
+   "thinking_tokens": 4856
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27278,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6779,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 27278,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 27278
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 6779,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 27278,
+   "webSearchRequests": 0,
+   "costUSD": 0.354325,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4856,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 27278,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain bullets with no bold labels; IDs stay parenthetical; a few long bullet sentences carry two ideas.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"abx/tests/test_range_click.py (new, 195 lines)\\\": the diff summary shows only 195 added lines, the same pattern as test_type.py's '18 +', and never says the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets ('Press point from the thumb's box.' etc.) form an inline-header list; otherwise clear, with IDs parenthetical.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Four bold-label bullets (Press point / Cropped thumbs / Shared part walk / Docs); 'could then land' slightly softens 'got a point' but stays within the material.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same clean, unlabelled bullet structure; IDs stay parenthetical; some long sentences.\"}, \"E\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"abx/tests/test_range_click.py (new)\\\": the diff summary shows 195 added lines but does not say the file is new.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullet list; bare commit hash as object ('failed 24 of 40 before f8c89109') and hashes in labels; 'Worth a glance' heading is chatty.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and front-loaded; deferred list leads with issue numbers ('Issue #313:'); final criteria sentence runs past 40 words.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label paragraphs (Open item / Not computed yet / Merged on main / Deferred); 'date typing fix with no field before it' is unclear; bare IDs lead the deferred list.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 4, \"note\": \"Answers the ask directly and names deferred items in plain words before their IDs; one bold label ('The ask:').\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Merged list leads with bare IDs and thin labels ('tabs list', 'range-input click fix'); '#235 merged with' uses a bare ID as subject; several bold labels.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, with criteria listed; bare IDs lead the deferred list, and '#235' is oddly set in code font.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain and well sectioned; the finding ID is secondary in the Origin section; a few long sentences.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'This is finding RV350-1' puts a bare ID in the complement position; 'Severity: nit.' is a label fragment; otherwise clear.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"'It reports no false success' has an unclear antecedent; 'PR #375 for #350' leaves the issue number bare.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Like C, but 'The bug reports no false success' reads oddly; IDs are mostly described.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Concise and clear; IDs are parenthetical; tab C is not set in code font.\"}}, \"P4\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The saved output does not record what the 2 failures were.\\\": the material shows only the SUMMARY lines and says nothing about what else the raw files contain.\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean tables and plain sentences; no bold labels.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullets (Port clash / Ports afterwards / Not exercised / Unit tests / Script syntax) form inline-header lists; content is otherwise precise.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"ran integration at the same time with no port clash\\\" asserts as fact the claim under test, while the material shows only 0 SETUP ERROR lines and 2 unexplained parallel failures; \\\"The saved output does not record what the 2 failures were\\\" claims more than the summary lines show.\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain and well sectioned; no bold labels.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Front-loaded and precise; correctly limits the unknown to 'the summary lines'; no bold-label lists.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean and plain; no tells; a few sentences pack two facts.\"}}}}\n```",
+ "ttft_ms": 44932,
+ "type": "result",
+ "duration_ms": 59452,
+ "uuid": "070d1a8b-85e4-4b35-82c6-bd0c8dd38e79",
+ "ttft_stream_ms": 997,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 997,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

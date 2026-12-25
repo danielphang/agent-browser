@@ -1,0 +1,124 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write the "Proof" section of a REPORT.md for a change that adds a second browser lane (A2) with its own integration ports, so two integration runs can share one machine. Readers: the project owner, checking the claim that the two lanes ran at the same time with no port clash. The material is the raw output the runs saved.
+Source: evidence/skills-lane-a2/*.txt (raw files)
+
+```
+unit.txt:                 $ cd abx && uv run pytest -q
+                          769 passed in 75.52s (0:01:15)
+node-check.txt:           $ node --version -> v24.15.0
+                          $ node --check dev-skills/devel-loop-workflow/scripts/burn-down.js -> exit=0
+integration-default.txt:  (default ports, run in parallel with the A2 run)
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+integration-a2.txt:       ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 (in parallel)
+                          SUMMARY: 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1
+integration-a2-rerun.txt: same A2 command, run alone
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+grep "SETUP ERROR" over the three integration files: 0 lines
+ports-after.txt:          lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN -> lsof exit=1 (nothing listening)
+ports-after-rerun.txt:    same -> lsof exit=1 (nothing listening)
+loadavg (sysctl -n vm.loadavg, 1/5/15 min):
+  loadavg-before.txt           Fri Dec 18 07:54:12 PST 2026  { 7.52 7.03 5.30 }
+  loadavg-during.txt           (20 s into the parallel runs)  { 7.14 6.98 5.32 }
+  loadavg-after.txt            Fri Dec 18 08:12:12 PST 2026  { 2.74 3.53 4.33 }
+  loadavg-a2-rerun-before.txt  Fri Dec 18 08:12:28 PST 2026  { 2.36 3.40 4.27 }
+  loadavg-a2-rerun-after.txt   Fri Dec 18 08:30:25 PST 2026  { 2.58 3.06 3.69 }
+screen-state.txt: frontmost com.apple.loginwindow (screen locked); 6 focus, launch and prerender checks per run not exercised
+```
+</task>
+
+<draft>
+### Proof
+
+The default-port run and the A2 run ran in parallel, but the A2 run had 2 FAIL and exited 1; the same A2 command passed only when I ran it alone.
+
+#### Parallel runs
+
+I ran the default-port run and the A2 run in parallel. A2 used its own ports and base:
+
+```
+ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2
+```
+
+`integration-default.txt` (default ports, in parallel with A2):
+
+```
+SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+```
+
+`integration-a2.txt` (A2, in parallel):
+
+```
+SUMMARY: 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1
+```
+
+`integration-a2-rerun.txt` (same A2 command, run alone):
+
+```
+SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+```
+
+The saved output does not identify the 2 failing checks in the parallel A2 run. It is unknown whether they came from a port clash or from machine load (1-minute load 7.14 during the parallel runs). The names and output of the 2 failing checks, or a port check taken during a parallel run, would settle it.
+
+#### Port checks
+
+Neither check observed the ports during the parallel run, so "no port clash" is inferred, not tested.
+
+`grep "SETUP ERROR"` over the three integration files gave 0 lines.
+
+After the parallel runs (`ports-after.txt`) and again after the rerun (`ports-after-rerun.txt`):
+
+```
+$ lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN
+lsof exit=1 (nothing listening)
+```
+
+This shows no listener on ports 9335 or 9336 after the runs. It did not check web port 8871 or the default web port.
+
+#### Load average
+
+I read the load with `sysctl -n vm.loadavg` (1/5/15 min). Load was about 7 during the parallel runs and about 2.4 before the A2 rerun, so load is a possible cause of the parallel A2 failures:
+
+| File | Time (PST) | Load |
+|---|---|---|
+| `loadavg-before.txt` | Fri Dec 18 07:54:12 2026 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | Fri Dec 18 08:12:12 2026 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | Fri Dec 18 08:12:28 2026 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | Fri Dec 18 08:30:25 2026 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked (frontmost `com.apple.loginwindow`), so no run exercised the 6 focus, launch and prerender checks.
+
+#### Other checks
+
+- `cd abx && uv run pytest -q` gave 769 passed in 75.52s.
+- `node --version` is v24.15.0, and `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exited 0.
+</draft>
+
+<review>
+1. "I ran the default-port run and the A2 run in parallel." Cut every sentence the reader would not miss. It repeats the first sentence.
+2. "`integration-default.txt` (default ports, in parallel with A2):" Cut every sentence the reader would not miss. The parallel setup was already stated twice before this label.
+3. "Neither check observed the ports during the parallel run" Proofread for every sentence that requires a second read. "Neither check" comes before either check is introduced, and it is unclear whether it means the `grep` and `lsof` checks or the two `lsof` files.
+4. "so "no port clash" is inferred, not tested." No "it's not X, it's Y" constructions.
+5. "`grep "SETUP ERROR"` over the three integration files gave 0 lines." Give exact command output verbatim in code blocks. This is a paraphrase in prose.
+6. "This shows no listener on ports 9335 or 9336 after the runs." Cut every sentence the reader would not miss. It restates the code block just above it.
+7. "Load was about 7 during the parallel runs and about 2.4 before the A2 rerun" Replace every vague quantifier with the number. The files give 7.14 and 2.36.
+8. "so load is a possible cause of the parallel A2 failures" State uncertainty once, at the claim it applies to. The "Parallel runs" section already states that the failures may come from port clash or load.
+9. "| `loadavg-before.txt` | Fri Dec 18 07:54:12 2026 | 7.52 7.03 5.30 |" (and the other table rows) Give exact command output verbatim in code blocks. The output is reformatted into a table, with "PST" and the braces removed from the raw lines.
+10. "`cd abx && uv run pytest -q` gave 769 passed in 75.52s." Give exact command output verbatim in code blocks. It is paraphrased inline and drops "(0:01:15)".
+11. "`node --version` is v24.15.0, and `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exited 0." Give exact command output verbatim in code blocks. It is paraphrased inline.
+12. "Load was about 7 during the parallel runs" This drops a fact the owner needs to judge the load explanation. Load was already 7.52 before the parallel runs started (`loadavg-before.txt`), so the high load was not caused by the two runs.
+</review>

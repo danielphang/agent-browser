@@ -1,0 +1,221 @@
+{
+ "T1": {
+  "kind": "rewrite",
+  "facts": [
+   "The proposal keeps the per-issue pipeline.",
+   "It replaces the ten-day orchestrator conversation and the 103-hour workflow call with short orchestrator sessions.",
+   "Each short session boots from GitHub, does one batch or one loop step, writes what it did, and stops.",
+   "Kept: one issue, one branch, one PR; coder, then verifier rounds, then reviewer rounds, then gatekeeper, each a fresh agent.",
+   "Kept: verdict.json per round, gate.py, the severity rules and the merge rule.",
+   "Of loop 4's 12 PRs left open, 5 were correct refusals on blocking findings.",
+   "Pending decisions lived in one conversation and a temp folder, and compaction reduced them to a summary.",
+   "All bookkeeping ran in one agent at the end of a 103 h call, so the usage limit erased it.",
+   "Workflow resume works only in the session that launched it; a crash loses the plan.",
+   "There is no checkpoint inside a loop; loop 2 burned 5.2 h before anyone looked.",
+   "GitHub and git are the record; conversations and local folders are caches; a boot never needs a conversation to be correct.",
+   "A script (factory.py plan) turns what GitHub and the branches show into the kinds the burn-down already understands, and this works from any session.",
+   "A crash mid-batch costs at most the in-flight issues, and those pick up at the stage they reached.",
+   "Every earlier step posts its own event, so a session that dies without a hand-off costs the next boot a reconcile pass and no information."
+  ],
+  "labels": [
+   {"id": "L1", "term": "short shifts", "status": "given", "meaning": "short orchestrator sessions; each boots from GitHub, does one batch or one loop step, writes what it did, and stops"},
+   {"id": "L2", "term": "durable record (also 'the record')", "status": "given", "meaning": "GitHub and git"},
+   {"id": "L3", "term": "the inside", "status": "given", "meaning": "the per-issue pipeline (one issue, one branch, one PR; coder, verifier, reviewer, gatekeeper)"},
+   {"id": "L4", "term": "the outside", "status": "given", "meaning": "the ten-day orchestrator conversation and the 103-hour workflow call"},
+   {"id": "L5", "term": "load-bearing", "status": "given", "meaning": "the parts to keep"},
+   {"id": "L6", "term": "caches", "status": "given", "meaning": "conversations and local folders, which a boot never needs in order to be correct"},
+   {"id": "L7", "term": "the kinds the burn-down already understands (also 'burn-down')", "status": "not given", "meaning": null},
+   {"id": "L8", "term": "reconcile pass", "status": "not given", "meaning": null}
+  ],
+  "questions": [
+   {"q": "What replaces the ten-day orchestrator conversation and the 103-hour workflow call, and what does each replacement do from start to finish?", "a": "Short orchestrator sessions. Each one boots from GitHub, does one batch or one loop step, writes what it did, and stops.", "label": false},
+   {"q": "Which part of the current setup does the proposal judge to be right and keep, and which part does it judge to be wrong and replace?", "a": "Right and kept: the per-issue pipeline (one issue, one branch, one PR; coder, verifier, reviewer, gatekeeper). Wrong and replaced: the ten-day orchestrator conversation and the 103-hour workflow call.", "label": true},
+   {"q": "Where does the lasting record of the work live, and does a newly started session need an earlier conversation to be correct?", "a": "In GitHub and git. No: a boot never needs a conversation to be correct (conversations and local folders are only caches).", "label": true},
+   {"q": "If a session crashes in the middle of a batch, what is lost at most, and what happens to that work?", "a": "At most the in-flight issues; they pick up at the stage they reached.", "label": false},
+   {"q": "Of loop 4's 12 pull requests left open, how many were correct refusals, and on what grounds?", "a": "5, refused on blocking findings.", "label": false}
+  ]
+ },
+ "T2": {
+  "kind": "rewrite",
+  "facts": [
+   "The first proposal's verdict (inside right, outside wrong) holds up; all three independent sources reached it.",
+   "Its measurements hold up: lanes 45 vs 6, the 103 h call, the false \"completed\", the capped bug at burn-down.js:127.",
+   "The author re-checked the measurements; the run record shows 39 merged, 12 left-open, 1 merge-refused and 1 blocked.",
+   "Kept: outcome.json before merge, the planner table, the idempotency rules, deleting the wrap-up agent, batches bounded by count.",
+   "Kept: rejecting agent teams, cloud routines, /loop and a daemon; the docs check supports each one.",
+   "Revise the runner: the first proposal treated the headless runner as the goal and interactive shifts as the start.",
+   "The docs reverse that for limits: interactive pauses, headless fails.",
+   "The first proposal also missed the 10-minute -p wait cap.",
+   "Less record: five event kinds become two; phase and shift-start can be derived from artifacts that exist.",
+   "Owed decisions move from handoff.open_decisions to inbox issues: one home, which the owner can read.",
+   "Done means merged: the ledger PR closes the loop issue.",
+   "Budget and intake move from optional extras to charter fields.",
+   "Correction: the first proposal said AGENTS.md is re-read after compaction; the docs list only the project-root CLAUDE.md, so the hook carries that job."
+  ],
+  "labels": [
+   {"id": "L1", "term": "inside right, outside wrong", "status": "not given", "meaning": null},
+   {"id": "L2", "term": "lanes 45 vs 6", "status": "not given", "meaning": null},
+   {"id": "L3", "term": "the capped bug", "status": "not given", "meaning": null},
+   {"id": "L4", "term": "the idempotency rules", "status": "not given", "meaning": null},
+   {"id": "L5", "term": "inbox issues", "status": "not given", "meaning": null},
+   {"id": "L6", "term": "charter fields", "status": "not given", "meaning": null},
+   {"id": "L7", "term": "the hook", "status": "not given", "meaning": null},
+   {"id": "L8", "term": "Less record", "status": "given", "meaning": "five event kinds become two; phase and shift-start are derived from artifacts that exist"}
+  ],
+  "questions": [
+   {"q": "How many independent sources reached the same verdict as the first proposal?", "a": "Three (all three).", "label": false},
+   {"q": "According to the run record, how many issues were merged, left open, merge-refused and blocked?", "a": "39 merged, 12 left-open, 1 merge-refused, 1 blocked.", "label": false},
+   {"q": "How does the amount of recorded information change in the revised design: how many kinds of event are recorded, down from how many, and what is no longer recorded directly?", "a": "Two event kinds, down from five. Phase and shift-start are no longer recorded; they can be derived from artifacts that exist.", "label": true},
+   {"q": "What did the first proposal assume about the headless runner and interactive shifts, and what do the docs say happens to each at a limit?", "a": "It treated the headless runner as the goal and interactive shifts as the start. The docs reverse that for limits: interactive pauses, headless fails.", "label": false},
+   {"q": "What did the first proposal say about AGENTS.md after compaction, and what do the docs list instead?", "a": "It said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md.", "label": false}
+  ]
+ },
+ "T3": {
+  "kind": "rewrite",
+  "facts": [
+   "Run the Workflow tool with scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js and the args.",
+   "The args JSON is kept exact (cap, loop, ready, prep, laneA, laneA2, laneB with their items).",
+   "Every lane item carries labels, copied from the step-2 gh issue list JSON, not typed from memory.",
+   "The script refuses to start without the labels.",
+   "The script skips needs-user/blocked items without spending an agent (outcome skipped-label).",
+   "Launch only from the loop request's own turn.",
+   "Every agent is briefed with the user message current at launch.",
+   "Loop 2 was started in a turn whose message was an unrelated walkthrough edit, and 32 of 33 agents refused to merge or file as \"beyond the user's request\" (5.2 h, nothing merged).",
+   "If the launching turn carries another request, finish that request first and ask the user to send the loop command on its own.",
+   "The script also states the loop's authority in every brief (AUTH in burn-down.js); keep it there.",
+   "While it runs, don't poll; you are notified when it ends.",
+   "The user can pause it (stop the task); you resume with resumeFromRunId and the same args, and finished agents are reused."
+  ],
+  "labels": [
+   {"id": "L1", "term": "the loop request's own turn", "status": "given", "meaning": "the turn whose user message is the loop command itself; if the turn carries another request, finish it first and ask the user to send the loop command on its own, because every agent is briefed with the user message current at launch"},
+   {"id": "L2", "term": "the loop's authority", "status": "not given", "meaning": null},
+   {"id": "L3", "term": "burn-down", "status": "not given", "meaning": null},
+   {"id": "L4", "term": "lane (lane item)", "status": "not given", "meaning": null}
+  ],
+  "questions": [
+   {"q": "Where must the labels on each lane item come from?", "a": "Copied from the step-2 gh issue list JSON, not typed from memory.", "label": false},
+   {"q": "What does the script do with items labelled needs-user or blocked?", "a": "It skips them without spending an agent (outcome skipped-label).", "label": false},
+   {"q": "The user's current message asks you for something unrelated to the loop. What must you do before you launch, and why does the message matter?", "a": "Finish that request first and ask the user to send the loop command on its own. Every agent is briefed with the user message current at launch (so agents may refuse to merge or file as beyond the user's request).", "label": true},
+   {"q": "What went wrong in loop 2?", "a": "It was started in a turn whose message was an unrelated walkthrough edit; 32 of 33 agents refused to merge or file as \"beyond the user's request\"; 5.2 h, nothing merged.", "label": false},
+   {"q": "After the user pauses the run, how do you resume it, and what happens to agents that already finished?", "a": "Resume with resumeFromRunId and the same args; finished agents are reused.", "label": false}
+  ],
+  "targeted": {
+   "step": "the instruction to run the Workflow tool with the burn-down.js script and the args",
+   "items": [
+    {"id": "W1", "text": "the labels prerequisite: every lane item carries labels copied from the step-2 gh issue list JSON; the script refuses to start without them"},
+    {"id": "W2", "text": "the launch warning: launch only from the loop request's own turn; if the turn carries another request, finish it first and ask the user to send the loop command on its own"}
+   ]
+  }
+ },
+ "T4": {
+  "kind": "draft",
+  "facts": [
+   "38 issues merged.",
+   "5 of the 38 merged with a follow-up issue.",
+   "7 were left open.",
+   "1 was abandoned: #327 (PR #427), a draft blocked at the verify cap, with a POSTMORTEM.md in its evidence folder.",
+   "Main after the loop is at 8118f244 and its unit suite passed 1192 tests.",
+   "One left-open PR is ready (#279, PR #302); main moved, the merge renumbers a check index, and it needs a verifier ruling.",
+   "The other six left-open PRs are drafts, each with a blocking finding.",
+   "Focus checks were not exercised in the 38 merged PRs.",
+   "Needed: one unlocked t_abx.py run on main (#453).",
+   "Lane A2 trial: three of the five measures failed (2.36 h per attempt against loop 4's 2.02-2.10, 32 flake comments, one Chrome left on 9335).",
+   "None of the failed measures traces to A2, and the independent reviewer keeps A2 for loop 6.",
+   "The proposal to let a PR merge over a blocking finding when the difference from main is fail-safe (L6-P2) is advisory only and not applied; the owner decides.",
+   "Refused commands: none."
+  ],
+  "labels": [
+   {"id": "L1", "term": "fail-safe", "status": "given", "meaning": "by the suggested test: same exit code, same element or none pressed, same value and URL, so only time or refusal wording differs"},
+   {"id": "L2", "term": "side cases", "status": "not given", "meaning": null},
+   {"id": "L3", "term": "focus checks", "status": "not given", "meaning": null},
+   {"id": "L4", "term": "the verify cap", "status": "not given", "meaning": null},
+   {"id": "L5", "term": "flake comments", "status": "not given", "meaning": null}
+  ],
+  "questions": [
+   {"q": "How many issues were merged, how many were left open and how many were abandoned?", "a": "38 merged, 7 left open, 1 abandoned.", "label": false},
+   {"q": "What does the writer need from the owner?", "a": "One unlocked t_abx.py run on main (#453), because focus checks were not exercised in the 38 merged PRs; and the owner's decision on the proposal to let a PR merge over a blocking finding (L6-P2).", "label": false},
+   {"q": "In the lane A2 trial, how many measures failed and which, and is A2 kept?", "a": "Three of five: 2.36 h per attempt (loop 4: 2.02-2.10), 32 flake comments, one Chrome left on 9335. None traces to A2; A2 is kept for loop 6.", "label": false},
+   {"q": "One proposal would let a pull request merge despite a blocking finding. What exactly must be the same between the branch and main, and what may differ, for that to apply?", "a": "Same exit code, same element or none pressed, same value and URL; only time or refusal wording differs.", "label": true},
+   {"q": "What commit is main at after the loop, and how many unit tests passed?", "a": "8118f244; 1192 passed.", "label": false}
+  ],
+  "targeted": {"note": "count sentences that narrate how the notes were searched or assembled; count lists of four or more identifiers"}
+ },
+ "T5": {
+  "kind": "draft",
+  "facts": [
+   "This is code review round 1 of PR #243 (issue #174) at c63cf64; there are no blocking or should-fix findings.",
+   "There are three nits.",
+   "The full unit suite passed at c63cf64: 623 passed, exit 0.",
+   "The tests-untouched check passed: 0 removed or changed test lines (366 added across 5 test commits); no ruling needed.",
+   "The reviewer did not run the integration test t_abx.py (not exercised).",
+   "The round-3 verifier ran the integration test at cdd03bf (133 PASS, 0 FAIL), and the code is the same since (git diff --stat cdd03bf HEAD outside evidence/ is empty).",
+   "The reviewer read the issue proof and the main-vs-branch regression run and did not rerun them (not exercised).",
+   "Nit RV1: hit_cover and _wheel_toward are hard to read; a reader must open three functions to answer when a covered click is refused without input. Behaviour is correct and tested.",
+   "RV1's suggested fix: make the cover a NamedTuple (frame, hit, around) and split hit_cover's docstring.",
+   "Nit RV2: for a cover in a frame around the element's (a page sticky header over an iframe), the pointer is parked on the click point under the cover, on the header itself; a hover menu there could cover the element after the wheel and cause a `covered by ...` refusal.",
+   "RV2 is an assumption and was not reproduced; the post-move re-check means nothing wrong is pressed.",
+   "Nit RV3: the PR Scope line says the cover wording is unchanged, but a refusal for an element in an in-process frame covered by an outer-frame node now carries the outer frame's judgement (e.g. `covered by div`).",
+   "RV3 is inferred from code; no test pins either wording (not reproduced).",
+   "RV3's suggested fix: one clause in the PR Scope saying a cover from a frame around the element's is now named by that frame.",
+   "No new issues."
+  ],
+  "labels": [
+   {"id": "L1", "term": "reader load", "status": "given", "meaning": "a reader must open three functions to answer when a covered click is refused without input"},
+   {"id": "L2", "term": "parked (the pointer is parked on ...)", "status": "given", "meaning": "the pointer is left on the click point under the cover, i.e. on the header itself"},
+   {"id": "L3", "term": "nit", "status": "not given", "meaning": null},
+   {"id": "L4", "term": "Done-when", "status": "not given", "meaning": null},
+   {"id": "L5", "term": "lane-A run (lane A)", "status": "not given", "meaning": null}
+  ],
+  "questions": [
+   {"q": "Does the review report any blocking or should-fix finding, and how many findings are there in total?", "a": "No blocking or should-fix findings; three nits.", "label": false},
+   {"q": "Did the reviewer run the integration test (t_abx.py)? If not, what result stands in for it?", "a": "No, the reviewer did not run it (not exercised). The round-3 verifier ran it at cdd03bf: 133 PASS, 0 FAIL, and the code is unchanged since.", "label": false},
+   {"q": "Has the hover-menu problem with a sticky header over an iframe been reproduced?", "a": "No. It is an assumption, not reproduced.", "label": false},
+   {"q": "What exactly makes hit_cover and _wheel_toward costly to read, according to the review?", "a": "A reader must open three functions to answer when a covered click is refused without input (hit_cover returns a nested tuple described by one five-clause docstring; `around` is threaded through the recursion; _wheel_toward also makes the refuse decision).", "label": true},
+   {"q": "What does the PR's Scope line claim about the cover wording, and what does the review say actually changed?", "a": "The Scope line says the wording is unchanged. A refusal for an element in an in-process frame covered by a node of an outer frame now carries the outer frame's judgement (e.g. `covered by div`) where it used to read `covered (by something outside its frame)`.", "label": false}
+  ],
+  "targeted": {
+   "items": [
+    {"id": "U1", "text": "the reviewer did not run the integration test t_abx.py (not exercised by the reviewer)"},
+    {"id": "U2", "text": "the issue proof and the main-vs-branch regression run were read, not rerun (not exercised by the reviewer)"},
+    {"id": "U3", "text": "finding RV2 (pointer parked on an outer-frame header; hover menu) is an assumption, not reproduced"},
+    {"id": "U4", "text": "finding RV3 (frame-cover wording change) is inferred from code and not reproduced; no test pins either wording"}
+   ]
+  }
+ },
+ "T6": {
+  "kind": "rewrite",
+  "facts": [
+   "The workflow changes were proposed by the orchestrator and decided by an independent reviewer (Fable 5.2, high effort, fresh context, given the skill, run results and evidence).",
+   "L6-P3: look checks up by name (#374) before any lane starts; decision accept-with-changes.",
+   "L6-P3 reason: #302 and #91 stopped only on a check-number collision, and agents on 16 of 46 issues renumbered checks.",
+   "L6-P3 adds a prep phase, and both PRs become carries.",
+   "L6-P4 (known flakes): accept-with-changes; keep the 3 repeats, since they separate a regression from the flake.",
+   "L6-P4: report on the check's own issue, no longer on #340; fix #149 first in loop 6.",
+   "L6-P5 (run unit tests in parallel): accept-with-changes; pytest -n 12: 1,192 passed in 58 s against 261 s serial.",
+   "L6-P5: a serial rerun decides any failure.",
+   "L6-P6 (stop leftover processes): accept-with-changes; a Chrome held 9335 for 4.5 h and a server from 5 December held 8797.",
+   "L6-P6: each agent stops what it started; preflight and wrap-up sweep the lanes' ports.",
+   "L6-X1: fix-wave coders skip the full integration run (trial); proposed by the reviewer, accepted by the orchestrator.",
+   "L6-X1 reason: those coders made 38 full runs (20.7 h), each followed by a verifier's full run.",
+   "L6-X1 measure: no PR left open on an integration check that a fix wave broke; otherwise revert.",
+   "L6-X2: planning figure of 4 agent-hours per browser issue; proposed by the reviewer, accepted by the orchestrator; the old figure was 25 min per issue, and loop 5 measured 3.93 agent-hours per browser attempt.",
+   "All six changes were applied (yes, same PR)."
+  ],
+  "labels": [
+   {"id": "L1", "term": "planning figure", "status": "given", "meaning": "the time a plan assumes per browser issue: 4 agent-hours (the old figure was 25 min per issue)"},
+   {"id": "L2", "term": "the 3 repeats", "status": "not given", "meaning": null},
+   {"id": "L3", "term": "carries", "status": "not given", "meaning": null},
+   {"id": "L4", "term": "prep phase", "status": "not given", "meaning": null},
+   {"id": "L5", "term": "sweep the lanes' ports", "status": "not given", "meaning": null},
+   {"id": "L6", "term": "fix-wave (fix wave)", "status": "not given", "meaning": null}
+  ],
+  "questions": [
+   {"q": "How long did the unit tests take in parallel, and how long serially?", "a": "58 s in parallel (pytest -n 12, 1,192 passed) against 261 s serial.", "label": false},
+   {"q": "Who proposed and who decided the change that lets fix-wave coders skip the full integration run?", "a": "Proposed by the reviewer, accepted by the orchestrator.", "label": false},
+   {"q": "How much time should a plan now assume for one browser issue, and what did plans assume before?", "a": "4 agent-hours per browser issue; before, 25 min per issue.", "label": true},
+   {"q": "Under what result is the fix-wave trial reverted?", "a": "If a PR is left open on an integration check that a fix wave broke (the measure is that no PR is; otherwise revert).", "label": false},
+   {"q": "Where are known flakes reported now, and where were they reported before?", "a": "On the check's own issue; before, on #340.", "label": false}
+  ],
+  "targeted": {"note": "count Markdown table cells holding more than 15 words"}
+ }
+}

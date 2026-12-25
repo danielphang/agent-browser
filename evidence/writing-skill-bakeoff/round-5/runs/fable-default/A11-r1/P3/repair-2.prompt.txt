@@ -1,0 +1,72 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write the body of a new GitHub issue for this bug, so a coder agent can pick it up. Readers: the coder agent and the project owner. The material is the code reviewer's finding and its reproduction.
+Source: evidence/issues/350-tabs-list/r1-review/verdict.json (finding RV350-1) and repro-closed-current.txt
+
+```
+finding: RV350-1   severity: nit   lens: correctness   (code review round 1 of PR #375, issue #350; deferred at merge)
+location: abx/abx/cli.py:596-597
+claim: cmd_tabs indexes pages[self.tab.target_id] without checking that the current tab is still in the second
+  Target.getTargets answer. If the tab closes between attach's target list and cmd_tabs's (a login popup that closes
+  itself), the agent gets `error: KeyError: 'C'`, exit 1, which tells it nothing. The window is a few milliseconds
+  wide, so this is rare; it reports no false success.
+evidence: repro-closed-current.txt (fake browser whose second target list lacks the current tab C: prints
+  `error: KeyError: 'C'`, exit 1)
+reproduced: true
+fix: Raise a Fail with a plain message (for example `this tab was closed; run the command again`) when chain[0] is
+  not in pages, or fold it into the follow-up issue.
+```
+
+repro-closed-current.txt:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+</task>
+
+<draft>
+`cmd_tabs` in `abx/abx/cli.py` prints a bare `KeyError` as its error and exits 1 if the current tab closes while the command runs. The error tells the agent nothing about what happened or what to do next.
+
+The code reviewer raised this in round 1 of the code review of pull request #375 (for issue #350), and it was deferred at merge. It is recorded as finding RV350-1 in `evidence/issues/350-tabs-list/r1-review/verdict.json`. The reviewer rated its severity as a nit.
+
+`cmd_tabs` indexes `pages[self.tab.target_id]` at `abx/abx/cli.py:596-597` without checking that the current tab is still in the second `Target.getTargets` answer. If the tab closes between attach's target list and `cmd_tabs`'s, the lookup raises `KeyError`. A login popup that closes itself is one way this happens.
+
+The window is a few milliseconds wide, so this is rare. It reports no false success.
+
+The repro uses a fake browser whose second target list lacks the current tab `C`:
+
+```
+$ cd abx && uv run python ../evidence/issues/350-tabs-list/r1-review/repro-closed-current.py
+error: KeyError: 'C'
+exit 1
+python exit 0
+```
+
+The reviewer reproduced it, and `evidence/issues/350-tabs-list/r1-review/repro-closed-current.txt` records the output.
+
+The reviewer suggests raising a `Fail` with a plain message, for example `this tab was closed; run the command again`, when the current tab is not in `pages` (the finding writes this condition as `chain[0]` not in `pages`). The reviewer's alternative is to fold this into the follow-up issue.
+</draft>
+
+<review>
+1. "The code reviewer raised this in round 1 of the code review of pull request #375 (for issue #350), and it was deferred at merge." (the whole second paragraph) — Order content by what the reader needs to act: the provenance of the finding sits ahead of the cause and the fix, which the coder agent needs first.
+2. "it was deferred at merge" — Use the active voice with a named actor. The material does not say who deferred it, so the rewrite must not invent an actor.
+3. "It is recorded as finding RV350-1 in `evidence/issues/350-tabs-list/r1-review/verdict.json`." — Use the active voice with a named actor.
+4. "It reports no false success." — Final check, fix every place the reader would have to guess: "It" follows "The window" and "this", so the reader cannot tell that the subject is `cmd_tabs`.
+5. "when the current tab is not in `pages` (the finding writes this condition as `chain[0]` not in `pages`)" — Added fact: the material never says `chain[0]` is the current tab. The finding's condition is only "when chain[0] is not in pages", and the draft presents its own reading as the condition.
+6. "The reviewer's alternative is to fold this into the follow-up issue." — State a recommendation when you have one instead of listing options neutrally: the draft does not tell the coder agent which of the two paths to take.
+7. "the follow-up issue" — Link to the source, and fix every place the reader would have to guess: the draft does not identify the issue. The material does not identify it either, so the draft should say so.
+</review>

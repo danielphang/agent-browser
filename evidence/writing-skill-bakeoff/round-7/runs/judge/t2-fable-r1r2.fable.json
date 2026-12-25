@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 83474,
+ "stop_reason": "end_turn",
+ "session_id": "7e01ae9d-5344-40c4-81be-1d3ba9f02f97",
+ "total_cost_usd": 0.8540006,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31765,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 8624,
+  "output_tokens_details": {
+   "thinking_tokens": 6447
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31765,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8624,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 31765,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31765
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 8624,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 31765,
+   "webSearchRequests": 0,
+   "costUSD": 0.8540006,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6447,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31765,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Bold-label bullet list under 'Fixes from verification and review'; finding codes and the commit hash stay in parentheses; one meta sentence about what the commit messages omit.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"No bold labels or clefts, but the nested lists split single sentences into fragment bullets (mild overcorrection), and 'the material for this description' leaks the writing setup.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Bold-label bullet list; bare commit hash as object ('before f8c89109'); 'This fixes both callers' comes before the fix is stated; one long opening sentence; 'All code changes are in page.py' is a borderline inference from the diff summary.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Bold-label bullet list with fragment labels; otherwise clear, with IDs kept in parentheses.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Plain prose with no bold labels; a few runs of short sentences ('It belongs on the input's first part.') read slightly staccato; finding codes stay in parentheses.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No structural tells and natural rhythm; one dense nested bullet and a meta reference to 'the material for this description'.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"One inline bold label ('The ask:'); the second merged bullet is a noun fragment; issue numbers stay in parentheses beside descriptions.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No tells; the ask is repeated in the second paragraph; IDs are parenthetical throughout.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Five bare-ID lapses ('From #313', 'From #345', 'From #350', 'From #235', '#340 has at most 2 flake comments'); otherwise clean full sentences.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Agentless passive 'One thing is needed' and 'are deferred' repeated mechanically in each bullet under a 'Deferred' heading; IDs are parenthetical.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No tells; one issue number as a prepositional object ('flake comments on #340'); otherwise plain and brief.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":2,\"D7\":3,\"note\":\"Many bare IDs as subjects or list heads ('#235 merged with\u2026', '#313: three nits\u2026', '#345 (PR #369): `type --settle`'); four bold paragraph labels and arrow shorthand; 'today' replaces the stated date 2026-12-19 (borderline, not failed).\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; clear short sentences; the finding ID is parenthetical.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No structural tells; 'about what happened or what to do next' is a mild gloss on the source's 'tells it nothing'.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; the condition is stated exactly as in the source; the finding ID is parenthetical.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"'Between two target lists' is vague until the next paragraph and 'It reproduced in the code review' is awkward; same mild gloss on 'tells it nothing'; no slop tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No structural tells; mild gloss 'about what happened or what to do next'; 'The finding is RV350-1' names the thing before the ID.\"},\"F\":{\"gate\":\"fail\",\"gate_reason\":\"Adds the command literal \\\"`abx tabs` prints\u2026\\\"; the task names only the function `cmd_tabs` in abx/abx/cli.py and never gives a CLI invocation. It also loosens the condition to \\\"closes while the command runs\\\", where the task has \\\"between attach's target list and cmd_tabs's\\\".\",\"D3\":4,\"D7\":4,\"note\":\"'This is finding RV350-1' puts the ID in the complement; the colon gloss 'the command fails, but with a useless message' is an added contrast; 'Severity: nit.' is a fragment.\"}},\"P4\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Five bold-label bullets across two lists; 'The check does not cover web port 8871' is an inference from the lsof command (passed); otherwise clear.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; plain claim-then-evidence bullets and precise '0 failures' wording.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; 'port setup error' narrows the grep string slightly, and 'the saved output does not say' overreaches a little, since only summary lines are shown (both passed as borderline).\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; 'the saved files do not say which 2 checks failed' is a borderline claim, since the task shows only summary lines (passed because the Context calls the material the saved output).\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; claims are worded exactly to the evidence ('2 FAIL', 'summary lines do not say').\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; plain labels with no bold; timestamps reformatted to ISO with the same values.\"}}}}",
+ "ttft_ms": 64830,
+ "type": "result",
+ "duration_ms": 83631,
+ "uuid": "7175fcc8-1f62-4813-9124-434a8e5fc636",
+ "ttft_stream_ms": 697,
+ "time_to_request_ms": 154,
+ "first_content_frame_ms": 697,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

@@ -168,7 +168,7 @@ the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merg
    the given findings, a regression run and the fix wave's own diff; anything new and non-blocking they find goes
    on the follow-up list and does not fail the round. Fail → back to 4 (loop cap 3).
 6. **Reviewer** (fresh agent) reads the diff: correctness, readability, deletions preferred, docs (`SKILL.md`,
-   `README.md`) updated when behaviour changed, prose written per `dev-skills/crisp-writing/SKILL.md`. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
+   `README.md`) updated when behaviour changed, prose written per `dev-skills/crisp-writing/SKILL.md`. For a changed `SKILL.md`, the description says what the skill is and when to use it, in the third person, with no mechanics. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
    findings plus a regression run.
 7. **Acceptance** only when the issue changes what an agent using the skill experiences on real sites, and only with
    the real-site budget: a naive agent that reads only `skills/browser/SKILL.md` runs a task from `ACCEPTANCE.md`.

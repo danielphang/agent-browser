@@ -1,0 +1,103 @@
+Below are one writing task, a draft written for it, and a reviewer's list of problems in the draft.
+
+Repair only the listed items and change nothing else. Output only the final version.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The reviewer's list is between the <review> tags.
+
+Hard rules (these override any other guidance in this prompt):
+- Add nothing beyond the provided facts. Use only facts in the material: do not add facts, causes, examples, numbers, names, actors, promises or claims it lacks, even true ones. Do not change any fact, number, name, command, path, identifier, condition, negation or level of certainty. You may leave out material the reader does not need.
+- Write Markdown. Keep commands, paths and identifiers exact.
+
+Output: reply with only the final version of the draft (no commentary, no notes about the task, no heading above it). Use `###` or lower for any headings inside the draft.
+
+<task>
+Context: Task: write the "Proof" section of a REPORT.md for a change that adds a second browser lane (A2) with its own integration ports, so two integration runs can share one machine. Readers: the project owner, checking the claim that the two lanes ran at the same time with no port clash. The material is the raw output the runs saved.
+Source: evidence/skills-lane-a2/*.txt (raw files)
+
+```
+unit.txt:                 $ cd abx && uv run pytest -q
+                          769 passed in 75.52s (0:01:15)
+node-check.txt:           $ node --version -> v24.15.0
+                          $ node --check dev-skills/devel-loop-workflow/scripts/burn-down.js -> exit=0
+integration-default.txt:  (default ports, run in parallel with the A2 run)
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+integration-a2.txt:       ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 (in parallel)
+                          SUMMARY: 213 PASS, 2 FAIL, 6 not exercised, 676 INFO; exit 1
+integration-a2-rerun.txt: same A2 command, run alone
+                          SUMMARY: 215 PASS, 0 FAIL, 6 not exercised, 676 INFO; exit 0
+grep "SETUP ERROR" over the three integration files: 0 lines
+ports-after.txt:          lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN -> lsof exit=1 (nothing listening)
+ports-after-rerun.txt:    same -> lsof exit=1 (nothing listening)
+loadavg (sysctl -n vm.loadavg, 1/5/15 min):
+  loadavg-before.txt           Fri Dec 18 07:54:12 PST 2026  { 7.52 7.03 5.30 }
+  loadavg-during.txt           (20 s into the parallel runs)  { 7.14 6.98 5.32 }
+  loadavg-after.txt            Fri Dec 18 08:12:12 PST 2026  { 2.74 3.53 4.33 }
+  loadavg-a2-rerun-before.txt  Fri Dec 18 08:12:28 PST 2026  { 2.36 3.40 4.27 }
+  loadavg-a2-rerun-after.txt   Fri Dec 18 08:30:25 PST 2026  { 2.58 3.06 3.69 }
+screen-state.txt: frontmost com.apple.loginwindow (screen locked); 6 focus, launch and prerender checks per run not exercised
+```
+</task>
+
+<draft>
+### Proof
+
+#### Parallel runs
+
+The default-port run and the A2 run were started in parallel. A2 used its own ports and base:
+
+```
+ABX_IT_CDP_PORT=9336 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2
+```
+
+| Run | Result | Exit |
+|---|---|---|
+| Default ports (parallel) | 215 PASS, 0 FAIL, 6 not exercised, 676 INFO | 0 |
+| A2 (parallel) | 213 PASS, **2 FAIL**, 6 not exercised, 676 INFO | 1 |
+| A2 rerun, alone | 215 PASS, 0 FAIL, 6 not exercised, 676 INFO | 0 |
+
+The parallel A2 run had 2 failures and exited 1. The same A2 command, run alone, passed.
+
+#### Port checks
+
+- **No setup errors:** `grep "SETUP ERROR"` over the three integration files gives 0 lines.
+- **Nothing left listening:** after the parallel runs and again after the rerun, `lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exited 1 (nothing listening).
+
+#### Load average
+
+Taken with `sysctl -n vm.loadavg` (1/5/15 min):
+
+| File | Time (PST) | Load |
+|---|---|---|
+| `loadavg-before.txt` | Fri Dec 18 07:54:12 2026 | 7.52 7.03 5.30 |
+| `loadavg-during.txt` | 20 s into the parallel runs | 7.14 6.98 5.32 |
+| `loadavg-after.txt` | Fri Dec 18 08:12:12 2026 | 2.74 3.53 4.33 |
+| `loadavg-a2-rerun-before.txt` | Fri Dec 18 08:12:28 2026 | 2.36 3.40 4.27 |
+| `loadavg-a2-rerun-after.txt` | Fri Dec 18 08:30:25 2026 | 2.58 3.06 3.69 |
+
+#### Not exercised
+
+The screen was locked (frontmost `com.apple.loginwindow`). The 6 focus, launch and prerender checks were not exercised in any run.
+
+#### Other checks
+
+- **Unit tests:** `cd abx && uv run pytest -q` gave 769 passed in 75.52s.
+- **Node:** `node --version` is v24.15.0, and `node --check dev-skills/devel-loop-workflow/scripts/burn-down.js` exited 0.
+</draft>
+
+<review>
+1. "The default-port run and the A2 run were started in parallel." Breaks "Put the conclusion, decision, or ask in the first sentence." The owner is checking whether the two lanes ran together with no port clash. The opening should state the result: run in parallel, A2 had 2 FAIL and exit 1, and passed only when run alone.
+2. "were started in parallel" breaks "Use active voice and name the actor."
+3. "The 6 focus, launch and prerender checks were not exercised in any run." breaks "Use active voice and name the actor."
+4. "Taken with `sysctl -n vm.loadavg` (1/5/15 min):" breaks "Use active voice and name the actor."
+5. "The parallel A2 run had 2 failures and exited 1." breaks "Cut every sentence the reader would not miss." It repeats the table row above it.
+6. "| A2 (parallel) | 213 PASS, **2 FAIL**, 6 not exercised, 676 INFO | 1 |" breaks "Report failures and skipped steps plainly, with the evidence." It does not name or quote the 2 failing checks, and it does not say that the saved output does not identify them.
+7. "The same A2 command, run alone, passed." breaks "State uncertainty once, at the claim it applies to, with what would resolve it." The draft never says whether the parallel failures came from a port clash or from load (7.14 during the run), which is the exact question the owner is checking. It also does not say what evidence would settle it.
+8. "| Run | Result | Exit |" (the SUMMARY lines reworked into a table) breaks "Give exact error messages and command output verbatim in code blocks." The raw `SUMMARY:` lines are not quoted.
+9. "`lsof -nP -iTCP:9335 -iTCP:9336 -sTCP:LISTEN` exited 1 (nothing listening)" breaks "Give exact error messages and command output verbatim in code blocks." The output is paraphrased inline, not shown in a code block.
+10. "**Nothing left listening:**" adds a claim beyond the material. `lsof` checked only ports 9335 and 9336, not web port 8871 or the default web port, so "nothing" overstates what was tested. This also breaks "Distinguish what was tested from what was assumed."
+11. "#### Port checks" breaks "Distinguish what was tested from what was assumed, explicitly." Both checks (the `grep` and the `lsof` run after the runs) are indirect. Neither observed the ports during the parallel run, and the draft does not say that "no port clash" is inferred rather than tested.
+12. "`grep \"SETUP ERROR\"` over the three integration files gives 0 lines." breaks "Use present tense for what the code does, past tense for what you did." It should be "gave."
+13. "- **No setup errors:** … / - **Nothing left listening:** …" breaks "No bolded lead-in on every bullet."
+14. "- **Unit tests:** … / - **Node:** …" breaks "No bolded lead-in on every bullet."
+15. "#### Load average" (the full five-row table with no stated relevance) breaks "Cut every sentence the reader would not miss." The draft never ties the load figures to the A2 failures or to the port-clash claim.
+</review>

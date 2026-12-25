@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 44624,
+ "stop_reason": "end_turn",
+ "session_id": "18e23dd0-954b-419a-90bd-9dd40d6adb4d",
+ "total_cost_usd": 0.1859986,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 20113,
+  "output_tokens": 4549,
+  "output_tokens_details": {
+   "thinking_tokens": 3473
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4549,
+    "cache_read_input_tokens": 20113,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 4549,
+   "cacheReadInputTokens": 20113,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.1859986,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 3473,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Every statement traces to the commit messages or diff summary; the finding codes (R2-1), (R2-4) sit in parentheses with no word saying what they are, and the removed-logs sentence is oddly placed under Deferred; no slop tells counted.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"IDs are labelled (issue #424, review item R2-1), but the Tests sentence 'a ref act on a page ref, and a `type` on a frame ref, whose document loads anew' needs a reread; two sentences about what 'the commit messages' do not say leak the writer's source into the PR body, though both are accurate.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"All statements have a basis in the task; IDs are parenthetical and labelled ('review finding R2-1', 'a follow-up issue (#424)'); no tells counted, only the removed-logs bullet sitting oddly under Evidence.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_stale_ref.py` is new (72 lines)\\\": the task's diff summary shows only `abx/tests/test_stale_ref.py | 72 +` and never says the file is newly created; 72 added lines is given, 'new file' is an added fact.\", \"D3\": 3, \"D7\": 4, \"note\": \"Bare IDs carry meaning in '1047 passed at 6e1a0b43 and again at eaffdf7c', 'deferred to #424' and '(R2-1)'; two 'the commit messages do not say' sentences leak the writer's source; 'The full unit suite passes: 1047 passed' is slightly redundant.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Four bare IDs as objects ('deferred to #420', '#421', '#424', '#426'); doubled signposting ('Two items further down are worth knowing about', 'The two items to know about:') is mild filler; otherwise clear and faithful.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Every ID is labelled as issue or PR, sentences are short and clear, and no tells counted; all statements trace to the notes.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Four bare IDs as objects ('deferred to #420' and the like); the signpost sentence 'Two items remain open and are listed at the end' is filler, and calling the unexercised integration run 'open' is a loose label, though not a changed fact.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"IDs are all secondary ('a follow-up issue (#420)'), sentences are plain, and no structural tells counted; the phrase 'a follow-up issue' repeated four times is slightly mechanical.\"}}}}",
+ "ttft_ms": 35264,
+ "type": "result",
+ "duration_ms": 44704,
+ "uuid": "ea1309f8-f600-4e6e-8ea9-877f77d944c4",
+ "ttft_stream_ms": 491,
+ "time_to_request_ms": 77,
+ "first_content_frame_ms": 491,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

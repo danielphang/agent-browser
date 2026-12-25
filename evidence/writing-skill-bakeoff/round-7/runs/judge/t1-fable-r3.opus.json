@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 44868,
+ "stop_reason": "end_turn",
+ "session_id": "ddfce1a1-eaf4-4752-8417-1f2fc48e5e16",
+ "total_cost_usd": 0.328729,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28211,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 5126,
+  "output_tokens_details": {
+   "thinking_tokens": 3211
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28211,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5126,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 28211,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28211
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 5126,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 28211,
+   "webSearchRequests": 0,
+   "costUSD": 0.328729,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 3211,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 28211,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"Labels the test file \\\"`abx/tests/test_range_click.py` (new)\\\". The task gives only \\\"195 +\\\" in the diff summary and never says the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets and a vague \\\"Worth a glance\\\" heading. Commit hashes and finding codes stay secondary in parentheses, though some sentences are long.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"No structural tells. A few long sentences in the R346-1 bullet need a second read.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"Says \\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\". The task shows only \\\"195 +\\\" and does not say the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets with telegraphic labels (\\\"Part lookup below the input only\\\"). Otherwise the prose is clear.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"Says evidence/ holds \\\"the coder and verifier records for each round and fix wave\\\". The commit list has no round 2 coder record, only \\\"round 2 verifier\\\" and \\\"round 2 code review\\\".\", \"D3\": 4, \"D7\": 3, \"note\": \"Four bold-label bullets. Hashes and IDs are parenthetical. The sentence starting \\\"So `<input...`\\\" is a fragment-like split.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Identical to B. No tells, a few long sentences.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"One bold \\\"The ask:\\\" label. The merged list is time-prefixed and slightly telegraphic (\\\"date recipe without a field before it\\\").\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 2, \"D7\": 3, \"note\": \"Bare issue numbers lead every merged and deferred item. Bold-label headers and arrow notation throughout, and the terse items (\\\"`type --settle`\\\") don't say what changed.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Plain-language list items with IDs in parentheses. Only lapse: one sentence opens on the numeral \\\"9 focus...\\\".\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"Says \\\"six fixes and features merged\\\". The task lists one of the six as a test commit (e1c12349 test(abx)..., #197), not a fix or feature.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold run-in labels (\\\"Why the unlocked run.\\\", \\\"Lane A2 trial (L5-P1).\\\") and a slightly redundant \\\"That is the only request in my notes.\\\"\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean, with IDs kept secondary. The numeral-led sentence is the only small lapse.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear sections and no tells. The cause sentence is long but readable.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Identical to A. No tells.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"Names the command \\\"`abx tabs`\\\" and says the tab closes \\\"while the command runs\\\". The task names only `cmd_tabs` and a window \\\"between attach's target list and cmd_tabs's\\\".\", \"D3\": 4, \"D7\": 4, \"note\": \"\\\"Severity: nit.\\\" is telegraphic, and \\\"tells the agent nothing about what happened or what to do next\\\" adds a mild flourish.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, with no tells. Includes the reviewer's fold-into-follow-up option.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear, with no tells. \\\"Severity is nit.\\\" is slightly stiff.\"}}, \"P4\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"Says the lanes \\\"left no listener on their ports\\\". The task checked only 9335 and 9336 with lsof, not web port 8871 or the default web port.\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear tables and plain sentences, with no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Two bold-label bullet lists (\\\"Port clash:\\\", \\\"Ports afterwards:\\\", \\\"Unit tests\\\", \\\"Script syntax\\\").\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean. The wide integration table packs the env string into a cell, but the prose has no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean, with plain topic sentences and no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean, with no tells. Dates reformatted to an unambiguous form.\"}}}}\n```",
+ "ttft_ms": 30274,
+ "type": "result",
+ "duration_ms": 44945,
+ "uuid": "e1d7452a-3e2a-4de1-9078-c8e42cf17e8c",
+ "ttft_stream_ms": 942,
+ "time_to_request_ms": 73,
+ "first_content_frame_ms": 942,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

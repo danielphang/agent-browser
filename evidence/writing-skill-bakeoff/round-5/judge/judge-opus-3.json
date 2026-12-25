@@ -1,0 +1,42 @@
+{"judge": "opus", "packet": 3, "tasks": {
+"P1": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Faithful, closes with an accurate note on files named in commits but absent from the diff; a few long sentences carry two ideas; finding codes stay parenthetical; 'is new' for test_range_click.py is a mild inference from an add-only stat."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Clear and accurate; bold-label bullet list ('**Press point.**', '**Refactor.**') is the main tell; 'Fixes #346' leads with the ID but says what changed."},
+"C": {"gate": "fail", "gate_reason": "'The own-attribute tests, including 18 lines added to abx/tests/test_type.py, were 21 of 21 red' ties the test_type.py lines to the own-attribute tests; the task gives only the diff stat (+18) and never says which tests those lines hold.", "D3": 4, "D7": 5, "note": "Clean prose with no bold labels or contrast tells; findings described in words ('The round 1 verifier found that...') with no bare codes."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Accurate; bold-label bullets in the change list; 'r1-verifier V346-1' is a bare round label in parentheses; reads clearly."},
+"E": {"gate": "fail", "gate_reason": "'Using a fake Chrome, the tests check that: ... an input whose own attributes match a part is not taken for that part' extends the fake-Chrome condition to all tests, including test_type.py and the review-fix tests; the task says fake Chrome only for abx/tests/test_range_click.py's thumb-box and dialog cases.", "D3": 4, "D7": 3, "note": "Bold-label bullet list ('**Press point.**', '**Refactor.**'); otherwise plain, and IDs stay secondary."},
+"F": {"gate": "fail", "gate_reason": "'Coder, verifier, code review and gatekeeper reports for each round are under evidence/' says there is a gatekeeper report per round; the commit list has one gatekeeper report (0fabc19f).", "D3": 3, "D7": 4, "note": "Strong problem-first lead; vague 'This came from the round 1 verifier/code review' sentences, a verbless docs fragment, and stealth-check tests listed as PR tests before the caveat that they are not in the diff."},
+"G": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "Commit hashes scattered through bullets and as an appositive ('The last commit, 0fabc19f,'), 'r1-verifier' label; bold-sentence bullets and a chatty 'Worth a glance' heading."},
+"H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Accurate, including the docs list attributed to commit messages and the diff caveat; bold-sentence bullet list is the main tell."}
+},
+"P2": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "'#235 merged unproven' makes a bare issue ID the subject, list items lead with bare IDs; bold-label paragraphs ('**What I need:**', '**Merged:**') and the ask never states the action directly."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 4, "note": "Ask comes first, which suits the phone reader, but '#235 needs one ... run' uses a bare ID as subject and every list item leads with IDs; no structural tells."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Ask stated concretely in the first sentence, IDs parenthetical; six spaced en dashes as list separators are a punctuation tic."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Describes each change in words with IDs secondary; one unneeded passive ('One thing is needed from you'); no tells."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 3, "D7": 3, "note": "'#235 merged with 9 focus...' bare ID as subject and ID-led list items; bold-label paragraphs and arrow notation."},
+"F": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Short and phone-friendly, describes items in words; the ask comes after the list; collapses deferred issue numbers into one line."},
+"G": {"gate": "fail", "gate_reason": "'Loop 5 has six fixes merged on main' calls all six merges fixes; the notes show one test(abx), two feat(...) and three fix(...) merges.", "D3": 4, "D7": 3, "note": "Clear ask up front, IDs secondary; bold-label paragraphs ('**Why the run:**', '**Merged, oldest first:**')."},
+"H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear and accurate ('four success measures' matches the notes); one bold label '**The ask:**' that then does not state the ask as an action."}
+},
+"P3": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear; 'with severity nit and lens correctness' is stiff; 'tells the agent nothing about what happened or what to do next' slightly expands the source's 'tells it nothing'."},
+"B": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Symptom-first lead and clean sections; same small expansion of 'tells it nothing'; no structural tells."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Symptom first, plain sentences, finding code kept to the origin section; no tells."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Plain and concise; 'Where' section opens with a bare path fragment; no tells."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Leads with the cause in code terms before the symptom; a verbless fragment before the repro; otherwise clean."},
+"F": {"gate": "fail", "gate_reason": "'`abx tabs` prints error: KeyError...' names a CLI command `abx tabs` that the task never gives; the material names only `cmd_tabs` in abx/abx/cli.py.", "D3": 4, "D7": 4, "note": "Good symptom-first lead; 'Severity: nit.' label fragment and a colon-explainer ('the command fails, but with a useless message') are mild."},
+"G": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Symptom-first, short sections, severity and origin kept at the end; no tells."},
+"H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Plain and accurate; the 'Where' heading holds only a bare path line; no tells."}
+},
+"P4": {
+"A": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Leads with the parallel run and the A2 failure honestly; tables clear; dates converted without change; light label-colon bullets."},
+"B": {"gate": "fail", "gate_reason": "'nothing was listening on either CDP port' calls 9335 a CDP port; the task gives 9336 as A2's ABX_IT_CDP_PORT and never says what 9335 is.", "D3": 4, "D7": 5, "note": "Plain, unbolded prose and tables; no tells."},
+"C": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Concise lead; 'no port error' maps the SETUP ERROR grep onto the context's port-clash claim, and the lead's 'left nothing listening' is qualified to 9335/9336 later."},
+"D": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 5, "note": "Clear lead stating both the no-clash evidence and the 2 FAIL; 'locked throughout' slightly stretches one screen-state reading; no tells."},
+"E": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Clear and accurate; 'did not pass, though' is mildly conversational; tables and sections clean."},
+"F": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 3, "note": "Accurate, adds a valid observation that lsof skips 8871; bold-label bullet lists in two sections."},
+"G": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "'passed all 215 checks' and an unqualified 'nothing left listening' in the lead are loose but backed by the table and Ports section; 'did not pass clean' informal."},
+"H": {"gate": "pass", "gate_reason": "", "D3": 4, "D7": 4, "note": "Short lead; 'neither hit a port error' and the 'No port clash' heading read the SETUP ERROR grep as the context's claim; otherwise clean."}
+}
+}}

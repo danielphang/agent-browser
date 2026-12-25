@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 107075,
+ "stop_reason": "end_turn",
+ "session_id": "9aebc4f7-f6b8-4779-8cb9-fc814b8e3aec",
+ "total_cost_usd": 0.9350806,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30605,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 11115,
+  "output_tokens_details": {
+   "thinking_tokens": 9048
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30605,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 11115,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 30605,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30605
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 11115,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 30605,
+   "webSearchRequests": 0,
+   "costUSD": 0.9350806,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 9048,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30605,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No structural tells; the tests bullet is choppy, and it places the cropped-thumb tests in test_range_click.py, which the task implies but does not state.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Three bold-label bullets and several passives ('is drawn', 'was pressed'); the finding IDs stay parenthetical.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Three bold-lead bullets, a bare commit hash as object ('before f8c89109'), a vague 'This fixes both callers' and a chatty 'Worth a glance' heading.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No tells; the Docs line is a verbless fragment and 'stealth-check/t_abx.py checks 219-221 on \u2026' reads ambiguously as a sentence.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Same lapses as D (fragment Docs line, ambiguous 'checks 219-221' sentence); 'this branch's changes outside evidence/' restates the diff summary and is acceptable.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No structural tells; one long sentence in the tests bullet, and it places the cropped-thumb tests in test_range_click.py, which the task implies but does not state.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Clear, but the deferral paragraph repeats 'went to follow-up issue' four times in a monotone run, a sign of overcorrection.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No tells; IDs are all secondary to plain descriptions, with one slightly awkward '(on #340)' parenthesis.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"Bare IDs carry the deferred list ('From #313', 'From #345', and so on) and '#340 gets' has one as subject; 'each to its own issue' is loose, since #313's leftovers went to two issues.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"One bold inline label ('The ask:') and bare issue numbers as objects ('now in #370 and #371'); 'I need one thing from you' is firmer than the notes, which say only that the PR needs an unlocked run.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"The deferral sentence is a chain of bare IDs ('#372 (#345), #377 (#350) and #378 (#235)') that cannot be understood without them.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":2,\"D7\":3,\"note\":\"Bare IDs lead every list item and '#235 merged with\u2026' has one as subject; telegraph-style items with arrows and four bold labels; states the need for the owner more firmly than the notes do.\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells or lapses; short, varied sentences with IDs kept secondary.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; 'about what happened or what to do next' mildly expands the task's 'tells it nothing'.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells or lapses; identical to A.\"},\"D\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\" invents a command invocation; the task names only the function `cmd_tabs` in abx/abx/cli.py.\",\"D3\":4,\"D7\":4,\"note\":\"One colon gloss ('no false success: the command fails, but with a useless message') and 'This is finding RV350-1' leans on the ID; otherwise clean.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; generic 'Summary' heading, and 'while cmd_tabs runs' is looser than the task's window but the Cause section states it exactly.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; identical to E.\"}},\"P4\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Five bold-label bullets; 'passed all of them' is slightly loose given the 6 checks not exercised.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"No structural tells; dense table cells, and 'shows when the runs overlapped' is an interpretive gloss on the load table that rests only on its timestamps.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; present tense for past runs ('exits 1') is the only oddity.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"No tells; plain sentences with every literal traceable to the raw files.\"},\"E\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\\\" The task gives only 9336 as a CDP port (ABX_IT_CDP_PORT=9336) and never says what 9335 is.\",\"D3\":5,\"D7\":5,\"note\":\"No style tells; otherwise identical to D.\"},\"F\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Identical to B: no structural tells, dense table cells and the interpretive 'shows when the runs overlapped' gloss.\"}}}}",
+ "ttft_ms": 89993,
+ "type": "result",
+ "duration_ms": 107182,
+ "uuid": "99223bd0-4706-4496-8ba6-1020e9fba7b4",
+ "ttft_stream_ms": 633,
+ "time_to_request_ms": 102,
+ "first_content_frame_ms": 633,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

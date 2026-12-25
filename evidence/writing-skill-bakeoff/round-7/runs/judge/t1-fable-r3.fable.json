@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 76554,
+ "stop_reason": "end_turn",
+ "session_id": "9ab81b9e-e415-490e-86bb-5e69c94209c8",
+ "total_cost_usd": 0.7700166,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 28211,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 7946,
+  "output_tokens_details": {
+   "thinking_tokens": 5766
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 28211,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7946,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 28211,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 28211
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 7946,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 28211,
+   "webSearchRequests": 0,
+   "costUSD": 0.7700166,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5766,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 28211,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Bold-label bullets and a chatty 'Worth a glance' heading; a bare commit hash is the object in 'failed 24 of 40 before f8c89109', and bare hashes and 'r1-verifier V346-1' sit in parentheses; 'All code changes are in page.py' and '(new)' are inferences from the diff summary, which I let pass.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"IDs are glossed ('verifier finding V346-1'), no bold labels or clefts; some bullets are dense, and 'moved 9 of 10' is slightly clipped.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Bold-label bullet list with fragment labels; 'r1-verifier V346-1' is left bare in parentheses; '(new, 195 lines)' is inferred from the all-additions diffstat.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Bold-label bullets; bare '(R346-1, 2d6db984)' and '(51929195)' in parentheses; the table copies raw diffstat cells such as '10 +-' that need decoding; 'red before their fix' is repeated.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Same text as B: IDs glossed, no structural tells, a few dense bullets.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Plain descriptions come before IDs; one bold 'The ask:' label; follow-up issues appear as bare objects ('now in #370 and #371'); the time-prefixed bullets are slightly telegraphic.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":2,\"D7\":3,\"note\":\"Bare IDs lead almost every bullet and one sentence ('#235 merged with\u2026', '#313: three nits\u2026 \u2192 #370, #371'), descriptions are clipped to fragments such as 'tabs list', and bold labels and arrows are used; 'today' and '`type --settle`' are light inferences.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Every item is a plain sentence with the ID secondary, including '(counted on #340)'; no tells, though three headings are a little heavy for a phone chat reply.\"},\"D\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"Loop 5 has six fixes and features merged on main\\\" \u2014 the task lists six merged PRs of which one is a test commit (test(abx), #197), so there are three fixes, two features and one test. Also \\\"That is the only request in my notes\\\" is a claim the notes do not make.\",\"D3\":4,\"D7\":4,\"note\":\"Bold run-in labels ('Why the unlocked run.'); bare '#340' is the subject of a bullet; otherwise clear sentences.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Plain sentences with IDs secondary, except '#340 has at most 2 flake comments', where a bare ID is the subject; no slop tells.\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Clear first sentence, IDs glossed ('raised this as finding RV350-1'), no tells; leaves out the reviewer's 'fold into the follow-up issue' option, which is an omission, not a gate matter.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Same text as A: clear, IDs glossed, no tells.\"},\"C\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"`abx tabs` prints `error: KeyError: 'C'`\\\" \u2014 the task names only `cmd_tabs` in abx/abx/cli.py and never gives the command line `abx tabs`. Also \\\"if the current tab closes while the command runs\\\" widens the task's condition (between attach's target list and cmd_tabs's) in the lead.\",\"D3\":4,\"D7\":4,\"note\":\"'This is finding RV350-1\u2026' uses a bare ID as complement, and 'Severity: nit.' is a fragment; the colon gloss 'the command fails, but with a useless message' is a mild restatement.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"The lead's 'just before `cmd_tabs` builds its list' is looser than the Cause section, and the Origin parenthesis stacks four labels; no slop tells.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"The lead's 'between two target lists' is vague until the Cause section, and 'It reproduced in the code review' is slightly awkward; no slop tells.\"}},\"P4\":{\"A\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"left no listener on their ports\\\" \u2014 the task shows lsof checking only 9335 and 9336 and does not say these are all of the lanes' ports (A2 also used web port 8871, which was not checked). The body states the check correctly.\",\"D3\":5,\"D7\":5,\"note\":\"Clear sentences and tables with file names attached to each claim; no tells.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Two bold-label bullet lists ('Port clash:', 'Unit tests'); the long lsof bullet carries two ideas; otherwise precise, including the note that 8871 is not covered.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Plain, exact prose with tables where the data is tabular; no tells; the 'Ports and base' cell is long but readable.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Same quality as C with plain claim-then-command sentences; no tells; 'same as above' in a table cell is slightly loose.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":4,\"note\":\"Clear and exact; label-colon bullets ('Unit tests:', 'Script syntax:') without bold are a weak list tell; timestamps are reformatted without changing the date or time.\"}}}}",
+ "ttft_ms": 57661,
+ "type": "result",
+ "duration_ms": 76634,
+ "uuid": "8849b1e5-f4a1-42f9-94ad-f5e75d7d9257",
+ "ttft_stream_ms": 690,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 690,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

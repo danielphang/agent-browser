@@ -1,0 +1,103 @@
+Below are one writing task, a draft written for it, and a set of rules.
+
+Review the draft against the rules as a strict editor. List each place where the draft breaks a rule: quote the text and name the rule. Compare the draft with the material as well, and flag any fact the draft adds, and any fact it drops that the stated reader needs.
+
+Input: the task is between the <task> tags (a Context line that says what to write and for whom, a Source line, then the material). The draft is between the <draft> tags. The rules are between the <rules> tags.
+
+Output: a numbered list with one problem per line: the quoted text, then the rule it breaks or the fact it adds or drops. No other text. If the draft breaks no rule and adds or drops no fact, reply with exactly: none
+
+<task>
+Context: Task: write a reply to the owner, who asked in chat: "Where's loop 5 at, and do you need anything from me?" Readers: the owner, one person, reading on a phone. The material is the coordinator's raw notes.
+Source: loop-5 notes assembled from `git log` on main, DECISIONS.md and evidence/INDEX.md row L5-P1
+
+```
+loop 5 (burn-down), notes as of 2026-12-19 11:14 +0800
+merged on main (commit, time +0800, title, issue, PR):
+  e1c12349 01:23 test(abx): check SKILL.md's act-command list against the parser (#197) PR #367
+  2c4ac472 02:19 fix(type): date recipe without a field before it, part lookup after the pacer's wait (#313) PR #368, lane B
+  3ca93db0 03:05 feat(type): --settle waits for the page after the last key (#345) PR #369, lane A
+  dd3b3f3b 07:18 fix(click): press a native range input's thumb, so the value stays (#346) PR #373
+  84774172 09:39 feat(tabs): list the agent's own tab chain, current tab marked (#350) PR #375
+  149e4ccf 11:14 fix(abx): a page still loading from a slow site is not handed off as hung (#235) PR #333
+deferred at merge:
+  #313: three nits and the browser proof -> #370, #371
+  #345: two verifier nits -> #372
+  #350: five nits -> #377
+  #235: three nits -> #378
+#235 unproven: 9 focus and frontmost checks not exercised (screen locked). Report says this PR needs one unlocked t_abx.py run on main.
+lane A2 trial (L5-P1) success measures: wall-hours per counted attempt at least 30% below loop 4's; zero "SETUP ERROR: port" lines; at most 2 flake comments on #340; nothing listening on 9335 or 9350 afterwards. Otherwise revert to a serial lane A.
+  not computed yet for loop 5.
+```
+</task>
+
+<draft>
+Loop 5 (burn-down), as of 11:14 +0800 today: six PRs merged on main.
+
+- **#367:** checks SKILL.md's act-command list against the parser (#197)
+- **#368:** date recipe fix (#313)
+- **#369:** `--settle` (#345)
+- **#373:** range-input click presses the thumb (#346)
+- **#375:** `tabs` lists the agent's own tab chain (#350)
+- **#333:** a slow-loading page is no longer handed off as hung (#235)
+
+Review nits were deferred to follow-up issues: #370, #371, #372, #377, #378. The #313 browser proof is also in #370/#371.
+
+**One thing I need from you:** #235 is unproven. Its 9 focus and frontmost checks weren't exercised because the screen was locked. It needs one `t_abx.py` run on main with the screen unlocked.
+
+The lane A2 trial measures for loop 5 haven't been computed yet.
+</draft>
+
+<rules>
+**Structure**
+- Put the conclusion, decision, or ask in the first sentence.
+- State what changed, why, and how it was verified, in that order.
+- One idea per paragraph; one claim per sentence where possible.
+- Use headings and lists only when the content has real structure; never wrap a three-sentence answer in sections.
+- End when the content ends: no summary of what was just said, no closing offer of further help.
+
+**Precision**
+- Replace every vague quantifier ("significantly," "various," "some issues") with the number, name, or example.
+- Name the specific file, function, flag, version, or commit instead of describing it.
+- Give exact error messages and command output verbatim in code blocks, trimmed to the relevant lines.
+- State uncertainty once, at the claim it applies to, with what would resolve it.
+- Distinguish what was tested from what was assumed, explicitly.
+- Report failures and skipped steps plainly, with the evidence.
+
+**Concision**
+- Cut every sentence the reader would not miss.
+- Cut throat-clearing openers ("It's worth noting," "Let me explain," "In order to").
+- Cut restatements of the question or the reader's own context back to them.
+- Prefer the short word: "use," not "leverage"; "help," not "facilitate"; "start," not "commence."
+- Delete intensifiers and hedges that carry no information ("very," "really," "quite," "arguably").
+- Don't explain what the reader already knows from the title, diff, or thread.
+
+**AI-writing habits to eliminate**
+- No "delve," "robust," "seamless," "comprehensive," "crucial," "pivotal," "landscape," "tapestry," "realm," "navigate," "elevate," "streamline," "unlock."
+- No "not just X, but Y" or "it's not X, it's Y" constructions.
+- No reflexive triads; list two or four items when that's what exists.
+- No em-dash chains; use at most one dash pair per paragraph.
+- No bolded lead-in on every bullet.
+- No emoji, decorative symbols, or checkmark lists.
+- No unearned praise of the question, the code, or the reader ("Great question," "excellent approach").
+- No sycophantic agreement before disagreeing; state the disagreement and the reason.
+- No "I hope this helps," "Let me know if," or "Happy to help."
+- No rhetorical questions as transitions.
+- No summary sentence that begins "Overall," "In summary," or "Ultimately."
+- No promotional adjectives about your own change ("elegant," "clean," "powerful").
+
+**Tone toward a project owner**
+- Assume the owner is busy and expert; lead with what they must decide or review.
+- Make each request answerable with yes, no, or a single choice.
+- Disagree directly, with evidence, and once.
+- Credit others' prior work by name or link, not with adjectives.
+- Don't apologize for the PR's existence or pad with gratitude.
+
+**Mechanics**
+- Use active voice and name the actor.
+- Use consistent terms; never vary a technical noun for style.
+- Define each acronym on first use unless it is standard in the project.
+- Use present tense for what the code does, past tense for what you did.
+- Keep code identifiers in backticks and never paraphrase them.
+- Link issues, PRs, and docs instead of describing their content at length.
+- Proofread for every sentence that requires a second read; rewrite it.
+</rules>

@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 69209,
+ "stop_reason": "end_turn",
+ "session_id": "fbc6d66c-5d59-4505-bd3b-64a21afe86bd",
+ "total_cost_usd": 0.4121370000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 31342,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 8044,
+  "output_tokens_details": {
+   "thinking_tokens": 5596
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 31342,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8044,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 31342,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 31342
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 8044,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 31342,
+   "webSearchRequests": 0,
+   "costUSD": 0.4121370000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 5596,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 31342,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"IDs stay secondary and sentences are clear. The body is long, with a nested bullet list for four short test cases and a separately listed 'files the diff does not list' section.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets and a 'Worth a glance' heading are tells. A bare hash is the object in 'failed 24 of 40 before f8c89109', and 'a cover is named' keeps opaque jargon.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Short, clear sentences with IDs in parentheses. 'A cover is named as on main' is left unexplained, and two test bullets repeat the 'were red before their fix' pattern.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear overall. 'An input whose own attributes match a part is covered' uses 'covered' ambiguously next to the 'cover' concept, and 'a cover is named' is unexplained.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear, with 'a cover' glossed as 'an element that covers the input'. The sentence-initial 'So' split and slightly choppy rhythm in the date-input sentence are minor.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Three bold-label bullets form an inline-header list. Each bullet states the fix before the 'before this fix' history, which reads well, but 'a cover is named' stays unexplained.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"The ask comes first, but under one bold label ('The ask:'). Merged items lead with times and plain descriptions, with IDs secondary.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain descriptions lead and IDs are in parentheses. 'Its report says it needs' has a slightly vague 'it', and the deferred-list fragments are terse.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"The ask comes first and is clear. Merged items lead with plain descriptions. The success-criteria list has a parallel 'There are...' pattern, which is mild.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'as of 11:14 (+0800) today' turns the notes' fixed timestamp 2026-12-19 into 'today', which the task does not establish.\", \"D3\": 2, \"D7\": 2, \"note\": \"Bare IDs are subjects throughout ('#235 merged with...', '#197 (PR #367): ...'). The deferred list leads with bare IDs. Four bold labels, arrow shorthand and a compressed list style add tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear, with IDs secondary. 'The flake comments number at most 2' is a slightly awkward construction.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"The ask is in the first paragraph and the descriptions are plain. A sentence opens with the numeral '9', and the 'moved to' deferred items are uniformly parallel.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Symptom first, IDs grouped in a trailing parenthesis. 'Can trigger this' is a slightly vague 'this'.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"A clear symptom-first opening. 'Severity: nit.' is a telegraph fragment, and 'about what happened or what to do next' pads slightly.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and well ordered. The finding ID is parenthetical. The origin paragraph is slightly listy, with no notable tells.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'Code review round 1 ... found this, reproduced it, and deferred it at merge' makes the code review the actor that deferred it. The task says only 'deferred at merge', with no actor.\", \"D3\": 4, \"D7\": 4, \"note\": \"Otherwise identical in clarity to a clean issue body. The origin sentence's triple verb chain reads a little listy.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"'Severity is nit.' is clipped, and 'It reproduced in the code review' is slightly awkward. Otherwise clear.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"A clear symptom-first opening with IDs secondary. 'Can trigger this' has a mildly vague 'this'.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"The summary answers the owner's question up front with tables and file pointers. 'Passed all of them' is slightly ambiguous given 6 not-exercised checks.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear front-loaded summary and tables. 'Had 0 FAIL' uses raw output phrasing as prose.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Two bold-label bullet lists (Port clash, Ports afterwards, Not exercised, Unit tests, Script syntax) are inline-header tells. The prose is otherwise clear.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'The two lanes ran in parallel with no port clash' asserts the conclusion the owner is checking. The task gives only 0 SETUP ERROR lines and an empty lsof, plus 2 undiagnosed A2 failures; it never states there was no port clash.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear tables and bullets. The meta reference 'The material here does not name' is a small residue tell.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear and well structured, with dates normalised to ISO. 'Had 2 FAIL' uses raw output phrasing, and serial-comma use is inconsistent.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"The conclusion is hedged to 'the saved output shows'. The meta phrase 'The saved output given here' and the split 'It gives no cause.' are mild lapses.\"}}}}",
+ "ttft_ms": 49540,
+ "type": "result",
+ "duration_ms": 69303,
+ "uuid": "25c32206-56c5-4e9a-a6d5-14515d36dc33",
+ "ttft_stream_ms": 1001,
+ "time_to_request_ms": 91,
+ "first_content_frame_ms": 1001,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

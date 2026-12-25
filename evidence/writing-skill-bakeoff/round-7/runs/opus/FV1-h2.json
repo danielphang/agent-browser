@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 19006,
+ "stop_reason": "end_turn",
+ "session_id": "fb873a62-ef3f-4676-a4fb-439d27b4ee2e",
+ "total_cost_usd": 0.082373,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4264,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 2387,
+  "output_tokens_details": {
+   "thinking_tokens": 1151
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4264,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2387,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 4264,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4264
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 2387,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 4264,
+   "webSearchRequests": 0,
+   "costUSD": 0.082373,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1151,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4264,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "## P1\n\nA ref act now checks the ref's documents again after the act's pacing wait. It refuses a stale ref and no longer presses another node (#309).\n\n### The bug\n\nA ref act checked the page's document before `act` slept for its pacing turn. For `type`, `select` and upload it also checked the ref's out-of-process frames. If a load of the same URL into a new renderer process happened during that sleep, the old backend id went to another node. abx pressed that node and printed ok. In a real Chrome on main, 3 of 3 runs pressed Cancel 8:10 AM for the snapshot's Cancel 9:20 AM.\n\n### The change\n\n- `check_ref` also checks the out-of-process frames this command has attached.\n- `act` runs `check_ref` again right after `pacer.before` when the command checked a ref.\n\nOutside `evidence/`, the branch changes 17 lines in `abx/abx/cli.py`, adds 72 lines in `abx/tests/test_stale_ref.py`, adds 36 lines to `DECISIONS.md` and adds 2 lines to `DESIGN-abx.md`.\n\n### Tests and evidence\n\n- New tests cover a ref act on a page ref, and on a frame ref of `type`, whose document loads anew in another renderer process during the pacing wait. The act must refuse with `stale ref, run snapshot` and send no input. On main, the page cases and the frame case of `type` press or move onto another node (red.txt).\n- The full unit suite passed (1047) at commit 6e1a0b43 and again at commit eaffdf7c.\n- Integration on lane A ports gave 267 PASS and 0 FAIL. The locked screen left 12 not exercised.\n- In a real Chrome, main pressed the wrong row 3 of 3 times and the branch refused 3 of 3 times.\n- Mutants and the tests-untouched diff are in `evidence/`.\n\n### What is not covered\n\nPage refs of `select` and upload have no unit test. An upload on a cross-site frame ref is refused before the wait. REPORT.md now states this (R2-1).\n\n### Review\n\nCode review round 2 passed with fixes. The should-fix is done. DECISIONS.md records that three nits are deferred to a follow-up issue (#424).\n\n## P2\n\nFive changes merged on main since midnight. The notes mark nothing as waiting on you. One merge has an unrun check, and one oddity is open as an issue.\n\n### Merged (times +0800)\n\n- 00:35: going back in a tab still loading or crashed (#334, PR #417)\n- 04:49: `type` refuses when keys sent into a mention chip leave the editor's text unchanged (#228, PR #419)\n- 05:39: a suggestion-list fixture, checks and SKILL.md recipe for autocomplete (#356, PR #418)\n- 06:58: a ref act checks its documents again after the pacing wait (#309, PR #422)\n- 07:40: a range slider fixture, checks and SKILL.md keyboard recipe (#357, PR #423)\n\n### Worth a look\n\n- The stale-ref fix merged without integration on the merged branch. The gatekeeper lists `t_abx.py` on the merged branch, focus checks included, as not exercised. Rounds before the merge gave 267 PASS, 0 FAIL and 12 not exercised with the screen locked (#309).\n- A page saw three consecutive key holds of exactly 82.7 ms in one `t_abx.py` load, with the screen locked. The slider reviewer noticed it, and it is open (#425).\n\n### Deferred review nits\n\n- mention chip: two nits (#420)\n- autocomplete: nits (#421)\n- stale ref: three nits (#424)\n- slider: four nits (#426)",
+ "ttft_ms": 11068,
+ "type": "result",
+ "duration_ms": 19094,
+ "uuid": "0020e4a9-57fe-4ff7-ba5a-e4a60d2f98fb",
+ "ttft_stream_ms": 853,
+ "time_to_request_ms": 84,
+ "first_content_frame_ms": 853,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

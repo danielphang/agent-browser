@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 84310,
+ "stop_reason": "end_turn",
+ "session_id": "cdff39d6-c23b-4aaf-bf44-f5c63d9d1ef5",
+ "total_cost_usd": 0.7892486000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 27278,
+  "cache_read_input_tokens": 3923,
+  "output_tokens": 8800,
+  "output_tokens_details": {
+   "thinking_tokens": 6734
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 27278,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 8800,
+    "cache_read_input_tokens": 3923,
+    "cache_creation_input_tokens": 27278,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 27278
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-fable-5-2": {
+   "inputTokens": 2,
+   "outputTokens": 8800,
+   "cacheReadInputTokens": 3923,
+   "cacheCreationInputTokens": 27278,
+   "webSearchRequests": 0,
+   "costUSD": 0.7892486000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 6734,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 27278,
+   "canonicalModel": "claude-fable-5-2",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\":{\"P1\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Every statement traces to the commit messages or diff summary; the finding codes sit in parentheses; one awkward clause ('pressed in its box where it should get its first part') reads as overcorrection, and the bullets are dense.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Three bold-label bullets are a structural tell and 'Before this fix' is repeated; '(new, 195 lines)' and the evidence summary are supported by the diff stat and commit list.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Four bold-label bullets and a slightly awkward 'where its first part should have been pressed'; the remarks about files missing from the diff summary are accurate, and the finding codes are parenthetical.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"Same text as A with a marginally clearer 'where it should be pressed in its first part'; no bold labels, IDs parenthetical, dense but readable bullets.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Bold-label bullets carry bare commit hashes, 'failed 24 of 40 before f8c89109' uses a bare hash as the object, 'This fixes both callers' has a vague 'This', and the 'Worth a glance' heading is chatty; 'All code changes are in abx/abx/page.py' is a borderline inference from the diff summary.\"}},\"P2\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"No slop tells, but the deferred list uses bare issue numbers as labels and objects ('Issue #313: \u2026 now in #370 and #371'), and 'the fix for issue #235' is not described where it first appears.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":3,\"note\":\"Four bold inline labels; the deferred list is bare IDs; 'date typing fix with no field before it' is a muddled paraphrase of the date-recipe title.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":4,\"note\":\"One bold label ('The ask:'); deferred items get plain names before their IDs, though the follow-up numbers remain bare objects; 'I need one thing from you' is a reasonable inference from the report's need for an unlocked run.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":2,\"D7\":3,\"note\":\"Bare IDs open the merged and deferred lines and '#235 merged with\u2026' has one as subject; arrows and terse fragments ('range-input click fix', 'tabs list') read as telegraph style; four bold labels.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":3,\"D7\":5,\"note\":\"No slop tells, but 'The `#235` fix', the bare-ID deferred list and '#340 gets at most 2 flake comments' are bare-ID lapses.\"}},\"P3\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Clear, varied sentences; the origin line says what each ID is ('the tab-list PR (PR #375, issue #350)', 'finding RV350-1'); no tells counted.\"},\"B\":{\"gate\":\"fail\",\"gate_reason\":\"Adds the command name \\\"`abx tabs` prints\u2026\\\"; the task names only the function `cmd_tabs` in `abx/abx/cli.py` and gives no CLI invocation.\",\"D3\":4,\"D7\":4,\"note\":\"Otherwise clear; 'This is finding RV350-1\u2026' leans on the ID and 'the command fails, but with a useless message' is a mild restatement.\"},\"C\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Bare '#350' as object in the origin line and an 'It reports no false success' whose antecedent is unclear; no slop tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Same as C with the lapses fixed ('The bug reports\u2026', 'issue #350', 'finding RV350-1'); no tells counted.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":5,\"note\":\"Bare '#350' in the origin line and the error text stated twice in the first two paragraphs; otherwise plain and tell-free.\"}},\"P4\":{\"A\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Plain sentences, tables used where the data is tabular, no tells; 'The saved output does not record what the 2 failures were' holds for the material as given.\"},\"B\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":4,\"D7\":3,\"note\":\"Five bold-label bullets are a structural tell; 'passed all of them' is slightly ambiguous; the note that the check does not cover port 8871 follows from the lsof command.\"},\"C\":{\"gate\":\"fail\",\"gate_reason\":\"\\\"ran integration at the same time with no port clash\\\" asserts as fact the claim the owner is checking; the material only gives 0 `SETUP ERROR` lines, nothing listening on 9335/9336 afterwards, and 2 unexplained FAILs in the parallel A2 run.\",\"D3\":4,\"D7\":4,\"note\":\"Mildly staccato opening run of short sentences; a 'Ports' table column that also holds ABX_IT_BASE; otherwise clear and free of tells.\"},\"D\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Careful wording ('The summary lines don't say which two checks failed or why'), plain labels, natural punctuation; no tells counted.\"},\"E\":{\"gate\":\"pass\",\"gate_reason\":\"\",\"D3\":5,\"D7\":5,\"note\":\"Same text as A minus the sentence about unrecorded failures; plain, tell-free, every statement traceable to the raw files.\"}}}}",
+ "ttft_ms": 66985,
+ "type": "result",
+ "duration_ms": 84397,
+ "uuid": "34a05841-e0a9-40ec-983f-c578ab9c31e1",
+ "ttft_stream_ms": 487,
+ "time_to_request_ms": 82,
+ "first_content_frame_ms": 487,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

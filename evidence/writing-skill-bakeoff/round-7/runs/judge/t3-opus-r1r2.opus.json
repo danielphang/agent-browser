@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 58231,
+ "stop_reason": "end_turn",
+ "session_id": "108d458d-9449-450b-9484-8b8ce7986e4a",
+ "total_cost_usd": 0.3822610000000001,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30605,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 6845,
+  "output_tokens_details": {
+   "thinking_tokens": 4773
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30605,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6845,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 30605,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30605
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 6845,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 30605,
+   "webSearchRequests": 0,
+   "costUSD": 0.3822610000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4773,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30605,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "```json\n{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear prose with few bare IDs. A couple of long sentences in the parts bullet; no structural tells.\"}, \"B\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new, 195 lines)\\\": the diff summary shows only 195 added lines and never says the file is new.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list (3 items). Bare finding codes stay parenthetical.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx/tests/test_range_click.py` (new)\\\": the diff summary shows only 195 added lines, not a new file.\", \"D3\": 3, \"D7\": 3, \"note\": \"Bold-label bullets carry commit hashes, \\\"before f8c89109\\\" puts a bare hash in object position, and the \\\"Worth a glance\\\" heading is chatty.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clean and readable. The Docs line is a verbless fragment; finding codes are parenthetical.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Same as D with one reworded sentence. The verbless Docs fragment is the only lapse.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Near-identical to A. Some long sentences; no structural tells.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"\\\"fix for slow sites being handed off as hung\\\" needs a reread. The deferred-nits paragraph repeats \\\"went to follow-up issue\\\" five times in a monotone rhythm.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Plain and well ordered. IDs stay parenthetical; never says outright whether the owner must act.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"\\\"From #313:\\\" bullets and \\\"#340 gets at most 2 flake comments\\\" use bare IDs as heads and subject.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"I need one thing from you\\\": the notes only say the report says the PR needs one unlocked t_abx.py run on main. They name no one to do it.\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label \\\"The ask:\\\"; otherwise clear.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 4, \"note\": \"The deferred-nits sentence is a chain of bare issue numbers (\\\"#372 (#345), #377 (#350)\\\") that the reader must decode.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"What I need: one t_abx.py run on main with the screen unlocked\\\" assigns the run to the owner, but the notes say only that the PR needs one. \\\"today\\\" is added; the notes give 2026-12-19.\", \"D3\": 2, \"D7\": 3, \"note\": \"The merged list leads every bullet with bare IDs (\\\"#197 (PR #367):\\\"), and arrows replace verbs. Bold section labels throughout.\"}}, \"P3\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Short, clear sentences. Finding code is secondary; the \\\"Where\\\" section opens with a bare path fragment.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. The \\\"what happened or what to do next\\\" elaboration is mild padding.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Identical to A.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"`abx tabs` prints...\\\": the material names only `cmd_tabs` in `abx/abx/cli.py` and never gives the command `abx tabs`.\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. \\\"Severity: nit.\\\" is a terse fragment.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. A generic \\\"Summary\\\" label heading; RV350-1 trails in parentheses.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Identical to E.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet lists (\\\"Port clash:\\\", \\\"Ports afterwards:\\\", \\\"Unit tests\\\" and others).\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Clear. \\\"no setup errors on ports\\\" is slightly loose wording; no structural tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clean and plain, with natural punctuation and no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear sections; the port-coverage limit is stated precisely.\"}, \"E\": {\"gate\": \"fail\", \"gate_reason\": \"\\\"The check covers the CDP ports 9335 and 9336. It does not cover the web ports.\\\": the material never says 9335 is a CDP port and names only one web port, A2's 8871.\", \"D3\": 4, \"D7\": 5, \"note\": \"Same structure as D; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Identical to B.\"}}}}\n```",
+ "ttft_ms": 42405,
+ "type": "result",
+ "duration_ms": 58318,
+ "uuid": "296d32ce-1d48-44f2-b2f5-d5bb3dba8784",
+ "ttft_stream_ms": 966,
+ "time_to_request_ms": 82,
+ "first_content_frame_ms": 966,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}

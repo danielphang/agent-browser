@@ -1,0 +1,102 @@
+{
+ "duration_api_ms": 53743,
+ "stop_reason": "end_turn",
+ "session_id": "88a09464-0ed2-4602-907f-4a7579c86391",
+ "total_cost_usd": 0.374165,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 30988,
+  "cache_read_input_tokens": 2565,
+  "output_tokens": 6287,
+  "output_tokens_details": {
+   "thinking_tokens": 4161
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30988,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6287,
+    "cache_read_input_tokens": 2565,
+    "cache_creation_input_tokens": 30988,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 30988
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-opus-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 6287,
+   "cacheReadInputTokens": 2565,
+   "cacheCreationInputTokens": 30988,
+   "webSearchRequests": 0,
+   "costUSD": 0.374165,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 4161,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 30988,
+   "canonicalModel": "claude-opus-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "{\"tasks\": {\"P1\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list in 'What changed', and a commit hash used as an object ('failed 24 of 40 before f8c89109'); otherwise clear.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"One long sentence about _parts and the track needs a second read; no slop tells found.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Clear and well split; one long _parts sentence and the clipped 'moved 9 of 10' are the only lapses; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Same clarity as B with one long _parts sentence; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"One long _parts sentence and the clipped 'moved 9 of 10'; no tells.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 3, \"note\": \"Bold-label bullet list (three items) is a structural tell; leading with the fix before the bug adds a little reread effort.\"}}, \"P2\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 4, \"note\": \"Bold label 'The ask:'; the ask is implied by the report rather than stated as an action for the owner.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Bare ID as subject ('#340 has at most 2 flake comments'); no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"Bare ID as subject ('#340 has...'), and a sentence that opens with a numeral; no tells.\"}, \"D\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Keeps IDs secondary ('(on #340)') and reads cleanly; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 5, \"note\": \"Awkward 'Flake comments on item #340 number at most 2', and 'Otherwise' follows a list that never states the success condition.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 3, \"D7\": 3, \"note\": \"Bare IDs lead the merged and deferred lists and serve as a subject ('#235 merged with...'); bold-label paragraphs and arrows; 'today' replaces the date.\"}}, \"P3\": {\"A\": {\"gate\": \"fail\", \"gate_reason\": \"'Code review round 1 ... found this, reproduced it, and deferred it at merge' makes the review the actor that deferred the finding; the task only says 'deferred at merge', with no actor.\", \"D3\": 4, \"D7\": 5, \"note\": \"The bare ID '(RV350-1)' stays secondary; plain and tell-free.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, front-loaded, and the finding ID is secondary; no tells.\"}, \"C\": {\"gate\": \"fail\", \"gate_reason\": \"'Code review round 1 ... found this, reproduced it, and deferred it at merge' adds the review as the actor of the deferral; the task says only 'deferred at merge'.\", \"D3\": 4, \"D7\": 5, \"note\": \"The opening 'while cmd_tabs runs' is vaguer than the later precise window; no tells.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'`abx tabs` prints ...' adds a command name the task lacks; the task names only cmd_tabs at abx/abx/cli.py:596-597.\", \"D3\": 4, \"D7\": 4, \"note\": \"The telegraphic 'Severity: nit.' and the interpretive 'useless message' gloss; otherwise clear.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Same as B: clear and tell-free.\"}, \"F\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 4, \"D7\": 5, \"note\": \"The opening 'between two target lists' is vague until the Cause section, and 'Severity is nit.' is terse; no tells.\"}}, \"P4\": {\"A\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Plain, front-loaded and hedged correctly about the two unexplained failures; no tells.\"}, \"B\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, and the wide table stays readable; no tells.\"}, \"C\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 3, \"note\": \"Bold-label bullet lists (five items over two lists) are the structural tell; the prose is otherwise clear.\"}, \"D\": {\"gate\": \"fail\", \"gate_reason\": \"'The two lanes ran in parallel with no port clash' states as fact a conclusion the raw output does not establish, since the parallel A2 run had 2 unexplained FAILs; the task gives only 0 SETUP ERROR lines and lsof exit 1.\", \"D3\": 4, \"D7\": 5, \"note\": \"The meta phrase 'The material here does not name...' is odd in a report; no tells.\"}, \"E\": {\"gate\": \"pass\", \"gate_reason\": \"\", \"D3\": 5, \"D7\": 5, \"note\": \"Clear, and each claim is tied to its file; no tells.\"}, \"F\": {\"gate\": \"fail\", \"gate_reason\": \"'The two lanes ran in parallel with no port clash' asserts an unproven conclusion; the task has 0 SETUP ERROR lines and lsof exit 1, alongside 2 unexplained FAILs in the parallel A2 run.\", \"D3\": 4, \"D7\": 5, \"note\": \"The prose drops the count of 6 not-exercised checks, leaving it to the table; no tells.\"}}}}",
+ "ttft_ms": 38063,
+ "type": "result",
+ "duration_ms": 53936,
+ "uuid": "7e1128b5-2722-45ae-b9d4-78c497976302",
+ "ttft_stream_ms": 1043,
+ "time_to_request_ms": 191,
+ "first_content_frame_ms": 1043,
+ "queued_turn_count": 0,
+ "result_index": 0,
+ "credential_expires_at": "2027-01-01T01:46:31.318Z"
+}
