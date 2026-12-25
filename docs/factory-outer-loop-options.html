@@ -220,8 +220,8 @@ tr.dq td { color: var(--muted); }
     <div class="copy">
       <div class="eyebrow">Design review · outer loop · before loop 5 · 14 Dec 2026</div>
       <h1>18 options, one recommendation: shifts over derived state</h1>
-      <p class="lede">You start short orchestrator sessions yourself, each doing one batch. They work out what to do next from GitHub, the branches and the evidence files, never from a conversation. The record holds only what cannot be worked out: the charter you set and what each batch cost. A headless runner waits until three smoke tests pass.</p>
-      <p class="muted small">Sources: Fable's original proposal (<a href="factory-proposal.html">factory proposal</a>), two independent proposers (Fable 5.2 and Opus 5.5) who did not see it, my own list written before reading theirs, and a docs check of the Claude Code pages. I checked the code claims against <code>burn-down.js</code>, <code>t_abx.py</code>, <code>INDEX.md</code> and the loop 4 run record.</p>
+      <p class="lede">Start short orchestrator sessions yourself, one batch each. Each session works out what to do next from GitHub, the branches and the evidence files. None of it comes from a conversation. The record holds only what cannot be worked out: the charter you set and what each batch cost. Add a headless runner only after three smoke tests pass.</p>
+      <p class="muted small">Sources: Fable's original proposal (<a href="factory-proposal.html">factory proposal</a>), two independent proposers (Fable 5.2 and Opus 5.5) who did not see it, my own list written before I read theirs, and a check of the Claude Code docs. I checked the code claims against <code>burn-down.js</code>, <code>t_abx.py</code>, <code>INDEX.md</code> and the loop 4 run record.</p>
     </div>
   </div>
   <div class="wrap">
@@ -229,7 +229,7 @@ tr.dq td { color: var(--muted); }
       <div class="stat"><b>18</b><span>designs scored, 5 of them deliberately weak</span></div>
       <div class="stat"><b>3 of 3</b><span>independent sources found the same two script bugs</span></div>
       <div class="stat"><b>10 min</b><span>how long <code>claude -p</code> waits for a running workflow by default before it exits</span></div>
-      <div class="stat"><b>0</b><span>runners that survive a weekly limit. Only a budget check avoids it</span></div>
+      <div class="stat"><b>0</b><span>runners that survive a weekly limit. Only a budget check avoids the failure</span></div>
     </div>
   </div>
 </div>
@@ -237,20 +237,20 @@ tr.dq td { color: var(--muted); }
 <section id="facts">
   <div class="wrap">
     <h2>What the docs settled</h2>
-    <p class="prose">Several designs depended on Claude Code behaviour that the first proposal had marked unverified. These facts decided the ranking, so they come first. Sources are pages on code.claude.com/docs.</p>
+    <p class="prose">Several designs depended on Claude Code behaviour that the first proposal had marked unverified. These facts decided the ranking. The Page column names the source page on code.claude.com/docs.</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>Fact</th><th>What it changes</th><th>Page</th></tr></thead>
         <tbody>
           <tr><td>In an interactive session, a workflow that hits a usage limit <b>pauses and continues</b> after the reset, if the reset is within 24 h (at most 3 times). In <code>claude -p</code>, the Agent SDK and background sessions it does <b>not</b> pause. The agent fails.</td><td>An interactive shift you start yourself survives a 5-hour limit, and a headless runner does not. Interactive shifts are the stronger runner here, not a stopgap.</td><td class="src">workflows, interactive-mode</td></tr>
-          <tr><td>A weekly limit that resets more than 24 h later fails the agent in every mode.</td><td>No runner choice fixes loop 4's failure. It takes a budget check before each batch, plus honest "interrupted" results.</td><td class="src">workflows</td></tr>
-          <tr><td><code>claude -p</code> waits for background workflows for <b>10 minutes</b> by default, then exits. <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code> removes the cap.</td><td>A headless ticker running an 8-issue batch would have been cut off. It must set this variable, and a multi-hour run is still untested.</td><td class="src">headless</td></tr>
+          <tr><td>A weekly limit that resets more than 24 h later fails the agent in every mode.</td><td>No runner choice fixes loop 4's failure. Fixing it takes a budget check before each batch, plus honest "interrupted" results.</td><td class="src">workflows</td></tr>
+          <tr><td><code>claude -p</code> waits for background workflows for <b>10 minutes</b> by default, then exits. <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code> removes the cap.</td><td>The cap would have cut off a headless ticker running an 8-issue batch. A ticker must set this variable. A multi-hour run is still untested.</td><td class="src">headless</td></tr>
           <tr><td><code>/skill-name</code> works in <code>-p</code>. <code>disable-model-invocation</code> only stops Claude from invoking the skill on its own.</td><td><code>claude -p "/factory shift"</code> should work (inferred from two statements; still smoke-test it).</td><td class="src">headless, skills</td></tr>
-          <tr><td>After compaction, the <b>project-root CLAUDE.md</b> is reloaded, and SessionStart hooks matching <code>compact</code> run again, with their stdout added as context. AGENTS.md is not listed in the compaction table. PostCompact cannot add context.</td><td>The SessionStart hook is the documented re-injection path. A pointer in AGENTS.md alone may not survive compaction.</td><td class="src">context-window, hooks</td></tr>
-          <tr><td>The Python Agent SDK emits <code>RateLimitEvent</code> with <code>utilization</code> and <code>resets_at</code>. The statusline input carries <code>rate_limits</code>. The <code>-p</code> JSON output has no documented limit field.</td><td>A budget check is feasible in an interactive session (statusline) or an SDK runner. A <code>-p</code> runner is blind to the budget.</td><td class="src">agent-sdk/python, statusline, headless</td></tr>
-          <tr><td><code>claude --bg</code> sessions survive closing the terminal but not a reboot. <code>claude attach</code> and <code>claude logs</code> show them. They do not pause on limits.</td><td>A background session is a weaker version of the interactive shift, not a better runner.</td><td class="src">agent-view</td></tr>
+          <tr><td>After compaction, the <b>project-root CLAUDE.md</b> is reloaded. SessionStart hooks matching <code>compact</code> run again, and their stdout is added as context. AGENTS.md is not listed in the compaction table. PostCompact cannot add context.</td><td>The SessionStart hook is the documented way to re-inject context. A pointer in AGENTS.md alone may not survive compaction.</td><td class="src">context-window, hooks</td></tr>
+          <tr><td>The Python Agent SDK emits <code>RateLimitEvent</code> with <code>utilization</code> and <code>resets_at</code>. The statusline input carries <code>rate_limits</code>. The <code>-p</code> JSON output has no documented limit field.</td><td>An interactive session (through the statusline) or an SDK runner can check the budget. A <code>-p</code> runner cannot see it.</td><td class="src">agent-sdk/python, statusline, headless</td></tr>
+          <tr><td><code>claude --bg</code> sessions survive closing the terminal but not a reboot. <code>claude attach</code> and <code>claude logs</code> show them. They do not pause on limits.</td><td>A background session is a weaker form of the interactive shift.</td><td class="src">agent-view</td></tr>
           <tr><td>Workflow <code>resumeFromRunId</code> works only in the same session, including after <code>claude --resume</code> of that session. A fresh session starts the workflow over.</td><td>Recovery must re-plan from durable state. Resume is a same-session bonus.</td><td class="src">workflows</td></tr>
-          <tr><td>The compaction threshold is configurable (<code>autoCompactWindow</code>). Opus and Fable run a 1M window, with auto-compaction near 400K.</td><td>Delaying compaction is possible, but it treats the symptom and leaves crash and limit exposure unchanged.</td><td class="src">model-config</td></tr>
+          <tr><td>The compaction threshold is configurable (<code>autoCompactWindow</code>). Opus and Fable run a 1M window, with auto-compaction near 400K.</td><td>You can delay compaction, but that treats only the symptom. Crash and limit exposure stay the same.</td><td class="src">model-config</td></tr>
         </tbody>
       </table>
     </div>
@@ -261,7 +261,7 @@ tr.dq td { color: var(--muted); }
 <section id="options">
   <div class="wrap">
     <h2>Every option, including the weak ones</h2>
-    <p class="prose">Merged and deduplicated from the four sources. Each row keeps the one idea worth stealing even when the design loses. F = Fable proposer, O = Opus proposer, P = the first proposal, M = mine.</p>
+    <p class="prose">I merged the options from the four sources and removed duplicates. Each row keeps the one idea worth stealing, even from a design that loses. In the From column, F is the Fable proposer, O the Opus proposer, P the first proposal and M my own list.</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>#</th><th>Design</th><th>From</th><th>Verdict</th><th>Idea worth stealing</th><th>Where it breaks</th></tr></thead>
@@ -269,19 +269,19 @@ tr.dq td { color: var(--muted); }
           <tr><td>1</td><td>Status quo plus the bug fixes</td><td>M</td><td><span class="chip bad">baseline</span></td><td>The fixes themselves (below)</td><td>Every crash, compaction and limit failure stays</td></tr>
           <tr><td>2</td><td>Same long session plus a decisions file reloaded by a hook</td><td>F1 O1 M</td><td><span class="chip warn">stopgap</span></td><td>A decisions-owed list reloaded at every session start</td><td>The session is still the single point of failure; a 100 h call still reports "completed"</td></tr>
           <tr><td>3</td><td>Bigger context, compaction later or off</td><td>M</td><td><span class="chip bad">reject</span></td><td>none</td><td>Delays the symptom; crash and limit exposure unchanged</td></tr>
-          <tr><td>4</td><td>Stop hook that keeps one session running forever</td><td>M</td><td><span class="chip bad">reject</span></td><td>none</td><td>Docs override a Stop hook after 8 blocks; it maximises context growth</td></tr>
+          <tr><td>4</td><td>Stop hook that keeps one session running forever</td><td>M</td><td><span class="chip bad">reject</span></td><td>none</td><td>Per the docs, a Stop hook is overridden after 8 blocks; the design maximises context growth</td></tr>
           <tr><td>5</td><td>One session per issue, resumed forever</td><td>F2 O7</td><td><span class="chip bad">disqualified</span></td><td>Issue number as the idempotency key for everything</td><td>Breaks the fresh-agent rule the inner loop depends on; 141 sessions, no portfolio view</td></tr>
           <tr><td>6</td><td>Agent hierarchy: PM → lane leads → roles</td><td>F7</td><td><span class="chip bad">reject</span></td><td>Rebalancing work between lanes at run time</td><td>Today's design with more relays; loop 2 already failed on relayed authority</td></tr>
           <tr><td>7</td><td>Two tiers: portfolio PM session plus disposable loop managers</td><td>O8</td><td><span class="chip acc">steal idea</span></td><td>The conversation you talk in never holds long work</td><td>Three prompt layers to keep consistent; charters drift from GitHub</td></tr>
           <tr><td>8</td><td>Short shifts over a GitHub loop-record issue</td><td>P</td><td><span class="chip ok">base</span></td><td>outcome.json pushed before merge; planner table; idempotency rules</td><td>Five event kinds where two are enough; owed decisions kept in hand-offs</td></tr>
-          <tr><td>9</td><td>Shifts over repo files (STATE.md on main)</td><td>F3</td><td><span class="chip warn">lose</span></td><td>Ledger rows written per issue, not by a wrap-up agent</td><td>Every state update needs a PR to main; uncommitted state is lost</td></tr>
+          <tr><td>9</td><td>Shifts over repo files (STATE.md on main)</td><td>F3</td><td><span class="chip warn">lose</span></td><td>Ledger rows written per issue, with no wrap-up agent</td><td>Every state update needs a PR to main; uncommitted state is lost</td></tr>
           <tr><td>10</td><td>Each loop is a pull request</td><td>O3</td><td><span class="chip acc">steal idea</span></td><td>A loop is done only when its ledger merges</td><td>Many small decisions are clumsy as review threads; still needs a driver</td></tr>
-          <tr><td>11</td><td>Derived state, like a build graph: next step = missing or failing file</td><td>F9</td><td><span class="chip ok">core</span></td><td>"Done" means the file exists and passes <code>gate.py</code>, never that an agent said so</td><td>Merges, labels and filing are side effects that need a GitHub lookup; scans have no target file</td></tr>
-          <tr><td>12</td><td>Append-only event log on a branch</td><td>O9</td><td><span class="chip warn">lose</span></td><td>Ledger built from events, not from a final agent</td><td>A second worktree for little gain over an issue's comments</td></tr>
+          <tr><td>11</td><td>Derived state, like a build graph: next step = missing or failing file</td><td>F9</td><td><span class="chip ok">core</span></td><td>"Done" means the file exists and passes <code>gate.py</code>; an agent's say-so never counts</td><td>Merges, labels and filing are side effects that need a GitHub lookup; scans have no target file</td></tr>
+          <tr><td>12</td><td>Append-only event log on a branch</td><td>O9</td><td><span class="chip warn">lose</span></td><td>Ledger built from events, with no final agent</td><td>A second worktree for little gain over an issue's comments</td></tr>
           <tr><td>13</td><td>launchd ticker running <code>claude -p</code></td><td>F4 O4</td><td><span class="chip warn">later</span></td><td>Record every launched session id so resume works from outside</td><td>No pause on limits, blind to budget, 10-minute wait cap, permission refusals with no one watching</td></tr>
-          <tr><td>14</td><td>Background session runner (<code>claude --bg</code>)</td><td>M</td><td><span class="chip bad">reject</span></td><td><code>claude attach</code> to watch a shift</td><td>No limit pause, dies on reboot; nothing over an interactive shift</td></tr>
+          <tr><td>14</td><td>Background session runner (<code>claude --bg</code>)</td><td>M</td><td><span class="chip bad">reject</span></td><td><code>claude attach</code> to watch a shift</td><td>No limit pause, dies on reboot; adds nothing over an interactive shift</td></tr>
           <tr><td>15</td><td>Self-hosted GitHub Actions runner on the Mac</td><td>F8</td><td><span class="chip bad">reject</span></td><td>Your comment is the resume trigger</td><td>A new always-on service; unclear minutes billing; may not reach the GUI session's Chrome</td></tr>
-          <tr><td>16</td><td>Agent SDK supervisor program (uv, Python)</td><td>F5 O5</td><td><span class="chip warn">later</span></td><td>Outcome type has <code>died</code> and <code>paused-limit</code>; port leases instead of lanes</td><td>Rewrites the part that works (5–14 days); subscriber login for the SDK unverified</td></tr>
+          <tr><td>16</td><td>Agent SDK supervisor program (uv, Python)</td><td>F5 O5</td><td><span class="chip warn">later</span></td><td>Outcome type has <code>died</code> and <code>paused-limit</code>; port leases replace lanes</td><td>Rewrites code that already works (5–14 days); subscriber login for the SDK unverified</td></tr>
           <tr><td>17</td><td>SQLite scheduler daemon with dashboard</td><td>F6 O6</td><td><span class="chip bad">reject</span></td><td>Refuse to start work the remaining budget cannot finish</td><td>A second source of truth next to GitHub; weeks to build, then upkeep</td></tr>
           <tr><td>18</td><td>Shifts only while the owner is at the Mac</td><td>O10</td><td><span class="chip acc">steal idea</span></td><td>Interactive sessions get the limit pause; run focus-touching issues unlocked</td><td>Throughput is tied to your hours</td></tr>
         </tbody>
@@ -290,7 +290,7 @@ tr.dq td { color: var(--muted); }
     <div class="card">
       <h3>Policy add-ons <span class="chip hand">apply to any runner</span></h3>
       <ul>
-        <li><b>Charter chosen by you</b> (P, F, O): you rank the loop's 10–15 issues; the cap is spent on your order, not the filer's.</li>
+        <li><b>Charter chosen by you</b> (P, F, O): you rank the loop's 10–15 issues, and the cap is spent in your order. The filer's order no longer decides.</li>
         <li><b>Intake gate</b> (O2): the filer may file at most as many issues as the last batch merged; the rest get a <code>parked</code> label.</li>
         <li><b>Budget reserve</b> (F10, O6): refuse a batch the remaining weekly budget cannot finish, and keep the close-out budget in reserve.</li>
       </ul>
@@ -301,7 +301,7 @@ tr.dq td { color: var(--muted); }
 <section id="scores">
   <div class="wrap">
     <h2>Scores</h2>
-    <p class="prose">1 to 5 per criterion, my judgment from the facts above. The weights reflect what failed in loops 1–4. Crash and compaction, limits and your leverage weigh 3. Your time, build cost, checkpoints and reliance on untested behaviour weigh 2. Raw throughput weighs 1, because lane balance is a product fix any design can take. The maximum is 90.</p>
+    <p class="prose">I scored each criterion from 1 to 5, judging from the facts above. The weights follow what failed in loops 1–4. Crash and compaction, limits and your leverage weigh 3. Your time, build cost, checkpoints and reliance on untested behaviour weigh 2. Raw throughput weighs 1, because lane balance is a product fix any design can take. The maximum is 90.</p>
     <div class="tablewrap">
       <table>
         <thead><tr><th>#</th><th>Design</th><th class="num">Crash / compaction ×3</th><th class="num">Limits ×3</th><th class="num">Owner leverage ×3</th><th class="num">Owner time ×2</th><th class="num">Build cost ×2</th><th class="num">Checkpoints ×2</th><th class="num">Untested risk ×2</th><th class="num">Throughput ×1</th><th class="num">Total</th></tr></thead>
@@ -332,16 +332,16 @@ tr.dq td { color: var(--muted); }
       <div class="card">
         <h3>What the ranking says</h3>
         <ul>
-          <li>The top five all keep state outside the conversation. The bottom five all keep it inside. That is the whole decision.</li>
-          <li>Owner-present shifts score high on everything except your time. The synthesis is that design plus a durable record, so a missed shift costs nothing.</li>
-          <li>Headless runners lose points on limits. Docs say they fail where an interactive session would pause.</li>
+          <li>The top five all keep state outside the conversation, and the bottom five all keep it inside. That is the whole decision.</li>
+          <li>Owner-present shifts score high on everything except your time. The synthesis adds a durable record to that design, so a missed shift costs nothing.</li>
+          <li>Headless runners lose points on limits: the docs say they fail where an interactive session would pause.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Sensitivity</h3>
         <ul>
-          <li>Raise "owner time" to ×5 and the SDK supervisor (#16) moves to second, behind only the synthesis. That is why it is the stage-2 runner, not a rejected one.</li>
-          <li>Raise "build cost" to ×4 and the long session with notes (#2) still ends in the lower half. It is a one-day stopgap at most.</li>
+          <li>If "owner time" weighs ×5, the SDK supervisor (#16) moves to second, behind only the synthesis. So the SDK supervisor stays as the stage-2 runner and is not rejected.</li>
+          <li>If "build cost" weighs ×4, the long session with notes (#2) still ends in the lower half. It is a one-day stopgap at most.</li>
           <li>Neither change lifts a conversation-held design (#1–4) above any durable-record design (#8–12).</li>
         </ul>
       </div>
@@ -351,22 +351,22 @@ tr.dq td { color: var(--muted); }
 
 <section id="layers">
   <div class="wrap">
-    <h2>Three separate choices, not one</h2>
-    <p class="prose">Every design above is a bundle of three independent choices. Choosing each one on its own merits gives the synthesis.</p>
+    <h2>Record, runner and policy are separate choices</h2>
+    <p class="prose">Every design above bundles three independent choices. Choosing each on its own merits gives the synthesis.</p>
     <div class="grid3">
       <div class="card layer">
         <h3>Record <small>where state lives</small></h3>
-        <p class="pick">Derived from GitHub, the branches and the evidence files. A <code>factory-run</code> issue holds only what cannot be derived: your charter and each batch's run id, cost and stop reason.</p>
+        <p class="pick">State is derived from GitHub, the branches and the evidence files. A <code>factory-run</code> issue holds only what cannot be derived: your charter and each batch's run id, cost and stop reason.</p>
         <p class="drop">Not chosen: the conversation (#1–4); STATE.md on main (#9), which needs a PR per update; SQLite (#17), a second source of truth; a branch event log (#12), which adds a worktree for nothing.</p>
       </div>
       <div class="card layer">
         <h3>Runner <small>who starts each shift</small></h3>
-        <p class="pick">You, by typing <code>/factory shift</code> in a new interactive session. It survives 5-hour limits, and you see refusals. Stage 2, once proven: an SDK runner or launchd with <code>-p</code>.</p>
-        <p class="drop">Not chosen yet: <code>-p</code> ticker (#13), which has no limit pause and a 10-minute wait cap. Rejected: <code>--bg</code> (#14), Actions (#15), daemon (#17), hierarchy (#6).</p>
+        <p class="pick">You start each shift by typing <code>/factory shift</code> in a new interactive session. The session survives 5-hour limits, and you see refusals. Stage 2, once proven, is an SDK runner or launchd with <code>-p</code>.</p>
+        <p class="drop">Not chosen yet: the <code>-p</code> ticker (#13), which has no limit pause and a 10-minute wait cap. Rejected: <code>--bg</code> (#14), Actions (#15), daemon (#17), hierarchy (#6).</p>
       </div>
       <div class="card layer">
         <h3>Policy <small>what work, how much</small></h3>
-        <p class="pick">You rank 10–15 issues per loop. Scans are off for loop 5, then run behind an intake gate. A budget check reserves close-out before each batch.</p>
+        <p class="pick">You rank 10–15 issues per loop. Scans are off for loop 5, then run behind an intake gate. A budget check reserves close-out budget before each batch.</p>
         <p class="drop">Not chosen: filer-ordered work, which took 136 issues in and merged 40, and unlimited scans.</p>
       </div>
     </div>
@@ -381,15 +381,15 @@ tr.dq td { color: var(--muted); }
         <thead><tr><th>Piece</th><th>What it is</th><th>Taken from</th></tr></thead>
         <tbody>
           <tr><td>Inner pipeline</td><td>Unchanged: coder → verifier → reviewer → gatekeeper, fresh agents, <code>verdict.json</code>, <code>gate.py</code></td><td>all sources agree</td></tr>
-          <tr><td><code>factory.py plan</code> / <code>status</code></td><td>Pure function of GitHub, branches and evidence. It works out each issue's next step (new, carry, verify, ready, high, skip) and the decisions owed. No writes.</td><td>#11, P's planner table</td></tr>
-          <tr><td><code>outcome.json</code></td><td>Written by the gatekeeper with the head SHA, pushed <b>before</b> <code>gh pr merge</code>. A missing or stale file means the attempt was interrupted.</td><td>P</td></tr>
-          <tr><td>Loop record</td><td>One <code>factory-run</code> issue. The body is the charter: ranked issues, cap, batch size, budget reserve, scans on or off. The comments are two event kinds, <code>batch-launched</code> and <code>batch-result</code> (run id, attempts, tokens, hours, status, <code>not_before</code>). Everything else is derived.</td><td>P, cut from five event kinds to two</td></tr>
-          <tr><td>Ledger</td><td><code>ledger.py</code> generates <code>INDEX.md</code> rows from <code>outcome.json</code>. The ledger PR says <code>Closes #&lt;loop issue&gt;</code>, so a loop is done only when its ledger merges. No wrap-up agent.</td><td>P, #10, #9</td></tr>
-          <tr><td>Your inbox</td><td>Every decision owed is a <code>needs-user</code> issue, or a PR comment with that label, with numbered options. You answer by comment, from a phone if you like. The planner lists open ones at every boot.</td><td>O2</td></tr>
+          <tr><td><code>factory.py plan</code> / <code>status</code></td><td>A pure function of GitHub, branches and evidence. It works out each issue's next step (new, carry, verify, ready, high, skip) and the decisions owed. It writes nothing.</td><td>#11, P's planner table</td></tr>
+          <tr><td><code>outcome.json</code></td><td>The gatekeeper writes it with the head SHA. It is pushed <b>before</b> <code>gh pr merge</code>. A missing or stale file means the attempt was interrupted.</td><td>P</td></tr>
+          <tr><td>Loop record</td><td>One <code>factory-run</code> issue. The body is the charter: ranked issues, cap, batch size, budget reserve, scans on or off. The comments carry two event kinds, <code>batch-launched</code> and <code>batch-result</code> (run id, attempts, tokens, hours, status, <code>not_before</code>). Everything else is derived.</td><td>P, cut from five event kinds to two</td></tr>
+          <tr><td>Ledger</td><td><code>ledger.py</code> generates <code>INDEX.md</code> rows from <code>outcome.json</code>. The ledger PR says <code>Closes #&lt;loop issue&gt;</code>, so a loop is done only when its ledger merges. There is no wrap-up agent.</td><td>P, #10, #9</td></tr>
+          <tr><td>Your inbox</td><td>Each owed decision becomes a <code>needs-user</code> issue, or a PR comment with that label, and lists numbered options. You answer by comment, from a phone if you like. The planner lists the open ones at every boot.</td><td>O2</td></tr>
           <tr><td><code>/factory</code> skill</td><td><code>status</code> (read-only; safe in any session, including one you chat in) · <code>shift</code> (lock, reconcile, one batch or one loop step, post the event, stop) · <code>new-loop</code></td><td>P, #7</td></tr>
-          <tr><td>Honest results</td><td>Any null from a required agent marks the issue <code>interrupted</code>. Two nulls in a row halt the batch. The batch status comes from the script, never from "completed".</td><td>all three sources</td></tr>
+          <tr><td>Honest results</td><td>Any null from a required agent marks the issue <code>interrupted</code>. Two nulls in a row halt the batch. The batch status comes from the script. A "completed" report never sets it.</td><td>all three sources</td></tr>
           <tr><td>Budget check</td><td>A statusline command copies <code>rate_limits</code> to a local file. A shift refuses a batch when the remaining weekly budget, less a close-out reserve, cannot cover it. Measure the cost per attempt on batch 1 before trusting the rule.</td><td>F10, O6, docs</td></tr>
-          <tr><td>SessionStart hook</td><td><code>startup|resume|compact</code> runs <code>factory.py status --brief</code>. This is the documented way to put state back after compaction.</td><td>P, docs correction</td></tr>
+          <tr><td>SessionStart hook</td><td>A hook on <code>startup|resume|compact</code> runs <code>factory.py status --brief</code>. It is the documented way to put state back after compaction.</td><td>P, docs correction</td></tr>
           <tr><td>Integration slots</td><td>Product PRs: read the CDP port from an env var, key <code>ALL_CHECKS</code> by name, take a port from a small lock pool. Lanes go away.</td><td>O5 port leases, P step 7</td></tr>
         </tbody>
       </table>
@@ -415,21 +415,21 @@ handoff: next shift = 1 more batch (6 left) · unlock · stop</pre>
       <div class="card">
         <h3>Holds up <span class="chip ok">keep</span></h3>
         <ul>
-          <li>The verdict: inside right, outside wrong. All three independent sources reached it.</li>
-          <li>Its measurements: lanes 45 vs 6, the 103 h call, the false "completed", the capped bug at <code>burn-down.js:127</code>. I re-checked them; the run record shows 39 merged, 12 left-open, 1 merge-refused and 1 blocked.</li>
+          <li>All three independent sources reached its verdict: the inside is right and the outside is wrong.</li>
+          <li>I re-checked its measurements: lanes 45 vs 6, the 103 h call, the false "completed", the capped bug at <code>burn-down.js:127</code>. The run record shows 39 merged, 12 left-open, 1 merge-refused and 1 blocked.</li>
           <li><code>outcome.json</code> before merge, the planner table, the idempotency rules, deleting the wrap-up agent, batches bounded by count.</li>
-          <li>Rejecting agent teams, cloud routines, <code>/loop</code> and a daemon. The docs check supports each one.</li>
+          <li>Rejecting agent teams, cloud routines, <code>/loop</code> and a daemon. The docs check supports each rejection.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Change <span class="chip warn">revise</span></h3>
         <ul>
-          <li><b>The runner.</b> It treated the headless runner as the goal and interactive shifts as the start. The docs reverse that for limits: interactive pauses, headless fails. It also missed the 10-minute <code>-p</code> wait cap.</li>
+          <li><b>The runner.</b> It treated the headless runner as the goal and interactive shifts as the start. The docs reverse that for limits: an interactive session pauses and a headless one fails. It also missed the 10-minute <code>-p</code> wait cap.</li>
           <li><b>Less record.</b> Five event kinds become two. Phase and shift-start can be derived from artifacts that exist.</li>
-          <li><b>Owed decisions</b> move from <code>handoff.open_decisions</code> to inbox issues. One home, which you can read.</li>
+          <li><b>Owed decisions</b> move from <code>handoff.open_decisions</code> to inbox issues, so they have one home that you can read.</li>
           <li><b>Done means merged.</b> The ledger PR closes the loop issue.</li>
           <li><b>Budget and intake</b> move from optional extras to charter fields.</li>
-          <li><b>Correction:</b> it said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md, so the hook carries that job.</li>
+          <li><b>Correction:</b> the proposal said AGENTS.md is re-read after compaction. The docs list only the project-root CLAUDE.md, so the hook does that job.</li>
         </ul>
       </div>
     </div>
@@ -440,7 +440,7 @@ handoff: next shift = 1 more batch (6 left) · unlock · stop</pre>
           <tr><td><code>capped</code> ignores the reviewer loop's cap, so 5 PRs stayed open instead of merging with a follow-up</td><td><code>burn-down.js:127</code>, <code>:140</code></td><td>P, O, F</td></tr>
           <tr><td>A dead filer reads as "nothing new to file; stopping"</td><td><code>burn-down.js:311-313</code></td><td>P, O, F</td></tr>
           <tr><td>All ledger rows come from one final agent; loops 2 and 4 have no section in <code>INDEX.md</code></td><td><code>burn-down.js:325-334</code></td><td>P, O, F</td></tr>
-          <tr><td>The integration port is a literal, so only one integration run at a time</td><td><code>stealth-check/t_abx.py:44</code></td><td>P, O, F</td></tr>
+          <tr><td>The integration port is a literal, so only one integration run can happen at a time</td><td><code>stealth-check/t_abx.py:44</code></td><td>P, O, F</td></tr>
         </tbody>
       </table>
     </div>
@@ -449,30 +449,30 @@ handoff: next shift = 1 more batch (6 left) · unlock · stop</pre>
 
 <section id="path">
   <div class="wrap">
-    <h2>Path, each step with its proof</h2>
+    <h2>Path, with a proof for each step</h2>
     <div>
-      <div class="step"><div class="k">0</div><div><h3>Close loop 4 from its record</h3><p>Generate its ledger rows from the run record. File each owed decision (#193 ruling and the rest) as an inbox item. Give each of the 13 open PRs a next step.</p><p class="meta">Proof: INDEX.md has a loop 4 section, and no owed decision exists only in this conversation.</p></div></div>
-      <div class="step"><div class="k">1</div><div><h3>Script fixes and a slim result</h3><p>Fix <code>capped</code>. A null means interrupted, and two nulls halt the batch. Return about 1 KB.</p><p class="meta">Proof: a 1-issue smoke batch; skip two agents by hand and the batch returns <code>interrupted</code> and starts nothing new.</p></div></div>
-      <div class="step"><div class="k">2</div><div><h3><code>outcome.json</code> + <code>ledger.py</code>, delete the wrap-up agent</h3><p class="meta">Proof: running <code>ledger.py</code> twice gives an identical file; kill a batch mid-issue and the merged issues still have rows.</p></div></div>
-      <div class="step"><div class="k">3</div><div><h3><code>factory.py</code>, the loop issue, <code>/factory</code>, the SessionStart hook</h3><p>The hook edits <code>.claude/settings.json</code>, so it goes through review like any other change.</p><p class="meta">Proof, the crash drill: start a batch, kill the session, open a fresh one, run <code>/factory status</code>. Its plan must match what you would derive from GitHub by hand.</p></div></div>
-      <div class="step"><div class="k">4</div><div><h3>Loop 5 as shifts</h3><p>You rank the issues, scans are off, batches of 6, budget check on.</p><p class="meta">Proof: loop 5 finishes as several shifts, none of them compacts, and the ledger PR closes the loop issue.</p></div></div>
-      <div class="step"><div class="k">5</div><div><h3>Integration slots (product PRs through the normal pipeline)</h3><p class="meta">Proof: two integration runs overlap in the next run record without collisions. First test whether two throwaway Chromes disturb the focus checks.</p></div></div>
-      <div class="step"><div class="k">6</div><div><h3>Optional: a headless runner</h3><p>Only after three smoke tests: <code>/factory</code> runs under <code>-p</code>; a multi-hour batch completes with <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code>; and a known limit stop is detected. Prefer the SDK runner if it accepts your subscriber login, because it sees <code>RateLimitEvent</code>.</p><p class="meta">Proof: one overnight batch with no human present, and an honest <code>batch-result</code> either way.</p></div></div>
+      <div class="step"><div class="k">0</div><div><h3>Close loop 4 from its record</h3><p>Generate its ledger rows from the run record. File each owed decision (the #193 ruling and the rest) as an inbox item. Give each of the 13 open PRs a next step.</p><p class="meta">Proof: INDEX.md has a loop 4 section, and no owed decision exists only in this conversation.</p></div></div>
+      <div class="step"><div class="k">1</div><div><h3>Script fixes and a slim result</h3><p>Fix <code>capped</code>. Make a null mean interrupted, and make two nulls halt the batch. Return a result of about 1 KB.</p><p class="meta">Proof: run a 1-issue smoke batch and skip two agents by hand. The batch returns <code>interrupted</code> and starts nothing new.</p></div></div>
+      <div class="step"><div class="k">2</div><div><h3>Add <code>outcome.json</code> and <code>ledger.py</code>, delete the wrap-up agent</h3><p class="meta">Proof: running <code>ledger.py</code> twice gives an identical file. After you kill a batch mid-issue, the merged issues still have rows.</p></div></div>
+      <div class="step"><div class="k">3</div><div><h3>Add <code>factory.py</code>, the loop issue, <code>/factory</code> and the SessionStart hook</h3><p>The hook edits <code>.claude/settings.json</code>, so it goes through review like any other change.</p><p class="meta">Proof, the crash drill: start a batch, kill the session, open a fresh one, run <code>/factory status</code>. Its plan must match what you would derive from GitHub by hand.</p></div></div>
+      <div class="step"><div class="k">4</div><div><h3>Run loop 5 as shifts</h3><p>You rank the issues. Scans are off, the batch size is 6, and the budget check is on.</p><p class="meta">Proof: loop 5 finishes as several shifts, none of them compacts, and the ledger PR closes the loop issue.</p></div></div>
+      <div class="step"><div class="k">5</div><div><h3>Add integration slots (product PRs through the normal pipeline)</h3><p class="meta">Proof: two integration runs overlap in the next run record without collisions. First test whether two throwaway Chromes disturb the focus checks.</p></div></div>
+      <div class="step"><div class="k">6</div><div><h3>Optional: a headless runner</h3><p>Add it only after three smoke tests pass: <code>/factory</code> runs under <code>-p</code>; a multi-hour batch completes with <code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code>; and a known limit stop is detected. Prefer the SDK runner if it accepts your subscriber login, because it sees <code>RateLimitEvent</code>.</p><p class="meta">Proof: one overnight batch with no human present, and an honest <code>batch-result</code> either way.</p></div></div>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>What to revisit as it grows</h2>
+    <h2>What to revisit as the factory grows</h2>
     <div class="grid2">
       <div class="card"><ul>
         <li><b>A second machine:</b> the local lockfile becomes a lease on the loop issue.</li>
         <li><b>Headless hours outweigh your time:</b> build the SDK runner (#16). The planner and record carry over unchanged.</li>
       </ul></div>
       <div class="card"><ul>
-        <li><b>The backlog keeps growing after the intake gate:</b> that is a product-direction question for you, not a factory setting.</li>
-        <li><b>A product measure:</b> run the same naive-agent tasks at the start and end of each loop, so the factory is judged on abx and not on its merge count.</li>
+        <li><b>The backlog keeps growing after the intake gate:</b> that is a product-direction question for you to decide, outside the factory settings.</li>
+        <li><b>A product measure:</b> run the same naive-agent tasks at the start and end of each loop, so the factory is judged on abx itself. Its merge count is not the measure.</li>
       </ul></div>
     </div>
   </div>
@@ -482,9 +482,9 @@ handoff: next shift = 1 more batch (6 left) · unlock · stop</pre>
   <div class="wrap">
     <h2>Decisions for you</h2>
     <div class="decide">
-      <div class="q"><b>1. Adopt "shifts over derived state" and build steps 0–3 as small PRs?</b><span class="rec">Yes. Each step is useful on its own and has its own proof, and steps 0–3 remove every crash and compaction failure seen so far.</span></div>
-      <div class="q"><b>2. Who starts shifts for loop 5: you, or a headless runner built now?</b><span class="rec">You, by typing <code>/factory shift</code>. It survives 5-hour limits, costs nothing to build, and a missed shift loses nothing. Build the headless runner after loop 5, once the smoke tests pass.</span></div>
-      <div class="q"><b>3. Does loop 5 work your ranked list of 10–15 issues with scans off?</b><span class="rec">Yes. 141 issues are open, and 97 of them were filed by the factory during loop 4.</span></div>
+      <div class="q"><b>1. Adopt "shifts over derived state" and build steps 0–3 as small PRs?</b><span class="rec">Yes. Each step is useful on its own and has its own proof. Steps 0–3 remove every crash and compaction failure seen so far.</span></div>
+      <div class="q"><b>2. Who starts shifts for loop 5: you, or a headless runner built now?</b><span class="rec">You start them by typing <code>/factory shift</code>. An interactive shift survives 5-hour limits and costs nothing to build, and a missed shift loses nothing. Build the headless runner after loop 5, once the smoke tests pass.</span></div>
+      <div class="q"><b>3. Does loop 5 work your ranked list of 10–15 issues with scans off?</b><span class="rec">Yes. 141 issues are open, and the factory filed 97 of them during loop 4.</span></div>
     </div>
   </div>
 </section>
