@@ -1,72 +1,10 @@
+[excerpt: 20 of 84 lines; full file: issues/301-frame-owner-roles/r1-review/tests-untouched.txt in the raw evidence folder, or that name plus .20287dde5380 (see slim.py); sha256 20287dde5380b5448c8bf45e798e17e901ff9bacc7bdd48dd72e64c9bea66aa9]
 $ git log -p --first-parent --no-merges cbad2941..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]"
 commit ad5511fa test(frames): pin the <object> contentWindow clause with an untyped image <object> (#301 rf2)
 -IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
 +IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
 commit 946ab2f1 test(frames): no AX read when a page's <object> or <embed> shows an SVG (#301 rf1)
--# ---- an <object> or <embed> that shows an image holds no frame, so text and wait read no AX tree (#301 rf1, V1) ------
-+# ---- text and wait read no AX tree when a page's <object> or <embed> shows an image, an SVG one too (#301 rf1, V1) ---
--# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt).
--IMAGE_OBJECT = {"localName": "object", "contentWindow": None, "contentDocument": None}
--EMBED = {"localName": "embed"}
--FRAME_OBJECT = {"localName": "object", "contentWindow": {}, "contentDocument": {}}
-+# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt). An SVG is a frame: getSVGDocument() returns
-+# its document when page script may read it (same origin), else null, and `type` is what the page wrote
-+# (rf1-coder/svg-probe.txt).
-+IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
-+EMBED = {"localName": "embed", "type": ""}
-+FRAME_OBJECT = {"localName": "object", "type": "text/html", "contentWindow": {}, "contentDocument": {}}
-+SVG_OBJECT = {"localName": "object", "type": "", "contentWindow": {}, "contentDocument": {}, "svg": True}
-+CROSS_SVG_OBJECT = {"localName": "object", "type": "image/svg+xml", "contentWindow": {}, "contentDocument": None}
-+CROSS_SVG_EMBED = {"localName": "embed", "type": "image/svg+xml"}
--                    ".map(e => ({...e, checkVisibility: () => e.shown !== false}));\n"
-+                    ".map(e => ({...e, checkVisibility: () => e.shown !== false, "
-+                    "getSVGDocument: () => e.svg ? {} : null}));\n"
--                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1)],
--                         ids=["object", "embed", "object and embed", "embed and a hidden iframe"])
-+                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1),
-+                                                    ([SVG_OBJECT], 1), ([CROSS_SVG_OBJECT], 1), ([CROSS_SVG_EMBED], 1)],
-+                         ids=["object", "embed", "object and embed", "embed and a hidden iframe", "svg object",
-+                              "cross-site svg object", "cross-site svg embed"])
-commit f89b9ec3 test(frames): no AX read when a page's <object> or <embed> shows an image (#301 rf1)
-+import subprocess
-+# ---- an <object> or <embed> that shows an image holds no frame, so text and wait read no AX tree (#301 rf1, V1) ------
-+# The abx world's view of each element, as Chrome 159 gives it: an <iframe> or an <object> that holds a frame has a
-+# contentWindow, an <object> that shows an image has null, and an <embed> has no contentWindow property
-+# (evidence/issues/301-frame-owner-roles/r1-verifier/contentwindow.txt). window.length counts the frames held by
-+# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt).
-+IMAGE_OBJECT = {"localName": "object", "contentWindow": None, "contentDocument": None}
-+EMBED = {"localName": "embed"}
-+FRAME_OBJECT = {"localName": "object", "contentWindow": {}, "contentDocument": {}}
-+HIDDEN_IFRAME = {"localName": "iframe", "contentWindow": {}, "contentDocument": {}, "shown": False}
-+class SeenChrome(OwnersChrome):
-+    """OwnersChrome whose page runs page.FRAMES_SEEN_JS in node, on a document holding `elements` (none in a shadow
-+    root) with `child_frames` as window.length."""
-+    def __init__(self, owners, elements, child_frames, **kw):
-+        super().__init__(owners, **kw)
-+        self.dom = (f"const els = {json.dumps(elements)}"
-+                    ".map(e => ({...e, checkVisibility: () => e.shown !== false}));\n"
-+                    "const document = {querySelectorAll: s => els.filter(e => s === '*' || "
-+                    "s.split(',').some(t => t.trim().split(':')[0] === e.localName))};\n"
-+                    f"const window = {{length: {child_frames}}};\n")
-+    async def send(self, method, params=None, *, session_id=None, timeout=None):
-+        if method == "Runtime.evaluate" and params["expression"] == page.FRAMES_SEEN_JS:
-+            self.sent.append((session_id, method, params))
-+            js = f"{self.dom}process.stdout.write(JSON.stringify({params['expression']}));"
-+            out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
-+            return {"result": {"value": json.loads(out)}}
-+        return await super().send(method, params, session_id=session_id, timeout=timeout)
-+@pytest.mark.parametrize("elements, child_frames", [([IMAGE_OBJECT], 0), ([EMBED], 0),
-+                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1)],
-+                         ids=["object", "embed", "object and embed", "embed and a hidden iframe"])
-+def test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images(tmp_path, elements, child_frames):
-+    fake = SeenChrome({}, elements, child_frames)
-+    fake.texts, fake.frames["S"][None] = {"T": "Frames\nTop button"}, FRAMELESS
-+    assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
-+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "1"], fake) == (
-+        1, ["error: timeout: text 'nowhere' not on the page after 1 s"])
-+    assert ax_reads(fake) == []
-+@pytest.mark.parametrize("owners, elements, child_frames, out", [
-+    ([16, 14, 15], [IMAGE_OBJECT, FRAME_OBJECT, EMBED], 2, ROLE_TEXT_OUT),
+[… 64 lines cut …]
 +    ([15], [EMBED], 1, ROLE_TEXT_OUT[:2] + ROLE_TEXT_OUT[4:])], ids=["object and embed beside an image", "embed alone"])
 +def test_text_and_wait_read_the_frames_objects_and_embeds_hold(tmp_path, owners, elements, child_frames, out):
 +    fake = SeenChrome({"T": owners}, elements, child_frames, roles=("PluginObject", "EmbeddedObject"))

@@ -1,3 +1,4 @@
+[excerpt: 66 of 66 lines; full file: issues/301-frame-owner-roles/r1-coder/prototype-suites.txt in the raw evidence folder, or that name plus .100ea242ef18 (see slim.py); sha256 100ea242ef18deacae6ea3613793f288d6405214a7ab292b3e46647551ce486b]
 # Prototype 1 (not shipped): Tab.frame_owners read the whole OWNERS_JS array with one Runtime.evaluate without returnByValue, then each element with Runtime.callFunctionOn("function (i) { return this[i]; }"). Full unit suite on main 995b2111 + that prototype, before the #301 tests existed:
 $ cd abx && uv run pytest -q | grep -E "^FAILED|passed|failed"
 FAILED tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again

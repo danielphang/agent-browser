@@ -1,87 +1,10 @@
+[excerpt: 20 of 99 lines; full file: issues/356-autocomplete-journey/gatekeeper/remerge-diff.txt in the raw evidence folder, or that name plus .42bd04ceaefd (see slim.py); sha256 42bd04ceaefd2be5c8a2ad4115e7213078f5a7c5e39fc51e0e01682d366d585c]
 commit baaffb0a5e06e2c61bd2b828c6630f381549784c
 Merge: 1948c6d0 cb1bcdd0
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Sun Dec 20 12:52:26 2026 -0800
 
-    Merge origin/main into issue/356-autocomplete-journey
-    
-    Main's #228 (cb1bcdd0) appends four chip labels to ALL_CHECKS at 266-269,
-    where this branch had its four autocomplete labels after the last merge.
-    The resolution keeps main's labels first and the autocomplete labels after
-    them, keeps both sets of DECISIONS.md entries (main's first), and moves the
-    four check(ALL_CHECKS[...]) calls of check_autocomplete from 266-269 to
-    270-273.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
-index 54b7e3ae..246a493b 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -705,7 +705,18 @@ ALL_CHECKS = [
-     "probe-wide checks cover them (#359)",
-     "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
-     "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
--<<<<<<< 1948c6d0 (docs(autocomplete): #356 gatekeeper evidence, REPORT.md and the deferral to #421)
-+    "type: on chip.html, `type` into Reply and into Shadow reply (in an open shadow root), whose `@Robert "
-+    "Johnson-Smith` chip (a contenteditable=false span) spans the band a click lands in, exits 1 `nothing typed (focus "
-+    "is on a part of the field that takes no text)`; the page sees the keys and the field still reads `Hi @Robert "
-+    "Johnson-Smith`, 3 of 3 fresh loads (#228)",
-+    "type: on chip.html, ` tomorrow` typed into Note and into Shadow note, whose `@Bob` chip comes first so the click "
-+    "lands on their text, reads back `@Bob see you at the golf course tomorrow`, 3 of 3 fresh loads (#228)",
-+    "type: on chip.html, ` yo` typed into Chip (`Hi there ` then an `@Bob` chip; the click can land on either) exits 0 "
-+    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` once the page has seen the keys, with the "
-+    "field unchanged; never exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
-+    "type: on chip.html, ` thanks` typed into Keys (Reply's chip, on a page that inserts each printable key itself "
-+    "from keydown) exits 0 `ok`, the page sees the keys and the field reads `Hi @Robert Johnson-Smith thanks`, 3 of 3 "
-+    "fresh loads (#228)",
-     "autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style "
-     "combobox whose options have no role), `wait --text \"San Francisco\"`, `snapshot`, then `click` the `San "
-     "Francisco, CA (SFO)` line that snapshot lists (an option, a StaticText): every command exits 0, the page shows "
-@@ -720,20 +731,6 @@ ALL_CHECKS = [
-     "autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed "
-     "characters and the keys pressed, and the page logged no pick in the snapshot before the click, the Enter or the "
-     "full value, and exactly one pick at the end (#356)",
--=======
--    "type: on chip.html, `type` into Reply and into Shadow reply (in an open shadow root), whose `@Robert "
--    "Johnson-Smith` chip (a contenteditable=false span) spans the band a click lands in, exits 1 `nothing typed (focus "
--    "is on a part of the field that takes no text)`; the page sees the keys and the field still reads `Hi @Robert "
--    "Johnson-Smith`, 3 of 3 fresh loads (#228)",
--    "type: on chip.html, ` tomorrow` typed into Note and into Shadow note, whose `@Bob` chip comes first so the click "
--    "lands on their text, reads back `@Bob see you at the golf course tomorrow`, 3 of 3 fresh loads (#228)",
--    "type: on chip.html, ` yo` typed into Chip (`Hi there ` then an `@Bob` chip; the click can land on either) exits 0 "
--    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` once the page has seen the keys, with the "
--    "field unchanged; never exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
--    "type: on chip.html, ` thanks` typed into Keys (Reply's chip, on a page that inserts each printable key itself "
--    "from keydown) exits 0 `ok`, the page sees the keys and the field reads `Hi @Robert Johnson-Smith thanks`, 3 of 3 "
--    "fresh loads (#228)",
-->>>>>>> cb1bcdd0 (fix(type): refuse when keys sent into a mention chip leave the editor's text unchanged (#228) (#419))
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- FRAME_PAGE = "/frame.html"
-@@ -2261,7 +2258,7 @@ def check_autocomplete():
-                             "left": [na for _, na, _, _ in refs(z.out) if na in san_f[1:]],
-                             "before": page(a.out).get("Picks"), "after": page(z.out).get("Picks"),
-                             "pick": f"{field.lower()}:SFO", "keys": list("San F")})
--    check(ALL_CHECKS[266], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
-+    check(ALL_CHECKS[270], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
-                                for r in clicked),
-           f"runs={[{k: r[k] for k in ('tag', 'exits', 'shows', 'held', 'left')} for r in clicked]}",
-           "#356 autocomplete journey")
-@@ -2281,7 +2278,7 @@ def check_autocomplete():
-                       "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
-                       "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
-                       "keys": [*"San F", "ArrowDown", "Enter"]})
--    check(ALL_CHECKS[267], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
-+    check(ALL_CHECKS[271], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
-                                and r["shows"] == shows and r["held"] for r in keyed),
-           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'marked', 'shows', 'held')} for r in keyed]}",
-           "#356 autocomplete journey, keyboard")
-@@ -2301,7 +2298,7 @@ def check_autocomplete():
-                     "shows": page(z.out).get("Stopover"), "before": page(a.out).get("Picks"),
-                     "after": page(z.out).get("Picks"), "pick": "via:SFO",
+[… 79 lines cut …]
                      "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
 -    check(ALL_CHECKS[268], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
 +    check(ALL_CHECKS[272], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),

@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Countdown page</title>
-<body><h1>Spring sale</h1><p>Offer ends in <span id=c>02:13:45</span></p><p>Static product text. SALE-READY</p>
-<script>
-// Verifier r3: zero-padded HH:MM:SS countdown ticking every 1 s (text length constant; text new every second).
-let s = 2 * 3600 + 13 * 60 + 45;
-const f = n => String(n).padStart(2, '0');
-setInterval(() => { s--; document.getElementById('c').textContent = f(Math.floor(s / 3600)) + ':' + f(Math.floor(s / 60) % 60) + ':' + f(s % 60); }, 1000);
-</script></body>

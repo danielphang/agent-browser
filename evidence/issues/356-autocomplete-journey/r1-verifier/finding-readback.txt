@@ -1,97 +1,10 @@
+[excerpt: 20 of 109 lines; full file: issues/356-autocomplete-journey/r1-verifier/finding-readback.txt in the raw evidence folder, or that name plus .e7a6960fd45c (see slim.py); sha256 e7a6960fd45c4bab2cff5f0ecaab15f841044a9582b844a4e32bf42bf4cbcb68]
 # Excerpts of repro-branch.txt (raw output of verify.py with the branch's abx). Sections E and F.
 # SKILL.md (branch) read-back line:
 64:  `snapshot` marks its `option` line `(selected)`, then `abx press Enter`. Then `abx snapshot` and check that the
 65-  field holds the whole name (`- combobox "From" = "San Francisco, CA (SFO)"`, or the name on a `StaticText` line
 66-  just before the field), not the letters you typed. A dropdown that opens on a click: `abx click` it, `abx snapshot`,
-68:  its list from a `<datalist>` shows no suggestion in the snapshot, because Chrome draws that list outside the page:
-
-===== E vvia: the recipe on Stopover (datalist)
-$ abx open http://127.0.0.1:8882/autocomplete.html?tag=vvia
-[exit 0] [1.17s]
-ok
-url=http://127.0.0.1:8882/autocomplete.html?tag=vvia title=Find flights
-
-$ abx snapshot
-[exit 0] [0.13s]
-ok
-http://127.0.0.1:8882/autocomplete.html?tag=vvia · Find flights
-- StaticText "From" [e561]
-- combobox "From" [e553]
-- StaticText "To" [e563]
-- combobox "To" [e554]
-- StaticText "Stopover" [e565]
-- combobox "Stopover" [e555]
-- StaticText "From: none" [e568]
-- StaticText "Picks: none" [e574]
-
-$ abx type e555 San F --settle
-[exit 0] [3.65s]
-ok
-url=http://127.0.0.1:8882/autocomplete.html?tag=vvia title=Find flights
-
-$ abx snapshot
-[exit 0] [0.14s]
-ok
-http://127.0.0.1:8882/autocomplete.html?tag=vvia · Find flights
-- StaticText "From" [e561]
-- combobox "From" [e553]
-- StaticText "To" [e563]
-- combobox "To" [e554]
-- StaticText "Stopover" [e565]
-- combobox "Stopover" = "San F" (focused) [e555]
-- StaticText "From: none" [e568]
-- StaticText "Picks: none" [e574]
-
-$ abx wait --text San Francisco --timeout 5
-[exit 1] [5.57s]
-error: timeout: text 'San Francisco' not on the page after 5 s
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2v/run-20261220-075421/home/runs/2026-12-20/075552-wait.png
-
-
-===== F vfromtyped: full name typed into From, no pick
-$ abx open http://127.0.0.1:8882/autocomplete.html?tag=vfromtyped
-[exit 0] [1.17s]
-ok
-url=http://127.0.0.1:8882/autocomplete.html?tag=vfromtyped title=Find flights
-
-$ abx snapshot
-[exit 0] [0.12s]
-ok
-http://127.0.0.1:8882/autocomplete.html?tag=vfromtyped · Find flights
-- StaticText "From" [e608]
-- combobox "From" [e600]
-- StaticText "To" [e610]
-- combobox "To" [e601]
-- StaticText "Stopover" [e612]
-- combobox "Stopover" [e602]
-- StaticText "From: none" [e615]
-- StaticText "Picks: none" [e621]
-
-$ abx type e600 San Francisco, CA (SFO) --settle
-[exit 0] [10.66s]
-ok
-url=http://127.0.0.1:8882/autocomplete.html?tag=vfromtyped title=Find flights
-
-$ abx snapshot
-[exit 0] [0.12s]
-ok
-http://127.0.0.1:8882/autocomplete.html?tag=vfromtyped · Find flights
-- StaticText "From" [e608]
-- combobox "From" = "San Francisco, CA (SFO)" (expanded, focused) [e600]
-- StaticText "To" [e610]
-- combobox "To" [e601]
-- StaticText "Stopover" [e612]
-- combobox "Stopover" [e602]
-- StaticText "From: none" [e647]
-- StaticText "Picks: none" [e621]
-- listbox "Airports" [e632]
-  - option "San Francisco, CA (SFO)" [e645]
-
-$ abx text
-[exit 0] [0.12s]
-ok
-Find flights
-From
+[… 89 lines cut …]
 To
 Stopover
 

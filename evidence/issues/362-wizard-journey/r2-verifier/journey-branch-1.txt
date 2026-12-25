@@ -1,68 +1,10 @@
+[excerpt: 20 of 80 lines; full file: issues/362-wizard-journey/r2-verifier/journey-branch-1.txt in the raw evidence folder, or that name plus .408bd9be9e3b (see slim.py); sha256 408bd9be9e3b8eb084ff2906e91aa13d0c816695b68a1909c7302559346fc309]
 $ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8872 ABX_IT_BASE=$TMPDIR/abx-it-a2-v2 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/r1-verifier/hunt.py:journey   (HEAD 62fcbe4b)
 --- step 1 snapshot before any choice: $ abx snapshot exit=0
 ok
 http://127.0.0.1:8872/wizard.html?tag=vjourney · Apply
 - heading "Step 1 of 3: Your details" [e15]
-- StaticText "Full name" [e18]
-- textbox "Full name" (required) [e4]
-- StaticText "Email" [e21]
-- textbox "Email" (required) [e5]
-- StaticText "Country" [e24]
-- combobox "Country" = "Choose a country" (invalid) [e6]
-  - option "Choose a country" (selected) [e42]
-  - option "Canada" [e43]
-  - option "United Kingdom" [e44]
-  - option "United States" [e45]
-- button "Next" [e28]
---- step 1 snapshot after select United States: $ abx snapshot exit=0
-ok
-http://127.0.0.1:8872/wizard.html?tag=vjourney · Apply
-- heading "Step 1 of 3: Your details" [e15]
-- StaticText "Full name" [e18]
-- textbox "Full name" = "Ada Lovelace" (required) [e4]
-- StaticText "Email" [e21]
-- textbox "Email" = "ada@example.test" (required) [e5]
-- StaticText "Country" [e24]
-- combobox "Country" = "United States" (focused) [e6]
-  - option "Choose a country" [e42]
-  - option "Canada" [e43]
-  - option "United Kingdom" [e44]
-  - option "United States" (selected) [e45]
-- StaticText "State" [e47]
-- combobox "State" = "Choose a state" (invalid) [e7]
-  - option "Choose a state" (selected) [e49]
-  - option "California" [e50]
-  - option "New York" [e51]
-  - option "Texas" [e52]
-- button "Next" [e28]
---- step 2 snapshot before Other: $ abx snapshot exit=0
-ok
-http://127.0.0.1:8872/wizard.html?tag=vjourney · Apply
-- heading "Step 2 of 3: About you" [e54]
-- StaticText "How did you hear about us?" [e58]
-- radio "Search engine" (invalid) [e9]
-- radio "A friend" (invalid) [e10]
-- radio "Other" (invalid) [e11]
-- switch "Email me updates" [e35]
-- checkbox "I agree to the terms" (invalid) [e12]
-- button "Next" (focused) [e28]
---- step 2 snapshot after Other: $ abx snapshot exit=0
-ok
-http://127.0.0.1:8872/wizard.html?tag=vjourney · Apply
-- heading "Step 2 of 3: About you" [e54]
-- StaticText "How did you hear about us?" [e58]
-- radio "Search engine" [e9]
-- radio "A friend" [e10]
-- radio "Other" (checked, focused) [e11]
-- StaticText "Tell us where" [e66]
-- textbox "Tell us where" (required) [e8]
-- switch "Email me updates" [e35]
-- checkbox "I agree to the terms" (invalid) [e12]
-- button "Next" [e28]
---- review step text: $ abx text exit=0
-ok
-Step 3 of 3: Review
-Full name: Ada Lovelace
+[… 60 lines cut …]
 Email: ada@example.test
 Country: United States
 State: California

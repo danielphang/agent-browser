@@ -1,62 +1,10 @@
+[excerpt: 20 of 74 lines; full file: issues/235-slow-page-not-hung/r1-verifier/issue-proof-unit-main.txt in the raw evidence folder, or that name plus .9e51b1db8739 (see slim.py); sha256 9e51b1db8739affb95593752077f5c07d7971fc215e30e9744b6840e26c98d05]
 $ cd <git archive origin/main ec78c30a>/abx && uv run pytest -q tests/test_slow_page.py tests/test_hung_page.py   (branch's test_slow_page.py copied in, main's code)
 Using CPython 3.13.13
 Creating virtual environment at: .venv
 Installed 7 packages in 10ms
 FFFFFF.F......                                                           [100%]
-=================================== FAILURES ===================================
-_ test_back_to_a_page_whose_site_answers_after_the_call_timeout_reports_that_page _
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acafb00>
-capsys = <_pytest.capture.CaptureFixture object at 0x10aca0830>
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
-E       assert (3, 'error: p...hen continue') == (0, 'ok')
-E         
-E         At index 0 diff: 3 != 0
-E         Use -v to get more diff
-tests/test_slow_page.py:134: AssertionError
-____________ test_click_on_a_link_to_a_slow_page_is_not_handed_off _____________
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acd0900>
-capsys = <_pytest.capture.CaptureFixture object at 0x10acc8cd0>
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
-E       assert (3, 'error: p...hen continue') == (0, 'ok')
-E         
-E         At index 0 diff: 3 != 0
-E         Use -v to get more diff
-tests/test_slow_page.py:141: AssertionError
-_____ test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation _____
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acafd80>
-capsys = <_pytest.capture.CaptureFixture object at 0x10acca210>
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
-E       assert (3, 'error: p...hen continue') == (0, 'ok')
-E         
-E         At index 0 diff: 3 != 0
-E         Use -v to get more diff
-tests/test_slow_page.py:148: AssertionError
-________ test_wait_on_a_page_that_never_arrives_ends_in_its_own_timeout ________
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acd0860>
-capsys = <_pytest.capture.CaptureFixture object at 0x10ad643e0>
->       assert code == 1
-E       assert 3 == 1
-tests/test_slow_page.py:155: AssertionError
-_ test_wait_on_a_page_still_on_its_way_ends_within_one_held_read_of_its_timeout _
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acd05e0>
-capsys = <_pytest.capture.CaptureFixture object at 0x10ad65a70>
->       assert code == 1
-E       assert 3 == 1
-tests/test_slow_page.py:166: AssertionError
-_____ test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading _____
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acae5c0>
-capsys = <_pytest.capture.CaptureFixture object at 0x10a8c8170>
->       assert code == 1
-E       assert 3 == 1
-tests/test_slow_page.py:174: AssertionError
-_______________ test_open_leaves_a_page_whose_site_never_answers _______________
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10acaf6a0>
-capsys = <_pytest.capture.CaptureFixture object at 0x10acecf30>
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
+[… 54 lines cut …]
 E       assert (3, 'error: p...hen continue') == (0, 'ok')
 E         
 E         At index 0 diff: 3 != 0

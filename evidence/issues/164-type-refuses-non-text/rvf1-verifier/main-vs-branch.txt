@@ -1,98 +1,10 @@
+[excerpt: 20 of 110 lines; full file: issues/164-type-refuses-non-text/rvf1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .38ffee04fcf7 (see slim.py); sha256 38ffee04fcf7dda1f00a8368bbb67df05265596d9349ce7f91b7b768f9172009]
 # main 8d4086f vs branch 0b21dee on www/rvf1vhunt.html (rvf1vhunt.py: copy of rvf1-coder/rvf1hunt.py plus three cases; one abx checkout per run, throwaway Chrome on 9335, fresh page per case).
 # Lines below are grep -n of the raw files: case, exit, first stdout line, the page LOG (mousedown/click by target id, key by focused id), snapshot lines.
 
 ## hunt-main.txt
 1:# MAIN 8d4086f (git archive origin/main abx): abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v-main/abx; page http://127.0.0.1:8779/rvf1vhunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1vhunt-3siqnjwa
-3:===== CASE: RV2 native <button> search icon focuses a field
-4:snapshot line before: '- button "Search button" [e9]'
-6:[exit 0] [2.50s]
-8:ok
-12:page LOG: down(sbtn) click(sbtn) key(q1:c) key(q1:a) key(q1:t) key(q1:s)
-14:snapshot after [Query one]: '- textbox "Query one" = "cats" (focused) [e2]'
-16:===== CASE: RV2 <a href> search icon focuses a field
-17:snapshot line before: '- link "Search link" [e59] -> http://127.0.0.1:8779/rvf1vhunt.html#'
-19:[exit 0] [1.76s]
-21:ok
-25:page LOG: down(slink) click(slink) key(q2:c) key(q2:a) key(q2:t) key(q2:s)
-27:snapshot after [Query two]: '- textbox "Query two" = "cats" (focused) [e49]'
-29:===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
-30:snapshot line before: '- combobox "Fruit list" = "Fruit" [e109]'
-32:[exit 0] [1.27s]
-34:ok
-38:page LOG: down(combo) click(combo) key(none:b)
-40:snapshot after [Fruit list]: '- combobox "Fruit list" = "Fruit" (expanded) [e109]'
-41:snapshot after [Banana]: '- option "Banana" (selected, focused) [e133]'
-43:===== CASE: RV1 <button role=combobox> keeps focus (type-ahead on the button)
-44:snapshot line before: '- combobox "Veg picker" = "Veg" [e157]'
-46:[exit 0] [1.05s]
-48:ok
-52:page LOG: down(veg) click(veg) key(veg:l)
-54:snapshot after [Veg picker]: '- combobox "Veg picker" = "Leek" (expanded, focused) [e157]'
-56:===== CASE: RV1 disabled <button role=combobox>
-57:snapshot line before: '- combobox "Closed picker" = "Closed" (disabled) [e206]'
-59:[exit 0] [1.05s]
-61:ok
-65:page LOG: key(none:x)
-67:snapshot after [Closed picker]: '- combobox "Closed picker" = "Closed" (disabled) [e206]'
-69:===== CASE: RV1 extra: <button role=combobox> whose click focuses a search input in its popup
-70:snapshot line before: '- combobox "City picker" = "City" [e254]'
-72:[exit 0] [1.95s]
-74:ok
-78:page LOG: down(srch) click(srch) key(cityq:r) key(cityq:o) key(cityq:m) key(cityq:e)
-80:snapshot after [City search]: '- textbox "City search" = "rome" (focused) [e232]'
-82:===== CASE: RV1 extra: <button role=combobox> disabled by <fieldset disabled>
-83:snapshot line before: '- combobox "Fieldset picker" = "Fs" (disabled) [e303]'
-85:[exit 0] [1.26s]
-87:ok
-91:page LOG: key(none:x)
-93:snapshot after [Fieldset picker]: '- combobox "Fieldset picker" = "Fs" (disabled) [e303]'
-95:===== CASE: RV3 extra: readonly input prints (readonly) and is refused
-96:snapshot line before: '- textbox "Readonly query" = "fixed" [e324]'
-98:[exit 0] [1.15s]
-100:ok
-104:page LOG: down(roq) click(roq) key(roq:Meta) key(roq:a) key(roq:Backspace) key(roq:x)
-106:snapshot after [Readonly query]: '- textbox "Readonly query" = "fixed" (focused) [e324]'
-108:# done MAIN 8d4086f (git archive origin/main abx)
-
-## hunt-branch.txt
-1:# BRANCH 0b21dee: abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/rvf1vhunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1vhunt-3t96i_sy
-3:===== CASE: RV2 native <button> search icon focuses a field
-4:snapshot line before: '- button "Search button" [e9]'
-6:[exit 1] [0.19s]
-8:error: cannot type into e9 (button)
-12:page LOG:
-14:snapshot after [Query one]: '- textbox "Query one" [e2]'
-16:===== CASE: RV2 <a href> search icon focuses a field
-17:snapshot line before: '- link "Search link" [e57] -> http://127.0.0.1:8779/rvf1vhunt.html#'
-19:[exit 1] [0.18s]
-21:error: cannot type into e57 (link)
-25:page LOG:
-27:snapshot after [Query two]: '- textbox "Query two" [e47]'
-29:===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
-30:snapshot line before: '- combobox "Fruit list" = "Fruit" [e105]'
-32:[exit 0] [1.16s]
-34:ok
-38:page LOG: down(combo) click(combo) key(none:b)
-40:snapshot after [Fruit list]: '- combobox "Fruit list" = "Fruit" (expanded) [e105]'
-41:snapshot after [Banana]: '- option "Banana" (selected, focused) [e129]'
-43:===== CASE: RV1 <button role=combobox> keeps focus (type-ahead on the button)
-44:snapshot line before: '- combobox "Veg picker" = "Veg" [e153]'
-46:[exit 0] [0.99s]
-48:ok
-52:page LOG: down(veg) click(veg) key(veg:l)
-54:snapshot after [Veg picker]: '- combobox "Veg picker" = "Leek" (expanded, focused) [e153]'
-56:===== CASE: RV1 disabled <button role=combobox>
-57:snapshot line before: '- combobox "Closed picker" = "Closed" (disabled) [e202]'
-59:[exit 1] [0.43s]
-61:error: cannot type into e202 (disabled button)
-65:page LOG:
-67:snapshot after [Closed picker]: '- combobox "Closed picker" = "Closed" (disabled) [e202]'
-69:===== CASE: RV1 extra: <button role=combobox> whose click focuses a search input in its popup
-70:snapshot line before: '- combobox "City picker" = "City" [e249]'
-72:[exit 0] [1.97s]
-74:ok
-78:page LOG: down(srch) click(srch) key(cityq:r) key(cityq:o) key(cityq:m) key(cityq:e)
-80:snapshot after [City search]: '- textbox "City search" = "rome" (focused) [e227]'
+[… 90 lines cut …]
 82:===== CASE: RV1 extra: <button role=combobox> disabled by <fieldset disabled>
 83:snapshot line before: '- combobox "Fieldset picker" = "Fs" (disabled) [e298]'
 85:[exit 1] [0.20s]

@@ -1,96 +1,10 @@
+[excerpt: 20 of 108 lines; full file: issues/177-ensure-port-busy/r1-coder/red.txt in the raw evidence folder, or that name plus .92b4eac3f926 (see slim.py); sha256 92b4eac3f926fc5ad61bf778b29b28fc8f8170b68092d9e77c0189ea9e027db0]
 # red run: tests for #177 against main's chrome.py/cli.py (e794d31)
 $ cd abx && uv run pytest -q tests/test_launch.py
 FFFF..                                                                   [100%]
 =================================== FAILURES ===================================
 _ test_a_port_held_by_another_program_fails_at_once_and_launches_nothing[404-File not found] _
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1265/test_a_port_held_by_another_pr0')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1092c42b0>
-capsys = <_pytest.capture.CaptureFixture object at 0x1092ecad0>
-calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...-remote-debugging-port=57672', '--remote-debugging-address=127.0.0.1', '--no-first-run', '--no-default-browser-check']]
-status = 404, body = b'File not found'
-
-    @pytest.mark.parametrize("status,body", [(404, b"File not found"), (200, b"<html>someone's dev server</html>")])
-    def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls,
-                                                                             status, body):
-        """Measured in #177: with `python3 -m http.server` on the port, abx launched Chrome, failed after 15 s with
-        `RuntimeError: Chrome did not open port`, and left that Chrome on the profile for every later command to trip on."""
-        port = free_port()
-        server = serve(port, lambda n: (0, status, body))
-        try:
-            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, port, tmp_path / "profile")
-        finally:
-            stop(server)
->       assert line.startswith(f"error: port {port} is in use by another program"), line
-E       AssertionError: error: RuntimeError: Chrome did not open port 57672 within 15 s
-E       assert False
-E        +  where False = <built-in method startswith of str object at 0x1096b1840>('error: port 57672 is in use by another program')
-E        +    where <built-in method startswith of str object at 0x1096b1840> = 'error: RuntimeError: Chrome did not open port 57672 within 15 s'.startswith
-
-tests/test_launch.py:112: AssertionError
-_ test_a_port_held_by_another_program_fails_at_once_and_launches_nothing[200-<html>someone's dev server</html>] _
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1265/test_a_port_held_by_another_pr1')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1095e3bb0>
-capsys = <_pytest.capture.CaptureFixture object at 0x10969afd0>, calls = []
-status = 200, body = b"<html>someone's dev server</html>"
-
-    @pytest.mark.parametrize("status,body", [(404, b"File not found"), (200, b"<html>someone's dev server</html>")])
-    def test_a_port_held_by_another_program_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls,
-                                                                             status, body):
-        """Measured in #177: with `python3 -m http.server` on the port, abx launched Chrome, failed after 15 s with
-        `RuntimeError: Chrome did not open port`, and left that Chrome on the profile for every later command to trip on."""
-        port = free_port()
-        server = serve(port, lambda n: (0, status, body))
-        try:
-            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, port, tmp_path / "profile")
-        finally:
-            stop(server)
->       assert line.startswith(f"error: port {port} is in use by another program"), line
-E       AssertionError: error: JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-E       assert False
-E        +  where False = <built-in method startswith of str object at 0x1096b3360>('error: port 57762 is in use by another program')
-E        +    where <built-in method startswith of str object at 0x1096b3360> = 'error: JSONDecodeError: Expecting value: line 1 column 1 (char 0)'.startswith
-
-tests/test_launch.py:112: AssertionError
-______ test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again _______
-
-calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...appinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['lsof', '-b', '-nP', '-t', '-iTCP:57764', '-sTCP:LISTEN']]
-
-    def test_a_chrome_slow_to_answer_is_waited_for_and_not_launched_again(calls):
-        """Measured in #177: a Chrome paused for 3 s got a second launch, which opened a stray window in it."""
-        port = free_port()
-        body, ws = devtools(port)
-        server = serve(port, lambda n: (1.5 if n == 1 else 0, 200, body))  # the first answer comes after abx's 1 s
-        try:
-            assert chrome.ensure(port, "/no/such/profile") == ws
-        finally:
-            stop(server)
->       assert launches(calls) == []
-E       AssertionError: assert [['open', '-n...=57764', ...]] == []
-E         
-E         Left contains one more item: ['open', '-na', 'Google Chrome', '--args', '--user-data-dir=/no/such/profile', '--remote-debugging-port=57764', ...]
-E         Use -v to get more diff
-
-tests/test_launch.py:127: AssertionError
-___ test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing ____
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1265/test_a_chrome_already_on_the_p0')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1095fb790>
-capsys = <_pytest.capture.CaptureFixture object at 0x10969b390>
-calls = [['lsappinfo', 'front'], ['lsappinfo', 'info', '-only', 'pid', '-only', 'bundleid', ''], ['open', '-na', 'Google Chrom...-remote-debugging-port=57767', '--remote-debugging-address=127.0.0.1', '--no-first-run', '--no-default-browser-check']]
-
-    def test_a_chrome_already_on_the_profile_fails_at_once_and_launches_nothing(tmp_path, monkeypatch, capsys, calls):
-        """A Chrome on the profile that does not answer on the port (started without the flag, or one that found the
-        port taken) gets any launch forwarded to it: a new window, and the port still closed."""
-        profile = tmp_path / "profile"
-        chrome_on_profile = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)",
-                                              f"--user-data-dir={profile}"])
-        try:
-            lock(profile, chrome_on_profile.pid)
-            code, line, took = abx_snapshot(tmp_path, monkeypatch, capsys, free_port(), profile)
-        finally:
-            chrome_on_profile.kill()
+[… 88 lines cut …]
             chrome_on_profile.wait()
 >       assert line.startswith(f"error: Chrome pid {chrome_on_profile.pid} already runs profile {profile}"), line
 E       AssertionError: error: RuntimeError: Chrome did not open port 57767 within 15 s

@@ -1,71 +1,10 @@
+[excerpt: 20 of 83 lines; full file: issues/8-file-upload/rvf2-coder/branch-state.txt in the raw evidence folder, or that name plus .7340fd44450c (see slim.py); sha256 7340fd44450c23e65ebfaafa1ce45639558fc8853da24dfe72a6334e14b55419]
 # Branch state for the rvf2 wave (burn-down loop 4)
 # Loop 3 rebased the branch locally; the force-push was refused, so PR #65 kept 9a84c02. That rebase is tag loop3-rebased-8 (863c2b4).
 $ git log --oneline -1 origin/issue/8-file-upload
 9a84c02 evidence: #8 r4 verifier (gate fail: no fix wave landed; V3-1 still reproduces, reclassified blocking); rule r1/r2 test-line changes in D-8
 $ git log --oneline -1 origin/main
-b2feab3 devel-loop: poteto-agent workers, self-repair scan mode, merge-not-rebase (#160)
-
-# Steps: git checkout -B issue/8-file-upload origin/issue/8-file-upload; git merge origin/main (ebe3997);
-#        each conflicted file := git merge-tree --write-tree f43bce2 origin/main (f43bce2 = the tag commit equal to 9a84c02 rebased);
-#        DECISIONS.md and skills/browser/SKILL.md still conflicted there: both sides kept, main first;
-#        git cherry-pick f43bce2..loop3-rebased-8 (8 commits, all clean); then the R2-1 commits.
-
-# SHA map, tag -> PR history (by subject):
-5937e99 -> 552fead  tests for #8
-e5b2dff -> 69758b2  abx upload: click, intercept the file chooser, set the files (#8)
-f43bce2 -> (squashed by the rebase; on the PR: the original commits 552fead..9a84c02 + merge ebe3997)  evidence: #8 r1-r4 verifier rounds, gatekeeper report; D-8 rules r1/r2 test-line changes
-8a168f6 -> 54c0171  abx upload: fix V3-1/V3-2, keep Page enabled for dialogs, act in the ref's frame (#8 c2)
-5016c47 -> 251e85f  evidence: #8 c2-verifier (loop 3 round 4): fix wave holds; D-8 rules the c2 test-line changes
-4921d4f -> 6917d87  evidence: #8 r1-review (burn-down loop 3): pass-with-fixes, 3 should-fix, 2 nits
-9c94bab -> c1c447e  abx upload: answer dialogs during the chooser wait, refuse a label under a foreign file input (#8 R1-1, R1-2)
-3610dcd -> 3a8e1bf  evidence: #8 rvf1-coder (review fix wave 1): R1-1..R1-4 fixed, REPORT.md regenerated
-1e02ad3 -> b31b148  evidence: #8 rvf1-verifier (review fix wave 1 re-check): R1-1..R1-3 fixed, gate pass
-8f89d38 -> 8a114e1  evidence: #8 r2-review (burn-down loop 3): pass-with-fixes, 1 should-fix (nested-in-OOPIF guard), 3 nits
-863c2b4 -> 6bc51c9  evidence: #8 gatekeeper (burn-down loop 3): left open for R2-1 fix wave; REPORT.md regenerated, #152 filed
-
-# Tree check: this branch before the R2-1 commits (6bc51c9) vs the tag merged with main (git merge-tree loop3-rebased-8 origin/main).
-$ git diff --stat $(git merge-tree --write-tree loop3-rebased-8 origin/main) 6bc51c9
- DECISIONS.md            | 152 ++++++++++++++++++++++++------------------------
- skills/browser/SKILL.md |  12 +---
- 2 files changed, 78 insertions(+), 86 deletions(-)
-# The merge-tree result still holds conflict markers in those two files. Lines removed but not re-added, and added
-# but not removed (sorted multisets of diff lines, markers and file headers excluded):
-only-removed:
-  `url=` of that tab. Use it to return to a results list that opens each result in a new tab; `open` the list URL
-  again only if that fails. A page you typed into may ask "Leave site?" instead: `back` then exits 3 and the tab
-  stays open; hand it to the user (they choose, it is their data), do not retry.
-only-added:
-# Reading: DECISIONS.md only reorders the two sides. In SKILL.md the only dropped lines are the base text of the
-# `back` bullet, which main reworded and the tag left as in base 9260b74; the resolution keeps main's wording.
-
-$ git log --oneline origin/issue/8-file-upload..HEAD
-46e1579 abx upload: refuse a ref in any frame inside a cross-site iframe (#8 R2-1)
-055fef1 test: upload in a frame nested in a cross-site iframe is refused before any click (#8 R2-1, red)
-6bc51c9 evidence: #8 gatekeeper (burn-down loop 3): left open for R2-1 fix wave; REPORT.md regenerated, #152 filed
-8a114e1 evidence: #8 r2-review (burn-down loop 3): pass-with-fixes, 1 should-fix (nested-in-OOPIF guard), 3 nits
-b31b148 evidence: #8 rvf1-verifier (review fix wave 1 re-check): R1-1..R1-3 fixed, gate pass
-3a8e1bf evidence: #8 rvf1-coder (review fix wave 1): R1-1..R1-4 fixed, REPORT.md regenerated
-c1c447e abx upload: answer dialogs during the chooser wait, refuse a label under a foreign file input (#8 R1-1, R1-2)
-6917d87 evidence: #8 r1-review (burn-down loop 3): pass-with-fixes, 3 should-fix, 2 nits
-251e85f evidence: #8 c2-verifier (loop 3 round 4): fix wave holds; D-8 rules the c2 test-line changes
-54c0171 abx upload: fix V3-1/V3-2, keep Page enabled for dialogs, act in the ref's frame (#8 c2)
-ebe3997 Merge origin/main into issue/8-file-upload (#8)
-b2feab3 devel-loop: poteto-agent workers, self-repair scan mode, merge-not-rebase (#160)
-94e41e4 ledger: burn-down loop 3 results (#159)
-ec71a42 TELLS A12: outer size 0 on pages loaded hidden, locked-screen research (#62) (#97)
-6137f0d t_abx.py: screenshot PNG in CSS px and point click from it lands; TELLS C14 TESTED (#73) (#93)
-aac9ab1 Prove abx open sends typed-URL navigation headers, TELLS B8 (#14) (#59)
-9260b74 Name the cover and its close ref in covered-click errors (#2) (#41)
-c0a39d4 Close JS dialogs opened by an act and report their text (#11) (#54)
-2d5b140 Snapshot and act inside iframes, same-origin and out-of-process (#9) (#101)
-0895963 Add abx hover <eN> for menus that open on mouseover (#7) (#45)
-1e7ef28 back closes an adopted tab and returns to its opener (#106) (#144)
-62fcc99 stealth-check: default ABX_IT_BASE to the system temp dir (#64) (#99)
-a1c5edc t_abx.py: report lock-forced focus checks as NOT-EXERCISED, not FAIL + exit 1 (#81) (#84)
-95cf648 Native <select> support: abx select (#6) (#48)
-6551031 Snapshot: list open dialogs first so the cap can't cut them off (#3) (#37)
-7ef6733 settle: don't wait out carousels (#1) (#35)
-c7fe6a6 snapshot: show field values and states (#105) (#133)
+[… 63 lines cut …]
 1121ed6 Adopt a tab the page opened during a non-act command (#34) (#129)
 a29aa5b Click guard: refuse clicks behind a showModal() dialog or in inert content (#42) (#88)
 cb442d8 Click StaticText refs: label text, covered/opacity-0 text guarded (#66) (#89)

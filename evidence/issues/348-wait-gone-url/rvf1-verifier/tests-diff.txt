@@ -1,102 +1,10 @@
+[excerpt: 20 of 114 lines; full file: issues/348-wait-gone-url/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .750cc9c4a733 (see slim.py); sha256 750cc9c4a733c26b018caeeabb185049733f0fe995a3fc351c70e1c57ef25f13]
 $ git log -p --first-parent --no-merges b0a44bbc..HEAD -- abx/tests stealth-check/t_abx.py
 commit 465c6062eddcf94bc231052b606e34fb463e1faa
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Mon Dec 21 20:40:16 2026 -0800
 
-    test(#348): spinner.html pushes ?sort=price 4 s after the click
-    
-    Check 288 fails when wait --url starts after the page's pushState. The
-    harness spawns the wait about 1.83 s after the click, because click
-    settles for at least 1.5 s, so a 2 s timer left about 170 ms before the
-    push (review finding RV-1). With 4 s the wait started 2545 to 2573 ms
-    before the push in the integration run.
-    
-    Check 288's text drops the 2 s timer note and says the wait starts
-    before the pushState, which its gate already requires; check_spinner's
-    docstring says 4 s. DECISIONS.md records the change from the issue's
-    2 s timer.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 95e5bf40..57e069d1 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -769,9 +769,8 @@ ALL_CHECKS = [
-     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
-     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
-     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
--    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
--    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
--    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
-+    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` starts before the page's logged pushState "
-+    "and exits 0 with url= the pushed ?sort=price URL 0 to 0.5 s after it, 3 of 3 fresh loads (#348)",
-     "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
-     "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
-     "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
-@@ -2429,7 +2428,7 @@ def check_slider():
- 
- def check_spinner():
-     """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
--    its Sort by price link pushes ?sort=price 2 s after its click. The page logs each step with its Date.now(), which
-+    its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
-     `text` prints, so a wait's end (the harness's clock, the same machine's) is compared with the page's own times.
-     Each run is a fresh load."""
- 
-
-commit 95c7038af92e248bc008485087bf0244f3d7c753
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Mon Dec 21 18:12:02 2026 -0800
-
-    test(#348): check 288 fails when wait --url began after the pushState
-    
-    Check 288 recorded whether wait --url started before the page's logged
-    pushState but did not gate on it, so a wait that started after the push
-    and returned at once still passed (V1-F1). The gate gains one line;
-    nothing else in the check changes.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index e6db90bf..95e5bf40 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -2473,6 +2473,7 @@ def check_spinner():
-           "#348 wait --gone")
-     check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
-                                and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
-+                               and r["url"][4]
-                                for r in runs),
-           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
-           f"wait began before the push)", "#348 wait --url")
-
-commit c69d555432d4b122b4d6e2bd2652e23ed336fd2f
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Mon Dec 21 16:26:46 2026 -0800
-
-    test(#348): time the wait --url check from the page's pushState
-    
-    The page's 2 s timer fired 351 to 389 ms late on a locked screen (hidden
-    page), so the 2.5 s-from-click gate measured the page's timer as well as
-    abx. Gate abx's part: at most 0.5 s after the logged pushState. Needs a
-    verifier ruling (changed test line after the tests commit).
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 4dd2e1dd..e6db90bf 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -770,7 +770,8 @@ ALL_CHECKS = [
-     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
-     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
-     "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
--    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
-+    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
-+    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
+[… 94 lines cut …]
      "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
      "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
      "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",

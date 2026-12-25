@@ -1,76 +1,10 @@
+[excerpt: 20 of 88 lines; full file: issues/182-horizontal-strip-wheel/r1-review/page-lines.txt in the raw evidence folder, or that name plus .c8d8c9665f0f (see slim.py); sha256 c8d8c9665f0ff168f2ac774419d50b7418b5433ab0c4bbb7042f668f0d00a3bb]
 $ nl -ba abx/abx/page.py | sed -n '108,124p;648,670p;686,717p;798,812p'
    108	# Run on the element: rect of its nearest ancestor (crossing shadow roots) that scrolls sideways and carries it, or
    109	# null. Only its containing-block chain counts: an absolute box skips static ancestors and a fixed one escapes them
    110	# all, so a menu that escapes a strip, which neither clips nor scrolls it, is not swiped at.
    111	STRIP_JS = """function () {
-   112	  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
-   113	  for (let c = this.parentElement || this.getRootNode().host; c && pos !== 'fixed' && c !== document.body
-   114	       && c !== document.documentElement; c = c.parentElement || c.getRootNode().host) {
-   115	    const s = getComputedStyle(c);
-   116	    if (pos === 'absolute' && s.position === 'static') continue;
-   117	    pos = s.position;
-   118	    if (/auto|scroll/.test(s.overflowX) && c.scrollWidth > c.clientWidth) {
-   119	      const r = c.getBoundingClientRect();
-   120	      return [r.x, r.y, r.width, r.height];
-   121	    }
-   122	  }
-   123	  return null;
-   124	}"""
-   648	    async def clips(self, backend_id):
-   649	        """Rects the element's click point must be inside: its scroll container, then each frame and the scroll
-   650	        container around that frame, innermost first."""
-   651	        out = []
-   652	        if sc := await self.call(backend_id, SCROLLER_JS):
-   653	            ox, oy = await self.origin()
-   654	            out.append([sc[0] + ox, sc[1] + oy, sc[2], sc[3]])
-   655	        return out + await self.frame_clips()
-   656	
-   657	    async def frame_clips(self):
-   658	        """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
-   659	        return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
-   660	
-   661	    async def strip(self, backend_id, vw, vh):
-   662	        """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
-   663	        viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
-   664	        scroll container does not bound it: that may sit inside the strip and scroll with it (a board's lists)."""
-   665	        if not (sc := await self.call(backend_id, STRIP_JS)):
-   666	            return None
-   667	        ox, oy = await self.origin()
-   668	        rects = [[sc[0] + ox, sc[1] + oy, sc[2], sc[3]], [0, 0, vw, vh], *await self.frame_clips()]
-   669	        return [max(r[0] for r in rects), max(r[1] for r in rects),
-   670	                min(r[0] + r[2] for r in rects), min(r[1] + r[3] for r in rects)]
-   686	        top, last, held = self.top, None, None
-   687	        for _ in range(30):
-   688	            vw, vh = (await top.viewport())[:2]
-   689	            x, y, w, h = await self.box(backend_id)
-   690	            px, py = x + fx * w, y + fy * h
-   691	            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
-   692	            out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
-   693	            cut = strip and not strip[0] <= px < strip[2]
-   694	            if 0 <= px < vw and 0 <= py < vh and not out and not cut:
-   695	                reason, cover = await self.hit_cover(backend_id, px, py, file_ok)
-   696	                if reason:
-   697	                    if not cover or cover == held or not await top._wheel_toward(
-   698	                            py, clips[0] if clips else None, vw, vh, cover, px):
-   699	                        raise NotClickable(reason)
-   700	                    held = cover
-   701	                    continue
-   702	                await top.move_to(px, py, w)
-   703	                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
-   704	                # A hover presses nothing and what it reveals may cover the element, so it only checks it is still shown.
-   705	                if reason := (await self.cover(backend_id, px, py, file_ok) if press
-   706	                              else await self.hidden(backend_id, text)):
-   707	                    raise NotClickable(reason)
-   708	                return await top.press(px, py) if press else None
-   709	            if (x, y) == last:
-   710	                raise NotClickable("off-screen")
-   711	            last = (x, y)
-   712	            if cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips):
-   713	                if not await top._wheel_across(px, py, strip):
-   714	                    raise NotClickable("off-screen")
-   715	            else:
-   716	                await top._wheel_toward(py, out, vw, vh)
-   717	        raise NotClickable("off-screen")
+[… 68 lines cut …]
    798	    async def _wheel_across(self, px, py, strip):
    799	        """Wheel the strip whose on-screen part is `strip` ([left, top, right, bottom], `Tab.strip`) sideways (deltaX
    800	        steps, as a trackpad swipe), bringing `px` to the middle of that part, the pointer first going to a random point

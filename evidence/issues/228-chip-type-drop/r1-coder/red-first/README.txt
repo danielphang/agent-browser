@@ -1,1 +1,0 @@
-First red run, at tests commit 78c65d2f (unpushed, amended after this run): its check 267 typed ` thanks` into Shadow note because the test picked the text with "Note" in name, which misses "Shadow note". The amended tests commit maps each field to its text. Kept for the record; red.txt one level up is the red run of the amended commit.

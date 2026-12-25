@@ -1,71 +1,10 @@
+[excerpt: 20 of 83 lines; full file: issues/363-settings-saved-message/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .5ae6caa30229 (see slim.py); sha256 5ae6caa30229ecd8df33135edf3abdede1d26b79a9e7535cf6f6e26ce20eb298]
 $ git diff 25ff6544b4355c73eba9f7d92b538853cb8b1a30 HEAD -- . ':!evidence'
 diff --git a/DECISIONS.md b/DECISIONS.md
 index 8291e0f0..d7db3a2f 100644
 --- a/DECISIONS.md
 +++ b/DECISIONS.md
-@@ -3972,3 +3972,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
- - **Evidence.** `evidence/issues/364-pdf-viewer-spike/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
-   `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
- - **Undo.** Close #397 and make the edits on a branch of their own.
-+
-+## #363: the settings fixture's div switch draws its knob with a child element (2026-12-19, #363, burn-down loop 5, r1 coder)
-+- **What.** `stealth-check/www/settings.html` has three switches: a checkbox input with `role=switch`, a button with
-+  `role=switch` and `aria-checked`, and a styled `<div role=switch>`. The div draws its knob with a child `<span>`.
-+  A first draft drew the knob with `::after`. On that draft, `abx click` on the div switch exited 1 with
-+  `error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in 2 of 6 fresh loads,
-+  whenever the random click point fell on the knob. An open bug reports this error (#124): a hit on a CSS
-+  pseudo-element throws in `COVER_JS`.
-+- **Why.** The issue asks for no abx code, and its fixture names only "a styled `<div role=switch>`". A fix for the
-+  pseudo-element hit changes the click guard, which the workflow rates tier high, and it sits next to an open
-+  honeypot gap (#125). The settings checks stay gating and pass with the child-element knob.
-+- **Evidence.** `evidence/issues/363-settings-saved-message/r1-coder/after-knob/` (`settings-after.html`, the
-+  `::after` draft; `after-knob.txt`, the 6 loads).
-+- **Undo.** Once the pseudo-element bug (#124) is fixed, draw the knob with `.toggle::after` again
-+  (`after-knob/settings-after.html` has the CSS) and rerun t_abx.py.
-diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
-index d2bf9ca6..3aea12be 100644
---- a/skills/browser/SKILL.md
-+++ b/skills/browser/SKILL.md
-@@ -83,6 +83,10 @@ Common page patterns:
-   a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
-   This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
-   stops changing there, say the list may be incomplete.
-+- **Settings with a Save button:** `snapshot` marks a `switch` line `(checked)` when the switch is on. Click the
-+  switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
-+  `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
-+  message a few seconds after it shows it, so a `wait` that runs after other commands can miss it.
- 
- Example (illustrative refs):
- ```
-diff --git a/stealth-check/www/settings.html b/stealth-check/www/settings.html
-new file mode 100644
-index 00000000..a78cbee7
---- /dev/null
-+++ b/stealth-check/www/settings.html
-@@ -0,0 +1,38 @@
-+<!doctype html><meta charset=utf-8><title>Account settings</title>
-+<style>
-+body{font-family:-apple-system,sans-serif;margin:16px} .row{margin:16px 4px}
-+.toggle{display:inline-block;position:relative;width:44px;height:24px;border-radius:12px;background:#bbb;
-+  vertical-align:middle;cursor:pointer}
-+.knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff}
-+.toggle[aria-checked=true]{background:#36c} .toggle[aria-checked=true] .knob{left:22px}
-+</style>
-+<body>
-+<h1>Account settings</h1>
-+<div class=row><label><input type=checkbox role=switch id=weekly> Email me weekly</label></div>
-+<div class=row><button type=button role=switch aria-checked=false id=news>Product news</button></div>
-+<div class=row><div role=switch aria-checked=false tabindex=0 id=alerts class=toggle aria-labelledby=alerts-label>
-+  <span class=knob></span></div> <span id=alerts-label>Security alerts</span></div>
-+<div class=row><button type=button id=save>Save</button></div>
-+<p role=status id=status></p>
-+<p id=saved>Stored settings: weekly=off news=off alerts=off</p>
-+<script>
-+const on = id => {
-+  const el = document.getElementById(id);
-+  return el.type === 'checkbox' ? el.checked : el.ariaChecked === 'true';
-+};
-+for (const el of document.querySelectorAll('[aria-checked]'))
+[… 63 lines cut …]
 +  el.addEventListener('click', () => { el.ariaChecked = String(el.ariaChecked !== 'true'); });
 +const status = document.getElementById('status');
 +let hide;

@@ -1,49 +1,10 @@
+[excerpt: 20 of 61 lines; full file: issues/353-table-sort-state/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .743ca10bce2a (see slim.py); sha256 743ca10bce2aad94d1356c78f572ffc247f04bbee2221b386a26d967abc62533]
 $ git log --oneline --merges 06a01e26..HEAD
 (none above = no merge commits)
 
 $ git log -p --first-parent --no-merges 06a01e26..HEAD -- abx/tests stealth-check/t_abx.py
 commit 9c6c95facc338c37e15fce7ef282a71d986d6ea4
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Tue Dec 22 01:52:45 2026 -0800
-
-    test(snapshot): a sorted table inside a form that shadows parentNode or shadowRoot (#353)
-    
-    A form's controls answer to their names on the form itself, ahead of its
-    DOM properties. table.html takes ?form=<name>,<name> and wraps the table
-    in a form holding a hidden input of each name, and ?sort=<key> clicks
-    that column's button once on load. A new t_abx.py check loads it sorted
-    by Points, once with two inputs named shadowRoot and once with one named
-    parentNode, and snapshots.
-    
-    Red run on the branch code (evidence/issues/353-table-sort-state/
-    rf1-coder/red-check.txt): with two inputs named shadowRoot the snapshot
-    exits 1 (`DOM.describeNode: Object id doesn't reference a Node`); with
-    one named parentNode it exits 3 (`page not responding`).
-    repro/shadow-probe.txt shows the abx world sees the form's shadowed
-    properties and leaves document-level names alone.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index ecef85c6..1d28f5ef 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -786,6 +786,9 @@ ALL_CHECKS = [
-     "`sorted descending` (#353)",
-     "table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the "
-     "second click fall from a value at least the largest the first click showed (#353)",
-+    "table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named "
-+    "shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points button line says "
-+    "`sorted ascending` (#353)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- FRAME_PAGE = "/frame.html"
-@@ -2590,6 +2593,13 @@ def check_table_sort():
-                                and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
-           f"runs={[(r['tag'], r['points']) for r in loads]} (Points after the first click, then the second)",
-           "#353 the page sorted as the snapshot says")
-+    forms = []
+[… 41 lines cut …]
 +    for i, names in enumerate(("shadowRoot,shadowRoot", "parentNode")):
 +        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}&sort=points"), abx("snapshot")]
 +        forms.append({"form": names, "exits": [c.code for c in cmds], "sorts": sorts(cmds[1].out),

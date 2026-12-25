@@ -1,94 +1,10 @@
+[excerpt: 20 of 106 lines; full file: issues/233-prerender-frame-id/r1-coder/red.txt in the raw evidence folder, or that name plus .616add79afdd (see slim.py); sha256 616add79afddeea8db5782c45ef02364ce506b5c42e8f94b369282f115afbaa0]
 $ cd abx && uv run pytest -q   (at tests commit b87c3c7d: main's abx code + the #233 tests)
 ........................................................................ [  9%]
 ........................................................................ [ 18%]
 ........................................................................ [ 28%]
 ........................................................................ [ 37%]
-........................................................................ [ 46%]
-........................................................................ [ 56%]
-........................................FFFF............................ [ 65%]
-........................................................................ [ 74%]
-........................................................................ [ 84%]
-........................................................................ [ 93%]
-.................................................                        [100%]
-=================================== FAILURES ===================================
-___________ test_text_reads_the_page_chrome_showed_from_a_prerender ____________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2006/test_text_reads_the_page_chrom0')
-
-    def test_text_reads_the_page_chrome_showed_from_a_prerender(tmp_path):
-        run = command(Chrome(), ["text"], tmp_path)
->       assert run.lines == [PAGES["detail"]["text"]]
-E       AssertionError: assert [''] == ['Flight AB 1...Fare 210 EUR']
-E         
-E         At index 0 diff: '' != 'Flight AB 123\nprerendered: true, activated\nDeparts 08:15\nArrives 11:40\nFare 210 EUR'
-E         Use -v to get more diff
-
-tests/test_prerender.py:110: AssertionError
-____________ test_snapshot_heads_with_the_shown_pages_url_and_title ____________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2006/test_snapshot_heads_with_the_s0')
-
-    def test_snapshot_heads_with_the_shown_pages_url_and_title(tmp_path):
-        run = command(Chrome(), ["snapshot"], tmp_path)
-        lines = run.lines[0].splitlines()
->       assert lines[0] == f"{DETAIL} · Prerender detail"
-E       AssertionError: assert ' · ' == 'http://127.0...render detail'
-E         
-E         - http://127.0.0.1:8771/prerender-detail.html · Prerender detail
-E         +  ·
-
-tests/test_prerender.py:117: AssertionError
-_______________ test_click_on_a_ref_of_the_shown_page_presses_it _______________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2006/test_click_on_a_ref_of_the_sho0')
-
-    def test_click_on_a_ref_of_the_shown_page_presses_it(tmp_path):
-        fake = Chrome()
-        snap = command(fake, ["snapshot"], tmp_path)
->       run = command(fake, ["click", "e13"], tmp_path, snap.state)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_prerender.py:124: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_prerender.py:104: in command
-    asyncio.run(getattr(run, "cmd_" + argv[0])())
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:625: in cmd_click
-    await self.check_ref()
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <abx.cli.Run object at 0x10999f240>
-
-    async def check_ref(self):
-        """A ref names a node of the document the last snapshot read, not of its URL: backend ids are numbered per
-        renderer process, so the same URL loaded in another one gives an old id to another node (#282). A frame ref's
-        frames are checked the same way by `frame_tab`."""
-        snap = self.state.get("snapshot") or {}
-        if snap.get("targetId") != self.tab.target_id or not await shows(self.tab, snap.get("doc")):
->           raise Fail("stale ref, run snapshot")
-E           abx.cli.Fail: stale ref, run snapshot
-
-abx/cli.py:472: Fail
-________ test_the_click_that_shows_a_prerendered_page_reports_that_page ________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2006/test_the_click_that_shows_a_pr0')
-
-    def test_the_click_that_shows_a_prerendered_page_reports_that_page(tmp_path):
-        """The click itself makes Chrome show the prerendered page: the main frame's id changes during the command."""
-        fake = Chrome("list", activate=True)
-        snap = command(fake, ["snapshot"], tmp_path)
-        assert snap.lines[0].splitlines()[0] == f"{LIST} · Prerender results"
-        run = command(fake, ["click", "e14"], tmp_path, snap.state)
-        assert [e["type"] for e in fake.mouse].count("mousePressed") == 1
->       assert run.lines == [f"url={DETAIL} title=Prerender detail"], run.lines
+[… 86 lines cut …]
 E       AssertionError: ['settle: timeout', 'url=? (page still loading; run snapshot)']
 E       assert ['settle: tim...un snapshot)'] == ['url=http://...ender detail']
 E         

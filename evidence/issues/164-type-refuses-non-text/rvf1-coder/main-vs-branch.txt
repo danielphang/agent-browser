@@ -1,77 +1,10 @@
+[excerpt: 20 of 89 lines; full file: issues/164-type-refuses-non-text/rvf1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .3530e0f4f02b (see slim.py); sha256 3530e0f4f02b328bf9031020a67b259517280fa0912f64dedc14042e6e940d15]
 # main vs branch on rvf1-coder/www/rvf1hunt.html (rvf1hunt.py: one abx checkout per run, throwaway Chrome on 9335, fresh page per case).
 # Lines below are grep -n of the raw files: case, exit, first stdout line, the page's LOG (mousedown/click by target id, key by focused id), snapshot after.
 
 ## hunt-main.txt
 # MAIN 8d4086f (git archive origin/main abx): abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1main/abx; page http://127.0.0.1:8779/rvf1hunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-h621u_ep
-3:===== CASE: RV2 native <button> search icon focuses a field
-6:[exit 0] [2.44s]
-8:ok
-13:page LOG: down(sbtn) click(sbtn) key(q1:c) key(q1:a) key(q1:t) key(q1:s)
-15:snapshot after [Query one]: '- textbox "Query one" = "cats" (focused) [e2]'
-17:===== CASE: RV2 <a href> search icon focuses a field
-20:[exit 0] [1.71s]
-22:ok
-27:page LOG: down(slink) click(slink) key(q2:c) key(q2:a) key(q2:t) key(q2:s)
-29:snapshot after [Query two]: '- textbox "Query two" = "cats" (focused) [e36]'
-31:===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
-34:[exit 0] [0.92s]
-36:ok
-41:page LOG: down(combo) click(combo) key(none:b)
-43:snapshot after [Fruit list]: '- combobox "Fruit list" = "Fruit" (expanded) [e81]'
-44:snapshot after [Banana]: '- option "Banana" (selected, focused) [e95]'
-46:===== CASE: RV1 <button role=combobox> keeps focus (type-ahead on the button)
-49:[exit 0] [1.11s]
-51:ok
-56:page LOG: down(veg) click(veg) key(veg:l)
-58:snapshot after [Veg picker]: '- combobox "Veg picker" = "Leek" (expanded, focused) [e116]'
-60:===== CASE: RV1 disabled <button role=combobox>
-63:[exit 0] [1.07s]
-65:ok
-70:page LOG: key(none:x)
-72:snapshot after [Closed picker]: '- combobox "Closed picker" = "Closed" (disabled) [e152]'
-
-## hunt-branch-1850978.txt
-# BRANCH 1850978 abx (button:not([role=combobox])): abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/rvf1hunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-q0rsu77n
-3:===== CASE: RV2 native <button> search icon focuses a field
-6:[exit 1] [0.21s]
-8:error: cannot type into e7 (button)
-12:page LOG:
-14:snapshot after [Query one]: '- textbox "Query one" [e2]'
-16:===== CASE: RV2 <a href> search icon focuses a field
-19:[exit 1] [0.19s]
-21:error: cannot type into e42 (link)
-25:page LOG:
-27:snapshot after [Query two]: '- textbox "Query two" [e34]'
-29:===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
-32:[exit 0] [1.39s]
-34:ok
-38:page LOG: down(combo) click(combo) key(none:b)
-40:snapshot after [Fruit list]: '- combobox "Fruit list" = "Fruit" (expanded) [e77]'
-41:snapshot after [Banana]: '- option "Banana" (selected, focused) [e91]'
-43:===== CASE: RV1 <button role=combobox> keeps focus (type-ahead on the button)
-46:[exit 0] [0.95s]
-48:ok
-52:page LOG: down(veg) click(veg) key(veg:l)
-54:snapshot after [Veg picker]: '- combobox "Veg picker" = "Leek" (expanded, focused) [e112]'
-56:===== CASE: RV1 disabled <button role=combobox>
-59:[exit 1] [1.29s]
-61:error: nothing typed (focus is on body)
-65:page LOG:
-67:snapshot after [Closed picker]: '- combobox "Closed picker" = "Closed" (disabled) [e148]'
-
-## hunt-branch.txt
-# BRANCH b01adf6 abx (button[role=combobox]:enabled takes text): abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/rvf1hunt.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rvf1hunt-b6wf02z0
-3:===== CASE: RV2 native <button> search icon focuses a field
-6:[exit 1] [0.22s]
-8:error: cannot type into e7 (button)
-12:page LOG:
-14:snapshot after [Query one]: '- textbox "Query one" [e2]'
-16:===== CASE: RV2 <a href> search icon focuses a field
-19:[exit 1] [0.20s]
-21:error: cannot type into e42 (link)
-25:page LOG:
-27:snapshot after [Query two]: '- textbox "Query two" [e34]'
-29:===== CASE: RV1 <button role=combobox> moves focus to its listbox (type-ahead there)
+[… 69 lines cut …]
 32:[exit 0] [1.42s]
 34:ok
 38:page LOG: down(combo) click(combo) key(none:b)

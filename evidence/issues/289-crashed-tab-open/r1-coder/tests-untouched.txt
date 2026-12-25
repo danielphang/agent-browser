@@ -1,56 +1,10 @@
+[excerpt: 20 of 68 lines; full file: issues/289-crashed-tab-open/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .ef8cfa04a461 (see slim.py); sha256 ef8cfa04a4618d1ecb78cdfff575fb24d435f3d2631b926b61732f983973cae1]
 $ git diff aa39b890 -- abx/tests stealth-check/t_abx.py   # at d0450977
 diff --git a/abx/tests/test_hung_page.py b/abx/tests/test_hung_page.py
 index a453b65e..1615a7db 100644
 --- a/abx/tests/test_hung_page.py
 +++ b/abx/tests/test_hung_page.py
-@@ -127,3 +127,11 @@ def test_open_hands_off_a_tab_a_js_dialog_holds_and_leaves_the_dialog_up(dialog_
-     assert code == 3
-     assert out[0].startswith("error: page not responding (JS dialog open, or page hung)")
-     assert "Page.navigate" not in dialog_tab.sent
-+
-+
-+def test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating(crashed_tab, capsys):
-+    """Without it the new document starts hidden and reads a 0x0 window, a headless trait (TELLS A12;
-+    evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_outer.txt)."""
-+    run_abx(["open", URL], capsys)
-+    navigated = crashed_tab.sent.index("Page.navigate")
-+    assert crashed_tab.sent[navigated + 1] == "Emulation.setFocusEmulationEnabled"
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 50036953..821fdef5 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -560,8 +560,9 @@ ALL_CHECKS = [
-     "hand-off (#289)",
-     "crash: then `abx open <probe url>` in that tab prints ok and `url=<probe url>`, the server gets the request, and "
-     "the next snapshot reads that page (#289)",
--    "crash: a JS alert a page opens on its own between commands still hands `abx open` off (exit 3, `page not "
--    "responding`): the alert stays up, and the tab neither navigates nor sends the request (#289)",
-+    "crash: a JS alert a page opens on its own while `abx wait` reads it stays up and hands that wait and the next "
-+    "`abx open` off (exit 3, `page not responding`): the alert is still up, and the tab neither navigates nor sends the "
-+    "request (#289)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- FRAME_PAGE = "/frame.html"
-@@ -1031,21 +1032,24 @@ def check_crashed_tab():
- 
- 
- def check_alert_blocks_open():
--    """#289: a JS alert the page opens on its own, after the act that loaded it ended, is no crash. Chrome's navigation
--    would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and ABX_HOME, after the
--    action-log check; its window is closed afterwards."""
-+    """#289: a JS alert the page opens on its own while `wait` reads it (no act, so abx does not answer it) stays up
-+    after that command. With no DevTools session on the tab, Chrome 158 answers a background window's alert at once
-+    (`evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_late.txt`, `spike_late_wait.txt`). It is no crash:
-+    Chrome's navigation would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and
-+    ABX_HOME, after the action-log check; its window is closed afterwards."""
-     home = RUN / "home-dl"
-     env = dict(ENV, ABX_AGENT="dl", ABX_HOME=str(home))
-     o = abx("open", BASE + "/latealert.html", env=env)
-     tid = json.loads((home / "agents" / "dl.json").read_text())["targetId"]
--    time.sleep(5.5)  # the page alerts 4 s after it loads, after that open has returned
-+    w = abx("wait", "--text", "never on this page", "--timeout", "8", env=env)  # the page alerts 4 s after loading
-     r = abx("open", BASE + "/page2.html?tag=pastalert", env=env)
-     t = page_target(tid)
+[… 48 lines cut …]
 -    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
 +    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and w.code == 3 and r.code == 3
            and r.line1.startswith("error: page not responding (JS dialog open, or page hung)")

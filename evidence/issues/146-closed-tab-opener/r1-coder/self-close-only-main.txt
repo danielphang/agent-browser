@@ -1,95 +1,10 @@
+[excerpt: 20 of 107 lines; full file: issues/146-closed-tab-opener/r1-coder/self-close-only-main.txt in the raw evidence folder, or that name plus .30b30b751cbd (see slim.py); sha256 30b30b751cbd525247b3b4414f57335b577ef2b5a63c87ac7009e1ee3230b321]
 $ uv run --project abx python evidence/issues/146-closed-tab-opener/r1-coder/self_close_only.py   (abx/abx at main's code via git stash; t_abx.py check 132 corrected)
 FAIL close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146) — click exit=0 (26.2s) out='ok\nsettle: timeout\nurl=? (page still loading; run snapshot)'; next snapshot exit=0 header='about:blank · ' picked=False notes=False; pages 3 -> 3, added=['90FF1B39B4ECE629CBF8C8868B5C9501']  [#146 TabClosed in act]
 FAIL close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its opener with the picked seat, and no page was added (#146) — click exit=1 (0.3s) closed in click=False; popup gone=True; next snapshot exit=0 out='ok\nabout:blank ·'; added=[]  [#146 attach continues in the opener]
 transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-073724/transcript.txt
 $ abx open http://127.0.0.1:8771/selfclose.html
-[exit 0] [4.29s] [t0=1796571444.521]
---- stdout
-ok
-url=http://127.0.0.1:8771/selfclose.html title=Seat
---- stderr
-
-$ abx snapshot
-[exit 0] [0.14s] [t0=1796571448.841]
---- stdout
-ok
-http://127.0.0.1:8771/selfclose.html · Seat
-- heading "Seat" [e4]
-- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
-- textbox "Notes" [e2]
-- button "Choose seat" [e10]
-- StaticText "picked: none" [e13]
---- stderr
-
-$ abx type e2 'aisle please'
-[exit 0] [4.84s] [t0=1796571449.016]
---- stdout
-ok
-url=http://127.0.0.1:8771/selfclose.html title=Seat
---- stderr
-
-$ abx snapshot
-[exit 0] [0.15s] [t0=1796571453.885]
---- stdout
-ok
-http://127.0.0.1:8771/selfclose.html · Seat
-- heading "Seat" [e4]
-- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
-- textbox "Notes" = "aisle please" (focused) [e2]
-- button "Choose seat" [e10]
-- StaticText "picked: none" [e13]
---- stderr
-
-$ abx click e10
-[exit 0] [3.24s] [t0=1796571454.070]
---- stdout
-ok
-new tab: http://127.0.0.1:8771/selfclose-popup.html
-url=http://127.0.0.1:8771/selfclose-popup.html title=Pick a seat
---- stderr
-
-$ abx snapshot
-[exit 0] [0.14s] [t0=1796571457.344]
---- stdout
-ok
-http://127.0.0.1:8771/selfclose-popup.html · Pick a seat
-- heading "Pick a seat" [e18]
-- StaticText "#146: a seat button writes the seat into the page that opened this tab, then closes this tab: at once, or 6 s later (after the click's command has returned)." [e21]
-- button "Seat 12A" [e22]
-- button "Seat 14C" [e24]
---- stderr
-
-$ abx click e22
-[exit 0] [26.20s] [t0=1796571457.514]
---- stdout
-ok
-settle: timeout
-url=? (page still loading; run snapshot)
---- stderr
-
-$ abx snapshot
-[exit 0] [0.27s] [t0=1796571483.762]
---- stdout
-ok
-about:blank · 
---- stderr
-
-$ abx click e0
-[exit 1] [0.26s] [t0=1796571484.069]
---- stdout
-error: stale ref, run snapshot
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-073724/home-sc/runs/2026-12-06/073804-click.png
---- stderr
-
-$ abx snapshot
-[exit 0] [0.14s] [t0=1796571484.358]
---- stdout
-ok
-about:blank · 
---- stderr
-
-$ abx click e0
-[exit 1] [0.25s] [t0=1796571484.526]
+[… 87 lines cut …]
 --- stdout
 error: stale ref, run snapshot
 screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-073724/home-sc/runs/2026-12-06/073804-click.png

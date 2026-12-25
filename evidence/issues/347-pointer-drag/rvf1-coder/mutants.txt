@@ -1,3 +1,4 @@
+[excerpt: 42 of 76 lines; full file: issues/347-pointer-drag/rvf1-coder/mutants.txt in the raw evidence folder, or that name plus .9491b8941022 (see slim.py); sha256 9491b89410221f2e2b06a3ac1250b02260d056ea44fee7396ea785f776960875]
 ## mutant: one point only
 - for _ in range(4):
 + for _ in range(1):
@@ -5,60 +6,35 @@ $ uv run pytest -q tests/test_drag.py   # run 1
 FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 2 failed, 21 passed in 0.15s
-[exit 1]
-$ uv run pytest -q tests/test_drag.py   # run 2
+[… 2 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 2 failed, 21 passed in 0.15s
-[exit 1]
-$ uv run pytest -q tests/test_drag.py   # run 3
+[… 2 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 2 failed, 21 passed in 0.15s
-[exit 1]
-
-## mutant: no cut: retry random points of the same part
-- if not (part := _outside(part, await frame.box(node))):
-+ if not (part := part):
-$ uv run pytest -q tests/test_drag.py   # run 1
+[… 6 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 2 failed, 21 passed in 0.17s
-[exit 1]
-$ uv run pytest -q tests/test_drag.py   # run 2
+[… 2 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 1 failed, 22 passed in 0.17s
-[exit 1]
-$ uv run pytest -q tests/test_drag.py   # run 3
+[… 2 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 2 failed, 21 passed in 0.16s
-[exit 1]
-
-## mutant: never refuse a covered target
--                 break
-        raise NotClickable(reason)
-+                 break
-        return x, y
-$ uv run pytest -q tests/test_drag.py   # run 1
+[… 8 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_under_a_banner_is_refused_and_presses_nothing
 1 failed, 22 passed in 0.21s
-[exit 1]
-$ uv run pytest -q tests/test_drag.py   # run 2
+[… 2 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_under_a_banner_is_refused_and_presses_nothing
 1 failed, 22 passed in 0.20s
-[exit 1]
-$ uv run pytest -q tests/test_drag.py   # run 3
+[… 2 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_under_a_banner_is_refused_and_presses_nothing
 1 failed, 22 passed in 0.23s
-[exit 1]
-
-## mutant: stop at the first cover
--             if not cover:
-                break
-+             if True:
-                break
-$ uv run pytest -q tests/test_drag.py   # run 1
+[… 8 lines cut …]
 FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
 FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
 2 failed, 21 passed in 0.15s

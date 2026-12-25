@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Stream carousel page</title>
-<body><h1>Answer</h1><p id=slide>Welcome</p><p id=a>Answer:</p>
-<script>
-// Verifier r2 repro: a carousel rotating forever AND an answer streamed into one element for ~5 s. Must wait for the answer.
-const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
-let i = 0; setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
-let n = 0; const t = setInterval(() => { n++; document.getElementById('a').textContent += ' w' + n;
-  if (n >= 33) { clearInterval(t); document.getElementById('a').textContent += ' STREAM-COMPLETE'; } }, 150);
-</script></body>

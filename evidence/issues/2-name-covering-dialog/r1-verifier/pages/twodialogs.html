@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>two</title>
-<!-- Backdrop beside (not wrapping) the visible dialog; an earlier invisible dialog (opacity 0) is first in DOM order. -->
-<style>body{margin:16px;font-family:sans-serif} #bd{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
-#old{position:fixed;top:0;left:0;opacity:0;pointer-events:none} #new{position:fixed;left:30%;top:50%;background:#fff;z-index:11;padding:10px}</style>
-<body><p><a id=t href="#hit">Target link</a></p>
-<div id=old role=dialog aria-label="Old promo"><button aria-label="Close">×</button></div>
-<div id=bd></div>
-<div id=new role=dialog aria-label="Spring sale"><button id=nx onclick="bd.remove();this.parentNode.remove()" aria-label="Close">×</button></div>
-</body>

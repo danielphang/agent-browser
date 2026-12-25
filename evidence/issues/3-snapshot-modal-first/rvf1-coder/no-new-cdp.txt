@@ -1,54 +1,10 @@
+[excerpt: 20 of 66 lines; full file: issues/3-snapshot-modal-first/rvf1-coder/no-new-cdp.txt in the raw evidence folder, or that name plus .14e3fbc931d9 (see slim.py); sha256 14e3fbc931d9f9cb05cea6a26fde7a232ad43ccade43d7a6944521edde99c8b6]
 $ git diff HEAD -- abx/abx | grep -E '^\+' | grep -oE '"[A-Z][a-zA-Z]+\.[a-zA-Z]+"'   # CDP method tokens on added lines
 [grep exit 1]
 $ git diff --stat HEAD -- abx/abx/cdp.py abx/tests/test_allowlist.py TELLS.md
 [empty = untouched]
 
-$ git diff HEAD -- abx/abx
-diff --git a/abx/abx/page.py b/abx/abx/page.py
-index 3710a0f..6b684b9 100644
---- a/abx/abx/page.py
-+++ b/abx/abx/page.py
-@@ -105,8 +105,17 @@ def _modal(node):
- 
- 
- def modal_ids(nodes):
--    """backendDOMNodeIds of the rendered AX-modal nodes: the ones to measure for `format_snapshot(on_screen=...)`."""
--    return [n["backendDOMNodeId"] for n in nodes if _rendered(n) and _modal(n)]
-+    """{backendDOMNodeId: its descendants' backendDOMNodeIds, in DOM order} of the rendered AX-modal nodes: what
-+    `Tab.on_screen` measures for `format_snapshot(on_screen=...)`."""
-+    by_id = {n["nodeId"]: n for n in nodes}
-+
-+    def inside(node):
-+        for c in node.get("childIds", []):
-+            if (d := by_id.get(c)) is not None:
-+                if "backendDOMNodeId" in d:
-+                    yield d["backendDOMNodeId"]
-+                yield from inside(d)
-+    return {n["backendDOMNodeId"]: list(inside(n)) for n in nodes if _rendered(n) and _modal(n)}
- 
- 
- def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None):
-@@ -243,17 +252,26 @@ class Tab:
-         v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
-         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
- 
--    async def on_screen(self, backend_ids):
--        """The ids not provably off screen. A closed drawer can keep aria-modal=true while its box sits wholly outside
--        the viewport; a zero-area box says nothing (Headless UI: a wrapper whose children are position:fixed)."""
-+    async def on_screen(self, modals):
-+        """The modal ids (a list, or `modal_ids`' {id: descendant ids}) not provably off screen. A closed drawer can
-+        keep aria-modal=true while its box sits wholly outside the viewport. A zero-area box (Headless UI: a wrapper
-+        whose children are position:fixed) is judged by its first descendant box with area; with none, it is shown."""
-         vw, vh = (await self.viewport())[:2]
-+        inside = modals if isinstance(modals, dict) else {}
-         shown = set()
--        for b in backend_ids:
--            try:
--                x, y, w, h = await self.box(b)
--            except NotClickable:  # no box: not rendered
--                continue
--            if not (w and h) or (x < vw and y < vh and x + w > 0 and y + h > 0):
-+        for b in modals:
+[… 46 lines cut …]
 +            for m in [b, *inside.get(b, ())]:
 +                try:
 +                    x, y, w, h = await self.box(m)

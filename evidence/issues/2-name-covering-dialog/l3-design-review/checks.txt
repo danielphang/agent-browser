@@ -1,52 +1,10 @@
+[excerpt: 20 of 64 lines; full file: issues/2-name-covering-dialog/l3-design-review/checks.txt in the raw evidence folder, or that name plus .6d1915ca004d (see slim.py); sha256 6d1915ca004da8cd49e8a07c5399b1659e526f636084b486576acb3e6e6e1137]
 # origin/main head at review time
 c0a39d4 Close JS dialogs opened by an act and report their text (#11) (#54)
 
 # failures seen so far (verifier findings) -> matrix row
 r1-verifier V1 blocking
-r1-verifier V2 blocking
-r1-verifier V3 should-fix
-r1-verifier V4 nit
-r2-verifier V5 blocking
-r2-verifier V6 blocking
-r2-verifier V7 nit
-r3-verifier F1 blocking
-r3-verifier F3 should-fix
-r3-verifier F2 nit
-r3-verifier V7 nit
-
-# matrix rows (design-pages)
-ariamodal-drawer ariamodal-indialog ariamodal-opacity0 ariamodal-penone ariamodal-scrollbar ariamodal-small-cover ariamodal-two ariamodal chatwidget cookie form frame-modal header-popover iframedialog indialog indialog2 loading modal native offscreen penone scrollbar sticky twodialogs zerobox 
-
-# main matrix click results
-=== ariamodal-drawer -> error: not clickable (covered by div)
-=== ariamodal-indialog -> error: not clickable (covered by div)
-=== ariamodal-penone -> error: not clickable (covered by div)
-=== ariamodal-scrollbar -> error: not clickable (covered by div)
-=== ariamodal-small-cover -> error: not clickable (covered by div)
-=== ariamodal-two -> error: not clickable (covered by div)
-=== ariamodal -> error: not clickable (covered by div)
-=== chatwidget -> error: not clickable (covered by div)
-=== cookie -> error: not clickable (covered by p)
-=== form -> error: not clickable (covered by div)
-=== frame-modal -> error: not clickable (covered by div)
-=== header-popover -> error: not clickable (covered by div)
-=== iframedialog -> error: not clickable (covered by div)
-=== indialog -> error: not clickable (covered by div)
-=== indialog2 -> error: not clickable (covered by div)
-=== loading -> error: not clickable (covered by div)
-=== modal -> error: not clickable (covered by div)
-=== native -> usage: abx click [-h] [--dialog {accept,dismiss}] target
-=== native -> [exit 2]
-=== offscreen -> error: not clickable (covered by div)
-=== penone -> error: not clickable (covered by div)
-=== scrollbar -> error: not clickable (covered by div)
-=== sticky -> error: not clickable (covered by div)
-=== twodialogs -> error: not clickable (covered by div)
-=== zerobox -> error: not clickable (covered by div)
-=== ariamodal-opacity0 -> error: not clickable (covered by div)
-
-# box() is in page-viewport coords (adds root origin); on_screen compares to viewport() = Page.getLayoutMetrics
-    async def viewport(self):
+[… 44 lines cut …]
         """(width, height, scroll x, scroll y) of the visible page, CSS px."""
         v = (await self.send("Page.getLayoutMetrics"))["cssVisualViewport"]
         return v["clientWidth"], v["clientHeight"], v["pageX"], v["pageY"]
