@@ -98,7 +98,8 @@ Before reporting, as the orchestrator:
 - Re-run `dev-skills/devel-workflow/scripts/gate.py` over every verdict of every merged issue
   (`evidence/issues/*/*/verdict.json`) and compare with what the gatekeepers claimed.
 - Open at least one raw proof file for a sample of merged PRs (always for any PR touching launch, focus, input or
-  pacing) and confirm it says what the report claims.
+  pacing) and confirm it says what the report claims. Full logs are in the raw folder; an excerpt's first line gives
+  the path.
 - File anything a gatekeeper could not file; list refused commands.
 
 ## 5. Learn: proposals decided independently
