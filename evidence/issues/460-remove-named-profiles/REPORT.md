@@ -18,6 +18,10 @@ abx picks its Chrome from `ABX_PROFILE` and `ABX_PORT` only. The fix commit (bd4
   shows the three variables, and a shell function gives such a Chrome one name. `DECISIONS.md` records the removal.
 - The fake-Chrome fixtures of eleven test files stub `chrome.user_data_dir`. They set `ABX_PORT` alone, so
   `check_profile` now runs there and would read the pytest process's own command line.
+- Fix wave 1 (24fe1134 for the test, then the fix): a program on the port whose command line has no
+  `--user-data-dir` and does not start with Google Chrome's executable has an unknown profile, and abx prints no
+  warning for it. Such a program is an ssh tunnel or port forward to a Chrome elsewhere, or another Chrome build.
+  Google Chrome without the flag still runs the everyday Chrome's data dir (`chrome.parse_user_data_dir`).
 
 ## Proof
 
@@ -101,6 +105,59 @@ SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0
 This PR does not change `t_abx.py`, which sets `ABX_PORT` and `ABX_PROFILE` together, so the removed exemption never
 applied to it. Each of the 20 not-exercised lines says `screen locked`.
 
+### A tunnel to a Chrome gets no false warning (fix wave 1)
+
+The round 1 verifier pointed `ABX_PORT` alone at a forwarder to a Chrome that runs the default `~/.agent-chrome`
+(finding V460-1). The branch warned that the everyday Chrome's data dir runs there, and main printed nothing. abx
+read the forwarder's own command line as Chrome's and took the missing `--user-data-dir` for the default dir.
+
+`rf1-coder/repro.py` reruns the verifier's 13 cases on two throwaway Chromes (CDP 9340 and 9341), a forwarder on
+9343 and the local probe page, with main (6ce90c93), the branch before the fix (fbf5dc35) and the branch with it.
+Case 10 before and after the fix (`rf1-coder/repro.txt`; `<scratch>` stands for the run's scratch folder):
+
+```
+[before] 10 ABX_PORT alone, forwarder to Chrome B (which runs the default profile)
+$ ABX_PORT='9343' abx snapshot --max 8
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: warning: the Chrome on port 9343 runs profile <scratch>/fakehome/Library/Application Support/Google/Chrome, not <scratch>/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+
+[after] 10 ABX_PORT alone, forwarder to Chrome B (which runs the default profile)
+$ ABX_PORT='9343' abx snapshot --max 8
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: … truncated (1 more lines; use --max)
+```
+
+`rf1-coder/compare.py` compares the builds case by case (`rf1-coder/compare.txt`). The fix changes only cases 10
+and 10b. Case 10 now prints what main prints. In case 10b (`ABX_PROFILE` set to the forwarded Chrome's own dir), the
+false warning that main and the pre-fix branch print is gone. Cases 1 and 1b, a Chrome on another profile with
+`ABX_PORT` alone, still print the warning:
+
+```
+10 ABX_PORT alone, forwarder to Chrome B (which runs the default profile): after same as main; before differs from main
+1 ABX_PORT alone, Chrome A (another profile) on it: same in before, after
+```
+
+The new test, `test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile`, fails on fbf5dc35 for
+an `ssh -L`, a `socat` and a Chrome Canary listener, with and without `ABX_PROFILE`. It passes there for Google
+Chrome without the flag (`rf1-coder/red.txt`: `6 failed, 4 passed`). On the fix the full unit suite passes
+(`rf1-coder/unit.txt`: `1188 passed`). The everyday Chrome's browser process on this Mac has no flags at all, so
+Google Chrome without `--user-data-dir` keeps the warning (`rf1-coder/chrome-argv0.txt`):
+
+```
+argv0: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' | ends with /Contents/MacOS/Google Chrome: True | has --user-data-dir=: False
+```
+
+The same fault caused the six failures that led round 1 to stub `chrome.user_data_dir` in the fake-Chrome
+fixtures: there the listener is the pytest process. With the stubs deleted in a scratch copy, the eleven fixture
+files fail six tests before the fix and pass after it (`rf1-coder/no-stubs.txt`):
+
+```
+6 failed, 142 passed in 15.71s
+148 passed in 12.83s
+```
+
 ## Deleted and changed tests
 
 The tests commit (df4343d2) only adds lines. The fix commit (bd465fe5) deletes and changes the lines below
@@ -156,6 +213,10 @@ Each is recorded in `DECISIONS.md`, in the entry for this issue (#460).
 - No integration check replaces `t_profiles.py`.
 - The dated pages under `docs/` and the loop walkthrough keep their named-profile text. The lane instructions in
   `dev-skills/devel-loop-workflow/scripts/burn-down.js` still name `t_profiles.py`; a proposed issue covers them.
+- Fix wave 1: another Chrome build without `--user-data-dir` (Canary, Beta, Chrome for Testing) also counts as an
+  unknown profile, because each has its own default data dir. The fixture stubs from round 1 stay: with the fix the
+  fixtures pass without them (`rf1-coder/no-stubs.txt`), and the stubs keep those tests from calling `lsof` and
+  `ps`.
 
 ## Follow-ups
 
@@ -172,6 +233,8 @@ Each is recorded in `DECISIONS.md`, in the entry for this issue (#460).
   reads `com.apple.loginwindow`). The diff touches no launch or focus code.
 - The `ABX_PORT`-alone warning on a real Chrome is proven with a fake `HOME`; a run against the real
   `~/.agent-chrome` was not made, because tests never use that profile.
+- Fix wave 1 ran no `t_abx.py`: the verifier after it runs one. Its forwarder runs used a Python forwarder on the
+  same Mac; an `ssh -L` and a `socat` listener are proven by the unit test only.
 
 ## Checks by round
 
@@ -197,3 +260,38 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 Nits:
 - **C460-1** In front of the command, `abx --profile x snapshot` prints argparse's `invalid choice: 'x'`, which names the value and not the flag; after the command the message is `unrecognized arguments: --profile x`. Both exit 2. A message naming --profile would need code that knows the removed flag; left as argparse prints it. — usage.txt
 - **C460-2** The `#460:` docstring of test_a_chrome_with_another_profile_on_the_port_prints_the_warning restates what its `expected` line computes. It sits in the tests commit, so removing it now would be a changed test line; left as is. — abx/tests/test_profiles.py at bd465fe5
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression run of the same 13 cases on throwaway Chromes and the local probe page: every case gives the same exit code and lines on both builds except the intended ones (1, 1b, 5, 6, 9's message, the warning hint without `/ profiles.json` in 4 and 10b) and case 10 (finding V460-1); the branch is at most 0.06 s slower per case"], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at c30e043b, -n 12: 1178 passed | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py at c30e043b (CDP 9335, web 8771, screen locked, load 5.74): SUMMARY 302 PASS, 0 FAIL, 20 not exercised, exit 0 | pass | `r1-verifier/integration.txt` |
+| focus and frontmost checks of the integration run | not-exercised | screen locked: screen-state.txt reads com.apple.loginwindow; t_abx.py records 20 NOT EXERCISED lines |
+| tests-untouched diff df4343d2..HEAD (no merge commits): removed and changed test lines only in bd465fe5, each ruled accepted in DECISIONS.md ('Ruling: the #460 removed and changed test lines') | pass | `r1-verifier/tests-diff.txt` |
+| issue proof, ABX_PORT alone: Chrome A on 9340 runs <scratch>/other; main prints no warning, the branch prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/other, not <scratch>/fakehome/.agent-chrome` on snapshot and on `open` of the local page (cases 1, 1b) | pass | `r1-verifier/repro.txt` |
+| issue proof, named routes gone: `abx --profile x snapshot` exits 2 (argparse invalid choice) where main ran it as agent x; ABX_PROFILE_NAME=x with a profiles.json is ignored (exit 0, agent main) where main exited 2, and an audit hook records profiles.json opened `never` on the branch and once on main (cases 5, 5b, 6) | pass | `r1-verifier/repro.txt` |
+| issue proof, docs and code: no line in README.md, DESIGN-abx.md, TELLS.md, skills/ or abx/abx/ names --profile, ABX_PROFILE_NAME, profiles.json, named profiles or any_profile (rg exit 1; 19 lines on main) | pass | `r1-verifier/no-named-grep.txt` |
+| issue proof, kept checks end to end: everyday data dir, non-numeric ABX_PORT and empty ABX_PROFILE exit 2 on both builds with nothing started on 9342; a matching ABX_PROFILE prints no warning and another one prints the warning on both builds (cases 2, 3, 4, 7, 8, 9) | pass | `r1-verifier/repro.txt` |
+| main-vs-branch regression run of the same 13 cases on throwaway Chromes and the local probe page: every case gives the same exit code and lines on both builds except the intended ones (1, 1b, 5, 6, 9's message, the warning hint without `/ profiles.json` in 4 and 10b) and case 10 (finding V460-1); the branch is at most 0.06 s slower per case | fail | `r1-verifier/repro.txt` |
+
+Findings:
+- **V460-1** (blocking) When the program listening on ABX_PORT is not Chrome (an ssh -L tunnel, socat, a container port forward, all ways to reach a Chrome started elsewhere), chrome.user_data_dir reads that program's command line, finds no --user-data-dir and returns the everyday Chrome's data dir. With ABX_PORT alone the branch now prints `warning: the Chrome on port 9343 runs profile ~/Library/Application Support/Google/Chrome, not ~/.agent-chrome` on every command, even when the Chrome behind the forwarder runs ~/.agent-chrome; main printed nothing. The line is false, it names the user's everyday Chrome, and SKILL.md tells the agent to stop on it. No setting silences it on the branch: ABX_PROFILE set to the Chrome's real dir warns the same way (pre-existing on main, case 10b), and ABX_PORT alone was the one route that did not. — repro.txt cases [main] 10 (exit 0, `ok`, no warning) and [branch] 10 (line 2 `warning: the Chrome on port 9343 runs profile <scratch>/fakehome/Library/Application Support/Google/Chrome, not <scratch>/fakehome/.agent-chrome`), Chrome B's command line holds --user-data-dir=<scratch>/fakehome/.agent-chrome (launch 9341 line); tunnel-unit.txt (ssh -L command line: [] on main, the warning on the branch)
+
+Nits:
+- **V460-2** `for name in ("ABX_PROFILE",): monkeypatch.delenv(name, raising=False)` loops over a one-element tuple; `monkeypatch.delenv("ABX_PROFILE", raising=False)` says the same in one line. — tests-diff.txt
+- **V460-3** Commands with ABX_PORT alone now pay chrome.user_data_dir (lsof + ps) each time: median 43 ms of 20 calls with a Chrome on the port, 42 ms with none (one machine, load about 6). Inside the 10 s bound; the same cost every ABX_PROFILE command already pays. — repro.txt (chrome.user_data_dir x20 lines)
+
+### rf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "06-code-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py on the fix"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite on the fix (24fe1134 + chrome.py, DESIGN-abx.md, README.md, DECISIONS.md), -n 12: 1188 passed (1178 + the 10 cases of the new test) | pass | `rf1-coder/unit.txt` |
+| tests-untouched diff of this wave (git log -p --first-parent --no-merges fbf5dc35..HEAD -- abx/tests stealth-check/t_abx.py): only the test commit 24fe1134, which adds one parametrized test to abx/tests/test_profiles.py; 0 removed or changed lines, nothing uncommitted | pass | `rf1-coder/tests-diff.txt` |
+| issue proof on the fix: ABX_PORT alone with a throwaway Chrome on another profile (CDP 9340) still prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/other, not <scratch>/fakehome/.agent-chrome; ...` on snapshot and on open (cases 1, 1b), the same lines as before the fix | pass | `rf1-coder/repro.txt` |
+| main-vs-branch regression run of the r1 verifier's 13 cases on two throwaway Chromes (CDP 9340, 9341), a forwarder on 9343 and the local probe page, with main 6ce90c93, the branch before the fix (fbf5dc35) and with it: the fix changes only cases 10 and 10b; in case 10 (ABX_PORT alone through the forwarder) it prints what main prints, no warning; in 10b it drops the false warning that main and the pre-fix branch print; every other difference from main is one r1 intended (1, 1b, 4's hint, 5, 6, 9's message); screen locked, no case depends on focus | pass | `rf1-coder/compare.txt` |
+| integration stealth-check/t_abx.py on the fix | not-exercised | this fix wave's brief says no full t_abx.py run: the verifier after the fix runs it; the wave changes no launch, focus or CDP code |

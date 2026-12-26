@@ -114,7 +114,8 @@ Change `ABX_PORT` and `ABX_PROFILE` together and use a different `ABX_AGENT` per
 agent name in `~/.abx/agents/`). The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, in
 any spelling) is a usage error. If a different Chrome already answers on the port (started by hand or for another profile), the command still runs there, and
 line 2 of its output is `warning: the Chrome on port N runs profile X, not Y …` (abx reads Chrome's
-`--user-data-dir` with `ps`). abx reaches the port directly, never through a proxy (`http_proxy`, `https_proxy`
+`--user-data-dir` with `ps`). If the port belongs to a tunnel or port forward (`ssh -L`, `socat`) to a Chrome
+elsewhere, abx cannot read that Chrome's profile and prints no warning. abx reaches the port directly, never through a proxy (`http_proxy`, `https_proxy`
 or macOS's web proxy), so no `no_proxy` entry is needed. abx launches Chrome only when nothing listens on the port. If another program holds
 it, or a Chrome already runs the profile without answering on the port, the command fails at once and names the
 pid (`error: port N is in use by another program (pid …)`, `error: Chrome pid P already runs profile X …`). An `ABX_PORT` that is not a number and an empty `ABX_PROFILE` are

@@ -1,0 +1,22 @@
+[excerpt: 20 of 85 lines; full file: issues/460-remove-named-profiles/rf1-coder/compare.txt in the raw evidence folder, or that name plus .fb16594cc15e (see slim.py); sha256 fb16594cc15e4974cfedc352d0bd2d1b077b9872d598abbce1c3a718870a3b7e]
+$ python3 rf1-coder/compare.py rf1-coder/repro.txt main after before
+1 ABX_PORT alone, Chrome A (another profile) on it: after differs from main; before differs from main
+    main: stdout: … truncated (1 more lines; use --max)
+    after: stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+    main has 3 lines, after has 4
+[… 65 lines cut …]
+5 --profile x (profiles.json maps x to Chrome A): same in before, after
+5b snapshot --profile x: same in before, after
+6 ABX_PROFILE_NAME=x with ABX_PORT/ABX_PROFILE for Chrome B: same in before, after
+7 everyday data dir (under HOME=fakehome): same in before, after
+8 non-numeric ABX_PORT: same in before, after
+9 empty ABX_PROFILE: same in before, after
+10 ABX_PORT alone, forwarder to Chrome B (which runs the default profile): after differs from before
+    before: stdout: warning: the Chrome on port 9343 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+    after: stdout: … truncated (1 more lines; use --max)
+    before has 4 lines, after has 3
+10b forwarder, ABX_PORT + ABX_PROFILE=Chrome B's own dir: after differs from before
+    before: stdout: warning: the Chrome on port 9343 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+    after: stdout: … truncated (1 more lines; use --max)
+    before has 4 lines, after has 3
+exit=0

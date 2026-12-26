@@ -5503,3 +5503,27 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   started) ran end to end on throwaway Chromes, main against the branch (`r1-verifier/repro.txt`, cases 1, 4, 7).
   Unit suite at c30e043b: 1178 passed (`r1-verifier/unit.txt`).
 - **Undo.** Revert the squash commit.
+
+## #460: a listener that is not Google Chrome has no known profile (2026-12-26, #460, burn-down loop 6, rf1 coder)
+- **What.** `chrome.parse_user_data_dir` returns the default data dir for a command line without `--user-data-dir`
+  only when the text before its first ` -` ends in `/Contents/MacOS/Google Chrome`. Any other program gives `None`,
+  so `Run.check_profile` adds no line. `user_data_dir` and `profile_pid` read that `None` as an unknown dir.
+- **Why.** The round 1 verifier found that with `ABX_PORT` alone pointed at a forwarder to a Chrome running
+  `~/.agent-chrome`, the branch warned that the everyday Chrome's data dir runs there, where main printed nothing
+  (finding V460-1, `r1-verifier/repro.txt` case 10). abx read the forwarder's own command line as Chrome's and took
+  the missing flag for the default dir. Google Chrome with no flags does run the default dir: the everyday Chrome's
+  browser process on this Mac has the command line `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
+  and nothing more (`rf1-coder/chrome-argv0.txt`).
+- **Decisions made without the user.**
+  - Another Chrome build without the flag (Canary, Beta, Chrome for Testing) also gives `None`. Their default data
+    dirs differ from Google Chrome's, so the old answer named the wrong dir for them too.
+  - The `chrome.user_data_dir` stubs that round 1 added to the fake-Chrome fixtures stay. Their six failures without
+    the stubs (`r1-coder/unit-before-stubs.txt`) were this fault: the listener there is the pytest process. With the
+    fix, the eleven fixture files pass without the stubs (`rf1-coder/no-stubs.txt`: 148 passed; 6 failed before the
+    fix). The stubs keep those tests from calling `lsof` and `ps`, as the fixtures' fake `ensure` keeps them from
+    starting Chrome.
+  - A listener with `--user-data-dir` in its command line keeps that dir whatever the program, as before.
+- **Tests.** The test commit 24fe1134 only adds lines (one parametrized test in `abx/tests/test_profiles.py`), so it
+  needs no ruling.
+- **Evidence.** `evidence/issues/460-remove-named-profiles/rf1-coder/`.
+- **Undo.** Revert the squash commit.

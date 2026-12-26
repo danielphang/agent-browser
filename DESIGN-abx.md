@@ -71,7 +71,8 @@ before Chrome is touched (`cli.profile_settings`). There the dir is made absolut
 and Chrome (which `open` starts in `/`) see one dir.
 After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--user-data-dir` with `ps`; a dir other
 than `ABX_PROFILE` (default `~/.agent-chrome`, also when only `ABX_PORT` is set) adds a `warning:` line
-(`Run.check_profile`).
+(`Run.check_profile`). Google Chrome without the flag runs the default data dir. Any other listener without it (an
+ssh tunnel or port forward to a Chrome elsewhere, another Chrome build) has an unknown dir and adds no line.
 
 ## Chrome lifecycle (chrome.py)
 - The probe and the websocket go to `127.0.0.1:<port>` directly, never through a proxy named in the environment
