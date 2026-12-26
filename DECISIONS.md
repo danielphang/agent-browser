@@ -5256,3 +5256,25 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`rvf1-verifier/mutant-selfclose.txt`, `rvf1-verifier/mutant-choose-seat.txt`). The full run at b5b6ec71 passed
   (`rvf1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`).
 - **Undo.** Revert the squash commit.
+
+## #374: integration checks pass their names to `check()` (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** Each `check()` call in `stealth-check/t_abx.py` passes its check's name as text, spelled as in
+  `ALL_CHECKS`, and no line reads `ALL_CHECKS` by index. `ALL_CHECKS` stays the list of expected names that the
+  end-of-run guard for unreported names reads (#270). A new check appends its name to `ALL_CHECKS` and passes the
+  same text to `check()`. Until now the call read `ALL_CHECKS[<index>]`.
+- **Why.** A merge of main put main's new names ahead of a branch's own, so the branch's `check(ALL_CHECKS[i], …)`
+  read another check's name. Each such merge renumbered the branch's calls, and each renumbered line was a changed
+  test line that needed a verifier ruling (#374, #72). The issue also offered short keys looked up in a dict. Keys
+  would need 312 new identifiers, and two branches that pick the same next key would collide at merge (inferred).
+- **How.** `evidence/issues/374-check-by-name/r1-coder/codemod.py` rewrote the 282 calls that read a constant index
+  and asserted that every `check()` call reads the same name and passes the same other arguments as before
+  (`r1-coder/codemod.txt`). By hand, 11 loops and helper calls that computed an index now carry their 30 names, and
+  the launch-failure loop reports the names not yet reported, which replaces `ALL_CHECKS[1:]`. With each
+  `ALL_CHECKS[k]` replaced by its name, main's file and the branch's differ at those sites and two docstrings only
+  (`r1-coder/equivalence.txt`).
+- **Tests.** Nothing under `abx/tests` changes after the tests commit (f168c5a9). In `t_abx.py` the diff removes 371
+  lines and adds 889 (`r1-coder/tests-diff.txt`); the removed and changed lines need the r1 verifier's ruling.
+  `test_it_check_ids.py` counts reads of `ALL_CHECKS` by constant index, so with none left it counts nothing and
+  passes. A copied call that keeps another check's name leaves its own name unwritten, and `test_it_check_names.py`
+  fails on that (`r1-coder/mutations.txt`, M2).
+- **Undo.** Revert the squash commit. Checks added after it then need their calls changed back to indexes.

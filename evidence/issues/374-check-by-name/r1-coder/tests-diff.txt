@@ -1,0 +1,22 @@
+[excerpt: 20 of 2825 lines; full file: issues/374-check-by-name/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .e37c080a2409 (see slim.py); sha256 e37c080a2409a799e53982edfba5838e03fcecaa1f5f191e4b8a255f774827d6]
+$ git diff f168c5a9 -- abx/tests stealth-check/t_abx.py   (tests commit f168c5a9 -> bd886d55)
+ stealth-check/t_abx.py | 1260 ++++++++++++++++++++++++++++++++++--------------
+ 1 file changed, 889 insertions(+), 371 deletions(-)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7bd50dad..50f283bf 100644
+[… 2805 lines cut …]
+           f"outer/inner={sorted({(tuple(l['outer']), tuple(l['inner'])) for l in PG})}", "A4 env.headless.traits")
+-    check(ALL_CHECKS[47], bool(PG) and all((l.get("ctx") or {}).get("worker") and l["ctx"]["diff"] == [] for l in PG),
++    check("probe: iframe and worker agree with the main frame (A11)",
++          bool(PG) and all((l.get("ctx") or {}).get("worker") and l["ctx"]["diff"] == [] for l in PG),
+           f"pages={[(l['page'], l['tag'], (l.get('ctx') or {}).get('diff')) for l in PG]} "
+           f"main={(PG[0].get('ctx') or {}).get('main') if PG else None}", "A11 env.tamper.context")
+-    check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
+-                                           for l in PG),
++    check("probe: no foreign stack frames in hooked DOM APIs (B3)",
++          bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
++                           for l in PG),
+           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
+exit=0

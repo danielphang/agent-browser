@@ -1,0 +1,17 @@
+$ uv run --project abx python evidence/issues/374-check-by-name/r1-coder/static_names.py stealth-check/t_abx.py   (branch)
+ALL_CHECKS: 312 names, 312 distinct
+written once outside the list: 312
+written 0 times: []
+written 2+ times: []
+names carried by loops and helper calls (not a check() call's own first argument): 30
+in source order they equal main's hand-site indexes [192, 193, 214, 215, 104, 105, 137, 138, 139, 203, 204, 162, 163, 164, 165, 174, 175, 106, 107, 108, 110, 111, 112, 113, 92, 93, 94, 95, 96, 97]: True
+exit=0
+
+$ uv run --project abx python evidence/issues/374-check-by-name/r1-coder/static_names.py $SCRATCH/t_abx_main.py   (main 5aee27ca)
+ALL_CHECKS: 312 names, 312 distinct
+written once outside the list: 0
+written 0 times: ['launch: abx open launches Chrome and loads the probe page', 'launch: frontmost app restored after launch', 'launch: exact Chrome flags', 'snapshot: header + refs + link urls', 'snapshot: display:none honeypot not listed', 'click: >=10 mousemoves before the click', 'click: mousedown buttons==1, mouseup buttons==0, hold>=30ms', 'click: act output ends with url=/title=', 'type: val
+written 2+ times: []
+names carried by loops and helper calls (not a check() call's own first argument): 0
+in source order they equal main's hand-site indexes [192, 193, 214, 215, 104, 105, 137, 138, 139, 203, 204, 162, 163, 164, 165, 174, 175, 106, 107, 108, 110, 111, 112, 113, 92, 93, 94, 95, 96, 97]: False
+exit=0
