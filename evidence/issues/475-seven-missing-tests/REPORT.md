@@ -54,6 +54,8 @@ RESULT: each new check passes on the recorded run and alone fails on its broken 
 
 On the recorded logs the three settle runs read `[[25, 0, 0], [25, 0, 0]]`, `[[19, 0, 0], [19, 0, 0]]` and
 `[[23, 0, 0], [23, 0, 0]]`. The full unit suite gives `1227 passed` (`r1-coder/unit.txt`).
+The quoted `type --settle` FAIL line carries the check's name before the fix wave ("first lin…"). The fixed check's
+name is quoted under "Verifier round 2".
 
 ## Tradeoffs
 
@@ -65,8 +67,10 @@ On the recorded logs the three settle runs read `[[25, 0, 0], [25, 0, 0]]`, `[[1
 
 ## Unproven or not exercised
 
-- The live integration run with the two new checks did not run: lane A owns the `t_abx.py` ports, and this round ran
-  unit tests only. `r1-coder/replay.txt` runs the checks' code on recorded logs.
+- The live integration run with the two new checks did not run in any round: lane A owns the `t_abx.py` ports, and
+  every round ran unit tests only. `r1-coder/replay.txt`, `r1-verifier/replay-v.txt` and
+  `r2-verifier/replay-r2-summary.txt` run the checks' code on recorded logs. The follow-up issue (#485) asks for one
+  live run on main.
 
 ## Verifier round 1
 
@@ -128,7 +132,77 @@ covers nit V475-2. The full unit suite gives `1227 passed` (`rf1-coder/unit.txt`
 that the tests commit added and adds 1 (`rf1-coder/tests-diff.txt`). `DECISIONS.md` records them for the next
 verifier's ruling.
 
-## Rounds
+## Verifier round 2
+
+The verifier re-checked the two findings and ran the regression. The fixed settle check fails on three mousemoves
+added from the first line after the last key in all 39 settle runs of 13 recorded integration runs, and the check
+before the fix (8ade3407) passes all 39. Main's 8 nav and settle checks get the same status from the branch's harness
+in all 13 runs (`r2-verifier/replay-r2-summary.txt`):
+
+```
+  regression main vs head: 8 shared checks, differing none; head-only ['PASS']: OK
+  blind settle1 (+3 mousemoves from the first line after the last key, 221 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+replayed 13 of 13 runs
+RESULT: as expected
+```
+
+The check's name at its `check()` call matches the only `ALL_CHECKS` entry for the settle check
+(`r2-verifier/check-name.txt`):
+
+```
+call name: type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last line before the last key and its last line by the end of `type` (+300 ms) (#372)
+in ALL_CHECKS: True index 313 of 314
+```
+
+The coder's and verifier's mutants, rerun at the fix wave's head, end with `RESULT: every mutant behaved as expected`
+(`r2-verifier/mutants-head.txt`). The unit suite gives `1227 passed` on the branch and `1221 passed` on main
+(`r2-verifier/unit-branch.txt`, `r2-verifier/unit-main.txt`). The verifier ruled the fix wave's 9 added and 8 removed
+`t_abx.py` lines accepted in `DECISIONS.md` ("Ruling: the #475 fix wave's changed lines in stealth-check/t_abx.py").
+
+## Code review
+
+The reviewer read the final diff, at commit 8abb213f; later commits add evidence files only. Against main the branch adds 113
+test lines and removes none, and it changes no file under `abx/abx`, `skills`, `stealth-check/www` or `TELLS.md`
+(`r1-review/tests-diff.txt`):
+
+```
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed test lines vs main)
+0
+```
+
+The review found no blocking or should-fix item and two nits (listed under "Nits").
+
+## Gatekeeper
+
+- Every verdict passes `gate.py`: the coder rounds, the second verifier round and the review give `pass`, and the
+  first verifier round gives `pass-with-fixes` for the should-fix finding the fix wave closed (`gates.txt`).
+- Main (8cd9cdc3) had not moved since the branch was cut, so `git merge origin/main` printed `Already up to date`.
+  The full unit suite on the branch gives `1227 passed in 56.83s` (`rebased-tests.txt`).
+- The only test lines changed after the tests commit are the fix wave's `t_abx.py` lines (efa4b8fe), and
+  `DECISIONS.md` rules them accepted. The branch has no merge commit.
+- Spot checks: `r2-verifier/replay-r2-summary.txt` (full file in the raw evidence folder) shows `differing none` for
+  all 13 runs and ends `RESULT: as expected`, as the second verifier round's verdict says. `r1-review/live-window.txt`
+  shows the read times of 154-184 ms after `type` returned that the review's nit cites.
+
+## Deferred
+
+- The live `t_abx.py` run with the two new checks is not exercised. The follow-up issue (#485) asks for one live run
+  on main, and `DECISIONS.md` records the deferral.
+
+## Decisions made without you
+
+- The settle check takes its starting counts from the probe's last line before the last key (commit efa4b8fe). The
+  second verifier round ruled the changed test lines accepted in `DECISIONS.md`.
+- The PR merges with the live integration run not exercised. `DECISIONS.md` records the deferral to the follow-up
+  issue (#485).
+
+## Nits
+
+- The settle check reads probe lines up to 300 ms after `type` returned, and its name says so. A live run reads the
+  probe log 154-184 ms after `type` returned, so lines posted later never reach the live check (finding RV475-1,
+  `r1-review/live-window.txt`).
+- REPORT.md stopped at the fix wave and lacked the second verifier round (finding RV475-2). This report adds that
+  round and notes that the quoted settle FAIL line under "Proof" carries the pre-fix name.
 
 ### r1-coder — coder round 1
 
@@ -174,3 +248,35 @@ gate: `{"gate": "pass", "stage": "issue-475-coder-fix", "round": 1, "role": "cod
 | main-vs-branch: the branch changes no file under abx/abx, skills, stealth-check/www or stealth-check/server.py, only test files and t_abx.py, so abx behaves as on main | pass | `rf1-coder/code-diff.txt` |
 | tests-untouched diff: after the tests commit c2cbe625, commit efa4b8fe adds 9 lines to stealth-check/t_abx.py and removes 8, all inside the settle check the tests commit added (one ALL_CHECKS entry, moved()'s docstring first line and body, the name at its check() call); no abx/tests change and no merge commit; against main 8cd9cdc3 the branch still adds test lines only. The changed lines await the next verifier's ruling in DECISIONS.md | not-exercised | The ruling belongs to the next verifier, never the coder (SKILL.md test-change rule); the diff is tests-diff.txt and the coder's DECISIONS.md entry describes it. |
 | integration stealth-check/t_abx.py full run with the fixed check live | not-exercised | Not run: the fix-wave brief says no full t_abx.py run here (lane A owns its ports); the verifier after this wave runs it. No Chrome or server was started, so no screen-state.txt or loadavg.txt. |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "issue-475-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py with the two new checks live"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the branch HEAD 0505b613, uv run pytest -q -n 12: 1227 passed, exit 0 | pass | `r2-verifier/unit-branch.txt` |
+| main-vs-branch regression, unit: main 8cd9cdc3 (git archive into a scratch folder) gives 1221 passed, exit 0; the branch adds six test cases and changes no abx code | pass | `r2-verifier/unit-main.txt` |
+| main-vs-branch regression, harness: nav_headers_checks() and check_type_settle() replayed with main's t_abx.py and the branch's on the recorded logs of 13 integration runs: the 8 checks main records get the same status from the branch in all 13 (`differing none`), and the branch's two new checks PASS in all 13 | pass | `r2-verifier/replay-r2-summary.txt` |
+| V475-1 re-check (issue proof for #372): in all 39 settle runs of the 13 recorded runs the fixed check's starting line (last line before the last key, posted 18-1082 ms before it and 894-1883 ms after type's click) holds the same mousemove, wheel and scroll counts as the first and last lines after the last key; 3 mousemoves added from the first line after the last key (4-222 ms after it) FAIL the check at HEAD in all 39 variants and PASS it with the pre-fix harness 8ade3407 in all 39 | pass | `r2-verifier/replay-r2-summary.txt` |
+| V475-2 re-check: the #372 name at its check() call is ALL_CHECKS[313], the only #372 entry, and now says `by the end of `type` (+300 ms)` | pass | `r2-verifier/check-name.txt` |
+| issue proof, the two t_abx.py checks, coder's replay rerun by the verifier at HEAD on 6 recorded runs: both PASS on every run; broken copies FAIL the new check alone (Referer on the stale open; a scroll 600 ms after the last key; a mousemove 250 ms after type returned; 3 mousemoves in settle1's and settle2's first line after the last key); RESULT: as expected, exit 0 | pass | `r2-verifier/replay-rf1-rerun.txt` |
+| issue proof, the five unit tests at HEAD 0505b613 on a git-archive copy with bytecode off: each passes unmutated and fails under every coder and verifier mutant; MAX_WAIT_S 541 is not caught, as expected; RESULT: every mutant behaved as expected, exit 0 | pass | `r2-verifier/mutants-head.txt` |
+| tests-untouched: after the tests commit c2cbe625, efa4b8fe adds 9 and removes 8 lines in stealth-check/t_abx.py, all in the #372 check; no abx/tests change, no merge commit, 0 test lines removed against main; ruled accepted in DECISIONS.md (`Ruling: the #475 fix wave's changed lines`) | pass | `r2-verifier/tests-diff.txt` |
+| integration stealth-check/t_abx.py with the two new checks live | not-exercised | Not run: the kickoff reserves t_abx.py for lane A's ports (unit tests only). replay-r2-summary.txt and replay-rf1-rerun.txt run both checks' code on recorded runs instead; no Chrome or server was started, so no screen-state.txt or loadavg.txt. |
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "issue-475-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py with the two new checks live"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 8abb213f, cd abx && uv run pytest -q -n 12: 1227 passed, exit 0 | pass | `r1-review/unit.txt` |
+| tests-untouched: against origin/main 8cd9cdc3 (an ancestor of HEAD) the branch adds 113 test lines and removes 0; after the tests commit c2cbe625 only efa4b8fe changes test lines (t_abx.py, +9 -8, all in the #372 check the tests commit added), ruled accepted in DECISIONS.md by the r2 verifier; no merge commit | pass | `r1-review/tests-diff.txt` |
+| issue proof, unit tests: the r2 verifier's full mutant run (raw file opened) shows each of the five new unit tests passing unmutated and failing under every mutant the issue names (ZeroDivisionError in name_cover, looked[:1], MAX_WAIT_S 0/3/3000, hand-off only for back and open, start_status (0, 429)); RESULT: every mutant behaved as expected | pass | `r1-review//Users/dphang/dev/agent-browser-evidence/issues/475-seven-missing-tests/r2-verifier/mutants-head.txt` |
+| no abx code, skill, probe page or allowlist change, so no CDP method and no new automation tell: git diff origin/main...HEAD touches only abx/tests, stealth-check/t_abx.py and DECISIONS.md outside evidence/ | pass | `r1-review/tests-diff.txt` |
+| integration stealth-check/t_abx.py with the two new checks live | not-exercised | Not run: the kickoff reserves t_abx.py for lane A's ports (unit tests only). live-window.txt reads the recorded logs of 13 runs instead; no Chrome or server was started. |
+
+Nits:
+- **RV475-1** moved() takes the after-line from lines posted up to 300 ms after `type` returned, and the check's name says so, but a live run reads the probe log right after the `snapshot` that follows `type`, which ends 0.12 s later: 154-184 ms after `type` returned in all 39 recorded settle runs. Lines posted between that read and t1+300 ms never reach the live check; the r1 and r2 replays read the whole log, so they credit the check with that span. Input abx sends ends by t1 and the probe posts 150 ms after an event, so this matters only at the edge: in 2 of 39 runs a line was posted 12 and 18 ms before the live read (t1+151 vs read t1+169; t1+142 vs t1+154). The Done-when (input during the settle fails the check) holds. — live-window.txt (`374-check-by-name/r1-verifier settle2: read at t1+169 ms; lines after last key in window: [-1592, 151]`; `374-check-by-name/r2-verifier settle2: read at t1+154 ms; ... [-1592, 142]`), live_window.py, check_type_settle-head.txt
+- **RV475-2** REPORT.md stops at rf1-coder: the r2-verifier round (gate pass, the DECISIONS.md ruling, 39 settle runs) has no section or table, since report.py was not rerun after 8abb213f. The Proof section's quoted settle FAIL line carries the pre-fix check name (`...match in its first lin`), which reads as the current check. — REPORT.md last section is `### rf1-coder`; r2-verifier/verdict.json exists at 8abb213f

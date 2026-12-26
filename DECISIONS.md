@@ -5365,3 +5365,15 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   39 (`r2-verifier/replay-r2-summary.txt`). The name at the `check()` call is `ALL_CHECKS[313]`, the only #372 entry
   (`r2-verifier/check-name.txt`).
 - **Undo.** Revert efa4b8fe.
+
+## #475: merge with the live t_abx.py run of the two new checks not exercised (2026-12-26, #475, burn-down loop 6, gatekeeper)
+- **What.** The PR (#484) merges although no round ran `stealth-check/t_abx.py` live with its two new checks (the
+  typed-URL headers of an `open` from a loaded page, and the `type --settle` input counts). The follow-up issue (#485)
+  asks for one live run on main.
+- **Why.** Every round's brief reserved `t_abx.py` for lane A's ports. The merge rule allows a not-exercised item once
+  one follow-up issue names it. The checks' code passes on the recorded logs of 13 integration runs, and main's 8 nav
+  and settle checks get the same status from the branch's harness in all 13.
+- **Evidence.** `evidence/issues/475-seven-missing-tests/r2-verifier/replay-r2-summary.txt`, `r2-verifier/verdict.json`,
+  `rebased-tests.txt`, `REPORT.md` ("Deferred").
+- **Undo.** Revert the squash commit of the PR (#484), or fix the check that fails in the live run under the follow-up
+  issue (#485).
