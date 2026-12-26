@@ -1,0 +1,35 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue view 460 (body; no comments); gh pr view 488 (title, body)",
+    "git diff origin/main...HEAD at 7cbd5991: abx/abx/cli.py, abx/abx/chrome.py, abx/tests/* (13 files), stealth-check/t_profiles.py (deleted), README.md, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md #460 entries and ruling",
+    "abx/tests/test_profiles.py at HEAD (whole file); abx/abx/chrome.py lines 1-80",
+    "evidence: REPORT.md, MANIFEST.tsv, r1-coder/mutants.txt, r1-coder/usage.txt, r2-verifier/verdict.json, r2-verifier/compare.txt, r2-verifier/head.txt, r2-verifier/integration.txt SUMMARY line, raw r2-verifier/repro.txt (agent-browser-evidence) cases 1-9",
+    "dev-skills/devel-loop-workflow/scripts/burn-down.js lines 54-55 (grep for t_profiles)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 7cbd5991 (code identical to ff00b33f), -n 12: 1188 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R460-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #488 body, ## Verification",
+      "claim": "The Verification section is stale: it cites t_abx.py only at r1 and says 'the next verifier runs it on fix wave 1'. The r2 verifier ran it at ff00b33f (SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, exit 0) and the forwarder case is fixed. A reader of the PR body sees a pending check that already passed.",
+      "evidence": "gh pr view 488 body: 't_abx.py at r1: 302 PASS, 0 FAIL, 20 not exercised (screen locked); the next verifier runs it on fix wave 1.'; r2-verifier/integration.txt line 112: 'SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0'",
+      "reproduced": true,
+      "fix": "Gatekeeper: replace the sentence with the r2 integration result and link r2-verifier/integration.txt via REPORT.md."
+    }
+  ],
+  "summary": "Review of PR #488 at 7cbd5991 against #460. Correct and smaller: abx/abx adds 20 lines and removes 48; --profile, ABX_PROFILE_NAME, profiles.json and Run.any_profile are gone, and no code outside DECISIONS.md and dated docs/walkthrough pages names them. With ABX_PORT alone, check_profile compares against ~/.agent-chrome (test_a_chrome_with_another_profile_on_the_port_prints_the_warning[None]; mutants.txt shows putting the exemption back fails it). The rf1 change to chrome.parse_user_data_dir returns None for a listener that is not Google Chrome, so a tunnel gives no false everyday-Chrome warning; profile_pid stays safe for a dead pid (command_line returns '' and parse gives None). Kept checks each have a test that a mutant breaks (r1-coder/mutants.txt). Docs: README, SKILL.md, DESIGN-abx.md and TELLS A7 match the code; SKILL.md's warning paragraph needs no change. No CDP method added. Removed and changed test lines are ruled in DECISIONS.md ('Ruling: the #460 removed and changed test lines'); the fix wave added test lines only. Done-when holds per raw r2-verifier/repro.txt and compare.txt (case 1 warns only on the branch; case 5 exit 2; case 6 profiles.json never opened). #238/#239 stay open with reasons in the PR, as the issue allows. Branch merges cleanly with origin/main (main has not moved). One nit on the stale PR Verification section. The verifier's nit V460r2-1 (the ' -' split in parse_user_data_dir) stands; I add nothing to it. Out of scope: burn-down.js still tells lane A to run the deleted t_profiles.py (proposed issue in the output)."
+}
