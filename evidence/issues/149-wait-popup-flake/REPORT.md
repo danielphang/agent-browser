@@ -5,8 +5,11 @@
 The `t_abx.py` check "tab the page opened during `wait --text` is adopted by the next command" (#34) failed now and
 then because Chrome blocked the page's tab. Two changes take the popup blocker out of it:
 
-- `t_abx.py` writes a popup exception for the probe origin (`BASE`) into the throwaway profile's
-  `Default/Preferences`, next to the download folder it already sets (#290).
+- `t_abx.py` names a second origin for the same probe server, `POPUP_BASE` (`http://localhost:<web port>`), and
+  writes a popup exception for it alone into the throwaway profile's `Default/Preferences`, next to the download
+  folder it already sets (#290). The check opens `waitpopup.html` on `POPUP_BASE`. Pages on the probe origin
+  (`BASE`, `127.0.0.1`) keep Chrome's popup blocking, so the self-close page still opens its tab only after a click
+  that gives the page user activation.
 - `stealth-check/www/waitpopup.html` opens its tab 6 s after the click (was 4 s) and shows `Opener done` at 8 s (was
   6 s). By 6 s the click's user activation has ended, so the tab opens only through the profile exception. If that
   exception ever stops working, the check fails in every run.
@@ -34,40 +37,77 @@ exp-6000-allow.txt: {'at': 'popup', 'due': 6000, 'el': 6503, 'act': False, 'open
 The timer fired 4561 to 4853 ms after the click, and the activation ended between 4853 and 5485 ms, so a timer
 that fired after that end got the tab blocked.
 
+
 ## Proof
 
-- Red: on the tests commit (336af9ae), the check failed in 3 of 3 runs, each with the page's tab never opened
-  (`r1-coder/red.txt`): `FAIL wait: tab the page opened during ... — page's tab opened=False; click exit=0 (2.7s)
-  new tab=False; wait exit=0 (6.9s) new tab=False`.
-- Green: with the profile exception the check passed in 10 of 10 runs (`r1-coder/green.txt`). These ran with the
-  fix uncommitted on the tests commit; the fix commit (b54ccb36) holds it unedited.
-- Main against the branch, alternating on one lane: origin/main (53cfd545) passed 7 of 8, and the branch (b54ccb36)
-  passed 8 of 8 (`r1-coder/main-vs-branch.txt`). Main's failing run logged no `?popup=1` request
-  (`r1-coder/main-fail-headers.txt`: `# GETs with popup=1: 0`), the failure the issue reports.
-- Flake rate on main in this session: 2 failures in 12 solo runs of the check, the 8 above and 4 in
-  `r1-coder/windows.txt`. The second failure also logged no `?popup=1` request
-  (`r1-coder/main-fail-headers.txt`, last line).
-- The full `t_abx.py` run on the branch passed: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`,
-  with `page's tab opened=True` on the #34 check (`r1-coder/integration.txt`).
-- The unit suite passed: `1209 passed` (`r1-coder/unit.txt`).
+Two sets of runs before the review fix (r1) show that the check now passes or fails on abx's tab adoption alone:
+
+- Red: on the tests commit (336af9ae), with no exception, the check failed in 3 of 3 runs, each with the page's tab
+  never opened (`r1-verifier/red.txt`): `page's tab opened=False; click exit=0 (2.4s) new tab=False; wait exit=0
+  (7.2s) new tab=False`.
+- Mutant: with late-tab adoption switched off in abx (`r1-verifier/mutant.diff`), the check failed in 3 of 3 runs
+  with the page's tab open (`r1-verifier/mutant.txt`): `page's tab opened=True; click exit=0 (2.4s) new tab=False;
+  wait exit=0 (6.6s) new tab=False`.
+
+The pass counts against main are a regression check only. Main failed 2 of 12 runs in the coder's session and 0 of 8
+in the verifier's, so 8 or 18 clean branch runs fall within the noise of a 10-15% flake (finding V149-2).
+
+The review fix wave (rvf1) moved the exception to `POPUP_BASE`. Commit 0a1df922 holds that change:
+
+- The check passed in 5 of 5 runs with the page on `POPUP_BASE` (`rvf1-coder/waitpopup.txt`): `page's tab
+  opened=True; click exit=0 (2.5s) new tab=False; wait exit=0 (7.2s) new tab=False; next snapshot exit=0 out='ok\nnew
+  tab: http://localhost:8795/waitpopup.html?`.
+- The self-close checks need the click's user activation again. In `rvf1-coder/mutant.diff`, abx's `click` command
+  clicks by script, which gives the page no activation. With that mutant, check 232 failed in 2 of 2 runs on
+  the fix commit and passed in 2 of 2 at the r1 head (8d831117), where the exception covered the probe origin
+  (`rvf1-coder/mutant-selfclose.txt`). The page's second "Choose seat" click opened its tab only at the r1 head
+  (`rvf1-coder/mutant-choose-seat.txt`):
+
+```
+== run-20261225-183828 (export of 8d831117 + mutant.diff)
+new tab: http://127.0.0.1:8795/selfclose-popup.html
+== run-20261225-183852 (export of 0a1df922 + mutant.diff)
+url=http://127.0.0.1:8795/selfclose.html title=Seat
+```
+
+- Check 231 passed with the mutant on both trees. Its "Choose seat" click follows `type`, whose key presses give the
+  page activation (inferred, not measured).
+- Without the mutant, the fix commit passed both self-close checks in 2 of 2 runs (`rvf1-coder/selfclose.txt`).
+- The unit suite passed on the fix commit: `1209 passed` (`rvf1-coder/unit.txt`).
+
+Runs before the review fix (r1), while the branch's exception covered the probe origin:
+
+- Green: the check passed in 10 of 10 runs in each of `r1-coder/green.txt` and `r1-verifier/green.txt`.
+- Main against the branch, alternating on one lane: main (53cfd545) passed 7 of 8 and the branch 8 of 8
+  (`r1-coder/main-vs-branch.txt`), then main 8 of 8 and the branch 8 of 8 (`r1-verifier/main-vs-branch.txt`). Main's
+  failing run logged no `?popup=1` request (`r1-coder/main-fail-headers.txt`: `# GETs with popup=1: 0`).
+- The full `t_abx.py` run on the r1 code (d67347d5) passed (`r1-verifier/integration.txt`):
+  `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`.
 
 ## Unproven or not exercised
 
 - The focus and frontmost checks did not run: the screen was locked (`com.apple.loginwindow`) before every run
-  (`r1-coder/screen-state.txt`), 23 NOT-EXERCISED lines. The diff touches no launch or focus code.
-- The changed `t_abx.py` lines (the Preferences line in b54ccb36, and the check's docstring in the tests commit) need
-  the verifier's ruling in `DECISIONS.md` (finding C149-1, `r1-coder/tests-diff.txt`).
+  (`r1-coder/screen-state.txt`, `r1-verifier/screen-state.txt`, `rvf1-coder/screen-state.txt`), 23 NOT-EXERCISED
+  lines in each full run. The diff touches no launch or focus code.
+- No full `t_abx.py` run has been made on the fix commit. The last full run, on the r1 code (d67347d5), had the
+  exception on the probe origin.
+- The r1 verifier ruled the r1 changes to `t_abx.py` accepted in `DECISIONS.md` ("Ruling: the #149 changed lines in
+  stealth-check/t_abx.py"). The lines the fix commit changes need the rvf1 verifier's ruling (finding C149-3,
+  `rvf1-coder/tests-diff.txt`).
 
 ## Decisions made without the user
 
-- The throwaway test Chrome allows popups on the probe origin, and the page opens its tab after the click's user
-  activation has ended. Recorded in `DECISIONS.md` under the #149 heading.
+- The throwaway test Chrome allows popups on `http://localhost:<web port>` alone, and the page opens its tab there
+  after the click's user activation has ended. Recorded in `DECISIONS.md` under the two #149 headings of the r1 coder
+  and the rvf1 coder.
 
 ## Nits
 
 - The check's docstring says Chrome opens this tab "as a popup window". In 4 solo runs on main (3 that passed) and 1
   on the branch, `Browser.getWindowForTarget` gave the page and its tab the same window (`r1-coder/windows.txt`). The
   sentence predates this change, and main and the branch behave the same.
+- `t_abx.py` spells out the `/json/list` read inline in many places, and the added `opened` read repeats it (finding
+  R149-3). The pattern predates this change.
 
 ## Gates
 
@@ -92,3 +132,51 @@ Findings:
 
 Nits:
 - **C149-2** The docstring says Chrome opens this tab as a popup window. In 4 solo runs on main 53cfd545 (3 passed) and 1 on the branch, Browser.getWindowForTarget gave the page and its tab the same windowId. The sentence predates this change, and main and the branch behave the same. — windows.txt
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at d67347d5: 1209 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py at d67347d5, lane ports 9345/8785, screen locked, load { 4.02 5.29 6.06 } before: 308 PASS, 0 FAIL, 23 NOT-EXERCISED (all lock-forced), exit 0; the #34 check passed with page's tab opened=True, wait 7.0 s; self-close checks 231/232 passed | pass | `r1-verifier/integration.txt` |
+| tests-untouched: from main, 336af9ae changes 2 docstring lines (adds 4) and adds the opened read and detail line; b54ccb36 changes the Preferences line and adds a comment; no merge commits; ruled accepted in DECISIONS.md (Ruling: the #149 changed lines) | pass | `r1-verifier/tests-diff.txt` |
+| issue proof, green: check_wait_popup alone on the branch d67347d5 passed 10 of 10 on a locked screen, each with page's tab opened=True, wait 6.8-7.5 s | pass | `r1-verifier/green.txt` |
+| issue proof, red: on the tests commit 336af9ae (tab at 6 s, no popup exception) check_wait_popup failed 3 of 3, each with page's tab opened=False: the exception is what opens the tab | pass | `r1-verifier/red.txt` |
+| issue proof, the check decides on adoption alone: the branch with late-tab adoption switched off in abx/cli.py (mutant.diff) failed 3 of 3 with page's tab opened=True and no new tab: line in the next snapshot | pass | `r1-verifier/mutant.txt` |
+| main-vs-branch regression run, check_wait_popup alternating 8 pairs on one lane: origin/main 53cfd545 passed 8 of 8 (wait 4.8-5.3 s), the branch d67347d5 passed 8 of 8 (wait 6.9-7.3 s) | pass | `r1-verifier/main-vs-branch.txt` |
+| focus and frontmost checks | not-exercised | screen locked: screen-state.txt reads com.apple.loginwindow before the integration run, and every repeat run logs front=com.apple.loginwindow; the 23 NOT-EXERCISED lines in integration.txt all say screen locked; the diff touches no launch or focus code |
+
+Nits:
+- **V149-1** The popup exception covers the whole probe origin. Before it, the self-close page's window.open (checks 231/232) opened only if abx's click gave Chrome user activation, so those checks would also fail if a click stopped granting activation. Now no t_abx.py check depends on activation: check_upload only logs act= in check 150's detail. A click without activation would still show as untrusted in probe.js, so the loss is narrow. — t_abx.py:81 and selfclose.html:6 (onclick window.open); grep of t_abx.py for act= finds only the check 150 detail line (t_abx.py:3728)
+- **V149-2** The main-vs-branch rate comparison alone cannot show the fix: main failed 2 of 12 in the coder's session and 0 of 8 in this one, so 8 or 18 clean branch runs sit within noise of a 10-15% flake. The proof rests on the mechanism: a window.open after activation ends is blocked without the exception (red 3 of 3, opened=False) and opens with it (19 of 19 branch runs here, opened=True), and the mutant shows the check still fails when adoption breaks. REPORT.md could say this, so a reader does not take 8 of 8 vs 7 of 8 as the evidence. — main-vs-branch.txt; red.txt; green.txt; mutant.txt
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests-untouched diff at b9200621 against merge-base 53cfd545 (no merge commits; origin/main has not moved): the only test lines changed are the check_wait_popup docstring, the added opened read and detail line, and the Preferences line plus its comment, the lines ruled accepted in DECISIONS.md (Ruling: the #149 changed lines); no file under abx/ changed, so no CDP method or allowlist change | pass | `r1-review/tests-diff.txt` |
+
+Findings:
+- **R149-1** (should-fix) The popup exception covers the whole probe origin, so no t_abx.py check now depends on abx's click giving the page user activation. Before this PR, selfclose.html's `onclick=window.open(...)` opened its tab (checks 231/232) only if the click carried activation, and that page loads no probe.js, so nothing else on it asserts a trusted click. With the exception, a window.open with activation false opens anyway (exp-6000-allow: 'act': False, 'opened': True). The only other activation reading, check 150's act=, is taken at the upload `change` event, reads False on a passing run and is not asserted. If abx's click ever stopped granting activation, popups on real sites (sign-in and payment windows) would be blocked while the suite stays green. Before the PR, checks 231/232 would have failed in that case (inferred, not run). — t_abx.py:81 (`{f"{BASE},*": {"setting": 1}}`); selfclose.html:6; ../r1-coder/exp-6000-allow.txt (`'act': False, 'opened': True`); raw ../r1-verifier/integration.txt:295 (`downEl=plain sinceDown=2852ms act=False`); server.py:20 binds 127.0.0.1 only
+- **R149-2** (should-fix) REPORT.md's 'Unproven or not exercised' section and the PR body still say the changed t_abx.py lines need the verifier's ruling, but DECISIONS.md now holds that ruling (accepted). REPORT.md's Gates section lists only r1-coder, so the verifier's mutant proof (adoption switched off fails the check 3 of 3 with the tab open) and its 8 of 8 main run appear nowhere in the report. A cold reader of the merge report sees an open item that is closed and misses the strongest proof. — REPORT.md:58-59 (`need the verifier's ruling in DECISIONS.md (finding C149-1 ...)`); r1-review/pr-body.txt:29 (`Open for the verifier: ... need a ruling in DECISIONS.md.`); DECISIONS.md '## Ruling: the #149 changed lines' (`Ruling: accepted.`); ../r1-verifier/mutant.txt
+
+Nits:
+- **R149-3** The added `opened` read repeats the inline `json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())` that t_abx.py already spells out at 911, 922, 982, 1005, 1019, 1047, 1279 and 1313. A `page_targets()` helper would make each a one-line read. The pattern predates this PR. — 
+
+### rvf1-coder — coder (review fix wave 1) round 1
+
+gate: `{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder (review fix wave 1)", "failed_checks": ["tests-untouched: commit 0a1df922 adds the POPUP_BASE line and changes six t_abx.py lines (the Preferences line and its comment, one check_wait_popup docstring line, its open, want and opened lines); no merge commits; not yet ruled in DECISIONS.md (finding C149-3)"], "not_exercised": ["integration t_abx.py (full run) at 0a1df922"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 0a1df922: 1209 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| issue proof, green at 0a1df922: check_wait_popup with the page on POPUP_BASE (http://localhost:8795) passed 5 of 5 on a locked screen, each with page's tab opened=True and `new tab: http://localhost:8795/waitpopup.html?popup=1` in the next snapshot, wait 6.9-7.2 s | pass | `rvf1-coder/waitpopup.txt` |
+| tests-untouched: commit 0a1df922 adds the POPUP_BASE line and changes six t_abx.py lines (the Preferences line and its comment, one check_wait_popup docstring line, its open, want and opened lines); no merge commits; not yet ruled in DECISIONS.md (finding C149-3) | fail | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py (full run) at 0a1df922 | not-exercised | this wave's brief leaves the full run to the rvf1 verifier that follows it; check_wait_popup and check_self_close ran alone (waitpopup.txt, selfclose.txt) |
+
+Findings:
+- **C149-3** (blocking) Changed test lines awaiting the rvf1 verifier's ruling. Commit 0a1df922 adds `POPUP_BASE = f"http://localhost:{WEB_PORT}"`, moves the popup exception from BASE to POPUP_BASE (and rewrites its comment), and has check_wait_popup open waitpopup.html on POPUP_BASE and build `want` and `opened` from it; one docstring line names POPUP_BASE. The check's condition is the same expression as before. — tests-diff.txt

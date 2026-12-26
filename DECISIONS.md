@@ -5221,3 +5221,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r1-verifier/integration.txt`). The exception covers the whole probe origin, so the self-close page's
   `window.open` no longer needs the click's user activation either (nit V149-1 in `r1-verifier/verdict.json`).
 - **Undo.** Revert the squash commit.
+
+## #149: popups are allowed on localhost alone, so a probe-origin page's tab still needs the click's activation (2026-12-25, burn-down loop 6, rvf1 coder)
+- **What.** `t_abx.py` names a second origin for the same probe server, `POPUP_BASE` (`http://localhost:<web
+  port>`), and writes the popup exception for it alone. `check_wait_popup` opens `waitpopup.html` there and reads its
+  tab's URL from it. Pages on `BASE` (`127.0.0.1`) keep Chrome's popup blocking.
+- **Why.** With the exception on `BASE`, the self-close page's `window.open` (checks 231 and 232) opened a tab
+  without the click's user activation, so no check failed if abx's `click` stopped giving activation (review finding
+  R149-1).
+- **Evidence.** With abx's `click` changed to a script click (`evidence/issues/149-wait-popup-flake/rvf1-coder/mutant.diff`),
+  the r1 head 8d831117 passed both self-close checks in 2 of 2 runs, and its second "Choose seat" click printed
+  `new tab: http://127.0.0.1:8795/selfclose-popup.html`. This wave's commit 0a1df922 failed check 232 in 2 of 2 runs,
+  and the same click opened no tab (`rvf1-coder/mutant-selfclose.txt`, `rvf1-coder/mutant-choose-seat.txt`). Without
+  the mutant, 0a1df922 passed both self-close checks in 2 of 2 runs (`rvf1-coder/selfclose.txt`) and
+  `check_wait_popup` in 5 of 5 with `page's tab opened=True` (`rvf1-coder/waitpopup.txt`).
+- **Tests.** Commit 0a1df922 adds the `POPUP_BASE` line and changes six lines of `t_abx.py`: the Preferences line and
+  its comment, one docstring line of `check_wait_popup`, and the check's `open`, `want` and `opened` lines
+  (`rvf1-coder/tests-diff.txt`). They need the rvf1 verifier's ruling.
+- **Undo.** Revert 0a1df922; the exception covers `BASE` again.
