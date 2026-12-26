@@ -46,12 +46,13 @@ class FakeChrome:
 
 @pytest.fixture
 def tab(monkeypatch):
-    """The fake every command connects to. ABX_PORT alone (see `command`) means no profile check probes a port."""
+    """The fake every command connects to."""
     fake = FakeChrome("https://shop.test/")
 
     async def connect(url, **kw):
         return fake
     monkeypatch.setattr(chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
     monkeypatch.setattr(cli.CDP, "connect", connect)
@@ -180,7 +181,7 @@ def abx_open(tmp_path, tab, monkeypatch, capsys):
     """`abx open <tab.href>` through cli.main, pacing on, the page answering with `status`: (exit code, stdout lines,
     pacing.json, actions.jsonl rows)."""
     monkeypatch.setattr(cli.sys, "platform", "darwin")
-    for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
+    for name in ("ABX_PROFILE", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ABX_HOME", str(tmp_path))
     monkeypatch.setenv("ABX_PORT", "9399")

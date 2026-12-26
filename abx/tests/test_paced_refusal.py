@@ -42,9 +42,10 @@ def held_site(monkeypatch, tmp_path):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         port = server.socket.getsockname()[1]
         monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
+        monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
         monkeypatch.setattr(cli.sys, "platform", "darwin")
         monkeypatch.setattr(pace, "Pacer", functools.partial(pace.Pacer, sleep=no_sleep))
-        for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
+        for name in ("ABX_PROFILE", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
             monkeypatch.delenv(name, raising=False)
         monkeypatch.setenv("ABX_HOME", str(tmp_path))
         monkeypatch.setenv("ABX_PORT", str(port))
@@ -132,6 +133,7 @@ def back(held_site, monkeypatch, capsys):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         port = server.socket.getsockname()[1]
         monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
+        monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
         monkeypatch.setenv("ABX_PORT", str(port))
         monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
         monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)

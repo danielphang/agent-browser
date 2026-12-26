@@ -5436,3 +5436,94 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r1-verifier/check-ids.txt`). The full integration run at 274d706c passes every check except one strip check
   that then passes 3 of 3 repeats (`r1-verifier/integration.txt`, `r1-verifier/strip-repeat-{1,2,3}.txt`).
 - **Undo.** Revert the squash commit.
+
+## #460: named profiles are removed, and `ABX_PORT` alone keeps the wrong-profile warning (2026-12-26, burn-down loop 6, r1 coder)
+- **What.** abx no longer has the `--profile NAME` flag, the `ABX_PROFILE_NAME` variable or the
+  `$ABX_HOME/profiles.json` lookup. `abx --profile x snapshot` is an argparse usage error (exit 2, before any run
+  starts). `ABX_PROFILE_NAME` is ignored: no code reads it or `profiles.json`. `cli.profile_settings` reads only
+  `ABX_PROFILE` and `ABX_PORT`, and the agent name is `ABX_AGENT` or `main`. `Run.any_profile` goes, so with
+  `ABX_PORT` alone abx compares the running Chrome's profile with the default `~/.agent-chrome` and warns on a
+  mismatch. abx adds no refusal to launch. The warning's hint drops `profiles.json`. `stealth-check/t_profiles.py`
+  goes, with the skill sentence, the README rows and paragraph, the `DESIGN-abx.md` entries and the named-profile
+  clause of TELLS A7. Kept: the refusal of the everyday Chrome's data dir, the numeric check on `ABX_PORT`, the
+  empty-dir check and the warning line.
+- **Why.** The issue's reason: no `profiles.json` exists on the owner's machine 18 days after named profiles merged
+  (PR #63), and the usage log (`~/.abx/runs`, 54 commands) shows none of the three named routes. Two independent
+  reviewers (2026-12-22) agreed to remove them, and the owner accepted on 2026-12-25. With the `ABX_PORT`-alone
+  exemption, a user who set the port and forgot the dir reached a Chrome with other logins and saw no warning.
+- **Decisions made without the user.**
+  - `--profile` is a usage error with argparse's own message, because the flag no longer exists, and
+    `ABX_PROFILE_NAME` is an ignored variable. The issue allowed either for each; a refusal of the variable would
+    need code that reads it.
+  - The fake-Chrome fixtures in eleven test files gain one added line each (two in `test_paced_refusal.py`):
+    `monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)`. These fixtures set `ABX_PORT` alone, so the
+    exemption kept `check_profile` from running `lsof` and `ps`. Without it, `lsof` finds the pytest process on the
+    fake server's port, its command line has no `--user-data-dir`, and six tests failed on the warning line
+    (`r1-coder/unit-before-stubs.txt`). The stub fakes the Chrome's profile as the fixtures already fake `ensure`.
+    The docstring of the `test_challenge_count.py` fixture loses its sentence saying that `ABX_PORT` alone keeps the
+    profile check off the port.
+  - `t_profiles.py` goes whole. Unit tests cover its kept-behaviour checks (the warning, the everyday-dir refusal);
+    no integration check replaces it. The end-to-end proof of `ABX_PORT` alone is a main-against-branch run on a
+    throwaway Chrome (`r1-coder/port-alone.txt`).
+  - The dated pages under `docs/` and the loop walkthrough keep their named-profile text, because each describes
+    the project at a date. The lane instructions in `dev-skills/devel-loop-workflow/scripts/burn-down.js` still
+    name `t_profiles.py`; workflow files change through the Learning review, so the coder proposes an issue.
+- **The port range issue (#238) and the `~name` crash issue (#239).** Both stay open. The port range check still
+  applies to `ABX_PORT`; its `profiles.json` port half no longer applies, and neither do its two review nits: the
+  `ABX_PROFILE_NAME` case of `test_relative_dir_is_taken_from_the_working_directory` (RV2-1) is gone, and
+  `profile_settings` has one branch, so `profile` is always a str before `Path()` (RV2-2). The `~name` crash (#239)
+  still applies to `ABX_PROFILE`; its `profiles.json` `dir` half no longer applies. The PR closes the `lsof` call
+  without `-b` in `t_profiles.py` (#241), which concerns only the deleted script.
+- **Tests.** The tests commit (df4343d2) only adds lines. The fix commit after it deletes and changes test lines in
+  `abx/tests/test_profiles.py`, `test_it_scripts.py`, `test_challenge_count.py` (the fixture docstring) and ten
+  other files' environment clearing (`ABX_PROFILE_NAME` dropped), and deletes `stealth-check/t_profiles.py`, each
+  listed with its reason under "Deleted and changed tests" in `evidence/issues/460-remove-named-profiles/REPORT.md`.
+  They need the verifier's ruling (r1).
+- **Evidence.** `evidence/issues/460-remove-named-profiles/r1-coder/`.
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #460 removed and changed test lines (2026-12-26, #460, burn-down loop 6, r1 verifier)
+- **What.** The tests commit df4343d2 only adds lines. The fix commit bd465fe5 is the only later commit that touches
+  tests (c30e043b is evidence only, and the branch has no merge commit;
+  `evidence/issues/460-remove-named-profiles/r1-verifier/tests-diff.txt`). It deletes `stealth-check/t_profiles.py`
+  and, in `abx/tests/test_profiles.py`, the `registry` helper and the 12 tests whose every case sets a named
+  profile; it drops the named case of three parametrized tests (non-numeric port, relative dir, empty dir), deletes `test_mismatch_prints_a_warning` and `test_abx_port_alone_means_whatever_chrome_is_on_that_port`,
+  and renames `test_no_name_keeps_the_defaults`. It removes `ABX_PROFILE_NAME` from the environment clearing of ten
+  fixtures, drops `t_profiles.py` from `test_it_scripts.py` (and renames its docs test), and shortens one fixture
+  docstring in `test_challenge_count.py`. The `chrome.user_data_dir` stubs in eleven fixtures are added lines.
+- **Ruling: accepted.** Each deleted test or case asserts only `--profile`, `ABX_PROFILE_NAME` or `profiles.json`,
+  which the issue removes, and the issue lists `t_profiles.py` for removal. Kept behaviour keeps a test: the warning
+  with `ABX_PROFILE` and `ABX_PORT` (the issue's required rewrite of `test_mismatch_prints_a_warning`) and with
+  `ABX_PORT` alone are the two cases of `test_a_chrome_with_another_profile_on_the_port_prints_the_warning`, which
+  asserts the whole line where the old test asserted three substrings; the exit 2 before Chrome is touched moved to
+  `test_the_everyday_chrome_dir_exits_2_before_chrome_is_touched`; the non-numeric, relative-dir and empty-dir tests
+  keep their `ABX_PORT`/`ABX_PROFILE` cases. `test_abx_port_alone_means_whatever_chrome_is_on_that_port` asserts the
+  exemption the issue deletes. The environment-clearing lines name a variable no code reads. The kept checks of the
+  deleted `t_profiles.py` (the warning from a real Chrome's `ps` line, the everyday-dir refusal with no Chrome
+  started) ran end to end on throwaway Chromes, main against the branch (`r1-verifier/repro.txt`, cases 1, 4, 7).
+  Unit suite at c30e043b: 1178 passed (`r1-verifier/unit.txt`).
+- **Undo.** Revert the squash commit.
+
+## #460: a listener that is not Google Chrome has no known profile (2026-12-26, #460, burn-down loop 6, rf1 coder)
+- **What.** `chrome.parse_user_data_dir` returns the default data dir for a command line without `--user-data-dir`
+  only when the text before its first ` -` ends in `/Contents/MacOS/Google Chrome`. Any other program gives `None`,
+  so `Run.check_profile` adds no line. `user_data_dir` and `profile_pid` read that `None` as an unknown dir.
+- **Why.** The round 1 verifier found that with `ABX_PORT` alone pointed at a forwarder to a Chrome running
+  `~/.agent-chrome`, the branch warned that the everyday Chrome's data dir runs there, where main printed nothing
+  (finding V460-1, `r1-verifier/repro.txt` case 10). abx read the forwarder's own command line as Chrome's and took
+  the missing flag for the default dir. Google Chrome with no flags does run the default dir: the everyday Chrome's
+  browser process on this Mac has the command line `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
+  and nothing more (`rf1-coder/chrome-argv0.txt`).
+- **Decisions made without the user.**
+  - Another Chrome build without the flag (Canary, Beta, Chrome for Testing) also gives `None`. Their default data
+    dirs differ from Google Chrome's, so the old answer named the wrong dir for them too.
+  - The `chrome.user_data_dir` stubs that round 1 added to the fake-Chrome fixtures stay. Their six failures without
+    the stubs (`r1-coder/unit-before-stubs.txt`) were this fault: the listener there is the pytest process. With the
+    fix, the eleven fixture files pass without the stubs (`rf1-coder/no-stubs.txt`: 148 passed; 6 failed before the
+    fix). The stubs keep those tests from calling `lsof` and `ps`, as the fixtures' fake `ensure` keeps them from
+    starting Chrome.
+  - A listener with `--user-data-dir` in its command line keeps that dir whatever the program, as before.
+- **Tests.** The test commit 24fe1134 only adds lines (one parametrized test in `abx/tests/test_profiles.py`), so it
+  needs no ruling.
+- **Evidence.** `evidence/issues/460-remove-named-profiles/rf1-coder/`.
+- **Undo.** Revert the squash commit.

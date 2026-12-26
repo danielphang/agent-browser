@@ -492,9 +492,7 @@ need `wait --text`, quirks, what failed. Keep it short and factual.
 
 ## Configuration (environment)
 
-`ABX_PROFILE_NAME=<name>` or `abx --profile <name> …` (a Chrome profile the user set up in `~/.abx/profiles.json`;
-use one only when the user names it; sets profile dir, port and the default agent name) · `ABX_AGENT` (window name,
-default `main` or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_HOME`
+`ABX_AGENT` (window name, default `main`) · `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_HOME`
 (`~/.abx`: agent state, pacing, logs in `runs/<date>/actions.jsonl`, error screenshots) · `ABX_PACE=0` disables
 pacing (tests only; pacing is always off for localhost) · `ABX_MAX_WAIT` (540: the longest pacing wait, in seconds,
 an act sleeps; a longer one is refused as above — if your command timeout is under 10 min, set it a minute below

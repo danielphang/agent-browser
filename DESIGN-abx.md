@@ -60,21 +60,19 @@ skills/browser/SKILL.md    the operating manual
 .claude/skills/browser ->  ../../skills/browser   (relative symlink) [TESTED works in Claude Code]
 AGENTS.md                  generic pointer for other harnesses
 stealth-check/t_abx.py     integration test: abx against the probe page on a throwaway Chrome
-stealth-check/t_profiles.py integration test: two named profiles (#19) on throwaway Chromes
 ```
 
 ## Configuration (env)
 `ABX_PORT` (9222) · `ABX_PROFILE` (`~/.agent-chrome`) · `ABX_AGENT` (`main`) · `ABX_HOME` (`~/.abx`) · `ABX_PACE` (`1`; `0` disables
 sleeping, for tests) · `ABX_MAX_WAIT` (`540`; longest pacing wait an act sleeps, see Pacing). Pacing is also skipped
 for 127.0.0.1/localhost.
-Named profiles (#19): `abx --profile NAME` or `ABX_PROFILE_NAME=NAME` reads `$ABX_HOME/profiles.json`
-(`{"NAME": {"dir": ..., "port": N}}`) for the profile dir and port; the agent name defaults to NAME. Unknown name,
-malformed entry, a non-numeric or contradicting `ABX_PORT`, a contradicting `ABX_PROFILE`, an empty dir, or a dir
-equal to/inside the default Chrome data dir → exit 2 before Chrome is touched (`cli.profile_settings`). There a
-relative profiles.json dir is joined to `$ABX_HOME`, then the dir is made absolute against abx's cwd, so the
-`ABX_PROFILE` check, the guard and Chrome (which `open` starts in `/`) see one dir.
-After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--user-data-dir` with `ps`; a different
-dir adds a `warning:` line (`Run.check_profile`).
+A non-numeric `ABX_PORT`, an empty `ABX_PROFILE`, or a dir equal to/inside the default Chrome data dir → exit 2
+before Chrome is touched (`cli.profile_settings`). There the dir is made absolute against abx's cwd, so the guard
+and Chrome (which `open` starts in `/`) see one dir.
+After `ensure`, `chrome.user_data_dir(port)` reads the listening Chrome's `--user-data-dir` with `ps`; a dir other
+than `ABX_PROFILE` (default `~/.agent-chrome`, also when only `ABX_PORT` is set) adds a `warning:` line
+(`Run.check_profile`). Google Chrome without the flag runs the default data dir. Any other listener without it (an
+ssh tunnel or port forward to a Chrome elsewhere, another Chrome build) has an unknown dir and adds no line.
 
 ## Chrome lifecycle (chrome.py)
 - The probe and the websocket go to `127.0.0.1:<port>` directly, never through a proxy named in the environment

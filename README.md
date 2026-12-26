@@ -100,28 +100,26 @@ approve abx calls). Not `/schedule`: it starts a cloud agent, which cannot reach
 
 | You want | Works? | How |
 |---|---|---|
-| A second agent profile (e.g. "work" logins) | yes | add it to `~/.abx/profiles.json` (below), then `abx --profile work …` or `ABX_PROFILE_NAME=work abx …` (abx launches it on first use) |
-| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N` (alone: abx then uses whatever profile that Chrome runs, without a warning) |
+| A second agent profile (e.g. "work" logins) | yes | `ABX_PROFILE=~/.agent-chrome-work ABX_PORT=9223 ABX_AGENT=work abx …` (abx launches it on first use) |
+| A Chrome you started yourself with `--remote-debugging-port=N` | yes | `ABX_PORT=N`, with `ABX_PROFILE` set to that Chrome's `--user-data-dir` (with `ABX_PORT` alone, abx compares that Chrome's profile with `~/.agent-chrome` and warns on a mismatch) |
 | Your everyday Chrome, or a profile inside it | no | Chrome 136+ refuses the debugging port on the default data directory ([Chrome's announcement](https://developer.chrome.com/blog/remote-debugging-port)), and abx is designed never to touch it |
 
-Named profiles live in `~/.abx/profiles.json`, one entry per Chrome, each with its own dir and port:
+To give a second Chrome one name, use a shell function:
 
-```json
-{"work": {"dir": "~/.agent-chrome-work", "port": 9223}}
+```sh
+abx-work() { ABX_PROFILE=~/.agent-chrome-work ABX_PORT=9223 ABX_AGENT=work abx "$@"; }
 ```
 
-A name sets the profile dir, the port and the default agent name (`ABX_AGENT` still overrides it), so one variable
-is enough. An `ABX_PORT` or `ABX_PROFILE` that contradicts the named entry is a usage error, and so is the
-everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, in any spelling), from either place. If a different
-Chrome already answers on the port (started by hand or for another profile), the command still runs there, and
+Change `ABX_PORT` and `ABX_PROFILE` together and use a different `ABX_AGENT` per Chrome (window state is kept per
+agent name in `~/.abx/agents/`). The everyday Chrome's data dir (`~/Library/Application Support/Google/Chrome`, in
+any spelling) is a usage error. If a different Chrome already answers on the port (started by hand or for another profile), the command still runs there, and
 line 2 of its output is `warning: the Chrome on port N runs profile X, not Y …` (abx reads Chrome's
-`--user-data-dir` with `ps`). abx reaches the port directly, never through a proxy (`http_proxy`, `https_proxy`
+`--user-data-dir` with `ps`). If the port belongs to a tunnel or port forward (`ssh -L`, `socat`) to a Chrome
+elsewhere, abx cannot read that Chrome's profile and prints no warning. abx reaches the port directly, never through a proxy (`http_proxy`, `https_proxy`
 or macOS's web proxy), so no `no_proxy` entry is needed. abx launches Chrome only when nothing listens on the port. If another program holds
 it, or a Chrome already runs the profile without answering on the port, the command fails at once and names the
-pid (`error: port N is in use by another program (pid …)`, `error: Chrome pid P already runs profile X …`). Without a name, `ABX_PORT` and `ABX_PROFILE` work as before: change them together
-and use a different `ABX_AGENT` per Chrome (window state is kept per agent name in `~/.abx/agents/`). An
-`ABX_PORT` that is not a number and an empty `ABX_PROFILE` or `dir` are usage errors. A relative `ABX_PROFILE` is
-taken from the directory abx runs in, and a relative `dir` from the folder that holds `profiles.json`.
+pid (`error: port N is in use by another program (pid …)`, `error: Chrome pid P already runs profile X …`). An `ABX_PORT` that is not a number and an empty `ABX_PROFILE` are
+usage errors. A relative `ABX_PROFILE` is taken from the directory abx runs in.
 
 ### Not supported yet
 
@@ -136,7 +134,7 @@ says so instead of working around it. Open work is tracked in
 | observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text\|--gone "<s>" [--timeout S]` (until the text shows, until it has gone), `wait --ref eN --state <state> [--timeout S]` (until the element is enabled, disabled, expanded, collapsed, checked or unchecked) |
 | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `drag <eN> --to <eM> \| --by <dx> <dy>` (press, move with the button held, release), `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
-| environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
+| environment | `ABX_AGENT` (main) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
 | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`), or, past `ABX_MAX_WAIT`, fail at once with `error: paced: next act on <site> allowed in …s (…); not waiting` and nothing used. Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
 
 Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skills/browser/sites/`.
@@ -146,7 +144,6 @@ Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skil
 ```sh
 cd abx && uv run pytest -q -n 12                            # unit tests (no Chrome; `node` on PATH)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
-uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
 ```
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
@@ -160,7 +157,7 @@ the seconds it took, and the run adds no `FAIL` lines for the `ALL_CHECKS` names
 `t_abx.py` uses its web port (`ABX_IT_WEB_PORT`, default 8771) and the nine above it. Before it starts anything, it
 exits 2 with `SETUP ERROR` when one of those ports or its CDP port is in use, or when an `--only` name is not a check
 function. A run stopped with SIGTERM still stops its Chrome and its probe server.
-These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
+The script keeps its throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
 Tests run locally: the unit suite on macOS is the gate for every merge. `.github/workflows/test.yml` runs the unit

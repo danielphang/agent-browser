@@ -66,9 +66,10 @@ def hung_page(monkeypatch, tmp_path):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         port = server.socket.getsockname()[1]
         monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
+        monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
         monkeypatch.setattr(cli.CDP, "connect", functools.partial(cli.CDP.connect, timeout=0.2))
         monkeypatch.setattr(cli.sys, "platform", "darwin")
-        for name in ("ABX_PROFILE", "ABX_PROFILE_NAME"):
+        for name in ("ABX_PROFILE",):
             monkeypatch.delenv(name, raising=False)
         monkeypatch.setenv("ABX_HOME", str(tmp_path))
         monkeypatch.setenv("ABX_PORT", str(port))
