@@ -5256,3 +5256,97 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`rvf1-verifier/mutant-selfclose.txt`, `rvf1-verifier/mutant-choose-seat.txt`). The full run at b5b6ec71 passed
   (`rvf1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`).
 - **Undo.** Revert the squash commit.
+
+## #374: integration checks pass their names to `check()` (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** Each `check()` call in `stealth-check/t_abx.py` passes its check's name as text, spelled as in
+  `ALL_CHECKS`, and no line reads `ALL_CHECKS` by index. `ALL_CHECKS` stays the list of expected names that the
+  end-of-run guard for unreported names reads (#270). A new check appends its name to `ALL_CHECKS` and passes the
+  same text to `check()`. Until now the call read `ALL_CHECKS[<index>]`.
+- **Why.** A merge of main put main's new names ahead of a branch's own, so the branch's `check(ALL_CHECKS[i], …)`
+  read another check's name. Each such merge renumbered the branch's calls, and each renumbered line was a changed
+  test line that needed a verifier ruling (#374, #72). The issue also offered short keys looked up in a dict. Keys
+  would need 312 new identifiers, and two branches that pick the same next key would collide at merge (inferred).
+- **How.** `evidence/issues/374-check-by-name/r1-coder/codemod.py` rewrote the 282 calls that read a constant index
+  and asserted that every `check()` call reads the same name and passes the same other arguments as before
+  (`r1-coder/codemod.txt`). By hand, 11 loops and helper calls that computed an index now carry their 30 names, and
+  the launch-failure loop reports the names not yet reported, which replaces `ALL_CHECKS[1:]`. With each
+  `ALL_CHECKS[k]` replaced by its name, main's file and the branch's differ at those sites and two docstrings only
+  (`r1-coder/equivalence.txt`).
+- **Tests.** Nothing under `abx/tests` changes after the tests commit (f168c5a9). In `t_abx.py` the diff removes 371
+  lines and adds 889 (`r1-coder/tests-diff.txt`); the removed and changed lines need the r1 verifier's ruling.
+  `test_it_check_ids.py` counts reads of `ALL_CHECKS` by constant index, so with none left it counts nothing and
+  passes. A copied call that keeps another check's name leaves its own name unwritten, and `test_it_check_names.py`
+  fails on that (`r1-coder/mutations.txt`, M2).
+- **Undo.** Revert the squash commit. Checks added after it then need their calls changed back to indexes.
+
+## Ruling: the #374 changed lines in stealth-check/t_abx.py (2026-12-25, #374, burn-down loop 6, r1 verifier)
+- **What.** Against tests commit f168c5a9, fix commit bd886d55 removes 371 lines and adds 889 in `t_abx.py`. Nothing
+  under `abx/tests` changes after f168c5a9, the tests commit only adds `test_it_check_names.py`, and the branch has no
+  merge commit (`evidence/issues/374-check-by-name/r1-verifier/tests-diff-summary.txt`, `r1-verifier/tests-diff.txt`).
+  The changed lines are the 282 `check(ALL_CHECKS[<constant>], …)` calls, now `check("<name>", …)`, seven functions
+  whose loops or helper calls computed an index, the launch-failure loop, and one docstring.
+- **Ruling: accepted.** With each `ALL_CHECKS[<constant>]` in main 5aee27ca's file replaced by its name, 184 of the 192
+  top-level statements are identical in AST to the branch's; one differs only in its docstring, and the other seven
+  are the loop, helper and launch-failure sites (`r1-verifier/ast-equiv.txt`). At those sites the 30 names the branch
+  writes equal, in order, the names main's computed indexes read (`r1-verifier/loop-sites.txt`), and no new loop
+  variable shadows another variable of its function (`r1-verifier/shadowing.txt`). Run one after the other on lane A's
+  ports, main and the branch printed the same 331 gating rows in name, order and status, and the same 1954 rows once
+  ref ids are masked: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0` in both
+  (`r1-verifier/main-vs-branch.txt`). With Chrome's launch blocked, both printed the same 312 rows, every name once
+  (`r1-verifier/launch-failure.txt`). `test_it_check_ids.py` is unchanged; with no index reads left it passes on any
+  file, which finding V374-1 in `r1-verifier/verdict.json` covers.
+- **Undo.** Revert the squash commit.
+
+## #374 fix wave: the two name tests count call sites (2026-12-25, #374, burn-down loop 6, rf1 coder)
+- **What.** `abx/tests/test_it_check_ids.py` and `abx/tests/test_it_check_names.py` count the call sites of each
+  `ALL_CHECKS` name in `stealth-check/t_abx.py`. A call site is the first argument of a `check()` call, or an element
+  of a tuple; the loops and helper calls hand their names to `check()` in tuples. The first test fails when a name has
+  two call sites, the second when a name has none. Until now the first counted `ALL_CHECKS[<constant>]` reads, and
+  the second searched every string constant outside the list.
+- **Why.** The r1 verifier found two gaps (V374-1 and V374-2 in
+  `evidence/issues/374-check-by-name/r1-verifier/verdict.json`). With no index reads left, the first test passed on
+  any file, so a second `check()` call for an existing name passed the unit suite. Three names, `back`, `text` and
+  `screenshot`, are also abx command words, so the second test found them in calls such as `abx("back")` after their
+  `check()` call was misspelled or reused for another name. Before the change, all three of the verifier's edits
+  passed the unit tests (`rf1-coder/repro-before.txt`).
+- **Tests.** Both files change after the tests commit (f168c5a9): `test_it_check_ids.py` replaces 4 lines with 7, and
+  `test_it_check_names.py` replaces 4 lines with 5, renaming `test_every_all_checks_name_is_written_outside_the_list`
+  to `test_every_all_checks_name_has_a_call_site` (`rf1-coder/tests-diff.txt`). These changed lines need the next
+  verifier's ruling. On the branch each of the 312 names has one call site (`rf1-coder/call-sites.txt`), the unit
+  suite passes (`rf1-coder/unit.txt`), and seven edits each fail one or both tests: a second call site, a misspelled
+  or reused name in a `check()` call, a copied helper call, a copied loop row, a misspelled loop-row name, and a name
+  changed in `ALL_CHECKS` alone (`rf1-coder/guard-mutations.txt`).
+- **Limit.** Any tuple element counts as a call site, and no list element does. A tuple that held `back`, `text` or
+  `screenshot` as a command word would read as a second call site and fail `test_it_check_ids.py`. A name carried in
+  a list would read as no call site and fail `test_every_all_checks_name_has_a_call_site`. Lists stay out because the
+  leave-guard loop's row holds `["back"]` (`stealth-check/t_abx.py` line 1085).
+- **Undo.** Revert the fix-wave commit.
+
+## Ruling: the #374 fix wave's changed lines in the two name tests (2026-12-25, #374, burn-down loop 6, r2 verifier)
+- **What.** Fix-wave commit 71561819 changes two test files after tests commit f168c5a9: `test_it_check_ids.py` (#17)
+  replaces 4 lines with 7, and `test_it_check_names.py` replaces 4 lines with 5, renaming its second test
+  `test_every_all_checks_name_has_a_call_site`. `t_abx.py` is unchanged since bd886d55, which the r1 verifier ruled,
+  and the branch has no merge commit (`evidence/issues/374-check-by-name/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Both tests now catch what they missed in r1, and main catches the same edits. On the branch,
+  a second `check()` call for an existing name, `check("back")` misspelled, `check("text")` renamed to `back`, and
+  `check("screenshot")` misspelled each fail the unit tests; on main 5aee27ca, a second `check(ALL_CHECKS[4])` call and
+  the `text` call pointed at `back`'s index each fail `test_it_check_ids.py`; both sides pass unchanged
+  (`r2-verifier/guard-mutations.txt`). Each of the 312 names has one call site, 282 in `check()` calls and 30 in
+  tuples (`r2-verifier/call-sites.txt`), and the unit suite passes (`r2-verifier/unit.txt`: `1211 passed`).
+- **Limit.** Any tuple element counts as a call site. A `check()` call removed while its name stays in an unrelated
+  tuple passes both tests (`r2-verifier/guard-mutations.txt`); main has no name test, so the same removal passes
+  there too, and the end-of-run guard (#270) reports the name as not reported.
+- **Undo.** Revert the squash commit.
+
+## #374 Done-when: one name per call site, the drawer's double report left to #481 (2026-12-25, #374, burn-down loop 6, gatekeeper)
+- **What.** #374's Done-when ends "t_abx.py reports every name once", and `INTENT.md` asks for "every `ALL_CHECKS`
+  name exactly once". In the branch run, 311 of the 312 names are reported once and none never. The drawer check
+  reports its one name twice, once for each `--max` cap in its loop (`stealth-check/t_abx.py:4780-4790`), and main
+  5aee27ca's run does the same (`evidence/issues/374-check-by-name/r2-verifier/main-vs-branch.txt`: `more than once
+  [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 2)]` for
+  both runs).
+- **Decision.** The gatekeeper reads the Done-when as the failure the issue describes: no name is read by two call
+  sites or by none, before or after a merge. Each of the 312 names has one call site (`rf1-coder/call-sites.txt`),
+  so the Done-when holds and its proof is not a blocking finding. The drawer's double report needs a check-name
+  change, which `INTENT.md` puts out of scope, so it is filed as #481.
+- **Undo.** Fix #481 on this branch in the next fix wave, with a verifier ruling for the changed test lines.

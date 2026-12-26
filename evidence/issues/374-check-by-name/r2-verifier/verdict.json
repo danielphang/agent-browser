@@ -1,0 +1,47 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 374",
+    "evidence/issues/374-check-by-name/INTENT.md",
+    "evidence/issues/374-check-by-name/REPORT.md",
+    "evidence/issues/374-check-by-name/r1-verifier/verdict.json",
+    "evidence/issues/374-check-by-name/rf1-coder/verdict.json",
+    "git diff 9fdd9dbc HEAD (the rf1 fix wave)",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/test_it_check_names.py",
+    "stealth-check/t_abx.py (check(), record(), fail_unreported(), ALL_CHECKS)",
+    "DECISIONS.md (#374 sections)",
+    "evidence/issues/374-check-by-name/r1-verifier/compare_runs.py",
+    "evidence/issues/374-check-by-name/r1-verifier/merge_git.py"
+  ],
+  "checks": [
+    {"name": "full unit suite at 75048f5c (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the branch at 75048f5c, lane A ports 9335/8771, screen locked, load 10.60: 308 PASS, 0 FAIL, 23 not exercised (all lock-forced), 1623 INFO, exit 0", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "main-vs-branch regression run: this round's branch run against the r1 verifier's run of main 5aee27ca (origin/main has not moved; same lane and ports): 331 gating rows equal in name, order and status, all 1954 rows equal in name and order once ref ids are masked, no FAIL and no never-reported name on either side", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main-vs-branch, the r1 findings' reproductions: a second call site for an existing name and a call pointed at another check's name fail the unit tests on both main 5aee27ca and the branch; both sides pass unchanged", "result": "pass", "evidence": "guard-mutations.txt"},
+    {"name": "issue proof, merge with real git at 75048f5c: branches X and Y each append a name and one check() call; the only conflict is the two appended ALL_CHECKS lines; both calls are unchanged in the merge, each new name has one call site, and the rf1 name tests pass on the merged tree (3 passed)", "result": "pass", "evidence": "merge-git.txt"},
+    {"name": "issue proof, each name reported: in the branch run 311 of 312 ALL_CHECKS names are reported once and none never; the drawer check reports its one name twice, as in main's run", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "fix wave's own claim: each of the 312 ALL_CHECKS names has exactly one call site (282 check() first arguments, 30 tuple elements), counted independently", "result": "pass", "evidence": "call-sites.txt"},
+    {"name": "tests-untouched: since tests commit f168c5a9 the branch changes t_abx.py (bd886d55, ruled by the r1 verifier) and the two name tests (71561819: test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5); no merge commit; the 71561819 lines are ruled accepted in DECISIONS.md ('Ruling: the #374 fix wave's changed lines in the two name tests', r2 verifier)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no new automation tell: abx/abx at HEAD has the same tree as main 5aee27ca (bbcfc96b); the fix wave touches only abx/tests, DECISIONS.md and evidence", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked before the run (screen-state.txt: com.apple.loginwindow); 23 lock-forced NOT-EXERCISED rows in integration-branch.txt; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "V374-R2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/tests/test_it_check_names.py:20-23; abx/tests/test_it_check_ids.py:14-15",
+      "claim": "Any tuple element counts as a call site, so a check() call removed while its name stays in an unrelated tuple passes both name tests. Main has no name test, so the same removal passes main's unit suite too, and the run-time #270 guard reports the name as not reported. Not worse than main. The rf1 coder's C374-4 records the same limit.",
+      "evidence": "guard-mutations.txt: \"probe: check('text') call removed, 'text' left only in an unrelated tuple (silent gap expected): pytest exit 0\"",
+      "reproduced": true,
+      "fix": "None needed; narrowing call sites to tuples that a for-loop or a helper call hands to check() would close it at the cost of a longer walk."
+    }
+  ],
+  "summary": "Both r1 findings are fixed at 75048f5c. V374-1: a second check() call for an existing name now fails test_it_check_ids.py, as the same edit fails main's. V374-2: check(\"back\") and check(\"screenshot\") misspelled, and check(\"text\") renamed to back, each fail the name tests (guard-mutations.txt). Each of the 312 names has one call site (call-sites.txt). The fix wave's changed test lines are ruled accepted in DECISIONS.md. The unit suite passed (1211), and the branch integration run printed 308 PASS, 0 FAIL, 23 lock-forced not exercised; its 331 gating rows equal main 5aee27ca's run in name, order and status. The real-git merge proof still holds with the new tests. One nit: a name left only in an unrelated tuple counts as a call site, which main does not catch either. Focus checks not exercised (screen locked)."
+}

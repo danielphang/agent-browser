@@ -1,0 +1,39 @@
+# R374-1 re-check against the live PR #480 body (pr-body-live.txt, fetched 2026-12-26T07:22:54Z)
+$ grep -n "C374-3\|await the next ruling\|awaits" pr-body-live.txt
+exit 1 (1 = no match)
+
+$ grep -n -A4 "^## Blast Radius" pr-body-live.txt
+25:## Blast Radius
+26-Ten open issue PRs add `check(ALL_CHECKS[N], …)` lines. Each must turn its own new calls into names on its head,
+27-then merge main; on the #72 branch `t_abx.py` then conflicted only at the end of `ALL_CHECKS`. Verifier rulings in
+28-`DECISIONS.md` accept both test changes: the `t_abx.py` changes (r1) and the fix wave's name-test edits (r2).
+29-
+
+# body line count (excluding the head= line this file adds at line 1)
+41 newlines in this file: the body plus the empty line gh -q adds after a body that ends in a newline; exact count below
+# headings in order
+4:## Why
+9:## What changed
+18:## Scope
+21:## Tradeoffs
+25:## Blast Radius
+30:## Verification
+
+# DECISIONS.md rulings the body cites
+5282:## Ruling: the #374 changed lines in stealth-check/t_abx.py (2026-12-25, #374, burn-down loop 6, r1 verifier)
+5325:## Ruling: the #374 fix wave's changed lines in the two name tests (2026-12-25, #374, burn-down loop 6, r2 verifier)
+$ sed -n 5325p;5331p DECISIONS.md
+## Ruling: the #374 fix wave's changed lines in the two name tests (2026-12-25, #374, burn-down loop 6, r2 verifier)
+  a second `check()` call for an existing name, `check("back")` misspelled, `check("text")` renamed to `back`, and
+
+# REPORT.md: any line that still presents C374-3 as open
+174:(finding C374-3, `rf1-coder/tests-diff.txt`).
+206:  (blocking finding C374-3), and the r2 verifier had already ruled them accepted.
+216:$ grep -n "C374-3\|await the next ruling" pr-body-after.txt
+279:gate: `{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": ["tests-untouched: this wave changes abx/tests only (test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5 with the second test renamed test_every_all_checks_name_has_a_call_site); t_abx.py is unchanged since 9fdd9dbc. The changed lines are not yet ruled in DECISIONS.md (finding C374-3)"], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+284:| tests-untouched: this wave changes abx/tests only (test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5 with the second test renamed test_every_all_checks_name_has_a_call_site); t_abx.py is unchanged since 9fdd9dbc. The changed lines are not yet ruled in DECISIONS.md (finding C374-3) | fail | `rf1-coder/tests-diff.txt` |
+288:- **C374-3** (blocking) Changed test lines awaiting the verifier's ruling (Severity e). Both tests now count the call sites of each ALL_CHECKS name (check()'s first argument, or a tuple element): the #17 test fails on two, the #374 name test on none. With these edits, a second call site, a misspelled or reused name (back and text included), a copied helper call or loop row, a misspelled loop-row name and a name changed in ALL_CHECKS alone each fail; before them, the r1 verifier's three edits passed (repro-before.txt). Each of the 312 names has one call site (call-sites.txt). — tests-diff.txt; repro-before.txt; guard-mutations.txt; call-sites.txt; unit.txt
+322:- **R374-1** (should-fix) The PR body still says the fix wave's name-test edits 'await the next ruling (blocking finding C374-3)'. The r2 verifier ruled them accepted (DECISIONS.md:5325 'Ruling: the #374 fix wave's changed lines in the two name tests'), and REPORT.md already says so. A gatekeeper or user reading the PR sees an open blocking finding that is closed. — pr-body.txt line 24: "accepted the `t_abx.py` changes; the fix wave's name-test edits await the next ruling (blocking finding C374-3)." (head cf371bcb); DECISIONS.md:5325
+exit 0
+body lines (str.splitlines): 40
+last line: 'https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU'

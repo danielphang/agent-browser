@@ -1,0 +1,60 @@
+$ uv run --project abx python evidence/issues/374-check-by-name/r1-coder/merge_proof.py stealth-check/t_abx.py abx/tests name   (branch bd886d55 t_abx.py and unit tests)
+branch x adds: ['    "merge proof: X",', '    check("merge proof: X", True, "", "#374 merge proof")']
+branch y adds: ['    "merge proof: Y",', '    check("merge proof: Y", True, "", "#374 merge proof")']
+merge of y into x: CONFLICT ['@@@ -832,7 -832,7 +832,11 @@@ ALL_CHECKS = ']
+        "(#347 V347-1)",
+  ++<<<<<<< HEAD
+   +    "merge proof: X",
+  ++=======
+  +     "merge proof: Y",
+  ++>>>>>>> y
+    ]
+resolved with git merge-file --union (both sides' lines kept)
+lines of branch x that the merge removed or changed: []
+lines of branch y that the merge removed or changed: []
+merged ALL_CHECKS ends with ['merge proof: X', 'merge proof: Y'] (indexes 312, 313)
+merged line 5172: check('merge proof: X', ...) reports 'merge proof: X'
+merged line 5182: check('merge proof: Y', ...) reports 'merge proof: Y'
+reports per new name: [('merge proof: X', 1), ('merge proof: Y', 1)]
+unit tests on the merged file (test_it_check_names.py, test_it_check_ids.py): exit 0
+  3 passed in 0.15s
+exit=0
+
+$ uv run --project abx python evidence/issues/374-check-by-name/r1-coder/merge_proof.py $SCRATCH/t_abx_main.py abx/tests index   (main 5aee27ca t_abx.py, same unit tests)
+branch x adds: ['    "merge proof: X",', '    check(ALL_CHECKS[312], True, "", "#374 merge proof")']
+branch y adds: ['    "merge proof: Y",', '    check(ALL_CHECKS[312], True, "", "#374 merge proof")']
+merge of y into x: CONFLICT ['@@@ -829,7 -829,7 +829,11 @@@ ALL_CHECKS = ']
+        "(#347 V347-1)",
+  ++<<<<<<< HEAD
+   +    "merge proof: X",
+  ++=======
+  +     "merge proof: Y",
+  ++>>>>>>> y
+    ]
+resolved with git merge-file --union (both sides' lines kept)
+lines of branch x that the merge removed or changed: []
+lines of branch y that the merge removed or changed: []
+merged ALL_CHECKS ends with ['merge proof: X', 'merge proof: Y'] (indexes 312, 313)
+merged line 4654: check(ALL_CHECKS[312], ...) reports 'merge proof: X'
+merged line 4664: check(ALL_CHECKS[312], ...) reports 'merge proof: X'
+reports per new name: [('merge proof: X', 2), ('merge proof: Y', 0)]
+unit tests on the merged file (test_it_check_names.py, test_it_check_ids.py): exit 1
+  =================================== FAILURES ===================================
+  E       assert {312: 2} == {}
+  E         
+  E         Left contains 1 more item:
+  E         {312: 2}
+  E         Use -v to get more diff
+  E       assert [280, 287, 29...968, 994, ...] == []
+  E         
+  E         Left contains 299 more items, first extra item: 280
+  E         Use -v to get more diff
+  E       AssertionError: assert ['launch: abx...e click', ...] == []
+  E         
+  E         Left contains 311 more items, first extra item: 'launch: abx open launches Chrome and loads the probe page'
+  E         Use -v to get more diff
+  =========================== short test summary info ============================
+  FAILED abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+  FAILED abx/tests/test_it_check_names.py::test_nothing_reads_all_checks_by_position
+  FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_is_written_outside_the_list
+exit=0

@@ -1,0 +1,22 @@
+== branch: bd886d55; PATH=<shim dir>:$PATH, where the shim `open` exits 1, so abx cannot launch Chrome
+$ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=$TMPDIR/abx-it-374-lf-branch uv run --project abx python stealth-check/t_abx.py --out <scratch>/lf-branch
+exit=1
+315
+== main: 5aee27ca; PATH=<shim dir>:$PATH, where the shim `open` exits 1, so abx cannot launch Chrome
+$ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=$TMPDIR/abx-it-374-lf-main uv run --project abx python stealth-check/t_abx.py --out <scratch>/lf-main
+exit=1
+320
+
+$ compare the two runs' results.json (rows [status, name, detail, design])
+main rows 312, branch rows 312; statuses main {'FAIL': 308, 'NOT-EXERCISED': 4}, branch {'FAIL': 308, 'NOT-EXERCISED': 4}
+identical rows, in order: False; rows that differ: [0]
+identical rows once each run's own folder in a detail reads <run dir>: True
+branch: ALL_CHECKS names reported once 312 of 312; never []; twice or more []
+branch first row: ['FAIL', 'launch: abx open launches Chrome and loads the probe page']; then 311 rows 'not run: abx did not start/launch'
+exit=0
+
+branch run, last lines:
+FAIL drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and the page shows `Dropped on: shelf-b`, 3 of
+FAIL drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with `error: drag: the drop target <ref> is not clickable (
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-374-lf-branch/run-20261225-204242
+SUMMARY: 0 PASS, 308 FAIL, 4 not exercised, 0 INFO; exit 1

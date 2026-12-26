@@ -1,0 +1,32 @@
+$ cd abx && uv run pytest -q tests/test_it_check_names.py  (at 5aee27ca + the new test file)
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_nothing_reads_all_checks_by_position ___________________
+
+    def test_nothing_reads_all_checks_by_position():
+        reads = [n.lineno for n in ast.walk(TREE)
+                 if isinstance(n, ast.Subscript) and getattr(n.value, "id", None) == "ALL_CHECKS"]
+>       assert reads == []
+E       assert [280, 287, 29...966, 992, ...] == []
+E         
+E         Left contains 297 more items, first extra item: 280
+E         Use -v to get more diff
+
+tests/test_it_check_names.py:16: AssertionError
+____________ test_every_all_checks_name_is_written_outside_the_list ____________
+
+    def test_every_all_checks_name_is_written_outside_the_list():
+        outside = {n.value for n in ast.walk(TREE) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                   and not NAMES.lineno <= n.lineno <= NAMES.end_lineno}
+>       assert [e.value for e in NAMES.elts if e.value not in outside] == []
+E       AssertionError: assert ['launch: abx...e click', ...] == []
+E         
+E         Left contains 309 more items, first extra item: 'launch: abx open launches Chrome and loads the probe page'
+E         Use -v to get more diff
+
+tests/test_it_check_names.py:22: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_check_names.py::test_nothing_reads_all_checks_by_position
+FAILED tests/test_it_check_names.py::test_every_all_checks_name_is_written_outside_the_list
+2 failed in 0.08s
+exit=1

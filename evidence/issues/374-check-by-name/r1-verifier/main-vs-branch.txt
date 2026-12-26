@@ -1,0 +1,21 @@
+$ python3 evidence/issues/374-check-by-name/r1-verifier/compare_runs.py evidence/issues/374-check-by-name/r1-verifier/integration-main/results.json evidence/issues/374-check-by-name/r1-verifier/integration-branch/results.json stealth-check/t_abx.py
+  main run: 5aee27ca, started 2026-12-25 21:31:04, exit=0 ended 2026-12-25 22:15:04
+  branch run: fa2ba808 (code as bd886d55), started 2026-12-25 20:47:23, exit=0 ended 2026-12-25 21:31:02
+  screen: main bundleID="com.apple.loginwindow", branch bundleID="com.apple.loginwindow"; loadavg main { 7.86 6.67 6.29 }, branch { 7.72 8.17 7.61 }
+main: {'PASS': 308, 'NOT-EXERCISED': 23, 'INFO': 1623}
+branch: {'PASS': 308, 'NOT-EXERCISED': 23, 'INFO': 1623}
+gating rows: main 331, branch 331
+gating rows equal in name, order and status: True
+gating names in the same order: True
+gating rows whose status differs: []
+all rows (INFO included) equal in name and order: False
+  names only or more often in main: [('B6 focus/blur during `abx click e8`', 2), ('B6 focus/blur during `abx click e11`', 1), ('B6 focus/blur during `abx click e150`', 1), ('B6 focus/blur during `abx click e153`', 1), ('B6 focus/blur during `abx click e161`', 1), ('B6 focus/blur during `abx click e157`', 1), ('B6 focus/blur during `abx click e173`', 1), ('B6 focus/blur during `abx click e186`', 1), ('B6 focus/blur during `abx click e180`', 1), ('B6 focus/blur during `abx type e191 hello`', 1)]
+  names only or more often in branch: [('B6 focus/blur during `abx click e58`', 2), ('B6 focus/blur during `abx click e9`', 2), ('B6 focus/blur during `abx click e2`', 1), ('B6 focus/blur during `abx click e151`', 1), ('B6 focus/blur during `abx click e154`', 1), ('B6 focus/blur during `abx click e163`', 1), ('B6 focus/blur during `abx click e158`', 1), ('B6 focus/blur during `abx click e174`', 1), ('B6 focus/blur during `abx click e187`', 1), ('B6 focus/blur during `abx click e181`', 1)]
+main: ALL_CHECKS names 312; reported once 311; never []; more than once [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 2)]
+main: rows with the never-reported detail (#270): []
+main: FAIL rows: []
+branch: ALL_CHECKS names 312; reported once 311; never []; more than once [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 2)]
+branch: rows with the never-reported detail (#270): []
+branch: FAIL rows: []
+all rows equal in name and order once ref ids (e<n> and frame refs f<n>e<n>, which differ run to run) read e<N>: True
+exit=0

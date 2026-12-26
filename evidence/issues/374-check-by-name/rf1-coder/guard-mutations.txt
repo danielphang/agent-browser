@@ -1,0 +1,36 @@
+[excerpt: 27 of 67 lines; full file: issues/374-check-by-name/rf1-coder/guard-mutations.txt in the raw evidence folder, or that name plus .36bebffc4244 (see slim.py); sha256 36bebffc42445fb8cd3f5ec2a215bf3895aeaf483c0cddffac9a205159f94c63]
+$ python3 evidence/issues/374-check-by-name/rf1-coder/guard_mutations.py <git show 5aee27ca:stealth-check/t_abx.py> stealth-check/t_abx.py abx/tests abx <scratch>/mut   (branch at 9fdd9dbc + the rf1 test edits in the working tree)
+main as committed: pytest exit 1
+    E       assert [280, 287, 29...966, 992, ...] == []
+    E         Left contains 297 more items, first extra item: 280
+    E       AssertionError: assert ['launch: abx...e click', ...] == []
+[… 3 lines cut …]
+    2 failed, 1 passed in 0.17s
+[… 7 lines cut …]
+    2 failed, 1 passed in 0.17s
+[… 1 lines cut …]
+    3 passed in 0.17s
+[… 5 lines cut …]
+    1 failed, 2 passed in 0.17s
+[… 4 lines cut …]
+    1 failed, 2 passed in 0.17s
+[… 8 lines cut …]
+    2 failed, 1 passed in 0.17s
+[… 7 lines cut …]
+    1 failed, 2 passed in 0.17s
+[… 5 lines cut …]
+    E         Left contains one more item: 'type: into a read-only field refused, no click, no key, value unchanged (#164)'
+    FAILED abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+    FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+    2 failed, 1 passed in 0.20s
+branch, a typo in a loop row's name ('cut emoji in the page text' -> 'cut emoji in the page txt'): pytest exit 1
+    E       AssertionError: assert ['cut emoji i...click (#163)'] == []
+    E         Left contains one more item: 'cut emoji in the page text: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)'
+    FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+    1 failed, 2 passed in 0.19s
+branch, 'back' renamed in ALL_CHECKS alone (the list entry, not its call): pytest exit 1
+    E       AssertionError: assert ['go back'] == []
+    E         Left contains one more item: 'go back'
+    FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+    1 failed, 2 passed in 0.20s
+exit=0

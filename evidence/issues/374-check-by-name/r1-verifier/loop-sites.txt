@@ -1,0 +1,45 @@
+$ python3 evidence/issues/374-check-by-name/r1-verifier/loop_sites.py <git show 5aee27ca:stealth-check/t_abx.py> stealth-check/t_abx.py  (branch at fa2ba808)
+OK  check_leave_site_stays main indexes [192, 193]
+      [192] 'back: in the agent\'s own window, a "Leave site?" that going back raises is handed to the user (exit 3, no `ok`) and the tab stays on the page (#284)'
+      [193] 'open: in the agent\'s own window, a "Leave site?" that the open raises is handed to the user (exit 3, no `ok`) and the tab stays on the page (#284)'
+OK  check_download main indexes [214, 215]
+      [214] "download: a click on dl.html's link to statement.csv (sent as an attachment) prints ok, `download: statement.csv (completed)` and the url of dl.html, exit 0; the server gets one request and exactly one 26-byte file is saved, in the run's download folder, none in ~/Downloads (#290)"
+      [215] "download: `abx open` of statement.csv prints ok, `download: statement.csv (completed)` and the url of dl.html, exit 0 (main: `navigation failed: net::ERR_ABORTED`, exit 1); the server gets one request and exactly one 26-byte file is saved, in the run's download folder, none in ~/Downloads (#290)"
+OK  check_cut_emoji main indexes [104, 105]
+      [104] 'cut emoji in the page text: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)'
+      [105] 'cut emoji in document.title: open, snapshot, text, click each print ok, exit 0, log one row; one click (#163)'
+OK  check_strip main indexes [137, 138, 139]
+      [137] 'strip: `Dec 8`, past the right edge of a 700 px overflow-x:auto strip inside the viewport, is clicked after abx wheels the strip sideways: the page shows `picked 8` and saw wheel input on x only (#182)'
+      [138] "strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: the page shows `picked 25` and saw wheel input on x only (#182)"
+      [139] "strip: `Dec 3`, by then past the strip's left edge, is clicked after a leftward sideways wheel: the page shows `picked 3` (#182)"
+OK  check_wheel_point main indexes [203, 204]
+      [203] "wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target (skipmain.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-2)"
+      [204] "wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), `Export all` below is clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-3)"
+OK  check_upload main indexes [162, 163, 164, 165]
+      [162] "upload: opacity:0 input over a button, ref 'Upload photo': exit 0, `uploaded: resume.txt` (#8)"
+      [163] 'upload: overlay (Upload photo): trusted click -> input -> change on the overlay input, with the file (#8)'
+      [164] "upload: opacity:0 input over a button, ref 'Photo overlay': exit 0, `uploaded: resume.txt` (#8)"
+      [165] 'upload: overlay (Photo overlay): trusted click -> input -> change on the overlay input, with the file (#8)'
+OK  check_upload main indexes [174, 175]
+      [174] 'upload: a file input in a cross-site iframe is refused before any click, no file (#161)'
+      [175] 'upload: a file input in a same-site frame inside a cross-site iframe is refused before any click, no file (#161)'
+OK  run_checks main indexes [106, 107, 108]
+      [106] 'type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key (#164)'
+      [107] 'type: into a disabled field refused, no click, no key reaches the page (#164)'
+      [108] 'type: into a read-only field refused, no click, no key, value unchanged (#164)'
+OK  run_checks main indexes [110, 111]
+      [110] 'type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164)'
+      [111] 'type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164)'
+OK  run_checks main indexes [112, 113]
+      [112] 'type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1)'
+      [113] 'type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)'
+OK  run_checks main indexes [92, 93, 94]
+      [92] "cover: error names the backdrop's dialog and its close ref (#2)"
+      [93] 'cover: that close ref closes the modal (#2)'
+      [94] 'cover: link clickable once the modal is closed (#2)'
+OK  run_checks main indexes [95, 96, 97]
+      [95] 'cover: aria-modal dialog beside a backdrop named with its close ref (#2)'
+      [96] 'cover: aria-modal close ref closes it (#2)'
+      [97] 'cover: link clickable once the aria-modal dialog is closed (#2)'
+sites: 12; names checked: 30; sites differing: 0
+exit=0

@@ -1,0 +1,41 @@
+Closes #374
+
+## Why
+A merge of main put main's new `ALL_CHECKS` names ahead of a branch's own, so the branch's `check(ALL_CHECKS[i], …)`
+read another check's name. Every such merge renumbered the branch's calls, and each renumbered line was a changed
+test line that needed a verifier ruling. The C13 check of #72 moved five times this way.
+
+## What changed
+- Each `check()` call in `stealth-check/t_abx.py` passes its check's name as text, spelled as in `ALL_CHECKS`.
+  `ALL_CHECKS` stays the list of expected names for the unreported-name guard (#270).
+- A script rewrote the 282 constant-index calls and asserted each reads the same name and arguments. By hand, 11
+  loops and helper calls carry their 30 names, and the launch-failure loop reports the names not yet reported.
+- `abx/tests/test_it_check_names.py` fails on any positional read of `ALL_CHECKS` and on a name with no call site;
+  `abx/tests/test_it_check_ids.py` fails on a name with two. A call site is `check()`'s first argument, or a tuple
+  element that a loop or helper call hands to `check()`.
+
+## Scope
+Test harness only. No check's condition, detail, design tag or order changed, and no abx code changed.
+
+## Tradeoffs
+Each name is now written twice, in `ALL_CHECKS` and at its call site; the name tests fail when the two drift apart.
+A tuple that held `back`, `text` or `screenshot` as a command word would read as a second call site and fail.
+
+## Blast Radius
+Ten open issue PRs add `check(ALL_CHECKS[N], …)` lines. Each must turn its own new calls into names on its head,
+then merge main; on the #72 branch `t_abx.py` then conflicted only at the end of `ALL_CHECKS`. The r1 verifier
+accepted the `t_abx.py` changes; the fix wave's name-test edits await the next ruling (blocking finding C374-3).
+
+## Verification
+- Integration: `308 PASS, 0 FAIL, 23 not exercised` (screen locked), the same gating rows as main's run.
+- Merge proof: two branches each append a name and a call; merged, no line of either changes and each name is
+  reported once. With main's convention the same merge reports one name twice and the other never.
+- Unit suite `1211 passed`. A second call site, a misspelled `back` call and a copied loop row or helper call each
+  fail the name tests; before the fix wave the first two passed.
+
+Evidence, checks table and decisions made without you: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/374-check-by-name/evidence/issues/374-check-by-name/REPORT.md)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+

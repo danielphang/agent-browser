@@ -1,0 +1,20 @@
+$ (cd /Users/dphang/dev/agent-browser-wt/issue-374) PATH=<scratch>/shim:$PATH ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratch>/abx-it-374lf uv run --project abx python stealth-check/t_abx.py --out <scratch>/lf-branch   (shim: open exits 1)
+FAIL drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with `error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` (#347 V347-1) — not run: abx did not start/launch
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-374lf/run-20261225-221534
+SUMMARY: 0 PASS, 308 FAIL, 4 not exercised, 0 INFO; exit 1
+exit=1
+
+$ (cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-5aee27ca) PATH=<scratch>/shim:$PATH ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratch>/abx-it-374lf uv run --project abx python stealth-check/t_abx.py --out <scratch>/lf-main   (shim: open exits 1)
+FAIL drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with `error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` (#347 V347-1) — not run: abx did not start/launch
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-374lf/run-20261225-221536
+SUMMARY: 0 PASS, 308 FAIL, 4 not exercised, 0 INFO; exit 1
+exit=1
+
+$ compare <scratch>/lf-main/results.json with <scratch>/lf-branch/results.json, rows (status, name, detail, design), each run's own folder in a detail masked
+rows main 312, branch 312; statuses main {'FAIL': 308, 'NOT-EXERCISED': 4}, branch {'FAIL': 308, 'NOT-EXERCISED': 4}
+identical rows in order, run folder masked: True
+branch: ALL_CHECKS names reported once 312 of 312; never []; twice or more []
+branch row 0: ['FAIL', 'launch: abx open launches Chrome and loads the probe page']; rows 1..: Counter({'not run: abx did not start/launch': 307, 'screen locked (frontmost=loginwindow); not run: abx did not start/launch': 4})
+exit=0

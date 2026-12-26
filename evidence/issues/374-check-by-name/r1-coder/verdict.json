@@ -1,0 +1,99 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py and scripts/slim.py (usage)",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 374 (no comments); the open PR list and each open branch's t_abx.py diff against main",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/refactoring.md, docs/harness/claude-code.md, architect/SKILL.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "stealth-check/t_abx.py (header, check, record, fail_unreported, ALL_CHECKS, every ALL_CHECKS read), abx/tests/test_it_check_ids.py, abx/tests/test_it_coverage.py",
+    "README.md (integration section), DECISIONS.md (index renumbering entries and recent entries), evidence/issues/149-wait-popup-flake (verdict and REPORT format, MANIFEST.tsv)"
+  ],
+  "checks": [
+    {
+      "name": "red: on the tests commit f168c5a9 both new tests fail, with 297 positional reads of ALL_CHECKS and 309 names written nowhere outside the list",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite at bd886d55: 1211 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at bd886d55, ports 9335/8771, screen locked: 308 PASS, 0 FAIL, 23 not exercised (lock-forced), 1623 INFO, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: the branch run's 331 gating rows equal, in name, order and status, those of main's code run by the #149 rvf1 verifier at b5b6ec71 (stealth-check/ and abx/abx/ equal main 5aee27ca)",
+      "result": "pass",
+      "evidence": "compare-results.txt"
+    },
+    {
+      "name": "issue proof, each name reported: in the branch run 311 of 312 ALL_CHECKS names are reported once and none never; the drawer check reports its one name twice by design (a loop over --max 12000 and 4000), as main's run does",
+      "result": "pass",
+      "evidence": "compare-results.txt"
+    },
+    {
+      "name": "issue proof, merge: branches X and Y each append a name and one check() call; merged with both sides of the ALL_CHECKS conflict kept, no line of either branch changes, each new name is reported by one call, and the name tests pass. With main's convention the same merge reports X twice and Y never, and test_it_check_ids fails",
+      "result": "pass",
+      "evidence": "merge-proof.txt"
+    },
+    {
+      "name": "equivalence: main's t_abx.py with each ALL_CHECKS[k] replaced by its name differs from the branch only at the 11 hand-edited sites, the launch-failure loop and two docstrings (-32 +33 unparsed lines); codemod.py asserted that all 308 check() calls read the same name with the same other arguments",
+      "result": "pass",
+      "evidence": "equivalence.txt"
+    },
+    {
+      "name": "static names: each of the 312 ALL_CHECKS names is written exactly once outside the list, and the 30 names the loops and helper calls carry equal main's indexes for those sites, in order",
+      "result": "pass",
+      "evidence": "static-names.txt"
+    },
+    {
+      "name": "mutations: a positional read put back, a copied call that keeps another check's name, and a name changed in ALL_CHECKS alone each fail test_it_check_names.py; the branch passes",
+      "result": "pass",
+      "evidence": "mutations.txt"
+    },
+    {
+      "name": "launch-failure loop (hand-edited): with Chrome's launch blocked by an `open` shim, branch and main each print the launch FAIL and 311 `not run` rows, every ALL_CHECKS name once; the rows are equal once each run's own folder is masked",
+      "result": "pass",
+      "evidence": "launch-failure.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff f168c5a9 -- abx/tests stealth-check/t_abx.py` leaves abx/tests unchanged and removes 371 and adds 889 lines in t_abx.py; not yet ruled in DECISIONS.md (finding C374-1)",
+      "result": "fail",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow before the run); 23 NOT-EXERCISED lines in integration.txt; the diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C374-1",
+      "severity": "blocking",
+      "lens": "test-change rule",
+      "location": "stealth-check/t_abx.py: the 282 converted check() calls, 11 hand-edited loops and helper calls, the launch-failure loop, two docstrings",
+      "claim": "Changed test lines awaiting the verifier's ruling (Severity e). The change is the test harness itself: 371 removed and 889 added lines in t_abx.py. The equivalence, static-name and main-vs-branch checks show each call reads the same name with the same other arguments as on main.",
+      "evidence": "tests-diff.txt; equivalence.txt; static-names.txt; compare-results.txt",
+      "reproduced": true,
+      "fix": "The r1 verifier rules the t_abx.py change in DECISIONS.md."
+    },
+    {
+      "id": "C374-2",
+      "severity": "nit",
+      "lens": "tests",
+      "location": "abx/tests/test_it_check_ids.py",
+      "claim": "It counts reads of ALL_CHECKS by constant index; with none left it counts nothing and passes. A copied call that keeps another check's name now leaves a name unwritten, which test_it_check_names.py catches (mutations.txt, M2). Removing the old test is a changed test line, so the coder left it.",
+      "evidence": "mutations.txt; static-names.txt",
+      "reproduced": true,
+      "fix": "The verifier may rule its removal."
+    }
+  ],
+  "summary": "Each check() call in stealth-check/t_abx.py passes its check's name as text, and nothing reads ALL_CHECKS by position; ALL_CHECKS stays the list of expected names for the unreported-name guard. codemod.py converted 282 calls and asserted that every call reads the same name with the same other arguments; 11 loops and helper calls and the launch-failure loop were edited by hand. New test_it_check_names.py: red on the tests commit, green on the branch, and it fails on each of three mutations. A merge simulation shows two branches that each append a name and a call merging with no change to either's lines and each name reported once (main's convention: one name twice, one never). Full integration run: 308 PASS, 0 FAIL, 23 lock-forced not exercised, gating rows equal main's run. One blocking item: the changed t_abx.py lines need the verifier's ruling (C374-1)."
+}

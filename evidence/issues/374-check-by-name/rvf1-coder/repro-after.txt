@@ -1,0 +1,26 @@
+# R374-1: PR #480 body, ## Blast Radius, before and after this wave (gh pr view 480 --json body --jq .body)
+$ grep -n "C374-3\|await the next ruling" pr-body-before.txt
+27:accepted the `t_abx.py` changes; the fix wave's name-test edits await the next ruling (blocking finding C374-3).
+exit 0
+$ grep -n "C374-3\|await the next ruling" pr-body-after.txt
+exit 1 (1 = no match)
+$ diff pr-body-before.txt pr-body-after.txt
+26,27c26,27
+< then merge main; on the #72 branch `t_abx.py` then conflicted only at the end of `ALL_CHECKS`. The r1 verifier
+< accepted the `t_abx.py` changes; the fix wave's name-test edits await the next ruling (blocking finding C374-3).
+---
+> then merge main; on the #72 branch `t_abx.py` then conflicted only at the end of `ALL_CHECKS`. Verifier rulings in
+> `DECISIONS.md` accept both test changes: the `t_abx.py` changes (r1) and the fix wave's name-test edits (r2).
+exit 1
+$ grep -n "Ruling: the #374" ../../../../DECISIONS.md
+5282:## Ruling: the #374 changed lines in stealth-check/t_abx.py (2026-12-25, #374, burn-down loop 6, r1 verifier)
+5325:## Ruling: the #374 fix wave's changed lines in the two name tests (2026-12-25, #374, burn-down loop 6, r2 verifier)
+$ python3: lines in the PR body with trailing newlines stripped (jq adds one; PR body limit: 40 lines)
+40
+$ grep '^## ' pr-body-after.txt  (headings, in order)
+## Why
+## What changed
+## Scope
+## Tradeoffs
+## Blast Radius
+## Verification

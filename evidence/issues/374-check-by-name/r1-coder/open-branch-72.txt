@@ -1,0 +1,34 @@
+# An open branch after this change: #72's branch (origin/issue/72-probe-key-location 330d30a8) in a scratch clone
+$ convert the branch's own call by hand: check(ALL_CHECKS[222], ...) -> check("probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)", ...)
+ stealth-check/t_abx.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+$ git merge origin/issue/374-check-by-name   (bd886d55: main 5aee27ca + this change)
+CONFLICT (content): Merge conflict in DECISIONS.md
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+Automatic merge failed; fix conflicts and then commit the result.
+conflicted files: DECISIONS.md stealth-check/t_abx.py 
+combined-diff hunks in t_abx.py (conflicted or auto-merged):
+@@@ -597,7 -619,219 +619,223 @@@ ALL_CHECKS = 
+@@@ -2259,11 -4457,8 +4461,11 @@@ def run_checks()
+@@@ -2838,22 -5150,19 +5157,26 @@@
+++<<<<<<< HEAD
+ +    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+++=======
++     "tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints three "
++     "lines, tabs.html first and each tab under the tab that opened it, tabs3.html marked (current); after one `back` "
++     "(it closes tabs3.html) it prints two, tabs2.html marked (current) (#350)",
++     "tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in neither "
++     "(#350)",
++     "tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx tabs` (#350)",
++     "tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)",
++     "slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with "
++     "a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)",
+conflict regions in t_abx.py: 1 at 622:<<<<<<< HEAD 838:>>>>>>> origin/issue/374-check-by-name 
+$ git merge-file --union (keep both sides' ALL_CHECKS lines), then the unit tests that read t_abx.py, on the merged file
+...                                                                      [100%]
+3 passed in 0.14s
+ALL_CHECKS: 313 names, 313 distinct
+written once outside the list: 313
+written 0 times: []
+written 2+ times: []
+5174:    check("probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",

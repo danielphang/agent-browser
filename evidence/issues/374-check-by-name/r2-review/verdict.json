@@ -1,0 +1,55 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 374; gh pr view 480 (live body, head e1b69ead)",
+    "git diff origin/main...HEAD (5aee27ca...e1b69ead) outside evidence/: stealth-check/t_abx.py, abx/tests/test_it_check_ids.py, abx/tests/test_it_check_names.py, DECISIONS.md",
+    "stealth-check/t_abx.py: check(), record(), fail_unreported(), ALL_CHECKS, the launch-failure loop (4330-4340), covered() and its two calls (4925-4964), the drawer loop (4779-4790), the hand-edited loop hunks",
+    "abx/tests/test_it_status.py:88-105; README.md:148-160",
+    "evidence/issues/374-check-by-name/REPORT.md",
+    "evidence/issues/374-check-by-name/r1-review/verdict.json",
+    "evidence/issues/374-check-by-name/rvf1-verifier/verdict.json",
+    "evidence/issues/374-check-by-name/r2-verifier/merge-git.txt",
+    "evidence/issues/374-check-by-name/r2-verifier/main-vs-branch.txt",
+    "evidence/issues/374-check-by-name/r1-coder/verdict.json, r1-verifier/verdict.json (drawer double report)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at e1b69ead (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "no line of t_abx.py at e1b69ead reads ALL_CHECKS by subscript; its 312 names are distinct; every non-list constant name passed to check() was already a literal on main (8 INFO calls with gating=False, and one gating name at t_abx.py:4315/4319)",
+      "result": "pass",
+      "evidence": "call-names.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_it_check_names.py:19-23; PR #480 body, ## Tradeoffs",
+      "claim": "A new gating check() call whose name is never appended to ALL_CHECKS passes both name tests. The name tests check one direction only: each ALL_CHECKS name needs a call site, but a call-site name need not be in ALL_CHECKS. On main the same omission is loud, since check(ALL_CHECKS[312], ...) raises IndexError when the list has 312 names. On the branch the check runs and reports, but the #270 end-of-run guard never covers it, so if its call later stops running the run still exits 0. The PR body's Tradeoffs line 'the name tests fail when the two drift apart' holds for a renamed or removed call, not for a call added without its list entry.",
+      "evidence": "unlisted-call.txt: 'Edit: a new gating check() call whose name is NOT appended to ALL_CHECKS' -> '3 passed in 0.18s' / 'pytest exit=0'; main's convention: 'check(ALL_CHECKS[312], ...) -> IndexError: list index out of range'. call-names.txt lists the one gating name already outside the list on main: 'focus: frontmost app restored after new-tab click' (t_abx.py:4315, 4319).",
+      "reproduced": true,
+      "fix": "Add a test to test_it_check_names.py (added lines only, so no ruling): every constant first argument of a check() call without gating=False is in ALL_CHECKS, except 'focus: frontmost app restored after new-tab click', which main already leaves out of the list. That name keeps its exemption because it has two check() calls (t_abx.py:4315 in a loop over new-tab clicks, 4319 when there are none), so listing it would fail test_it_check_ids.py. Then correct the Tradeoffs line, or say there that only the list-to-call direction is tested."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/374-check-by-name/REPORT.md:224-335 (## Gates)",
+      "claim": "The Gates tables stop at rvf1-coder. The rvf1-verifier verdict committed in e1b69ead is not in REPORT.md, so a reader on GitHub does not see the last verifier round.",
+      "evidence": "REPORT.md headings: last is '### rvf1-coder — coder round 1' (line 328); evidence/issues/374-check-by-name/rvf1-verifier/verdict.json exists at e1b69ead.",
+      "reproduced": true,
+      "fix": "Rerun report.py on the evidence folder after this round."
+    }
+  ],
+  "summary": "The diff does what #374 asks, and the evidence proves the Done-when: with real git, two branches that each append a name and one check() call merge with both calls unchanged, each new name has one call site, and the name tests pass on the merged tree (r2-verifier/merge-git.txt). Main's convention on the same merge reports X twice and Y never. Main and the branch print the same 331 gating rows (r2-verifier/main-vs-branch.txt). No line of t_abx.py reads ALL_CHECKS by position, and abx/abx is unchanged, so there is no new CDP method or tell. Both test changes are ruled in DECISIONS.md. Unit suite at e1b69ead: 1211 passed. One should-fix (R2-1): the name tests check only that each list name has a call site. A new gating check() whose name is never added to ALL_CHECKS passes them, and #270's guard never covers it. On main the same omission raises IndexError. Nit R2-2: REPORT.md's Gates tables omit the rvf1 verifier round. The r1 nits R374-2 (the unreported set built twice) and R374-3 (the call-site rule written in two tests) are still open, and they stay nits. Main has the same problem: the drawer check reports its one name twice per run (t_abx.py:4779-4790)."
+}

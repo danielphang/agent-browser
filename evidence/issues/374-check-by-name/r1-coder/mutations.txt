@@ -1,0 +1,25 @@
+$ uv run --project abx python evidence/issues/374-check-by-name/r1-coder/mutations.py stealth-check/t_abx.py abx/tests/test_it_check_names.py abx   (at bd886d55)
+none (the branch as committed): pytest exit 0
+  2 passed in 0.08s
+M1 positional read: pytest exit 1
+  E       assert [4638] == []
+  E         
+  E         Left contains one more item: 4638
+  E         Use -v to get more diff
+  FAILED abx/tests/test_it_check_names.py::test_nothing_reads_all_checks_by_position
+  1 failed, 1 passed in 0.08s
+M2 copied call keeps another name: pytest exit 1
+  E       AssertionError: assert ['type --clea...es the field'] == []
+  E         
+  E         Left contains one more item: 'type --clear empties the field'
+  E         Use -v to get more diff
+  FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_is_written_outside_the_list
+  1 failed, 1 passed in 0.08s
+M3 renamed in ALL_CHECKS only: pytest exit 1
+  E       AssertionError: assert ['type --clea...ties a field'] == []
+  E         
+  E         Left contains one more item: 'type --clear empties a field'
+  E         Use -v to get more diff
+  FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_is_written_outside_the_list
+  1 failed, 1 passed in 0.08s
+exit=0
