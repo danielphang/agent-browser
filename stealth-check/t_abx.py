@@ -2851,7 +2851,8 @@ def run_checks():
     every = [k for l in PG for k in l["x"]["keys"]]
     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
-    check(ALL_CHECKS[222], {k for _, k, _ in seen} == mod_names and not bad_loc,
+    check("probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+          {k for _, k, _ in seen} == mod_names and not bad_loc,
           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
 
     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
