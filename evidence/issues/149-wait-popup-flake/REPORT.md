@@ -114,6 +114,8 @@ Runs before the review fix (r1), while the branch's exception covered the probe 
   exercised, 1623 INFO; exit 0`, and all 23 NOT-EXERCISED lines say `screen locked`.
 - The gatekeeper fixed the should-fix R2-149-1 (two PR body sentences went stale after the rvf1 verifier's full run
   and ruling) by rewriting the PR body. No code changed.
+- `git merge origin/main` was already up to date (53cfd545). The full unit suite then passed: `1209 passed in
+  58.33s`, exit 0 (`rebased-tests.txt`).
 - Deferred: none.
 
 ## Nits
