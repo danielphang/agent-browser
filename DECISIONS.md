@@ -5348,3 +5348,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   body, and the name at the check's `check()` call (`rf1-coder/tests-diff.txt`). They need the next verifier's
   ruling. Against main the branch still only adds test lines.
 - **Undo.** Revert efa4b8fe.
+
+## Ruling: the #475 fix wave's changed lines in stealth-check/t_abx.py (2026-12-26, #475, burn-down loop 6, r2 verifier)
+- **What.** The fix commit efa4b8fe adds 9 lines to `stealth-check/t_abx.py` and removes 8, all in the #372 settle
+  check that the tests commit c2cbe625 added: its `ALL_CHECKS` entry and the name at its `check()` call (2 lines
+  each), the first line of `moved()`'s docstring, and `moved()`'s body, which takes the starting counts from the load's
+  last probe line before the last key instead of its first line after it. No `abx/tests` line changes, the branch has
+  no merge commit, and against main 8cd9cdc3 the branch removes no test line
+  (`evidence/issues/475-seven-missing-tests/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The probe's `mmEv`, `wheels` and `scrolls` only count up within a page load
+  (`stealth-check/www/probe.js` lines 27, 75 and 77), and the new starting line is posted no later than the old one.
+  So the check fails wherever the old one failed, and it also fails on input sent before the old starting line was
+  posted. Replayed on the recorded logs of 13 integration runs (39 settle runs), the starting line holds the same counts
+  as the first and last lines after the last key in all 39. The check passes on all 13 runs, and 3 mousemoves added
+  from the first line after the last key fail it in all 39 variants. The check before the fix (8ade3407) passes all
+  39 (`r2-verifier/replay-r2-summary.txt`). The name at the `check()` call is `ALL_CHECKS[313]`, the only #372 entry
+  (`r2-verifier/check-name.txt`).
+- **Undo.** Revert efa4b8fe.

@@ -1,0 +1,70 @@
+{
+  "stage": "issue-475-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 475 --json title,body,comments",
+    "evidence/issues/475-seven-missing-tests/INTENT.md",
+    "evidence/issues/475-seven-missing-tests/REPORT.md",
+    "evidence/issues/475-seven-missing-tests/r1-verifier/verdict.json",
+    "evidence/issues/475-seven-missing-tests/rf1-coder/verdict.json, replay_rf1.py, repro-fixed.txt (full file)",
+    "evidence/issues/475-seven-missing-tests/r1-verifier/mutants_v.py",
+    "git show efa4b8fe (the fix wave's code diff) and git show 0505b613 -- DECISIONS.md",
+    "stealth-check/t_abx.py (lines, in_window, keys_in, clicks_in, check_type_settle, ALL_CHECKS)",
+    "stealth-check/www/probe.js (X counters, post, kick, the 1 s interval)",
+    "DECISIONS.md (the #456 r2 ruling as the format, the #475 rf1 coder entry)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch HEAD 0505b613, uv run pytest -q -n 12: 1227 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, unit: main 8cd9cdc3 (git archive into a scratch folder) gives 1221 passed, exit 0; the branch adds six test cases and changes no abx code",
+      "result": "pass",
+      "evidence": "unit-main.txt"
+    },
+    {
+      "name": "main-vs-branch regression, harness: nav_headers_checks() and check_type_settle() replayed with main's t_abx.py and the branch's on the recorded logs of 13 integration runs: the 8 checks main records get the same status from the branch in all 13 (`differing none`), and the branch's two new checks PASS in all 13",
+      "result": "pass",
+      "evidence": "replay-r2-summary.txt"
+    },
+    {
+      "name": "V475-1 re-check (issue proof for #372): in all 39 settle runs of the 13 recorded runs the fixed check's starting line (last line before the last key, posted 18-1082 ms before it and 894-1883 ms after type's click) holds the same mousemove, wheel and scroll counts as the first and last lines after the last key; 3 mousemoves added from the first line after the last key (4-222 ms after it) FAIL the check at HEAD in all 39 variants and PASS it with the pre-fix harness 8ade3407 in all 39",
+      "result": "pass",
+      "evidence": "replay-r2-summary.txt"
+    },
+    {
+      "name": "V475-2 re-check: the #372 name at its check() call is ALL_CHECKS[313], the only #372 entry, and now says `by the end of `type` (+300 ms)`",
+      "result": "pass",
+      "evidence": "check-name.txt"
+    },
+    {
+      "name": "issue proof, the two t_abx.py checks, coder's replay rerun by the verifier at HEAD on 6 recorded runs: both PASS on every run; broken copies FAIL the new check alone (Referer on the stale open; a scroll 600 ms after the last key; a mousemove 250 ms after type returned; 3 mousemoves in settle1's and settle2's first line after the last key); RESULT: as expected, exit 0",
+      "result": "pass",
+      "evidence": "replay-rf1-rerun.txt"
+    },
+    {
+      "name": "issue proof, the five unit tests at HEAD 0505b613 on a git-archive copy with bytecode off: each passes unmutated and fails under every coder and verifier mutant; MAX_WAIT_S 541 is not caught, as expected; RESULT: every mutant behaved as expected, exit 0",
+      "result": "pass",
+      "evidence": "mutants-head.txt"
+    },
+    {
+      "name": "tests-untouched: after the tests commit c2cbe625, efa4b8fe adds 9 and removes 8 lines in stealth-check/t_abx.py, all in the #372 check; no abx/tests change, no merge commit, 0 test lines removed against main; ruled accepted in DECISIONS.md (`Ruling: the #475 fix wave's changed lines`)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py with the two new checks live",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A's ports (unit tests only). replay-r2-summary.txt and replay-rf1-rerun.txt run both checks' code on recorded runs instead; no Chrome or server was started, so no screen-state.txt or loadavg.txt."
+    }
+  ],
+  "findings": [],
+  "summary": "Narrowed round 2. V475-1 is fixed: the #372 check now starts from the load's last probe line before the last key. The probe's counters only count up within a load, so the new check fails wherever the old one did. Replayed on 13 recorded integration runs (39 settle runs), the starting line equals the lines after the last key in all 39, and 3 mousemoves added from the first line after the last key fail the fixed check in all 39 variants and pass the pre-fix one in all 39. V475-2 is fixed: the name says `by the end of `type` (+300 ms)` and matches ALL_CHECKS[313]. Regression: main's 8 nav and settle checks give the same status with the branch's harness on all 13 runs; unit 1227 passed on the branch, 1221 on main. The coder's replay and the r1 mutants, rerun at HEAD, behave as expected. The fix wave's 9 added and 8 removed t_abx.py lines are ruled accepted in DECISIONS.md. No new findings. The live t_abx.py run is not-exercised per the kickoff."
+}
