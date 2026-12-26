@@ -1,0 +1,12 @@
+$ git log --oneline -- abx/tests stealth-check/t_abx.py | head -5
+71561819 test(stealth-check): the two name tests count each check name's call sites (#374)
+bd886d55 fix(stealth-check): name each check in its check() call, not by ALL_CHECKS index (#374)
+f168c5a9 tests for #374
+5aee27ca test(stealth-check): open the wait-popup tab without user activation (#149) (#479)
+81c933b0 skills: keep raw evidence out of git, merge over one side case, nits stay in REPORT.md (#476)
+$ git log --merges --oneline f168c5a9..HEAD   (empty = no merge commit)
+$ git log -p --first-parent --no-merges f168c5a9..HEAD -- abx/tests stealth-check/t_abx.py | grep "^commit"
+commit 71561819b08435fa3fb144b8c3fdc921e47d46d5
+commit bd886d55395a49421c07928acac5adbf858e07d5
+$ git diff --stat cf371bcb..HEAD -- abx/tests stealth-check/t_abx.py   (empty = this wave changes no test line)
+exit 0

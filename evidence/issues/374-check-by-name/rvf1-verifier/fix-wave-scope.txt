@@ -1,0 +1,28 @@
+# fix wave scope: r1 review head cf371bcb .. rvf1 head 3e79cdae
+$ git diff --stat cf371bcb..HEAD
+ evidence/issues/374-check-by-name/REPORT.md        | 51 +++++++++++++++++
+ .../issues/374-check-by-name/r1-review/pr-body.txt | 33 +++++++++++
+ .../issues/374-check-by-name/r1-review/unit.txt    |  7 +++
+ .../374-check-by-name/r1-review/verdict.json       | 66 ++++++++++++++++++++++
+ .../374-check-by-name/rvf1-coder/open-branches.txt | 12 ++++
+ .../374-check-by-name/rvf1-coder/pr-body-after.txt | 41 ++++++++++++++
+ .../rvf1-coder/pr-body-before.txt                  | 41 ++++++++++++++
+ .../374-check-by-name/rvf1-coder/repro-after.txt   | 26 +++++++++
+ .../374-check-by-name/rvf1-coder/tests-diff.txt    | 17 ++++++
+ .../issues/374-check-by-name/rvf1-coder/unit.txt   | 18 ++++++
+ .../374-check-by-name/rvf1-coder/verdict.json      | 20 +++++++
+ 11 files changed, 332 insertions(+)
+$ git diff --stat cf371bcb..HEAD -- . ":!evidence"   (empty = only evidence changed)
+exit 0
+$ git rev-parse HEAD origin/issue/374-check-by-name origin/main
+3e79cdae3d8b4528afbaf22f49a0663d4ba1c494
+3e79cdae3d8b4528afbaf22f49a0663d4ba1c494
+5aee27cad8b716f02a1a6b67dd3f1245c2c7ee27
+$ git merge-base --is-ancestor origin/main HEAD
+exit 0 (0 = origin/main already in the branch)
+
+# code at HEAD vs the r2 verifier integration run commit 75048f5c (empty = identical outside evidence/)
+$ git diff --stat 75048f5c..HEAD -- . ":!evidence"
+ DECISIONS.md | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+exit 0

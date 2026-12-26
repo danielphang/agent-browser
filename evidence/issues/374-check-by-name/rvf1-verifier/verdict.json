@@ -1,0 +1,23 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh pr view 480 (live body, head 3e79cdae, isDraft false)",
+    "evidence/issues/374-check-by-name/rvf1-coder/verdict.json and the REPORT.md diff a171da6c..HEAD",
+    "DECISIONS.md lines 5282-5345 (both #374 rulings)",
+    "evidence/issues/374-check-by-name/r2-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "R374-1 fixed: the live PR #480 body at head 3e79cdae matches neither 'C374-3' nor 'await the next ruling' (grep exit 1); its Blast Radius now says verifier rulings in DECISIONS.md accept both test changes (r1 t_abx.py, r2 name tests), and both ruling headings exist at DECISIONS.md:5282 and :5325 with 'Ruling: accepted.'; the body is 40 lines with Why, What changed, Scope, Tradeoffs, Blast Radius, Verification in order", "result": "pass", "evidence": "r374-1-recheck.txt"},
+    {"name": "fix wave's own diff cf371bcb..3e79cdae changes only files under evidence/ (diff outside evidence/ is empty); origin/main 5aee27ca is already in the branch", "result": "pass", "evidence": "fix-wave-scope.txt"},
+    {"name": "full unit suite at 3e79cdae (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commit since tests commit f168c5a9; test changes are bd886d55 (ruled r1) and 71561819 (ruled r2) only; this wave changes no line in abx/tests or stealth-check/t_abx.py", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py and the main-vs-branch regression run at 3e79cdae", "result": "not-exercised", "evidence": "the brief exempts a fix wave that changed only docs or evidence: cf371bcb..HEAD changes only evidence/, and since the r2 verifier's integration and main-vs-branch run at 75048f5c only DECISIONS.md changed outside evidence/ (fix-wave-scope.txt); that run is r2-verifier/integration-branch.txt and r2-verifier/main-vs-branch.txt"}
+  ],
+  "findings": [],
+  "summary": "R374-1 is fixed. The live PR #480 body no longer reports C374-3 as an open blocking finding; Blast Radius cites both accepted rulings in DECISIONS.md (5282, 5325), and the body stays at 40 lines with the six headings in order. The fix wave touched only evidence/ (REPORT.md and the rvf1-coder folder) plus the PR body, so no code or test changed. Unit suite at 3e79cdae: 1211 passed. Integration was not rerun under the brief's docs-or-evidence exemption; the last integration and main-vs-branch run (r2 verifier, 75048f5c) is on code identical to HEAD outside DECISIONS.md and evidence/. No new findings."
+}
