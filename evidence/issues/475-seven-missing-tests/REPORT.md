@@ -13,7 +13,7 @@ PR adds one test or integration check for each. It adds lines only and changes n
 | A frame captcha that clears and returns in the same frame document counts again | `test_challenge_count.py::test_a_frame_challenge_that_clears_and_returns_in_the_same_frame_document_counts_again` | #214 |
 | With `ABX_MAX_WAIT` unset, an act sleeps at most 9 min for pacing | `test_paced_refusal.py::test_with_abx_max_wait_unset_an_act_sleeps_at_most_9_minutes` | #256 |
 | `click` and `press` hand off a "Leave site?" as `back` and `open` do | `test_leave_site.py::test_a_click_or_a_key_that_leaves_hands_off_as_back_and_open_do` | #316 |
-| `type --settle` sends no mousemove, wheel or scroll after the last key | `t_abx.py` `check_type_settle`: the probe's counts in the load's first line after the last key and its last line by the end of `type` | #372 |
+| `type --settle` sends no mousemove, wheel or scroll after the last key | `t_abx.py` `check_type_settle`: the probe's counts in the load's last line before the last key and its last line by the end of `type` (+300 ms) | #372 |
 | An act from a site's 503 page keeps that site's backoff streak | `test_status.py::test_an_act_from_its_503_page_keeps_the_streak` | #382 |
 
 ## Proof
@@ -67,9 +67,6 @@ On the recorded logs the three settle runs read `[[25, 0, 0], [25, 0, 0]]`, `[[1
 
 - The live integration run with the two new checks did not run: lane A owns the `t_abx.py` ports, and this round ran
   unit tests only. `r1-coder/replay.txt` runs the checks' code on recorded logs.
-- The settle check misses input in the short time between the last key and the probe's next line, because the probe
-  keeps counts of mousemoves, wheels and scrolls and no time for each one. In settle1 of the replayed run that line came 219 ms
-  after the last key, and `type` returned 1.78 s after it (`r1-coder/replay.txt`).
 
 ## Verifier round 1
 
@@ -100,6 +97,36 @@ settle2: lines in window 1; first 5 ms after the last key; type ended 1848 ms af
 
 In all 18 runs the last line before the last key holds the same counts as the first line after it, so a baseline
 taken from it passes on every recorded run and catches the three moves above (`[23, 0, 0]` against `[26, 0, 0]`).
+
+## Coder fix round 1
+
+The settle check now takes its starting counts from the probe's last line before the last key (commit efa4b8fe,
+finding V475-1). With the harness before the fix (8ade3407), three mousemoves written into the first line after the
+last key pass the check, both where that line came 219 ms after the key and where it came 5 ms after it
+(`rf1-coder/repro-head.txt`):
+
+```
+  moved per run: ['[[25, 0, 0], [25, 0, 0]]', '[[22, 0, 0], [22, 0, 0]]', '[[23, 0, 0], [23, 0, 0]]']
+  => settle1-three-mousemoves-before-the-first-line-after-the-last-key-219ms: new check PASS (want FAIL); other nav/settle checks ['INFO', 'PASS']: UNEXPECTED
+  moved per run: ['[[25, 0, 0], [25, 0, 0]]', '[[19, 0, 0], [19, 0, 0]]', '[[26, 0, 0], [26, 0, 0]]']
+  => settle2-three-mousemoves-before-the-first-line-after-the-last-key-5ms: new check PASS (want FAIL); other nav/settle checks ['INFO', 'PASS']: UNEXPECTED
+```
+
+With the fix, both fail. The 18 settle runs of the six recorded integration runs still pass with equal pairs, and the
+other broken copies still fail (`rf1-coder/repro-fixed.txt`):
+
+```
+  moved per run: ['[[25, 0, 0], [25, 0, 0]]', '[[19, 0, 0], [22, 0, 0]]', '[[23, 0, 0], [23, 0, 0]]']
+  => settle1-three-mousemoves-before-the-first-line-after-the-last-key-219ms: new check FAIL (want FAIL); other nav/settle checks ['INFO', 'PASS']: OK
+  moved per run: ['[[25, 0, 0], [25, 0, 0]]', '[[19, 0, 0], [19, 0, 0]]', '[[23, 0, 0], [26, 0, 0]]']
+  => settle2-three-mousemoves-before-the-first-line-after-the-last-key-5ms: new check FAIL (want FAIL); other nav/settle checks ['INFO', 'PASS']: OK
+RESULT: as expected
+```
+
+The check's name now says "last line before the last key" and "by the end of `type` (+300 ms)", which also
+covers nit V475-2. The full unit suite gives `1227 passed` (`rf1-coder/unit.txt`). The fix changes 8 lines of `t_abx.py`
+that the tests commit added and adds 1 (`rf1-coder/tests-diff.txt`). `DECISIONS.md` records them for the next
+verifier's ruling.
 
 ## Rounds
 
@@ -135,3 +162,15 @@ Findings:
 
 Nits:
 - **V475-2** The check name says the counts match in the probe's last line `before \`type\` returned`, but moved() reads lines up to 300 ms after type returned (`r.t1 * 1000 + 300`), as its own docstring says. In replay-v.txt the `one-mousemove-posted-250ms-after-type-returned` variant fails the check, so the name understates what it covers. — replay-v.txt (`=> one-mousemove-posted-250ms-after-type-returned: new check FAIL`)
+
+### rf1-coder — coder (fix wave after verify r1; folder rf1-coder) round 1
+
+gate: `{"gate": "pass", "stage": "issue-475-coder-fix", "round": 1, "role": "coder (fix wave after verify r1; folder rf1-coder)", "failed_checks": [], "not_exercised": ["tests-untouched diff: after the tests commit c2cbe625, commit efa4b8fe adds 9 lines to stealth-check/t_abx.py and removes 8, all inside the settle check the tests commit added (one ALL_CHECKS entry, moved()'s docstring first line and body, the name at its check() call); no abx/tests change and no merge commit; against main 8cd9cdc3 the branch still adds test lines only. The changed lines await the next verifier's ruling in DECISIONS.md", "integration stealth-check/t_abx.py full run with the fixed check live"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite with the fix (t_abx.py sha256 e8b9b7830b055575, the file at efa4b8fe), uv run pytest -q -n 12: 1227 passed | pass | `rf1-coder/unit.txt` |
+| issue proof for the two t_abx.py checks, rerun with the fixed harness (efa4b8fe): both new checks PASS with t_abx.py's own check() on the recorded logs of six integration runs (149 r1/rvf1, 374 r1 main, 456 r1/r2/rvf1; 18 settle runs, each `moved` pair equal), and on broken copies of 456 rvf1 the new check alone FAILs: a Referer on the stale open (nav check), a scroll posted 600 ms after the last key, a mousemove posted 250 ms after type returned, and 3 mousemoves written into settle1's first line after the last key (219 ms after it, [[19, 0, 0], [22, 0, 0]]) and settle2's (5 ms after it, [[23, 0, 0], [26, 0, 0]]); RESULT: as expected, exit 0 | pass | `rf1-coder/repro-fixed.txt` |
+| main-vs-branch: the branch changes no file under abx/abx, skills, stealth-check/www or stealth-check/server.py, only test files and t_abx.py, so abx behaves as on main | pass | `rf1-coder/code-diff.txt` |
+| tests-untouched diff: after the tests commit c2cbe625, commit efa4b8fe adds 9 lines to stealth-check/t_abx.py and removes 8, all inside the settle check the tests commit added (one ALL_CHECKS entry, moved()'s docstring first line and body, the name at its check() call); no abx/tests change and no merge commit; against main 8cd9cdc3 the branch still adds test lines only. The changed lines await the next verifier's ruling in DECISIONS.md | not-exercised | The ruling belongs to the next verifier, never the coder (SKILL.md test-change rule); the diff is tests-diff.txt and the coder's DECISIONS.md entry describes it. |
+| integration stealth-check/t_abx.py full run with the fixed check live | not-exercised | Not run: the fix-wave brief says no full t_abx.py run here (lane A owns its ports); the verifier after this wave runs it. No Chrome or server was started, so no screen-state.txt or loadavg.txt. |

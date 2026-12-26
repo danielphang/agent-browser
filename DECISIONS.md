@@ -5330,3 +5330,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   signals: the stand-in Chrome still listening, no `--out` files), `double-sigterm-after.txt` (fbe6986c, one, two and
   three signals: nothing listening, all five `--out` files), `red.txt`, `unit.txt`, `sigterm-after-pytest.txt`.
 - **Undo.** Revert fbe6986c and 971ae7ac.
+
+## #475: the `type --settle` check takes its starting counts from the probe's last line before the last key (2026-12-26, #475, burn-down loop 6, rf1 coder)
+- **What.** In `check_type_settle` (`stealth-check/t_abx.py`), `moved()` now compares the probe's mousemove, wheel and
+  scroll counts in the page load's last line before the last key with its last line by the end of `type` (+300 ms).
+  It compared the first line after the last key before (efa4b8fe). The check's name in `ALL_CHECKS` and at its
+  `check()` call says so, and says the window ends 300 ms after `type` returns (nit V475-2). The call keeps its name
+  as text, the form the open check-name PR (#480) gives every call.
+- **Why.** In 10 of the 18 recorded settle runs, the first line after the last key came 202-219 ms after it. Input in
+  that span reached both compared lines, and the check passed (verifier finding V475-1).
+- **Evidence.** `evidence/issues/475-seven-missing-tests/rf1-coder/`: with the harness at 8ade3407, three mousemoves
+  written into settle1's first line after the last key (219 ms after it) and into settle2's (5 ms after it) both pass
+  the check (`repro-head.txt`). With the harness at efa4b8fe both fail, and all 18 recorded settle runs of six
+  integration runs still pass (`repro-fixed.txt`). `unit.txt`: 1227 passed.
+- **Tests.** Commit efa4b8fe adds 9 lines to `stealth-check/t_abx.py` and removes 8, all in the settle check that the
+  tests commit (c2cbe625) added for #372: one `ALL_CHECKS` entry (2 lines), the `moved()` docstring's first line and
+  body, and the name at the check's `check()` call (`rf1-coder/tests-diff.txt`). They need the next verifier's
+  ruling. Against main the branch still only adds test lines.
+- **Undo.** Revert efa4b8fe.
