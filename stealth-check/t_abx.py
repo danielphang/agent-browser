@@ -363,6 +363,7 @@ def main():
         print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
         return run_only(only) if only else run_checks()
     finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         _stop.set()
         subprocess.run(["pkill", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
         srv.terminate()
