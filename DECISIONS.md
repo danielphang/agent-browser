@@ -5283,3 +5283,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   port guard and its last line, the three frontmost-app lines moved out of `run_checks`, the `PRE_FRONT` comment and
   the nine `*_PORT = WEB_PORT + n` lines. They need the r1 verifier's ruling.
 - **Undo.** Revert the squash commit.
+
+## Ruling: the #456 changed lines in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r1 verifier)
+- **What.** Against the tests commit 65035faa, the fix commit 2bf56117 removes or changes 23 lines of
+  `stealth-check/t_abx.py`: three docstring lines (the usage line gains `--only`, "up to six above it" becomes "the
+  nine above it", the cleanup line adds SIGTERM), the CDP-port assert (`WEB_PORT <= CDP_PORT <= WEB_PORT + 6` becomes
+  `CDP_PORT not in WEB_PORTS`), the three lines of `port_open` (it now connects to ::1 as well as 127.0.0.1), the
+  `PRE_FRONT` comment, `main`'s two-line single-port guard and its `return run_checks()` line, the three
+  frontmost-app lines that move from `run_checks` to `main`, and the nine `*_PORT = WEB_PORT + n` lines, now
+  `WEB_PORTS[n]` for the same n. No file under `abx/tests` changes after the tests commit, and the branch has no merge
+  commit (`evidence/issues/456-only-sigterm-ports/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** No `check()` call, check condition or `ALL_CHECKS` entry changes, and the full run still
+  calls `run_checks()`. `WEB_PORTS[n]` is `WEB_PORT + n`, so every check server keeps its port. The assert and the
+  port guard refuse more than before, never less: the assert covers ten ports in place of seven, and `port_open`
+  reports a listener on either address. The frontmost-app lines run unchanged, at the same point of a full run
+  (after the probe server and the focus monitor start, before the first `abx open`). The full run at 8fbe7299
+  reports the same counts as main's last runs (`r1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not
+  exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
+- **Undo.** Revert the squash commit.
