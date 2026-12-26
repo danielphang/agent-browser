@@ -3506,6 +3506,24 @@ Undo: restore that line from `3d15ce5`.
   test fails on `[222]` and on `[306]`, passes on the name), `unit.txt`, `integration.txt`, `compare.txt`.
   Undo: revert 112268ae and the merge.
 
+## #72 test-line rulings for merge 5e361888, commit 112268ae and merge d6b1eb6b (2026-12-26, loop-6 r4 verifier, without the user)
+- **Ruled: accepted, all three.**
+  - Merge 5e361888 (main dd3b3f3b, #346) changed C13's `check(ALL_CHECKS[219], ...)` to `check(ALL_CHECKS[222], ...)`
+    (G5-1). #346 appended three `range:` names that its checks read at `[219]`-`[221]`, and the C13 name stayed last,
+    at `[222]`. Left at `[219]`, C13 would have reported under #346's first range name. This is the same class as the
+    five index moves ruled above. Commit 112268ae replaces the line, so no index remains at HEAD.
+  - Commit 112268ae changed that line to `check("probe: left Shift/Meta/Control/Alt report location 1, every other
+    key 0 (C13)", ...)`. The string is the same text as C13's `ALL_CHECKS` entry, and the condition, the detail, the
+    `C13` design tag and the `press Control+Alt+Meta+Shift+End` step are unchanged. The commit's other test file,
+    `abx/tests/test_it_c13_name.py`, is added lines only. Main's #279 check already passes its name as text.
+  - Merge d6b1eb6b (main 0594742b) changes no `check()` line. Its conflict resolution keeps main's 84 new
+    `ALL_CHECKS` names (222 to 306) and puts C13's name line below them, with the same text.
+- Evidence (`evidence/issues/72-probe-key-location/r4-verifier/`): `tests-diff.txt` (the branch's own commits after
+  tests commit 9181a7c1, then each merge's `--remerge-diff`; 112268ae is the only branch commit that touches a test
+  file); `red.txt` (the new test fails when C13 is read as `[306]` or `[222]`, when its call is duplicated and when its
+  name leaves `ALL_CHECKS`); `integration.txt` and `name-counts.txt` (C13 PASS under its own name, reported once, at
+  48268999); `compare.txt` (main 0594742b, same command and ports). Undo: revert the PR.
+
 ## #350: `abx tabs` lists the agent's own tab chain, read-only (2026-12-18, burn-down loop 5, r1 coder)
 - **What.** `abx tabs` is a new observe command. It makes one `Target.getTargets` call and follows `openerId` from
   the current tab while it names an open page. It prints one `- <url> · <title>` line per tab, the chain's top first,
