@@ -5592,3 +5592,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `ALL_CHECKS` conflict resolution in the merge (`evidence/issues/279-type-unknown-unicode/c2-coder/tests-untouched.txt`).
   The new test file adds lines only.
 - **Undo.** Revert the two commits and change the call back to an index read, `ALL_CHECKS[305]` on main at c47404ed.
+
+## Test-change ruling: the type-unicode check passes its name as text, and its list entry moves to the end (2026-12-26, #279, burn-down loop 6, r4 verifier)
+- **What.** Two test changes after the tests commit 0ab79a67 are ruled **accepted**. First, the type-unicode
+  integration check in `stealth-check/t_abx.py` (#279) passes its name as text instead of reading `ALL_CHECKS[186]`
+  (commit fc72c226). Second, the merge of `origin/main` (6fc603a9) moves that check's `ALL_CHECKS` entry from the
+  conflict, ahead of main's names, to the end of the list, at index 305.
+- **Why.** The check keeps the same name and the same condition. Before fc72c226, `ALL_CHECKS[186]` resolved to the
+  #279 name. At HEAD, the text equals `ALL_CHECKS[305]` character for character, and the condition, detail and design
+  arguments are identical by `ast.dump` (`evidence/issues/279-type-unknown-unicode/r4-verifier/check-call-ruling.txt`).
+  The list entry's text did not change. At HEAD, `ALL_CHECKS` is main's 305 names in main's order plus that one name,
+  and the 273 index reads match main's (`r4-verifier/allchecks-main-vs-head.txt`). With the name left at index 186,
+  main's challenge-title check (#280) would report the #279 name, and the new `abx/tests/test_it_check_sites.py`
+  fails that tree (`r4-verifier/new-test-red-on-naive-merge.txt`). The integration run at HEAD reports the check under
+  its own name (`r4-verifier/integration-branch.txt`). The new test file adds lines only and needs no ruling.
+  The tests diff is `r4-verifier/tests-untouched.txt`.
+- **Undo.** Change the call back to `check(ALL_CHECKS[305], ...)` on main at c47404ed; the list entry stays at the end.

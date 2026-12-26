@@ -1,0 +1,22 @@
+# tree /Users/dphang/dev/agent-browser-wt/issue-279 (branch) at 2026-12-26T18:03:45Z
+$ abx open http://127.0.0.1:8791/index.html?tag=v4
+ok
+url=http://127.0.0.1:8791/index.html?tag=v4 title=probe
+exit=0
+7:- StaticText "Name field" [e20]
+8:- textbox "Name field" [e4]
+ref=e4
+chars: ['0x1fae9', '0x20c1']
+$ abx type e4 so tired 🫩 ⃁
+ok
+url=http://127.0.0.1:8791/index.html?tag=v4 title=probe
+exit=0
+$ abx press 🫩
+ok
+url=http://127.0.0.1:8791/index.html?tag=v4 title=probe
+exit=0
+probe lines: 23
+typebox = 'so tired \U0001fae9 \u20c1\U0001fae9'
+input events (data, inputType, trusted): [('s', 'insertText', True), ('o', 'insertText', True), (' ', 'insertText', True), ('t', 'insertText', True), ('i', 'insertText', True), ('r', 'insertText', True), ('e', 'insertText', True), ('d', 'insertText', True), (' ', 'insertText', True), ('\U0001fae9', 'insertText', True), (' ', 'insertText', True), ('\u20c1', 'insertText', True), ('\U0001fae9', 'insertText', True)]
+keydowns on typebox (key, code, keyCode): [('s', 'KeyS', 83), ('o', 'KeyO', 79), (' ', 'Space', 32), ('t', 'KeyT', 84), ('i', 'KeyI', 73), ('r', 'KeyR', 82), ('e', 'KeyE', 69), ('d', 'KeyD', 68), (' ', 'Space', 32), ('\U0001fae9', '', 0), (' ', 'Space', 32), ('\u20c1', '', 0), ('\U0001fae9', '', 0)]
+# cleaned up
