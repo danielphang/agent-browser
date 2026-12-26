@@ -5436,3 +5436,47 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r1-verifier/check-ids.txt`). The full integration run at 274d706c passes every check except one strip check
   that then passes 3 of 3 repeats (`r1-verifier/integration.txt`, `r1-verifier/strip-repeat-{1,2,3}.txt`).
 - **Undo.** Revert the squash commit.
+
+## #460: named profiles are removed, and `ABX_PORT` alone keeps the wrong-profile warning (2026-12-26, burn-down loop 6, r1 coder)
+- **What.** abx no longer has the `--profile NAME` flag, the `ABX_PROFILE_NAME` variable or the
+  `$ABX_HOME/profiles.json` lookup. `abx --profile x snapshot` is an argparse usage error (exit 2, before any run
+  starts). `ABX_PROFILE_NAME` is ignored: no code reads it or `profiles.json`. `cli.profile_settings` reads only
+  `ABX_PROFILE` and `ABX_PORT`, and the agent name is `ABX_AGENT` or `main`. `Run.any_profile` goes, so with
+  `ABX_PORT` alone abx compares the running Chrome's profile with the default `~/.agent-chrome` and warns on a
+  mismatch. abx adds no refusal to launch. The warning's hint drops `profiles.json`. `stealth-check/t_profiles.py`
+  goes, with the skill sentence, the README rows and paragraph, the `DESIGN-abx.md` entries and the named-profile
+  clause of TELLS A7. Kept: the refusal of the everyday Chrome's data dir, the numeric check on `ABX_PORT`, the
+  empty-dir check and the warning line.
+- **Why.** The issue's reason: no `profiles.json` exists on the owner's machine 18 days after named profiles merged
+  (PR #63), and the usage log (`~/.abx/runs`, 54 commands) shows none of the three named routes. Two independent
+  reviewers (2026-12-22) agreed to remove them, and the owner accepted on 2026-12-25. With the `ABX_PORT`-alone
+  exemption, a user who set the port and forgot the dir reached a Chrome with other logins and saw no warning.
+- **Decisions made without the user.**
+  - `--profile` is a usage error with argparse's own message, because the flag no longer exists, and
+    `ABX_PROFILE_NAME` is an ignored variable. The issue allowed either for each; a refusal of the variable would
+    need code that reads it.
+  - The fake-Chrome fixtures in eleven test files gain one added line each (two in `test_paced_refusal.py`):
+    `monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)`. These fixtures set `ABX_PORT` alone, so the
+    exemption kept `check_profile` from running `lsof` and `ps`. Without it, `lsof` finds the pytest process on the
+    fake server's port, its command line has no `--user-data-dir`, and six tests failed on the warning line
+    (`r1-coder/unit-before-stubs.txt`). The stub fakes the Chrome's profile as the fixtures already fake `ensure`.
+    The docstring of the `test_challenge_count.py` fixture loses its sentence saying that `ABX_PORT` alone keeps the
+    profile check off the port.
+  - `t_profiles.py` goes whole. Unit tests cover its kept-behaviour checks (the warning, the everyday-dir refusal);
+    no integration check replaces it. The end-to-end proof of `ABX_PORT` alone is a main-against-branch run on a
+    throwaway Chrome (`r1-coder/port-alone.txt`).
+  - The dated pages under `docs/` and the loop walkthrough keep their named-profile text, because each describes
+    the project at a date. The lane instructions in `dev-skills/devel-loop-workflow/scripts/burn-down.js` still
+    name `t_profiles.py`; workflow files change through the Learning review, so the coder proposes an issue.
+- **#238 and #239.** Both stay open. The port range check (#238) still applies to `ABX_PORT`; its `profiles.json`
+  port half no longer applies, and neither do its two review nits: the `ABX_PROFILE_NAME` case of
+  `test_relative_dir_is_taken_from_the_working_directory` (RV2-1) is gone, and `profile_settings` has one branch, so
+  `profile` is always a str before `Path()` (RV2-2). The `~name` crash (#239) still applies to `ABX_PROFILE`; its
+  `profiles.json` `dir` half no longer applies.
+- **Tests.** The tests commit (df4343d2) only adds lines. The fix commit after it deletes and changes test lines in
+  `abx/tests/test_profiles.py`, `test_it_scripts.py`, `test_challenge_count.py` (the fixture docstring) and ten
+  other files' environment clearing (`ABX_PROFILE_NAME` dropped), and deletes `stealth-check/t_profiles.py`, each
+  listed with its reason under "Deleted and changed tests" in `evidence/issues/460-remove-named-profiles/REPORT.md`.
+  They need the r1 verifier's ruling.
+- **Evidence.** `evidence/issues/460-remove-named-profiles/r1-coder/`.
+- **Undo.** Revert the squash commit.

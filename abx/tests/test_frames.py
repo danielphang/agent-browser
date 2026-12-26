@@ -776,6 +776,7 @@ def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_cal
     async def connect(url, **kw):
         return fake
     monkeypatch.setattr(cli.chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(cli.chrome, "user_data_dir", lambda port: None)
     monkeypatch.setattr(cli.CDP, "connect", connect)
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "it.json").write_text(json.dumps({"targetId": "T"}))

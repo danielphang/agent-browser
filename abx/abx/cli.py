@@ -120,8 +120,6 @@ def checked(validate, prefix=""):
 
 def parser():
     p = argparse.ArgumentParser(prog="abx", description=__doc__)
-    p.add_argument("--profile", metavar="NAME", help="named profile from $ABX_HOME/profiles.json (default: "
-                                                      "$ABX_PROFILE_NAME); sets the Chrome profile dir, port and agent")
     sub = p.add_subparsers(dest="command", required=True)
     act = argparse.ArgumentParser(add_help=False)  # options of commands that act on the page
     act.add_argument("--dialog", choices=["accept", "dismiss"], default="dismiss",
@@ -190,41 +188,17 @@ def is_default_data_dir(path):
     return False
 
 
-def profile_settings(env, name, home):
-    """(absolute profile dir, port, default agent name): from ABX_PROFILE / ABX_PORT, or from entry `name` in
-    $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a non-numeric
-    ABX_PORT, a bad name or entry, an ABX_PROFILE / ABX_PORT that contradicts the entry, an empty profile dir, or
-    the everyday Chrome's data dir."""
+def profile_settings(env):
+    """(absolute profile dir, port) from ABX_PROFILE / ABX_PORT. Fail(code 2) on a non-numeric ABX_PORT, an empty
+    profile dir, or the everyday Chrome's data dir."""
     if "ABX_PORT" in env and not env["ABX_PORT"].isdecimal():
         raise Fail(f"ABX_PORT={env['ABX_PORT']} is not a port number", 2)
-    if not name:
-        profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
-    else:
-        path = home / "profiles.json"
-        try:
-            profiles = json.loads(path.read_text())
-            if not isinstance(profiles, dict):
-                raise ValueError("not a JSON object of names")
-        except (OSError, ValueError) as e:
-            raise Fail(f"profile {name!r}: cannot read {path} ({e})", 2)
-        if name not in profiles:
-            raise Fail(f"unknown profile {name!r}; {path} has: {', '.join(sorted(profiles)) or 'none'}", 2)
-        entry = profiles[name]
-        if not (isinstance(entry, dict) and isinstance(entry.get("dir"), str) and type(entry.get("port")) is int):
-            raise Fail(f'profile {name!r} in {path} must look like {{"dir": "<path>", "port": <number>}}', 2)
-        profile, port, agent = entry["dir"], entry["port"], name
-        if profile:
-            profile = home / Path(profile).expanduser()
-        if "ABX_PORT" in env and int(env["ABX_PORT"]) != port:
-            raise Fail(f"ABX_PORT={env['ABX_PORT']} contradicts profile {name!r} (port {port}); unset it", 2)
-        if "ABX_PROFILE" in env and resolved(env["ABX_PROFILE"]) != resolved(profile):
-            raise Fail(f"ABX_PROFILE={env['ABX_PROFILE']} contradicts profile {name!r} ({profile}); unset it", 2)
-    if not profile:
-        raise Fail('the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path', 2)
+    if not (profile := env.get("ABX_PROFILE", "~/.agent-chrome")):
+        raise Fail("the profile dir is empty; set ABX_PROFILE to a path", 2)
     profile = Path(profile).expanduser().absolute()
     if is_default_data_dir(profile):
         raise Fail(f"{profile} is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir", 2)
-    return profile, port, agent
+    return profile, int(env.get("ABX_PORT", "9222"))
 
 
 def max_wait(env):
@@ -241,11 +215,8 @@ class Run:
     def __init__(self, args, env):
         self.args, self.env = args, env
         self.home = Path(env.get("ABX_HOME", "~/.abx")).expanduser()
-        name = args.profile or env.get("ABX_PROFILE_NAME")
-        self.profile, self.port, agent = profile_settings(env, name, self.home)
-        # ABX_PORT alone means "the Chrome on that port" (one you started yourself), whatever its profile
-        self.any_profile = "ABX_PORT" in env and not name and "ABX_PROFILE" not in env
-        self.agent = env.get("ABX_AGENT", agent)
+        self.profile, self.port = profile_settings(env)
+        self.agent = env.get("ABX_AGENT", "main")
         self.state_path = self.home / "agents" / f"{self.agent}.json"
         self.state = {}
         self.pacer = pace.Pacer(self.home / "pacing.json", env=env, max_wait=max_wait(env))
@@ -299,10 +270,10 @@ class Run:
 
     def check_profile(self):
         """Something else may already answer on the port (a Chrome started by hand or for another profile): say so."""
-        actual = None if self.any_profile else chrome.user_data_dir(self.port)
+        actual = chrome.user_data_dir(self.port)
         if actual and resolved(actual) != resolved(self.profile):
             self.lines.append(f"warning: the Chrome on port {self.port} runs profile {actual}, not {self.profile}; "
-                              f"commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json")
+                              f"commands go to that Chrome — check ABX_PORT / ABX_PROFILE")
 
     async def close(self):
         if self.tab:
