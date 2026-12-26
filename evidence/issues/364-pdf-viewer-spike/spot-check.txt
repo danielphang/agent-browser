@@ -1,0 +1,29 @@
+Gatekeeper spot-check, issue #364, branch head fa8a8490, origin/main 3e1bed13 (merge-base 3e1bed13, no merge commits).
+
+Last verifier (rvf1-verifier/verdict.json, gate pass):
+$ cat r1-verifier/integration/loadavg.txt
+{ 4.96 4.87 5.55 }
+  -> matches rvf1-verifier/loadavg-claim.txt, which says no raw file holds "4.01 4.69 5.69" (finding V1, nit). Confirmed.
+$ grep -c "NOT EXERCISED\|NOT-EXERCISED" r1-verifier/integration/t_abx.txt
+11
+$ grep -n SUMMARY r1-verifier/integration/t_abx.txt
+1033:SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0
+  -> matches the "230 PASS, 0 FAIL, 11 not exercised" claim the verifier checked in REPORT.md and the PR body.
+$ tail -2 rvf1-verifier/unit.txt
+915 passed in 100.74s (0:01:40)
+[exit 0]
+
+Last reviewer (r2-review/verdict.json, gate pass, 2 nits):
+$ cat r2-review/tests-untouched.txt  (excerpt)
+git diff origin/main...HEAD --stat -- abx stealth-check/t_abx.py stealth-check/server.py | wc -l -> 0
+git diff origin/main...HEAD --name-status -- . ':!evidence' -> M DECISIONS.md, A stealth-check/make_pdf.py, A stealth-check/www/doc.pdf, A stealth-check/www/pdflink.html
+$ sed -n 93,104p r1-coder/run/transcript.txt
+$ abx text / [exit 0] / stdout "ok" and an empty line; then abx wait --text 'The second page holds 4217 blue kiwis.' --timeout 10 -> [exit 1], error: timeout
+  -> matches the reviewer's done-when.txt reading of the transcript.
+
+Test-change rule (gatekeeper's own run at fa8a8490):
+$ git log --merges --oneline origin/main..HEAD
+(none)
+$ git log -p --first-parent --no-merges ac362f49^..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+0
+  -> no test line added, removed or changed; nothing to rule.

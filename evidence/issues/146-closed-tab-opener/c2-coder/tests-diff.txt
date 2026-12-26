@@ -1,0 +1,22 @@
+[excerpt: 20 of 344 lines; full file: issues/146-closed-tab-opener/c2-coder/tests-diff.txt in the raw evidence folder, or that name plus .2cc872193a28 (see slim.py); sha256 2cc872193a289593fa3f7997ef8d58abec3a4522ab7dd040d353b3e86cbd50d0]
+$ git log -p --first-parent --no-merges 3d15ce5..HEAD -- abx/tests stealth-check/t_abx.py
+commit e751399d59252768c11c24a5f2888e1dfafd86b2
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 01:41:53 2026 -0800
+
+[… 324 lines cut …]
+-    check_self_close()
+-=======
+     # 12c a block page served with 429 (#276): own agent and ABX_HOME, after the action-log check -------------------------
+     check_429_challenge()
+     # 12d a page whose title only mentions "Access denied" (#280): own agent and ABX_HOME, after the action-log check ----
+@@ -3076,7 +3068,8 @@ def run_checks():
+     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+     check_slow_page()
+     check_leave_loading()
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
++    # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
++    check_self_close()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)

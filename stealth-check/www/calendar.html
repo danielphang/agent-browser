@@ -1,0 +1,107 @@
+<!doctype html><meta charset=utf-8><title>Book a stay</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif} input{font-size:18px;margin:4px}
+#picker{position:relative} #dates{width:16em}
+#pop{position:absolute;top:100%;left:0;z-index:1;background:#fff;border:1px solid #888;padding:8px}
+#months{display:flex;gap:24px} h2{font-size:16px;margin:8px 0}
+td{padding:0} td button{width:36px;height:32px;border:0;background:none;font-size:15px}
+td button[aria-disabled=true]{color:#bbb} td.range button{background:#cde}
+td[aria-selected=true] button{background:#36c;color:#fff}
+.typed #picker, body:not(.typed) #typed{display:none}
+</style>
+<body>
+<h1>Book a stay</h1>
+<div id=picker>
+  <input id=dates readonly aria-label="Check-in – Check-out" placeholder="Add dates" data-log=field>
+  <div id=pop role=dialog aria-label="Choose dates" hidden>
+    <button type=button id=prev aria-label="Previous month" data-log=prev>‹</button>
+    <button type=button id=next aria-label="Next month" data-log=next>›</button>
+    <div id=months></div>
+  </div>
+</div>
+<div id=typed>
+  <label>Check-in <input id=in placeholder=MM/DD/YYYY></label>
+  <label>Check-out <input id=out placeholder=MM/DD/YYYY></label>
+</div>
+<input type=hidden name=checkin id=checkin><input type=hidden name=checkout id=checkout>
+<p id=result></p>
+<p id=log></p>
+<script>
+const $ = id => document.getElementById(id);
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+  'November', 'December'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const SUFFIX = {one: 'st', two: 'nd', few: 'rd', other: 'th'}, ordinal = new Intl.PluralRules('en', {type: 'ordinal'});
+const TODAY = '2026-12-18', FIRST = 2026 * 12 + 11;
+const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+const month = v => `${Math.floor(v / 12)}-${String(v % 12 + 1).padStart(2, '0')}`;
+const short = day => { const [y, m, d] = day.split('-').map(Number); return `${MONTHS[m - 1].slice(0, 3)} ${d}, ${y}`; };
+let view = FIRST, start = '', end = '';
+const clicks = [], views = [month(view)];
+const grids = [0, 1].map(i => {
+  const box = document.createElement('div');
+  box.innerHTML = `<h2 id=title${i}></h2><table role=grid aria-labelledby=title${i}>` +
+    `<tr>${'<td><button type=button></button></td>'.repeat(7)}</tr>`.repeat(6) + '</table>';
+  $('months').append(box);
+  return box;
+});
+
+function fill() {
+  grids.forEach((box, i) => {
+    const y = Math.floor((view + i) / 12), m = (view + i) % 12;
+    const lead = new Date(Date.UTC(y, m, 1)).getUTCDay(), days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    box.querySelector('h2').textContent = `${MONTHS[m]} ${y}`;
+    box.querySelectorAll('tr').forEach((tr, r) => { tr.hidden = r * 7 >= lead + days; });
+    box.querySelectorAll('td').forEach((td, k) => {
+      const d = k - lead + 1, day = iso(y, m, d), past = day < TODAY, b = td.firstChild;
+      b.hidden = d < 1 || d > days;
+      b.textContent = d;
+      b.ariaLabel = `${past ? 'Not available' : 'Choose'} ${DAYS[k % 7]}, ${MONTHS[m]} ${d}${SUFFIX[ordinal.select(d)]}, ${y}`;
+      b.ariaDisabled = String(past);
+      b.dataset.log = (past ? 'disabled:' : 'day:') + day;
+      td.ariaSelected = !b.hidden && (day === start || day === end) ? 'true' : null;
+      td.className = !b.hidden && start < day && day < end ? 'range' : '';
+    });
+  });
+  $('prev').disabled = view === FIRST;
+}
+
+function set(checkin, checkout) {
+  $('checkin').value = checkin;
+  $('checkout').value = checkout;
+  $('result').textContent = `checkin=${checkin} checkout=${checkout}`;
+}
+
+const show = () => { $('log').textContent = `clicks=${clicks.join(',')} views=${views.join(',')} end`; };
+const go = n => { view += n; views.push(`${month(view)}:${n > 0 ? 'next' : 'prev'}`); fill(); show(); };
+document.addEventListener('click', e => { clicks.push(e.target.closest('[data-log]')?.dataset.log || 'other'); show(); },
+  true);
+$('dates').addEventListener('click', () => { $('pop').hidden = false; });
+$('prev').addEventListener('click', () => go(-1));
+$('next').addEventListener('click', () => go(1));
+$('months').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.ariaDisabled === 'true') return;
+  const day = b.dataset.log.slice(4);
+  if (!start || end || day <= start) [start, end] = [day, ''];
+  else {
+    end = day;
+    $('dates').value = `${short(start)} – ${short(end)}`;
+    $('pop').hidden = true;
+  }
+  fill();
+  set(start, end);
+});
+const typed = ['', ''];
+['in', 'out'].forEach((id, i) => $(id).addEventListener('input', () => {
+  const m = $(id).value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+  typed[i] = m ? `${m[3]}-${m[1]}-${m[2]}` : '';
+  set(...typed);
+}));
+document.body.classList.toggle('typed', new URLSearchParams(location.search).has('typed'));
+fill();
+set('', '');
+show();
+</script>
+<script src=probe.js></script>
+</body>

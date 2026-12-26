@@ -1,0 +1,28 @@
+[excerpt: 24 of 70 lines; full file: issues/279-type-unknown-unicode/gk-loop6/spot-check.txt in the raw evidence folder, or that name plus .b63f832f40f0 (see slim.py); sha256 b63f832f40f088d5bc98e87a2bbf14fb6886638fe9e891cc81e6ad1132e1ef98]
+# Gatekeeper loop 6 spot-check: raw files the last verifier (rvf1-verifier2) and last reviewer (r2-review2) cite
+HEAD 1a7c40f8; origin/main c47404ed
+
+## rvf1-verifier2/unit.txt (claim: 1200 passed, exit 0)
+1200 passed in 57.67s
+[… 29 lines cut …]
+## r2-review2/unit.txt (claim: 1200 passed, exit 0)
+1200 passed in 57.63s
+[… 10 lines cut …]
+FAIL lines main: []
+FAIL lines branch: []
+[… 7 lines cut …]
+
+## product and test tree since the r4-verifier runs at e4a54f31 (git diff --stat e4a54f31..HEAD outside evidence/)
+ DECISIONS.md | 21 +++++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
+
+## files changed since r2-review2 read HEAD f0e10d91, outside evidence/
+(none above = evidence only)
+
+## does the diff touch launch or focus code? git diff --stat origin/main...HEAD -- abx/abx/chrome.py abx/abx/cli.py
+(none above = untouched)
+
+## CDP allowlist untouched: git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md
+(none above = untouched)
+
+Result: every file says what the verdict claims.

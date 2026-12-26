@@ -1,0 +1,22 @@
+[excerpt: 20 of 74 lines; full file: issues/301-frame-owner-roles/rf1-coder/edge-after.txt in the raw evidence folder, or that name plus .05cb4951ce90 (see slim.py); sha256 05cb4951ce9076956a36e838ef9f3b0dbaab57c7cd6906312d70748e3eaef887]
+# rf1 coder: snapshot, text and wait --text on _shembed.html (the page's only frame is held by an <embed> inside an open shadow root) and _svgobject.html (an SVG in an <object> and an <embed>), main 995b2111 vs the branch with the final rf1 fix (257e8c71); headless Chrome 159 on 9346, server.py on 8785; pages/ has both pages
+## main _shembed.html
+$ abx open http://127.0.0.1:8785/_shembed.html
+ok
+url=http://127.0.0.1:8785/_shembed.html title=Shadow embed
+[… 54 lines cut …]
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8785/_svgobject.html · SVG object
+- heading "SVG object" [e26]
+- iframe "" -> http://127.0.0.1:8785/_logo.svg
+  - StaticText "Logo" [f1e37]
+- iframe "" -> http://127.0.0.1:8785/_logo.svg
+  - StaticText "Logo" [f2e41]
+exit=0
+$ abx text
+ok
+SVG object
+ 
+exit=0

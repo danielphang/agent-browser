@@ -1,0 +1,19 @@
+$ git log --oneline -p --first-parent --no-merges 82eb6233..HEAD -- abx/tests stealth-check/t_abx.py
+6b4244c8 fix(t_abx): take the test Chrome's pid from the browser binary only (#271)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 6975a828..9069ad81 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -125,7 +125,7 @@ def port_open(port):
+ 
+ # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
+ def chrome_main_pid():
+-    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
++    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
+                          text=True).stdout.split()
+     return int(out[0]) if out else None
+ 
+
+$ git show --remerge-diff bc947c35 -- abx/tests stealth-check/t_abx.py
+bc947c35 Merge remote-tracking branch 'origin/main' into issue/271-chrome-main-pid
+exit=0

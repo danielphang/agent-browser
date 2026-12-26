@@ -1,0 +1,22 @@
+[excerpt: 20 of 112 lines; full file: issues/235-slow-page-not-hung/r1-review2/tests-diff.txt in the raw evidence folder, or that name plus .226ee8c553df (see slim.py); sha256 226ee8c553df5faba3c6cfc84f5b35bc84eb53582dd0a1dc0895848637e6ffef]
+$ git log -p --first-parent --no-merges b6c6578e..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]" | cut -c1 | sort | uniq -c
+ 149 +
+$ git show --remerge-diff 483e43fe -- abx/tests stealth-check/t_abx.py (removed/changed lines)
+-<<<<<<< 9db5c0ec (evidence(#235): gatekeeper: gates for every verdict, REPORT.md regenerated at the head; left open for a fix wave on R2-235-1/2; follow-ups #334 #335 #336)
+-    "slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with "
+[… 92 lines cut …]
+-          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
+-    with suppress(OSError):  # test cleanup only
+-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+->>>>>>> 84774172 (feat(tabs): list the agent's own tab chain, current tab marked (#350) (#375))
+-<<<<<<< 9db5c0ec (evidence(#235): gatekeeper: gates for every verdict, REPORT.md regenerated at the head; left open for a fix wave on R2-235-1/2; follow-ups #334 #335 #336)
+-    # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+-    check_slow_page()
+-    check_leave_loading()
+-=======
+->>>>>>> 84774172 (feat(tabs): list the agent's own tab chain, current tab marked (#350) (#375))
++    # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
++    check_slow_page()
++    check_leave_loading()
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py: removed lines
+       0

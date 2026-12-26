@@ -1,0 +1,22 @@
+[excerpt: 20 of 90 lines; full file: issues/235-slow-page-not-hung/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .6d6f43e2f59c (see slim.py); sha256 6d6f43e2f59cf05264006a53dc0a07d706a170c14981ef08ab335cccf3e96852]
+$ (compare) vrepro-main.jsonl vs vrepro-branch.jsonl, vrepro2-main.jsonl vs vrepro2-branch.jsonl
+main = git archive of origin/main ec78c30a; branch = issue/235-slow-page-not-hung 9453e6b2; same script vrepro.py, same local server, throwaway Chrome 9561
+Done-when: open S's start page
+    main:   exit 0   4.01s 'ok' url=http://127.0.0.1:8913/start title=/start
+    branch: exit 0   3.87s 'ok' url=http://127.0.0.1:8913/start title=/start
+[… 70 lines cut …]
+server GETs branch: ['/start', '/slow17', '/next', '/slow17', '/jsnav', '/slow25', '/blank', '/slow20', '/slow33', '/alert', '/busy', '/busyanim']
+jsnav6: open a page that navigates itself to a 25 s page after 6 s
+    main:   exit 0   3.86s 'ok' url=http://127.0.0.1:8913/jsnav6 title=/jsnav6
+    branch: exit 0   3.81s 'ok' url=http://127.0.0.1:8913/jsnav6 title=/jsnav6
+jsnav6: snapshot while the page's own navigation is pending
+    main:   exit 3  15.24s 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "jsn' None
+    branch: exit 0  23.28s 'ok' None
+jsnav6: text while it is still pending
+    main:   exit 0   8.29s 'ok' None
+    branch: exit 0   0.13s 'ok' None
+jsnav6: wait for the slow page's text
+    main:   exit 0   0.14s 'ok' url=http://127.0.0.1:8913/slow25 title=/slow25
+    branch: exit 0   0.11s 'ok' url=http://127.0.0.1:8913/slow25 title=/slow25
+server GETs main:   ['/jsnav6', '/slow25']
+server GETs branch: ['/jsnav6', '/slow25']

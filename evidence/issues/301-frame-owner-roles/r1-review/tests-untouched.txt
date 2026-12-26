@@ -1,0 +1,22 @@
+[excerpt: 20 of 84 lines; full file: issues/301-frame-owner-roles/r1-review/tests-untouched.txt in the raw evidence folder, or that name plus .20287dde5380 (see slim.py); sha256 20287dde5380b5448c8bf45e798e17e901ff9bacc7bdd48dd72e64c9bea66aa9]
+$ git log -p --first-parent --no-merges cbad2941..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]"
+commit ad5511fa test(frames): pin the <object> contentWindow clause with an untyped image <object> (#301 rf2)
+-IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
++IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
+commit 946ab2f1 test(frames): no AX read when a page's <object> or <embed> shows an SVG (#301 rf1)
+[… 64 lines cut …]
++    ([15], [EMBED], 1, ROLE_TEXT_OUT[:2] + ROLE_TEXT_OUT[4:])], ids=["object and embed beside an image", "embed alone"])
++def test_text_and_wait_read_the_frames_objects_and_embeds_hold(tmp_path, owners, elements, child_frames, out):
++    fake = SeenChrome({"T": owners}, elements, child_frames, roles=("PluginObject", "EmbeddedObject"))
++    assert observe(tmp_path, ["text"], fake) == (0, out)
++    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "2"], fake) == (
++        0, [f"url={MAIN_URL} title=Frames"])
+exit=0
+
+$ git diff --stat origin/main...cbad2941 -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_frames.py   | 83 ++++++++++++++++++++++++++++++++++++++++++++++
+ abx/tests/test_snapshot.py |  6 ++++
+ stealth-check/t_abx.py     | 51 ++++++++++++++++++++++++++++
+ 3 files changed, 140 insertions(+)
+$ git diff origin/main...cbad2941 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0

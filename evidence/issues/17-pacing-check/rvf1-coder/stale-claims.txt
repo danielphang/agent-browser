@@ -1,0 +1,11 @@
+# R2-1: the stale claims are gone from REPORT.md and the PR body (2026-12-19T18:10:25Z)
+$ grep -nE "no ruling yet|No main-vs-branch regression run|for the verifier to rule" evidence/issues/17-pacing-check/REPORT.md
+exit=1 (1 = no match)
+$ gh pr view 44 --json body -q .body | grep -n "Needs a verifier ruling"
+exit=1 (1 = no match)
+$ (PR body) grep -n "r4-verifier"
+32:- The loop-5 verifier ruled the changed test lines accepted in DECISIONS.md (`r4-verifier/tests-diff.txt`). In the
+35:- Main vs branch: no shared `t_abx.py` check passes on main and fails on the branch (`r4-verifier/main-vs-branch.txt`).
+PR body lines (trailing newlines stripped): 40
+$ (REPORT.md) grep -c "| r4-verifier/"
+8

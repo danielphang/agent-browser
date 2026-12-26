@@ -1,0 +1,22 @@
+[excerpt: 20 of 102 lines; full file: issues/175-landed-domain-reset/c2-coder/diff-abx-vs-main.txt in the raw evidence folder, or that name plus .94e73997ed3f (see slim.py); sha256 94e73997ed3fd8f678a6b74d876fe74b16cc1b69b38defd58bcda953df1b128b]
+$ git diff origin/main HEAD -- abx/abx   (origin/main 5d0b1f89, HEAD 487adb4d)
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index d7ff7cb7..54ad21c8 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+[… 82 lines cut …]
+         wait = 0
+         with self._state() as st:
+             streak = st.setdefault("backoff", {})
++            if status not in BACKOFF_STATUS:
++                streak.pop(landed_domain or domain, None)
++                if kind == "open" or start_status not in (0, *BACKOFF_STATUS):
++                    streak.pop(domain, None)
++                return 0
+             for d in domains:
+-                if status not in BACKOFF_STATUS:
+-                    streak.pop(d, None)
+-                    continue
+                 streak[d] = n = streak.get(d, 0) + 1
+                 w = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
+                 st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + w)

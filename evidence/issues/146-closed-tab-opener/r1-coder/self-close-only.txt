@@ -1,0 +1,22 @@
+[excerpt: 20 of 123 lines; full file: issues/146-closed-tab-opener/r1-coder/self-close-only.txt in the raw evidence folder, or that name plus .2e9a5cd046c8 (see slim.py); sha256 2e9a5cd046c8f08f4ace9feddb936011d89902d6d5b67e8e5ff209244e9789ac]
+$ uv run --project abx python evidence/issues/146-closed-tab-opener/r1-coder/self_close_only.py   (t_abx.py check 132 corrected, uncommitted)
+PASS close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146) — click exit=0 (1.1s) out='ok\nclosed tab: http://127.0.0.1:8771/selfclose-popup.html\nurl=http://127.0.0.1:8771/selfclose.html title=Seat'; next snapshot exit=0 header='http://127.0.0.1:8771/selfclose.html · Seat' picked=True notes=True; pages 3 -> 2, added=[]  [#146 TabClosed in act]
+PASS close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its opener with the picked seat, and no page was added (#146) — click exit=0 (2.2s) closed in click=False; popup gone=True; next snapshot exit=0 out='ok\nclosed tab: http://127.0.0.1:8771/selfclose-popup.html\nhttp://127.0.0.1:8771/selfclose.html · Seat\n- heading "Seat" [e4]\n- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a sea'; added=[]  [#146 attach continues in the opener]
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-073650/transcript.txt
+$ abx open http://127.0.0.1:8771/selfclose.html
+[… 103 lines cut …]
+[exit 0] [0.14s] [t0=1796571434.088]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8771/selfclose-popup.html
+http://127.0.0.1:8771/selfclose.html · Seat
+- heading "Seat" [e4]
+- StaticText "#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab (window.close()), as seat, date and sign-in pickers do." [e7]
+- textbox "Notes" = "aisle please" [e2]
+- button "Choose seat" (focused) [e10]
+- StaticText "picked: 14C" [e40]
+--- stderr
+
+
+SUMMARY: 2 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit 0

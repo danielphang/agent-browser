@@ -1,0 +1,40 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number; docs/harness/claude-code.md",
+    "gh issue 456 (body, no comments); PR #482 state (open, ready, head 1fffd083)",
+    "evidence/issues/456-only-sigterm-ports/r1-verifier/verdict.json, sigterm.sh, port_taken.sh; rf1-coder/verdict.json, only_empty.py, only-empty-after.txt; MANIFEST.tsv",
+    "git show a3f6ccc8 (the new test), git show 2392cfa4 (the fix), git diff 65035faa..HEAD and df88cea8..HEAD -- abx/tests stealth-check/t_abx.py",
+    "stealth-check/t_abx.py main() and its --only handling",
+    "DECISIONS.md #456 entries and the r1 ruling"
+  ],
+  "checks": [
+    {"name": "full unit suite at 1fffd083, -n 12: 1220 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "fix wave's new test test_only_with_an_empty_name_list_is_refused: red on a3f6ccc8's tree (t_abx.py before the fix), `assert 1 == 2` from main() running the full run; green at HEAD, test_it_run.py 11 passed", "result": "pass", "evidence": "red-green.txt"},
+    {"name": "V456-1 at HEAD: `--only ''` and `--only ','` each print `SETUP ERROR: --only: not a check function in t_abx.py`, exit 2 after 0.2 s, nothing listening on 9341 or 8781-8790, no process with the scratch folder; on 2bf56117 (before the fix) the same `--only ''` had Chrome on 9341 1.1 s in", "result": "pass", "evidence": "only-empty.txt"},
+    {"name": "issue proof at HEAD: --only check_wait_popup (CDP 9341, web 8781): one PASS line, `INFO check_wait_popup — took 13.2 s`, `SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0`, nothing listening after; main: `error: unrecognized arguments`, exit 2", "result": "pass", "evidence": "only-wait-popup.txt"},
+    {"name": "issue proof at HEAD: SIGTERM to the harness python once Chrome listens on 9341: uv run exit=143, nothing listening on 9341 or 8781-8791 2 s after, no process with the scratch folder; main, same command: exit 143 and Chrome still on 9341, the probe server still on 8781 (stopped by the verifier afterwards)", "result": "pass", "evidence": "sigterm-branch-python.txt"},
+    {"name": "issue proof at HEAD: each of the ten web ports 8781-8790 held in turn at 127.0.0.1 and ::1 (20 runs): 20 `SETUP ERROR: web ports 8781-8790 must be free` lines, each run exit 2 within 1 s, CDP 9341 not listening, no Chrome, no transcript; main with 127.0.0.1:8790 held starts Chrome on 9341 within 1 s", "result": "pass", "evidence": "port-taken-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproductions on main 5aee27ca (git archive): --only '' and --only check_wait_popup are argparse errors, exit 2; SIGTERM leaves Chrome and the probe server; a held 8790 does not stop main's run. The branch does as well or better on each; nothing main does better", "result": "pass", "evidence": "sigterm-main-python.txt"},
+    {"name": "integration t_abx.py at 1fffd083, CDP 9335 / web 8771-8780, screen locked, load 7.59 at start: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, the same counts as r1 at 8fbe7299; all 23 NOT-EXERCISED lines say screen locked; nothing listening on 9335 or 8771-8781 after", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: git diff 65035faa..HEAD -- abx/tests stealth-check/t_abx.py: the same 23 removed or changed t_abx.py lines as at df88cea8 (ruled by r1); the fix wave adds 7 test lines and changes one t_abx.py line added after the tests commit, ruled accepted in DECISIONS.md (Ruling: the #456 fix wave's changed line); no merge commit", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before every Chrome run; integration.txt's 23 NOT-EXERCISED lines are lock-forced"}
+  ],
+  "findings": [
+    {
+      "id": "CF456-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py main(): the `--only: not a check function` SETUP ERROR line",
+      "claim": "Confirmed from the coder's report: for `--only ''` the SETUP ERROR line ends after the colon, and for `--only ','` it ends in `, `; neither names the empty value.",
+      "evidence": "only-empty.txt: `SETUP ERROR: --only: not a check function in t_abx.py: ` and `... t_abx.py: , `",
+      "reproduced": true,
+      "fix": "Print the names with repr."
+    }
+  ],
+  "summary": "V456-1 is fixed at 1fffd083. `--only ''` now exits 2 with SETUP ERROR in 0.2 s and starts no Chrome; before the fix (2bf56117) it had Chrome on 9341 1.1 s in. The fix wave's one-line change and 7-line test hold: the new test is red on the pre-fix tree for the right reason and green at HEAD, and the unit suite passes (1220). The issue's three proofs rerun at HEAD and beat main on the same reproductions: --only runs one check with its seconds, SIGTERM leaves nothing listening (main leaves Chrome and the probe server), and each of the ten held web ports stops the run before Chrome (main starts Chrome). The full integration run gives 308 PASS, 0 FAIL, 23 lock-forced not-exercised, the same counts as r1. The one changed t_abx.py line in the fix wave is ruled accepted in DECISIONS.md. No new CDP method, no abx code change, no new tell. One nit carried from the coder: the SETUP ERROR line names nothing for an empty value."
+}

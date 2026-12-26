@@ -1,0 +1,22 @@
+[excerpt: 20 of 298 lines; full file: issues/307-harness-loopback-no-proxy/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .80a98ffb1fb6 (see slim.py); sha256 80a98ffb1fb6461c8cde80d5720c0a72e6bc72e9d46c0f296899d06cf77c28d8]
+$ git log -p --first-parent --no-merges --format="commit %h %s" 2b79b0a9..HEAD -- abx/tests stealth-check/t_abx.py
+commit 24fd4204 fix(t_abx): #232's two /json/list calls reach the test Chrome directly (#307)
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index ae887798..5073a8dd 100644
+[… 278 lines cut …]
+@@ -2617,8 +2619,8 @@ def run_checks():
+ 
+     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+     r = abx("back")
+-    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+-                                                                         timeout=5).read()) if t.get("type") == "page"]
++    left = [t.get("url", "") for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
++                                                             timeout=5).read()) if t.get("type") == "page"]
+     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+     check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
+           and not any("page2.html" in u for u in left),
+
+$ git show --remerge-diff --format="commit %h" 1f337dd9 -- abx/tests stealth-check/t_abx.py
+commit 1f337dd9
+(end)

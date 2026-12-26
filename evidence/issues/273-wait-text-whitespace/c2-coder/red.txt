@@ -1,0 +1,56 @@
+# RV2-1 red: the new cases at d8783c10 (code still trims the wanted string), test file from the working tree
+$ git diff HEAD -- abx/tests
+diff --git a/abx/tests/test_wait_text.py b/abx/tests/test_wait_text.py
+index 21fba7e1..54ae310e 100644
+--- a/abx/tests/test_wait_text.py
++++ b/abx/tests/test_wait_text.py
+@@ -71,3 +71,13 @@ EDGES = "Gift\ufeffcard\n\nUnit\x1fsep"
+ def test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f(tmp_path, monkeypatch, text):
+     monkeypatch.setitem(globals(), "PAGE", EDGES)
+     assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
++
++
++@pytest.mark.parametrize("text", ["$4 ", " 45"])
++def test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match(tmp_path, text):
++    assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
++
++
++@pytest.mark.parametrize("text", ["Book now ", " Price: $45 "])
++def test_wait_finds_text_with_a_space_typed_at_the_edge_where_the_page_has_one(tmp_path, text):
++    assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+$ cd abx && uv run pytest -q tests/test_wait_text.py
+................FF..                                                     [100%]
+=================================== FAILURES ===================================
+_ test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match[$4 ] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2480/test_wait_keeps_a_space_typed_0')
+text = '$4 '
+
+    @pytest.mark.parametrize("text", ["$4 ", " 45"])
+    def test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match(tmp_path, text):
+>       assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
+E       AssertionError: assert (0, 'url=http...title=Spaces') == (1, 'error: t...ge after 1 s')
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/test_wait_text.py:78: AssertionError
+_ test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match[ 45] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2480/test_wait_keeps_a_space_typed_1')
+text = ' 45'
+
+    @pytest.mark.parametrize("text", ["$4 ", " 45"])
+    def test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match(tmp_path, text):
+>       assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
+E       AssertionError: assert (0, 'url=http...title=Spaces') == (1, 'error: t...ge after 1 s')
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/test_wait_text.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match[$4 ]
+FAILED tests/test_wait_text.py::test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match[ 45]
+2 failed, 18 passed in 4.50s
+[exit 1]

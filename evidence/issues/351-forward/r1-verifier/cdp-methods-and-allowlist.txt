@@ -1,0 +1,19 @@
+# CDP method names ("Domain.method" literals) in abx/abx/*.py: origin/main 102a57a0603bfd2930422aa472a82a2ce492f048 vs branch HEAD 93d8b3068ff6b777cb70edc1b6fbb1721035402e
+main:       29 names, branch:       29 names
+$ diff main branch
+diff exit=0
+$ git diff origin/main...HEAD --stat -- abx/tests/test_allowlist.py TELLS.md
+(empty = unchanged)
+$ cd abx && uv run pytest -q tests/test_allowlist.py tests/test_forward.py tests/test_skill_act_list.py -v
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-351/abx
+configfile: pyproject.toml
+collected 14 items
+
+tests/test_allowlist.py .....                                            [ 35%]
+tests/test_forward.py ........                                           [ 92%]
+tests/test_skill_act_list.py .                                           [100%]
+
+============================== 14 passed in 0.11s ==============================
+EXIT=0

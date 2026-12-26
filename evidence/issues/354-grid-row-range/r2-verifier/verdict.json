@@ -1,0 +1,69 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 354 --comments (no body or comments printed)",
+    "evidence/issues/354-grid-row-range/INTENT.md, r1-verifier/verdict.json, r1-verifier/proof.py, r1-verifier/compare.py, r1-verifier/main-vs-branch.txt, r1-verifier/www/nested.html, rf1-coder/verdict.json, rf1-coder/nested_proof.py, r1-coder/flake34/run_check.py",
+    "git show d30f774f (the added unit test) and 1c138461 (the fix: abx/abx/page.py _attrs and Tab.rows, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/page.py Tab._holder, Tab.sorts, Tab.rows and every _attrs caller; stealth-check/t_abx.py cdp_main_world_eval"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at b9179860: 1118 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at b9179860, lane ports CDP 9346 / web 8783, screen locked (screen-state.txt), load average 9.33 5.82 4.89 (loadavg.txt): 295 PASS, 0 FAIL, 23 not exercised (each cites the screen lock), exit 0. The #354 grid checks pass at lines 227-228",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests untouched: git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py adds 23 lines (the rf1 test in test_snapshot.py) and removes or changes 0; no merge commits on the branch, so no test line needs a ruling in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, real abx CLI, oracle = the page's own aria-rowindex values read by the harness in the main world: on 3 of 3 fresh loads of table.html the grid line reads `rows 1-30 of 500` and the DOM holds 1-30; after hover on gridcell \"1\" and `scroll down 1500` it reads `rows 1, 64-92 of 500`, as the DOM holds; scrolled to the end `rows 1, 472-500 of 500`, as the DOM holds; every command exits 0",
+      "result": "pass",
+      "evidence": "proof-branch/results.jsonl"
+    },
+    {
+      "name": "V354-1 fix: on nested.html the outer grid reads `rows 1-5 of 100` (r1: `rows 1-5, 900-902 of 100`) and the inner `rows 900-902 of 1000`; on the new nested2.html (three levels, plus a grid in an open shadow root of a cell) each grid reads only its own rows: Orders `rows 1-4 of 50`, Lines `rows 10-11 of 200`, Parts `rows 7-8 of 9`, Shadowed `rows 40-41 of 60`, each equal to the oracle (nearest aria-rowcount ancestor in the composed tree, computed by the harness in the main world)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same reproduction (proof.py) with main 70db86eb's abx and the branch's, same pages: every command exits 0 on both sides; with each range line undone as main prints it, all snapshots, --find Ada and text equal main's on table.html, nested.html, nested2.html, kinds.html and framed.html (mismatches: 0)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "no CDP method added: the quoted CDP method names in abx/abx/*.py are the same 29 on main 70db86eb and HEAD; the fix wave's added lines contain no method name",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); 23 checks reported not exercised by t_abx.py, each citing the lock. The fix wave touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V354-2",
+      "severity": "nit",
+      "lens": "performance",
+      "location": "abx/abx/page.py Tab._holder / Tab.rows",
+      "claim": "Still open from r1 (the fix wave did not address it, and does not change it). `abx snapshot` wall time, 3 runs each, uv start included, load average about 8 during the runs: big.html with aria-rowcount main 0.470-0.476 s, branch 0.531-0.572 s; twogrids.html main 0.455-0.510 s, branch 0.543-0.566 s; control big.html without aria-rowcount main 0.469-0.473 s, branch 0.464-0.494 s. The added 60-90 ms follows the presence of aria-rowcount, so it is the holder describe (inferred from the control, not profiled).",
+      "evidence": "main-vs-branch.txt (cost steps); proof-branch/loadavg.txt, proof-main/loadavg.txt",
+      "reproduced": true,
+      "fix": "Describe each aria-rowcount element on its own instead of their common holder, or accept the cost as #353 did."
+    }
+  ],
+  "summary": "done. V354-1 is fixed: the outer grid on nested.html now reads `rows 1-5 of 100`, and on a deeper page (three nested levels plus a grid in a cell's open shadow root) each of the four grids reads exactly the rows the page's DOM gives it. The fix wave's diff (_attrs gains a `stop` attribute; Tab.rows stops at aria-rowcount; Tab.sorts and _parts call _attrs without it, so they are unchanged) adds no CDP method and changes no test line. The issue proof holds end to end at b9179860: `rows 1-30 of 500` on 3 of 3 fresh loads, `rows 1, 64-92 of 500` after hover and scroll down 1500, each equal to the page's DOM. Main vs branch on the same reproduction: 0 mismatches with ranges undone, every command exits 0 on both. Unit 1118 passed; integration 295 PASS, 0 FAIL, 23 lock-forced not exercised. Open: the nit V354-2 (describe cost, re-measured) and the coder's nit C354-4 (a nested grid without its own aria-rowcount still lends its rows; recorded as choice (6) in DECISIONS.md)."
+}

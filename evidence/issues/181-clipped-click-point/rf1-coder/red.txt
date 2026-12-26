@@ -1,0 +1,22 @@
+[excerpt: 20 of 106 lines; full file: issues/181-clipped-click-point/rf1-coder/red.txt in the raw evidence folder, or that name plus .aa1a8e6656ba (see slim.py); sha256 aa1a8e6656baaaa85d0aaf5e0538c3ef63dfcf7bd3cd7c8b33fbafbc12ce3b54]
+$ cd abx && uv run pytest -q tests/test_clipped_click.py   # at 5ed8b85 (tests commit), page.py as at c47b8ba
+........FF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_element_below_a_scroller_inside_a_box_that_clips_is_wheeled_in_and_pressed_where_it_shows[shell-as-wide-as-the-pane] _
+
+[… 86 lines cut …]
+        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
+        top, last, held = self.top, None, None
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            box, clips = await self.box(backend_id), await self.clips(backend_id)
+            if not (shown := _shown(box, clips)):
+>               raise NotClickable("scrolled out of its container")
+E               abx.page.NotClickable: scrolled out of its container
+
+abx/page.py:679: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_clipped_click.py::test_element_below_a_scroller_inside_a_box_that_clips_is_wheeled_in_and_pressed_where_it_shows[shell-as-wide-as-the-pane]
+FAILED tests/test_clipped_click.py::test_element_below_a_scroller_inside_a_box_that_clips_is_wheeled_in_and_pressed_where_it_shows[shell-cuts-the-panes-right-side]
+2 failed, 8 passed in 43.98s
+exit=1

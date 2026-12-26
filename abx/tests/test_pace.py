@@ -240,6 +240,47 @@ def test_normal_response_resets_backoff(tmp_path):
     assert 120 <= p.response("example.com", 429) <= 144
 
 
+@pytest.mark.parametrize("paced_on", ["b.com", "a.com"], ids=["open-b.com", "click-on-a.com-lands-on-b.com"])
+def test_a_normal_status_on_another_domain_keeps_the_streak(tmp_path, paced_on):
+    """#175: b.com answers 429, then `back` to a.com is paced on b.com (its error page) and lands on a.com with 200.
+    Only a.com answered, so b.com's streak goes on and its next 429 waits the doubled 240-288 s, not 120 s again."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response(paced_on, 429, "b.com")
+    assert p.response("b.com", 200, "a.com") == 0
+    assert 240 <= p.response(paced_on, 429, "b.com") <= 288
+
+
+def test_a_normal_status_ends_the_landed_domains_streak(tmp_path):
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("a.com", 429)
+    assert p.response("b.com", 200, "a.com") == 0
+    assert 120 <= p.response("a.com", 429) <= 144
+
+
+def test_a_normal_status_after_an_open_ends_the_opened_domains_streak(tmp_path):
+    """#175 V1 (r1-verifier/redirect-growth.txt): every `open twitter.com` redirects to x.com. twitter.com answered
+    too, with the redirect, so x.com's 200 ends both streaks and the next 429 waits 120-144 s again, not the doubled
+    time."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("twitter.com", 429, "x.com", kind="open")
+    assert p.response("twitter.com", 200, "x.com", kind="open") == 0
+    assert 120 <= p.response("twitter.com", 429, "x.com", kind="open") <= 144
+
+
+def test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak(tmp_path):
+    """#175 V2 (r2-verifier/growth.txt): each click on list.com's results page (HTTP 200) opens a result in a new tab,
+    and `abx back` closes that tab without an act, so list.com never lands again. A result's 429 holds list.com too;
+    the next result's 200 ends list.com's streak as well, so a later 429 waits 120-144 s again, not the doubled time."""
+    ft = FakeTime()
+    p = mk(tmp_path, ft)
+    ft.t += p.response("list.com", 429, "result.com", start_status=200)
+    assert p.response("list.com", 200, "result.com", start_status=200) == 0
+    assert 120 <= p.response("list.com", 429, "result.com", start_status=200) <= 144
+
+
 def test_backoff_is_per_domain_and_persisted(tmp_path):
     ft = FakeTime()
     p = mk(tmp_path, ft)
@@ -548,3 +589,24 @@ def test_refused_retries_do_not_push_the_act_back(tmp_path):
     ft.t = t0 + 3600
     assert p.before("example.com") == 0
     assert json.loads((tmp_path / "pacing.json").read_text())["hist"]["example.com"] == [t0, t0 + 3600]
+
+
+# ---- floor (issue #17: ACCEPTANCE check 11 grades "no two acts on a site closer than the floor") ----------------
+class TinyRng:
+    def lognormvariate(self, mu, sigma):
+        return 0.01
+
+
+@pytest.mark.parametrize("kind", ["open", "act"])
+def test_sample_gap_never_below_floor(kind):
+    assert pace.FLOOR_S == 1.0
+    assert pace.sample_gap(kind, 1.0, TinyRng()) == pace.FLOOR_S
+    assert pace.sample_gap(kind, 2.0, TinyRng()) == 2 * pace.FLOOR_S, "the challenge multiplier scales the floor"
+
+
+def test_back_to_back_acts_wait_at_least_floor(tmp_path):
+    ft = FakeTime()
+    p = pace.Pacer(tmp_path / "pacing.json", clock=ft.clock, sleep=ft.sleep, rng=TinyRng(), env={})
+    p.after("act", "example.com")
+    assert p.before("example.com") == pytest.approx(pace.FLOOR_S)
+    assert p.before("example.com") == pytest.approx(pace.FLOOR_S), "a reserved slot is also at least the floor"

@@ -1,0 +1,60 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves: minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 334 (body; --comments prints nothing), gh pr view 417, gh pr diff 417 (code part; evidence files listed by git diff --stat)",
+    "abx/abx/cli.py (Run.__init__, act, ready_tab, check_status, cmd_open, cmd_back, close_to_opener), abx/abx/page.py (Tab.read), abx/abx/pace.py (Pacer.response)",
+    "abx/tests/test_hung_page.py, abx/tests/test_slow_page.py (fakes and the new cases), stealth-check/t_abx.py (check 261, fail_unreported)",
+    "DECISIONS.md #334 entry, DESIGN-abx.md, TELLS.md A12, skills/browser/SKILL.md (back bullet, crashed-tab and still-loading errors)",
+    "evidence/issues/334-back-while-loading/INTENT.md, REPORT.md, r1-coder/main-vs-branch.txt, r1-coder/red.txt, r1-verifier/verdict.json, r2-verifier/verdict.json, r2-verifier/integration.txt (check 261 line, summary), r2-verifier/screen-state.txt, r2-verifier/head.txt, r2-verifier/red.txt, r2-verifier/tests-diff.txt, r2-verifier/unit.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 087d18c4: 1034 passed (test_allowlist included, so no CDP method off the allowlist)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py removes or changes no line (count 0), adds 40 lines to test_hung_page.py; no merge commits on the branch",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R334-1",
+      "severity": "nit",
+      "lens": "merge",
+      "location": "stealth-check/t_abx.py:1455 (check(ALL_CHECKS[261], ...)), DECISIONS.md tail",
+      "claim": "The PR conflicts with origin/main 401d9d0d in DECISIONS.md and stealth-check/t_abx.py. Main's shop fixture (#359) appends checks 261-264, so after the merge this PR's back-while-loading check is ALL_CHECKS[265] and line 1455 must read ALL_CHECKS[265]. That edit changes a test line in the conflict resolution, so the verifier of that round rules it in DECISIONS.md. A resolution that keeps index 261 is caught mechanically: fail_unreported (t_abx.py:106-110) records the unreported check as FAIL.",
+      "evidence": "merge-tree.txt",
+      "reproduced": true,
+      "fix": "In the merge of origin/main the merge rule already requires: renumber line 1455 to ALL_CHECKS[265], keep both DECISIONS.md entries, rule the one changed test line, rerun t_abx.py."
+    },
+    {
+      "id": "R334-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:370-371",
+      "claim": "'`abx back` works there too and goes to the page before it' follows 'the URL from your last `url=` line', so 'it' can read as that URL rather than the crashed page (crisp-writing rule 8: make every pointer point).",
+      "evidence": "skills/browser/SKILL.md:370-371",
+      "reproduced": true,
+      "fix": "'`abx back` works there too and goes to the page before the crashed one.'"
+    },
+    {
+      "id": "R334-3",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_hung_page.py:169",
+      "claim": "`self.url = {1: URL}[msg['params']['entryId']]` turns a wrong entry into a KeyError inside the fake's websocket thread, so a regression that picks entry 2 shows up as an opaque call timeout and exit code instead of a wrong url= line. The test still catches the regression; only the failure is hard to read.",
+      "evidence": "abx/tests/test_hung_page.py:169",
+      "reproduced": false,
+      "fix": "Map both entries ({1: URL, 2: 'http://127.0.0.1/'}) so a wrong choice fails the url= assertion. Added-line-only edit of a test added in this PR; optional."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. The change is small and reads clearly: act's Crashed/Loading handler now lets `back` go on as it lets `open` (cli.py:350; `kind` was 'open' only for cmd_open, so the switch to args.command keeps open's behaviour), cmd_back readies the tab right after Page.navigateToHistoryEntry as cmd_open does after Page.navigate (cli.py:871), and check_status keys the bfcache-restore test on Run.unready so the page's own clock alone decides when act read no document (cli.py:508); for an `open` there, a document it fetches begins after Run.started, so its status still counts. No new CDP method; DESIGN-abx.md, TELLS.md A12, DECISIONS.md and SKILL.md describe the change. Tests assert observable results (exit code, url= line, the method Chrome receives after the navigation, pacing.json's streak) and fail on the pre-fix code (r1-coder/red.txt, r2-verifier/red.txt). Evidence supports the Done-when: check 261 PASS at 125f9b95 with back exit 0 and url=/a (r2-verifier/integration.txt:223), main vs branch shows main's back exits 1 in each of the four flows and the branch lands on /a (r1-coder/main-vs-branch.txt). Focus checks stay not-exercised on a locked screen (r2-verifier/screen-state.txt). Three nits: the merge with origin/main must renumber check 261 to 265 and rule that line; one SKILL.md pointer; one opaque test-fake failure mode. The r1 verifier's nit V334-2 (SKILL.md back bullet for a back whose own target is slow) is still open."
+}

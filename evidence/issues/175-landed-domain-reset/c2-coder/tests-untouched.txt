@@ -1,0 +1,22 @@
+[excerpt: 20 of 143 lines; full file: issues/175-landed-domain-reset/c2-coder/tests-untouched.txt in the raw evidence folder, or that name plus .65cfdc81d5ad (see slim.py); sha256 65cfdc81d5ad654cf43d2876f2b698e3442feff734216ce26abec47d874117f9]
+# tests-untouched for coder wave c2 at 487adb4d (tests commit 14e4c7d; merges 8df2d85 and 6bbc8697)
+
+$ git log -p --first-parent --no-merges 6bbc8697..HEAD -- abx/tests stealth-check/t_abx.py   (this wave's own commits)
+commit 14e4c7d680b44e4903e15e5a815ee0e800494677
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+[… 123 lines cut …]
++
+ class EntryCDP(FakeCDP):
+     """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
+     and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
+@@ -297,4 +294,3 @@ def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp
+     asyncio.run(run.check_status(2.0))
+     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+->>>>>>> 149e4ccf (fix(abx): a page still loading from a slow site is not handed off as hung (#235) (#333))
+
+$ git log --first-parent --no-merges --format='%h %s' 093d37a..HEAD -- abx/tests stealth-check/t_abx.py   (every branch commit touching tests since the issue's tests commit; earlier ones ruled in DECISIONS.md by the r1-r3 verifiers)
+14e4c7d6 tests for #175 RW1: a page with no host ends no backoff streak
+09e69192 tests for #175 V2: a click from a normal page ends the paced domain's streak
+3d9856d2 fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+0b7ce24b tests for #175 V1: an open's own domain answered, so a 200 ends its streak

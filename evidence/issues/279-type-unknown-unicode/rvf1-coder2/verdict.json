@@ -1,0 +1,26 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder (burn-down loop 6, review fix wave 1 after r1-review2)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py, gate.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 279 --comments; gh pr view 302 (body, head 563ea27d)",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md, r1-review2/verdict.json, r1-review2/stale-docs.txt",
+    "evidence/issues/279-type-unknown-unicode/r4-verifier/verdict.json, main-vs-branch.txt, check-call-ruling.txt, repro-main.txt, repro-branch.txt, screen-state.txt, screen-state-main.txt; raw r4-verifier/integration-branch.txt line 21",
+    "DECISIONS.md #279 sections (lines 5530-5610)",
+    "stealth-check/t_abx.py ALL_CHECKS and the #279 check"
+  ],
+  "checks": [
+    {"name": "unit suite on the fix-wave tree (HEAD 563ea27d plus this wave's DECISIONS.md and REPORT.md edits), macOS, CPython 3.13.13: 1200 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: this wave changes DECISIONS.md (one sentence in the #279 decision), REPORT.md and files in this folder only; git diff HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md is empty, so no test line and no product line changed", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "Left to the verifier after this wave, per the brief. This wave changes no file under abx, stealth-check or skills (tests-untouched.txt); r4-verifier ran t_abx.py at e4a54f31, the same product and test tree (../r4-verifier/integration-branch.txt: 303 PASS, 0 FAIL, exit 0)."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "No product or test file changed since r4-verifier's main-vs-branch run at e4a54f31 (tests-untouched.txt); ../r4-verifier/main-vs-branch.txt (main c47404ed 302 PASS vs branch 303 PASS, only on main: {}) still describes this tree."}
+  ],
+  "findings": [],
+  "summary": "Fixed r1-review2's two should-fix doc findings; no code or test file changed. RV2-1: REPORT.md's prose now cites r4-verifier's main-vs-branch run after the merge (quoting main-vs-branch.txt's summary and empty 'only on main' and 'status differs' lines) in Proof it works, says r4-verifier ruled both loop 6 test changes accepted (check-call-ruling.txt), drops the 'left to that round's verifier' bullet from Unproven, adds r4-verifier's screen-state files to the locked-screen bullet, and records r1-review2's findings under Review findings. The Checks section is regenerated with report.py, so it now has the r4-verifier, r1-review2 and this wave's tables; the earlier sections come out byte-identical (tables-prefix.txt). The PR #302 body's Verification section gives main c47404ed's 302 PASS, 0 FAIL with no check passing there and not on the branch, and says the two loop 6 test changes are ruled accepted; it stays at 40 lines (pr-body-before.md, pr-body-after.md, pr-body-live.md). RV2-2: the #279 decision in DECISIONS.md names the t_abx.py check by its full name instead of 'check 186', which is main's challenge-title check after the merge. Reproduction: stale_docs_check.py re-runs the reviewer's checks; on HEAD 563ea27d's files and the old PR body it fails 6 of 7 (stale-docs-before.txt, exit 1), and on the fixed tree and the live PR body it passes all 7 (stale-docs-fixed.txt, exit 0). The folder is rvf1-coder2 because rvf1-coder holds loop 4's review fix wave 1. Already on main: the drawer check reports its name twice per run (#481)."
+}

@@ -1,0 +1,13 @@
+Gatekeeper spot check of the last verifier (rvf1-verifier, gate pass) and last reviewer (r2-review, gate pass-with-fixes) at HEAD 8d1cd00.
+
+rvf1-verifier/unit.txt: last lines "506 passed in 13.41s" / "exit: 0"; rvf1-verifier/head.txt = b60c755. Matches the verdict's unit check.
+rvf1-verifier/flows.txt: main b4c1679 "issue_175_open: second 429 waits 138 s ... FAIL", "issue_175_click: ... 130 s ... FAIL";
+  branch b60c755 "issue_175_open: ... 276 s ... PASS", "issue_175_click: ... 252 s ... PASS"; V1/V2 cycles
+  [140, 130, 132, 139, 134, 142, 138] on both sides. Matches the verdict's main-vs-branch check.
+r2-review/unit.txt: "506 passed in 14.25s" / "exit=0"; r2-review/head.txt = 794ac01. Matches.
+r2-review/hostless-back-branch.txt: "back from b.test page (start status 429) to 'about:blank' (status 0): backoff={}"
+  and the same for file:///tmp/x.html; chrome://newtab/ keeps {'b.test': 1}. hostless-back-main.txt shows {} for all
+  three on b4c1679. Matches RW1's claim (should-fix: the branch is no worse than main on it).
+RW1 still holds at HEAD: abx/abx/cli.py:353 `self.status, domain = status, pace.domain_of(url) or self.domain` and
+  abx/abx/pace.py:141 `streak.pop(landed_domain or domain, None)`; no code commit after d0a573a (8d1cd00 and 794ac01 are evidence-only).
+Proposed issue (backoff line) still holds at HEAD: abx/abx/cli.py:357 prints the landed `domain` with `wait`, the max over both held domains (pace.py:149-153).

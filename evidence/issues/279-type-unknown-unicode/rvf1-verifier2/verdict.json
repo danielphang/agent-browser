@@ -1,0 +1,28 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier (burn-down loop 6, re-check after review fix wave 1: RV2-1, RV2-2)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/279-type-unknown-unicode/r1-review2/verdict.json, stale-docs.txt",
+    "evidence/issues/279-type-unknown-unicode/r4-verifier/verdict.json, main-vs-branch.txt, repro-main.txt, integration-branch.txt (excerpt and the full raw file)",
+    "evidence/issues/279-type-unknown-unicode/rvf1-coder2/verdict.json, stale_docs_check.py, pr-body-before.md",
+    "git show 06cb6520 (DECISIONS.md, REPORT.md)",
+    "REPORT.md at HEAD (prose above '## Checks' and the r4-verifier table)",
+    "DECISIONS.md:5531-5611 (#279 decision, loop 4 ruling, loop 6 c2 decision, r4-verifier ruling)",
+    "gh pr view 302 --json body (pr-body-live.md)"
+  ],
+  "checks": [
+    {"name": "RV2-1 fixed at HEAD 06cb6520: REPORT.md prose and the live PR #302 body no longer hold any of the stale sentences r1-review2 quoted (REPORT.md 78, 89-91; PR body 34-36) or any other pending-ruling wording; REPORT.md has an r4-verifier checks table with the main-vs-branch row; the five main-vs-branch lines REPORT.md quotes are verbatim in r4-verifier/main-vs-branch.txt; 'line 21 of the full file' is the #279 PASS line in the raw r4-verifier/integration-branch.txt; DECISIONS.md:5597 holds r4-verifier's 'accepted' ruling; PR body 40 lines. Control: the same script at the pre-fix commit 563ea27d with the pre-fix body reports every stale sentence (recheck-prefix-control.txt, exit 1)", "result": "pass", "evidence": "recheck-head.txt"},
+    {"name": "RV2-2 fixed at HEAD 06cb6520: the #279 decision in DECISIONS.md no longer says 'check 186' and quotes the name of ALL_CHECKS[305], the only name carrying (#279), character for character; the raw r4-verifier integration run reports that name as PASS. ALL_CHECKS[186] is main's challenge-title check. The one '186' left in the #279 decisions is r4-verifier's ruling describing the rejected naive merge, which is correct. Control at 563ea27d reproduces the old pointer", "result": "pass", "evidence": "recheck-head.txt"},
+    {"name": "unit suite at HEAD 06cb6520 (origin/main c47404ed merged, still main's tip), macOS, CPython 3.13.13: 1200 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched for this wave: 563ea27d..HEAD changes DECISIONS.md outside evidence/, no test line, no merge; abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are unchanged since e4a54f31, the tree r4-verifier ruled and ran", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "The fix wave changed only DECISIONS.md and evidence (tests-untouched.txt), and the brief skips integration for a docs-or-evidence-only wave. r4-verifier ran it at e4a54f31, the same product and test tree: ../r4-verifier/integration-branch.txt, 303 PASS, 0 FAIL, 20 not exercised (screen locked), exit 0."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "No product or test file changed since r4-verifier's run at e4a54f31 and origin/main is still c47404ed (tests-untouched.txt); ../r4-verifier/main-vs-branch.txt (main 302 PASS vs branch 303 PASS, only on main: {}) still describes this tree."}
+  ],
+  "findings": [],
+  "summary": "Both review findings are fixed at 06cb6520. RV2-1: REPORT.md and the live PR body now say r4-verifier ruled the two loop 6 test changes accepted and ran main-vs-branch after the merge. Every line they quote from r4-verifier's files is in those files, and REPORT.md has the r4-verifier checks table. RV2-2: the #279 decision names its t_abx.py check by its exact name (ALL_CHECKS[305]) in place of 'check 186'. The same script at the pre-fix commit reproduces both findings, so it does detect them. Regression: the unit suite passes (1200). The wave changed only DECISIONS.md and evidence, and main has not moved, so integration and main-vs-branch were not rerun; r4-verifier's runs at e4a54f31 cover the same product and test tree. Evidence is in rvf1-verifier2/ because rvf1-verifier/ holds loop 4's committed verdict."
+}

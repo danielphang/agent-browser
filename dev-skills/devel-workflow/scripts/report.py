@@ -4,7 +4,7 @@
 Usage: report.py <evidence/issues/N-slug>   (prints Markdown; redirect it into REPORT.md)
 
 Prints one section per verdict (round/role order): its gate (via gate.py), a
-`| check | result | evidence file |` table and its open findings. The gatekeeper adds
+`| check | result | evidence file |` table, its open findings and its nits. The gatekeeper adds
 the prose (what changed, decisions, deferred items) above it. Standard library only.
 """
 import json
@@ -27,6 +27,9 @@ def section(verdict_path, root):
     if open_findings:
         lines += ["", "Findings:"] + [f"- **{f['id']}** ({f['severity']}) {f['claim']} — {f.get('evidence', '')}"
                                       for f in open_findings]
+    nits = [f for f in v.get("findings", []) if f.get("severity") == "nit"]
+    if nits:
+        lines += ["", "Nits:"] + [f"- **{f.get('id', '?')}** {f['claim']} — {f.get('evidence', '')}" for f in nits]
     return "\n".join(lines)
 
 

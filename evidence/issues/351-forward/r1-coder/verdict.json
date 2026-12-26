@@ -1,0 +1,116 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 351 (no comments); gh issue view 318",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (parser, Run.main, act, ready_tab, on_dialog, check_status, cmd_back, close_to_opener, cmd_tabs, cmd_wait), abx/abx/cdp.py, abx/abx/pace.py (Pacer.before/after/response)",
+    "abx/tests/test_back_close.py, test_leave_site.py, test_hung_page.py, test_paced_refusal.py, test_skill_act_list.py, test_it_check_ids.py, test_it_coverage.py, test_it_caps.py, test_allowlist.py, test_dialog.py (parser section)",
+    "stealth-check/t_abx.py (header, check, abx, R, page_line, ref, ALL_CHECKS, check_leave_site_stays, check_spinner, main order), server.py, www/leaveguard.html, www/page2.html, www/spinner.html, www/probe.js (head)",
+    "skills/browser/SKILL.md (intro, output and exit codes, act list, back entry, JS dialogs, errors), DESIGN-abx.md (crashed tab, back, pacing, status), README.md (commands table), DECISIONS.md (tail), TELLS.md (rows naming back)",
+    "evidence/issues/348-wait-gone-url/INTENT.md, REPORT.md, r1-coder/verdict.json (format reference)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite: 1099 passed, on a tree identical to 25471e82 (run before the commit, no edits after)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 25471e82, lane A ports 9341/8781, screen locked: 290 PASS, 0 FAIL, 23 not exercised (every one lock-forced), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 291: open hist-a, click to hist-b, click to hist-c, back, forward: back printed url= of hist-b, forward exited 0 with url= of hist-c, and hist-c then showed `navigation type: back_forward`, 3 of 3 fresh runs (fw0, fw1, fw2)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 292: forward at the newest entry (hist-c) exited 1 `error: no next page in this tab`; Chrome requested no page (no new GET in headers.jsonl), the probe's [inputs, mousemoves, wheels, keys] on hist-c stayed [0, 0, 0, 0], and text still read History C",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 293: on leaveguard.html after a click on Arm, with page2.html after it in the history, forward exited 3 with the \"Leave site?\" hand-off (`dialog: beforeunload \"\" -> dismissed`, no `ok`), and the next snapshot read leaveguard.html",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, unit tests with the fake Chrome: next entry loaded, newest entry exits 1 with only reads sent and no pacing turn, pacing on the next entry's site (refused into a held site, at once out of one), Leave site? hand-off and --dialog accept, the history read again after the pacing wait; red before the implementation (forward unknown, exit 2), green after",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "issue proof, allowlist: abx/tests/test_allowlist.py passes unchanged (in unit.txt), and abx/abx/*.py names the same CDP methods as origin/main 102a57a0",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "issue proof, docs: skills/browser/SKILL.md lists forward among the act commands (test_skill_act_list.py passes) and describes it; DESIGN-abx.md, README.md and DECISIONS.md updated",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 1d33a87c -- abx/tests stealth-check/t_abx.py` is empty; the tests commit itself adds lines only (0 removed lines against origin/main)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "main-vs-branch: on main's code (the tests commit) the new tests fail 8 of 8, and main's back loads the tab's newest entry (`ok`, `url=http://b.test/`) when no previous entry is left after the pacing wait; on the branch they pass, and every existing back test passes unchanged",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; 23 lock-forced NOT-EXERCISED lines in integration.txt. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1-F1",
+      "severity": "nit",
+      "lens": "pre-existing",
+      "location": "abx/abx/cli.py cmd_back on origin/main (go(): h[\"entries\"][h[\"currentIndex\"] - 1])",
+      "claim": "On main, when the history read after the pacing wait has no entry before the current one (the page went back on its own during the wait), back indexes entry -1 and loads the tab's newest entry, printing ok. Fixed in this PR: the shared step loads nothing and exits 1 `error: no previous page in this tab`.",
+      "evidence": "red.txt (test_no_entry_left_that_way_after_the_pacing_wait_loads_nothing[back]: main printed ['ok', 'url=http://b.test/ title=Page'])",
+      "reproduced": true,
+      "fix": "Done in 25471e82 (step_history checks the entry again in go()); recorded in DECISIONS.md."
+    },
+    {
+      "id": "C1-F2",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py check_status; issue #318",
+      "claim": "With forward, abx itself can now reach #318: a back/forward-cache restore going forward reads newer than the page it left, so it counts as an answer from the site. #318's body says only a page script can trigger it. The issue leaves this to #318. In this run hist-c loaded fresh on every forward (navigation type back_forward), so check 291 did not meet a restore.",
+      "evidence": "integration.txt check 291; proto/raw-forward-proto.txt (back restored hist-b from the cache, forward loaded hist-c fresh)",
+      "reproduced": false,
+      "fix": "After merge, comment on #318 that abx forward reaches it, and reconsider its low priority."
+    },
+    {
+      "id": "C1-F3",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py Run.act (`self.args.command not in (\"open\", \"back\")`)",
+      "claim": "forward in a crashed tab, or one Chrome holds while a page is on its way, exits 1 as other acts do; open and back go on there (#334). Chosen as the conservative option and recorded in DECISIONS.md; the issue asks for none of it.",
+      "evidence": "DECISIONS.md (#351 entry); code-and-docs-diff.txt",
+      "reproduced": true,
+      "fix": "If wanted: add \"forward\" beside \"open\", \"back\" in Run.act and test it as test_hung_page.py tests back."
+    },
+    {
+      "id": "C1-F4",
+      "severity": "nit",
+      "lens": "process",
+      "location": "no-comments step",
+      "claim": "The no-comments skill spawns a Comment Sicko agent; this session has no Agent tool, so the lens was applied by hand: the cli.py diff adds docstrings only, and the test comments name the case each assertion covers.",
+      "reproduced": true,
+      "fix": "None needed."
+    }
+  ],
+  "summary": "abx forward is implemented in abx/abx/cli.py: back and forward share one history step (step_history) that loads the entry before or after the current one with Page.navigateToHistoryEntry, paced on that entry's site, and reads the history again after the pacing wait. At the newest entry forward exits 1 `error: no next page in this tab` before the act begins. Tests commit 1d33a87c (unit tests, t_abx.py checks 291 to 293, hist-a/b/c fixtures) adds lines only; implementation and docs in 25471e82. Unit 1099 passed; integration at 25471e82 passes every check (290 PASS, 0 FAIL, 23 lock-forced not exercised), including the issue's proof 3 of 3. Fixed in scope: main's back loaded the newest entry when the page left no previous entry during the pacing wait. No new CDP method."
+}

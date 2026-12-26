@@ -1,0 +1,10 @@
+--- ac-orig.html	2026-12-20 07:06:47
++++ ac-early-pick.html	2026-12-20 07:06:47
+@@ -81,6 +81,7 @@
+   Object.assign(list.style, {left: `${r.left + scrollX}px`, top: `${r.bottom + scrollY}px`, width: `${r.width}px`});
+   list.hidden = !fromShown.length;
+   from.setAttribute('aria-expanded', String(!list.hidden));
++  if (fromShown.length) commit('from', fromShown[0]);
+ }
+ function pickFrom(i) {
+   from.value = label(fromShown[i]);

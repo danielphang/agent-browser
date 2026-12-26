@@ -98,6 +98,7 @@ def tab(monkeypatch):
     async def instant(*a, **k):
         pass
     monkeypatch.setattr(chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
     monkeypatch.setattr(cli.CDP, "connect", connect)

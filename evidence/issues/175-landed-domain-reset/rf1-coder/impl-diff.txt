@@ -1,0 +1,26 @@
+[excerpt: 22 of 151 lines; full file: issues/175-landed-domain-reset/rf1-coder/impl-diff.txt in the raw evidence folder, or that name plus .feb869722e42 (see slim.py); sha256 feb869722e42159cebe57aa0b48cada9e15fe880ee2f33dd8b2e01fa0b458e0c]
+commit 3d9856d25700c29335b621b76a342a595bf03b04
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 09:31:24 2026 -0800
+
+    fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+[… 64 lines cut …]
+-  for the landed domain, the one that answered: `back` or a click from a 429 error page is paced on the 429 site, which
+[… 2 lines cut …]
++  redirect), but not the page a `back` or a click started on: from a 429 error page that is the 429 site, which
+[… 63 lines cut …]
+             for d in domains:
+                 streak[d] = n = streak.get(d, 0) + 1
+diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
+index 703d288..482d269 100644
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -34,7 +34,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
++| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act") -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for each domain that answered, `landed_domain or domain`, and `domain` too when `kind == "open"` (it answered with the page or a redirect) (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py

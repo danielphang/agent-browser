@@ -1,0 +1,24 @@
+# The fake-Chrome fixtures' chrome.user_data_dir stubs (12 lines in 11 files, added in bd465fe5) deleted in scratch copies of abx/;
+# then those 11 test files run. The fixtures set ABX_PORT alone, so check_profile reads the real listener on the fake
+# server's port: the pytest process itself (lsof, then ps). before = fbf5dc35's abx/; after = the worktree's abx/ with
+# the V460-1 fix (diff -r of abx/abx/ against the worktree is clean). Nothing here is committed code.
+
+$ rg -l 'user_data_dir", lambda port: None' tests | wc -l   # before copy
+0
+$ cd <before copy>/abx && uv run pytest -q -n 12 <the 11 files>   # FAILED lines, distinct warning lines, summary
+exit=1
+FAILED tests/test_tab_closes.py::test_act_whose_tab_closes_itself_continues_in_the_opener_at_once
+FAILED tests/test_tab_closes.py::test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok
+FAILED tests/test_tab_closes.py::test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_new_tab_loading.py::test_the_page_is_read_once_it_arrives
+FAILED tests/test_new_tab_loading.py::test_a_window_on_about_blank_is_still_read_as_about_blank
+6 failed, 142 passed in 15.71s
+   1 warning: the Chrome on port <fake server> runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /U...at Chrome — check ABX_PORT / ABX_PROFILE', 'http://127.0.0.1:8771/slow20 · Slow page', '- StaticText "took 20 s" [e5]']
+   6 warning: the Chrome on port <fake server> runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome
+
+$ rg -l 'user_data_dir", lambda port: None' tests | wc -l   # after copy
+0
+$ cd <after copy>/abx && uv run pytest -q -n 12 <the 11 files>   # FAILED lines, distinct warning lines, summary
+exit=0
+148 passed in 12.83s

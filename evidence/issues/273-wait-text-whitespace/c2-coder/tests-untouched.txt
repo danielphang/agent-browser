@@ -1,0 +1,22 @@
+[excerpt: 20 of 82 lines; full file: issues/273-wait-text-whitespace/c2-coder/tests-untouched.txt in the raw evidence folder, or that name plus .e87561177e92 (see slim.py); sha256 e87561177e92fc14de7c22b7113d49712c3b24915c8f064c997f3b4532435e43]
+# tests diff since the tests commit 67ce3d98, head cda09b30
+## branch's own commits
+$ git log -p --first-parent --no-merges --format="commit %h %s" 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py | grep "^commit\|^[-+][^-+]"
+commit b04b7bb4 test(wait): a space typed at the edge of the wanted string is kept (#273 RV2-1)
++
+[… 62 lines cut …]
+->>>>>>> 4b17a7a6 (fix(pace): an act that leaves a 429'd site's error page keeps its backoff streak (#175) (#193))
++    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
++    "table cells' text joined by a space (#273)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1896,7 +1893,7 @@ def check_wait_spaces():
+     o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+     names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+     w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+-    check(ALL_CHECKS[176], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
++    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+           and all(x.code == 0 and x.secs < 1 for x in w),
+           f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+           f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")

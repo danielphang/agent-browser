@@ -1,0 +1,22 @@
+[excerpt: 20 of 251 lines; full file: issues/353-table-sort-state/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .2085ec7fc39e (see slim.py); sha256 2085ec7fc39e5135b688c999ee8329d5f6dff4441432d583f4822e1f5f441e5b]
+$ git diff 260204a3 -- abx/abx skills/browser/SKILL.md DESIGN-abx.md TELLS.md DECISIONS.md   # main to HEAD 9ea84eca + the uncommitted SKILL.md serial comma
+diff --git a/DECISIONS.md b/DECISIONS.md
+index f2788334..a3a78d27 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 231 lines cut …]
+@@ -213,8 +213,12 @@ Observe (never paced):
+   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
+   `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `required`, `invalid`, `focused` — only those that are
+   set (an unticked box shows none, or only `invalid` if it is required; a closed tree item shows none: one with no
+-  state may still open).
+-  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
++  state may still open). A column or row header the page marks sorted (`aria-sort`) adds `sorted ascending`,
++  `sorted descending` or `sorted other` after them, on the first line listed inside the header, usually its sort
++  button (`- button "Points" (sorted descending) [e27]`), or on the header's own line with `--all`. A header
++  with no sort state is unsorted, or the page does not mark it; headers inside an iframe never show one.
++  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, opened a section,
++  or sorted a column.
+   A submit that prints `ok` with the same `url=` may have been refused by the browser's own form check (its "Please
+   fill out this field" bubble is in neither `snapshot` nor `text`): look for `(invalid)` fields and empty `(required)`
+   ones, fix them, and submit again. `(invalid)` shows before any submit too (a bad email, an unticked required box),

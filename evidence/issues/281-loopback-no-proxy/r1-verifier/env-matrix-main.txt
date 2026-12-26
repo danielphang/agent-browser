@@ -1,84 +1,10 @@
+[excerpt: 20 of 96 lines; full file: issues/281-loopback-no-proxy/r1-verifier/env-matrix-main.txt in the raw evidence folder, or that name plus .828bc4be1c4f (see slim.py); sha256 828bc4be1c4f67e2f7855beaf70de96ca72d42fc74cd68f62da9afcadf047c35]
 $ evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.sh origin/main
 # abx code: origin/main = a30e58b1, exported to /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-v281.3rxqhK
 # websockets 17.4
 -- variant=lower proxy=refusing env={'http_proxy': 'http://127.0.0.1:50679', 'https_proxy': 'http://127.0.0.1:50679'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
    urllib.getproxies()={'http': 'http://127.0.0.1:50679', 'https': 'http://127.0.0.1:50679'}; fake Chrome on 127.0.0.1:50678
-error: port 50678 is in use by another program (pid 99439: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.py lower refusing); free it or use another port
-exit=1 after 0.0s
-proxy saw: [('GET', 'http://127.0.0.1:50678/json/version')]
-Chrome launches abx ran: []
-
--- variant=lower proxy=closed env={'http_proxy': 'http://127.0.0.1:50682', 'https_proxy': 'http://127.0.0.1:50682'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'http': 'http://127.0.0.1:50682', 'https': 'http://127.0.0.1:50682'}; fake Chrome on 127.0.0.1:50681
-error: nothing answered on port 50681 within 15 s (pid 99443: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.py lower closed)
-exit=1 after 15.1s
-proxy saw: []
-Chrome launches abx ran: ['open -na Google Chrome --args --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpwzo93xpa/profile --remote-debugging-port=50681 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check']
-
--- variant=upper proxy=refusing env={'HTTP_PROXY': 'http://127.0.0.1:50809', 'HTTPS_PROXY': 'http://127.0.0.1:50809'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'http': 'http://127.0.0.1:50809', 'https': 'http://127.0.0.1:50809'}; fake Chrome on 127.0.0.1:50808
-error: port 50808 is in use by another program (pid 99480: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.py upper refusing); free it or use another port
-exit=1 after 0.0s
-proxy saw: [('GET', 'http://127.0.0.1:50808/json/version')]
-Chrome launches abx ran: []
-
--- variant=upper proxy=closed env={'HTTP_PROXY': 'http://127.0.0.1:50812', 'HTTPS_PROXY': 'http://127.0.0.1:50812'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'http': 'http://127.0.0.1:50812', 'https': 'http://127.0.0.1:50812'}; fake Chrome on 127.0.0.1:50811
-error: nothing answered on port 50811 within 15 s (pid 99484: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.py upper closed)
-exit=1 after 15.3s
-proxy saw: []
-Chrome launches abx ran: ['open -na Google Chrome --args --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp9s0sj7ve/profile --remote-debugging-port=50811 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check']
-
--- variant=http_only proxy=refusing env={'http_proxy': 'http://127.0.0.1:50945'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'http': 'http://127.0.0.1:50945'}; fake Chrome on 127.0.0.1:50944
-error: port 50944 is in use by another program (pid 99505: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.py http_only refusing); free it or use another port
-exit=1 after 0.0s
-proxy saw: [('GET', 'http://127.0.0.1:50944/json/version')]
-Chrome launches abx ran: []
-
--- variant=http_only proxy=closed env={'http_proxy': 'http://127.0.0.1:50948'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'http': 'http://127.0.0.1:50948'}; fake Chrome on 127.0.0.1:50947
-error: nothing answered on port 50947 within 15 s (pid 99509: /Users/dphang/dev/agent-browser-wt/issue-281/abx/.venv/bin/python3 evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.py http_only closed)
-exit=1 after 15.3s
-proxy saw: []
-Chrome launches abx ran: ['open -na Google Chrome --args --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp6n8c2e6a/profile --remote-debugging-port=50947 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check']
-
--- variant=https_only proxy=refusing env={'https_proxy': 'http://127.0.0.1:51034'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'https': 'http://127.0.0.1:51034'}; fake Chrome on 127.0.0.1:51033
-error: InvalidProxyStatus: proxy rejected connection: HTTP 403
-warning: the Chrome on port 51033 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmppazuwrsi/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
-exit=1 after 0.0s
-proxy saw: [('CONNECT', '127.0.0.1:51033')]
-Chrome launches abx ran: []
-
--- variant=https_only proxy=closed env={'https_proxy': 'http://127.0.0.1:51038'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'https': 'http://127.0.0.1:51038'}; fake Chrome on 127.0.0.1:51037
-error: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 51038)
-warning: the Chrome on port 51037 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpsepcg8_l/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
-exit=1 after 0.0s
-proxy saw: []
-Chrome launches abx ran: []
-
--- variant=ws_only proxy=refusing env={'ws_proxy': 'http://127.0.0.1:51042'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'ws': 'http://127.0.0.1:51042'}; fake Chrome on 127.0.0.1:51041
-error: InvalidProxyStatus: proxy rejected connection: HTTP 403
-warning: the Chrome on port 51041 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpb_n8k86k/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
-exit=1 after 0.0s
-proxy saw: [('CONNECT', '127.0.0.1:51041')]
-Chrome launches abx ran: []
-
--- variant=ws_only proxy=closed env={'ws_proxy': 'http://127.0.0.1:51046'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'ws': 'http://127.0.0.1:51046'}; fake Chrome on 127.0.0.1:51045
-error: ConnectionRefusedError: [Errno 61] Connect call failed ('127.0.0.1', 51046)
-warning: the Chrome on port 51045 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpmx7ru1iw/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
-exit=1 after 0.0s
-proxy saw: []
-Chrome launches abx ran: []
-
--- variant=all_socks proxy=refusing env={'all_proxy': 'socks5h://127.0.0.1:51050'} abx=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-v281.3rxqhK/abx/abx
-   urllib.getproxies()={'all': 'socks5h://127.0.0.1:51050'}; fake Chrome on 127.0.0.1:51049
-ok
-warning: the Chrome on port 51049 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp7m8gs8cv/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+[… 76 lines cut …]
 http://127.0.0.1/x · t
 exit=0 after 0.1s
 proxy saw: []

@@ -1,0 +1,52 @@
+$ PYTHONPATH=<main 70db86eb abx/ extracted with git archive> uv run --project abx python evidence/issues/354-grid-row-range/r1-coder/calls.py stealth-check/www   # main
+abx code: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx/abx/__init__.py
+browser: Chrome/159.0.8154.113
+
+== table.html, fresh load (grid draws rows 1-30 of 500)
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}  (25 ms)
+DOM.describeNode answer sizes (bytes): [4339]
+grid, treegrid and table lines: none
+lines with a sort state: none
+page says: Drawn: rows 2-30
+first lines inside the grid: ['- StaticText "Rank" [e169]', '- gridcell "1" [e282]']
+
+== table.html, grid scrollTop set to 1500
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}  (11 ms)
+DOM.describeNode answer sizes (bytes): [4357]
+grid, treegrid and table lines: none
+lines with a sort state: none
+page says: Drawn: rows 64-92
+first lines inside the grid: ['- StaticText "Rank" [e564]']
+
+== table.html, sorted by Points descending and grid scrolled to 1500
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}  (23 ms)
+DOM.describeNode answer sizes (bytes): [4495]
+grid, treegrid and table lines: none
+lines with a sort state: ['- button "Points" (sorted descending) [e905]']
+page says: Drawn: rows 64-92
+first lines inside the grid: ['- StaticText "Rank" [e1047]']
+
+== table.html, aria-rowcount removed from the grid
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}  (26 ms)
+DOM.describeNode answer sizes (bytes): [4380]
+grid, treegrid and table lines: none
+lines with a sort state: none
+page says: Drawn: rows 2-30
+first lines inside the grid: ['- StaticText "Rank" [e1662]', '- gridcell "1" [e1775]']
+
+== table.html plus a treegrid in an open shadow root, aria-rowcount=-1, rows 7-8
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}  (24 ms)
+DOM.describeNode answer sizes (bytes): [4380]
+grid, treegrid and table lines: none
+lines with a sort state: none
+page says: Drawn: rows 2-30
+first lines inside the grid: ['- StaticText "Rank" [e2057]', '- gridcell "1" [e2170]']
+
+== slider.html (no grid, treegrid, table or header)
+CDP calls: 9 {'Page.createIsolatedWorld': 4, 'Runtime.evaluate': 4, 'Accessibility.getFullAXTree': 1}  (9 ms)
+DOM.describeNode answer sizes (bytes): []
+grid, treegrid and table lines: none
+lines with a sort state: none
+page says: None
+first lines inside the grid: []
+[exit 0]

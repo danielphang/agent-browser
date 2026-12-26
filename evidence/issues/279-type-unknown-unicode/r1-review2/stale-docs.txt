@@ -1,0 +1,27 @@
+# HEAD f233ad82223aef522271d391639d901b26f41b78
+$ ALL_CHECKS[186] at HEAD, and grep for the "check 186" pointer in DECISIONS.md
+ALL_CHECKS[186] = challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page
+index of #279 name = [305]
+5541:  U+1FAE9 and U+20C1 as typed (t_abx check 186). The refusal said "not a single printable character", which was
+
+$ grep stale lines in REPORT.md (HEAD) — r4-verifier ruled both test changes and ran main-vs-branch (r4-verifier/verdict.json)
+78:- Main-vs-branch after the merge: the loop 6 coder did not run it; it is left to that round's verifier.
+90:  the name-keyed call and the appended entry, with the unit test above. The two test changes wait for the verifier's
+112:### r1-coder — coder round 1
+130:### r1-verifier — verifier round 1
+146:### r1-review — code-reviewer round 1
+162:### rvf1-coder — coder (review fix wave 1) round 1
+175:### rvf1-verifier — verifier (re-check after review fix wave 1) round 1
+188:### r2-review — code-reviewer round 2
+206:### gk-loop5 — gatekeeper (burn-down loop 5) round 1
+219:### c2-coder — coder (burn-down loop 6, carry-over: merge origin/main, name-keyed check) round 2
+
+$ gh pr view 302 --json body (lines 30-37)
+- Integration after the merge: the #279 check passes under its own name, `so tired 🫩 ⃁` lands exactly, new
+  characters as `code ""`/keyCode 0, all trusted `insertText`; 303 PASS, 0 FAIL, 20 not exercised (screen locked).
+- Unit: 1200 passed on macOS after merging main. A revert of the predicate fails the noncharacter cases on CPython
+  3.11, 3.13 and 3.14. The new check-site test fails a merge that puts this check's name ahead of main's.
+- Test changes: one line ruled encoding-only in loop 4. Two from loop 6 (the name-keyed call, the merge's
+  `ALL_CHECKS` resolution) wait for the verifier's ruling in `DECISIONS.md`.
+- Not exercised: the focus checks (screen locked); main-vs-branch after the merge, left to the verifier.
+

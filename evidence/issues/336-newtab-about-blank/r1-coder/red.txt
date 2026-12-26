@@ -1,0 +1,22 @@
+[excerpt: 20 of 87 lines; full file: issues/336-newtab-about-blank/r1-coder/red.txt in the raw evidence folder, or that name plus .e2e98a78cffe (see slim.py); sha256 e2e98a78cffe67184580a2a6494e6cb60d2af0eca3e019b4cb5b043cf8bc3d17]
+# red run: cd abx && uv run pytest -q tests/test_new_tab_loading.py, on main b9638e64 plus the tests only (no fix)
+FFFFF..                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_click_that_opens_a_tab_whose_page_has_not_arrived_says_it_is_still_loading _
+
+[… 67 lines cut …]
+        run_abx(["click", "10,10"], capsys)
+        code, out = run_abx(["snapshot"], capsys)
+>       assert code == 1 and out[0].startswith(STILL_LOADING), out
+E       AssertionError: ['ok', 'about:blank · ']
+E       assert (0 == 1)
+
+tests/test_new_tab_loading.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_new_tab_loading.py::test_click_that_opens_a_tab_whose_page_has_not_arrived_says_it_is_still_loading
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading[snapshot]
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading[text]
+FAILED tests/test_new_tab_loading.py::test_back_from_a_tab_whose_page_has_not_arrived_closes_it_and_names_the_page_it_was_loading
+FAILED tests/test_new_tab_loading.py::test_the_page_is_read_once_it_arrives
+5 failed, 2 passed in 9.98s
+exit=1

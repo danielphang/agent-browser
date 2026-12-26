@@ -1,0 +1,22 @@
+[excerpt: 20 of 437 lines; full file: issues/460-remove-named-profiles/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .74914520d8b7 (see slim.py); sha256 74914520d8b70a4d3e9cc662c30f6bfb79ac0974da85fbd9b45b46377dfe7a24]
+$ git diff df4343d2 bd465fe5 --stat -- abx/tests stealth-check/t_abx.py stealth-check/t_profiles.py
+ abx/tests/test_challenge_count.py |   5 +-
+ abx/tests/test_download.py        |   3 +-
+ abx/tests/test_frames.py          |   1 +
+ abx/tests/test_hung_page.py       |   3 +-
+[… 417 lines cut …]
++++ b/abx/tests/test_tab_closes.py
+@@ -88,11 +88,12 @@ def browser(monkeypatch, tmp_path):
+         threading.Thread(target=server.serve_forever, daemon=True).start()
+         port = server.socket.getsockname()[1]
+         monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
++        monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
+         monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+         monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+         monkeypatch.setattr(cli.CDP, "connect", functools.partial(cli.CDP.connect, timeout=3))
+         monkeypatch.setattr(cli.sys, "platform", "darwin")
+-        for name in ("ABX_PROFILE", "ABX_PROFILE_NAME"):
++        for name in ("ABX_PROFILE",):
+             monkeypatch.delenv(name, raising=False)
+         monkeypatch.setenv("ABX_HOME", str(tmp_path))
+         monkeypatch.setenv("ABX_PORT", str(port))

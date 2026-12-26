@@ -1,0 +1,22 @@
+[excerpt: 20 of 111 lines; full file: issues/175-landed-domain-reset/r4-verifier/hostless-branch.txt in the raw evidence folder, or that name plus .d730e87588f8 (see slim.py); sha256 d730e87588f87c2300e5fe83252fe0a3d57eaa893b09e08b22d0c85d0ba1015c]
+$ python3 scripts/e2e_hostless.py --abx <scratch>/v4-175/tree-branch/abx --cdp 9344 --pb 8786 --label hostless-branch --scratch <scratch>/runs   (2026-12-19T05:09:54Z, load { 3.37 3.61 4.56 })
+=============== scenario abx-back (hostless-branch) ===============
+$ abx open http://[::1]:8786/abx-back   [t0=1797656994.319 t1=1797656998.624 took=4.3s exit=0]
+--- stdout
+ok
+[… 91 lines cut …]
+
+$ abx open http://[::1]:8786/click-blank   [t0=1797657416.262 t1=1797657418.830 took=2.6s exit=0]
+--- stdout
+ok
+url=http://[::1]:8786/click-blank title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 258s
+--- stderr
+paced: waiting 1.4s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 2} next-minus-t1={'::1': 257.6}
+
+RESULT click-blank: first 429 wait=128s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=258s (from ::1); ::1 held 257.6s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+
+b-server document hits: [(1797656997.616, '/abx-back'), (1797657136.232, '/abx-back'), (1797657141.985, '/click-back'), (1797657278.498, '/click-back'), (1797657284.403, '/click-blank'), (1797657417.798, '/click-blank')]
+SUMMARY hostless-branch: abx-back=PASS click-back=PASS click-blank=PASS
+exit=0

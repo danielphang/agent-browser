@@ -1,0 +1,39 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, no comments)",
+    "evidence/issues/273-wait-text-whitespace/r1-review/verdict.json, mutation-no-trim.txt, trim-cases.txt",
+    "evidence/issues/273-wait-text-whitespace/rf1-coder/verdict.json, REPORT.md",
+    "abx/abx/cli.py cmd_wait (line 525), abx/tests/test_wait_text.py",
+    "DECISIONS.md (#273 entry)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ac025ae3 plus the new test function: 705 passed (703 + the 2 new cases), exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "RV1 red then green: with .trim() removed from cli.py:525 (diff shown: that one line only), the 2 new cases fail with exit 1 timeouts and the other 14 pass; with the trim, all 16 pass (in unit.txt)",
+      "result": "pass",
+      "evidence": "red-no-trim.txt"
+    },
+    {
+      "name": "tests diff of this wave: abx/tests/test_wait_text.py 5 added, 0 removed; no other test file touched, so no ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "this wave changes only abx/tests/test_wait_text.py; abx/abx, stealth-check and skills are byte-identical to 319efa6a (code-unchanged.txt), the head whose integration run 2 passed 176/0 (rf1-coder/integration-run2.txt)"
+    }
+  ],
+  "findings": [],
+  "summary": "RV1 fixed with 5 added test lines and no code change: test_wait_finds_text_copied_with_a_line_break_at_the_page_edge waits on \"\\nTee times Monday\" and \"7:05 AM $45\\n\" and expects exit 0. It catches removal of the trim (red-no-trim.txt: those 2 cases time out, exit 1) and passes at the head (unit.txt: 705 passed). The tests diff adds lines only, so it needs no ruling. RV2 (nit) left as is, as the reviewer suggested, since fixing it changes existing test lines. Production code is unchanged since 319efa6a, so the integration run is not repeated. No new CDP method or tell. Comment Sicko not spawned: this session has no agent tool, and the wave adds no comment."
+}

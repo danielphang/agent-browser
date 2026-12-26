@@ -1,0 +1,22 @@
+[excerpt: 20 of 70 lines; full file: issues/360-press-chords/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .efd2759bc761 (see slim.py); sha256 efd2759bc761f03c10cebf0b6fc4dd1d33cc767f7a1f714b6c5dc27d7ded8366]
+$ git log --merges --oneline 33361a38..HEAD
+$ git log -p --first-parent --no-merges 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
+commit 19a1958258715183fb28864c43065a9f60f69bfb
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 14:01:43 2026 -0800
+[… 50 lines cut …]
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index 76a95660..af935d72 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
+     assert _sent(spec) == sent
+ 
+ 
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
++@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                         ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                         ("Shift+1", "!"), ("Shift+?", "?")])
+ def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+$ removed/changed test lines since r1 verifier head 45b67164:
+(grep exit 1: 1 means none)

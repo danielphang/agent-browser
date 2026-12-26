@@ -1,0 +1,62 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier (after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works and explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md (first section)",
+    "gh issue view 149 --comments; gh pr view 479 (title, body, draft state, head b5b6ec71)",
+    "git show 0a1df922 and b5b6ec71; stealth-check/t_abx.py (setup 48-84, check_wait_popup 948-972, check_frames, check_role_frames, every localhost and WAIT_POPUP reference); stealth-check/www/waitpopup.html; grep of www/ for window.open and _blank; stealth-check/server.py:20; abx/abx/pace.py pace_skipped",
+    "../r1-review/verdict.json; ../rvf1-coder/verdict.json, mutant.diff, mutant-selfclose.txt, mutant-choose-seat.txt, selfclose.txt, waitpopup.txt, unit.txt, tests-diff.txt, gate.txt; ../REPORT.md; ../MANIFEST.tsv; ../r1-coder/repeat.sh, run_check.py; raw ../r1-verifier/integration.txt (duration, summary)",
+    "DECISIONS.md: the three #149 entries (r1 coder, r1 verifier ruling, rvf1 coder)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at b5b6ec71: 1209 passed, exit 0 (run twice, 58.37 s and 58.36 s; wall clock 18:48:54-18:49:52 confirms the second was a real run)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py (full run) at b5b6ec71, ports 9340/8771, screen locked, load { 10.92 7.28 6.68 } before: 308 PASS, 0 FAIL, 23 not exercised (all 23 say screen locked), exit 0; the #34 check passed with the page on http://localhost:8771 and page's tab opened=True, wait 6.9 s (line 242); self-close checks passed (lines 277-278)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits; the branch's own test-file commits are b54ccb36 (ruled accepted by the r1 verifier) and 0a1df922 (adds POPUP_BASE, changes six lines, removes none); b5b6ec71 changes no code or test file; no abx file differs from origin/main 53cfd545; 0a1df922's lines ruled accepted in DECISIONS.md ('Ruling: the #149 lines the review fix changed')",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof at b5b6ec71: check_wait_popup passed 2 of 2 alternating with a tree whose popup exception sits on BASE while the page opens on localhost, which failed 2 of 2 with page's tab opened=False; the localhost exception is what opens the late tab",
+      "result": "pass",
+      "evidence": "waitpopup-red.txt"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow before the integration run, and every repeat run logs front=com.apple.loginwindow; the 23 NOT EXERCISED lines in integration.txt all say screen locked; the diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "VF149-1",
+      "severity": "nit",
+      "lens": "fixed: R149-1",
+      "location": "stealth-check/t_abx.py:55, 82, 958, 963-964",
+      "claim": "R149-1 is fixed. The popup exception covers http://localhost:<web port> alone, and pages on 127.0.0.1 keep Chrome's popup blocking. With abx's click made a script click (rvf1-coder/mutant.diff) on b5b6ec71, self-close check 232 failed 2 of 2 and the second 'Choose seat' click opened no tab (`url=http://127.0.0.1:8781/selfclose.html title=Seat`); the head without the mutant passed it 2 of 2 and that click printed `new tab: http://127.0.0.1:8781/selfclose-popup.html`. No other probe page opens a tab on the localhost origin (grep of www/ for window.open and _blank; check_frames and check_role_frames only load frames there). Check 231 still passes with the mutant, as the coder reported.",
+      "evidence": "mutant-selfclose.txt; mutant-choose-seat.txt; trees.diff",
+      "reproduced": true
+    },
+    {
+      "id": "VF149-2",
+      "severity": "nit",
+      "lens": "fixed: R149-2",
+      "location": "evidence/issues/149-wait-popup-flake/REPORT.md; PR #479 body",
+      "claim": "R149-2 is fixed. REPORT.md's Proof section names r1-verifier/red.txt and r1-verifier/mutant.txt, the stale r1 ruling line is gone, the tables include r1-verifier, r1-review and rvf1-coder, and the PR body has no 'Open for the verifier' line. Two PR body lines go stale with this round: Blast Radius says no full run has been made since the exception moved to localhost, and Verification says the localhost change needs the next verifier's ruling. This round adds the full run and the ruling; the gatekeeper updates the PR body. REPORT.md's matching lines are updated in this commit.",
+      "evidence": "../REPORT.md; gh pr view 479 body ('No full run has been made since the exception moved to `localhost`.', 'The `localhost` change needs the next verifier's ruling.')",
+      "reproduced": true
+    }
+  ],
+  "summary": "Both review findings are fixed at b5b6ec71. R149-1: the popup exception now covers http://localhost:<web port> alone. A script-click mutant fails self-close check 232 in 2 of 2 runs, so the suite again fails if abx's click stops giving user activation. Moving the exception back to 127.0.0.1 while the page opens on localhost fails the #34 check in 2 of 2 runs with page's tab opened=False, so the localhost exception is what opens the late tab. R149-2: REPORT.md names the red and mutant proof and has regenerated tables, and the PR body dropped the stale line; two PR body lines go stale with this round (nit VF149-2). Regression: unit suite 1209 passed; full t_abx.py 308 PASS, 0 FAIL, 23 not exercised (screen locked), exit 0. The review fix's changed t_abx.py lines are ruled accepted in DECISIONS.md. No abx code changed, so no tell or CDP method. Ports CDP 9340/9341, web 8771/8781; every Chrome and server stopped."
+}

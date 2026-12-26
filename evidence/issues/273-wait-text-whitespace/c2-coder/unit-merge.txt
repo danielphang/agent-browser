@@ -1,0 +1,40 @@
+# unit suite on the merge of origin/main 4b17a7a6 into a2cdd330 (merge not yet committed; conflicts resolved)
+$ cd abx && uv run pytest -q
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-273/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-273/abx
+Uninstalled 1 package in 0.67ms
+Installed 1 package in 1ms
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+........................................................................ [ 56%]
+........................................................................ [ 64%]
+........................................................................ [ 72%]
+.....................F.................................................. [ 80%]
+........................................................................ [ 89%]
+........................................................................ [ 97%]
+.........................                                                [100%]
+=================================== FAILURES ===================================
+_____ test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation _____
+
+fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x107c799e0>
+capsys = <_pytest.capture.CaptureFixture object at 0x107b1ecd0>
+
+    def test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation(fake_chrome, capsys):
+        fake_chrome(Tab(START, SLOW, pending=True))
+        code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ["error: timeout: text 'took 17' not on the page after 5 s"]
+E       assert (1, 'error: t...ge after 5 s') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_slow_page.py:148: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
+1 failed, 888 passed in 95.79s (0:01:35)
+[exit 1]

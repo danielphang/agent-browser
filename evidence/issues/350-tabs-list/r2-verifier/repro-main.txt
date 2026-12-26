@@ -1,0 +1,22 @@
+[excerpt: 20 of 359 lines; full file: issues/350-tabs-list/r2-verifier/repro-main.txt in the raw evidence folder, or that name plus .301252bc7558 (see slim.py); sha256 301252bc7558a7fae0efdfdb22dd24110fbf874d896b7413b9c8a059f9739b50]
+# tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main350 head=(archive of origin/main) cdp=9342 web=8782 www=/Users/dphang/dev/agent-browser-wt/issue-350/stealth-check/www
+
+## S1 Done-when: tabs.html -> tabs2.html -> tabs3.html, a /json/new tab, tabs, back, tabs
+$ ABX_AGENT=v abx open http://127.0.0.1:8782/tabs.html   [exit 0, 4.1s]
+ok
+[… 339 lines cut …]
+
+$ ABX_AGENT=r abx tabs   [exit 2, 0.1s]
+--- stderr
+warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-350/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+$ ABX_AGENT=r abx back   [exit 1, 0.2s]
+error: no previous page in this tab
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-350v2-main350-1797643741/home/runs/2026-12-18/172948-back.png
+--- stderr
+warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-350/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+# done

@@ -1,0 +1,13 @@
+== main /Users/dphang/dev/agent-browser at 17418195: argparse rejects the new options before any Chrome lookup
+$ ABX_PORT=9345 ABX_PROFILE=$TMPDIR/abx-348-usage/profile ABX_HOME=$TMPDIR/abx-348-usage uv run --project /Users/dphang/dev/agent-browser/abx abx wait --gone Searching… --timeout 1
+usage: abx wait [-h] --text TEXT [--timeout TIMEOUT]
+abx wait: error: the following arguments are required: --text
+[exit 2]
+$ ABX_PORT=9345 ABX_PROFILE=$TMPDIR/abx-348-usage/profile ABX_HOME=$TMPDIR/abx-348-usage uv run --project /Users/dphang/dev/agent-browser/abx abx wait --url sort=price --timeout 1
+usage: abx wait [-h] --text TEXT [--timeout TIMEOUT]
+abx wait: error: the following arguments are required: --text
+[exit 2]
+== branch /Users/dphang/dev/agent-browser-wt/issue-348 at 4a15322e: the same argv parse (no Chrome started; the real run is t_abx.py check_spinner)
+['wait', '--gone', 'Searching…', '--timeout', '1'] -> {'profile': None, 'command': 'wait', 'timeout': 1.0, 'gone': 'Searching…'}
+['wait', '--url', 'sort=price', '--timeout', '1'] -> {'profile': None, 'command': 'wait', 'timeout': 1.0, 'url': 'sort=price'}
+[exit 0]

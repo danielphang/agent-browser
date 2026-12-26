@@ -87,7 +87,6 @@ def devtools(port):
 def abx_snapshot(tmp_path, monkeypatch, capsys, port, profile):
     """`abx snapshot` on `port` with `profile`: (exit code, output line 1, seconds it took)."""
     monkeypatch.setattr(cli.sys, "platform", "darwin")
-    monkeypatch.delenv("ABX_PROFILE_NAME", raising=False)
     monkeypatch.setenv("ABX_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("ABX_PORT", str(port))
     monkeypatch.setenv("ABX_PROFILE", str(profile))

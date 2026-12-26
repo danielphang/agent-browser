@@ -1,0 +1,22 @@
+[excerpt: 20 of 95 lines; full file: issues/175-landed-domain-reset/r2-verifier/newtab-branch.txt in the raw evidence folder, or that name plus .115ab6561548 (see slim.py); sha256 115ab6561548cc60e6851c3b4ab958ec7543f4eb312f190f91bfef0bb2473045]
+$ python3 r2-verifier/e2e_newtab.py --abx <worktree>/abx --cdp 9365 --pa 8817 --pb 8819 --label branch-newtab  # at ba193f1
+$ abx open http://x.localhost:8817/   [t0=1796492212.250 t1=1796492216.851 took=4.6s exit=0]
+--- stdout
+ok
+url=http://x.localhost:8817/ title=List
+[… 75 lines cut …]
+--- pacing.json backoff={'x.localhost': 1} next-minus-t1={'x.localhost': 3.6, '::1': 3.6}
+
+$ abx click e12   [t0=1796492370.224 t1=1796492376.779 took=6.6s exit=0]
+--- stdout
+ok
+new tab: http://[::1]:8819/r3
+url=http://[::1]:8819/r3 title=Y 429
+backoff: HTTP 429 from ::1; the next act there waits 252s
+--- stderr
+paced: waiting 3.4s
+--- pacing.json backoff={'x.localhost': 2, '::1': 1} next-minus-t1={'x.localhost': 252.4, '::1': 125.6}
+
+y-server document hits: [(1796492223.005, '/r1', 429), (1796492367.172, '/r2', 200), (1796492374.209, '/r3', 429)]
+SUMMARY branch-newtab: 429 waits=[141, None, 252]; streak after each click=[{'x.localhost': 1, '::1': 1}, {'x.localhost': 1}, {'x.localhost': 2, '::1': 1}]; third click's 429 (first after a 200) waits 120-144 s: FAIL
+exit=1

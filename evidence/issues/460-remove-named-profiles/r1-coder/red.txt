@@ -1,0 +1,22 @@
+[excerpt: 20 of 94 lines; full file: issues/460-remove-named-profiles/r1-coder/red.txt in the raw evidence folder, or that name plus .9b349366ad05 (see slim.py); sha256 9b349366ad05001ee7ad81df7576b27f3b85b58eaa2c1a1f7821b35634f706c4]
+$ cd abx && uv run pytest -q -n 12   # tests commit on main's code (6ce90c93 + new tests)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-460/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-460/abx
+[… 74 lines cut …]
+        expected = tmp_path / profile if profile else Path("~/.agent-chrome").expanduser()
+        run = run_with(tmp_path, env)
+        run.check_profile()
+>       assert len(run.lines) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = <abx.cli.Run object at 0x107a308a0>.lines
+
+tests/test_profiles.py:247: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_profiles.py::test_abx_profile_name_and_profiles_json_are_ignored
+FAILED tests/test_profiles.py::test_the_profile_flag_is_a_usage_error - Faile...
+FAILED tests/test_profiles.py::test_a_chrome_with_another_profile_on_the_port_prints_the_warning[None]
+3 failed, 1198 passed in 58.01s
+exit=1

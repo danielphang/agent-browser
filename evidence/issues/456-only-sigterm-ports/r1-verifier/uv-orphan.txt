@@ -1,0 +1,5 @@
+# does uv's child outlive a SIGKILL to uv (what subprocess.run does to the harness's abx() call when SystemExit interrupts it)?
+$ uv run --project abx python -c "import time; time.sleep(20)" & ; kill -9 <uv>; ps <child>
+uv pid 74494, child pid 74496
+1 s after kill -9 uv:
+74496     1 /Users/dphang/dev/agent-browser-wt/issue-456/abx/.venv/bin/python3 -c import time; time.sleep(20)

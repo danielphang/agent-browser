@@ -1,37 +1,10 @@
+[excerpt: 33 of 62 lines; full file: issues/169-mac-editing-commands/r1-coder/red.txt in the raw evidence folder, or that name plus .1f9eaebf1761 (see slim.py); sha256 1f9eaebf1761103c221273564f2752575116791046be79bf2f08e296f4b15927]
 $ cd abx && uv run pytest -q   (tests commit, human.py unchanged)
     @pytest.mark.parametrize("spec, bits", [("Meta+Enter", 4), ("Control+Enter", 2), ("Alt+Enter", 1), ("Meta+Space", 4),
                                             ("Control+Space", 2), ("Alt+Space", 1), ("Shift+Meta+Enter", 12)])
     def test_press_with_alt_control_or_meta_sends_no_text(spec, bits):
 >       assert not any("text" in e for e in human.press_key_events(spec))
-E       assert not True
-E        +  where True = any(<generator object test_press_with_alt_control_or_meta_sends_no_text.<locals>.<genexpr> at 0x1073636b0>)
-
-tests/test_human.py:355: AssertionError
-________ test_press_with_alt_control_or_meta_sends_no_text[Alt+Space-1] ________
-
-spec = 'Alt+Space', bits = 1
-
-    @pytest.mark.parametrize("spec, bits", [("Meta+Enter", 4), ("Control+Enter", 2), ("Alt+Enter", 1), ("Meta+Space", 4),
-                                            ("Control+Space", 2), ("Alt+Space", 1), ("Shift+Meta+Enter", 12)])
-    def test_press_with_alt_control_or_meta_sends_no_text(spec, bits):
->       assert not any("text" in e for e in human.press_key_events(spec))
-E       assert not True
-E        +  where True = any(<generator object test_press_with_alt_control_or_meta_sends_no_text.<locals>.<genexpr> at 0x107362f60>)
-
-tests/test_human.py:355: AssertionError
-____ test_press_with_alt_control_or_meta_sends_no_text[Shift+Meta+Enter-12] ____
-
-spec = 'Shift+Meta+Enter', bits = 12
-
-    @pytest.mark.parametrize("spec, bits", [("Meta+Enter", 4), ("Control+Enter", 2), ("Alt+Enter", 1), ("Meta+Space", 4),
-                                            ("Control+Space", 2), ("Alt+Space", 1), ("Shift+Meta+Enter", 12)])
-    def test_press_with_alt_control_or_meta_sends_no_text(spec, bits):
->       assert not any("text" in e for e in human.press_key_events(spec))
-E       assert not True
-E        +  where True = any(<generator object test_press_with_alt_control_or_meta_sends_no_text.<locals>.<genexpr> at 0x10769a670>)
-
-tests/test_human.py:355: AssertionError
-=========================== short test summary info ============================
+[… 29 lines cut …]
 FAILED tests/test_human.py::test_press_sends_the_mac_editing_commands_with_the_main_down[Meta+ArrowUp-commands0]
 FAILED tests/test_human.py::test_press_sends_the_mac_editing_commands_with_the_main_down[Meta+ArrowDown-commands1]
 FAILED tests/test_human.py::test_press_sends_the_mac_editing_commands_with_the_main_down[Meta+ArrowLeft-commands2]

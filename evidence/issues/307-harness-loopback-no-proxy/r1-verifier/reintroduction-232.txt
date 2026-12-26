@@ -1,0 +1,22 @@
+# open PR #232 (branch issue/146-closed-tab-opener, last commit 4abde457 Sat Dec 19 02:08:16 2026 -0800) adds proxy-routed urlopen calls to t_abx.py
+$ git diff origin/main...origin/issue/146-closed-tab-opener -- stealth-check/t_abx.py | grep -nE '^\+.*(urllib\.request\.urlopen\(|connect\()'
+29:+        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+56:+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+
+$ git merge-tree --write-tree --name-only HEAD origin/issue/146-closed-tab-opener
+4c1663586ea002a989d84e4aa9bdd59114c7859f
+DECISIONS.md
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging stealth-check/t_abx.py
+$ git show <merge tree>:stealth-check/t_abx.py | grep -nE 'urllib\.request\.urlopen\(|DIRECT\.open\(' | count
+820:        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+847:    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+DIRECT.open calls in the merged file: 24
+# t_abx.py merges without conflict; each urllib.request.urlopen line above is a loopback call that goes to the proxy again once both PRs are on main
+
+$ grep -nE 't\.(cdp_main_world_eval|thumb_boxes|crash_renderer|page_target)' abx/tests/test_it_proxy.py  # the helpers the #307 unit test pins
+85:    assert t.cdp_main_world_eval("probe.html", "1 + 1") == {"id": 1, "result": EVAL}
+90:    assert t.thumb_boxes("probe.html") == {}
+95:    t.crash_renderer("P1")

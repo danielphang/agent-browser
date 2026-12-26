@@ -1,0 +1,22 @@
+[excerpt: 20 of 78 lines; full file: issues/273-wait-text-whitespace/r4-verifier/compare.txt in the raw evidence folder, or that name plus .829be13874ea (see slim.py); sha256 829be13874eac71f9a5e5f1f4cccfccb8c2efe086f900173687d3e9d39e4089a]
+$ python3 compare.py
+# exit codes per wait: main 4b17a7a6 vs head fbb7c19e (0 = found, 1 = timeout after 3 s)
+spaces.html  snapshot              'Tee times Monday'             main=1 (3.23s) head=0 (0.12s)  better than main
+spaces.html  snapshot              'Price: $45 · 4 spots'         main=1 (3.26s) head=0 (0.12s)  better than main
+spaces.html  snapshot              'Book now'                     main=1 (3.24s) head=0 (0.12s)  better than main
+[… 58 lines cut …]
+spots.html   text                  'Book now'                     main=0 (0.12s) head=0 (0.12s)  same as main
+spots.html   edge-negative         ' 4 spots'                     main=1 (3.27s) head=1 (3.24s)  same as main
+spots.html   edge-negative         'Total: $45 '                  main=1 (3.25s) head=1 (3.26s)  same as main
+spots.html   edge-negative         '$4 '                          main=1 (3.28s) head=1 (3.23s)  same as main
+spots.html   edge-negative         ' 45'                          main=1 (3.32s) head=1 (3.27s)  same as main
+spots.html   edge                  '$45 '                         main=0 (0.13s) head=0 (0.14s)  same as main
+spots.html   edge                  ' 14 spots'                    main=0 (0.12s) head=0 (0.12s)  same as main
+spots.html   edge                  'Total: $450 '                 main=1 (3.23s) head=0 (0.12s)  better than main
+spots.html   edge                  'Book now '                    main=1 (3.26s) head=0 (0.12s)  better than main
+spots.html   edge-newline          '\n14 spots'                   main=1 (3.22s) head=0 (0.12s)  better than main
+spots.html   edge-newline-negative '\n4 spots'                    main=1 (3.27s) head=1 (3.27s)  same as main
+spots.html   edge-blank            ' '                            main=0 (0.14s) head=0 (0.14s)  same as main
+counts: {'better than main': 21, 'same as main': 52} total: 73
+negative cases that did not time out at head: []
+[exit 0]

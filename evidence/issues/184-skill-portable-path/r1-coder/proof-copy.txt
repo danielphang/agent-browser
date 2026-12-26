@@ -1,130 +1,16 @@
+[excerpt: 23 of 142 lines; full file: issues/184-skill-portable-path/r1-coder/proof-copy.txt in the raw evidence folder, or that name plus .ebb4701481ab (see slim.py); sha256 ebb4701481ab7c4ed393e3e92ea77fe6712e31e1641d00133eaae67116a2cd7d]
 # #184 proof at fd8322f: a clone of the branch at another path, the documented commands run from it
 $ git clone -q --branch issue/184-skill-portable-path /Users/dphang/dev/agent-browser-wt/issue-184 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser && git -C /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser log --oneline -1
 fd8322f docs(skill): find the abx project from the skill's own location; list all nine act commands (#184)
 [exit 0]
 
-## 1. no absolute user path in SKILL.md (grep exit 1 = no match)
-$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser && grep -n '/Users/' skills/browser/SKILL.md
-[exit 1]
-
-## 2. the documented setup lines, as SKILL.md has them now
-$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser && sed -n '18,25p' skills/browser/SKILL.md
-The `abx` project lives in `abx/` at the root of this repository. `realpath <this skill's directory>/../..` prints
-that root; `<root>` below stands for it. Use `realpath`, not the bare `../..`: this skill is often loaded through the
-`.claude/skills/browser` link, and two levels above the link is `.claude/`.
-
-- If `command -v abx` finds it, use `abx …`.
-- Otherwise run it through uv: `uv run --project <root>/abx abx …`
-  (from the repo root: `uv run --project abx abx …`). The examples below write just `abx`.
-- To put it on PATH permanently (ask the user first): `uv tool install --editable <root>/abx`.
-[exit 0]
-
-## 3. root from the base directory Claude Code reports (the .claude/skills/browser link), then the documented uv command from /
-$ ROOT=$(realpath /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/.claude/skills/browser/../..) && echo root=$ROOT && cd / && uv run --project $ROOT/abx abx --help
-root=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser
-Using CPython 3.13.13
-Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx/.venv
-   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx
-      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx
-Installed 7 packages in 11ms
-usage: abx [-h] [--profile NAME]
-           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
-
-abx: drive the agent's own visible Chrome window like a person. Line 1 of
+[… 28 lines cut …]
 stdout is `ok` or `error: <reason>`. Exit codes: 0 ok, 1 error, 2 usage, 3
-challenge (hand off to the user).
-
-positional arguments:
-  {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait}
-    snapshot            outline of the page with refs
-    text                visible text of the page
-    screenshot          PNG of the viewport
-    open                navigate to a URL
-    click               click a ref (e12; f2e5 inside an iframe) or a point
-                        (300,200)
-    hover               move the pointer onto a ref and leave it there (opens
-                        hover menus)
-    type                click a field and type text
-    select              choose an option of a dropdown (<select>) by its text
-    press               press a key, e.g. Enter, Tab, Shift+Tab
-    scroll              wheel-scroll the page
-    upload              click a file input (or the button/label that opens the
-                        file chooser) and choose files in it
-    back                go back one page
-    wait                wait until the page text contains a string
-
-options:
-  -h, --help            show this help message and exit
-  --profile NAME        named profile from $ABX_HOME/profiles.json (default:
-                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
-                        and agent
-[exit 0]
-
-$ ROOT=$(realpath /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/.claude/skills/browser/../..) && cd / && uv run --project $ROOT/abx python -c 'import abx; print(abx.__file__)'
-/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/abx/abx/__init__.py
-[exit 0]
-
-## 4. root from the skill's real directory (an agent that read skills/browser/SKILL.md via AGENTS.md), same command
-$ ROOT=$(realpath /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser/skills/browser/../..) && echo root=$ROOT && cd / && uv run --project $ROOT/abx abx --help
-root=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser
-usage: abx [-h] [--profile NAME]
-           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
-
-abx: drive the agent's own visible Chrome window like a person. Line 1 of
+[… 39 lines cut …]
 stdout is `ok` or `error: <reason>`. Exit codes: 0 ok, 1 error, 2 usage, 3
-challenge (hand off to the user).
-
-positional arguments:
-  {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait}
-    snapshot            outline of the page with refs
-    text                visible text of the page
-    screenshot          PNG of the viewport
-    open                navigate to a URL
-    click               click a ref (e12; f2e5 inside an iframe) or a point
-                        (300,200)
-    hover               move the pointer onto a ref and leave it there (opens
-                        hover menus)
-    type                click a field and type text
-    select              choose an option of a dropdown (<select>) by its text
-    press               press a key, e.g. Enter, Tab, Shift+Tab
-    scroll              wheel-scroll the page
-    upload              click a file input (or the button/label that opens the
-                        file chooser) and choose files in it
-    back                go back one page
-    wait                wait until the page text contains a string
-
-options:
-  -h, --help            show this help message and exit
-  --profile NAME        named profile from $ABX_HOME/profiles.json (default:
-                        $ABX_PROFILE_NAME); sets the Chrome profile dir, port
-                        and agent
-[exit 0]
-
-## 5. the from-the-repo-root form
-$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/exp184/another/place/agent-browser && uv run --project abx abx --help
-usage: abx [-h] [--profile NAME]
-           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
-
-abx: drive the agent's own visible Chrome window like a person. Line 1 of
+[… 34 lines cut …]
 stdout is `ok` or `error: <reason>`. Exit codes: 0 ok, 1 error, 2 usage, 3
-challenge (hand off to the user).
-
-positional arguments:
-  {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait}
-    snapshot            outline of the page with refs
-    text                visible text of the page
-    screenshot          PNG of the viewport
-    open                navigate to a URL
-    click               click a ref (e12; f2e5 inside an iframe) or a point
-                        (300,200)
-    hover               move the pointer onto a ref and leave it there (opens
-                        hover menus)
-    type                click a field and type text
-    select              choose an option of a dropdown (<select>) by its text
-    press               press a key, e.g. Enter, Tab, Shift+Tab
-    scroll              wheel-scroll the page
-    upload              click a file input (or the button/label that opens the
-                        file chooser) and choose files in it
+[… 18 lines cut …]
     back                go back one page
     wait                wait until the page text contains a string
 

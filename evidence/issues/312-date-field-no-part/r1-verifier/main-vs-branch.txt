@@ -1,0 +1,22 @@
+[excerpt: 20 of 142 lines; full file: issues/312-date-field-no-part/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .b18ef4008f5f (see slim.py); sha256 b18ef4008f5f70d101177d65bcd6edbcce9525b62c677d7d12f77c705310df20]
+# #312 r1 verifier: main vs branch, 3 fresh loads per field; per run (exit, first line of type's output, value after, events the page saw)
+$ python3 summarize.py issue-repro/repro-main.txt issue-repro/repro-branch.txt edge/edge-main.txt edge/edge-branch.txt
+## repro-main.txt: main 72bf2f988d281864a52f2c0aff69db4c38d6d677: abx from /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v312-main/abx (git archive origin/main); the r1 coder's repro.py and hidden-parts.html re-run by the r1 verifier; 3 fresh loads per case
+Noedit date
+   (0, 'ok', '2027-01-02', '1 mousedown, 13 keydown')
+[… 122 lines cut …]
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Ink date
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 44 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 27 mousemove')
+   (0, 'ok', '2029-02-16', 'events: 1 mousedown, 13 keydown, 24 mousemove')
+Far date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+Framed date
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')
+   (1, 'error: cannot type into <ref> (date or time field shows no part)', '2027-01-02', 'events:')

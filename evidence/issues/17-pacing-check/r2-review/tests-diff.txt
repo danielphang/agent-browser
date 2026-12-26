@@ -1,0 +1,22 @@
+[excerpt: 20 of 212 lines; full file: issues/17-pacing-check/r2-review/tests-diff.txt in the raw evidence folder, or that name plus .5f17256866c8 (see slim.py); sha256 5f17256866c820500c27cfc3f7e4acfe8a236b0447e5acfe232b5fd785a8ad4b]
+$ git log -p --first-parent --no-merges 8ad7668c..HEAD -- abx/tests stealth-check/t_abx.py   (HEAD 24d6d2ed, 2026-12-19T18:16:45Z)
+commit 51c3d8c285beee810aef187c9a187883514ebbe5
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 08:38:52 2026 -0800
+
+[… 192 lines cut …]
+           and page_gap is not None and page_gap >= pace.FLOOR_S,
+           f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
+-=======
+     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+     check_429()
+     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
+@@ -3059,7 +3050,6 @@ def run_checks():
+     check_range_thumb()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+->>>>>>> 7d09915b (fix(t_abx): a command's event window opens at its start (#209) (#390))
+ 
+     # 12 action log ----------------------------------------------------------------------------------------------------------
+     files = list((HOME / "runs").glob("*/actions.jsonl"))
+exit=0

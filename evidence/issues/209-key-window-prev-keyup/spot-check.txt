@@ -1,0 +1,39 @@
+gatekeeper spot check, 2026-12-19 07:37, head f8ec339f
+
+r1-verifier claim: main's harness fails 113 and 114 4/12 each, branch 0/36, every main FAIL gap < 300 ms.
+$ grep -c 'main FAIL' r1-verifier/repro-live.txt; grep -c 'branch FAIL' r1-verifier/repro-live.txt; tally:
+8
+0
+tally (check, main, branch): count
+  ('112', 'PASS', 'PASS'): 12
+  ('113', 'FAIL', 'PASS'): 4
+  ('113', 'PASS', 'PASS'): 8
+  ('114', 'FAIL', 'PASS'): 4
+  ('114', 'PASS', 'PASS'): 8
+[exit 0]
+end 2026-12-19 07:31:56
+gaps on main FAIL lines:
+gap_prev_key_to_t0=223 ms
+gap_prev_key_to_t0=292 ms
+gap_prev_key_to_t0=279 ms
+gap_prev_key_to_t0=258 ms
+gap_prev_key_to_t0=255 ms
+gap_prev_key_to_t0=274 ms
+gap_prev_key_to_t0=272 ms
+gap_prev_key_to_t0=296 ms
+
+r1-verifier claim: integration 230 PASS, 0 FAIL, 11 not exercised, exit 0.
+1034:SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0
+
+r1-review claim: unit suite 912 passed at d15d4b56; tests diff after 31cadfe5 is 1 changed t_abx.py line, no merges.
+912 passed in 100.04s (0:01:40)
+[exit 0]
+d15d4b5651a31cb679377f33acd18d0ac0acbe65
+2
+-    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
++    return [i for i in items if r.t0 * 1000 <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+
+Ruling present in DECISIONS.md:
+3887:## Ruling: the #209 fix's changed line in stealth-check/t_abx.py (2026-12-19, #209, burn-down loop 5, r1 verifier)
+
+Result: each file says what its verdict claims.

@@ -1,0 +1,43 @@
+$ git log -p --first-parent --no-merges 3d15ce50..HEAD -- abx/tests stealth-check/t_abx.py | grep removed lines
+commit e751399d tests for #146 R2-1: an act whose tab closes reports no HTTP status of the opener
+commit a406ec41 tests for #146 V146-1, V146-2: an act cut off by its tab closing is not ok; a read command says the tab closed
+commit 3fc62abe test(harness): check 132 reads the snapshot header after `closed tab:` (#146)
+-          and f"closed tab: {popup}" in n.out and header(n).startswith(opener) and "picked: 14C" in n.out
+
+$ git show --remerge-diff b1ef044d -- abx/tests stealth-check/t_abx.py | changed lines
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-class Browser(FakeCDP):
++class NewWindowCDP(FakeCDP):
+-    run.cdp = Browser(pages)
++    run.cdp = NewWindowCDP(pages)
+-=======
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
+-    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+-    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+-    "opener with the picked seat, and no page was added (#146)",
+-=======
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
++    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
++    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
++    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
++    "opener with the picked seat, and no page was added (#146)",
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-    check(ALL_CHECKS[131], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
++    check(ALL_CHECKS[231], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+-    check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
++    check(ALL_CHECKS[232], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+-=======
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
+-<<<<<<< 32f6428e (evidence for #146 gatekeeper: REPORT.md, gates, unit 604 pass; left open for a fix wave on R2-1)
+-    # 12c a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
+-    check_self_close()
+-=======
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
++    # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
++    check_self_close()
+
+$ grep -n '#146 test-change ruling' DECISIONS.md
+1708:## #146 test-change ruling: `t_abx.py` check 132 reads the header after `closed tab:` (2026-12-06, burn-down loop 4, r1 verifier)
+3776:## #146 test-change ruling: test lines changed in the merge with main (2026-12-19, burn-down loop 5, r4 verifier)

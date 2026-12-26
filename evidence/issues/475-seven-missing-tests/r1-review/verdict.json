@@ -1,0 +1,71 @@
+{
+  "stage": "issue-475-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 475 --json title,body,comments",
+    "gh pr view 484 (title, body, commits, files)",
+    "git diff origin/main...HEAD at 8abb213f (abx/tests, stealth-check/t_abx.py, DECISIONS.md): r1-review/pr-code-diff.txt",
+    "abx/tests/test_leave_site.py (fixtures, fake Tab), abx/tests/test_cover.py (FakeCDP), abx/tests/test_challenge_count.py (FramedChrome, command, multiplier), abx/tests/test_paced_refusal.py (held_site), abx/tests/test_status.py (the #175 parametrized test)",
+    "abx/abx/cli.py on_dialog, cmd_click, cmd_press; abx/abx/page.py cover, name_cover; abx/abx/cli.py ABX_MAX_WAIT default",
+    "stealth-check/t_abx.py check, record, fail_unreported, lines, in_window, keys_in, doc_request, nav_headers_checks, the stale-ref section, check_type_settle",
+    "stealth-check/www/probe.js counters, post, kick, the 1 s interval",
+    "evidence/issues/475-seven-missing-tests/INTENT.md, REPORT.md, MANIFEST.tsv, r2-verifier/verdict.json",
+    "raw: /Users/dphang/dev/agent-browser-evidence/issues/475-seven-missing-tests/r2-verifier/mutants-head.txt (full), replay-r2-summary.txt",
+    "raw: /Users/dphang/dev/agent-browser-evidence/issues/456-only-sigterm-ports/rvf1-verifier/integration/transcript.txt and the probe logs of the 13 recorded runs replay-r2.txt lists"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 8abb213f, cd abx && uv run pytest -q -n 12: 1227 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: against origin/main 8cd9cdc3 (an ancestor of HEAD) the branch adds 113 test lines and removes 0; after the tests commit c2cbe625 only efa4b8fe changes test lines (t_abx.py, +9 -8, all in the #372 check the tests commit added), ruled accepted in DECISIONS.md by the r2 verifier; no merge commit",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, unit tests: the r2 verifier's full mutant run (raw file opened) shows each of the five new unit tests passing unmutated and failing under every mutant the issue names (ZeroDivisionError in name_cover, looked[:1], MAX_WAIT_S 0/3/3000, hand-off only for back and open, start_status (0, 429)); RESULT: every mutant behaved as expected",
+      "result": "pass",
+      "evidence": "/Users/dphang/dev/agent-browser-evidence/issues/475-seven-missing-tests/r2-verifier/mutants-head.txt"
+    },
+    {
+      "name": "no abx code, skill, probe page or allowlist change, so no CDP method and no new automation tell: git diff origin/main...HEAD touches only abx/tests, stealth-check/t_abx.py and DECISIONS.md outside evidence/",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py with the two new checks live",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A's ports (unit tests only). live-window.txt reads the recorded logs of 13 runs instead; no Chrome or server was started."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV475-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py:2057 and :2075 (check_type_settle: moved()'s window `r.t1 * 1000 + 300`, the #372 check name `(+300 ms)`)",
+      "claim": "moved() takes the after-line from lines posted up to 300 ms after `type` returned, and the check's name says so, but a live run reads the probe log right after the `snapshot` that follows `type`, which ends 0.12 s later: 154-184 ms after `type` returned in all 39 recorded settle runs. Lines posted between that read and t1+300 ms never reach the live check; the r1 and r2 replays read the whole log, so they credit the check with that span. Input abx sends ends by t1 and the probe posts 150 ms after an event, so this matters only at the edge: in 2 of 39 runs a line was posted 12 and 18 ms before the live read (t1+151 vs read t1+169; t1+142 vs t1+154). The Done-when (input during the settle fails the check) holds.",
+      "evidence": "live-window.txt (`374-check-by-name/r1-verifier settle2: read at t1+169 ms; lines after last key in window: [-1592, 151]`; `374-check-by-name/r2-verifier settle2: read at t1+154 ms; ... [-1592, 142]`), live_window.py, check_type_settle-head.txt",
+      "reproduced": true,
+      "fix": "Either wait until t1+0.45 s before calling moved() (`time.sleep(max(0, t.t1 + 0.45 - time.time()))`), so the live read covers the window the name states, or drop `(+300 ms)` from the name and window."
+    },
+    {
+      "id": "RV475-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/475-seven-missing-tests/REPORT.md (Rounds; Proof)",
+      "claim": "REPORT.md stops at rf1-coder: the r2-verifier round (gate pass, the DECISIONS.md ruling, 39 settle runs) has no section or table, since report.py was not rerun after 8abb213f. The Proof section's quoted settle FAIL line carries the pre-fix check name (`...match in its first lin`), which reads as the current check.",
+      "evidence": "REPORT.md last section is `### rf1-coder`; r2-verifier/verdict.json exists at 8abb213f",
+      "reproduced": true,
+      "fix": "Rerun scripts/report.py on the evidence folder and add one line under Proof saying the quoted settle line is from the pre-fix harness."
+    }
+  ],
+  "summary": "The PR adds the seven tests and checks #475 asks for, adds lines only against main (113, none removed), and changes no abx code, so no CDP method or tell. Each new unit test drives the public path (cli.main or Run.act or Tab.cover) and asserts what a user sees: exit code, output lines, multiplier, sleep, backoff state. The r2 mutant run shows each fails under its issue's mutant. The two t_abx.py checks read the right requests and probe lines; the fix wave's changed lines are ruled in DECISIONS.md. Unit suite 1227 passed at HEAD. Two nits: the settle check's +300 ms window is wider than what a live run can read (about +155 ms), which only matters at the edge, and REPORT.md lacks the r2-verifier round. Calling the existing parametrized tests from new functions (test_status, test_leave_site) is one extra hop for a reader; the PR's Tradeoffs give the reason (no changed ids= line), and I accept it. Live t_abx.py run not exercised per the kickoff."
+}

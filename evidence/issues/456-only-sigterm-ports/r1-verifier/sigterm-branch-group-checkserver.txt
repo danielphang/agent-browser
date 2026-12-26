@@ -1,0 +1,18 @@
+# tree 8fbe7299 target=group when=checkserver cdp=9341 web=8781-8790 args=[] base=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v456/st-bg
+# after 158 s: uv pid 74516, python pid 74521, pgid 74516; last harness lines:
+  PASS click x,y: point read off the screenshot lands on that button (C14) — point=(380, 210) click exit=0 line1='ok' probe={'el': 'shottarget', 'clicked': 'shottarget', 'x': 380, 'y': 210, 'buttons': 1
+  PASS probe control: main frame tampered -> A11 disagreement reported — exit=0 ctx={'main': {'userAgent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/
+  PASS probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported — exit=0 eval={'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe page'}}} b3={'hooked': 13, 'foreign': 2
+# before the signal:
+  listening 9341: Google pid 74566 127.0.0.1:9341
+  listening 8781: python3.1 pid 74524 127.0.0.1:8781
+  listening 8783: python3.1 pid 74521 [::1]:8783
+# SIGTERM sent to group at 01:30:40
+uv run exit=143 after 160 s
+# 2 s after exit:
+# harness log tail:
+  PASS click x,y: point read off the screenshot lands on that button (C14) — point=(380, 210) click exit=0 line1='ok' probe={'el': 'shottarget', 'clicked': 'shottarget', 'x': 380, 'y': 210, 'buttons': 1
+  PASS probe control: main frame tampered -> A11 disagreement reported — exit=0 ctx={'main': {'userAgent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/
+  PASS probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported — exit=0 eval={'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe page'}}} b3={'hooked': 13, 'foreign': 2
+  run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v456/st-bg/run-20261226-012801
+# 20 s later:

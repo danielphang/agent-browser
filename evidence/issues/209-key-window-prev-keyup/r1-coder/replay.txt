@@ -1,0 +1,22 @@
+[excerpt: 20 of 3625 lines; full file: issues/209-key-window-prev-keyup/r1-coder/replay.txt in the raw evidence folder, or that name plus .1f7a2e58fccc (see slim.py); sha256 1f7a2e58fccc50ef06aaf9ccb3d8280fb7870cecc12b4c661e2b6d89f5e1f3fc]
+$ uv run --project abx python evidence/issues/209-key-window-prev-keyup/r1-coder/replay_key_window.py main=<origin/main 31d5d8b6 stealth-check/t_abx.py> branch=stealth-check/t_abx.py -- <every evidence/**/*.txt with a 'run dir:' line, 619 files>
+harnesses: main vs branch
+
+## 1. The #164 type checks, recorded result and each harness's replay
+
+[… 3605 lines cut …]
+run-20261218-075412    hover e5996                  key   search       d      -276  True
+run-20261218-075412    hover e5996                  key   search       u      -194  True
+run-20261218-075412    hover e6051                  key   search       u      -247  True
+run-20261218-075412    snapshot                     key   f            u      -287  True
+run-20261218-075412    upload e183 /var/folders/c0/ click plain               -232  True
+run-20261218-075412    upload e168 /var/folders/c0/ click dir                 -224  True
+total: 1925; in the previous command's window: 1925
+
+## 3. Earliest event branch counts toward a command, ms after its t0 (5 smallest of 31927)
+       116 ms  key   press Enter                              run-20261208-151608
+       116 ms  key   press Enter                              run-20261209-053421
+       116 ms  key   press Enter                              run-20261218-175251
+       117 ms  key   press Enter                              run-20261208-163511
+       117 ms  key   press Enter                              run-20261208-191616
+[exit 0]

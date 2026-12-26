@@ -1,0 +1,24 @@
+[excerpt: 21 of 146 lines; full file: issues/175-landed-domain-reset/rf2-coder/impl-diff.txt in the raw evidence folder, or that name plus .4d0b5c336159 (see slim.py); sha256 4d0b5c3361598b0aa387b7a801f0541818c64afa2bef43c3453bd297e2efb9c8]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index a05563b..71a67dd 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1284,9 +1284,9 @@ the same default ran end to end in `t_profiles.py` (16/16, `r1-verifier/it-profi
+[… 58 lines cut …]
+-  redirect), but not the page a `back` or a click started on: from a 429 error page that is the 429 site, which
+[… 67 lines cut …]
++        `back` or click from a page `domain` gave no normal answer on (`start_status` 0, 429 or 503), so `domain` has
++        answered nothing since (#175). An `open` asked `domain`, and a link on a page it answered may lead through its
++        redirect, as a 429 hold of it assumes (#175 V1, V2)."""
+         domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
+         if not domains:
+             return 0
+@@ -137,7 +139,7 @@ class Pacer:
+             streak = st.setdefault("backoff", {})
+             if status not in BACKOFF_STATUS:
+                 streak.pop(landed_domain or domain, None)
+-                if kind == "open":
++                if kind == "open" or start_status not in (0, *BACKOFF_STATUS):
+                     streak.pop(domain, None)
+                 return 0
+             for d in domains:

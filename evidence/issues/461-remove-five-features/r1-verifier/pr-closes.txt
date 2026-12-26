@@ -1,0 +1,10 @@
+$ gh pr view 486 --json title,isDraft,headRefOid,closingIssuesReferences,body   (the closing references and the body lines that name them)
+head 274d706c23e3ae269dbca0054887a73951c374eb draft False
+closingIssuesReferences: [377, 441, 443, 461]
+body: Closes #461. Closes #377. Closes #441. Closes #443.
+body: - Findings these removals make moot in closed follow-ups: RV-3, the `--url` half of RV-2 and RV-4's reason (#436); V4 and R3 (#449); the `check_tabs` copy that N2 counts (#429). The `forward` doc-nit follow-up (#439) is already closed.
+
+377 OPEN Follow-up to #350: abx tabs sibling order, title-spoofable (current) marker, closed-tab KeyError, doc nits
+439 CLOSED Follow-up to #351: forward doc nits (V351-1 'sends nothing' vs the error screenshot, R351-1 unreachable-page paragraph)
+441 OPEN snapshot shows no sort state for a table header inside an iframe (aria-sort, follow-up to #353)
+443 OPEN Follow-up to #353: no test runs the sort read on a table in a shadow root (R353-1)

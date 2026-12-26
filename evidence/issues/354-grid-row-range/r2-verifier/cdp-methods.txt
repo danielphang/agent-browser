@@ -1,0 +1,46 @@
+$ git show 1c138461 -- abx/abx (the fix wave code diff)
+1c13846149643c28e7d697c155053b6820ba33e4 fix(snapshot): a grid's range leaves out the rows of a grid inside it (#354)
+
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index a4ff9bba..ea221328 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -340,14 +340,15 @@ def _url(node):
+     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
+ 
+ 
+-def _attrs(node, name):
++def _attrs(node, name, stop=None):
+     """(node, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode tree,
+-    shadow roots included, in order."""
++    shadow roots included, in order. An element below `node` that has attribute `stop` is skipped, and all below it."""
+     attrs = node.get("attributes", [])
+     if (value := dict(zip(attrs[::2], attrs[1::2])).get(name)) is not None:
+         yield node, value
+     for child in node.get("shadowRoots", []) + node.get("children", []):
+-        yield from _attrs(child, name)
++        if stop not in child.get("attributes", [])[::2]:
++            yield from _attrs(child, name, stop)
+ 
+ 
+ def _parts(node, name, value):
+@@ -773,9 +774,10 @@ class Tab:
+ 
+     async def rows(self):
+         """{backend id: (aria-rowcount, [aria-rowindex of each element in it, in order])} of the elements in this
+-        document that set aria-rowcount, for `format_snapshot` (#354). Chrome's AX tree has neither attribute."""
++        document that set aria-rowcount, for `format_snapshot` (#354). Rows inside a grid in it that sets its own
++        aria-rowcount are that grid's, not its. Chrome's AX tree has neither attribute."""
+         top = await self._holder("aria-rowcount")
+-        return {n["backendNodeId"]: (rowcount, [i for _, i in _attrs(n, "aria-rowindex")])
++        return {n["backendNodeId"]: (rowcount, [i for _, i in _attrs(n, "aria-rowindex", "aria-rowcount")])
+                 for n, rowcount in _attrs(top, "aria-rowcount")} if top else {}
+ 
+     async def read(self, expr, default, wait=5.0):
+
+$ quoted CDP method names in abx/abx/*.py, origin/main (70db86eb) vs HEAD
+main=      29 head=      29
+$ diff main head
+diff-exit=0
+$ git diff 1c138461~1 1c138461 -- abx/abx | grep -E "^\+" | grep -oE "$P"
+new-method-strings-in-fix-wave=0

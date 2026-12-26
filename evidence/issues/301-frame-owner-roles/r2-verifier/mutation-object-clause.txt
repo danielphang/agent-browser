@@ -1,0 +1,37 @@
+# r2 verifier: is the <object> contentWindow clause of FRAMES_SEEN_JS pinned by a test? Branch 08f47c56 copied to scratch (git archive), one line mutated, the rf1 tests run
+## mutation G: an <object> counts whatever its contentWindow (the V1 fix's own clause), image type and SVG clauses kept
+@@ -76,7 +76,7 @@ OWNERS_JS = """(function owners(root) {
+ FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
+     && !f.type?.startsWith('image/') && !f.getSVGDocument?.()
+     && (f.localName !== 'embed'
+-      ? f.contentWindow
++      ? true
+       : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+   .map(f => f.contentDocument ? 1 : 0).join('')"""
+ 
+$ uv run pytest -q tests/test_frames.py -k "objects_show_images or objects_and_embeds_hold"
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/mut/abx
+Installed 7 packages in 11ms
+.........                                                                [100%]
+9 passed, 55 deselected in 8.60s
+exit=0
+## mutation G plus IMAGE_OBJECT given the type Chrome reports for <object data=_logo.png> with no type attribute ("", see contentwindow.txt _uimgobject.html)
+696:IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object and embed]
+2 failed, 7 passed, 55 deselected in 8.53s
+## the branch's FRAMES_SEEN_JS (mutation G undone) with that untyped IMAGE_OBJECT
+9 passed, 55 deselected in 8.52s
+## mutation G (test files as on the branch): the whole unit suite
+$ uv run pytest -q
+FAILED tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+FAILED tests/test_it_coverage.py::test_t_abx_runs_every_abx_command - FileNot...
+FAILED tests/test_it_proxy.py::test_no_harness_call_takes_the_default_proxy
+FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+7 failed, 1028 passed, 37 errors in 197.15s (0:03:17)
+# the 7 FAILED and 37 errors above come from the scratch copy holding only abx/ (no stealth-check/, skills/ or docs beside it: FileNotFound); none is in a frames test. The frames and snapshot test files alone under mutation G:
+$ uv run pytest -q tests/test_frames.py tests/test_snapshot.py tests/test_wait_text.py
+149 passed in 43.55s

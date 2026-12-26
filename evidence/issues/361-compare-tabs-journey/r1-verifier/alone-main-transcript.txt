@@ -1,0 +1,22 @@
+[excerpt: 20 of 485 lines; full file: issues/361-compare-tabs-journey/r1-verifier/alone-main-transcript.txt in the raw evidence folder, or that name plus .1429c71d2531 (see slim.py); sha256 1429c71d2531874932ee39c06782c70352bdbffa38c1dcde8f87e87a7ebbfa63]
+$ abx open http://127.0.0.1:8871/tabsjourney.html?tag=tj0
+[exit 0] [4.00s] [t0=1797817535.529]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj0 title=Hotel results
+[… 465 lines cut …]
+$ abx back
+[exit 0] [0.31s] [t0=1797817636.431]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/chain.html?n=2
+url=http://127.0.0.1:8871/chain.html?n=1 title=Chain 1
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817637.793]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1 (current)
+--- stderr
+

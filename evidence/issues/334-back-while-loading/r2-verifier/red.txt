@@ -1,0 +1,21 @@
+# pre-fix code (a54709ce) with HEAD's abx/tests/test_hung_page.py copied in
+$ uv run pytest -q tests/test_hung_page.py
+        code, out = run_abx(["back"], capsys)
+        assert (code, out[0]) == (0, "ok"), out
+        assert "url=http://shop.test/list title=Probe" in out
+>       assert json.loads((hung_page / "pacing.json").read_text())["backoff"] == streak
+E       AssertionError: assert {} == {'shop.test': 1}
+E         
+E         Right contains 1 more item:
+E         {'shop.test': 1}
+E         Use -v to get more diff
+
+tests/test_hung_page.py:215: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-loading]
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-crashed]
+2 failed, 11 passed in 14.38s
+exit=1
+
+# HEAD, same file
+============================= 13 passed in 14.18s ==============================

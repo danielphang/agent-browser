@@ -1,0 +1,22 @@
+[excerpt: 20 of 61 lines; full file: issues/353-table-sort-state/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .743ca10bce2a (see slim.py); sha256 743ca10bce2aad94d1356c78f572ffc247f04bbee2221b386a26d967abc62533]
+$ git log --oneline --merges 06a01e26..HEAD
+(none above = no merge commits)
+
+$ git log -p --first-parent --no-merges 06a01e26..HEAD -- abx/tests stealth-check/t_abx.py
+commit 9c6c95facc338c37e15fce7ef282a71d986d6ea4
+[… 41 lines cut …]
++    for i, names in enumerate(("shadowRoot,shadowRoot", "parentNode")):
++        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}&sort=points"), abx("snapshot")]
++        forms.append({"form": names, "exits": [c.code for c in cmds], "sorts": sorts(cmds[1].out),
++                      "errors": [c.line1 for c in cmds if c.code]})
++    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["sorts"] == [('button "Points"', "sorted ascending")]
++                               for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
+ 
+ 
+ def check_tabs():
+
+$ git diff --numstat 06a01e26 HEAD -- abx/tests stealth-check/t_abx.py
+10	0	stealth-check/t_abx.py
+
+$ removed or changed test lines since the tests commit (lines starting with - excluding ---):
+       0

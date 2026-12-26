@@ -1,0 +1,22 @@
+[excerpt: 20 of 153 lines; full file: issues/347-pointer-drag/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .c43ebfb092f5 (see slim.py); sha256 c43ebfb092f5b9f894e2920acf270b1cf598d5464ed18d620653cc8606a57609]
+$ git log --merges db50d574..HEAD --oneline
+$ git diff --stat db50d574 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_drag.py | 54 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 42 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 96 insertions(+)
+[… 133 lines cut …]
++        f"runs={[(r['tag'], r['tray_out'], r['tray_seen'], r['after']) for r in loads]}",
++        "abx drag --to: covered target; #347 V347-1")
++
++
+ def check_spinner():
+     """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
+     its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
+@@ -4495,6 +4536,7 @@ def run_checks():
+     check_autocomplete()
+     check_slider()
+     check_drag()
++    check_drop_target()
+     check_spinner()
+     check_table_sort()
+     check_grid_rows()

@@ -1,0 +1,22 @@
+[excerpt: 20 of 897 lines; full file: issues/146-closed-tab-opener/r1-review/code-diff.txt in the raw evidence folder, or that name plus .d09991dda285 (see slim.py); sha256 d09991dda2855f66179ddb56ed9636fe13cee4906dabd967331d83e9a78ffce8]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 39a5700..659337e 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1652,3 +1652,96 @@ Undo: revert 313acb1.
+[… 877 lines cut …]
++</script></body>
+diff --git a/stealth-check/www/selfclose.html b/stealth-check/www/selfclose.html
+new file mode 100644
+index 0000000..d4c7014
+--- /dev/null
++++ b/stealth-check/www/selfclose.html
+@@ -0,0 +1,8 @@
++<!doctype html><meta charset=utf-8><title>Seat</title>
++<body><h1>Seat</h1>
++<p>#146: "Choose seat" opens a picker in a new tab. Picking a seat writes it here and the picker closes its own tab
++(window.close()), as seat, date and sign-in pickers do.</p>
++<p><input id=notes aria-label="Notes"></p>
++<button onclick="window.open('selfclose-popup.html')">Choose seat</button>
++<p id=picked>picked: none</p>
++</body>

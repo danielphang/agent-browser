@@ -1,0 +1,54 @@
+$ git log --merges --oneline 31cadfe5..HEAD
+[exit 0] (no merge commits)
+
+$ git log -p --first-parent --no-merges 31cadfe5..HEAD -- abx/tests stealth-check/t_abx.py
+commit 9dff0a91cb75939ab839658b5d6cf56ed4d7a6c1
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 06:42:09 2026 -0800
+
+    fix(t_abx): a command's event window opens at its start (#209)
+    
+    in_window counted the probe page's events from 300 ms before a command's t0. The page's
+    Date.now() and the harness's time.time() read the same clock, so those events came from
+    the previous command; its last keyup failed the #164 V1 and RV1 checks. The window now
+    starts at t0 and still ends 300 ms after t1.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5073a8dd..5b25fb5d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -220,7 +220,7 @@ def latest_per_page():
+ 
+ 
+ def in_window(items, r, pad_ms=300):
+-    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
++    return [i for i in items if r.t0 * 1000 <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+ 
+ 
+ def clicks_in(r):
+[exit 0]
+
+$ git show --stat --format=%H%n%s 31cadfe5 -- abx/tests stealth-check/t_abx.py   (tests commit: only added lines)
+31cadfe53b8c7cab0fb3c9f3375116662852856c
+
+58	0	abx/tests/test_it_key_window.py
+
+$ git diff --name-status origin/main...HEAD
+M	DECISIONS.md
+A	abx/tests/test_it_key_window.py
+A	evidence/issues/209-key-window-prev-keyup/INTENT.md
+A	evidence/issues/209-key-window-prev-keyup/REPORT.md
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/integration.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/loadavg.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/red.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/replay-this-run.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/replay.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/replay_key_window.py
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/screen-state.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/tests-diff.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/unit.txt
+A	evidence/issues/209-key-window-prev-keyup/r1-coder/verdict.json
+M	stealth-check/t_abx.py

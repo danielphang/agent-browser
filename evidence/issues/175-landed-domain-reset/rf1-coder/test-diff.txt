@@ -1,0 +1,22 @@
+[excerpt: 20 of 108 lines; full file: issues/175-landed-domain-reset/rf1-coder/test-diff.txt in the raw evidence folder, or that name plus .95b43c49548e (see slim.py); sha256 95b43c49548e686ad779a280a03a81a21b7c3eab3818a7054f5a851bf85489cc]
+$ git log --oneline 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+3d9856d fix(pace): an open also ends its own domain's backoff streak (#175 V1)
+0b7ce24 tests for #175 V1: an open's own domain answered, so a 200 ends its streak
+
+$ git diff --numstat 093d37a HEAD -- abx/tests stealth-check/t_abx.py
+[… 88 lines cut …]
++    """#175 V1 (r1-verifier/redirect-main.txt vs redirect-branch.txt): `open http://twitter.test/` redirects to x.test,
++    which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
++    page that lands on x.test got no answer from twitter.test, so its streak goes on."""
++    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
++    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
++    (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1, "x.test": 1}}))
++    cdp = ActCDP("http://twitter.test/")
++    run = run_in(tmp_path, ["snapshot"], cdp)
++    run.state = {}
++
++    async def go():
++        cdp.href, cdp.doc = "http://x.test/", (2.0, 200)
++    asyncio.run(run.act(kind, go, domain))
++    assert run.status == 200
++    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left

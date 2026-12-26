@@ -1,76 +1,10 @@
+[excerpt: 20 of 88 lines; full file: issues/164-type-refuses-non-text/r1-coder/proof.txt in the raw evidence folder, or that name plus .632d1611cf87 (see slim.py); sha256 632d1611cf8767c45ba48ef69a136e03a4e30905465d2723d0c8ad35b256fd49]
 $ python3 proof.py integration-red/transcript.txt integration/transcript.txt   (the #164 commands, verbatim from each transcript; the probe's clicks/keys for each are in the check lines of integration-red.txt / integration.txt)
 ===== MAIN (tests commit 078441f, main's abx code): integration-red/transcript.txt
 $ abx type e13 'hello '
 [exit 0] [2.86s] [t0=1796493940.052]
 --- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-$ abx type e6 'hello '
-[exit 0] [2.78s] [t0=1796493944.203]
---- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-$ abx type e7 'hello '
-[exit 0] [5.02s] [t0=1796493948.290]
---- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-$ abx type e64 'hello '
-[exit 0] [4.57s] [t0=1796493954.638]
---- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-$ abx type e65 'hello '
-[exit 0] [4.58s] [t0=1796493960.505]
---- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-snapshot lines for the #164 fixtures (first index.html snapshot):
-  - button "Click me" [e13]
-  - textbox "Disabled field" (disabled) [e6]
-  - textbox "Readonly field" = "fixed" [e7]
-  - button "Span button" [e64]
-  - button "Div button" [e65]
-
-===== BRANCH (7b33f02): integration/transcript.txt
-$ abx type e13 'hello '
-[exit 1] [0.23s] [t0=1796494256.750]
---- stdout
-error: cannot type into e13 (button)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-101019/home/runs/2026-12-05/101056-type.png
---- stderr
-
-$ abx type e6 'hello '
-[exit 1] [0.19s] [t0=1796494258.257]
---- stdout
-error: cannot type into e6 (disabled input)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-101019/home/runs/2026-12-05/101058-type.png
---- stderr
-
-$ abx type e7 'hello '
-[exit 1] [0.19s] [t0=1796494259.746]
---- stdout
-error: cannot type into e7 (read-only input)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-101019/home/runs/2026-12-05/101059-type.png
---- stderr
-
-$ abx type e64 'hello '
-[exit 1] [0.87s] [t0=1796494261.221]
---- stdout
-error: nothing typed (focus is on body)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261205-101019/home/runs/2026-12-05/101102-type.png
---- stderr
-
+[… 68 lines cut …]
 $ abx type e65 'hello '
 [exit 1] [0.88s] [t0=1796494263.382]
 --- stdout

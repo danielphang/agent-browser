@@ -1,70 +1,10 @@
+[excerpt: 20 of 82 lines; full file: issues/164-type-refuses-non-text/rf1-coder/red.txt in the raw evidence folder, or that name plus .575865ed2ff4 (see slim.py); sha256 575865ed2ff495c678ed6f09d281b70502a1f0768cb609daa7c1cf89ec821942]
 $ cd abx && uv run pytest -q tests/test_type.py  # 917b801 code + rf1 tests (LateFocusCDP), before the fix
 ................FF.                                                      [100%]
 =================================== FAILURES ===================================
 _ test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key[body] _
 
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109aa7610>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-867/test_focus_that_reaches_the_fi0')
-focus = 'body'
-
-    @pytest.mark.parametrize("focus", ["body", "button"])
-    def test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key(monkeypatch, tmp_path, focus):
-        cdp = LateFocusCDP(focus, reads=3)
->       run_type(monkeypatch, tmp_path, cdp, "cats")
-
-tests/test_type.py:113: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_type.py:64: in run_type
-    asyncio.run(run.cmd_type())
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:512: in cmd_type
-    await self.act("act", go)
-tests/test_type.py:55: in act
-    await fn()
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-    async def go():
-        await self.click_ref(ref, text=False)  # keys need a focusable element, not its text
-        if where := await self.on_ref(el.call(ref.node, FOCUS_JS)):
->           raise Fail(f"nothing typed (focus is on {where})")
-E           abx.cli.Fail: nothing typed (focus is on body)
-
-abx/cli.py:508: Fail
-_ test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key[button] _
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x109aec2d0>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-867/test_focus_that_reaches_the_fi1')
-focus = 'button'
-
-    @pytest.mark.parametrize("focus", ["body", "button"])
-    def test_focus_that_reaches_the_field_moments_after_the_click_gets_every_key(monkeypatch, tmp_path, focus):
-        cdp = LateFocusCDP(focus, reads=3)
->       run_type(monkeypatch, tmp_path, cdp, "cats")
-
-tests/test_type.py:113: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_type.py:64: in run_type
-    asyncio.run(run.cmd_type())
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:512: in cmd_type
-    await self.act("act", go)
-tests/test_type.py:55: in act
+[… 62 lines cut …]
     await fn()
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 

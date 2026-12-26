@@ -1,0 +1,21 @@
+{
+  "stage": "issue-175-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "gh issue view 175 (json)", "gh pr view 83 (closed #78 attempt)", "abx/abx/pace.py", "abx/abx/cli.py (act, check_status)",
+    "abx/tests/test_pace.py", "abx/tests/CONTRACT.md", "DESIGN-abx.md (Pacing)", "DECISIONS.md (#13, #108, #114)",
+    "TELLS.md (D12)", "skills/browser/SKILL.md (backoff paragraph)", "evidence/issues/114-pacer-turns/ (INTENT.md, r1-coder/verdict.json, REPORT.md)"],
+  "checks": [
+    {"name": "red run: both cases of test_a_normal_status_on_another_domain_keeps_the_streak fail on main's pace.py for the right reason (b.com's second 429 waits 138.2 s / 130.1 s, the first-429 range, instead of 240-288 s); the paired test_a_normal_status_ends_the_landed_domains_streak passes on main by design", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green at e3f55bf (500 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no line under abx/tests or t_abx.py changed after tests commit 093d37a (empty diff); the tests commit itself changes one CONTRACT.md row (Pacer.response) for the r1 verifier to rule (tests-commit.txt)", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof: 429 on b.com, response('b.com', 200, 'a.com'), another 429 on b.com waits 240-288 s (open and click cases); the landed domain's own streak still ends; existing test_normal_response_resets_backoff passes unchanged", "result": "pass", "evidence": "proof.txt"},
+    {"name": "main-vs-branch regression run, fake-clock repro.py (the issue's two paths, seed 0): main 140.3 s then 138.2 s / 130.1 s with backoff {} after the back (repro-main.txt, exit 1); branch 140.3 s then 276.4 s / 252.4 s with {'b.com': 1} kept (exit 0)", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "integration stealth-check/t_abx.py", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A (fixed ports); unit tests only. Pacing and backoff skip localhost/127.0.0.1 (pace_skipped), so the local probe cannot reach Pacer.response's streak logic; pace.py makes no CDP calls and the diff touches no launch, focus or browser code, so no screen-state was recorded."}
+  ],
+  "findings": [],
+  "summary": "Pacer.response now pops, on a status other than 429/503, only the streak of landed_domain or domain (the server that answered) instead of both. For back or a click the paced domain is the 429 error page the act started on, which answered nothing, so its streak keeps counting and its next 429 waits the doubled 240-288 s. Which domains a 429/503 holds and escalates is unchanged. The loop lost its continue branch: net 0 code lines (+3 -3) plus the docstring. DESIGN-abx.md (Pacing, 429/503 bullet) and DECISIONS.md record the rule and the residual (an open that redirects to another site with 200 no longer ends the origin's streak; errs toward waiting longer, as closed PR #83 also chose). SKILL.md already promises doubling, so it needs no change. For the r1 verifier to rule: tests commit 093d37a changes one CONTRACT.md row (Pacer.response: adds the landed_domain argument the code has had since #13 R2-1 and states the #175 rule); test_pace.py only adds lines. Process note: the no-comments step was applied as a lens by the coder, not a spawned Comment Sicko, and /deslop was skipped, because this session has no agent-spawning tool and no cursor-team-kit; the diff adds no inline comment."
+}

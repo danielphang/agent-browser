@@ -1,0 +1,42 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 270 (body; no comments); gh issue view 340, 209; gh pr view 376 (title, body, head 45b25025)",
+    "evidence/issues/270-unreported-checks/INTENT.md, REPORT.md",
+    "evidence/issues/270-unreported-checks/r1-verifier/verdict.json, remove_calls.py, removed-calls.list, analyze_scratch.py, integration-scratch-main.txt (head/tail)",
+    "evidence/issues/270-unreported-checks/rf1-coder/verdict.json, mutations.txt, mutrun.sh, integration.txt (head/tail)",
+    "git show b1216e54 (the fix wave's only code commit: 9 lines added to abx/tests/test_it_status.py)",
+    "git diff 87276f58..45b25025 --stat (fix wave: one test plus rf1 evidence and REPORT.md)",
+    "abx/tests/test_it_status.py (report_all_but and the #270 tests); stealth-check/t_abx.py (check, record, fail_unreported, main)",
+    "git diff dd3b3f3b origin/main -- stealth-check/t_abx.py (main's new ALL_CHECKS[222..229] and check_tabs, check_slow_page, check_leave_loading)",
+    "DECISIONS.md (#270 entries)"
+  ],
+  "checks": [
+    {"name": "full unit suite at branch head 45b25025 (cd abx && uv run pytest -q): 845 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "full unit suite on the branch merged with origin/main 149e4ccf (git merge-tree b6d068ae, whole tree archived to a scratch dir, nothing pushed): 862 passed, exit 0. The merge conflicts only in DECISIONS.md, where both sides append entries", "result": "pass", "evidence": "merged-unit.txt"},
+    {"name": "tests diff: the fix wave (87276f58..45b25025) adds 9 lines to abx/tests/test_it_status.py and removes or changes none; no merge commits on the branch; the branch's 3 changed t_abx.py lines since the tests commit 69d1b061 are the ones the r1 verifier ruled in DECISIONS.md, so no new ruling is needed", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration run t_abx.py, lane A2, screen locked, on the branch merged with origin/main (unmodified merged tree): SUMMARY 227 PASS, 0 FAIL, 9 not exercised, 768 INFO, exit 0; all 230 ALL_CHECKS names reported verbatim, including main's 8 new #350/#235 names; no 'not reported' row; the same counts and the same 9 NOT-EXERCISED rows as main's reference run (#235 r4-verifier, whose harness and abx code equal main 149e4ccf: main-reference.txt), which reports 229 of 230 verbatim", "result": "pass", "evidence": "analysis-merged.txt"},
+    {"name": "issue proof (Done-when), merged tree with 34 check_* calls removed (r1 verifier's 31 plus main's new check_tabs, check_slow_page, check_leave_loading: removed-calls.diff): exits 1 with exactly 90 'FAIL ... not reported' rows, the 90 ALL_CHECKS names those 34 functions report, in each of 7 runs of the same command", "result": "pass", "evidence": "analysis-merged-scratch.txt"},
+    {"name": "main-vs-branch regression run, same reproduction: origin/main 149e4ccf with the same 34 calls removed exits 0 with 0 FAIL, and none of the 90 names appears in its rows (compare-scratch.txt); the only names PASS on main but not on the branch are ALL_CHECKS[70]'s two suffixed rows (renamed by design) and #164 V1 (fails on main too: flakes.txt). Over 7 branch and 4 main runs every non-'not reported' FAIL also fails on main", "result": "pass", "evidence": "compare-scratch.txt"},
+    {"name": "focus checks of every run", "result": "not-exercised", "evidence": "screen locked for every run: screen-state-*.txt show com.apple.loginwindow; the 9 lock NOT-EXERCISED rows of the merged run match main's reference run"}
+  ],
+  "findings": [
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "pre-existing (main), out of scope",
+      "location": "stealth-check/t_abx.py check 'type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)'",
+      "claim": "Carried from r1, still true. The check failed in 3 of 7 merged-scratch runs (including repeats 3 and 6 after the first FAIL, so it is not a flake under the 0-of-3 rule) and in 1 of 4 runs of main's tree on the same reproduction, each time with the previous field's keyup ('u', 'e', 'latefield') inside its key window. The #270 diff touches neither the check nor abx; 3/7 against 1/4 is too few runs to tell apart, and the failure signature is identical. Open issue #209 tracks the mechanism.",
+      "evidence": "flakes.txt; integration-merged-scratch-repeat6.txt and integration-main-scratch-repeat2.txt (FAIL lines with keys=[('u', 'e', 'latefield'), ...])",
+      "reproduced": true,
+      "fix": "None in this PR; #209."
+    }
+  ],
+  "summary": "Narrowed round 2 for #270 (PR #376, head 45b25025). V1, the only finding the rf1 fix wave addressed, is fixed. The new test kills four looser name matches of fail_unreported(): prefix, prefix-before-colon, substring and the issue's any-startswith. All four survive the #270 tests at 87276f58, before the test (mutations.txt, mutations-before-rf1.txt). The fix wave's diff is that one 9-line test. It removes no test line, so it needs no ruling. Unit suite: 845 passed at the head, 862 on the branch merged with origin/main. Main moved by 2 commits that add 8 ALL_CHECKS names, so the regression and proof runs use the merged tree (git merge-tree, scratch only, nothing pushed). Only DECISIONS.md conflicts, and both sides append. Unmodified merged tree: 227 PASS, 0 FAIL, 9 not exercised, all 230 names reported verbatim, the same counts as main's reference run. Done-when: with 34 check_* calls removed, the merged tree exits 1 and names exactly the 90 skipped checks in 7 of 7 runs. Main's tree with the same removal exits 0 and silently drops the 90 names. The #164 RV1 and #34 FAILs of repeat 2 passed 3 of 3 later repeats; they are flakes, commented on #340, and also failed once in 4 main runs. #164 V1 failed again after repeats and fails on main too: nit V3, pre-existing, #209. Focus checks not exercised: screen locked. V2 (nit, no test drives run_checks' fail_unreported() call) was outside this wave and stays as the r1 verifier left it."
+}

@@ -1,0 +1,22 @@
+[excerpt: 20 of 77 lines; full file: issues/235-slow-page-not-hung/r1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .c0855d18e35a (see slim.py); sha256 c0855d18e35a264b36ea2fc3cc778dfea7538924b677acbf635ef1fcbe8a7edc]
+# #235 main vs branch through the real CLI, local server 127.0.0.1:8896, throwaway Chrome on 9558 (screen locked).
+# Generated from repro/repro-{main,branch}.jsonl (run 1: branch = b6c6578e + the 603b1331 fix, uncommitted)
+# and repro/repro2-{main,branch}.jsonl (run 2: branch = 3a1281e3; segments open33,never). main = ec78c30a.
+# Transcripts: repro/*.transcript.txt. Script: repro/repro.py.
+
+[… 57 lines cut …]
+
+Note run 1, comment 4 on main: main's click to /slow35 exited 3 and left that navigation pending, so main's
+`open /slow33` hit the leftover hold (exit 3 at 15.2 s) and never requested /slow33 (server GETs in
+repro-main.jsonl). Run 2 repeats it in a fresh window (agent open33): main exit 3, branch exit 1.
+
+## run 3 (branch = a9b7c62f, segment never; main's rows are run 2's, from repro/repro2-main.jsonl)
+- never: open a page whose site does not answer within the run
+    main  : exit 3 in 30.4s  error: page not responding (JS dialog open, or page hung) — ask the user to check the "nev  
+    branch: exit 1 in 33.0s  error: the page is still loading (the site has not answered yet) — run abx snapshot in a m  
+- never: wait 5 s for text while it is still loading (how long past its timeout?)
+    main  : exit 3 in 15.2s  error: page not responding (JS dialog open, or page hung) — ask the user to check the "nev  
+    branch: exit 1 in 15.2s  error: timeout: text 'x' not on the page after 5 s  
+- never: open another page while it is still loading (can the agent leave?)
+    main  : exit 3 in 15.3s  error: page not responding (JS dialog open, or page hung) — ask the user to check the "nev  
+    branch: exit 0 in 31.4s  ok  url=http://127.0.0.1:8896/start title=/start

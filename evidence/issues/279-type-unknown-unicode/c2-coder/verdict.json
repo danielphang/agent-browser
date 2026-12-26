@@ -1,0 +1,27 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (burn-down loop 6, carry-over: merge origin/main, name-keyed check)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 --comments; gh pr view 302; gh issue view 374; gh pr view 480 (open, not merged)",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md, gates.txt, gk-loop5/verdict.json, gk-loop5/index-collision.txt, gk-loop5/merge-conflict.txt, rvf1-coder/verdict.json",
+    "stealth-check/t_abx.py on the branch and on origin/main c47404ed (check(), fail_unreported, ALL_CHECKS, the #279 check)",
+    "origin/issue/374-check-by-name: abx/tests/test_it_check_ids.py, abx/tests/test_it_check_names.py",
+    "origin/main abx/tests/test_it_check_ids.py, test_it_coverage.py",
+    "abx/abx/human.py key_for_char and press_key_events after the merge; skills/browser/SKILL.md type and press text"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 61ca69ea (origin/main c47404ed merged), macOS, CPython 3.13.13: 1200 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 99b412c0 on lane ports CDP 9343 / web 8781 (screen locked): 303 PASS, 0 FAIL, 20 not exercised (all lock-forced focus/frontmost/prerender lines), exit 0; HEAD 61ca69ea differs from 99b412c0 only in the new unit test's docstring (head-diff.txt)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (integration), after the merge: the #279 check reports PASS once under its own name: `abx type` exits 0 with ok, the Name field holds 'so tired \\U0001fae9 \\u20c1', the keydowns for U+1FAE9 and U+20C1 carry code '' and keyCode 0, all 12 input events are trusted insertText; main's #280 challenge-title name is reported once by its own check, and no line says 'not reported: nothing in the run checked it'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests diff since the tests commit 0ab79a67, branch commits plus the merge's remerge-diff: the new test file adds lines only; two test changes wait for this round's verifier ruling in DECISIONS.md: the #279 check() call now passes its name as text (fc72c226), and the merge's ALL_CHECKS resolution appends the #279 name after main's last name (6fc603a9); 5c27cbca's line was ruled in loop 4", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore, tabs-journey frontmost) and the prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt marks each of the 20 lines 'screen locked (frontmost=loginwindow)'. The diff touches no launch or focus code."},
+    {"name": "main-vs-branch regression run (full t_abx.py on main c47404ed)", "result": "not-exercised", "evidence": "Left to the verifier: one integration run at a time per lane, and the branch run took 2564 s (integration.txt last line). r1-verifier/main-vs-branch.txt compared main a36d9e70 with the pre-merge branch."}
+  ],
+  "findings": [],
+  "summary": "Merged origin/main c47404ed into the branch (6fc603a9, a merge, no rebase) and keyed the #279 integration check by name. The brief said #374 (look checks up by name) had merged; it has not (PR #480 is open), and main's calls still read ALL_CHECKS by index. check() already takes the name as text, so commit fc72c226 changes the #279 call to pass its name, before the merge, as #480's body tells branches to do. Conflicts kept both sides: ALL_CHECKS keeps main's 305 names in place and appends the #279 name at index 305, so no index read by main's checks moves; DESIGN-abx.md keeps main's type text with #279's refusal rule; DECISIONS.md keeps main's sections, then #279's, plus a new coder entry. GK5-1 fix and its unit test: abx/tests/test_it_check_sites.py (61ca69ea) counts a name read by index and a name passed as text as one call site each. On a scratch tree with the naive keep-both resolution (#279's name at index 186, ahead of main's), main's test_it_check_ids passes and the new test fails with the #279 name counted twice; on the real merge both pass (red-naive-merge.txt, built by naive_merge.py). Integration at 99b412c0: 303 PASS, 0 FAIL, 20 lock-forced not exercised, exit 0, and the #279 check passes under its own name. Unit 1200 passed at HEAD. Merging main also brings `abx press <one character>` (#360), which calls key_for_char: `abx press 🫩` now sends the same keyDown(text)/keyUp pair, code '' and keyCode 0, that `abx press 😀` sends on main, while `Meta+🫩` and U+2028 stay refused (press-cn.txt). The two changed test spots need this round's verifier ruling in DECISIONS.md; the coder did not rule them. Already on main, not from this PR: the drawer check reports its name twice per run (#481). no-comments could not spawn Comment Sicko (this session has no Agent tool); the diff adds no code comments, only the new test file's module docstring, in the repo's convention for test_it_*.py."
+}

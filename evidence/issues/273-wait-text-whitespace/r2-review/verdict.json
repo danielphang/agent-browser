@@ -1,0 +1,41 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 (body, no comments); gh pr 291 (body, ready, head c3da07c4, CI unit pending)",
+    "git diff origin/main...HEAD, all non-evidence files: DECISIONS.md, DESIGN-abx.md, README.md, abx/abx/cli.py, abx/tests/test_frames.py, abx/tests/test_wait_text.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/spaces.html",
+    "abx/abx/cli.py cmd_wait (519-541); abx/abx/page.py TEXT_JS, Tab.read",
+    ".github/workflows/test.yml",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md, r1-review/verdict.json, rvf1-verifier/verdict.json",
+    "raw: r2-verifier/repro-main.txt, r2-verifier/repro-head.txt, rf1-coder/integration-run2.txt (line 130, SUMMARY line 518)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at head c3da07c4, run by the reviewer: 705 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since the tests commit 67ce3d98 (no merge commits): the only removed test line is test_frames.py:93 in 2a11bfc2, ruled accepted in DECISIONS.md:2250; 4914be1e and 4543af71 add lines only",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:525 (`.trim()` on the wanted string)",
+      "claim": "Severity (a)+(b): trimming the wanted string throws away a space the agent typed at its edge, so `wait --text` reports the text appeared when only a longer word is on the page. A space at an edge is how an agent asks for a word boundary. On a page whose text is `Price: $45 · 14 spots ... Total: $450`, `wait --text ' 4 spots'` and `wait --text 'Total: $45 '` time out on main (correct, neither is on the page) and exit 0 at the head. The PR body's 'may now succeed where it used to time out' covers these false successes, and SKILL.md's 'any run of whitespace matches one space' is false at the edges, where a run matches nothing. Reproduced through the real cmd_wait of each side with the PR's own node-backed fake Chrome (the expression abx sends runs in node), not in real Chrome.",
+      "evidence": "trim-repro.txt (main ce6ca774: ' 4 spots' exit 1, 'Total: $45 ' exit 1; head c3da07c4: both exit 0); edge-test.txt (on spaces.html's PAGE, head exits 0 for '$4 ' and ' 45' though the page has '$45')",
+      "reproduced": true,
+      "fix": "Pad the page text instead of trimming the wanted string, one line: `has = f\"(' ' + {TEXT_JS} + ' ').replace(/\\\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\\\s+/g, ' '))\"`. Prototyped in a scratch export (proto-pad.txt): test_wait_text.py and test_frames.py 53 passed (the RV1 line-break cases stay green, since a page edge now counts as whitespace), and ' 4 spots' / 'Total: $45 ' time out again as on main. Add a new test function (added lines only, no ruling): on PAGE, `$4 ` and ` 45` time out and `Book now ` matches (edge-test.txt: 2 fail at the head, 3 pass on the prototype). Update the DECISIONS.md #273 'Edges accepted' sentence (edge whitespace now matches a page edge or a whitespace run, not nothing) and the PR body's Tradeoffs line."
+    }
+  ],
+  "summary": "Review of the whole diff at c3da07c4. The core change is right and small: one JS rule collapses whitespace runs on the page text and the wanted string in the isolated world, the page and every listed frame use the same expression, no new CDP method or tell, docs (SKILL.md, DESIGN-abx.md, README node note, DECISIONS.md) are updated. The Done-when holds in the raw files: r2-verifier/repro-main.txt times out on the snapshot names (exit 1, 3.3 s), repro-head.txt exits 0 in 0.12 s, rf1-coder/integration-run2.txt line 130 passes the #273 check (176 PASS, 0 FAIL). The tests drive cmd_wait through its interface with expected values from the requirement, and they catch a removed collapse on either side. Unit 705 passed at the head; the one changed test line is ruled. One blocking finding (RV2-1): the `.trim()` added for RV1 drops a space the agent typed at the string's edge, so `wait --text ' 4 spots'` exits 0 on a page with only '14 spots', where main correctly times out. A one-line fix (pad the page text with a space at each end, drop the trim) keeps every current test green and restores main's answer; prototype and suggested test in proto-pad.txt and edge-test.txt. Round 1's nit RV2 (the test swaps a module global the fake reads) is still open and not repeated."
+}

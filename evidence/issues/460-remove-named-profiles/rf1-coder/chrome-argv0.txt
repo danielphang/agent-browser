@@ -1,0 +1,4 @@
+$ ps -A -o pid=,comm= | awk "/\/Contents\/MacOS\/Google Chrome$/ {print \$1}"  # browser processes only, not helpers; then per pid: ps -ww -o command= -p <pid>, printed as argv0 (the text before the first " -") and whether --user-data-dir= is present
+argv0: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' | ends with /Contents/MacOS/Google Chrome: True | has --user-data-dir=: False
+argv0: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' | ends with /Contents/MacOS/Google Chrome: True | has --user-data-dir=: True
+exit=0

@@ -1,0 +1,32 @@
+# tree 9982fca3; ABX_IT_CDP_PORT=9348 ABX_IT_WEB_PORT=8789 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r456rev2/check_focus uv run --project abx python stealth-check/t_abx.py --only check_focus
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r456rev2/check_focus/run-20261226-033638
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py", line 4693, in <module>
+    rc = main()
+  File "/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py", line 364, in main
+    return run_only(only) if only else run_checks()
+           ~~~~~~~~^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py", line 3909, in run_only
+    globals()[name]()
+    ~~~~~~~~~~~~~~~^^
+TypeError: check_focus() missing 1 required positional argument: 'launch_end'
+exit=1 after 1 s
+# after: listeners on 9348/8789-8798: 0; processes with /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r456rev2/check_focus: 0
+
+# tree 9982fca3; ABX_IT_CDP_PORT=9348 ABX_IT_WEB_PORT=8789 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r456rev2/check_back_into_hold uv run --project abx python stealth-check/t_abx.py --only check_back_into_hold
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r456rev2/check_back_into_hold/run-20261226-033640
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py", line 4693, in <module>
+    rc = main()
+  File "/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py", line 364, in main
+    return run_only(only) if only else run_checks()
+           ~~~~~~~~^^^^^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py", line 3909, in run_only
+    globals()[name]()
+    ~~~~~~~~~~~~~~~^^
+TypeError: check_back_into_hold() missing 1 required positional argument: 'env'
+exit=1 after 1 s
+# after: listeners on 9348/8789-8798: 0; processes with /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r456rev2/check_back_into_hold: 0
+

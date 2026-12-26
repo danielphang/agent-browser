@@ -1,0 +1,22 @@
+[excerpt: 20 of 133 lines; full file: issues/358-popup-calendar/r1-coder/fixture-and-docs-diff.txt in the raw evidence folder, or that name plus .93596378a3d3 (see slim.py); sha256 93596378a3d31f3195065f472f0aa0c4260dabfad0d14ec2a2d448c9bc97bd3a]
+$ git diff origin/main...HEAD -- stealth-check/www/calendar.html skills/browser/SKILL.md
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 38512a9f..9ff361b0 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+[… 113 lines cut …]
++  set(start, end);
++});
++const typed = ['', ''];
++['in', 'out'].forEach((id, i) => $(id).addEventListener('input', () => {
++  const m = $(id).value.match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
++  typed[i] = m ? `${m[3]}-${m[1]}-${m[2]}` : '';
++  set(...typed);
++}));
++document.body.classList.toggle('typed', new URLSearchParams(location.search).has('typed'));
++fill();
++set('', '');
++show();
++</script>
++<script src=probe.js></script>
++</body>

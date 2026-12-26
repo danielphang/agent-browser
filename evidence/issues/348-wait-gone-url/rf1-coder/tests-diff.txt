@@ -1,0 +1,22 @@
+[excerpt: 20 of 145 lines; full file: issues/348-wait-gone-url/rf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .941c417d4438 (see slim.py); sha256 941c417d44387aefecdee464b4f2e8579fd623e1b4cdc200145440eed0475705]
+$ git log -p --first-parent --no-merges 7b87118a..HEAD -- abx/tests stealth-check/t_abx.py
+commit 95c7038af92e248bc008485087bf0244f3d7c753
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 21 18:12:02 2026 -0800
+
+[… 125 lines cut …]
++    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "3"], fake) == (
++        0, [f"url={MAIN_URL} title=Frames"])
++
++
++def test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read(tmp_path):
++    """A frame between two documents may show the text again once it answers, as an unreadable page may: neither ends
++    a wait."""
++    fake = FakeChrome(gone={"FA"})
++    fake.texts = dict(TEXTS)
++    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "1.5"], fake) == (
++        1, ['error: timeout: "Searching…" still on the page after 1.5 s'])
+$ git log --merges --oneline 7b87118a..HEAD
+(no merge commits above means no remerge diff to show)
+$ git show 95c7038a --numstat -- abx/tests stealth-check/t_abx.py
+1	0	stealth-check/t_abx.py

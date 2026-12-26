@@ -1,0 +1,43 @@
+1 ABX_PORT alone, Chrome A (another profile) on it: DIFFERS; branch -0.11 s
+    main:   stdout: … truncated (1 more lines; use --max)
+    branch: stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+    main:   <none>
+    branch: stdout: … truncated (1 more lines; use --max)
+1b same, an act: open the page: DIFFERS; branch +0.03 s
+    main:   stdout: url=http://127.0.0.1:8790/fields.html title=fields
+    branch: stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+    main:   <none>
+    branch: stdout: url=http://127.0.0.1:8790/fields.html title=fields
+2 ABX_PORT alone, Chrome B (the default ~/.agent-chrome) on it: same; branch +0.05 s
+3 ABX_PORT + matching ABX_PROFILE: same; branch +0.01 s
+4 ABX_PORT + another ABX_PROFILE: DIFFERS; branch +0.01 s
+    main:   stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/elsewhere; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+    branch: stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/elsewhere; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+5 --profile x (profiles.json maps x to Chrome A): DIFFERS; branch -0.16 s
+    main:   exit=0
+    branch: exit=2
+    main:   stdout: ok
+    branch: stderr: abx: error: argument command: invalid choice: 'x' (choose from snapshot, text, screenshot, open, click, hover, drag, type, select, press, scroll, upload, back, wait)
+    main:   stdout: … truncated (1 more lines; use --max)
+    branch: <none>
+5b snapshot --profile x: same; branch -0.01 s
+6 ABX_PROFILE_NAME=x with ABX_PORT/ABX_PROFILE for Chrome B: DIFFERS; branch +0.16 s
+    main:   exit=2
+    branch: exit=0
+    main:   stdout: error: ABX_PORT=9341 contradicts profile 'x' (port 9340); unset it
+    branch: stdout: ok
+    main:   audit hook, same case in-process: ['exit=2', "profiles.json opened: ['/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/home-main/profiles.json']"]
+    branch: stdout: … truncated (1 more lines; use --max)
+    main:   <none>
+    branch: audit hook, same case in-process: ['exit=0', 'profiles.json opened: never']
+7 everyday data dir (under HOME=fakehome): same; branch +0.00 s
+8 non-numeric ABX_PORT: same; branch -0.01 s
+9 empty ABX_PROFILE: DIFFERS; branch +0.01 s
+    main:   stdout: error: the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
+    branch: stdout: error: the profile dir is empty; set ABX_PROFILE to a path
+10 ABX_PORT alone, forwarder to Chrome B (which runs the default profile): same; branch -0.06 s
+10b forwarder, ABX_PORT + ABX_PROFILE=Chrome B's own dir: DIFFERS; branch +0.00 s
+    main:   stdout: warning: the Chrome on port 9343 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/fakehome/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460r2/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+    branch: stdout: … truncated (1 more lines; use --max)
+    main:   stdout: … truncated (1 more lines; use --max)
+    branch: <none>

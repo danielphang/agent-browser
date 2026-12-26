@@ -1,0 +1,14 @@
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+2ddac81bf3927b2eaf6d46c1c894df037a0dec18
+3e1bed139e29fbc68dd2e6f6d0829073d6499e52
+3e1bed139e29fbc68dd2e6f6d0829073d6499e52
+$ git log --merges --oneline origin/main..HEAD (merge commits)
+$ git diff origin/main...HEAD --stat -- abx stealth-check/t_abx.py stealth-check/server.py | wc -l
+       0
+$ git diff origin/main...HEAD --name-status -- . ':!evidence'
+M	DECISIONS.md
+A	stealth-check/make_pdf.py
+A	stealth-check/www/doc.pdf
+A	stealth-check/www/pdflink.html
+$ git diff origin/main...HEAD --numstat -- DECISIONS.md
+17	0	DECISIONS.md

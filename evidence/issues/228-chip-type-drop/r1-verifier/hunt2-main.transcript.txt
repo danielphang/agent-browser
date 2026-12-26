@@ -1,0 +1,22 @@
+[excerpt: 20 of 330 lines; full file: issues/228-chip-type-drop/r1-verifier/hunt2-main.transcript.txt in the raw evidence folder, or that name plus .93b6cf9a9c1c (see slim.py); sha256 93b6cf9a9c1c18ada66d5be7739a6f2df6b2cf7c0e727454cacc04da877e3925]
+$ abx open http://127.0.0.1:8795/hunt.html?f=textin&run=1
+[exit 0] [3.83s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/hunt.html?f=textin&run=1 title=Hunt
+[… 310 lines cut …]
+[exit 0] [1.57s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/hunt.html?f=keyins&run=5 title=Hunt
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.14s]
+--- stdout
+ok
+Hunt page
+Hi @Robert Johnson-Smith yo
+DUMP{"f":"keyins","text":"Hi @Robert Johnson-Smith yo","sel":"#text(\"@Robert Johnson-Smith\")@2 in span[ne]","active":"div","ev":[[1835.7,"mousedown",71,86,"span",true,"none"],[1949.8,"mouseup",71,86,"span",true,"#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[1951.4,"after-mouseup","#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[1957.7,"keydown","Meta",true,true,"#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[2067.8,"keydown","ArrowDown",true,true,"#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[2342.1,"keydown"," ",false,true,"#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[2342.1,"inserted"," "],[2551.4,"keydown","y",false,true,"#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[2551.4,"inserted","y"],[2750.4,"keydown","o",false,true,"#text(\"@Robert Johnson-Smith\")@2 in span[ne]"],[2750.6,"inserted","o"]]}PMUD
+--- stderr
+

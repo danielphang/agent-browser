@@ -1,0 +1,9 @@
+$ git show 24fd4204 -- stealth-check/t_abx.py: each removed line vs the added line at the same position, after urllib.request.urlopen( -> DIRECT.open( and dropping whitespace
+removed 3, added 3
+EQUAL  | -return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+       | +return {t["id"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+EQUAL  | -timeout=5).read()) if t.get("type") == "page"}
+       | +timeout=5).read()) if t.get("type") == "page"}
+EQUAL  | -gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+       | +gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(DIRECT.open(
+all equal: True

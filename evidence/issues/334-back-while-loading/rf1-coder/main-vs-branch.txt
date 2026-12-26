@@ -1,0 +1,22 @@
+[excerpt: 20 of 250 lines; full file: issues/334-back-while-loading/rf1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .659c1a1faed8 (see slim.py); sha256 659c1a1faed8b3618c84a46e6376944e118649421371001db14e28b26dfbba26]
+# #334 rf1 coder, V334-1: the site's backoff streak after back or open from a tab still loading, through the real CLI.
+# Script: repro/repro_streak.py (throwaway Chrome on 9341, local server 127.0.0.1:8781, every flow paced on its own
+# *.localhost host; the harness sets that host's streak to 2 before the act under test). Screen locked
+# (repro/screen-state-*.txt). main = git archive origin/main 401d9d0d (abx/ identical to the branch base 2f200b32);
+# before = the branch at a54709ce; after and after2 = the branch with the fix (4ae6a39d), two runs.
+[… 230 lines cut …]
+- abx back
+    main  : exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+    before: exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+    after : exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+    after2: exit 0 in 1.1s  ok  url=http://s.localhost:8781/a title=/a
+- harness: page after the act: [href, age ms, entry type, transferSize]
+    main  : {"page": ["http://s.localhost:8781/a", 1003, "back_forward", 341]}
+    before: {"page": ["http://s.localhost:8781/a", 1016, "back_forward", 341]}
+    after : {"page": ["http://s.localhost:8781/a", 989, "back_forward", 341]}
+    after2: {"page": ["http://s.localhost:8781/a", 1020, "back_forward", 341]}
+- harness: pacing.json backoff[s.localhost] after the act
+    main  : {"backoff": null, "gets_since_set": ["/a"]}
+    before: {"backoff": null, "gets_since_set": ["/a"]}
+    after : {"backoff": null, "gets_since_set": ["/a"]}
+    after2: {"backoff": null, "gets_since_set": ["/a"]}

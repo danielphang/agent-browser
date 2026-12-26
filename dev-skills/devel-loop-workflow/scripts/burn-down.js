@@ -3,6 +3,7 @@ export const meta = {
   description: 'One devel loop: merge ready PRs, finish carry-over PRs, tier-high redesigns, then backlog; capped issue attempts; wrap-up ledger',
   phases: [
     { title: 'Ready merges', detail: 'PRs that already pass: merge main in, local tests, squash-merge' },
+    { title: 'Prep', detail: 'issues every later branch builds on, one at a time, before the lanes' },
     { title: 'Lane A (code)', detail: 'carry-overs, tier-high redesigns, backlog; integration allowed' },
     { title: 'Lane A2 (code)', detail: 'browser issues on files disjoint from lane A; integration on its own ports (trial)' },
     { title: 'Lane B (unit-only/docs)', detail: 'pacing and docs issues; no integration runs' },
@@ -15,6 +16,7 @@ const WT = args.worktrees || REPO + '-wt'
 const SKILL = REPO + '/dev-skills/devel-workflow'
 const GATE = `python3 ${SKILL}/scripts/gate.py`
 const REPORT = `python3 ${SKILL}/scripts/report.py`
+const SLIM = `python3 ${SKILL}/scripts/slim.py`
 const LOOP = args.loop || 'N'
 // Loop 2 failed because every agent took an unrelated message, sent in the launch turn, as "the user's request"
 // and refused merges/filing as out of scope. State the authority explicitly in every brief.
@@ -46,11 +48,11 @@ const A = (prompt, opts = {}) => {
   return agent(p.pre + prompt, { ...p.opts, ...opts })
 }
 
-// Lanes A and A2 both run the integration test, each on its own ports and scratch folder (loop 5 trial, INDEX.md L5-P1).
+// Lanes A and A2 both run the integration test, each on its own ports and scratch folder (trial, INDEX.md L6-P1).
 const BROWSER = lane => lane === 'A' || lane === 'A2'
 const INTEGRATION = {
-  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799; never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
-  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899; never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
+  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799 (t_abx.py uses its web port and the nine above it); never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
+  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899 (t_abx.py uses its web port and the nine above it); never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
   B: ' Do NOT run stealth-check/t_abx.py (lane A owns its ports); unit tests only.',
 }
 const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop ${LOOP} for ${REPO} (GitHub danielphang/agent-browser, private).
@@ -59,11 +61,13 @@ FIRST read ${SKILL}/SKILL.md fully (Proceed-by-default, Project rules, Gates: Se
 Project: abx = Python CLI (abx/abx/*.py) driving a real Chrome via raw CDP without automation tells; skills/browser/SKILL.md = shipped skill; stealth-check/ = integration test (t_abx.py, throwaway Chrome + probe server on your lane's ports); DESIGN-abx.md, TELLS.md, DECISIONS.md.
 Hard rules:
 - Work ONLY in the worktree ${WT}/issue-${n} on the issue's branch. If it doesn't exist, the coder creates it: \`git -C ${REPO} fetch origin\` then \`git -C ${REPO} worktree add ${WT}/issue-${n} -b issue/${n}-<slug> origin/main\`. Never change branches or files in ${REPO} itself (it stays on main).
-- uv only, never pip. Unit: \`cd abx && uv run pytest -q\`.${INTEGRATION[lane]}
+- uv only, never pip. Unit: \`cd abx && uv run pytest -q -n 12\`; rerun a failure without -n, and the serial result decides.${INTEGRATION[lane]}
 - Before any integration run save \`lsappinfo info -only bundleid "$(lsappinfo front)"\` to screen-state.txt in your evidence folder, and \`sysctl -n vm.loadavg\` to loadavg.txt beside it. Locked (com.apple.loginwindow) = warning only: run anyway, record focus checks as not-exercised, never wait.
+- Before you return, stop every Chrome and server you started (\`pkill -f "user-data-dir=<your scratch folder>"\` for a Chrome): a background t_abx.py run is terminated when you return and leaves its Chrome behind.
 - NO real websites; local pages under stealth-check/www/ only. Never use port 9222 / ~/.agent-chrome / the everyday Chrome.
 - CDP allowlist in abx/tests/test_allowlist.py; a new method is a recorded stealth decision (DECISIONS.md + TELLS.md).
 - Evidence: raw files under evidence/issues/${n}-<slug>/r<round>-<role>/ (or the issue's existing evidence folder) with verdict.json per ${SKILL}/references/verdict.schema.json; gates via \`${GATE} <verdict.json>\`. Defect reproductions are finding evidence, NOT checks; checks = unit suite, integration run, tests-untouched diff, the issue's proof, the main-vs-branch regression run. A check that cannot run is not-exercised.
+- Before every commit run \`${SLIM} <the issue's evidence folder>\` and commit everything it changed, MANIFEST.tsv included: it moves bulky raw files (round subfolders, files over 100 KB) to the raw folder outside git, cuts long logs to an excerpt, and prints where the full files are. Cite the same paths in verdict.json either way, quote the lines that prove a claim in REPORT.md, and never delete from the raw folder. A cited file missing from its round folder is at ${REPO}-evidence/<its path below evidence/>; the issue's MANIFEST.tsv lists it, and an excerpt's first line gives the full file's path.
 - Prefer deletions; readable code; never weaken/skip/delete tests.
 - Run gh commands as standalone shell calls (not after \`cd … &&\`). If a command is refused by the permission system, do not route around it: record the exact command in your output.
 - Out-of-scope problems: put them in new_issues (title, body with evidence path, labels); only the gatekeeper files, except a tracker issue the PR must cite, which you file yourself after dedup (\`gh issue list --state all --limit 200\`).`
@@ -96,8 +100,8 @@ ROLE: gatekeeper (acting for the orchestrator), issue #${n}. ${where}
 Last verifier gate: ${v ? v.gate : 'none'}; last reviewer gate: ${rv ? rv.gate : 'not run'}; loop cap reached: ${capped}.
 1. Run ${GATE} on every verdict.json under the issue's evidence folder → gates.txt. Open at least one raw file each of the last verifier and reviewer verdicts cite and confirm it says what the verdict claims (spot_check).
 2. Rule any unruled test change per the test-change rule (unruled at this point = blocking).
-3. Write REPORT.md in the evidence folder: prose (what changed, proof, unproven/not-exercised, deferred items with the follow-up issue number, decisions made without the user) above the tables from \`${REPORT} <evidence folder>\`. Use a shell redirect if the file tool refuses. Commit, push, and set the PR body to a summary of at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) that links REPORT.md (\`gh pr edit <n> --body-file …\`, keep "Closes #${n}").
-4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin\` then \`git merge origin/main\` in the worktree, each a standalone command (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, commit, plain \`git push\` (never force), then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. If at the cap with only should-fix/nit/not-exercised open: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each finding id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
+3. Write REPORT.md in the evidence folder: prose (what changed, proof, unproven/not-exercised, deferred items with the follow-up issue number, decisions made without the user) above the tables from \`${REPORT} <evidence folder>\`. Nits go under "Nits" in REPORT.md and into no issue. Use a shell redirect if the file tool refuses. Commit, push, and set the PR body to a summary of at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) that links REPORT.md (\`gh pr edit <n> --body-file …\`, keep "Closes #${n}").
+4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin\` then \`git merge origin/main\` in the worktree, each a standalone command (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, \`${SLIM} <evidence folder>\`, commit, plain \`git push\` (never force); \`${SLIM} --check\` on every evidence/issues folder the PR changes must then exit 0 (it also fails on anything not committed), then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. If at the cap with a should-fix open, or a not-exercised item other than the focus checks a locked screen forces: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each such finding's id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
    After a merge: \`git -C ${REPO} worktree remove ${WT}/issue-${n}\`, delete the local branch, and \`git -C ${REPO} pull --ff-only\` only if ${REPO} is on main with a clean tree.
 5. File the proposed issues below after dedup (\`gh issue list --state all --limit 200\`), dropping any made stale by later rounds; return URLs in filed_issues and the full text of any you could not file in unfiled_issues.
 6. Report focus_exercised (were the 3 focus integration checks actually exercised on the final code?) and touches_focus_or_launch (does the diff touch chrome.py launch/focus code or cli.py command flow around restore_front?).
@@ -115,8 +119,8 @@ async function verifyReview(ctx, n, lane, phaseName, where, startRound, maxRound
 
 ROLE: verifier, round ${r}, issue #${n}. ${where}
 Do not trust the coder's report. Re-run the unit tests${BROWSER(lane) ? ' and the integration test if browser behaviour changed' : ''} yourself and save them. Produce the PROOF the issue's Done-when holds, end to end on local pages, raw output saved, and a main-vs-branch run of the same reproduction for regressions.
-${narrow ? 'NARROWED ROUND: check only (a) the findings the last fix wave addressed (read the previous verifier/review verdicts in the evidence folder), (b) the regression run, (c) the fix wave\'s own diff. New non-blocking discoveries go in new_issues and do NOT fail this round.' : 'Round 1: also hunt for paths the tests miss, new automation tells, and claims the raw files do not support.'}
-Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times with the same command. 0 of 3 failing is a flake: comment on #340 with the check, lane and load average; it is not a finding. Otherwise it is a finding.' : ''}
+${narrow ? 'NARROWED ROUND: check only (a) the findings the last fix wave addressed (read the previous verifier/review verdicts in the evidence folder), (b) the regression run, (c) the fix wave\'s own diff. New should-fix discoveries go in new_issues; nits stay in verdict.json. Neither fails this round.' : 'Round 1: also hunt for paths the tests miss, new automation tells, and claims the raw files do not support.'}
+Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times with the same command; a check with an open flake issue gets the repeats too. 0 of 3 failing is a flake, not a finding: comment on the check\'s open flake issue with the lane and load average, or return a proposed issue `t_abx.py flake: <check>` in new_issues when it has none. Otherwise it is a finding.' : ''}
 Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return its gate. Commit + push evidence only.`,
       { label: `#${n} verify r${r}`, phase: phaseName, schema: VERDICT_SCHEMA })
     if (!v) break
@@ -128,7 +132,7 @@ Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return it
 ROLE: coder, fix wave after verify r${r}, issue #${n}. ${where}
 ${r + 1 === last ? 'You are a FRESH coder for the final round: re-read code and findings without anchoring on earlier approaches. ' : ''}Findings (evidence under evidence/issues/${n}-*/r${r}-verifier/):
 ${JSON.stringify(actionable(v), null, 1)}
-Reproduce each first; fix blocking then should-fix (prefer deletions). Save unit${BROWSER(lane) ? '/integration' : ''} runs to rf${r}-coder/ with verdict.json; commit; push. If a finding is wrong, say so with evidence instead of changing code.`,
+Reproduce each first; fix blocking then should-fix (prefer deletions). Save the unit run and each finding's reproduction on the fixed code (no full t_abx.py run: the verifier after you runs it) to rf${r}-coder/ with verdict.json; commit; push. If a finding is wrong, say so with evidence instead of changing code.`,
       { label: `#${n} coder fix r${r}`, phase: phaseName, schema: CODER_SCHEMA })
     if (fix) newIssues.push(...(fix.new_issues || []))
   }
@@ -139,7 +143,7 @@ Reproduce each first; fix blocking then should-fix (prefer deletions). Save unit
       rv = await A(`${ctx}
 
 ROLE: code reviewer, round ${k}, issue #${n}. ${where}
-Review the whole PR diff (\`gh pr diff <n>\`, standalone) against the issue: correctness, readability, deletions over additions, docs updated when behaviour changed, no unrecorded CDP method, evidence actually proves the Done-when (open the raw files). Report only what you can point at (file:line); unreproduced claims marked reproduced=false. Severity per SKILL.md.
+Review the whole PR diff (\`gh pr diff <n>\`, standalone; if GitHub refuses it as too large, \`git diff origin/main...HEAD\` in the worktree) against the issue: correctness, readability, deletions over additions, docs updated when behaviour changed, no unrecorded CDP method, evidence actually proves the Done-when (open the raw files). Report only what you can point at (file:line); unreproduced claims marked reproduced=false. Severity per SKILL.md.
 Write evidence/issues/${n}-*/r${k}-review/verdict.json (use review2 folder name if r${k}-review exists from an earlier loop), run ${GATE}, return its gate. Commit + push evidence only.`,
         { label: `#${n} review r${k}`, phase: phaseName, schema: VERDICT_SCHEMA })
       if (!rv) break
@@ -149,13 +153,13 @@ Write evidence/issues/${n}-*/r${k}-review/verdict.json (use review2 folder name 
       await A(`${ctx}
 
 ROLE: coder, review fix wave ${k}, issue #${n}. ${where}
-Fix these review findings (prefer deletions), re-run tests, save to rvf${k}-coder/ with verdict.json, commit, push:
+Fix these review findings (prefer deletions). Save the unit run and each finding's reproduction on the fixed code (no full t_abx.py run: the verifier after you runs it) to rvf${k}-coder/ with verdict.json, commit, push:
 ${JSON.stringify(todo, null, 1)}`,
         { label: `#${n} coder review-fix ${k}`, phase: phaseName, schema: CODER_SCHEMA })
       const re = await A(`${ctx}
 
 ROLE: verifier, re-check after review fix wave ${k}, issue #${n}. ${where}
-Check ONLY that these findings are fixed, plus a full regression run (unit${BROWSER(lane) ? ' + integration if browser behaviour changed' : ''}). Save to evidence/issues/${n}-*/rvf${k}-verifier/ with verdict.json, run ${GATE}, return its gate. Commit + push evidence only.
+Check ONLY that these findings are fixed, plus a full regression run (unit${BROWSER(lane) ? ' + integration unless the fix wave changed only docs or evidence' : ''}). Save to evidence/issues/${n}-*/rvf${k}-verifier/ with verdict.json, run ${GATE}, return its gate. Commit + push evidence only.
 ${JSON.stringify(todo, null, 1)}`,
         { label: `#${n} re-verify ${k}`, phase: phaseName, schema: VERDICT_SCHEMA })
       if (re) { v = re; newIssues.push(...(re.new_issues || [])) }
@@ -250,7 +254,7 @@ If it cannot be done here (needs the user, an external site, or a different desi
 }
 
 // --- Ready merges (do not count against the cap)
-const unlabelled = [...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
+const unlabelled = [...(args.prep || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].filter(i => !Array.isArray(i.labels)).map(i => i.n)
 if (unlabelled.length) throw new Error(`lane items need labels copied from gh issue list --json number,labels: #${unlabelled.join(', #')}`)
 phase('Ready merges')
 const ready = []
@@ -258,7 +262,7 @@ for (const p of (args.ready || [])) {
   const r = await A(`${CTX(p.n, 'A')}
 
 ROLE: gatekeeper for a PR that already passed every gate in loop 1 but whose merge was refused by permissions: PR #${p.pr} (issue #${p.n}), worktree ${WT}/issue-${p.n}, branch ${p.branch}.
-Re-check its gates.txt (re-run ${GATE} on its verdicts), make sure REPORT.md exists in its evidence folder (build it with \`${REPORT} <evidence folder>\` plus a short prose header if missing; shell redirect if needed) and the PR body is a summary of at most 40 lines linking it. \`git fetch origin\` then \`git merge origin/main\` (standalone commands), full unit suite → rebased-tests.txt, commit, plain \`git push\` (never force), then standalone \`gh pr merge ${p.pr} --squash --delete-branch\`. Then remove the worktree and local branch, and \`git -C ${REPO} pull --ff-only\` if ${REPO} is on main and clean. If anything fails or is refused, record it and leave the PR ready.`,
+Re-check its gates.txt (re-run ${GATE} on its verdicts), make sure REPORT.md exists in its evidence folder (build it with \`${REPORT} <evidence folder>\` plus a short prose header if missing; shell redirect if needed), run \`${SLIM} <evidence folder>\` and commit what it changed, and make sure the PR body is a summary of at most 40 lines linking it. \`git fetch origin\` then \`git merge origin/main\` (standalone commands), full unit suite → rebased-tests.txt, commit, plain \`git push\` (never force), then standalone \`gh pr merge ${p.pr} --squash --delete-branch\`. Then remove the worktree and local branch, and \`git -C ${REPO} pull --ff-only\` if ${REPO} is on main and clean. If anything fails or is refused, record it and leave the PR ready.`,
     { label: `ready #${p.pr}`, phase: 'Ready merges', schema: GK_SCHEMA })
   ready.push({ pr: p.pr, n: p.n, ...(r || { outcome: 'unknown' }) })
   log(`ready PR #${p.pr}: ${r?.outcome}`)
@@ -284,6 +288,8 @@ const runLanes = (la, la2, lb) => parallel([
   () => lane(la2, 'A2', 'Lane A2 (code)'),
   () => lane(lb, 'B', 'Lane B (unit-only/docs)'),
 ])
+// Prep: one at a time, merged before any lane starts (they count against the cap)
+const prep = await lane(args.prep || [], 'A', 'Prep')
 let a = [], a2 = [], b = []
 if (args.laneA || args.laneA2 || args.laneB) {
   const [ra, ra2, rb] = await runLanes(args.laneA || [], args.laneA2 || [], args.laneB || [])
@@ -299,7 +305,7 @@ const FILED_SCHEMA = { type: 'object', properties: { filed: { type: 'array', ite
   n: { type: 'integer' }, lane: { type: 'string', enum: ['A', 'A2', 'B'] }, title: { type: 'string' }, existing: { type: 'boolean' }, labels: { type: 'array', items: { type: 'string' } } }, required: ['n', 'lane'] } },
   dropped: { type: 'array', items: { type: 'string' } } }, required: ['filed'] }
 const seenTitles = []
-const worked = new Set([...(args.ready || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].map(i => i.n))
+const worked = new Set([...(args.ready || []), ...(args.prep || []), ...(args.laneA || []), ...(args.laneA2 || []), ...(args.laneB || [])].map(i => i.n))
 const scanFailures = []
 for (let round = 1; args.scan && attempts < args.cap && round <= (args.scanRounds || 4); round++) {
   phase(`Scan ${round}`)
@@ -328,19 +334,20 @@ Findings: ${JSON.stringify(findings)}`,
 
 // --- Wrap-up: unfiled issues, needs-user unlocked run, ledger rows
 phase('Wrap-up')
-const all = [...ready, ...a, ...a2, ...b]
+const all = [...ready, ...prep, ...a, ...a2, ...b]
 const unfiled = all.flatMap(x => x.unfiled_issues || [])
 const noFocus = all.filter(x => (x.outcome || '').startsWith('merged') && x.focus_exercised === false).map(x => ({ n: x.n, pr: x.pr_url, touches: x.touches_focus_or_launch }))
 const refused = all.flatMap(x => x.refused_commands || [])
 const wrap = await A(`You are the orchestrator's wrap-up agent for burn-down loop ${LOOP} in ${REPO} (GitHub danielphang/agent-browser). Read ${SKILL}/SKILL.md.
 ${AUTH}
-1. \`git -C ${REPO} pull --ff-only\` (main, clean tree) and run the unit suite there (\`cd ${REPO}/abx && uv run pytest -q\`), report the count.
+1. \`git -C ${REPO} pull --ff-only\` (main, clean tree) and run the unit suite there (\`cd ${REPO}/abx && uv run pytest -q -n 12\`; rerun a failure without -n, and the serial result decides), report the count.
 2. File these unfiled issues after dedup (\`gh issue list --state all --limit 200\`), standalone gh calls: ${JSON.stringify(unfiled)}
 3. If this list is non-empty, file ONE needs-user issue "Run t_abx.py unlocked on main <sha>" naming main's SHA and each PR merged without exercised focus checks, marking those that touch launch/focus code: ${JSON.stringify(noFocus)}
 4. Append a "Burn-down loop ${LOOP}" section to ${REPO}/evidence/INDEX.md (one row per issue: issue, PR, outcome, the gatekeeper's spot-check in a few words, next) from these results, plus a "Refused commands" block if any: ${JSON.stringify(all.map(x => ({ n: x.n, kind: x.kind, outcome: x.outcome, pr: x.pr_url || x.pr, spot: (x.spot_check || '').slice(0, 200), reason: (x.reason || '').slice(0, 300) })))} Refused: ${JSON.stringify(refused)}
    Also record in that section: pstack folder ${PSTACK || 'none (plain agents)'}; scanners that returned nothing: ${JSON.stringify(scanFailures)}.
    Commit it on a branch \`ledger/loop${LOOP}\`, push, open a PR, and merge it (squash), all standalone gh calls.
-Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused.`,
+5. Leftovers: \`lsof -nP -iTCP -sTCP:LISTEN\`, rows on ports 9335-9359, 8771-8799, 8871-8899. For each pid read \`ps -ww -o command= -p <pid>\`; stop it only when the command line holds a path under $TMPDIR or the session scratchpad (\`pkill -f "user-data-dir=<that profile>"\` for a Chrome, \`kill <pid>\` for a server). Leave anything else and report it.
+Return a short summary: unit count on main, issues filed (URLs), the ledger PR URL, anything refused, processes stopped.`,
   { label: 'wrap-up', phase: 'Wrap-up' })
 
-return { ready, laneA: a, laneA2: a2, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }
+return { ready, prep, laneA: a, laneA2: a2, laneB: b, attempts, scanFailures, pstack: PSTACK, wrap }

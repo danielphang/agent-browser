@@ -1,0 +1,47 @@
+$ git log --merges --oneline 0c754754..HEAD
+$ git show --stat --format=%H%n%s 0c754754 -- abx/tests stealth-check/t_abx.py
+0c754754774860a5e6e85fdf690febe6918d2bfe
+tests for #140: the caps checks pass whatever open gaps pacing draws
+
+ abx/tests/test_it_caps.py | 89 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 89 insertions(+)
+$ git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5b25fb5d..161b5751 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -898,8 +898,8 @@ def check_probe_controls():
+ 
+ 
+ # issue #12: per-window caps. A 200-answering server on [::1] (paced, like the 429 one); pacing.json caps ::1 to 2 acts
+-# per 30 s, so the third open must wait until the first leaves the window. Runs at multiplier 1 (before the challenge
+-# check): two open gaps (median 5 s each) then end well inside 30 s, so the cap, not the gap, sets the third wait.
++# per 30 s, so the third open must wait until the first leaves the window. Before each open the check drops ::1's next
++# slot, so no open gap can outlast the cap (#140) and only the cap can make an open wait.
+ OK_PORT = WEB_PORT + 2
+ OK_HITS = []  # (time, path)
+ 
+@@ -923,7 +923,12 @@ def check_caps():
+     srv = BusyServer(("::1", OK_PORT), Ok)
+     threading.Thread(target=srv.serve_forever, daemon=True).start()
+     try:
+-        rs = [abx("open", f"http://[::1]:{OK_PORT}/cap{i}", env=env) for i in (1, 2, 3)]
++        rs = []
++        for i in (1, 2, 3):
++            st = json.loads(pacing.read_text())
++            st.get("next", {}).pop("::1", None)
++            pacing.write_text(json.dumps(st))
++            rs.append(abx("open", f"http://[::1]:{OK_PORT}/cap{i}", env=env))
+         rows = {}
+         for f in (HOME / "runs").glob("*/actions.jsonl"):
+             for ln in f.read_text().splitlines():
+@@ -2880,7 +2885,7 @@ def run_checks():
+ 
+     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
+     check_probe_controls()
+-    # 10c per-window caps (#12), before the challenge doubles the gaps ---------------------------------------------------
++    # 10c per-window caps (#12) ---------------------------------------------------------------------------------------
+     check_caps()
+     # 10d hover menus (#7) --------------------------------------------------------------------------------------------
+     o = abx("open", BASE + "/hover.html?tag=hover")
+exit=0

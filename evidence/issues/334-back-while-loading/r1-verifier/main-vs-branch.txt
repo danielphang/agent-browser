@@ -1,0 +1,22 @@
+[excerpt: 20 of 231 lines; full file: issues/334-back-while-loading/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .bca897696f2a (see slim.py); sha256 bca897696f2ab8ece740f2997f96e92ed24c012f20366af49615c4fb976411e1]
+# #334 r1 verifier: main vs branch through the real CLI. Script: repro/repro.py then repro/repro_slowback.py, throwaway
+# Chrome on 9346, local server 127.0.0.1:8795, screen locked (repro/screen-state-*.txt). main = origin/main 2f200b32
+# (git archive); branch = the worktree's abx at 661c52da. Raw rows: repro/{repro,slowback}-{main,branch}.jsonl; transcripts beside them.
+# page = [location.href, document.hidden, outerWidth, outerHeight], read by the harness after abx exits (focus emulation off, so hidden is true on a locked screen).
+$ python3 repro/summarize.py repro/repro-main.jsonl repro/repro-branch.jsonl repro/slowback-main.jsonl repro/slowback-branch.jsonl
+[… 211 lines cut …]
+- abx open http://127.0.0.1:8795/never
+    main  : exit 1 in 60.4s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 30.2s  error: the page is still loading (the site has not answered   
+- abx back
+    main  : exit 1 in 30.2s  error: the page is still loading (the site has not answered   
+    branch: exit 0 in 31.3s  ok  url=about:blank title=
+- harness: after second back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.01], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "about:blank", "page": ["about:blank", true, 1200, 1546], "history": [0, ["about:blank", "/a", "/b"]]}
+- abx back
+    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered   
+    branch: exit 1 in 0.2s  error: no previous page in this tab  
+- harness: after third back
+    main  : {"json_list_url": "http://127.0.0.1:8795/never", "page": ["TIMEOUT", 5.007], "history": [2, ["about:blank", "/a", "/b"]]}
+    branch: {"json_list_url": "about:blank", "page": ["about:blank", true, 1200, 1546], "history": [0, ["about:blank", "/a", "/b"]]}

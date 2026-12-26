@@ -1,0 +1,42 @@
+$ cd abx && uv run pytest -q  (at the tests commit, before any abx/abx change)
+                return {}
+    
+        def snapshot(nodes):
+            run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+            run.tab = FakeTab(nodes)
+            asyncio.run(run.cmd_snapshot())
+            return "\n".join(run.lines)
+    
+        nodes = grid()
+        players = backend(nodes, "grid", "Players")
+>       assert line_for(snapshot(nodes), "grid", "Players") == f'- grid "Players" (rows 1-30 of 500) [e{players}]'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_snapshot.py:1297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+out = 'https://example.com/tee · Player stats\n- heading "Player stats" [e5]\n- StaticText "Rows per page" [e7]\n- combobox ...idcell "29" [e394]\n- gridcell "Eli Castro" [e395]\n- gridcell "Pilots" [e396]\n- StaticText "Drawn: rows 2-30" [e260]'
+role = 'grid', name = 'Players'
+
+    def line_for(out, role, name):
+        """The one snapshot line for `role "name"`, without its indentation."""
+        hits = [ln.strip() for ln in lines(out)[1:] if ln.strip().startswith(f'- {role} "{name}"')]
+>       assert len(hits) == 1, (role, name, hits)
+E       AssertionError: ('grid', 'Players', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/test_snapshot.py:544: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_a_grid_with_a_row_count_gets_a_line_with_the_rows_drawn
+FAILED tests/test_snapshot.py::test_rows_drawn_apart_print_as_runs - TypeErro...
+FAILED tests/test_snapshot.py::test_an_unknown_total_and_rows_with_no_index
+FAILED tests/test_snapshot.py::test_a_grid_or_table_without_a_row_count_prints_as_on_main
+FAILED tests/test_snapshot.py::test_a_table_and_a_treegrid_take_the_range_too
+FAILED tests/test_snapshot.py::test_with_all_the_grid_line_adds_the_range - T...
+FAILED tests/test_snapshot.py::test_the_range_comes_after_the_grids_states - ...
+FAILED tests/test_snapshot.py::test_a_grid_inside_an_iframe_prints_as_on_main
+FAILED tests/test_snapshot.py::test_tab_reads_row_counts_with_one_isolated_world_call_and_one_describe
+FAILED tests/test_snapshot.py::test_cli_snapshot_reads_rows_once_and_only_when_the_page_has_a_grid_or_table
+10 failed, 1107 passed in 211.79s (0:03:31)
+[exit 1]

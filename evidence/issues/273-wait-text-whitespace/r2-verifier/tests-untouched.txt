@@ -1,0 +1,22 @@
+[excerpt: 20 of 67 lines; full file: issues/273-wait-text-whitespace/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .17cf1042aec8 (see slim.py); sha256 17cf1042aec87d0b7a03d30f1e0b51e9a84fa65062800582e59797246490e4ef]
+$ git log --merges --oneline 67ce3d98..HEAD   # merge commits (none expected)
+$ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py
+commit 2a11bfc2db619981557f419e4ff136d4908c1b08
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 20:56:33 2026 -0800
+[… 47 lines cut …]
++
++
++# Two paragraphs of evidence/issues/273-wait-text-whitespace/r1-verifier/edges.html as Chrome's innerText gives them
++# (r1-verifier/repro-main.txt, `text repr:`): U+FEFF is whitespace to JS but not to Python, U+001F the other way round.
++EDGES = "Gift\ufeffcard\n\nUnit\x1fsep"
++
++
++@pytest.mark.parametrize("text", ["Gift\ufeffcard", "Unit\x1fsep"])
++def test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f(tmp_path, monkeypatch, text):
++    monkeypatch.setitem(globals(), "PAGE", EDGES)
++    assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+$ removed/changed test lines (lines starting with '-' excluding '---'):
+commit 2a11bfc2 test(frames): the fake reads wait's string from `.includes("…"` wherever the call ends (#273)
+-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+commit 4914be1e tests for #273: wait --text finds raw page text across U+FEFF and U+001F

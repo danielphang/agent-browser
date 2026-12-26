@@ -1,0 +1,26 @@
+[excerpt: 22 of 86 lines; full file: issues/307-harness-loopback-no-proxy/rf1-coder/red.txt in the raw evidence folder, or that name plus .4ebf1b547658 (see slim.py); sha256 4ebf1b54765897ba435792a5fdbd769a43aa683ba5df90df4e767c7d4f47438b]
+HEAD 807bf57a; origin/main c83809f4; PR #232 head 4abde457
+=== branch HEAD t_abx.py (expect pass)
+============================== 1 passed in 0.05s ===============================
+pytest exit=0
+=== origin/main t_abx.py, before the fix (expect fail: 24 urlopen, 3 connect)
+[… 42 lines cut …]
+============================== 1 failed in 0.06s ===============================
+[… 17 lines cut …]
+============================== 1 failed in 0.06s ===============================
+[… 5 lines cut …]
+E         
+E         At index 1 diff: [1092] != []
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E               [],
+E         +     [
+E         +         1092,
+E         -     [],
+E         ?     -
+E         +     ],
+E           )
+============================== 1 failed in 0.06s ===============================
+pytest exit=1
+t_abx.py restored: git diff empty

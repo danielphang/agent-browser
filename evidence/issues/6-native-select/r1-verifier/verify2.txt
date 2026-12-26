@@ -1,80 +1,10 @@
+[excerpt: 20 of 92 lines; full file: issues/6-native-select/r1-verifier/verify2.txt in the raw evidence folder, or that name plus .e6e0456ef9ca (see slim.py); sha256 e6e0456ef9cace1a18480afaf0e10c021f1d8f124026c191ba051c0793a9d323]
 $ verify2.sh <scratch>
 frontmost:     bundleID="com.apple.loginwindow"
 === case: select Day '11' on a fresh page
 $ abx select e3 11
 error: could not select '11' by typing (selected: '10')
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/vf6b/home/runs/2026-12-04/034523-select.png
-[exit 1]
-AX combobox Day expanded= False value= 10
-AX combobox Month expanded= False value= Month
-=== case: select Day '22' on a fresh page
-$ abx select e116 22
-error: could not select '22' by typing (selected: '20')
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/vf6b/home/runs/2026-12-04/034528-select.png
-[exit 1]
-AX combobox Day expanded= False value= 20
-AX combobox Month expanded= False value= Month
-=== case: select Day '2' on a fresh page
-$ abx select e229 2
-ok
-selected: "2"
-[exit 0]
-AX combobox Day expanded= False value= 2
-AX combobox Month expanded= False value= Month
-=== case: select Day '1' on a fresh page
-$ abx select e345 1
-ok
-selected: "1"
-[exit 0]
-AX combobox Day expanded= False value= 1
-AX combobox Month expanded= False value= Month
-=== case: select Day '12' on a fresh page
-$ abx select e461 12
-ok
-selected: "12"
-[exit 0]
-AX combobox Day expanded= False value= 12
-AX combobox Month expanded= False value= Month
-=== case: select Month '11' on a fresh page
-$ abx select e578 11
-error: could not select '11' by typing (selected: '10')
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/vf6b/home/runs/2026-12-04/034549-select.png
-[exit 1]
-AX combobox Day expanded= False value= Day
-AX combobox Month expanded= False value= 10
-=== case: select Month '12' on a fresh page
-$ abx select e692 12
-ok
-selected: "12"
-[exit 0]
-AX combobox Day expanded= False value= Day
-AX combobox Month expanded= False value= 12
-=== case: Day '2' 2 s after a failed Day '11' (same page)
-$ abx select e806 11
-error: could not select '11' by typing (selected: '10')
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/vf6b/home/runs/2026-12-04/034600-select.png
-[exit 1]
-AX combobox Day expanded= False value= 10
-AX combobox Month expanded= False value= Month
-$ abx select e806 2
-error: could not select '2' by typing (selected: '20')
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/vf6b/home/runs/2026-12-04/034604-select.png
-[exit 1]
-AX combobox Day expanded= False value= 20
-AX combobox Month expanded= False value= Month
-=== case: Day '2' 0 s after Day '31' (same page, back to back)
-$ abx select e806 31
-ok
-selected: "31"
-[exit 0]
-$ abx select e806 2
-ok
-selected: "2"
-[exit 0]
-AX combobox Day expanded= False value= 2
-AX combobox Month expanded= False value= Month
---- probe tag=seq keydowns/changes
-keydowns [('1', 1796384759582), ('1', 1796384759857), ('2', 1796384763381), ('3', 1796384764865), ('1', 1796384765271), ('2', 1796384767801)]
+[… 72 lines cut …]
 change {'ty': 'input', 'el': 'day', 'value': '1', 'trusted': True, 'wall': 1796384759582}
 change {'ty': 'change', 'el': 'day', 'value': '1', 'trusted': True, 'wall': 1796384759582}
 change {'ty': 'input', 'el': 'day', 'value': '10', 'trusted': True, 'wall': 1796384759857}

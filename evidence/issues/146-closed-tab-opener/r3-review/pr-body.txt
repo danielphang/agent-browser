@@ -1,0 +1,41 @@
+Closes #146
+
+## Why
+When the agent's tab closed by itself (a picker's `window.close()`) or after `back` handed "Leave site?" to the user, abx opened a fresh agent window instead of continuing in the tab that opened it. The closing click took 26 s and printed `settle: timeout` / `url=?`.
+
+## What changed
+- `Tab.send` raises `TabClosed` on error -32001 on the page's own session (`page.py`, `cdp.py`).
+- Closed while the act settles: `closed tab: <url>`, the act ends `ok` in the opener with its `url=`.
+- Closed while the action was still being sent (`type` mid-text): switches to the opener, exit 1 `error: the tab closed before <command> finished: …`; never a false `ok`.
+- Closed during a read command (`wait`): `error: this tab closed; the next command continues in the tab that opened it …`.
+- Agent state keeps `opener` and `url`; `attach` continues in the opener; a new window only when none is left; a chain closes back one tab at a time.
+- An act checks the HTTP status only in its own tab or a tab it opened, so after a tab closes the opener's old status no longer shows as the act's own (R2-1).
+- `back`'s exit-3 message names a slow close; `back` reads history after the pacer's wait (R106-1).
+- `origin/main` (`c83809f`) merged in; each conflict keeps both sides (DECISIONS.md "#146 c2 coder").
+- Docs: SKILL.md, DESIGN-abx.md, TELLS B11 (a), DECISIONS.md.
+
+## Scope
+No new CDP method. Not changed: `back`'s 2 s wait, #145. A click whose page opens a new tab and closes its own ends in that act with `closed tab:`, `new tab:` and the new tab's `url=`.
+
+## Tradeoffs
+- Decisions made without you: signal = error -32001, not `Target.detachedFromTarget`; `attach` prints only `closed tab:`; the act's settle is the line between "still sending" and "sent".
+- `type`/`scroll` have no settle, so a close just after their last key ends with `error: this tab closed; …` though the input arrived.
+- The merge changed five test lines: main added a second `Browser` fake to `test_tabs.py`, and its new checks took the `ALL_CHECKS` positions of the two #146 checks in `t_abx.py`. The verifier rules them.
+- Open nit (R2-3): `switch_to` makes one more `Target.getTargets` call.
+
+## Blast Radius
+`cli.py` (`main`, `attach`, `act`, `settle`, `switch_to`, `close`, `cmd_back`), `page.py` (`Tab.send`), `cdp.py`. Every act and tab switch runs through these. Old state files lack `opener`: a closed tab then opens a new window, as before.
+
+## Verification
+- Unit: 903 passed at 8924abb, after the merge (`c2-coder/unit.txt`).
+- Integration: 230 PASS, 0 FAIL; the #146 closing click returns in 1.0 s with `closed tab:`. Focus checks not exercised (screen locked).
+- R2-1: the new test is red at the merge (`HTTP 404 (from Chrome's cache; nothing was sent)`) and green after the fix (`c2-coder/red-r2-1.txt`).
+- Main vs branch (r2 verifier): closing click 26.2 s on main, 1.0-1.1 s on the branch.
+- Follow-up filed: #233 (prerender target swap, assumption).
+
+Full report: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/146-closed-tab-opener/evidence/issues/146-closed-tab-opener/REPORT.md); this round: [c2-coder](https://github.com/danielphang/agent-browser/tree/issue/146-closed-tab-opener/evidence/issues/146-closed-tab-opener/c2-coder)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+

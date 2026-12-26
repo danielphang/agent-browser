@@ -1,0 +1,22 @@
+[excerpt: 20 of 169 lines; full file: issues/301-frame-owner-roles/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .e055a275e7d9 (see slim.py); sha256 e055a275e7d91a0d0577045cbc3be3d3139581eaa210f69f2846c3c698d93f6e]
+# r2 verifier: test lines changed since the tests commit cbad2941, at 08f47c56
+$ git log --merges --oneline cbad2941..HEAD
+$ git diff --numstat cbad2941 HEAD -- abx/tests stealth-check/t_abx.py   # added, removed
+63	0	abx/tests/test_frames.py
+$ git log --first-parent --no-merges --numstat --format="commit %h %s" cbad2941..HEAD -- abx/tests stealth-check/t_abx.py
+[… 149 lines cut …]
++
++
++@pytest.mark.parametrize("owners, elements, child_frames, out", [
++    ([16, 14, 15], [IMAGE_OBJECT, FRAME_OBJECT, EMBED], 2, ROLE_TEXT_OUT),
++    ([15], [EMBED], 1, ROLE_TEXT_OUT[:2] + ROLE_TEXT_OUT[4:])], ids=["object and embed beside an image", "embed alone"])
++def test_text_and_wait_read_the_frames_objects_and_embeds_hold(tmp_path, owners, elements, child_frames, out):
++    fake = SeenChrome({"T": owners}, elements, child_frames, roles=("PluginObject", "EmbeddedObject"))
++    assert observe(tmp_path, ["text"], fake) == (0, out)
++    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "2"], fake) == (
++        0, [f"url={MAIN_URL} title=Frames"])
++
++
+ # ---- only the page's own calls can be held for a pending navigation (#235) --------------------------------------------
+ class HeldFrame(FakeChrome):
+     """The page "T" on session "S", whose renderer still draws, so Chrome sends its screenshot; a script keeps the

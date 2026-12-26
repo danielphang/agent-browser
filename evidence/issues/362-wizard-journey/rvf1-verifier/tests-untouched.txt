@@ -1,0 +1,13 @@
+$ git diff d3addc73 HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = no change since the tests commit)
+$ git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git log --merges --oneline origin/main..HEAD
+exit=0 (empty above = no merge commits)
+$ git diff --stat 0f4efc45 HEAD -- . ":!evidence"   (the fix wave outside evidence/)
+ stealth-check/www/wizard.html | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+$ git diff origin/main HEAD -- abx | wc -l
+       0
+$ grep -c "filter(el => !el.closest" stealth-check/www/wizard.html
+0

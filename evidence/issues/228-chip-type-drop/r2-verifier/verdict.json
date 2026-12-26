@@ -1,0 +1,64 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 228 --json title,body,comments (no comments); gh issue list --state all --limit 200 --search port (dedup: #378 tracks the t_abx port-range guard)",
+    "evidence/issues/228-chip-type-drop: INTENT.md, REPORT.md (grep), r1-verifier/verdict.json, run-hunt.sh, hunt.py, www/hunt.html, main-tree.txt; rf1-coder/verdict.json, hunt/tally.py, hunt/tally.txt, hunt/hunt-branch-run.txt, integration.txt (head and tail); r1-coder/run_check.py",
+    "git diff 216418a0..e625306f (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_type.py, abx/tests/test_frames.py, stealth-check/t_abx.py, stealth-check/www/chip.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md); git diff origin/main...HEAD -- abx/abx",
+    "abx/abx/cli.py cmd_type and the type argument parser; abx/abx/page.py type_text; stealth-check/t_abx.py header and port constants"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at e625306f (cd abx && uv run pytest -q): 1037 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at e625306f, lane ports CDP 9347 / web 8775, screen locked (screen-state.txt, loadavg.txt { 4.88 4.03 4.13 }): 266 PASS, 1 FAIL, 12 not exercised, exit 1. #228 checks 266-269 PASS (lines 179-182). The one FAIL is the #34 wait-popup check (line 208), which the diff does not touch; repeated 3 times with run_check.py check_wait_popup on the same ports it failed 0 of 3, so by SKILL.md it is a flake, commented on #340, not a finding. An earlier run on web port 8789 stopped at check_leave_loading with `Address already in use`: its +8 port 8797 is held by a 14-day-old scratch server of another lane (integration-portclash.txt; 220 PASS, 0 FAIL before the stop, #228 checks included); the port-range guard gap is #378",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores, abx tabs frontmost) and the prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost; integration.txt lists 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "tests-untouched: no merge commits after tests commit 9d3947b0; git log -p --first-parent --no-merges 9d3947b0..HEAD on abx/tests, t_abx.py and chip.html adds lines and changes five t_abx.py lines (ALL_CHECKS[266] and [268] texts, the two no-key assertions). The r2 verifier rules them accepted in DECISIONS.md (\"Ruling: the #228 rf1 coder's five changed lines\"): each assertion stays an exact match on exit 1, the error line, the keys the page saw and the unchanged field",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof on the issue's Chip field at e625306f: hunt (www/hunt.html?f=chip, 10 fresh loads) 6 appended ` yo`, 4 refused `nothing typed (focus is on a part of the field that takes no text)` after the keys with the field unchanged, 0 printed ok with the field unchanged; integration check 268, 6 of 6 loads appended. Reply and Shadow reply refuse 3 of 3 with the field unchanged (check 266)",
+      "result": "pass",
+      "evidence": "tally.txt"
+    },
+    {
+      "name": "V228-1 re-check (keyins: an editor that inserts printable keys itself from keydown, caret in the chip): main af9ed17a 10 of 10 appended, branch 10 of 10 appended (it refused 10 of 10 at r1). Integration check 269 (Keys on chip.html) PASS 3 of 3",
+      "result": "pass",
+      "evidence": "tally.txt"
+    },
+    {
+      "name": "main vs branch regression run, same script, ports and fixture (hunt.py, 68 runs per side, 14 editor shapes): the branch does at least as well as main on every shape. Main printed ok with nothing typed in 33 runs (chip 7 of 10; mid, lead, clear, clearempty 5 of 5 each; slate, textin 3 of 3 each); the branch in 0, refusing after the keys in those shapes. Both append on keyins 10/10, keyraf 5/5, keyrafx 5/5 (the page inserts in the next animation frame, one key), allsel, inner, norm, frame 3/3 each",
+      "result": "pass",
+      "evidence": "tally.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V2-228-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/228-chip-type-drop/INTENT.md:5,22,24",
+      "claim": "INTENT.md's Goal and Done-when still say a refusal sends no key and the page sees no key. Since rf1 the keys go out and `type` refuses after them (DECISIONS.md \"#228 rf1 coder\", accepted by this round's ruling). A cold reader comparing INTENT.md with checks 266 and 268 sees a contradiction. REPORT.md's r1 table rows (lines 91-92) say `with no key` for the r1 head, which is true of r1 but reads as current.",
+      "evidence": "grep of INTENT.md and REPORT.md (\"no key\"); integration.txt line 179 (\"the page sees the keys\")",
+      "reproduced": true,
+      "fix": "Add a one-line note under INTENT.md's Done-when pointing to DECISIONS.md \"#228 rf1 coder\", and regenerate REPORT.md's table from the latest verdicts."
+    }
+  ],
+  "summary": "Both findings the rf1 wave addressed hold at e625306f. V228-1: the keyins editor, which inserts keys itself from keydown, now types on the branch 10 of 10 like main (r1 refused 10 of 10), and integration check 269 passes. V228-2: SKILL.md now says to run the same `type` once more and to stop and report a second refusal; the hunt shows why (mid, lead, clear refuse 5 of 5). The fix wave's diff restores main's FOCUS_JS, adds CHIP_CARET_JS read before and after the keys in the isolated world type already uses, and adds no CDP method or input, so no new tell. The regression run (68 runs per side, 14 shapes, including three new ones aimed at the post-keys read: an editor that inserts in the next animation frame, the same with one key, and `--clear` with empty text) finds the branch at least as good as main on every shape; main printed ok with nothing typed in 33 runs, the branch in 0. Unit 1037 passed. Integration 266 PASS, 1 FAIL (the #34 wait-popup flake, 0 of 3 on repeat, commented on #340), 12 not exercised (screen locked). The five changed t_abx.py lines are ruled accepted in DECISIONS.md. One nit: INTENT.md still describes r1's no-key refusal."
+}

@@ -1,0 +1,22 @@
+[excerpt: 20 of 134 lines; full file: issues/146-closed-tab-opener/rf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .c85919362cc3 (see slim.py); sha256 c85919362cc3260b2580b1b6934a3b68cbc0daa7e1cd21dd938e3f502c96f041]
+$ git log -p --first-parent --no-merges 3d15ce5..HEAD -- abx/tests stealth-check/t_abx.py
+commit a406ec41543e541aa50106e4b8aaa8e4e285f9c8
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 6 08:17:30 2026 -0800
+
+[… 114 lines cut …]
+     n = abx("snapshot", env=env)
+     after = page_ids()
+     check(ALL_CHECKS[132], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+-          and f"closed tab: {popup}" in n.out and header(n).startswith(opener) and "picked: 14C" in n.out
++          and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
+           and after == before,
+           f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
+           f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
+--- removed/changed test lines per commit (lines starting with a single -):
+03e490d8b67fae3c55d08b8825df590481d936b6 0
+a406ec41543e541aa50106e4b8aaa8e4e285f9c8 0
+53a96967170294b2b195377ea3e13e1eb3267564 0
+c86e2fa2e077c39977460d15bcbf9815abe51267 0
+3fc62abef9261ffa94d26486ca4cb374774bff5f 1
+1ffc3520b0b6666c214c8c15f49e028297b8d1cd 0

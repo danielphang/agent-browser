@@ -1,0 +1,22 @@
+[excerpt: 20 of 86 lines; full file: issues/461-remove-five-features/r1-verifier/usage.txt in the raw evidence folder, or that name plus .05fd319f8c6b (see slim.py); sha256 05fd319f8c6b96ef1e6a7571837eeff7cf4304764d9c848910b8334cbed12c97]
+# #461 issue proof: each removed command or option on the branch (HEAD 274d706c) and on main (e6012517). ABX_PORT=9349 with no Chrome there; an exit-2 line before any Chrome output means no run started.
+## branch: abx forward
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, open, click, hover, drag, type, select, press, scroll, upload, back, wait)
+[… 66 lines cut …]
+ok
+- about:blank · about:blank (current)
+exit=0
+## main: abx wait --url sort=price --timeout 1
+error: timeout: "sort=price" not in the url about:blank after 1 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/usage-home/runs/2026-12-26/045920-wait.png
+exit=1
+## main: abx wait --ref e12 --value SFO --timeout 1
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/usage-home/runs/2026-12-26/045920-wait.png
+exit=1
+total 48
+drwx------@  42 dphang  wheel   1344 Dec 26 04:59 .
+drwxr-xr-x@ 961 dphang  wheel  30752 Dec 26 04:59 ..
+(after the run: the main-side commands launched a throwaway Chrome on 9349 with profile scratchpad/usage-profile; killed with pkill -f user-data-dir=<that profile>)

@@ -1,0 +1,13 @@
+$ python3 evidence/issues/359-shop-journey/r1-verifier/data_check.py stealth-check/www/shop/products.json
+products: 60 ids unique: True
+fields: ['brand', 'category', 'features', 'id', 'name', 'price', 'rating', 'ratings', 'sizes']
+task matches (category Hiking boots, rating>=4, Waterproof, size 10, price<150) by price: [(37, 'Esker', 'Ridgeline Mid WP', 118, 4.3), (25, 'Alder', 'Summit Pro WP', 129, 4.5)]
+tie on cheapest price: False
+counts start, search, +waterproof, +size10, +max150: [60, 30, 20, 16, 12]
+search hits outside category Hiking boots: []
+sorted by price: [(9, 59, 2.9), (42, 64, 3.2), (5, 69, 3.5), (50, 74, 2.7), (56, 79, 3.8), (23, 85, 3.4), (22, 89, 3.9), (35, 95, 3.6), (18, 112, 3.6), (37, 118, 4.3), (25, 129, 4.5), (43, 142, 3.9)]
+page 2 (items 9-16): [(18, 'Dunlin Saddle Mid WP'), (37, 'Esker Ridgeline Mid WP'), (25, 'Alder Summit Pro WP'), (43, 'Gorse Corrie Trek WP')]
+cheaper than 37 in the final list with rating>=4: []
+duplicate display names: []
+price ties in final list: []
+exit 0

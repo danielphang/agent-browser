@@ -1,0 +1,9 @@
+# ALL_CHECKS index collision, branch 9d712ad0 vs origin/main 41c5f953 (merge-base a36d9e70)
+$ python3 -I: ast.literal_eval(ALL_CHECKS) on each side
+origin/main len(ALL_CHECKS) = 217
+  ALL_CHECKS[186] = 'challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)'
+branch len(ALL_CHECKS) = 187
+  ALL_CHECKS[186] = "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)"
+$ grep -n "ALL_CHECKS\[186\]"
+origin/main:924:    check(ALL_CHECKS[186], o.code == 0 and o.line1 == "ok" and s.code == 0 and SO_TITLE in s.out
+branch:1562:    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)

@@ -46,12 +46,13 @@ class FakeChrome:
 
 @pytest.fixture
 def tab(monkeypatch):
-    """The fake every command connects to. ABX_PORT alone (see `command`) means no profile check probes a port."""
+    """The fake every command connects to."""
     fake = FakeChrome("https://shop.test/")
 
     async def connect(url, **kw):
         return fake
     monkeypatch.setattr(chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
     monkeypatch.setattr(cli.CDP, "connect", connect)
@@ -180,7 +181,7 @@ def abx_open(tmp_path, tab, monkeypatch, capsys):
     """`abx open <tab.href>` through cli.main, pacing on, the page answering with `status`: (exit code, stdout lines,
     pacing.json, actions.jsonl rows)."""
     monkeypatch.setattr(cli.sys, "platform", "darwin")
-    for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
+    for name in ("ABX_PROFILE", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ABX_HOME", str(tmp_path))
     monkeypatch.setenv("ABX_PORT", "9399")
@@ -218,3 +219,34 @@ def test_a_block_page_served_with_403_logs_its_status(abx_open):
     assert code == 3 and out[0] == "error: challenge"
     assert "HTTP 403" in out and not pacing.get("backoff")
     assert [row["status"] for row in rows] == [403]
+
+
+class ClearingFramedChrome(FramedChrome):
+    """FramedChrome whose frame F shows no captcha while `cleared`, in the same F document."""
+    cleared = False
+
+    async def send(self, method, params=None, **kw):
+        if (self.cleared and method == "Runtime.evaluate" and (params or {}).get("contextId") == 8
+                and params["expression"] == f"[document.title, {page.FRAMES_JS}]"):
+            return {"result": {"value": ["Frame", []]}}
+        return await super().send(method, params, **kw)
+
+
+def test_a_frame_challenge_that_clears_and_returns_in_the_same_frame_document_counts_again(tmp_path, tab, monkeypatch):
+    """#214: the snapshot that finds frame F clear reads F's document, the counted one, so the showing ends there and
+    the captcha's return in that document is a new showing."""
+    framed = ClearingFramedChrome(tab.href)
+
+    async def connect(url, **kw):
+        return framed
+    monkeypatch.setattr(cli.CDP, "connect", connect)
+
+    def captcha_handed_off(result):
+        lines, code = result
+        return code == 3 and any(line.startswith("challenge: captcha") for line in lines)
+    assert captcha_handed_off(command(tmp_path, "snapshot"))
+    framed.cleared = True
+    assert command(tmp_path, "snapshot")[1] == 0
+    framed.cleared = False
+    assert captcha_handed_off(command(tmp_path, "snapshot"))
+    assert multiplier(tmp_path) == 4.0

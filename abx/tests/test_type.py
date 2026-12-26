@@ -22,6 +22,7 @@ class FakeCDP:
         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
                         page.SCROLLER_JS: None}
         self.answers[cli.DOC_JS] = [1.0, 200]
+        self.answers[getattr(page, "CHIP_CARET_JS", None)] = None
         self.sent = []
 
     async def send(self, method, params=None, session_id=None, **kw):
@@ -373,6 +374,30 @@ def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, t
     assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
 
 
+@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monkeypatch, tmp_path, kind, parts, clear):
+    """#312: a page that hides every part (::-webkit-datetime-edit{display:none}) leaves a click on the box no part to
+    focus, and the keys change nothing: main printed `ok` and kept the value
+    (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+    cdp = HiddenPartsCDP(kind, parts, {n for n, _, _ in parts})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+    assert str(e.value) == "cannot type into e7 (date or time field shows no part)"
+    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+
+
+def test_hidden_date_field_is_refused_as_hidden(monkeypatch, tmp_path):
+    """A date field the page hides as a whole (opacity 0, or 0 px tall) hides its parts too. `type` names the field
+    hidden, as `click` does and as main did (evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt,
+    Gone date), before any input."""
+    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+    assert str(e.value) == "not clickable (hidden)"
+    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+
+
 class SpinbuttonDateFieldCDP(DateFieldCDP):
     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
@@ -444,3 +469,39 @@ def test_without_settle_nothing_reaches_chrome_after_the_last_key(monkeypatch, t
     run_type_settling(monkeypatch, tmp_path, cdp, "San F")
     assert "".join(k.get("text", "") for _, k in cdp.keyed) == "San F"
     assert cdp.sent[-1] == ("Input.dispatchKeyEvent", cdp.keyed[-1][1]) and cdp.polls == []
+
+
+# ---- #228: a click on a mention chip can leave the caret where no key inserts text -----------------------------------
+# A fifth question to the page, asked after the end chord: the focused editor's text when its caret sits in a
+# contenteditable=false part, such as a mention chip, else None (CHIP_CARET_JS). The keys go out either way. Asked again
+# after them, the same text means no key landed. Main asks no such question.
+CHIP_CARET = getattr(page, "CHIP_CARET_JS", None)
+
+
+class ChipCDP(FakeCDP):
+    """The click put the caret in a chip of an editor that reads `Hi @Bob`. Chrome inserts no key there; a page that
+    inserts each key itself (`inserts`) appends the key's text."""
+    def __init__(self, inserts):
+        super().__init__()
+        self.inserts = inserts
+        self.answers[CHIP_CARET] = "Hi @Bob"
+
+    async def send(self, method, params=None, session_id=None, **kw):
+        if method == "Input.dispatchKeyEvent" and self.inserts:
+            self.answers[CHIP_CARET] += (params or {}).get("text", "")
+        return await super().send(method, params, session_id, **kw)
+
+
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_keys_that_leave_a_chip_editor_unchanged_are_reported_as_nothing_typed(monkeypatch, tmp_path, clear):
+    cdp = ChipCDP(inserts=False)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, " yo", *clear)
+    assert str(e.value) == "nothing typed (focus is on a part of the field that takes no text)"
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " yo"
+
+
+def test_a_page_that_inserts_the_keys_itself_with_the_caret_in_a_chip_gets_them_typed(monkeypatch, tmp_path):
+    cdp = ChipCDP(inserts=True)
+    run_type(monkeypatch, tmp_path, cdp, " yo")
+    assert "".join(k.get("text", "") for k in keys(cdp)) == " yo"

@@ -1,0 +1,22 @@
+[excerpt: 20 of 92 lines; full file: issues/146-closed-tab-opener/rf1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .bca3b7f43a3a (see slim.py); sha256 bca3b7f43a3ab210188dc952a53a03fd67c2158eda11092c71409b1b1211e42b]
+# Same repro_v.py on main 826c34a (r1-verifier/repro-main, origin/main unchanged at rf1), the branch before rf1 (53a9696,
+# rf1-coder/repro-before) and after rf1 (03e490d, rf1-coder/repro-after). Generated from the three results.json files.
+
+== S1.0
+main   {"click_exit": 0, "click_s": 26.24, "click_out": ["ok", "settle: timeout", "url=? (page still loading; run snapshot)"], "snap_exit": 0, "snap_head": ["ok", "about:blank · "], "picked": false, "notes": false, "pages": [3, 3], "back_after": [1, "error: no previous page in this tab", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-_r743gvz/home/runs/2026-12-06/075202-back.png"]}
+[… 72 lines cut …]
+
+== S7
+main   {"type": [1, 6.14, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "text_head": ["ok", ""]}
+before {"type": [0, 1.04, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=31", "url=http://127.0.0.1:8773/chain.html?d=30 title=Chain 30"], "opener_got": ["got: he"], "text_head": ["ok", "Chain 30"]}
+after  {"type": [1, 1.06, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/chain.html?d=31", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-hxynw9_4/home/runs/2026-12-06/082409-type.png"], "opener_got": ["got: he"], "text_head": ["ok", "Chain 30"]}
+
+== S8
+main   {"wait": [1, 17.39, "error: timeout: text 'never appears' not on the page after 12 s"], "next_snap": [0, "ok", "about:blank · "], "pages": [18, 19]}
+before {"wait": [1, 2.61, "error: TabClosed: Runtime.evaluate: Session with given id not found."], "next_snap": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=41", "http://127.0.0.1:8773/chain.html?d=40 · Chain 40"], "pages": [9, 9]}
+after  {"wait": [1, 2.59, "error: this tab closed; the next command continues in the tab that opened it (a new window if that is closed too)"], "next_snap": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=41", "http://127.0.0.1:8773/chain.html?d=40 · Chain 40"], "pages": [19, 19]}
+
+== S9
+main   {"history_back": [0, "ok", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"], "back_closes_adopted": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=51", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"]}
+before {"history_back": [0, "ok", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"], "back_closes_adopted": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=51", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"]}
+after  {"history_back": [0, "ok", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"], "back_closes_adopted": [0, "ok", "closed tab: http://127.0.0.1:8773/chain.html?d=51", "url=http://127.0.0.1:8773/chain.html?d=50 title=Chain 50"]}

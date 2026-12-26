@@ -1,0 +1,22 @@
+[excerpt: 20 of 222 lines; full file: issues/461-remove-five-features/r1-coder/red.txt in the raw evidence folder, or that name plus .d401d27d35f2 (see slim.py); sha256 d401d27d35f2ce23e47e55fe81c7dc0496b6f91b7ec03ea1243812980ac86c47]
+$ cd abx && uv run pytest -q -n 12   (tests commit on origin/main 8cd9cdc3, before any code change)
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+[… 202 lines cut …]
+E       AssertionError: abx wait: error: argument --value: not allowed with argument --state
+E       assert (<re.Match object; span=(0, 17), match='abx wait: error: '> and 'unrecognized arguments: --value SFO' in 'abx wait: error: argument --value: not allowed with argument --state')
+E        +  where <re.Match object; span=(0, 17), match='abx wait: error: '> = <function match at 0x104ce7240>('abx( wait)?: error: ', 'abx wait: error: argument --value: not allowed with argument --state')
+E        +    where <function match at 0x104ce7240> = re.match
+
+tests/test_removed_commands.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_removed_commands.py::test_a_removed_command_or_option_is_a_usage_error[argv0-argument command: invalid choice: 'forward']
+FAILED tests/test_removed_commands.py::test_a_removed_command_or_option_is_a_usage_error[argv1-argument command: invalid choice: 'tabs']
+FAILED tests/test_removed_commands.py::test_a_removed_command_or_option_is_a_usage_error[argv2-one of the arguments --text --gone --state is required]
+FAILED tests/test_removed_commands.py::test_a_removed_command_or_option_is_a_usage_error[argv3-unrecognized arguments: --url sort=price]
+FAILED tests/test_removed_commands.py::test_a_removed_command_or_option_is_a_usage_error[argv4-one of the arguments --text --gone --state is required]
+FAILED tests/test_removed_commands.py::test_a_removed_command_or_option_is_a_usage_error[argv5-unrecognized arguments: --value SFO]
+6 failed, 1222 passed in 57.85s
+exit=1

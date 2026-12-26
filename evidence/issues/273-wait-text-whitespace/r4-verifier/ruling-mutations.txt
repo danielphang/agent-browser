@@ -1,0 +1,27 @@
+[excerpt: 23 of 116 lines; full file: issues/273-wait-text-whitespace/r4-verifier/ruling-mutations.txt in the raw evidence folder, or that name plus .da5b03d5474d (see slim.py); sha256 da5b03d5474d0762cab7d21b750f835276a8308202bd516da9d3761f80e191e2]
+# Ruling and mutation runs, r4 verifier. Trees are git-archive exports: head=fbb7c19e, main=origin/main 4b17a7a6.
+# A: head code + main's old test_slow_page.py fake (expect: the wait test fails, the old fake cannot read #273's expression)
+# B: main code + the branch's new test_slow_page.py fake (expect: 9 pass, the change alone moves no result)
+# C: head code + new fake, test_wait_keeps_waiting... asks for 'took 18' (not on the page) (expect: fails, the new fake still decides by the string)
+# D: head code with .trim() put back on the wanted string (RV2-1 mutation) (expect: the RV2-1 edge tests fail)
+[… 60 lines cut …]
+FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
+1 failed, 8 passed in 15.66s
+[… 9 lines cut …]
+9 passed in 11.72s
+[… 24 lines cut …]
+FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
+1 failed, 8 passed in 16.20s
+[exit 1]
+
+## D $ cd D/abx && uv run pytest -q tests/test_wait_text.py tests/test_frames.py tests/test_slow_page.py
+FAILED tests/test_wait_text.py::test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match[$4 ]
+FAILED tests/test_wait_text.py::test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match[ 45]
+2 failed, 66 passed in 37.08s
+[exit 1]
+
+## F $ cd F/abx && uv run pytest -q tests/test_wait_text.py tests/test_frames.py tests/test_slow_page.py
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[7:05 AM $45\n]
+2 failed, 66 passed in 41.72s
+[exit 1]

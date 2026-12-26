@@ -1,0 +1,58 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "gh issue view 351",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "abx/abx/cli.py (Run.main, Run.act, cmd_back, cmd_forward, step_history, history_entry, close_to_opener, Fail)",
+    "abx/abx/page.py (Tab.location, Tab.screenshot)",
+    "abx/abx/pace.py (domain_of, pace_skipped)",
+    "abx/tests/test_forward.py",
+    "stealth-check/t_abx.py (check_forward, ALL_CHECKS 291-293)",
+    "stealth-check/www/hist-a.html, hist-b.html, hist-c.html",
+    "skills/browser/SKILL.md, DESIGN-abx.md, README.md, DECISIONS.md (branch diff)",
+    "evidence/issues/351-forward/REPORT.md",
+    "evidence/issues/351-forward/r1-coder/verdict.json, integration.txt, proto/proto.py, proto/raw-forward-proto.txt",
+    "gh issue view 318",
+    "gh issue view 340 (recent flake comments)"
+  ],
+  "checks": [
+    {"name": "full unit suite on the branch at 93d8b306: 1099 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 93d8b306 (CDP 9342, web 8784, screen locked): 289 PASS, 1 FAIL, 23 not exercised (all lock-forced). The one FAIL (#34 wait popup, line 225) is outside the diff and passed 3 of 3 when repeated alone (repeat-34/tally.txt): a flake, commented on #340. Checks 291-293 (#351) PASS", "result": "pass", "evidence": "integration.txt"},
+    {"name": "#34 wait-popup FAIL repeated alone 3 times with the same ports: 0 of 3 failing (flake, commented on #340)", "result": "pass", "evidence": "repeat-34/tally.txt"},
+    {"name": "tests-untouched: git diff 1d33a87c HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; 0 removed test lines against main (no DECISIONS.md ruling needed)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof 1: open hist-a, click to hist-b, click to hist-c, back, forward: back prints url= of hist-b, forward exits 0 with url= of hist-c, hist-c shows `navigation type: back_forward`, 3 of 3 runs each in a fresh Chrome profile (also check 291 in integration.txt)", "result": "pass", "evidence": "proof-branch.txt"},
+    {"name": "issue proof 2: forward at the newest entry exits 1 `error: no next page in this tab`; no GET reaches the server within 1.5 s, the CDP trace has no Page.navigateToHistoryEntry and no input event, text still reads History C, 3 of 3 runs (also check 292)", "result": "pass", "evidence": "proof-branch.txt"},
+    {"name": "issue proof 3: on leaveguard.html after a click on Arm, forward exits 3 with the Leave site? hand-off, the next snapshot reads leaveguard.html; forward --dialog accept then exits 0 on page2.html (also check 293)", "result": "pass", "evidence": "proof-branch.txt"},
+    {"name": "issue proof 4: unit tests with the fake Chrome cover both paths; test_allowlist.py unchanged and passing; CDP method names in abx/abx/*.py identical to origin/main", "result": "pass", "evidence": "cdp-methods-and-allowlist.txt"},
+    {"name": "issue proof 5: SKILL.md lists forward among the act commands and describes it (test_skill_act_list.py passes); DESIGN-abx.md and README.md describe it", "result": "pass", "evidence": "code-and-docs-diff.txt"},
+    {"name": "main-vs-branch, same reproduction (proof.py) with main's abx (102a57a0) and the branch's: main exits 2 on every forward (unknown command); back steps match on both (back walks to about:blank, the tab's first entry, then exits 1 `no previous page in this tab` on main); branch adds no worse result", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "focus and frontmost checks in the integration run", "result": "not-exercised", "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; 23 lock-forced NOT-EXERCISED lines in integration.txt. The diff touches no launch or focus code."},
+    {"name": "forward paced on the next entry's site in a real Chrome", "result": "not-exercised", "evidence": "local pages are on 127.0.0.1/localhost, which pace.pace_skipped never paces (abx/abx/pace.py:35-37); covered only by the fake-Chrome unit tests test_forward_into_a_site_held_over_the_limit_is_refused_and_names_it and test_forward_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold"}
+  ],
+  "findings": [
+    {
+      "id": "V351-1",
+      "severity": "nit",
+      "lens": "claims",
+      "location": "skills/browser/SKILL.md:371, evidence/issues/351-forward/REPORT.md (What changed), abx/tests/test_forward.py:121",
+      "claim": "`forward` at the newest entry is documented as sending nothing, but in a real Chrome it takes abx's usual error screenshot: after Page.getNavigationHistory it sends Page.createIsolatedWorld, Runtime.evaluate, Page.getLayoutMetrics and Page.captureScreenshot, and prints a `screenshot:` line. Nothing reaches the site (no GET, no input, no navigation), and `back`'s `no previous page` error does the same, so this is no new tell. The unit test's `read only` assertion passes only because the fake Tab.screenshot sends nothing.",
+      "evidence": "proof-branch.txt lines 67-73 (traced CDP methods and the screenshot line); integration.txt line 234",
+      "reproduced": true,
+      "fix": "Either raise Fail(end, shot=False) for the no-next-page case (nothing changed on the page, so the screenshot shows nothing new) or word the docs as `loads nothing` / `sends nothing to the site`."
+    },
+    {
+      "id": "V351-2",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py step_history; issue #318",
+      "claim": "abx can now itself reach #318: in a real Chrome `forward` restored pages from the back/forward cache (after back to about:blank, forward to hist-a then hist-b showed `restored from the back/forward cache`, 3 of 3 runs). #318's body says only a page script can trigger it and rates it low priority because abx has no forward. The issue leaves #318 to its own issue. The first forward (hist-b to hist-c) loaded a new document in all 6 runs here (and the coder's 5), so check 291 did not meet a restore; on main, `back` from hist-c restored hist-b from the cache in 2 of 3 runs, so restores do occur in this Chrome.",
+      "evidence": "proof-branch.txt SUMMARY (nav_after_forward_x2), proof-main.txt SUMMARY (nav after back)",
+      "reproduced": true,
+      "fix": "Gatekeeper: comment on #318 with this evidence path, noting `abx forward` now reaches it."
+    }
+  ],
+  "summary": "The issue's Done-when holds end to end on local pages: forward lands on hist-c with navigation type back_forward 3 of 3 fresh-profile runs, exits 1 with nothing reaching the site at the newest entry, and hands a Leave site? to the user with exit 3, in both a standalone proof and integration checks 291-293. Unit suite 1099 passed; no test line changed after the tests commit; CDP method set and allowlist unchanged. Main exits 2 on forward; back behaves the same on both. The one integration FAIL (#34 wait popup) is a known flake, 0 of 3 on repeat, commented on #340. Two nits: the error screenshot contradicts `sends nothing` wording, and forward now makes #318 reachable by abx. Focus checks not exercised (screen locked); real-Chrome pacing on the next entry's site not exercisable on 127.0.0.1."
+}

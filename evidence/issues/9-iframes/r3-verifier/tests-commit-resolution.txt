@@ -1,88 +1,10 @@
+[excerpt: 20 of 100 lines; full file: issues/9-iframes/r3-verifier/tests-commit-resolution.txt in the raw evidence folder, or that name plus .8d78be6eacfa (see slim.py); sha256 8d78be6eacfa00d771f3dd362f4b95ecd7b198c5de9615011c9310920472cc1d]
 commit f40d1d2996c80e7d31afbf62db0301dedff119c3
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Fri Dec 4 13:37:28 2026 -0800
 
     tests for #9: snapshot and act inside iframes
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
- abx/tests/test_allowlist.py   |   1 +
- abx/tests/test_frames.py      | 259 ++++++++++++++++++++++++++++++++++++++++++
- stealth-check/t_abx.py        |  51 ++++++++-
- stealth-check/www/frame.html  |  19 ++++
- stealth-check/www/frames.html |  16 +++
- 5 files changed, 345 insertions(+), 1 deletion(-)
-commit f40d1d2996c80e7d31afbf62db0301dedff119c3
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Fri Dec 4 13:37:28 2026 -0800
-
-    tests for #9: snapshot and act inside iframes
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index c7ea064..dcdc23c 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -331,6 +331,10 @@ ALL_CHECKS = [
-     "back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
-     "hover: menu items absent before hover", "hover: no press, CSS :hover menu listed after hover",
-     "hover: click on CSS menu item lands", "hover: JS mouseenter menu listed after hover and item click lands",
-+    "frames: snapshot lists same-origin and cross-site (out-of-process) iframe content with frame refs",
-+    "frames: click lands in both iframes (trusted)",
-+    "frames: type lands in both iframes",
-+    "frames: captcha frame inside an iframe -> exit 3, its content not listed",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- 
-@@ -533,6 +537,49 @@ def check_caps():
-         pacing.write_text(json.dumps(st))
- 
- 
-+FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
-+
-+
-+def fref(out, role, name):
-+    return next((m[3] for m in map(FRAME_REF.match, out.splitlines()) if m and m[1] == role and m[2] == name), None)
-+
-+
-+def check_frames():
-+    """#9: frames.html has a same-origin iframe and a cross-site one (localhost vs 127.0.0.1: its own process)."""
-+    o = abx("open", BASE + "/frames.html?tag=frames")
-+    s = abx("snapshot")
-+    for _ in range(10):  # the iframes load after the page
-+        if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in ("same", "cross")):
-+            break
-+        time.sleep(0.5)
-+        s = abx("snapshot")
-+    r = {(k, role): fref(s.out, role, f"{k} frame {what}") for k in ("same", "cross")
-+         for role, what in (("button", "button"), ("textbox", "field"))}
-+    framed = all(r.values())
-+    check(ALL_CHECKS[83], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
-+          and 'iframe "Cross-site frame" -> http://localhost:' in s.out,
-+          f"open exit={o.code} snapshot exit={s.code} refs={r} out={s.out[:600]!r}", "#9 snapshot inside iframes")
-+    c = [abx("click", r[k, "button"] or "e0") for k in ("same", "cross")]
-+    t = [abx("type", r[k, "textbox"] or "e0", f"{k}Typed") for k in ("same", "cross")]
-+    after = abx("snapshot")
-+    check(ALL_CHECKS[84], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
-+          and "cross clicked trusted=true" in after.out,
-+          f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:700]!r}",
-+          "#9 click inside iframes")
-+    check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
-+          and "cross typed crossTyped" in after.out,
-+          f"type exits={[x.code for x in t]} outs={[x.out[:120] for x in t]}", "#9 type inside iframes")
-+    abx("open", BASE + "/frames.html?tag=framecap&captcha=1")
-+    cap = abx("snapshot")
-+    for _ in range(10):
-+        if cap.code != 0:
-+            break
-+        time.sleep(0.5)
-+        cap = abx("snapshot")
-+    check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
-+          f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
-+
+[… 80 lines cut …]
 +
  def run_checks():
      U = BASE + "/index.html?tag=it"

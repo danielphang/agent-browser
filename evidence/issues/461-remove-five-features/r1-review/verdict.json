@@ -1,0 +1,45 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 461 (body; no comments)",
+    "gh pr view 486 (title, body); gh pr diff 486 --name-only (pr-files.txt)",
+    "git diff origin/main...HEAD at 5c585a22: abx/abx/cli.py, abx/abx/page.py, abx/tests/test_back_close.py, abx/tests/test_removed_commands.py, abx/tests/test_wait_gone_url.py, abx/tests/test_wait_state.py, stealth-check/t_abx.py, stealth-check/www/*, skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "evidence/issues/461-remove-five-features/REPORT.md, MANIFEST.tsv",
+    "r1-verifier/usage.txt, integration.txt, screen-state.txt, loadavg.txt, strip-repeat-1..3.txt, regression-compare.txt (excerpt and the full file in the raw evidence folder)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 5c585a22: cd abx && uv run pytest -q -n 12 gives 1189 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "no shipped doc, abx module or t_abx.py line names a removed command, option or the sorted mark (grep exits 1)",
+      "result": "pass",
+      "evidence": "leftovers.txt"
+    },
+    {
+      "name": "ALL_CHECKS: against the base 8cd9cdc3, only the removed, moved (drag) and rewritten names change index; every other index reads the same name",
+      "result": "pass",
+      "evidence": "all-checks-index.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R461-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/461-remove-five-features/REPORT.md:106, :168, :187; PR #486 body, Verification",
+      "claim": "REPORT.md and the PR body still say the deleted and changed test lines await the r1 verifier's ruling, and list it under 'Unproven or not exercised'. The ruling is in DECISIONS.md:5372 ('Ruling: the #461 removed and changed test lines ... accepted'). A reader of the report sees an open gate that is closed.",
+      "evidence": "leftovers.txt (grep of REPORT.md and DECISIONS.md)",
+      "reproduced": true,
+      "fix": "When REPORT.md is next regenerated, point those three lines and the PR body's last Verification bullet at the DECISIONS.md ruling and drop the item from 'Unproven or not exercised'."
+    }
+  ],
+  "summary": "The diff does what #461 asks and removes more than it adds (cli.py and page.py lose 67 lines net (48 added, 115 removed); step_history collapses into cmd_back with previous_entry, the url/value branches and the sort carry go). No CDP method is added; every method the removed code used is still used elsewhere. The removed and changed test lines after the tests commit ddbb02dc are ruled in DECISIONS.md:5372, so the test-change rule holds. Rewritten checks keep their kept-behaviour conditions, and the moved back case asserts what a caller sees (error line, no navigation, no close, same tab). Verifier evidence matches its claims: usage.txt shows argparse exit 2 on the branch, the full regression-compare.txt shows only the sorted mark, the removed commands, usage text and a bfcache row differ, and integration.txt's one FAIL is a strip check that passes 3 of 3 repeats. Docs (SKILL.md, README.md, DESIGN-abx.md, TELLS B13) no longer name the removed features. One nit: REPORT.md and the PR body still call the test ruling pending. I concur with the existing nits C461-1 (stale 'Sort by price' text and 'or url' docstring in test_wait_gone_url.py:16-17,85) and V461-1 (dead ?sort= handler at stealth-check/www/table.html:57,121) and do not repeat them. Merge note for the gatekeeper: git merge-tree against origin/main e6012517 conflicts in DECISIONS.md as well as stealth-check/t_abx.py (merge-tree.txt); main's two new checks call check() with string names, not ALL_CHECKS indices, so keeping both sides of ALL_CHECKS is safe."
+}

@@ -1,0 +1,15 @@
+$ git log --merges --oneline 910bdf48..HEAD
+$ git log -p --first-parent --no-merges 910bdf48..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git show --stat 910bdf48 -- abx/tests
+910bdf48c37dca11f2f33c0d371f8113f660cc3c
+
+72	0	abx/tests/test_stale_ref.py
+$ git diff --stat origin/main...HEAD -- . :!evidence
+ DECISIONS.md                | 24 +++++++++++++++
+ DESIGN-abx.md               |  2 ++
+ abx/abx/cli.py              | 17 +++++++----
+ abx/tests/test_stale_ref.py | 72 +++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 110 insertions(+), 5 deletions(-)
+$ CDP method strings added in non-test code
+grep-exit=1

@@ -1,0 +1,17 @@
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+ac362f496c3e396f2242ca7eb9be98607183c018
+3e1bed139e29fbc68dd2e6f6d0829073d6499e52
+3e1bed139e29fbc68dd2e6f6d0829073d6499e52
+$ git diff --stat origin/main...HEAD
+ stealth-check/www/doc.pdf                          |    47 +
+ stealth-check/www/pdflink.html                     |     6 +
+ 32 files changed, 44867 insertions(+)
+$ git diff origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py | wc -l
+       0
+$ git log --oneline origin/main..HEAD
+ac362f49 test(stealth-check): add a PDF fixture and measure what abx reads in Chrome's PDF viewer (#364)
+$ git diff --name-status origin/main...HEAD | grep -v '^A' (any modified or deleted file)
+M	DECISIONS.md
+[grep exit 0 : 1 means none]
+$ git diff --numstat origin/main...HEAD -- DECISIONS.md (added, removed)
+17	0	DECISIONS.md

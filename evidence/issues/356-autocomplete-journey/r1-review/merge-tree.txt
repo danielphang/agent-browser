@@ -1,0 +1,22 @@
+$ git merge-tree --write-tree --name-only HEAD origin/main
+a0d083f5e3e9559b18089f5725e6960e39a1092a
+DECISIONS.md
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging skills/browser/SKILL.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+[exit 1]
+
+$ git diff $(git merge-base HEAD origin/main) origin/main -- stealth-check/t_abx.py | grep ALL_CHECKS
+5:@@ -703,6 +703,8 @@ ALL_CHECKS = [
+10:+    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+24:+        check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
+
+$ git grep -n "check(ALL_CHECKS\[26[5-8]\]" HEAD -- stealth-check/t_abx.py
+HEAD:stealth-check/t_abx.py:2233:    check(ALL_CHECKS[265], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
+HEAD:stealth-check/t_abx.py:2253:    check(ALL_CHECKS[266], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
+HEAD:stealth-check/t_abx.py:2273:    check(ALL_CHECKS[267], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+HEAD:stealth-check/t_abx.py:2284:    check(ALL_CHECKS[268], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"

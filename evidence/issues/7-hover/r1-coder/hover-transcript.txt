@@ -1,77 +1,10 @@
+[excerpt: 20 of 89 lines; full file: issues/7-hover/r1-coder/hover-transcript.txt in the raw evidence folder, or that name plus .0ff3970cf062 (see slim.py); sha256 0ff3970cf0625c161774fde74fdc310280185b1c428aa86fcaf26aeb5a4873d6]
 $ abx open http://127.0.0.1:8771/hover.html?tag=hover
 [exit 0] [1.12s] [t0=1796381507.012]
 --- stdout
 ok
 url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
---- stderr
-
-$ abx snapshot
-[exit 0] [0.08s] [t0=1796381508.180]
---- stdout
-ok
-http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
-- heading "Hover menus" [e84]
-- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e86]
-- button "Products" [e87]
-- button "Account" [e89]
-- StaticText "chosen: none" [e92]
---- stderr
-
-$ abx hover e87
-[exit 0] [1.46s] [t0=1796381508.306]
---- stdout
-ok
-url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
---- stderr
-
-$ abx snapshot
-[exit 0] [0.08s] [t0=1796381509.811]
---- stdout
-ok
-http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
-- heading "Hover menus" [e84]
-- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e108]
-- button "Products" [e87]
-- menuitem "Laptops" [e95]
-- menuitem "Phones" [e96]
-- button "Account" [e89]
-- StaticText "chosen: none" [e92]
---- stderr
-
-$ abx click e95
-[exit 0] [2.16s] [t0=1796381509.946]
---- stdout
-ok
-url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
---- stderr
-
-$ abx hover e89
-[exit 0] [1.43s] [t0=1796381512.158]
---- stdout
-ok
-url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
---- stderr
-
-$ abx snapshot
-[exit 0] [0.08s] [t0=1796381513.635]
---- stdout
-ok
-http://127.0.0.1:8771/hover.html?tag=hover · Hover menus
-- heading "Hover menus" [e84]
-- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":3,"clicks":1,"keys":0}" [e109]
-- button "Products" [e87]
-- button "Account" [e89]
-- menuitem "Settings" [e99]
-- menuitem "Sign out" [e100]
-- StaticText "chosen: css-laptops" [e110]
---- stderr
-
-$ abx click e100
-[exit 0] [2.11s] [t0=1796381513.758]
---- stdout
-ok
-url=http://127.0.0.1:8771/hover.html?tag=hover title=Hover menus
---- stderr
+[… 69 lines cut …]
 
 $ abx text
 [exit 0] [0.08s] [t0=1796381515.913]

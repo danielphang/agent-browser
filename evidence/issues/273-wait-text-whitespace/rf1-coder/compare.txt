@@ -1,0 +1,37 @@
+$ python3 compare.py
+# main ce6ca774 vs branch before this wave (8bb95493, code = b01f96ad) vs fix wave (319efa6a): exit codes
+spaces.html  snapshot          'Tee times Monday'             main=1 before=0 fix=0 (0.12s)  fix better than main
+spaces.html  snapshot          'Price: $45 · 4 spots'         main=1 before=0 fix=0 (0.12s)  fix better than main
+spaces.html  snapshot          'Book now'                     main=1 before=0 fix=0 (0.12s)  fix better than main
+spaces.html  snapshot          '7:05 AM'                      main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  snapshot          '$45'                          main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  text              'Tee times'                    main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  text              'Monday'                       main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  text              'Price:\xa0$45 · 4\xa0spots'   main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  text              'Book'                         main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  text              'now'                          main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  text              '7:05 AM\t$45'                 main=0 before=0 fix=0 (0.12s)  same as main
+spaces.html  hand              '7:05 AM $45'                  main=1 before=0 fix=0 (0.12s)  fix better than main
+spaces.html  hand              'Price: $45'                   main=1 before=0 fix=0 (0.12s)  fix better than main
+spaces.html  hand-negative     'Price: $46'                   main=1 before=1 fix=1 (3.33s)  same as main
+edges.html   snapshot          'Gift\ufeffcard'               main=0 before=1 fix=0 (0.12s)  same as main
+edges.html   snapshot          'Next line'                    main=1 before=1 fix=1 (3.36s)  same as main
+edges.html   snapshot          'Unit sep'                     main=1 before=1 fix=1 (3.39s)  same as main
+edges.html   snapshot          'Two spaces'                   main=1 before=0 fix=0 (0.14s)  fix better than main
+edges.html   snapshot          'Total 4 spots'                main=1 before=0 fix=0 (0.12s)  fix better than main
+edges.html   snapshot          'Book now'                     main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   snapshot          'Seat 12A'                     main=1 before=0 fix=0 (0.12s)  fix better than main
+edges.html   text              'Gift\ufeffcard'               main=0 before=1 fix=0 (0.12s)  same as main
+edges.html   text              'Next'                         main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   text              'line'                         main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   text              'Unit\x1fsep'                  main=0 before=1 fix=0 (0.12s)  same as main
+edges.html   text              'Two  spaces'                  main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   text              'Total 4\xa0spots'             main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   text              'Book now'                     main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   text              'Seat\xa012A'                  main=0 before=0 fix=0 (0.12s)  same as main
+edges.html   hand-cross-block  'spots Book'                   main=1 before=0 fix=0 (0.12s)  fix better than main
+edges.html   hand-frame        'Seat 12A'                     main=1 before=0 fix=0 (0.12s)  fix better than main
+edges.html   hand-negative     'Seat 12B'                     main=1 before=1 fix=1 (3.33s)  same as main
+edges.html   hand-blank        '   '                          main=1 before=0 fix=0 (0.14s)  fix better than main
+counts: {'FIX WORSE THAN MAIN': 0, 'fix worse than before': 0, 'fix better than main': 11, 'same as main': 22}
+[exit 0]

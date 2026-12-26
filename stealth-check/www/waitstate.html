@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>Flight booking</title>
+<style>body{margin:16px;font-family:-apple-system,sans-serif} #log{margin:0;font-size:13px}</style>
+<body>
+<h1>SFO to JFK, Tue 8:05 AM</h1>
+<p><label>From <input id=from></label></p>
+<p><button type=button id=details aria-expanded=false aria-controls=fare>Fare details</button></p>
+<div id=fare hidden>One carry-on bag included. Seat choice from $15.</div>
+<p><button type=button id=continue disabled>Continue</button></p>
+<p>Log:</p>
+<ol id=log></ol>
+<script>
+const $ = id => document.getElementById(id);
+const log = what => $('log').append(Object.assign(document.createElement('li'), {textContent: `${what} at ${Date.now()}`}));
+setTimeout(() => {
+  $('from').value = 'SFO';
+  log('from filled');
+}, 3000);
+setTimeout(() => {
+  $('continue').disabled = false;
+  log('continue enabled');
+}, 5000);
+$('details').addEventListener('click', () => {
+  log('details clicked');
+  setTimeout(() => {
+    $('details').setAttribute('aria-expanded', 'true');
+    $('fare').hidden = false;
+    log('details expanded');
+  }, 4000);
+});
+</script>
+<script src=probe.js></script>
+</body>

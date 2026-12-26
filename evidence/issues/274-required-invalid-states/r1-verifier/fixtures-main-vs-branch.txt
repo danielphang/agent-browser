@@ -1,76 +1,10 @@
+[excerpt: 20 of 88 lines; full file: issues/274-required-invalid-states/r1-verifier/fixtures-main-vs-branch.txt in the raw evidence folder, or that name plus .d0a069d968a8 (see slim.py); sha256 d0a069d968a851fa84b8b225bf0b0b68b26f7296a45e9db2ffaea2860a438790]
 # format_snapshot of every captured AX fixture (abx/tests/ax_*.json), main ce6ca774 vs branch 3f17c22c
 $ uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v274/main/abx python -c 'from abx import page; print(page.__file__, page.STATES)'
 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v274/main/abx/abx/page.py ('checked', 'selected', 'pressed', 'expanded', 'disabled', 'readonly', 'focused')
 $ uv run --project abx python -c 'from abx import page; print(page.__file__, page.STATES)'
 /Users/dphang/dev/agent-browser-wt/issue-274/abx/abx/page.py ('checked', 'selected', 'pressed', 'expanded', 'disabled', 'readonly', 'required', 'invalid', 'focused')
-$ uv run --project <main|branch> python fixtures.py abx/tests > fix-<side>.txt
-lines main=      78 branch=      78
-$ diff fix-main.txt fix-branch.txt
-exit 0 (0 = identical)
---- branch output
-===== ax_dates.json
-http://x/ · T
-- heading "Dates page" [e8]
-- spinbutton "Month Month" = "1" [e43]
-- StaticText "/" [e12]
-- spinbutton "Day Day" = "2" [e45]
-- StaticText "/" [e14]
-- spinbutton "Year Year" = "2027" [e47]
-- button "Show date picker Show date picker" [e32]
-- spinbutton "Month Month" = "0" [e50]
-- StaticText "/" [e17]
-- spinbutton "Day Day" = "0" [e52]
-- StaticText "/" [e19]
-- spinbutton "Year Year" = "0" [e54]
-- button "Show date picker Show date picker" [e34]
-- spinbutton "Hours Hours" = "7" [e57]
-- StaticText ":" [e24]
-- spinbutton "Minutes Minutes" = "5" [e59]
-- spinbutton "AM/PM AM/PM" = "1" [e61]
-- button "Show time picker Show time picker" [e36]
-- spinbutton "Month Month" = "1" [e64]
-- spinbutton "Year Year" = "2027" [e66]
-- button "Show month picker Show month picker" [e38]
-===== ax_fields.json
-http://x/ · T
-- heading "Fields page" [e15]
-- StaticText "Date" [e18]
-- textbox "Date" = "12/07/2026" [e2]
-- StaticText "Empty box" [e22]
-- textbox "Empty box" [e3]
-- StaticText "Password" [e25]
-- textbox "Password" = "•••••••" [e4]
-- StaticText "Notes" [e27]
-- textbox "Notes" = "line one line two" [e5]
-- checkbox "Twilight" (checked) [e9]
-- checkbox "Early bird" [e10]
-- checkbox "Some options" (mixed) [e34]
-- radio "2 players" (checked) [e11]
-- radio "4 players" [e12]
-- StaticText "Course" [e39]
-- combobox "Course" = "South" [e6]
-  - option "North" [e84]
-  - option "South" (selected) [e85]
-- listbox "Times" [e7]
-  - option "7:00 AM" [e86]
-  - option "7:10 AM" (selected) [e87]
-  - option "7:20 AM" [e88]
-- button "Menu" (expanded) [e46]
-- button "More" [e48]
-- button "Book now" (disabled) [e51]
-- button "Search" [e53]
-- button "Mute" (pressed) [e56]
-- slider "Volume" = "3" [e59]
-- link "Page two" [e61] -> http://127.0.0.1:8761/page2.html
-- textbox "Focus box" = "typed" (focused) [e8]
-===== ax_roles.json
-http://x/ · T
-- heading "Roles page" [e5]
-- gridcell "8" (disabled) [e9]
-- gridcell "9" (selected) [e11]
-- gridcell "10" [e13]
-- menuitemcheckbox "Show carts" (checked) [e15]
-- menuitemcheckbox "Show walkers" [e17]
+[… 68 lines cut …]
 - menuitemradio "Sort by price" [e19]
 - menuitemradio "Sort by time" (checked) [e21]
 - treeitem "Courses" [e24]

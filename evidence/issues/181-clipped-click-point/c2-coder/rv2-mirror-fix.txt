@@ -1,0 +1,20 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/c2-coder/repro.py abx rv2-mirror.html --tries 3 b1:button:One b2:button:Two b3:button:Three   (the r2 reviewer's page for R2-1, copied unchanged to c2-coder/pages; tests commit f6e43c2b plus the uncommitted mirror fix)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx; page.py sha1: 678301098172475e9f94abe5c33ff013557fde7c; page: rv2-mirror.html
+
+== b1 (button 'One')
+  try 1: ref=e4 exit=0 'ok' landed on b1=1 at=[(25, 27)] page wheels=0
+  try 2: ref=e17 exit=0 'ok' landed on b1=1 at=[(34, 27)] page wheels=0
+  try 3: ref=e30 exit=0 'ok' landed on b1=1 at=[(29, 43)] page wheels=0
+
+== b2 (button 'Two')
+  try 1: ref=e45 exit=0 'ok' landed on b2=1 at=[(30, 98)] page wheels=0
+  try 2: ref=e58 exit=0 'ok' landed on b2=1 at=[(25, 97)] page wheels=0
+  try 3: ref=e71 exit=0 'ok' landed on b2=1 at=[(34, 86)] page wheels=0
+
+== b3 (button 'Three')
+  try 1: ref=e87 exit=0 'ok' landed on b3=1 at=[(37, 142)] page wheels=0
+  try 2: ref=e100 exit=0 'ok' landed on b3=1 at=[(33, 150)] page wheels=0
+  try 3: ref=e113 exit=0 'ok' landed on b3=1 at=[(36, 148)] page wheels=0
+
+SUMMARY landed of 3: {"b1": 3, "b2": 3, "b3": 3}
+exit=0

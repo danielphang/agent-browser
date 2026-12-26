@@ -1,0 +1,4 @@
+525c525
+<         has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(' '.join(self.args.text.split()))})"
+---
+>         has = f"({TEXT_JS}).replace(/\\s+/g, ' ').includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())"

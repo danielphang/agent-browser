@@ -1,0 +1,39 @@
+$ cd abx && uv run pytest -q tests/test_status.py -k no_host   (HEAD 6bbc8697 = merge of origin/main, plus the new test, before the RW1 fix)
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+________________ test_a_page_with_no_host_ends_no_streak[file] _________________
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2420/test_a_page_with_no_host_ends_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108ef82b0>
+landing = 'file:///tmp/x.html', doc = (2.0, 200), transfer = 334
+
+    @pytest.mark.parametrize("landing,doc,transfer", [
+        ("about:blank", (2.0, 0), 0), ("file:///tmp/x.html", (2.0, 200), 334),
+    ], ids=["about-blank", "file"])
+    def test_a_page_with_no_host_ends_no_streak(tmp_path, monkeypatch, landing, doc, transfer):
+        """#175 RW1 (r2-review/hostless-back-branch.txt): a click on twitter.test's 429 page, such as its own Back button,
+        lands on a page with no host. No site sent that page, so twitter.test's streak goes on and its next 429 waits twice
+        as long."""
+        monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+        monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+        (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1}}))
+        cdp = HostlessCDP("http://twitter.test/", (1.0, 429), transfer)
+        run = run_in(tmp_path, ["snapshot"], cdp)
+        run.state = {}
+    
+        async def go():
+            cdp.href, cdp.doc = landing, doc
+        asyncio.run(run.act("act", go))
+        assert run.status == doc[1] and not any(l.startswith(("backoff:", "load failed")) for l in run.lines)
+>       assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"twitter.test": 1}
+E       AssertionError: assert {} == {'twitter.test': 1}
+E         
+E         Right contains 1 more item:
+E         {'twitter.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file] - ...
+1 failed, 1 passed, 21 deselected in 0.06s
+exit=1

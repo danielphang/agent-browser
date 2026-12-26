@@ -1,0 +1,30 @@
+# Gatekeeper spot check, #357 (PR #423). Raw files opened and what they say, against the verdict claims.
+
+## Last verifier (r1-verifier/verdict.json) claims: 275 PASS, 0 FAIL, 12 not exercised, exit 0; checks 274-277 pass at lines 212-215
+$ sed -n 212,215p r1-verifier/integration.txt | cut -c1-160
+PASS slider: on slider.html, `click` the Minimum distance thumb (a role=slider div), `press Home`, then `press PageUp` while 100 or more short and `ArrowRight` 
+PASS slider: in those loads, `click` Max price (a native range), `press Home`, then `PageUp` and `ArrowRight` the same way until its snapshot value reads 200: e
+PASS slider: in those loads the probe saw only trusted input; the page's keydowns are the keys pressed, in order, each on the slider being set, each with its ow
+PASS slider: slider.html's sliders sit below the first screen, so in those loads `click` wheels the page down to them (scrollY > 0), and Home and PageUp on a fo
+$ grep SUMMARY r1-verifier/integration.txt
+SUMMARY: 275 PASS, 0 FAIL, 12 not exercised, 1342 INFO; exit 0
+$ grep -c '^NOT-EXERCISED' r1-verifier/integration.txt
+12
+$ grep bundleID r1-verifier/screen-state.txt
+    bundleID="com.apple.loginwindow"
+$ grep -n 'identical\|PASS\|FAIL' r1-verifier/main-vs-branch.txt | head -8 | cut -c1-200
+6:v0: keys, values, #state and expectations identical on main and branch: True
+11:v1: keys, values, #state and expectations identical on main and branch: True
+16:v2: keys, values, #state and expectations identical on main and branch: True
+21:v3: keys, values, #state and expectations identical on main and branch: True
+22:RESULT: no regression (identical outcomes)
+Verdict: matches. Lines 212-215 are the four slider checks, all PASS; SUMMARY reads 275 PASS, 0 FAIL, 12 not exercised, exit 0; screen locked.
+
+## Last reviewer (r1-review/verdict.json) claims: R357-2 merge conflicts in DECISIONS.md only; key-holds.txt shows three 82.7 ms holds in load slider1
+$ tail -3 r1-review/merge-tree-main.txt
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+[exit 1]
+$ grep '^holds' r1-review/key-holds.txt
+holds [118.8, 110.7, 96.2, 82.7, 82.7, 82.7, 105.8, 118.0, 96.0]
+Verdict: matches. The merge-tree run conflicts in DECISIONS.md only; the gatekeeper's real merge (1117950d) conflicted in DECISIONS.md only. key-holds.txt shows holds 4-6 of slider1 at 82.7 ms (16220.1->16302.8, 18334.3->18417, 23102.5->23185.2).

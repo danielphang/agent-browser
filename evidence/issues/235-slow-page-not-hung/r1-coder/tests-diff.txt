@@ -1,0 +1,22 @@
+[excerpt: 20 of 149 lines; full file: issues/235-slow-page-not-hung/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .07332e2c4e76 (see slim.py); sha256 07332e2c4e766eefd842bec7b5319df3da8649061edd93a3618f89a7b94853bc]
+$ git diff b6c6578e HEAD -- abx/tests stealth-check/t_abx.py   (HEAD a9b7c62f vs the tests commit b6c6578e)
+diff --git a/abx/tests/test_slow_page.py b/abx/tests/test_slow_page.py
+index 50a718c8..4af8be17 100644
+--- a/abx/tests/test_slow_page.py
++++ b/abx/tests/test_slow_page.py
+[… 129 lines cut …]
+a9b7c62f fix(open): open leaves a tab still loading a page whose site never answers (#235)
+8a0ecce0 test(#235): open leaves a page whose site never answers
+3a1281e3 fix(wait): a page still on its way costs wait one held read, not five (#235)
+23c6eab0 test(#235): wait on a page still on its way ends within one held read of its timeout
+603b1331 fix(abx): a page still loading from a slow site is not handed off as hung (#235)
+b6c6578e test(#235): tests for #235: a page Chrome holds for a pending navigation is not handed off
+
+$ git log --format='%h %s' b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py   (commits that touch tests: the three tests commits only)
+8a0ecce0 test(#235): open leaves a page whose site never answers
+23c6eab0 test(#235): wait on a page still on its way ends within one held read of its timeout
+b6c6578e test(#235): tests for #235: a page Chrome holds for a pending navigation is not handed off
+
+$ git diff origin/main b6c6578e --numstat -- abx/tests stealth-check/t_abx.py   (tests commit vs main)
+170	0	abx/tests/test_slow_page.py
+79	0	stealth-check/t_abx.py

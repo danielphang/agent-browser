@@ -1,0 +1,15 @@
+$ python3 gate.py ./r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (20 NOT-EXERCISED lines, each saying screen locked)"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+$ python3 gate.py ./r1-review/verdict.json
+{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+$ python3 gate.py ./r1-verifier/verdict.json
+{"gate": "fail", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": ["main-vs-branch regression run of the same 13 cases on throwaway Chromes and the local probe page: every case gives the same exit code and lines on both builds except the intended ones (1, 1b, 5, 6, 9's message, the warning hint without `/ profiles.json` in 4 and 10b) and case 10 (finding V460-1); the branch is at most 0.06 s slower per case"], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=20
+$ python3 gate.py ./r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+$ python3 gate.py ./rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py on the fix"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0

@@ -1,66 +1,10 @@
+[excerpt: 20 of 78 lines; full file: issues/275-back-paces-destination/r1-verifier/e2e-main.txt in the raw evidence folder, or that name plus .d2654bea810a (see slim.py); sha256 d2654bea810ab88a40e3cb275786cf539f66cfa17ea6d0352cc0cb8c0f76bd4b]
 $ python3 e2e_back.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v275/main   (main: git archive of origin/main ca5653ea, no .git so rev prints blank)
 tree: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v275/main rev: (export, see header)
 
 # D. the agent tab's first page, then back
 $  abx open http://x.localhost:8793/first   [exit 0, 1.5s, t=3.0s]
-   out: ok
-   out: url=http://x.localhost:8793/first title=list
-   err: Using CPython 3.13.13
-   err: Creating virtual environment at: abx/.venv
-   err:    Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v275/main/abx
-   err:       Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v275/main/abx
-   err: Installed 7 packages in 5ms
-$  abx back   [exit 0, 6.5s, t=4.5s]
-   out: ok
-   out: url=about:blank title=
-   err: paced: waiting 5.4s
-   pacing.json: {'next (s from now)': {'x.localhost': 2}, 'backoff': {}}
-   server hits: [(3.5, 'x.localhost:8793', '/first')]
-
-# A. leaving a held site: back from [::1]/busy (held) to x.localhost/list (free)
-$  abx open http://x.localhost:8793/list   [exit 0, 3.5s, t=11.0s]
-   out: ok
-   out: url=http://x.localhost:8793/list title=list
-   err: paced: waiting 2.4s
-$  abx open http://[::1]:8793/busy   [exit 0, 1.1s, t=14.4s]
-   out: ok
-   out: url=http://[::1]:8793/busy title=busy
-   out: backoff: HTTP 429 from ::1; the next act there waits 131s
-   pacing.json before back: {'next (s from now)': {'x.localhost': 4, '::1': 131}, 'backoff': {'::1': 1}}
-   server hits: [(3.5, 'x.localhost:8793', '/first'), (13.5, 'x.localhost:8793', '/list'), (14.5, '[::1]:8793', '/busy')]
-$ ABX_MAX_WAIT=5 abx back   [exit 1, 0.1s, t=15.5s]
-   out: error: paced: next act on ::1 allowed in 131s (backoff after HTTP 429/503); not waiting
-   server hits during back: []
-   pacing.json after back: {'next (s from now)': {'x.localhost': 4, '::1': 131}, 'backoff': {'::1': 1}}
-   server hits: [(3.5, 'x.localhost:8793', '/first'), (13.5, 'x.localhost:8793', '/list'), (14.5, '[::1]:8793', '/busy')]
-
-# B. back into a held site over ABX_MAX_WAIT: y.localhost/busy (held) <- x.localhost/list2
-$  abx open http://y.localhost:8793/busy   [exit 0, 1.1s, t=15.6s]
-   out: ok
-   out: url=http://y.localhost:8793/busy title=busy
-   out: backoff: HTTP 429 from y.localhost; the next act there waits 129s
-$  abx open http://x.localhost:8793/list2   [exit 0, 4.1s, t=16.6s]
-   out: ok
-   out: url=http://x.localhost:8793/list2 title=list
-   err: paced: waiting 3.0s
-   pacing.json before back: {'next (s from now)': {'x.localhost': 3, '::1': 126, 'y.localhost': 125}, 'backoff': {'::1': 1, 'y.localhost': 1}}
-   server hits: [(3.5, 'x.localhost:8793', '/first'), (13.5, 'x.localhost:8793', '/list'), (14.5, '[::1]:8793', '/busy'), (15.6, 'y.localhost:8793', '/busy'), (19.8, 'x.localhost:8793', '/list2')]
-$ ABX_MAX_WAIT=5 abx back   [exit 0, 4.4s, t=20.7s]
-   out: ok
-   out: url=http://y.localhost:8793/busy title=busy
-   out: backoff: HTTP 429 from y.localhost; the next act there waits 280s
-   err: paced: waiting 3.4s
-   server hits during back: [(24.2, 'y.localhost:8793', '/busy')]
-   pacing.json after back: {'next (s from now)': {'x.localhost': 126, '::1': 121, 'y.localhost': 280}, 'backoff': {'::1': 1, 'y.localhost': 2, 'x.localhost': 1}}
-   server hits: [(3.5, 'x.localhost:8793', '/first'), (13.5, 'x.localhost:8793', '/list'), (14.5, '[::1]:8793', '/busy'), (15.6, 'y.localhost:8793', '/busy'), (19.8, 'x.localhost:8793', '/list2'), (24.2, 'y.localhost:8793', '/busy')]
-
-# C. back into a held site under the default ABX_MAX_WAIT: z.localhost/busy (held) <- x.localhost/list3, killed after 6 s
-$  abx open http://z.localhost:8793/busy   [exit 0, 1.1s, t=25.2s]
-   out: ok
-   out: url=http://z.localhost:8793/busy title=busy
-   out: backoff: HTTP 429 from z.localhost; the next act there waits 133s
-$  abx open http://x.localhost:8793/list3   [exit 0, 126.1s, t=26.3s]
-   out: ok
+[… 58 lines cut …]
    out: url=http://x.localhost:8793/list3 title=list
    err: paced: waiting 125.0s (backoff after HTTP 429/503 on x.localhost)
    pacing.json before back: {'next (s from now)': {'x.localhost': 11, '::1': -6, 'y.localhost': 153, 'z.localhost': 7}, 'backoff': {'::1': 1, 'y.localhost': 2, 'z.localhost': 1}}

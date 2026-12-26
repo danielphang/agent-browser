@@ -1,0 +1,22 @@
+[excerpt: 20 of 70 lines; full file: issues/360-press-chords/r2-review/tests-untouched.txt in the raw evidence folder, or that name plus .8f9785300ae0 (see slim.py); sha256 8f9785300ae0ea0bc3c0a31a7ff9fcedf1c1a8ac8bb281850e0f593f7e4a23b0]
+$ git log --merges --oneline 33361a38..HEAD
+$ git log -p --first-parent --no-merges 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
+commit 94f747b6 test(human): press refuses a chord that repeats a modifier (#360)
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+[… 50 lines cut …]
++++ b/abx/tests/test_human.py
+@@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
+     assert _sent(spec) == sent
+ 
+ 
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
++@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                         ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                         ("Shift+1", "!"), ("Shift+?", "?")])
+ def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+--- removed lines (excluding --- headers):
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
+--- origin/main == merge-base?
+d5b01e162a265599ca7d497fb6de4ab46242d37b
+d5b01e162a265599ca7d497fb6de4ab46242d37b

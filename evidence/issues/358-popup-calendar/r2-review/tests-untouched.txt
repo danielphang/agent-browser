@@ -1,0 +1,15 @@
+$ git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py
+exit 0
+$ git log --merges --oneline origin/main..HEAD
+$ git diff --stat origin/main...HEAD -- abx/ stealth-check/ skills/ DECISIONS.md
+ DECISIONS.md                    |  15 ++++++
+ skills/browser/SKILL.md         |  12 +++++
+ stealth-check/t_abx.py          |  70 ++++++++++++++++++++++++++
+ stealth-check/www/calendar.html | 107 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 204 insertions(+)
+$ git merge-base HEAD origin/main
+6d55cbdd5df53d27079f532ff363cbbdca4bbc42
+$ git diff --numstat origin/main...HEAD -- stealth-check/t_abx.py
+70	0	stealth-check/t_abx.py
+ALL_CHECKS len 254
+250: calendar: on calendar.html, `click` the read-only `Check-in 

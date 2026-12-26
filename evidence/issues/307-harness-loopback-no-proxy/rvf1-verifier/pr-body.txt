@@ -1,0 +1,39 @@
+Closes #307
+
+## Why
+The integration harness (`stealth-check/t_abx.py`) must reach its own test Chrome and probe server whatever proxy the machine names. On main, with `http_proxy`/`https_proxy` set and no `no_proxy`, its 26 `urlopen` calls and 3 websockets `connect` calls went to the proxy, so its CDP helpers and tab cleanup failed there. abx itself has gone direct since #281.
+
+## What changed
+- `t_abx.py` builds one opener with no proxy handler (`DIRECT`). The 26 `urlopen` calls (`/json/list`, `/json/close/<id>`, `/json/new`, the readiness wait) call `DIRECT.open`, and the 3 `connect` calls pass `proxy=None`.
+- A script made the swap (`r1-coder/swap.py`). Run on main's file, it gives the branch's file apart from the indent of one continuation line (`rvf1-coder/red.txt`).
+- Tests first in 2b79b0a9: `abx/tests/test_it_proxy.py` runs the harness's three CDP helpers against a fake Chrome behind a closed or refusing proxy.
+- A source-level case in the same file (807bf57a) fails on any `urlopen` call in `t_abx.py` and on any `connect` call without `proxy=None`. The verifier asked for it (finding V1) because the change that makes a closing tab continue in its opener (#232) adds two `urlopen` calls that merge with this branch without a conflict.
+- The closing-tab change (#232) is now on main. After merging main (1f337dd9), its two calls use `DIRECT.open` too (24fd4204).
+- `DECISIONS.md` entries and one docstring line in `t_abx.py`.
+
+## Scope
+Test harness only. abx, Chrome's flags, the CDP allowlist and the shipped skill are unchanged. `t_profiles.py`'s readiness wait has the same default and is proposed as its own issue.
+
+## Tradeoffs
+Decisions made without you (`DECISIONS.md`, REPORT.md):
+- An opener of the harness's own. A `no_proxy` in `os.environ` would reach every abx command through `ENV` and hide abx's proxy handling. `install_opener` would change `urlopen` for pytest's whole process.
+- The fix edits 30 lines of `t_abx.py` after the tests commit. The verifier ruled them accepted. The source-level case only adds lines.
+- The closing-tab PR (#232) merged first, so this branch swaps its two calls after merging main. The swap changes 3 more lines of `t_abx.py` (the two calls and one re-indented continuation line), which need the next verifier's ruling.
+
+## Blast Radius
+Integration runs only. The harness's CDP helpers, tab cleanup and readiness wait now ignore every proxy setting.
+
+## Verification
+Full evidence: [REPORT.md](https://github.com/danielphang/agent-browser/blob/f6b06369/evidence/issues/307-harness-loopback-no-proxy/REPORT.md)
+- 6 new helper cases red on main at the proxy, green here. Mutants: each `proxy=None` and the `urlopen` swap fail their own cases when reverted.
+- The source-level case fails on main's harness, on this branch merged with the closing-tab PR, and on a one-site `proxy=None` mutant. It passes at the head (`rvf1-coder/red.txt`).
+- Unit suite after merging main: 910 passed (`rvf1-coder/unit.txt`).
+- Behind a proxy that refuses every request: the branch passes 227 checks with 0 FAIL and sends the proxy nothing; main stops after 45 checks.
+- Behind a closed proxy, 4 runs: every check that uses the harness's loopback calls passes in each. FAILs seen: two `type` checks, the pre-existing flake #209 tracks. Focus checks not exercised (screen locked).
+- Behind the refusing proxy again, after merging main: the proxy gets nothing, and both closing-tab checks, which run the two swapped calls, pass. FAILs seen: the same two `type` checks (`rvf1-coder/it-branch-proxied.txt`).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+

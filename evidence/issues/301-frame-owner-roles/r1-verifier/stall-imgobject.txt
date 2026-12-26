@@ -1,0 +1,15 @@
+# page-measured main-thread stall during one `abx text`, main 995b2111 vs branch 661aff5d, headless Chrome 159 on 9344 (scripts/stall.py).
+# The page runs a 10 ms setInterval heartbeat and keeps its longest gap; this script reads and resets it in the page's main world before and after each run.
+# A first attempt with other tabs open in the same headless Chrome showed ~1000 ms gaps on BOTH sides and on the control page: Chrome's timer throttling for a hidden page, not abx. This run closes every other tab and activates the page first; the control page (_imgnone.html, no <object>) then shows 11-12 ms on both sides.
+_imgobject.html round=1 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_imgobject.html round=1 branch abx text exit=0 secs=0.91 page's longest heartbeat gap ms=636
+_imgobject.html round=2 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_imgobject.html round=2 branch abx text exit=0 secs=0.90 page's longest heartbeat gap ms=628
+_imgobject.html round=3 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=11
+_imgobject.html round=3 branch abx text exit=0 secs=0.88 page's longest heartbeat gap ms=611
+_imgnone.html round=1 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_imgnone.html round=1 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=2 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_imgnone.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=11
+_imgnone.html round=3 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=3 branch abx text exit=0 secs=0.13 page's longest heartbeat gap ms=12

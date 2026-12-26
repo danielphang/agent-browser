@@ -1,0 +1,107 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/slim.py and scripts/report.py (usage)",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 456; gh issue view 374; open PR list (PR #480 for #374) and its diff of stealth-check/t_abx.py",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "stealth-check/t_abx.py (docstring, argparse and guards, check/record/fail_unreported, port_open, PRE_FRONT, abx, main, every *_PORT server and its bind address, check_wait_popup, check_focus, run_checks start and end), stealth-check/server.py",
+    "abx/abx/chrome.py (frontmost, how abx launches Chrome)",
+    "abx/tests/test_it_status.py, test_it_proxy.py, test_it_caps.py, test_it_check_ids.py, test_it_scripts.py",
+    "evidence/issues/149-wait-popup-flake/r1-coder/run_check.py and r1-coder/verdict.json; port-clash evidence of #228, #301 and #353",
+    "README.md (Development), DECISIONS.md (recent entries)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on the fix's code (2bf56117): 1219 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 2bf56117, lane A ports 9335/8771, screen locked: SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0, the same counts as main's last runs (evidence/issues/149-wait-popup-flake/rvf1-verifier/integration.txt); all 23 NOT-EXERCISED lines are lock-forced",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof: `--only check_wait_popup` at 2bf56117, lane A ports: that check's PASS line, `INFO check_wait_popup — took 14.2 s`, `SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0`, no other check line",
+      "result": "pass",
+      "evidence": "only-wait-popup.txt"
+    },
+    {
+      "name": "issue proof: SIGTERM to the run's python process once its Chrome listened on 9335: `uv run exit=143`, nothing listening on 9335 or 8771-8780, no process with the run's scratch folder",
+      "result": "pass",
+      "evidence": "sigterm-branch-python.txt"
+    },
+    {
+      "name": "issue proof: SIGTERM to the `uv run` in front of the run: uv forwards it, `uv run exit=143`, nothing listening, no process left",
+      "result": "pass",
+      "evidence": "sigterm-branch-uv.txt"
+    },
+    {
+      "name": "issue proof: a full branch run ended by TaskStop on its background task: Chrome on 9335 and the server on 8771 before, nothing after",
+      "result": "pass",
+      "evidence": "taskstop.txt"
+    },
+    {
+      "name": "issue proof: a full run with 127.0.0.1:8780 held, then with [::1]:8774 held: each `SETUP ERROR: web ports 8771-8780 must be free; in use: <port>`, exit 2 after 0 s, nothing on 9335, no transcript",
+      "result": "pass",
+      "evidence": "port-taken.txt"
+    },
+    {
+      "name": "red: the new tests on main's harness (tests commit 65035faa): 8 failed, 2 passed; --only unrecognized, ports 8774(::1)/8780 not refused, CDP port +9 not refused, SIGTERM leaves both ports listening (-15)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "main-vs-branch, SIGTERM: main's harness at 65035faa left `listening 9335: Google pid 49499` and `listening 8771: python3.1 pid 49475`; the branch left nothing (sigterm-branch-python.txt)",
+      "result": "pass",
+      "evidence": "sigterm-main-python.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 65035faa -- abx/tests stealth-check/t_abx.py` changes no file under abx/tests; the fix commit changes 23 lines of t_abx.py, not yet ruled in DECISIONS.md (finding C456-1)",
+      "result": "fail",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow before the first proof run and before the full run); NOT-EXERCISED lines in integration.txt; the diff moves the harness's frontmost-app note from run_checks to main"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C456-1",
+      "severity": "blocking",
+      "lens": "test-change rule",
+      "location": "stealth-check/t_abx.py: docstring 6-28, CDP assert 71, port_open 133-140, PRE_FRONT comment 180, main 337-364, the three lines removed after run_checks 3914, nine *_PORT lines (859-1686)",
+      "claim": "Changed test lines awaiting the verifier's ruling (Severity e). The issue's work is in t_abx.py itself, so the fix commit changes 23 of its lines: docstring lines (six -> nine above; SIGTERM), the CDP-port assert (WEB_PORT + 6 -> WEB_PORTS), port_open (connects to ::1 too), main's single-port guard and its last line, the three frontmost-app lines moved from run_checks to main, the PRE_FRONT comment, and `*_PORT = WEB_PORT + n` -> `WEB_PORTS[n]` for n = 1..9. No check() call or check condition changed.",
+      "evidence": "tests-diff.txt",
+      "reproduced": true,
+      "fix": "The r1 verifier rules these lines in DECISIONS.md."
+    },
+    {
+      "id": "C456-2",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "stealth-check/t_abx.py main(): `--only` name check",
+      "claim": "`--only` refuses a name that is no check_ function, but accepts check_focus and check_back_into_hold, which take arguments; calling one raises TypeError after the probe server starts, and main's cleanup still runs (read from the code, not run).",
+      "evidence": "stealth-check/t_abx.py run_only and main",
+      "reproduced": false,
+      "fix": "Leave it, or refuse a check_ function that takes parameters in the same SETUP ERROR."
+    },
+    {
+      "id": "C456-3",
+      "severity": "nit",
+      "lens": "test",
+      "location": "abx/tests/test_it_run.py test_a_run_stopped_with_sigterm_leaves_nothing_listening",
+      "claim": "The test reads the driver's stdout for `ready` with no time limit. If the stand-in Chrome could not bind its port (a race with another process after the free-port check), the driver would wait forever and so would the test. Not seen in any run here.",
+      "evidence": "abx/tests/test_it_run.py: `iter(p.stdout.readline, \"\")` and the driver's `while not t.port_open(t.CDP_PORT)` loop",
+      "reproduced": false,
+      "fix": "Bound the driver's wait, for example a deadline in its port loop."
+    }
+  ],
+  "summary": "t_abx.py gets --only (named check functions alone, in order, with `INFO <fn> — took N.N s` after each, no end-of-run FAILs for unreported names, unknown name = SETUP ERROR), a SIGTERM handler that exits 143 through main's cleanup, and one WEB_PORTS range (ten ports) read by the start-up guard (127.0.0.1 and ::1), the CDP-port assert and every check server's port. Red 8/10 on main's harness, unit suite 1219 passed; the issue's three proofs pass on lane A (screen locked), and main's harness leaves Chrome and the server listening after SIGTERM. One blocking item by rule: the 23 changed t_abx.py lines need the r1 verifier's ruling."
+}

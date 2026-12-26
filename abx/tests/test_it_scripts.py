@@ -3,7 +3,7 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = [ROOT / "stealth-check" / "t_abx.py", ROOT / "stealth-check" / "t_profiles.py"]
+SCRIPTS = [ROOT / "stealth-check" / "t_abx.py"]
 
 
 def _it_base_default(script: Path) -> ast.expr:
@@ -24,7 +24,7 @@ def test_it_base_default_is_the_system_temp_dir():
         assert "claude-" not in script.read_text() and "scratchpad" not in script.read_text(), script.name
 
 
-def test_docs_list_both_integration_scripts():
+def test_docs_list_the_integration_scripts():
     for doc in ("README.md", "DESIGN-abx.md"):
         text = (ROOT / doc).read_text()
         for script in SCRIPTS:

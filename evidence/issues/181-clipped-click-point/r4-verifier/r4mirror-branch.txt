@@ -1,0 +1,45 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r4-verifier/repro.py abx r4-mirror.html --tries 3 vb1:button:'Vert one' vb2:button:'Vert two' vb3:button:'Vert three' wb4:button:'Wrapped four' mb5:button:'Matrix five' mb6:button:'Both six' sb7:button:'Scroller seven' nb8:button:'Hidden in strip'   (branch; HEAD 9ab87ce9, origin/main d5b01e16; load { 3.51 4.08 4.75 })
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx; page.py sha1: 678301098172475e9f94abe5c33ff013557fde7c; page: r4-mirror.html
+
+== vb1 (button 'Vert one')
+  try 1: ref=e4 exit=0 'ok' landed on vb1=1 at=[(92, 29)] page wheels=0 every mousedown since click=[('vb1', 'vb1', 92, 29)]
+  try 2: ref=e47 exit=0 'ok' landed on vb1=1 at=[(106, 32)] page wheels=0 every mousedown since click=[('vb1', 'vb1', 106, 32)]
+  try 3: ref=e90 exit=0 'ok' landed on vb1=1 at=[(86, 28)] page wheels=0 every mousedown since click=[('vb1', 'vb1', 86, 28)]
+
+== vb2 (button 'Vert two')
+  try 1: ref=e135 exit=0 'ok' landed on vb2=1 at=[(57, 137)] page wheels=0 every mousedown since click=[('vb2', 'vb2', 57, 137)]
+  try 2: ref=e178 exit=0 'ok' landed on vb2=1 at=[(109, 144)] page wheels=0 every mousedown since click=[('vb2', 'vb2', 109, 144)]
+  try 3: ref=e221 exit=0 'ok' landed on vb2=1 at=[(92, 133)] page wheels=0 every mousedown since click=[('vb2', 'vb2', 92, 133)]
+
+== vb3 (button 'Vert three')
+  try 1: ref=e266 exit=0 'ok' landed on vb3=1 at=[(101, 242)] page wheels=0 every mousedown since click=[('vb3', 'vb3', 101, 242)]
+  try 2: ref=e309 exit=0 'ok' landed on vb3=1 at=[(112, 248)] page wheels=0 every mousedown since click=[('vb3', 'vb3', 112, 248)]
+  try 3: ref=e352 exit=0 'ok' landed on vb3=1 at=[(51, 250)] page wheels=0 every mousedown since click=[('vb3', 'vb3', 51, 250)]
+
+== wb4 (button 'Wrapped four')
+  try 1: ref=e398 exit=0 'ok' landed on wb4=1 at=[(33, 351)] page wheels=0 every mousedown since click=[('wb4', 'wb4', 33, 351)]
+  try 2: ref=e441 exit=0 'ok' landed on wb4=1 at=[(28, 345)] page wheels=0 every mousedown since click=[('wb4', 'wb4', 28, 345)]
+  try 3: ref=e484 exit=0 'ok' landed on wb4=1 at=[(37, 356)] page wheels=0 every mousedown since click=[('wb4', 'wb4', 37, 356)]
+
+== mb5 (button 'Matrix five')
+  try 1: ref=e530 exit=0 'ok' landed on mb5=1 at=[(34, 400)] page wheels=0 every mousedown since click=[('mb5', 'mb5', 34, 400)]
+  try 2: ref=e573 exit=0 'ok' landed on mb5=1 at=[(32, 400)] page wheels=0 every mousedown since click=[('mb5', 'mb5', 32, 400)]
+  try 3: ref=e616 exit=0 'ok' landed on mb5=1 at=[(37, 403)] page wheels=0 every mousedown since click=[('mb5', 'mb5', 37, 403)]
+
+== mb6 (button 'Both six')
+  try 1: ref=e661 exit=0 'ok' landed on mb6=1 at=[(30, 472)] page wheels=0 every mousedown since click=[('mb6', 'mb6', 30, 472)]
+  try 2: ref=e704 exit=0 'ok' landed on mb6=1 at=[(33, 469)] page wheels=0 every mousedown since click=[('mb6', 'mb6', 33, 469)]
+  try 3: ref=e747 exit=0 'ok' landed on mb6=1 at=[(28, 471)] page wheels=0 every mousedown since click=[('mb6', 'mb6', 28, 471)]
+
+== sb7 (button 'Scroller seven')
+  try 1: ref=e802 exit=0 'ok' landed on sb7=1 at=[(161, 555)] page wheels=3 every mousedown since click=[('sb7', 'sb7', 161, 555)]
+  try 2: ref=e845 exit=0 'ok' landed on sb7=1 at=[(176, 556)] page wheels=2 every mousedown since click=[('sb7', 'sb7', 176, 556)]
+  try 3: ref=e888 exit=0 'ok' landed on sb7=1 at=[(192, 556)] page wheels=3 every mousedown since click=[('sb7', 'sb7', 192, 556)]
+
+== nb8 (button 'Hidden in strip')
+  try 1: ref=e939 exit=1 'error: not clickable (off-screen)' landed on nb8=0 at=[] page wheels=5 every mousedown since click=[]
+  try 2: ref=e982 exit=1 'error: not clickable (off-screen)' landed on nb8=0 at=[] page wheels=4 every mousedown since click=[]
+  try 3: ref=e1025 exit=1 'error: not clickable (off-screen)' landed on nb8=0 at=[] page wheels=6 every mousedown since click=[]
+
+SUMMARY landed of 3: {"vb1": 3, "vb2": 3, "vb3": 3, "wb4": 3, "mb5": 3, "mb6": 3, "sb7": 3, "nb8": 0}
+exit=0

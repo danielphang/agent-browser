@@ -1,0 +1,22 @@
+[excerpt: 20 of 238 lines; full file: issues/175-landed-domain-reset/gatekeeper/tests-untouched-merged.txt in the raw evidence folder, or that name plus .885d62c3e38a (see slim.py); sha256 885d62c3e38a3c668a05e5946d5045d17c8e03719fdeb250d9f296b3f6b12ae6]
+$ git log -p --first-parent --no-merges 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+commit 09e691927412611f8ff203190e103800956ffdb9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 5 09:49:56 2026 -0800
+
+[… 218 lines cut …]
+--- a/abx/tests/CONTRACT.md
++++ b/abx/tests/CONTRACT.md
+@@ -38,11 +38,7 @@ is held, otherwise its down is `"rawKeyDown"` with no `text`.
+ | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
+ | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
+ | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
+-<<<<<<< 36abbb9 (evidence for #175: gatekeeper (gates, test-change check, REPORT.md; left open for RW1 fix wave))
+ | `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act", start_status: int = 0) -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that started on a page with HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for `landed_domain or domain`, and for `domain` too when `kind == "open"` or `start_status` is not 0, 429 or 503, so only a `back` or click from `domain`'s own error page keeps its n (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
+-=======
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect). 429/503: for each of the two that is not `pace_skipped`, n = its consecutive count (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for both, returns 0. 0 and nothing recorded when both are `pace_skipped` |
+->>>>>>> 53960da (fix(abx): snapshot shows grid, menu, tree and summary states, and text an aria-label hides (#178) (#249))
+ | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
+ 
+ ## abx/page.py
+exit=0

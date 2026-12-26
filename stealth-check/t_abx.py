@@ -3,12 +3,16 @@
 
 DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 
-    uv run --project abx python stealth-check/t_abx.py [--out DIR]
+    uv run --project abx python stealth-check/t_abx.py [--out DIR] [--only check_a,check_b]
 
 - Three environment variables let two runs share one machine (defaults in brackets):
   ABX_IT_CDP_PORT [9335] is the throwaway Chrome's CDP port; ABX_IT_WEB_PORT [8771] is the first of the local server
-  ports (the run uses it and up to six above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
+  ports (the run uses it and the nine above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
   The run refuses 9222/9333/9334, a CDP port inside its own web-port range, and a scratch folder inside a real profile.
+  It exits 2 with SETUP ERROR, before it starts anything, when the CDP port or any of its ten web ports is in use.
+- `--only check_a,check_b` runs those check functions alone, in that order, and prints the seconds each took after
+  its lines. It reports only what they check: no FAIL lines at the end for the ALL_CHECKS names they do not report.
+  A name that is not a check function in this script is a SETUP ERROR.
 - Starts stealth-check/server.py on 127.0.0.1:ABX_IT_WEB_PORT (the page POSTs its own measurements to the probe log; the
   server logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
 - Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=ABX_IT_CDP_PORT, ABX_PROFILE/ABX_HOME in the
@@ -17,12 +21,17 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
   Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
+- Each ALL_CHECKS name that no line reported (the run never reached its check) gets a FAIL line at the end, also on a
+  locked screen.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
-- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit, also when stopped with
+  SIGTERM (exit 143).
+- Talks to the test Chrome (`/json/*` and its websockets) and the probe server directly, never through a proxy (#307).
 """
 import argparse
 import http.server
 import json
+import math
 import os
 import re
 import shutil
@@ -39,7 +48,7 @@ import urllib.request
 from contextlib import suppress
 from pathlib import Path
 
-from abx import chrome
+from abx import chrome, pace
 
 ROOT = Path(__file__).resolve().parents[1]
 SC = ROOT / "stealth-check"
@@ -48,14 +57,18 @@ SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-
 CDP_PORT = int(os.environ.get("ABX_IT_CDP_PORT", "9335"))
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"
+POPUP_BASE = f"http://localhost:{WEB_PORT}"
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 AGENT = "it"
 FORBIDDEN_PORTS = {9222, 9333, 9334}
+WEB_PORTS = range(WEB_PORT, WEB_PORT + 10)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", help="copy transcript, probe log, results here (e.g. evidence/03-verify-r1/)")
+ap.add_argument("--only", help="run these check functions alone, e.g. check_wait_popup,check_drag")
 args = ap.parse_args()
 # Refuse before writing anything: a forbidden CDP port, or a scratch folder inside a real Chrome profile
-assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+assert CDP_PORT not in FORBIDDEN_PORTS and CDP_PORT not in WEB_PORTS, f"refusing CDP port {CDP_PORT}"
 assert not any(p in (Path("~/.agent-chrome").expanduser(), chrome.DEFAULT_DATA_DIR) for p in (SCRATCH.resolve(), *SCRATCH.resolve().parents)), "ABX_IT_BASE is inside a real profile"
 
 RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
@@ -68,10 +81,12 @@ DOWNLOADS = RUN / "downloads"
 for d in (PROFILE, HOME):
     d.mkdir(parents=True, exist_ok=True)
 # #290: Chrome reads the profile's Preferences at launch, so the throwaway Chrome saves downloads here, never ~/Downloads
+# #149: it allows popups on POPUP_BASE alone (the #34 page's late tab): a BASE page's tab needs the click's activation
 for d in (PROFILE / "Default", DOWNLOADS):
     d.mkdir(parents=True, exist_ok=True)
 (PROFILE / "Default" / "Preferences").write_text(json.dumps(
-    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
+    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False},
+     "profile": {"content_settings": {"exceptions": {"popups": {f"{POPUP_BASE},*": {"setting": 1}}}}}}))
 LOG.touch()
 HDRLOG.touch()
 
@@ -90,9 +105,20 @@ def check(name, ok, detail="", design="", gating=True, locked_out=False):
         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
     else:
         status = ("PASS" if ok else "FAIL") if gating else "INFO"
+    record(status, name, detail, design)
+    return ok
+
+
+def record(status, name, detail, design):
     RESULTS.append((status, name, str(detail), design))
     print(f"{status} {name} — {detail}" + (f"  [{design}]" if design else ""), flush=True)
-    return ok
+
+
+def fail_unreported():
+    reported = {name for _, name, *_ in RESULTS}
+    for name in ALL_CHECKS:
+        if name not in reported:
+            record("FAIL", name, "not reported: nothing in the run checked it", "#270")
 
 
 def exit_code(results):
@@ -105,14 +131,18 @@ def summary(results, rc):
 
 
 def port_open(port):
-    with socket.socket() as s:
-        s.settimeout(0.3)
-        return s.connect_ex(("127.0.0.1", port)) == 0
+    """True when something listens on the port at 127.0.0.1 or ::1: the run's servers bind one or the other."""
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        with socket.socket(family) as s:
+            s.settimeout(0.3)
+            if s.connect_ex((host, port)) == 0:
+                return True
+    return False
 
 
 # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
 def chrome_main_pid():
-    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome .*--user-data-dir={PROFILE}"], capture_output=True,
+    out = subprocess.run(["pgrep", "-f", f"MacOS/Google Chrome --.*user-data-dir={PROFILE}"], capture_output=True,
                          text=True).stdout.split()
     return int(out[0]) if out else None
 
@@ -147,7 +177,7 @@ class R:
 CMDS = []
 
 
-PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in run_checks)
+PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in main)
 HARNESS_RESTORES = []  # times the harness, not abx, gave the front back to that app
 
 
@@ -205,7 +235,7 @@ def latest_per_page():
 
 
 def in_window(items, r, pad_ms=300):
-    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+    return [i for i in items if r.t0 * 1000 <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
 
 
 def clicks_in(r):
@@ -260,6 +290,11 @@ def nav_headers_checks():
     opened = doc_request("/index.html?tag=it")
     check(ALL_CHECKS[99], opened is not None and nav_profile(opened) == typed,
           f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
+    reopened = doc_request("/index.html?tag=stale")
+    check("nav headers: an `open` from a loaded page (index.html?tag=stale, opened on page2.html) sends the typed-URL "
+          "profile too (#153)", reopened is not None and nav_profile(reopened) == typed,
+          f"open={nav_profile(reopened) if reopened else None} want={typed}",
+          "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
     clicks = {"/page2.html?tag=p2": BASE + "/index.html?tag=it",       # target=_blank link (new tab)
               "/index.html?tag=p2link": BASE + "/page2.html?tag=p2"}   # same-tab link
     got = {p: doc_request(p) for p in clicks}
@@ -305,24 +340,35 @@ def png_size(path):
 
 # ================================================================================================================
 def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+    only = args.only.split(",") if args.only is not None else []
+    unknown = [n for n in only if not (n.startswith("check_") and callable(globals().get(n)))]
+    if unknown:
+        print(f"SETUP ERROR: --only: not a check function in t_abx.py: {', '.join(unknown)}", flush=True)
+        return 2
     if port_open(CDP_PORT):
         print(f"SETUP ERROR: port {CDP_PORT} already in use (stale Chrome?)", flush=True)
         return 2
-    if port_open(WEB_PORT):
-        print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
+    if taken := [p for p in WEB_PORTS if port_open(p)]:
+        print(f"SETUP ERROR: web ports {WEB_PORTS[0]}-{WEB_PORTS[-1]} must be free; in use: "
+              f"{', '.join(map(str, taken))}", flush=True)
         return 2
     srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT), str(HDRLOG)])
     try:
         for _ in range(50):
             try:
-                urllib.request.urlopen(BASE + "/index.html", timeout=0.5)
+                DIRECT.open(BASE + "/index.html", timeout=0.5)
                 break
             except OSError:
                 time.sleep(0.1)
         threading.Thread(target=monitor, daemon=True).start()
         time.sleep(0.5)
-        return run_checks()
+        pre_pid, pre_bid = chrome.frontmost()
+        PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+        print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+        return run_only(only) if only else run_checks()
     finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         _stop.set()
         subprocess.run(["pkill", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
         srv.terminate()
@@ -597,6 +643,204 @@ ALL_CHECKS = [
     "range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
     "range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, read from "
     "its user-agent shadow tree before the click (#346)",
+    "drag: on drag.html, `drag <Task 3> --to <Task 1>` on a To do list sorted with pointer events only exits 0 and the "
+    "page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads (#347)",
+    "drag: in those drags the probe saw one trusted pointerdown, then 10 or more trusted pointermoves with buttons=1 "
+    "on a curve (more than 1 px off the straight line) over 150 ms or more at under 3000 px/s, then one trusted "
+    "pointerup, and no pointercancel (#347)",
+    "drag: in those loads `drag <map hint> --by 150 -60` and then `--by -200 40` exit 0, and the map's offset changes "
+    "by each delta within 10 px (#347)",
+    "drag: in those loads `drag <Volume> --by 200 0` on a slider thumb that takes no keys exits 0, and its value goes "
+    "from 20 to 70 within one step (#347)",
+    "slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with "
+    "a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)",
+    "slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back "
+    "exits 0 with `url=<slow page>` or `settle: timeout` after more than 15 s, and the server sees the slow page twice "
+    "(#235)",
+    "slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still "
+    "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
+    "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
+    "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+    "wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two "
+    "table cells' text joined by a space (#273)",
+    "close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of its "
+    "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+    "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+    "opener with the picked seat, and no page was added (#146)",
+    "pacing: back-to-back acts on one site wait (waited_s > 0)",
+    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+    "settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), then "
+    "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
+    "change in #saved, 3 of 3 fresh loads per switch (#363)",
+    "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+    "press: on shortcuts.html the page sees `k`, `?`, `/`, `Meta+k`, `Delete` and `Control+Shift+T` with the expected "
+    "key, code and keyCode, `?` wrapped in Shift, a keypress for `k` and none for the Meta and Control chords (#360)",
+    "press: with nothing focused, `/` focuses the empty search box, `?` opens the help, `Meta+k` opens the palette (a "
+    "dialog in the snapshot) and `Delete` removes the selected row; `Meta+b` and `Meta+i` bold and italicise a word "
+    "selected in the editor (#360)",
+    "press: the eight browser shortcuts (Meta+T, Meta+W, Meta+L, Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+,), their "
+    "lowercase forms and the unknown key `Foo` each exit 2 and send nothing: the page sees no keydown (#360)",
+    "clipped: 6 clicks each on a link cut by an ellipsis in its list item and one in a fixed-width table cell all land "
+    "on the link (#181)",
+    "clipped: 6 clicks on a button a third shown at the right end of a horizontal scroller all land on it (#181)",
+    "clipped: a button wholly past the end of a strip that clips and does not scroll (overflow:hidden) is refused "
+    "(`scrolled out of its container`) with no wheel and no mousedown (#181)",
+    "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
+    "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
+    "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
+    "clipped: 6 clicks on a link in an absolute dropdown below a header with overflow-x:clip (its overflow-y stays "
+    "visible) all land on it (#181)",
+    "clipped: a link below the fold of a scrolling list inside an overflow:hidden app shell is wheeled into view and "
+    "clicked, from 3 fresh loads (#181)",
+    "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
+    "from 3 fresh loads (#181)",
+    "clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a "
+    "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+    "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
+    "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
+    "calendar: on calendar.html, `click` the read-only `Check-in – Check-out` field, `snapshot`, `click` Next month, "
+    "`snapshot`, then `click` the refs that snapshot gave `Choose Monday, February 15th, 2027` and `Choose Thursday, "
+    "February 18th, 2027`: the page shows checkin=2027-02-15 checkout=2027-02-18 and the field reads back "
+    "`Feb 15, 2027 – Feb 18, 2027`, 3 of 3 fresh loads (#358)",
+    "calendar: in those runs the page's click log holds the field, Next month and the two days, nothing else (no "
+    "disabled day), and the months changed once, through Next month (#358)",
+    "calendar: in those runs the snapshot after the field click marks Previous month and the past days (disabled), "
+    "not today, and `snapshot --find \"February 15\"` lists one button, `Choose Monday, February 15th, 2027`, with the "
+    "ref the full snapshot gave it (#358)",
+    "calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page shows "
+    "checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
+    "wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, "
+    "`click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the "
+    "terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362)",
+    "wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the "
+    "`Tell us where` box only after the click on Other (#362)",
+    "wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit "
+    "application then sends one GET for it with the reviewed values (#362)",
+    "wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the "
+    "Email line (invalid) and lists `This email is already registered` on the next line (#362)",
+    "type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
+    "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page "
+    "sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
+    "new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` "
+    "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
+    "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
+    "`wait --text` for its text exits 0 with its url= line (#336)",
+    "shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 "
+    "in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` "
+    "Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between them read 60, 30, 20, "
+    "20, 16, 12, 12 and 12 results, and the last click prints url= on shop/product.html?id=37, 2 of 2 fresh loads "
+    "(#359)",
+    "shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and a "
+    "`click` on Add to cart then send one GET for it with product=37 and size=10 (#359)",
+    "shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the start "
+    "URL; each row whose url differs from the row before it is a click, press or select (#359)",
+    "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
+    "probe-wide checks cover them (#359)",
+    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
+    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+    "type: on chip.html, `type` into Reply and into Shadow reply (in an open shadow root), whose `@Robert "
+    "Johnson-Smith` chip (a contenteditable=false span) spans the band a click lands in, exits 1 `nothing typed (focus "
+    "is on a part of the field that takes no text)`; the page sees the keys and the field still reads `Hi @Robert "
+    "Johnson-Smith`, 3 of 3 fresh loads (#228)",
+    "type: on chip.html, ` tomorrow` typed into Note and into Shadow note, whose `@Bob` chip comes first so the click "
+    "lands on their text, reads back `@Bob see you at the golf course tomorrow`, 3 of 3 fresh loads (#228)",
+    "type: on chip.html, ` yo` typed into Chip (`Hi there ` then an `@Bob` chip; the click can land on either) exits 0 "
+    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` once the page has seen the keys, with the "
+    "field unchanged; never exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
+    "type: on chip.html, ` thanks` typed into Keys (Reply's chip, on a page that inserts each printable key itself "
+    "from keydown) exits 0 `ok`, the page sees the keys and the field reads `Hi @Robert Johnson-Smith thanks`, 3 of 3 "
+    "fresh loads (#228)",
+    "autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style "
+    "combobox whose options have no role), `wait --text \"San Francisco\"`, `snapshot`, then `click` the `San "
+    "Francisco, CA (SFO)` line that snapshot lists (an option, a StaticText): every command exits 0, the page shows "
+    "`SFO / San Francisco, CA` for the field, and the next snapshot shows the field holding `San Francisco, CA (SFO)` "
+    "with no suggestion left, 3 of 3 fresh loads each (#356)",
+    "autocomplete: on From, `type` San F --settle, then `snapshot` lists the three San F airports; `press ArrowDown`, "
+    "`snapshot` marks `San Francisco, CA (SFO)` (selected), and `press Enter` makes the page show `SFO / San "
+    "Francisco, CA` with From holding `San Francisco, CA (SFO)`, 3 of 3 fresh loads (#356)",
+    "autocomplete: on Stopover (an <input list> with a <datalist>), the snapshot after `type` San F --settle lists no "
+    "suggestion; `type` of the full `San Francisco, CA (SFO)` with --clear makes the page show `SFO / San Francisco, "
+    "CA`, 3 of 3 fresh loads (#356)",
+    "autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed "
+    "characters and the keys pressed, and the page logged no pick in the snapshot before the click, the Enter or the "
+    "full value, and exactly one pick at the end (#356)",
+    "slider: on slider.html, `click` the Minimum distance thumb (a role=slider div), `press Home`, then `press PageUp` "
+    "while 100 or more short and `ArrowRight` while less until its snapshot value reads 100; the same on Maximum "
+    "distance up to 400: every command exits 0, the snapshot reads 100 and 400, and the page shows min=100 max=400, 3 "
+    "of 3 fresh loads (#357)",
+    "slider: in those loads, `click` Max price (a native range), `press Home`, then `PageUp` and `ArrowRight` the same "
+    "way until its snapshot value reads 200: every command exits 0 and the page shows price=200, the value the "
+    "snapshot reads, 3 of 3 fresh loads (#357)",
+    "slider: in those loads the probe saw only trusted input; the page's keydowns are the keys pressed, in order, each "
+    "on the slider being set, each with its own keyup 30 to 250 ms later, no repeat, the hold times varying (sd > 5 "
+    "ms); and the page logged one value change per key, each by a trusted keydown of that key, none by a click "
+    "(#357)",
+    "slider: slider.html's sliders sit below the first screen, so in those loads `click` wheels the page down to them "
+    "(scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe counts no scroll "
+    "without a wheel (#357)",
+    "tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints `new "
+    "tab:` with that deal's tabsdetail.html URL (for the deal that redirects, the URL it lands on), `wait --text "
+    "\"per night\"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s after load, one "
+    "first redirects with location.replace), and `back` prints `closed tab:` with the same URL and then url= of "
+    "tabsjourney.html, 2 of 2 fresh loads (#361)",
+    "tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` and then url= of "
+    "the next chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page "
+    "before it, the last chain.html?n=1 (#361)",
+    "focus: in the tabs journey (#361), the app frontmost before each command is frontmost again 0.7 to 1.0 s after "
+    "it returns, and it is never the test Chrome",
+    "tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) "
+    "and chain.html (five loads) each post probe rows, so the probe-wide checks cover them (#361)",
+    "frames: wait --text finds the button text inside a role=region iframe, a cross-site role=application one, a "
+    "cross-site role=none one, an <object> and an <embed> (roleframes.html), and on a page whose only frame is the "
+    "<object> or the <embed> (#301)",
+    "frames: snapshot lists the button inside each of those five frames with a frame ref, under an `- iframe` line "
+    "naming the frame's url (#301)",
+    "frames: text prints each of those five frames' text under its `- iframe` line, not in the page's text (#301)",
+    "frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
+    "frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records "
+    "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
+    "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
+    "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
+    "drag: in those loads `drag <Errand A> --to <Errand C>` on a list sorted with HTML5 drag-and-drop (draggable=true) "
+    "exits 1 with `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`, and the probe saw no "
+    "mousedown and no pointerdown during it (#347)",
+    "wait --gone: text that stays on the page times out with exit 1, naming the text; `wait` with no option, or with "
+    "two, exits 2 (#348)",
+    "wait --gone: the probe counts no click, key, mouse move or wheel during the wait (#348)",
+    "drag: in those loads `drag <Meeting notes> --by 0 80` on a link exits 1 with `error: drag: Chrome …`; the probe "
+    "saw one pointerdown, a pointercancel and no pointerup during it, and the next snapshot still reads drag.html (#347)",
+    "drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the confirm "
+    "dismissed and the order stays 1, 2, 3, 4; the same drag with `--dialog accept` prints it accepted and the order "
+    "becomes 3, 1, 2, 4 (#347)",
+    "drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and "
+    "the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1)",
+    "drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with "
+    "`error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no "
+    "pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` "
+    "(#347 V347-1)",
+    "table sort: on 3 of 3 fresh loads of table.html the 10 Points values `text` prints after one click on the Points "
+    "header's button rise, and after a second click fall from a value at least the largest the first click showed "
+    "(#353)",
+    "grid rows: on table.html with its Season scoring table in a <form> holding two hidden inputs named shadowRoot, and "
+    "on another load one named parentNode (the table then sets aria-rowcount=121), the snapshot exits 0 and lists that "
+    "table as `(121 rows)` and the Players grid as `(rows 1-30 of 500)` (#353)",
+    "grid rows: on 3 of 3 fresh loads of table.html the default snapshot lists the Players grid (aria-rowcount=500) as "
+    "`- grid \"Players\" (rows 1-30 of 500) [eN]` (#354)",
+    "grid rows: on each of those loads, after `hover` on the grid's cell \"1\" and `scroll down 1500`, the grid's line "
+    "shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line names (#354)",
+    "wait --ref: on waitstate.html, `wait --ref <Continue> --state enabled` and, after `click` Fare details, `wait "
+    "--ref <Fare details> --state expanded` each start before the page's logged change and exit 0 at most 0.5 s after "
+    "it, 3 of 3 fresh loads (#349)",
+    "wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded Fare "
+    "details the click focused); `wait --ref` without `--state` exits 2 (#349)",
+    "wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with "
+    "`error: stale ref, run snapshot` (#349)",
+    "wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
+    "nav headers: an `open` from a loaded page (index.html?tag=stale, opened on page2.html) sends the typed-URL "
+    "profile too (#153)",
+    "type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+    "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
+    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
     "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
@@ -604,7 +848,7 @@ FRAME_PAGE = "/frame.html"
 
 
 # issue #13: a server on [::1] (domain "::1": not localhost/127.0.0.1, so pacing applies) that always answers 429.
-BUSY_PORT = WEB_PORT + 1
+BUSY_PORT = WEB_PORTS[1]
 BUSY_HITS = []  # (time, path) of document requests (favicon excluded)
 
 
@@ -678,9 +922,9 @@ def cdp_main_world_eval(url_part, expr):
     """B3 control only (test code, not abx): one raw Runtime.evaluate in the page's MAIN world, no Runtime.enable,
     the way a naive driver would. abx itself evaluates only in its isolated world."""
     from websockets.sync.client import connect
-    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    tabs = json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
     ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
-    with connect(ws, max_size=None) as c:
+    with connect(ws, max_size=None, proxy=None) as c:
         c.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": expr, "returnByValue": True}}))
         return json.loads(c.recv())
 
@@ -689,7 +933,7 @@ def thumb_boxes(url_part):
     """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
     CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
     from websockets.sync.client import connect
-    tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    tabs = json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
     ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
 
     def thumbs(node, host=None):
@@ -700,7 +944,7 @@ def thumb_boxes(url_part):
         for child in node.get("shadowRoots", []) + node.get("children", []):
             yield from thumbs(child, host)
 
-    with connect(ws, max_size=None) as c:
+    with connect(ws, max_size=None, proxy=None) as c:
         def send(i, method, params):
             c.send(json.dumps({"id": i, "method": method, "params": params}))
             while (m := json.loads(c.recv())).get("id") != i:
@@ -718,18 +962,23 @@ WAIT_POPUP = {}  # the `wait` command during which the page opened a tab (#34); 
 
 
 def check_wait_popup():
-    """Issue #34: the page opens a tab ~4 s after the click, i.e. while `abx wait --text` runs (a non-act command). That
-    wait must not adopt it (it was not open when wait started) and the next command must. Chrome opens this late
+    """Issue #34: the page opens a tab ~6 s after the click, i.e. while `abx wait --text` runs (a non-act command). That
+    wait must not adopt it (it was not open when wait started) and the next command must. The click's user activation
+    has ended by then (~5 s), so the tab opens only because the profile allows popups on POPUP_BASE (#149: at 4 s it
+    was blocked whenever the hidden page's timer fired past the activation, and no tab opened). Chrome opens this late
     window.open as a popup window and comes to the front during the wait; abx moves focus only inside the command that
     caused it (DECISIONS, #4), so that is measured as INFO in step 14, not counted as a steal."""
-    o = abx("open", BASE + "/waitpopup.html")
+    o = abx("open", POPUP_BASE + "/waitpopup.html")
     s = abx("snapshot")
     c = abx("click", ref(s.out, "button", "Open during wait") or "e0")
     w = WAIT_POPUP["cmd"] = abx("wait", "--text", "Opener done", "--timeout", "15")
     n = abx("snapshot")
-    want = f"new tab: {BASE}/waitpopup.html?popup=1"
+    want = f"new tab: {POPUP_BASE}/waitpopup.html?popup=1"
+    opened = any(t.get("url") == f"{POPUP_BASE}/waitpopup.html?popup=1" for t in json.loads(DIRECT.open(
+        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()))
     check(ALL_CHECKS[63], o.code == 0 and c.code == 0 and "new tab:" not in c.out and w.code == 0
           and "new tab:" not in w.out and n.code == 0 and want in n.out,
+          f"page's tab opened={opened}; "
           f"click exit={c.code} ({c.secs:.1f}s) new tab={'new tab:' in c.out}; wait exit={w.code} ({w.secs:.1f}s) "
           f"new tab={'new tab:' in w.out}; next snapshot exit={n.code} out={n.out.strip()[:160]!r}",
           "#34; Run.close() seen = targets at command start")
@@ -744,7 +993,7 @@ def check_leave_guard():
     env = dict(ENV, ABX_AGENT="lg", ABX_HOME=str(RUN / "home-lg"))
 
     def guard_tabs():
-        return [t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+        return [t for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
                 if t.get("type") == "page" and "leaveguard.html" in t.get("url", "")]
 
     abx("open", BASE + "/tabs.html", env=env)
@@ -767,9 +1016,58 @@ def check_leave_guard():
     left = guard_tabs()
     check(ALL_CHECKS[78], r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
           f"exit={r.code} out={r.out.strip()[-200:]!r} guard tabs left={len(left)}", "#106 V106-1")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+
+
+def check_self_close():
+    """#146: a tab that closes itself, as a seat or sign-in picker does with window.close(). On the click that closes it,
+    abx must continue in the tab that opened it at once, not wait out settle on the dead tab and then open a new window
+    on the next command. A tab that closes after its click returned is followed by a command that continues in the
+    opener. Own agent (own window) and ABX_HOME, after the action-log check, like check_leave_guard."""
+    env = dict(ENV, ABX_AGENT="sc", ABX_HOME=str(RUN / "home-sc"))
+    opener, popup = f"{BASE}/selfclose.html", f"{BASE}/selfclose-popup.html"
+
+    def page_ids():
+        return {t["id"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                        timeout=5).read()) if t.get("type") == "page"}
+
+    def header(r):
+        return r.out.splitlines()[1] if len(r.out.splitlines()) > 1 else ""
+
+    abx("open", opener, env=env)
+    s = abx("snapshot", env=env)
+    abx("type", ref(s.out, "textbox", "Notes") or "e0", "aisle please", env=env)
+    s = abx("snapshot", env=env)
+    abx("click", ref(s.out, "button", "Choose seat") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    before = page_ids()
+    r = abx("click", ref(s.out, "button", "Seat 12A") or "e0", env=env)
+    n = abx("snapshot", env=env)
+    after = page_ids()
+    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+    check(ALL_CHECKS[231], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+          and last.startswith(f"url={opener}") and n.code == 0 and header(n).startswith(opener)
+          and "picked: 12A" in n.out and '"aisle please"' in n.out and after < before and len(after) == len(before) - 1,
+          f"click exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[-200:]!r}; next snapshot exit={n.code} "
+          f"header={header(n)!r} picked={'picked: 12A' in n.out} notes={'aisle please' in n.out}; "
+          f"pages {len(before)} -> {len(after)}, added={sorted(after - before)}", "#146 TabClosed in act")
+
+    abx("click", ref(n.out, "button", "Choose seat") or "e0", env=env)
+    s = abx("snapshot", env=env)
+    c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(DIRECT.open(
+        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
+    before = page_ids()
+    n = abx("snapshot", env=env)
+    after = page_ids()
+    check(ALL_CHECKS[232], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+          and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
+          and after == before,
+          f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
+          f"snapshot exit={n.code} out={n.out.strip()[:200]!r}; added={sorted(after - before)}",
+          "#146 attach continues in the opener")
 
 
 def check_leave_site_stays():
@@ -789,7 +1087,7 @@ def check_leave_site_stays():
               f"exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}", "#284")
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((RUN / "home-ls" / "agents" / "ls.json").read_text())["targetId"]
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_probe_controls():
@@ -813,9 +1111,9 @@ def check_probe_controls():
 
 
 # issue #12: per-window caps. A 200-answering server on [::1] (paced, like the 429 one); pacing.json caps ::1 to 2 acts
-# per 30 s, so the third open must wait until the first leaves the window. Runs at multiplier 1 (before the challenge
-# check): two open gaps (median 5 s each) then end well inside 30 s, so the cap, not the gap, sets the third wait.
-OK_PORT = WEB_PORT + 2
+# per 30 s, so the third open must wait until the first leaves the window. Before each open the check drops ::1's next
+# slot, so no open gap can outlast the cap (#140) and only the cap can make an open wait.
+OK_PORT = WEB_PORTS[2]
 OK_HITS = []  # (time, path)
 
 
@@ -838,7 +1136,12 @@ def check_caps():
     srv = BusyServer(("::1", OK_PORT), Ok)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        rs = [abx("open", f"http://[::1]:{OK_PORT}/cap{i}", env=env) for i in (1, 2, 3)]
+        rs = []
+        for i in (1, 2, 3):
+            st = json.loads(pacing.read_text())
+            st.get("next", {}).pop("::1", None)
+            pacing.write_text(json.dumps(st))
+            rs.append(abx("open", f"http://[::1]:{OK_PORT}/cap{i}", env=env))
         rows = {}
         for f in (HOME / "runs").glob("*/actions.jsonl"):
             for ln in f.read_text().splitlines():
@@ -866,7 +1169,7 @@ def check_caps():
 # issue #166: a challenge counts once per document. A block page on [::1] (paced, like the 429 server): the snapshots
 # the skill prescribes after the hand-off look at the same document and must not double the multiplier again. On
 # 127.0.0.1 (pacing off) a challenge never counts.
-CHAL_PORT = WEB_PORT + 3
+CHAL_PORT = WEB_PORTS[3]
 
 
 class Chal(Busy):
@@ -903,7 +1206,7 @@ def check_challenge_once():
 # issue #276: a block page that came with a 429 (Cloudflare's rate-limit page is reportedly one) must still hold the
 # site. Own agent and ABX_HOME with pacing on, run after the action-log check: ::1 starts free of the 429 check's hold,
 # and the "it" agent's window and log stay untouched. The harness closes the agent's window afterwards.
-CHAL429_PORT = WEB_PORT + 4
+CHAL429_PORT = WEB_PORTS[4]
 
 
 class Chal429(Busy):
@@ -931,14 +1234,14 @@ def check_429_challenge():
           and st.get("backoff") == {"::1": 1} and held >= 115 and statuses == [429],
           f"exit={r.code} out={r.out.strip()[:300]!r} backoff={st.get('backoff')} held {held:.0f}s after exit "
           f"log statuses={statuses}", "Issue #276; TELLS D12")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and f":{CHAL429_PORT}/" in t.get("url", ""):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 # issue #280: a block page is a vendor's whole title, not a page whose title mentions "Access denied". Paced ([::1]),
 # own agent and ABX_HOME, so a wrong hand-off shows as a doubled multiplier.
-SO_PORT = WEB_PORT + 5
+SO_PORT = WEB_PORTS[5]
 SO_TITLE = "mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow"
 
 
@@ -965,16 +1268,16 @@ def check_ordinary_title():
           and st.get("mult", 1.0) == 1.0,
           f"open exit={o.code} out={o.out.strip()[:200]!r} snapshot exit={s.code} line1={s.line1!r} "
           f"mult={st.get('mult', 1.0)}", "Issue #280; Challenge / block detection")
-    for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
+    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and f":{SO_PORT}/" in t.get("url", ""):  # test cleanup only
-            urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
 
 
 # issue #285: a page Chrome shows again from its cache sent nothing to the site, so it is no answer from it: neither a
 # 429 that doubles the hold nor a 200 that ends the streak. Paced ([::1]), own agent and ABX_HOME, after the action-log
 # check. Before each `back` the test lifts the hold the last 429 set, as if it had run out, so the back runs at once and
 # only its own effect on pacing.json shows.
-CACHED_PORT = WEB_PORT + 6
+CACHED_PORT = WEB_PORTS[6]
 CACHED_HITS = []  # paths of document requests (favicon excluded)
 
 
@@ -1052,21 +1355,21 @@ def check_cached_429():
         srv.shutdown()
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((home / "agents" / "cached.json").read_text())["targetId"]
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def crash_renderer(tid):
     """#289, test code only (not abx): crash the renderer of page target `tid` with CDP Page.crash on its own websocket,
     as a heavy page that runs out of memory does; Chrome then shows "Aw, Snap!" in that tab. Page.crash never answers."""
     from websockets.sync.client import connect
-    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None) as c:
+    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None, proxy=None) as c:
         c.send(json.dumps({"id": 1, "method": "Page.crash"}))
         time.sleep(1.0)
 
 
 def page_target(tid):
     """Page target `tid` as /json/list lists it (the browser's view: url and title, also while the page is blocked)."""
-    return next((t for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
+    return next((t for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
                  if t.get("id") == tid), {})
 
 
@@ -1092,7 +1395,7 @@ def check_crashed_tab():
           f"open exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:200]!r}; next snapshot exit={after.code} "
           f"header={after.out.splitlines()[1:2]}", "#289")
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_alert_blocks_open():
@@ -1116,7 +1419,7 @@ def check_alert_blocks_open():
           f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def requests_in(path, r):
@@ -1152,7 +1455,7 @@ def check_download():
               f"{argv[0]} exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:240]!r}; server GETs={len(gets)}; "
               f"new files={new} sizes={sizes}; ~/Downloads statement* {theirs} -> {users()}", "#290")
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
 def check_prerender():
@@ -1186,7 +1489,191 @@ def check_prerender():
           f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
           f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
     with suppress(OSError):  # test cleanup only
-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+
+# issue #235: a site that answers slowly. Once a navigation to it has started, Chrome holds abx's calls to the page until
+# the page arrives; that is a slow page, not a hung one.
+SLOW_PORT = WEB_PORTS[7]
+SLOW_HITS = []  # (time, path) of document requests (favicon excluded)
+
+
+class Slow(http.server.BaseHTTPRequestHandler):
+    """/start links to /slow17, which answers after 17 s and links to /next; /next sets a cookie, so Chrome drops the
+    no-store /slow17 from its back/forward cache and `back` must fetch it again (#171). /slow33 answers after 33 s."""
+
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            return self.send_error(404)
+        SLOW_HITS.append((time.time(), self.path))
+        secs = {"/slow17": 17, "/slow33": 33}.get(self.path, 0)
+        time.sleep(secs)
+        link = {"/start": ("/slow17", "Slow page"), "/slow17": ("/next", "Next page")}.get(self.path)
+        body = (f"<!doctype html><title>{self.path}</title><p>took {secs} s</p>"
+                + (f'<a href="{link[0]}">{link[1]}</a>' if link else "")).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Cache-Control", "no-store")
+        if self.path == "/next":
+            self.send_header("Set-Cookie", f"seen={time.time()}")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+def check_slow_page():
+    """#235: a click to a page that answers after 17 s, then `back` to it after Chrome dropped it from its cache, ride
+    out the 15 s call timeout; an `open` past its own 30 s says the page is still loading, and `wait` gets the page.
+    Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    home = RUN / "home-slow"
+    env = dict(ENV, ABX_AGENT="slow", ABX_HOME=str(home))
+    site = f"http://127.0.0.1:{SLOW_PORT}"
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", SLOW_PORT), Slow)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def hits(path):
+        return sum(p == path for _, p in SLOW_HITS)
+    try:
+        o = abx("open", site + "/start", env=env)
+        tid = json.loads((home / "agents" / "slow.json").read_text())["targetId"]
+        s = abx("snapshot", env=env)
+        c = abx("click", ref(s.out, "link", "Slow page") or "e0", env=env)
+        check(ALL_CHECKS[226], o.code == 0 and c.code == 0 and c.line1 == "ok"
+              and (f"url={site}/slow17 " in c.out or "url=? " in c.out),
+              f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#235")
+        n = abx("snapshot", env=env)
+        t = abx("click", ref(n.out, "link", "Next page") or "e0", env=env)
+        b = abx("back", env=env)
+        check(ALL_CHECKS[227], t.code == 0 and b.code == 0 and b.line1 == "ok" and b.secs > 15
+              and (f"url={site}/slow17 " in b.out or "settle: timeout" in b.out) and hits("/slow17") == 2,
+              f"next click exit={t.code} out={t.out.strip()[:160]!r}; back exit={b.code} ({b.secs:.1f}s) "
+              f"out={b.out.strip()[:240]!r}; server GETs of /slow17={hits('/slow17')}", "#235")
+        r = abx("open", site + "/slow33", env=env)
+        w = abx("wait", "--text", "took 33 s", "--timeout", "60", env=env)
+        check(ALL_CHECKS[228], r.code == 1 and r.line1.startswith("error: the page is still loading")
+              and w.code == 0 and f"url={site}/slow33 " in w.out and hits("/slow33") == 1,
+              f"open exit={r.code} ({r.secs:.1f}s) line1={r.line1!r}; wait exit={w.code} ({w.secs:.1f}s) "
+              f"out={w.out.strip()[:200]!r}; server GETs of /slow33={hits('/slow33')}", "#235")
+        with suppress(OSError):  # test cleanup only
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+    finally:
+        srv.shutdown()
+
+
+NEVER_PORT = WEB_PORTS[8]
+
+
+class Never(http.server.BaseHTTPRequestHandler):
+    """#235: /never answers after 600 s, later than the run; anything else at once."""
+
+    def do_GET(self):
+        if self.path == "/never":
+            time.sleep(600)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(f"<!doctype html><title>{self.path}</title><p>{self.path}</p>".encode())
+
+    def log_message(self, *a):
+        pass
+
+
+def check_leave_loading():
+    """#235: a tab still loading a page whose site never answers is not a dead end: `open` of another URL navigates
+    away. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
+    home = RUN / "home-leave"
+    env = dict(ENV, ABX_AGENT="leave", ABX_HOME=str(home))
+    site = f"http://127.0.0.1:{NEVER_PORT}"
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", NEVER_PORT), Never)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        n = abx("open", site + "/never", env=env)
+        o = abx("open", site + "/after", env=env)
+        check(ALL_CHECKS[229], n.code == 1 and n.line1.startswith("error: the page is still loading")
+              and o.code == 0 and o.line1 == "ok" and f"url={site}/after " in o.out,
+              f"open /never exit={n.code} ({n.secs:.1f}s) line1={n.line1!r}; open /after exit={o.code} ({o.secs:.1f}s) "
+              f"out={o.out.strip()[:200]!r}", "#235")
+        tid = json.loads((home / "agents" / "leave.json").read_text())["targetId"]
+        with suppress(OSError):  # test cleanup only
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        # #334: `back` in a tab still loading goes to the entry before the one Chrome's history marks current, the page
+        # the tab still shows. Own agent and ABX_HOME, so its window's history holds only /a and /b
+        bhome = RUN / "home-leave-back"
+        benv = dict(ENV, ABX_AGENT="leaveback", ABX_HOME=str(bhome))
+        steps = [abx("open", site + path, env=benv) for path in ("/a", "/b", "/never")]
+        b = abx("back", env=benv)
+        check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
+              and steps[2].line1.startswith("error: the page is still loading")
+              and b.code == 0 and b.line1 == "ok" and f"url={site}/a " in b.out,
+              f"open /a, /b, /never exits={[s.code for s in steps]} ({steps[2].secs:.1f}s); back exit={b.code} "
+              f"({b.secs:.1f}s) out={b.out.strip()[:200]!r}", "#334")
+        btid = json.loads((bhome / "agents" / "leaveback.json").read_text())["targetId"]
+        with suppress(OSError):  # test cleanup only
+            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{btid}", timeout=5).read()
+    finally:
+        srv.shutdown()
+
+
+# issue #336: a link that opens a new tab on a slow site. Until the site sends the page, Chrome shows an empty document
+# in the tab and answers reads there at once (it holds them only in a tab whose page has committed, #235).
+NEWTAB_PORT = WEB_PORTS[9]
+NEWTAB_SEND = threading.Event()  # set by the check: the site may send /held
+
+
+class NewTab(http.server.BaseHTTPRequestHandler):
+    """/opener links target=_blank to /held, which the site sends only once NEWTAB_SEND is set (at most 120 s)."""
+
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            return self.send_error(404)
+        if self.path == "/held":
+            NEWTAB_SEND.wait(120)
+        body = '<a href="/held" target="_blank">Held page</a>' if self.path == "/opener" else "<p>held page arrived</p>"
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(f"<!doctype html><title>{self.path}</title>{body}".encode())
+
+    def log_message(self, *a):
+        pass
+
+
+def check_new_tab_loading():
+    """#336: `click` on a target=_blank link whose site has not sent the page names the URL the new tab is loading and
+    says the page is still loading; `snapshot` there says so too; once the site sends it, `wait --text` finds it. Own
+    agent and ABX_HOME, after the action-log check; its tabs are closed afterwards."""
+    home = RUN / "home-newtab"
+    env = dict(ENV, ABX_AGENT="newtab", ABX_HOME=str(home))
+    site = f"http://127.0.0.1:{NEWTAB_PORT}"
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", NEWTAB_PORT), NewTab)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    tids = []
+    try:
+        o = abx("open", site + "/opener", env=env)
+        tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
+        s = abx("snapshot", env=env)
+        c = abx("click", ref(s.out, "link", "Held page") or "e0", env=env)
+        tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
+        check(ALL_CHECKS[259], o.code == 0 and c.code == 0 and c.line1 == "ok" and f"new tab: {site}/held\n" in c.out
+              and "\nurl=? (page still loading; run snapshot)\n" in c.out and "about:blank" not in c.out,
+              f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#336")
+        n = abx("snapshot", env=env)
+        NEWTAB_SEND.set()
+        w = abx("wait", "--text", "held page arrived", "--timeout", "30", env=env)
+        check(ALL_CHECKS[260], n.code == 1 and n.line1.startswith("error: the page is still loading")
+              and w.code == 0 and f"url={site}/held " in w.out,
+              f"snapshot exit={n.code} ({n.secs:.1f}s) out={n.out.strip()[:200]!r}; wait exit={w.code} ({w.secs:.1f}s) "
+              f"out={w.out.strip()[:200]!r}", "#336")
+    finally:
+        NEWTAB_SEND.set()
+        for tid in tids:
+            with suppress(OSError):  # test cleanup only
+                DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+        srv.shutdown()
 
 
 def check_cut_emoji():
@@ -1452,6 +1939,31 @@ def check_date_field():
           f"runs={part}", "abx type: a date field's Month part; #283")
 
 
+def check_hidden_date_field():
+    """#312: hiddendate.html hides every part of its date and time fields (::-webkit-datetime-edit display:none), as a
+    page that draws its own date text can. A click on such a field focuses no part, and the keys change nothing: main
+    printed `ok` and kept the value (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+    o = abx("open", BASE + "/hiddendate.html?tag=hdate")
+    s = abx("snapshot", "--all")
+    moves = lambda: ((page_line("hiddendate.html", "hdate") or {}).get("x") or {}).get("mmEv")
+    seen = []
+    for role, name, text in [("Date", "Trip date", "02/16/2029"), ("InputTime", "Trip time", "11:30 PM")]:
+        field = ref(s.out, role, name) or "e0"
+        m0 = moves()
+        t = abx("type", field, text, "--clear")
+        time.sleep(1.2)
+        seen.append((name, t.code, t.line1, f"error: cannot type into {field} (date or time field shows no part)", m0,
+                     moves(), clicks_in(t), keys_in(t)))
+    a = abx("snapshot", "--all")
+    values = re.findall(r'^\s*- (?:Date|InputTime) "Trip (?:date|time)" = "(.*?)"', a.out, re.M)
+    check(ALL_CHECKS[258], o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01-02", "10:05"]
+          and all(code == 1 and line1 == want and m0 is not None and m1 == m0 and not cl and not ks
+                  for _, code, line1, want, m0, m1, cl, ks in seen),
+          f"open exit={o.code} snapshots={s.code},{a.code} values after={values} "
+          f"(name, exit, line1, wanted line1, mousemoves before, after, mousedowns, keys)={seen}",
+          "abx type: a date or time field that shows no part; #312")
+
+
 def check_type_settle():
     """#345: typesettle.html's combobox lists three suggestions 900 ms after the last key (a 300 ms debounce, then a
     600 ms fake fetch). `type --settle` returns once the page has settled, so a `snapshot` at once lists them; settle
@@ -1461,6 +1973,15 @@ def check_type_settle():
 
     def typed(r):
         return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
+
+    def moved(r, tag):
+        """The probe's mousemove, wheel and scroll counts on the `tag` load in its last line before `r`'s last key event
+        and in its last line by the end of `r` (in_window's 300 ms after it)."""
+        last = max([k["wall"] for k in keys_in(r)], default=math.inf)
+        load = [l for l in sorted(lines(), key=lambda l: l.get("wall", 0)) if l.get("tag") == tag and "pid" in l]
+        before = [l["x"] for l in load if l["wall"] < last]
+        after = [l["x"] for l in load if last <= l["wall"] <= r.t1 * 1000 + 300]
+        return [[x["mmEv"], x["wheels"], x["scrolls"]] for x in before[-1:] + after[-1:]]
 
     runs = []
     for i in range(3):
@@ -1472,10 +1993,15 @@ def check_type_settle():
         runs.append({"exits": [o.code, s.code, t.code, a.code], "type_s": round(t.secs, 2),
                      "options": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "keys": typed(t),
                      "presses": len(clicks_in(t))})
+        runs[-1]["moved"] = moved(t, f"settle{i}")
     check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
           "abx type --settle; #345")
     check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
           "abx type --settle: settle sends no input; #345")
+    check("type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+          "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
+          all(len(r["moved"]) == 2 and r["moved"][0] == r["moved"][1] for r in runs), f"runs={runs}",
+          "abx type --settle: settle sends no input; #372")
 
 
 def check_range_thumb():
@@ -1519,6 +2045,978 @@ def check_range_thumb():
           f"runs={[(r['load'], r['range'], r['after']) for r in runs]}", "abx click: a range's thumb; #346")
     check(ALL_CHECKS[221], all(inside(r) for r in runs),
           f"runs={[(r['load'], r['range'], r['thumb'], r['downs']) for r in runs]}", "abx click: a range's thumb; #346")
+
+
+def check_settings():
+    """#363: settings.html has three switches and a Save button. Save shows "Saved" in a role=status element for 3 s
+    after a 400 ms fake request, and writes the saved settings to #saved, which `text` prints as `Stored settings: …`.
+    Each run is a fresh load, so a "Saved" from an earlier run cannot answer its wait."""
+    switches = {"weekly": "Email me weekly", "news": "Product news", "alerts": "Security alerts"}
+
+    def states(out, name):
+        m = re.search(rf'^\s*- switch "{name}"(?: = ".*?")?(?: \(([a-z, ]+)\))? \[', out, re.M)
+        return m and (m[1] or "").split(", ")
+
+    runs = []
+    for key, name in switches.items():
+        stored = "Stored settings: " + " ".join(f"{k}={'on' if k == key else 'off'}" for k in switches)
+        for i in range(3):
+            o = abx("open", f"{BASE}/settings.html?tag=set-{key}{i}")
+            s = abx("snapshot")
+            c = abx("click", ref(s.out, "switch", name) or "e0")
+            a = abx("snapshot")
+            v = abx("click", ref(a.out, "button", "Save") or "e0")
+            w = abx("wait", "--text", "Saved")
+            t = abx("text")
+            runs.append({"switch": name, "exits": [x.code for x in (o, s, c, a, v, w, t)],
+                         "before": states(s.out, name), "after": states(a.out, name),
+                         "wait": [w.line1, round(w.secs, 2)], "stored": stored in t.out})
+    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+                               and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
+                               and r["wait"][1] < 1 and r["stored"] for r in runs),
+          f"runs={runs}", "#363 settings journey")
+    o = abx("open", f"{BASE}/settings.html?tag=set-nosave")
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "switch", switches["weekly"]) or "e0")
+    w = abx("wait", "--text", "Saved", "--timeout", "3")
+    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+          f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
+          "#363 settings journey")
+
+
+def check_shortcuts():
+    """#360: shortcuts.html's status line shows the events of the last chord, what has focus, what the search box holds,
+    whether the palette and the help are open, the list's rows and the editor's bold and italic text."""
+    fields = ("chord", "focus", "search", "palette", "help", "rows", "bold", "italic")
+
+    def status():
+        m = re.search(r"chord=(\S*) focus=(\S*) search=(\S*) palette=(\S+) help=(\S+) rows=(\S*) bold=(\S*) "
+                      r"italic=(\S*) end", abx("text").out)
+        return dict(zip(fields, m.groups())) if m else {}
+
+    want = {"k": ["keydown:k:KeyK:75", "keyup:k:KeyK:75"],
+            "?": ["keydown:Shift:ShiftLeft:16@1+shift", "keydown:?:Slash:191+shift", "keyup:?:Slash:191+shift",
+                  "keyup:Shift:ShiftLeft:16@1"],
+            "/": ["keydown:/:Slash:191", "keyup:/:Slash:191"],
+            "Meta+k": ["keydown:Meta:MetaLeft:91@1+meta", "keydown:k:KeyK:75+meta", "keyup:k:KeyK:75+meta",
+                       "keyup:Meta:MetaLeft:91@1"],
+            "Delete": ["keydown:Delete:Delete:46", "keyup:Delete:Delete:46"],
+            "Control+Shift+T": ["keydown:Control:ControlLeft:17@1+ctrl", "keydown:Shift:ShiftLeft:16@1+ctrl+shift",
+                                "keydown:T:KeyT:84+ctrl+shift", "keyup:T:KeyT:84+ctrl+shift",
+                                "keyup:Shift:ShiftLeft:16@1+ctrl", "keyup:Control:ControlLeft:17@1"]}
+    o = abx("open", BASE + "/shortcuts.html?tag=sc-keys")
+    got = {}
+    for spec in want:
+        p = abx("press", spec)
+        got[spec] = [p.code, status().get("chord", "").split(",")]
+    keys = {s: [t for t in c if not t.startswith("keypress:")] for s, (_, c) in got.items()}
+    presses = {s: [t for t in c if t.startswith("keypress:")] for s, (_, c) in got.items()}
+    check(ALL_CHECKS[237], o.code == 0 and all(code == 0 for code, _ in got.values()) and keys == want
+          and presses["k"] and not presses["Meta+k"] and not presses["Control+Shift+T"],
+          f"open exit={o.code} got={got}", "abx press; #360")
+
+    def journey(tag, spec):
+        o = abx("open", f"{BASE}/shortcuts.html?tag=sc-{tag}")
+        before = status()
+        p = abx("press", spec)
+        return dict(status(), before=before.get("focus"), exits=[o.code, p.code])
+
+    slash, help_, palette = journey("slash", "/"), journey("help", "?"), journey("palette", "Meta+k")
+    d = abx("snapshot")
+    dialog = bool(re.search(r'^\s*- dialog "Command palette"', d.out, re.M))
+    delete = journey("delete", "Delete")
+    s = abx("snapshot")
+    t = abx("type", ref(s.out, "textbox", "Editor") or "e0", "hello")
+    edits = [abx("press", k) for k in ("Meta+Shift+ArrowLeft", "Meta+b", "Meta+i")]
+    editor = dict(status(), exits=[s.code, t.code] + [e.code for e in edits])
+    runs = {"/": slash, "?": help_, "Meta+k": palette, "Delete": delete}
+    check(ALL_CHECKS[238], all(r["exits"] == [0, 0] and r["before"] == "body" for r in runs.values())
+          and slash.get("focus") == "search" and slash.get("search") == "" and help_.get("help") == "open"
+          and palette.get("palette") == "open" and d.code == 0 and dialog
+          and delete.get("rows") == "Inbox|Sent" and editor["exits"] == [0] * 5
+          and editor.get("bold") == "hello" and editor.get("italic") == "hello",
+          f"runs={runs} palette dialog in snapshot={dialog} editor={editor}", "abx press; #360")
+
+    o = abx("open", BASE + "/shortcuts.html?tag=sc-refused")
+    refused = {}
+    for spec in ("Meta+T", "Meta+W", "Meta+L", "Meta+N", "Meta+Q", "Meta+R", "Meta+Shift+T", "Meta+,", "Meta+t",
+                 "Meta+w", "Meta+l", "Meta+n", "Meta+q", "Meta+r", "Meta+Shift+t", "Foo"):
+        r = abx("press", spec)
+        refused[spec] = [r.code, (r.err.strip().splitlines() or [""])[-1][-90:], len(keys_in(r))]
+    after = status()
+    check(ALL_CHECKS[239], o.code == 0 and all(c == 2 and n == 0 for c, _, n in refused.values())
+          and all("browser shortcut" in m for s, (_, m, _) in refused.items() if s != "Foo")
+          and "unknown key" in refused["Foo"][1] and after.get("chord") == "",
+          f"open exit={o.code} refused={refused} page chord after={after.get('chord')!r}", "abx press; #360")
+
+
+def check_calendar():
+    """#358: calendar.html fixes today at 2026-12-18. A click on its read-only `Check-in – Check-out` field opens a
+    popup with December 2026 and January 2027, Previous and Next month buttons, and one button per day named by its
+    full date (`Choose Monday, February 15th, 2027`; a past day is `Not available …` and aria-disabled). The second day
+    picked closes the popup, fills the field and writes the hidden checkin and checkout inputs, which the page shows
+    as `checkin=… checkout=…`. Its log line shows each click's target (field, next, prev, day:<date>,
+    disabled:<date> or other) and each pair of months shown (`views=2026-12,2027-01:next`). With ?typed the page shows
+    two MM/DD/YYYY text fields that write the same inputs."""
+    field = "Check-in – Check-out"
+    d15, d18 = "Choose Monday, February 15th, 2027", "Choose Thursday, February 18th, 2027"
+    past = ['- button "Previous month" (disabled) [',
+            '- button "Not available Thursday, December 17th, 2026" (disabled) [',
+            '- button "Choose Friday, December 18th, 2026" [']
+
+    def page(out):
+        m = re.search(r"checkin=(\S*) checkout=(\S*)\s+clicks=(\S*) views=(\S*) end", out)
+        return list(m.groups()) if m else [None] * 4
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?tag=cal{i}")
+        s = abx("snapshot")
+        f = abx("click", ref(s.out, "textbox", field) or "e0")
+        s1 = abx("snapshot")
+        n = abx("click", ref(s1.out, "button", "Next month") or "e0")
+        s2 = abx("snapshot")
+        found = abx("snapshot", "--find", "February 15")
+        c15 = abx("click", ref(s2.out, "button", d15) or "e0")
+        c18 = abx("click", ref(s2.out, "button", d18) or "e0")
+        t = abx("text")
+        a = abx("snapshot")
+        value = re.search(rf'^\s*- textbox "{field}" = "(.*?)"', a.out, re.M)
+        runs.append({"exits": [x.code for x in (o, s, f, s1, n, s2, found, c15, c18, t, a)], "page": page(t.out),
+                     "field": value and value[1], "past": [p for p in past if p in s1.out],
+                     "found": [(ro, na, rf) for ro, na, rf, _ in refs(found.out) if ro == "button"],
+                     "ref": ref(s2.out, "button", d15)})
+    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+                               and r["field"] == "Feb 15, 2027 – Feb 18, 2027" for r in runs),
+          f"runs={runs}", "#358 popup calendar journey")
+    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+                               for r in runs),
+          f"[clicks, views]={[r['page'][2:] for r in runs]}", "#358 popup calendar journey")
+    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+                               for r in runs),
+          f"[past lines, find buttons, full-snapshot ref]={[(r['past'], r['found'], r['ref']) for r in runs]}",
+          "#358 popup calendar journey")
+    typed = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/calendar.html?typed&tag=caltyped{i}")
+        s = abx("snapshot")
+        a = abx("type", ref(s.out, "textbox", "Check-in") or "e0", "02/15/2027")
+        b = abx("type", ref(s.out, "textbox", "Check-out") or "e0", "02/18/2027")
+        t = abx("text")
+        typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
+    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+          f"runs={typed}", "#358 typed date variant")
+
+
+def check_wizard():
+    """#362: wizard.html is a three-step application form. Step 1 asks for Full name, Email and Country; United States
+    shows a State dropdown, and 500 ms after Email loses focus, taken@example.test gets the inline error `This email is
+    already registered`. Step 2 has a radio group whose Other shows a `Tell us where` box, an `Email me updates` switch
+    and a required `I agree to the terms` box. Next refuses a step with an empty or invalid field. Step 3, `Step 3 of 3:
+    Review`, lists every value above a Submit application button, which sends the form with GET to wizard-done.html."""
+    want = ["Full name: Ada Lovelace", "Email: ada@example.test", "Country: United States", "State: California",
+            "Heard about us: Other (A podcast)", "Email me updates: Yes", "Terms: Agreed"]
+
+    def sent():
+        return re.findall(r'"path": "(/wizard-done\.html[^"]*)"', HDRLOG.read_text())
+
+    runs = []
+    for i in range(2):
+        o = abx("open", f"{BASE}/wizard.html?tag=wiz{i}")
+        s1 = abx("snapshot")
+        name = abx("type", ref(s1.out, "textbox", "Full name") or "e0", "Ada Lovelace")
+        email = abx("type", ref(s1.out, "textbox", "Email") or "e0", "ada@example.test")
+        country = abx("select", ref(s1.out, "combobox", "Country") or "e0", "United States")
+        s2 = abx("snapshot")
+        state = abx("select", ref(s2.out, "combobox", "State") or "e0", "California")
+        next1 = abx("click", ref(s2.out, "button", "Next") or "e0")
+        s3 = abx("snapshot")
+        other = abx("click", ref(s3.out, "radio", "Other") or "e0")
+        s4 = abx("snapshot")
+        where = abx("type", ref(s4.out, "textbox", "Tell us where") or "e0", "A podcast")
+        updates = abx("click", ref(s4.out, "switch", "Email me updates") or "e0")
+        agree = abx("click", ref(s4.out, "checkbox", "I agree to the terms") or "e0")
+        next2 = abx("click", ref(s4.out, "button", "Next") or "e0")
+        t = abx("text")
+        review = t.out.partition("Step 3 of 3: Review\n")[2].partition("Submit application")[0]
+        runs.append({"exits": [x.code for x in (o, s1, name, email, country, s2, state, next1, s3, other, s4, where,
+                                                updates, agree, next2, t)],
+                     "review": [line.strip() for line in review.split("\n") if line.strip()],
+                     "state": [ref(x.out, "combobox", "State") is not None for x in (s1, s2)],
+                     "where": [ref(x.out, "textbox", "Tell us where") is not None for x in (s3, s4)]})
+    check(ALL_CHECKS[254], all(r["exits"] == [0] * 16 and r["review"] == want for r in runs),
+          f"runs={[{k: r[k] for k in ('exits', 'review')} for r in runs]}", "#362 wizard journey")
+    check(ALL_CHECKS[255], all(r["state"] == r["where"] == [False, True] for r in runs),
+          f"[State before/after United States, Tell us where before/after Other]="
+          f"{[(r['state'], r['where']) for r in runs]}", "#362 wizard journey")
+    held = sent()
+    s = abx("snapshot")
+    submit = abx("click", ref(s.out, "button", "Submit application") or "e0")
+    query = ("fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other"
+             "&other=A+podcast&updates=Yes&agree=on")
+    check(ALL_CHECKS[256], held == [] and submit.code == 0 and sent() == [f"/wizard-done.html?{query}"],
+          f"before Submit={held} submit exit={submit.code} after Submit={sent()}", "#362 wizard journey")
+    o = abx("open", f"{BASE}/wizard.html?tag=wiztaken")
+    s = abx("snapshot")
+    typed = abx("type", ref(s.out, "textbox", "Email") or "e0", "taken@example.test")
+    before = abx("snapshot")
+    tab = abx("press", "Tab")
+    after = abx("snapshot")
+    email_line = re.compile(r'^- textbox "Email" .*$', re.M)
+    shown = re.search(r'^- textbox "Email" = "taken@example\.test" \(required, invalid\) \[e\d+\]\n'
+                      r'- StaticText "This email is already registered" \[e\d+\]$', after.out, re.M)
+    check(ALL_CHECKS[257], [o.code, s.code, typed.code, before.code, tab.code, after.code] == [0] * 6
+          and "already registered" not in before.out and "invalid" not in "".join(email_line.findall(before.out))
+          and shown is not None,
+          f"exits={[o.code, s.code, typed.code, before.code, tab.code, after.code]} "
+          f"before Tab={email_line.findall(before.out)} after Tab={after.out.split(chr(10))[2:9]}",
+          "#362 async email check")
+
+
+def check_shop():
+    """#359: shop/index.html has a search box, a facet sidebar in its own scroll pane (Size hides 10 to 13 behind Show
+    more), Minimum and Maximum price fields with Go, a Sort by dropdown, an `N results` line, 8 result cards per page
+    from products.json and numbered page links. Each change writes the URL with pushState and redraws the cards in
+    place 300 ms later. Of the 60 products, id 37 (Esker Ridgeline Mid WP) alone is the cheapest 4-star waterproof
+    hiking boot under $150 in size 10; sorted by price it is on page 2. product.html has a Size dropdown and an Add to
+    cart button that sends a GET to cart.html."""
+    def counts(out):
+        return [int(n) for n in re.findall(r'^\s*- StaticText "(\d+) results"', out, re.M)]
+
+    def carts():
+        return [rec["path"] for rec in map(json.loads, HDRLOG.read_text().splitlines())
+                if rec["path"].startswith("/shop/cart.html")]
+
+    def log_rows(first, last):
+        return sorted((row for f in (HOME / "runs").glob("*/actions.jsonl") for row in map(json.loads, f.read_text()
+                       .splitlines()) if first.t0 <= row["ts"] <= last.t1), key=lambda row: row["ts"])
+
+    runs = []
+    for i in range(2):
+        start = f"{BASE}/shop/index.html?tag=shop{i}"
+        o = abx("open", start)
+        s = abx("snapshot")
+        q = abx("type", ref(s.out, "searchbox", "Search") or "e0", "hiking boots")
+        enter = abx("press", "Enter")
+        s1 = abx("snapshot")
+        wp = abx("click", ref(s1.out, "checkbox", "Waterproof") or "e0")
+        s2 = abx("snapshot")
+        more = abx("click", ref(s2.out, "button", "Show more") or "e0")
+        s3 = abx("snapshot")
+        ten = abx("click", ref(s3.out, "checkbox", "10") or "e0")
+        s4 = abx("snapshot")
+        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+        go = abx("click", ref(s4.out, "button", "Go") or "e0")
+        s5 = abx("snapshot")
+        sort = abx("select", ref(s5.out, "combobox", "Sort by") or "e0", "Price: low to high")
+        s6 = abx("snapshot")
+        page2 = abx("click", ref(s6.out, "link", "Page 2") or "e0")
+        s7 = abx("snapshot")
+        pick = abx("click", ref(s7.out, "link", "Esker Ridgeline Mid WP") or "e0")
+        cmds = [o, s, q, enter, s1, wp, s2, more, s3, ten, s4, top, go, s5, sort, s6, page2, s7, pick]
+        url = re.search(r"^url=(\S+)", pick.out, re.M)
+        runs.append({"exits": [c.code for c in cmds],
+                     "counts": [counts(x.out) for x in (s, s1, s2, s3, s4, s5, s6, s7)], "url": url and url[1],
+                     "errors": [f"{' '.join(c.argv)}: {c.line1}" for c in cmds if c.code],
+                     "start": start, "n": len(cmds), "rows": log_rows(o, pick)})
+    want = [[60], [30], [20], [20], [16], [12], [12], [12]]
+    check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
+                               and r["url"] == f"{BASE}/shop/product.html?id=37" for r in runs),
+          f"runs={[{k: r[k] for k in ('exits', 'counts', 'url', 'errors')} for r in runs]}", "#359 shop journey")
+    held = carts()
+    s = abx("snapshot")
+    size = abx("select", ref(s.out, "combobox", "Size") or "e0", "10")
+    add = abx("click", ref(s.out, "button", "Add to cart") or "e0")
+    check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+          and carts() == ["/shop/cart.html?product=37&size=10"],
+          f"before Add to cart={held} exits={[s.code, size.code, add.code]} after={carts()}", "#359 shop journey")
+
+    def by_acts(r):
+        rows = r["rows"]
+        opens = [(row["args"].get("url"), row["url"]) for row in rows if row["command"] == "open"]
+        moves = [(b["command"], b["url"]) for a, b in zip(rows, rows[1:]) if b["url"] != a["url"]]
+        return {"rows": len(rows), "first": rows[0]["command"] if rows else None, "opens": opens, "moves": moves}
+
+    acts = [by_acts(r) for r in runs]
+    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+                               and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
+                               for a, r in zip(acts, runs)),
+          f"runs={acts}", "#359 shop journey")
+    want_loads = ["/shop/cart.html", "/shop/index.html", "/shop/index.html", "/shop/product.html", "/shop/product.html"]
+
+    def shop_loads():
+        return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
+
+    loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
+    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+          f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
+
+
+def check_autocomplete():
+    """#356: autocomplete.html has three airport fields. From is an ARIA 1.2 combobox: 300 ms after the last key and a
+    400 ms fake fetch, it lists the airports whose name starts with the text in a `role=listbox` popup at the end of
+    <body>, which closes on blur; ArrowDown marks the next option (selected) and Enter picks it. To is built from divs
+    in the style of react-select, its options with no role; a pick empties its input and shows the airport in text
+    before it. Stopover is an <input list> with a <datalist>, which Chrome draws as browser UI. A pick fills the
+    field's hidden input, and the page shows `<field>: <id> / <city>` and `Picks: <field>:<id>,…`, one entry per
+    pick."""
+    sfo, shows = "San Francisco, CA (SFO)", "SFO / San Francisco, CA"
+    san_f = [sfo, "San Fernando, Philippines (SFE)", "San Felipe, Mexico (SFH)"]
+    held = {"From": rf'^- combobox "From" = "{re.escape(sfo)}"(?: \([a-z, ]+\))? \[e\d+\]$',
+            "To": rf'^- StaticText "{re.escape(sfo)}" \[e\d+\]\n- combobox "To"(?: \([a-z, ]+\))? \[e\d+\]$'}
+
+    def page(out):
+        return dict(re.findall(r'\b(From|To|Stopover|Picks): ([^"\n]*)', out))
+
+    def selected(out):
+        return [na for na, st in re.findall(r'^\s*- option "(.*?)" \(([a-z, ]+)\) \[', out, re.M)
+                if "selected" in st.split(", ")]
+
+    clicked = []
+    for field, role in (("From", "option"), ("To", "StaticText")):
+        for i in range(3):
+            tag = f"ac{field.lower()}{i}"
+            o = abx("open", f"{BASE}/autocomplete.html?tag={tag}")
+            s = abx("snapshot")
+            t = abx("type", ref(s.out, "combobox", field) or "e0", "San F")
+            w = abx("wait", "--text", "San Francisco")
+            a = abx("snapshot")
+            c = abx("click", ref(a.out, role, sfo) or "e0")
+            z = abx("snapshot")
+            clicked.append({"tag": tag, "exits": [x.code for x in (o, s, t, w, a, c, z)],
+                            "shows": page(z.out).get(field), "held": bool(re.search(held[field], z.out, re.M)),
+                            "left": [na for _, na, _, _ in refs(z.out) if na in san_f[1:]],
+                            "before": page(a.out).get("Picks"), "after": page(z.out).get("Picks"),
+                            "pick": f"{field.lower()}:SFO", "keys": list("San F")})
+    check(ALL_CHECKS[270], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
+                               for r in clicked),
+          f"runs={[{k: r[k] for k in ('tag', 'exits', 'shows', 'held', 'left')} for r in clicked]}",
+          "#356 autocomplete journey")
+    keyed = []
+    for i in range(3):
+        tag = f"ackeys{i}"
+        o = abx("open", f"{BASE}/autocomplete.html?tag={tag}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "combobox", "From") or "e0", "San F", "--settle")
+        a = abx("snapshot")
+        down = abx("press", "ArrowDown")
+        m = abx("snapshot")
+        enter = abx("press", "Enter")
+        z = abx("snapshot")
+        keyed.append({"tag": tag, "exits": [x.code for x in (o, s, t, a, down, m, enter, z)],
+                      "listed": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "marked": selected(m.out),
+                      "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
+                      "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
+                      "keys": [*"San F", "ArrowDown", "Enter"]})
+    check(ALL_CHECKS[271], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
+                               and r["shows"] == shows and r["held"] for r in keyed),
+          f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'marked', 'shows', 'held')} for r in keyed]}",
+          "#356 autocomplete journey, keyboard")
+    via = []
+    for i in range(3):
+        tag = f"acvia{i}"
+        o = abx("open", f"{BASE}/autocomplete.html?tag={tag}")
+        s = abx("snapshot")
+        box = ref(s.out, "combobox", "Stopover") or "e0"
+        t = abx("type", box, "San F", "--settle")
+        a = abx("snapshot")
+        full = abx("type", box, sfo, "--clear")
+        z = abx("snapshot")
+        via.append({"tag": tag, "exits": [x.code for x in (o, s, t, a, full, z)],
+                    "listed": [ln.strip() for ln in a.out.splitlines()
+                               if re.match(r"\s*- (listbox|option) ", ln) or any(n in ln for n in san_f)],
+                    "shows": page(z.out).get("Stopover"), "before": page(a.out).get("Picks"),
+                    "after": page(z.out).get("Picks"), "pick": "via:SFO",
+                    "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
+    check(ALL_CHECKS[272], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+          f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'shows')} for r in via]}",
+          "#356 autocomplete journey, datalist")
+    time.sleep(1.5)  # the last load's probe post
+    loads = clicked + keyed + via
+    for r in loads:
+        line = page_line("autocomplete.html", r["tag"]) or {}
+        x = line.get("x") or {}
+        r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
+        r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+            and all(e["tr"] for e in x.get("inputEv", []))
+    check(ALL_CHECKS[273], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+                               and r["after"] == r["pick"] for r in loads),
+          f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
+          "#356 autocomplete journey; C1")
+
+
+def check_slider():
+    """#357: below a block taller than the window, slider.html has Max price, a native range (0-1000, step 10, at 500),
+    and Distance, two role=slider thumbs: Minimum distance (at 200) and Maximum distance (at 800). The page moves a
+    thumb 10 on an arrow key, 100 on PageUp or PageDown, and to the end of its range on Home or End; each thumb's range
+    ends at the other's value. 300 ms after the last change the page shows `State: price=<n> min=<n> max=<n>`, and it
+    lists each change as `<price|min|max> <from> -> <to> by <the event that caused it>`. Each slider is set as SKILL.md
+    says: `click` its thumb, `press Home`, then PageUp while 100 or more short of the goal and ArrowRight while less,
+    reading the value from a `snapshot` after each key."""
+    sliders = [("Max price", "price", 200), ("Minimum distance", "min", 100), ("Maximum distance", "max", 400)]
+
+    def value(out, name):
+        m = re.search(rf'^\s*- slider "{name}" = "(\d+)"', out, re.M)
+        return m and int(m[1])
+
+    loads = []
+    for i in range(3):
+        tag = f"slider{i}"
+        cmds = [abx("open", f"{BASE}/slider.html?tag={tag}"), abx("snapshot")]
+        thumbs = {name: ref(cmds[1].out, "slider", name) or "e0" for name, _, _ in sliders}
+        clicked, pressed = {}, []
+        for name, short, goal in sliders:
+            cmds += [abx("click", thumbs[name]), abx("snapshot")]
+            clicked[short] = value(cmds[-1].out, name)
+            key = "Home"
+            for _ in range(12):
+                cmds += [abx("press", key), abx("snapshot")]
+                pressed.append((short, key))
+                now = value(cmds[-1].out, name)
+                if now is None or now >= goal:
+                    break
+                key = "PageUp" if goal - now >= 100 else "ArrowRight"
+        last = cmds[-1].out
+        state = re.search(r'"State: price=(\d+) min=(\d+) max=(\d+)"', last)
+        loads.append({"tag": tag, "failed": [[c.argv[0], c.code] for c in cmds if c.code], "clicked": clicked,
+                      "read": [value(last, name) for name, _, _ in sliders],
+                      "state": state and [int(v) for v in state.groups()], "pressed": pressed,
+                      "log": re.findall(r'^\s*- StaticText "(price|min|max) \d+ -> \d+ by (.*?)" \[', last, re.M)})
+    check(ALL_CHECKS[274], all(not r["failed"] and r["read"][1:] == [100, 400] and (r["state"] or [])[1:] == [100, 400]
+                               for r in loads),
+          f"runs={[{k: r[k] for k in ('tag', 'failed', 'clicked', 'read', 'state', 'pressed')} for r in loads]}",
+          "#357 slider journey, ARIA thumbs")
+    check(ALL_CHECKS[275], all(not r["failed"] and r["read"][0] == 200 and (r["state"] or [None])[0] == 200
+                               for r in loads),
+          f"runs={[(r['tag'], r['failed'], r['clicked'].get('price'), r['read'][0], r['state']) for r in loads]}",
+          "#357 slider journey, native range")
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        line = page_line("slider.html", r["tag"]) or {}
+        x = line.get("x") or {}
+        ks = x.get("keys", [])
+        r["seen"] = [(k["key"], k["el"]) for k in ks if k["ty"] == "d"]
+        r["holds"] = [round(u["t"] - d["t"], 1) for d, u in zip(ks[::2], ks[1::2])
+                      if (d["ty"], u["ty"], d["key"]) == ("d", "u", u["key"]) and not d["rep"]]
+        r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+            and all(e["trusted"] for e in x.get("changes", []))
+        r["scroll"] = [line.get("scrollY"), x.get("wheels"), x.get("scrollNoWheel"), x.get("noWheelLog")]
+    holds = [h for r in loads for h in r["holds"]]
+    check(ALL_CHECKS[276], all(r["trusted"] and r["seen"] == [(k, s) for s, k in r["pressed"]]
+                               and len(r["holds"]) == len(r["pressed"]) and all(30 <= h <= 250 for h in r["holds"])
+                               and r["log"] == [(s, f"keydown {k}") for s, k in r["pressed"]] for r in loads)
+          and len(holds) > 1 and statistics.pstdev(holds) > 5,
+          f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'holds', 'log')} for r in loads]}",
+          "#357 slider journey; C1, C6")
+    check(ALL_CHECKS[277], all((r["scroll"][0] or 0) > 0 and r["scroll"][2] == 0 and r["pressed"] for r in loads),
+          f"runs={[(r['tag'], r['scroll']) for r in loads]} (scrollY, wheels, scrollNoWheel, noWheelLog)",
+          "#357 slider journey; C7/C11")
+
+
+def check_drag():
+    """#347: drag.html has (a) a To do list of Task 1 to Task 4 sorted with pointer events only, as SortableJS does
+    with forceFallback: a press on a task and a move of 3 px or more lift it (a copy follows the pointer), the task
+    moves before or after each other task the pointer enters, and the release drops it and shows `Order: <tasks>`;
+    with ?confirm the release first asks `Move Task <n> here?`, and a dismissed confirm puts the list back. (b) an
+    Errands list sorted with HTML5 drag-and-drop (draggable=true). (c) a map that pans with the pointer while its
+    button is held and shows `Map offset: <x>, <y>`. (d) a Volume slider thumb (role=slider, not focusable, no key
+    handler) that moves one step of 1 per 4 px of a drag, from 20. (e) a Meeting notes link. The probe logs every
+    pointer event while a button is held (`x.held`)."""
+
+    def text(out, pattern):
+        m = re.search(pattern, out)
+        return m and [int(v) for v in m.groups()]
+
+    def order(out):
+        m = re.search(r'"Order: ([\d, ]+)"', out)
+        return m and m[1]
+
+    def held(tag, r):
+        line = page_line("drag.html", tag) or {}
+        return in_window((line.get("x") or {}).get("held", []), r)
+
+    loads = []
+    for i in range(3):
+        tag = f"drag{i}"
+        o = abx("open", f"{BASE}/drag.html?tag={tag}")
+        s = abx("snapshot")
+        task = lambda n: ref(s.out, "StaticText", f"Task {n}") or "e0"
+        hint = ref(s.out, "StaticText", "Drag the map to see more stores") or "e0"
+        lst = abx("drag", task(3), "--to", task(1))
+        a = abx("snapshot")
+        m1 = abx("drag", hint, "--by", "150", "-60")
+        b = abx("snapshot")
+        m2 = abx("drag", hint, "--by", "-200", "40")
+        c = abx("snapshot")
+        vol = abx("drag", ref(s.out, "slider", "Volume") or "e0", "--by", "200", "0")
+        d = abx("snapshot")
+        h5 = abx("drag", ref(s.out, "StaticText", "Errand A") or "e0", "--to",
+                 ref(s.out, "StaticText", "Errand C") or "e0")
+        lk = abx("drag", ref(s.out, "link", "Meeting notes") or "e0", "--by", "0", "80")
+        e = abx("snapshot")
+        loads.append({"tag": tag, "exits": [x.code for x in (o, s, lst, a, m1, b, m2, c, vol, d, h5, e)],
+                      "order": order(a.out), "volume": [text(x.out, r'- slider "Volume" = "(\d+)"') for x in (s, d)],
+                      "offsets": [text(x.out, r'"Map offset: (-?\d+), (-?\d+)"') for x in (s, b, c)],
+                      "lk_out": [lk.code, lk.line1], "h5_out": [h5.code, h5.line1], "after": e.out.split("\n")[1:2],
+                      "drags": (lst, h5, lk)})
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        lst, h5, lk = r.pop("drags")
+        ev = held(r["tag"], lst)
+        downs, ups = [h for h in ev if h["ty"] == "down"], [h for h in ev if h["ty"] == "up"]
+        moves = [h for h in ev if h["ty"] == "move" and h["b"] == 1]
+        pts = [(h["x"], h["y"]) for h in downs[:1] + moves]
+        (x0, y0), (x1, y1) = (pts[0], pts[-1]) if len(pts) > 1 else ((0, 0), (0, 1))
+        span = moves[-1]["t"] - moves[0]["t"] if moves else 0
+        path = sum(math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in zip(pts, pts[1:]))
+        r["list"] = {"downs": len(downs), "ups": len(ups), "moves": len(moves),
+                     "cancels": sum(h["ty"] == "cancel" for h in ev), "trusted": all(h["tr"] for h in ev),
+                     "off": round(max((abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / math.hypot(x1 - x0, y1 - y0)
+                                       for x, y in pts), default=0), 1),
+                     "span_ms": round(span), "px_s": round(path / span * 1000) if span else None}
+        r["h5_seen"] = [[c["el"], c["tr"]] for c in clicks_in(h5) if c["page"].endswith("/drag.html")] + \
+            [h["ty"] for h in held(r["tag"], h5) if h["ty"] == "down"]
+        r["lk_seen"] = [h["ty"] for h in held(r["tag"], lk) if h["ty"] != "move"]
+    check(ALL_CHECKS[222], all(r["exits"][:4] == [0] * 4 and r["order"] == "3, 1, 2, 4" for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['order']) for r in loads]}", "abx drag --to; #347")
+    check(ALL_CHECKS[223], all(
+        (l := r["list"])["downs"] == 1 and l["ups"] == 1 and l["cancels"] == 0 and l["trusted"] and l["moves"] >= 10
+        and l["off"] > 1 and l["span_ms"] >= 150 and l["px_s"] is not None and l["px_s"] < 3000 for r in loads),
+        f"runs={[(r['tag'], r['list']) for r in loads]}", "abx drag; C1, C2, C4, C9")
+
+    def moved(offsets, want, after):
+        return offsets[after] and offsets[after - 1] and all(
+            abs(n - p - w) <= 10 for n, p, w in zip(offsets[after], offsets[after - 1], want))
+    check(ALL_CHECKS[224], all(r["exits"][4:8] == [0] * 4 and r["offsets"][0] == [0, 0]
+                               and moved(r["offsets"], (150, -60), 1) and moved(r["offsets"], (-200, 40), 2)
+                               for r in loads),
+          f"runs={[(r['tag'], r['exits'][4:8], r['offsets']) for r in loads]}", "abx drag --by; #347")
+    check(ALL_CHECKS[225], all(r["exits"][8:10] == [0, 0] and r["volume"][0] == [20] and r["volume"][1]
+                               and abs(r["volume"][1][0] - 70) <= 1 for r in loads),
+          f"runs={[(r['tag'], r['exits'][8:10], r['volume']) for r in loads]}", "abx drag --by; #347")
+    check(ALL_CHECKS[288], all(r["h5_out"] == [1, "error: drag: this page uses HTML5 drag-and-drop, which abx does not "
+                                                  "drive"] and r["h5_seen"] == [] for r in loads),
+          f"runs={[(r['tag'], r['h5_out'], r['h5_seen']) for r in loads]}", "abx drag: HTML5 refused; #347")
+    check(ALL_CHECKS[291], all(r["lk_out"][0] == 1 and r["lk_out"][1].startswith("error: drag: Chrome ")
+                               and r["lk_seen"] == ["down", "cancel"] and r["exits"][11] == 0
+                               and r["after"] and "/drag.html?tag=" in r["after"][0] for r in loads),
+          f"runs={[(r['tag'], r['lk_out'], r['lk_seen'], r['after']) for r in loads]}", "abx drag: a link; #347")
+    o = abx("open", f"{BASE}/drag.html?tag=dragconfirm&confirm")
+    s = abx("snapshot")
+    no = abx("drag", ref(s.out, "StaticText", "Task 3") or "e0", "--to", ref(s.out, "StaticText", "Task 1") or "e0")
+    a = abx("snapshot")
+    yes = abx("drag", ref(a.out, "StaticText", "Task 3") or "e0", "--to", ref(a.out, "StaticText", "Task 1") or "e0",
+              "--dialog", "accept")
+    b = abx("snapshot")
+    asked = 'dialog: confirm "Move Task 3 here?" -> '
+    check(ALL_CHECKS[292], [x.code for x in (o, s, no, a, yes, b)] == [0] * 6
+          and f"{asked}dismissed (to answer OK instead, rerun with --dialog accept)" in no.out
+          and order(a.out) == "1, 2, 3, 4" and f"{asked}accepted" in yes.out and order(b.out) == "3, 1, 2, 4",
+          f"exits={[x.code for x in (o, s, no, a, yes, b)]} dismissed={no.out.strip()!r} order={order(a.out)} "
+          f"accepted={yes.out.strip()!r} order={order(b.out)}", "abx drag --dialog; #347")
+
+
+def check_drop_target():
+    """#347 V347-1: drag.html's Shelves section has a Box, a scroll box that shows Shelf A and the top 12 px of Shelf
+    B's 36 (the Floor sits right under the box, where the rest of Shelf B would be), and a Tray under a Sale banner that
+    covers all of it. A release after a press on the Box shows `Dropped on: <id of the element under the pointer>`."""
+
+    def dropped(out):
+        m = re.search(r'"Dropped on: ([\w-]+)"', out)
+        return m and m[1]
+
+    loads = []
+    for i in range(3):
+        tag = f"dragdrop{i}"
+        o = abx("open", f"{BASE}/drag.html?tag={tag}")
+        s = abx("snapshot")
+        box = ref(s.out, "StaticText", "Box") or "e0"
+        shelf = abx("drag", box, "--to", ref(s.out, "StaticText", "Shelf B") or "e0")
+        a = abx("snapshot")
+        tray = abx("drag", box, "--to", ref(s.out, "StaticText", "Tray") or "e0")
+        b = abx("snapshot")
+        loads.append({"tag": tag, "exits": [x.code for x in (o, s, shelf, a, b)], "shelf": dropped(a.out),
+                      "tray_out": [tray.code, tray.line1], "after": dropped(b.out), "tray": tray})
+    time.sleep(1.5)  # the last load's probe post
+    for r in loads:
+        held = ((page_line("drag.html", r["tag"]) or {}).get("x") or {}).get("held", [])
+        r["tray_seen"] = [h["ty"] for h in in_window(held, r.pop("tray"))]
+    check(ALL_CHECKS[293], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['shelf']) for r in loads]}", "abx drag --to: clipped target; #347 V347-1")
+    check(ALL_CHECKS[294], all(
+        r["tray_out"][0] == 1 and re.fullmatch(r"error: drag: the drop target e\d+ is not clickable \(covered .*\); "
+                                               r"nothing was pressed", r["tray_out"][1] or "")
+        and r["tray_seen"] == [] and r["exits"][4] == 0 and r["after"] == "shelf-b" for r in loads),
+        f"runs={[(r['tag'], r['tray_out'], r['tray_seen'], r['after']) for r in loads]}",
+        "abx drag --to: covered target; #347 V347-1")
+
+
+def check_spinner():
+    """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results.
+    The page logs each step with its Date.now(), which `text` prints, so a wait's end (the harness's clock, the same
+    machine's) is compared with the page's own times. Each run is a fresh load."""
+
+    def logged(out, what):
+        m = re.search(rf"{what} at (\d+)", out)
+        return int(m[1]) if m else None
+
+    def counts(tag):
+        l = page_line("/spinner.html", tag) or {"inputs": None, "x": {}}
+        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+
+    runs = []
+    for i in range(3):
+        tag = f"spin{i}"
+        o = abx("open", f"{BASE}/spinner.html?tag={tag}")
+        s = abx("snapshot")
+        c = abx("click", ref(s.out, "button", "Search") or "e0")
+        before_gone = counts(tag)
+        g = abx("wait", "--gone", "Searching…")
+        t = abx("text")
+        time.sleep(1.5)  # the probe posts within 150 ms of an input
+        after_gone = counts(tag)
+        removed = logged(t.out, "overlay removed")
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, g, t)],
+                     "gone": [g.line1, removed and round(g.t0 * 1000 - removed), removed and round(g.t1 * 1000 - removed)],
+                     "inputs": [before_gone, after_gone]})
+    check(ALL_CHECKS[287], all(r["exits"] == [0] * 5 and r["gone"][0] == "ok" and r["gone"][1] is not None
+                               and r["gone"][1] < 0 <= r["gone"][2] <= 500 for r in runs),
+          f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
+          "#348 wait --gone")
+    check(ALL_CHECKS[290], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1] for r in runs),
+          f"runs={[(r['tag'], r['inputs']) for r in runs]} ([inputs, mousemoves, wheels, keys] before and after "
+          f"wait --gone)", "#348 wait reads only")
+    stay = abx("wait", "--gone", "Flights from SFO", "--timeout", "2")
+    none, two = abx("wait"), abx("wait", "--gone", "Searching…", "--text", "3 flights")
+    check(ALL_CHECKS[289], [stay.code, none.code, two.code] == [1, 2, 2]
+          and stay.line1 == 'error: timeout: "Flights from SFO" still on the page after 2 s',
+          f"exits={[stay.code, none.code, two.code]} gone={stay.line1!r} "
+          f"none={none.err.strip()[-120:]!r} two={two.err.strip()[-120:]!r}", "#348 wait timeouts and usage")
+
+
+def check_table_sort():
+    """#353: table.html lists 120 players, 10 to a page. Team, Games, Goals, Assists and Points each hold a button. A
+    click on a header's button sorts the rows by that column, ascending first, then descending on the next click. Each
+    load is fresh; `text` prints each row's cells tab-separated, Points last. With ?form=<names>, the Season scoring
+    table sits in a <form> holding a hidden input of each name and sets aria-rowcount, so the snapshot's read of the
+    page's aria-rowcount elements (HOLDER_JS) climbs out of the form to reach the Players grid."""
+
+    def row_range(out, role, name):
+        m = re.search(rf'^\s*- {role} "{name}" \((.*)\) \[e\d+\]$', out, re.M)
+        return m and m.group(1)
+
+    def points(out):
+        cells = [row.split("\t") for row in out.splitlines()]
+        return [int(c[-1]) for c in cells if len(c) == 6 and c[-1].isdigit()]
+
+    loads = []
+    for i in range(3):
+        tag = f"sort{i}"
+        cmds = [abx("open", f"{BASE}/table.html?tag={tag}"), abx("snapshot")]
+        cmds.append(abx("click", ref(cmds[-1].out, "button", "Points") or "e0"))
+        cmds += [abx("snapshot"), abx("text")]
+        cmds.append(abx("click", ref(cmds[-2].out, "button", "Points") or "e0"))
+        cmds += [abx("snapshot"), abx("text")]
+        loads.append({"tag": tag, "exits": [c.code for c in cmds], "points": [points(cmds[k].out) for k in (4, 7)]})
+    check(ALL_CHECKS[295], all(len(up) == len(down) == 10 and up == sorted(up) and down == sorted(down, reverse=True)
+                               and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
+          f"runs={[(r['tag'], r['exits'], r['points']) for r in loads]} (exits; Points after the first click, then the "
+          f"second)", "#353 the page sorts on a header click")
+    forms = []
+    for i, names in enumerate(("shadowRoot,shadowRoot", "parentNode")):
+        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}"), abx("snapshot")]
+        forms.append({"form": names, "exits": [c.code for c in cmds],
+                      "ranges": [row_range(cmds[1].out, "table", "Season scoring"),
+                                 row_range(cmds[1].out, "grid", "Players")],
+                      "errors": [c.line1 for c in cmds if c.code]})
+    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["ranges"] == ["121 rows", "rows 1-30 of 500"] for r in forms),
+          f"runs={forms}", "#353 a form's controls shadow its DOM properties")
+
+
+def check_grid_rows():
+    """#354: table.html's Players grid (role=grid, aria-rowcount=500) draws its header row (aria-rowindex 1) and 29 of
+    its 499 player rows, from the first one in view, each with its aria-rowindex, and draws them again as it scrolls.
+    The page's `Drawn: rows a-b` line names the player rows it drew. Each load is fresh."""
+
+    def grid_line(out):
+        m = re.search(r'^\s*- grid "Players" \((.*)\) \[e\d+\]$', out, re.M)
+        return m and m.group(1)
+
+    def drawn(out):
+        m = re.search(r'^\s*- StaticText "Drawn: rows (\d+)-(\d+)" \[', out, re.M)
+        return m and (int(m.group(1)), int(m.group(2)))
+
+    loads = []
+    for i in range(3):
+        tag = f"grid{i}"
+        cmds = [abx("open", f"{BASE}/table.html?tag={tag}"), abx("snapshot")]
+        cmds.append(abx("hover", ref(cmds[-1].out, "gridcell", "1") or "e0"))
+        cmds += [abx("scroll", "down", "1500"), abx("snapshot")]
+        loads.append({"tag": tag, "exits": [c.code for c in cmds], "grid": [grid_line(cmds[k].out) for k in (1, 4)],
+                      "drawn": [drawn(cmds[k].out) for k in (1, 4)]})
+    check(ALL_CHECKS[297], all(r["exits"][:2] == [0, 0] and r["grid"][0] == "rows 1-30 of 500"
+                               and r["drawn"][0] == (2, 30) for r in loads),
+          f"runs={[(r['tag'], r['exits'][:2], r['grid'][0], r['drawn'][0]) for r in loads]}", "#354 the rows drawn")
+    check(ALL_CHECKS[298], all(r["exits"] == [0] * 5 and r["drawn"][1] and r["drawn"][1][0] > 2
+                               and r["grid"][1] == "rows 1, {}-{} of 500".format(*r["drawn"][1]) for r in loads),
+          f"runs={[(r['tag'], r['exits'], r['grid'][1], r['drawn'][1]) for r in loads]}",
+          "#354 the range follows the scroll")
+
+
+def check_wait_state():
+    """#349: waitstate.html enables its Continue button 5 s after load and expands its Fare details disclosure 4 s after
+    a click on it. The page logs each change with its Date.now(), which
+    `text` prints, so a wait's start and end (the harness's clock, the same machine's) are compared with the page's own
+    times. Each run is a fresh load."""
+
+    def logged(out, what):
+        m = re.search(rf"{what} at (\d+)", out)
+        return int(m[1]) if m else None
+
+    def counts(tag):
+        l = page_line("/waitstate.html", tag) or {"inputs": None, "x": {}}
+        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
+
+    def timing(w, at):
+        return [w.line1, at and round(w.t0 * 1000 - at), at and round(w.t1 * 1000 - at)]
+
+    runs = []
+    for i in range(3):
+        tag = f"state{i}"
+        o = abx("open", f"{BASE}/waitstate.html?tag={tag}")
+        s = abx("snapshot")
+        field, go, details = (ref(s.out, *n) or "e0" for n in
+                              (("textbox", "From"), ("button", "Continue"), ("button", "Fare details")))
+        before = counts(tag)
+        c = abx("wait", "--ref", go, "--state", "enabled")
+        time.sleep(1.5)  # the probe posts within 150 ms of an input
+        after = counts(tag)
+        k = abx("click", details)
+        clicked = counts(tag)
+        d = abx("wait", "--ref", details, "--state", "expanded")
+        t = abx("text")
+        time.sleep(1.5)
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, k, d, t)],
+                     "waits": [timing(c, logged(t.out, "continue enabled")), timing(d, logged(t.out, "details expanded"))],
+                     "inputs": [before, after, clicked, counts(tag)]})
+    check(ALL_CHECKS[299], all(r["exits"] == [0] * 6 and all(
+              w[0] == "ok" and w[1] is not None and w[1] < 0 <= w[2] <= 500 for w in r["waits"]) for r in runs),
+          f"runs={[(r['tag'], r['exits'], r['waits']) for r in runs]} (per wait: line1, its start and end in ms after "
+          f"the page's logged change; Continue, Fare details)", "#349 wait --ref")
+    late = abx("wait", "--ref", details, "--state", "collapsed", "--timeout", "2")
+    bare = abx("wait", "--ref", field)
+    time.sleep(1.5)
+    quiet = counts(tag)
+    check(ALL_CHECKS[300], [late.code, bare.code] == [1, 2]
+          and late.line1 == f'error: timeout: {details} not collapsed after 2 s; now: button "Fare details" '
+                            f'(expanded, focused)',
+          f"exits={[late.code, bare.code]} collapsed={late.line1!r} bare={bare.err.strip()[-120:]!r}",
+          "#349 wait --ref timeouts and usage")
+    o2 = abx("open", f"{BASE}/waitstate.html?tag={tag}")
+    w = abx("wait", "--ref", go, "--state", "enabled")
+    k2 = abx("click", go)
+    check(ALL_CHECKS[301], [o2.code, w.code, k2.code] == [0, 1, 1]
+          and w.line1 == k2.line1 == "error: stale ref, run snapshot",
+          f"exits={[o2.code, w.code, k2.code]} wait={w.line1!r} click={k2.line1!r}", "#349 a ref from before a reload")
+    check(ALL_CHECKS[302], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
+                               and r["inputs"][2] == r["inputs"][3] for r in runs) and quiet == runs[-1]["inputs"][3],
+          f"runs={[(r['tag'], r['inputs']) for r in runs]} last after the timeouts={quiet} ([inputs, mousemoves, "
+          f"wheels, keys] before and after the Continue wait, then after the click and the Fare details wait)",
+          "#349 wait --ref reads only")
+
+
+def check_tabs_journey():
+    """#361: tabsjourney.html lists three hotels, each with a `View deal` link (target=_blank) to tabsdetail.html?id=N,
+    which shows that hotel's price and rating; id=2 draws its price 5 s after load, and id=3 first redirects once with
+    location.replace. chain.html?n=N links to chain.html?n=N+1 in a new tab, up to n=5. After each command the harness
+    waits 1 s, so the focus check reads the front app 0.7 to 1.0 s after it. Own agent and ABX_HOME, after the
+    action-log check; the journey's `back`s close every tab it opens."""
+    env = dict(ENV, ABX_AGENT="tj", ABX_HOME=str(RUN / "home-tj"))
+    steps = []
+
+    def step(*a):
+        steps.append(abx(*a, env=env))
+        time.sleep(1.0)
+        return steps[-1]
+
+    def first(r, prefix):
+        return next((l for l in r.out.splitlines() if l.startswith(prefix)), None)
+
+    def tab_lines(r):
+        return [l for l in r.out.splitlines() if l.startswith(("closed tab: ", "url="))]
+
+    deals = [("$212", "8.7"), ("$164", "9.1"), ("$238", "7.9")]
+    runs = []
+    for i in range(2):
+        start = f"{BASE}/tabsjourney.html?tag=tj{i}"
+        o = step("open", start)
+        read = []
+        for k in range(3):
+            s = step("snapshot")
+            links = [rf for ro, na, rf, _ in refs(s.out) if ro == "link" and na == "View deal"]
+            c = step("click", links[k] if len(links) == 3 else "e0")
+            w = step("wait", "--text", "per night")
+            d = step("snapshot")
+            b = step("back")
+            price, rating = re.search(r"Price: (\$\d+) per night", d.out), re.search(r"Rating: ([\d.]+) / 10", d.out)
+            read.append({"exits": [x.code for x in (s, c, w, d, b)], "new tab": first(c, "new tab: "),
+                         "read": (price and price[1], rating and rating[1]), "back": tab_lines(b)})
+        runs.append({"open": o.code, "start": start, "deals": read})
+
+    def deal_ok(start, k, d):
+        page = f"{BASE}/tabsdetail.html?" + ("id=1", "id=2", "id=3&r=1")[k]
+        return d == {"exits": [0] * 5, "new tab": f"new tab: {page}", "read": deals[k],
+                     "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
+    check(ALL_CHECKS[278], all(r["open"] == 0 and all(deal_ok(r["start"], k, d) for k, d in enumerate(r["deals"]))
+                               for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
+
+    chain = [f"{BASE}/chain.html?n={n}" for n in range(1, 6)]
+    o = step("open", chain[0])
+    got, want = [], []
+    for n in range(1, 5):
+        s = step("snapshot")
+        c = step("click", ref(s.out, "link", "Next tab") or "e0")
+        got.append({"exits": [s.code, c.code], "new tab": first(c, "new tab: "), "url": first(c, "url=")})
+        want.append({"exits": [0, 0], "new tab": f"new tab: {chain[n]}", "url": f"url={chain[n]} title=Chain {n + 1}"})
+    for n in range(4, 0, -1):
+        b = step("back")
+        got.append({"exits": [b.code], "back": tab_lines(b)})
+        want.append({"exits": [0], "back": [f"closed tab: {chain[n]}", f"url={chain[n - 1]} title=Chain {n}"]})
+    check(ALL_CHECKS[279], o.code == 0 and got == want,
+          f"open exit={o.code} steps differing (got, want)={[(g, w) for g, w in zip(got, want) if g != w]}",
+          "#361 tab chain")
+
+    cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
+
+    def front_back(c):
+        pre = [fp_ for (t, fp_, _) in SAMPLES if t < c.t0][-1:]
+        after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
+        return (bool(pre and after and cpid) and pre[0] != cpid and set(after) == {pre[0]}), (pre, after, cpid)
+    moved = [(" ".join(c.argv), seen) for c in steps for ok, seen in [front_back(c)] if not ok]
+    check(ALL_CHECKS[280], bool(steps) and not moved,
+          f"commands={len(steps)} front not back after (command, (before, 0.7-1.0 s after, chrome))={moved[:5]}",
+          "#361 focus; DESIGN v2.2 focus restore")
+
+    pages = ("/tabsjourney.html", "/tabsdetail.html", "/chain.html")
+
+    def loads():
+        return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"] in pages)
+    want_loads = sorted([(pages[0], "tj0"), (pages[0], "tj1")] + [(pages[1], "none")] * 6 + [(pages[2], "none")] * 5)
+    check(ALL_CHECKS[281], wait_for(lambda: loads() == want_loads), f"loads={loads()}",
+          "#361 compare-in-tabs journey; probe-wide checks")
+
+
+def check_clipped():
+    """#181: clipped.html cuts a link with an ellipsis in a list item and in a fixed-width table cell, shows a third of
+    the strip's Edge button, shows none of Past end in a strip that does not scroll, and holds, inside an
+    overflow:hidden box, buttons it does not cut
+    (absolute with the containing block outside it, fixed), beside a link two thirds outside its own positioned
+    overflow:hidden box. Each click point must come from what the containers show: every try lands on the element, and
+    what shows nothing is refused before any wheel or press."""
+    o = abx("open", BASE + "/clipped.html?tag=clip")
+    s = abx("snapshot")
+
+    def tries(role, name, n=6):
+        return [abx("click", ref(s.out, role, name) or "e0") for _ in range(n)]
+
+    def probe():
+        time.sleep(1.2)
+        return wait_for(lambda: page_line("clipped.html", "clip")) or {"x": {"clicks": [], "wheels": None}}
+
+    def downs(pl, el):
+        return [c for c in pl["x"]["clicks"] if c["el"] == el and c["clicked"] == el]
+
+    li = tries("link", "Quarterly report for the golf course bookings, with every tee time we sold this season.pdf")
+    td = tries("link", "Members list exported from the booking system in December.csv")
+    pl = probe()
+    check(ALL_CHECKS[240], o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
+          and len(downs(pl, "lilink")) == len(downs(pl, "tdlink")) == 6,
+          f"open/snapshot={o.code}/{s.code} exits li={[r.code for r in li]} td={[r.code for r in td]} "
+          f"refusals={sorted({r.line1 for r in li + td if r.code})} landed li/td={len(downs(pl, 'lilink'))}/"
+          f"{len(downs(pl, 'tdlink'))} press x li={[c['x'] for c in downs(pl, 'lilink')]} "
+          f"td={[c['x'] for c in downs(pl, 'tdlink')]}", "#181")
+
+    edge = tries("button", "Edge")
+    pl = probe()
+    check(ALL_CHECKS[241], all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
+          f"exits={[r.code for r in edge]} refusals={sorted({r.line1 for r in edge if r.code})} "
+          f"landed={len(downs(pl, 'edge'))} press x={[c['x'] for c in downs(pl, 'edge')]}", "#181")
+
+    r = abx("click", ref(s.out, "button", "Past end") or "e0")
+    after = probe()
+    check(ALL_CHECKS[242], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
+          and after["x"]["wheels"] == pl["x"]["wheels"] and len(after["x"]["clicks"]) == len(pl["x"]["clicks"])
+          and after["x"].get("scrollNoWheel") == 0,
+          f"exit={r.code} line1={r.line1!r} wheels {pl['x']['wheels']} -> {after['x']['wheels']} mousedowns "
+          f"{len(pl['x']['clicks'])} -> {len(after['x']['clicks'])} scrollNoWheel={after['x'].get('scrollNoWheel')}",
+          "#181; D9")
+
+    esc = abx("click", ref(s.out, "button", "Escaped") or "e0")
+    fix = abx("click", ref(s.out, "button", "Fixed") or "e0")
+    badge = tries("link", "Badge link")
+    pl = probe()
+    check(ALL_CHECKS[243], esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
+          and len(downs(pl, "escaped")) == len(downs(pl, "fixed")) == 1 and len(downs(pl, "badge")) == 6,
+          f"exits escaped/fixed={esc.code}/{fix.code} badge={[r.code for r in badge]} "
+          f"refusals={sorted({r.line1 for r in [esc, fix, *badge] if r.code})} landed escaped/fixed/badge="
+          f"{len(downs(pl, 'escaped'))}/{len(downs(pl, 'fixed'))}/{len(downs(pl, 'badge'))} "
+          f"badge press x={[c['x'] for c in downs(pl, 'badge')]}", "#181")
+
+    r = abx("click", ref(s.out, "link", "Inline wrapped link") or "e0")
+    pl = probe()
+    check(ALL_CHECKS[244], r.code == 0 and len(downs(pl, "inlink")) == 1,
+          f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
+
+    dd = tries("link", "Dropdown item")
+    pl = probe()
+    check(ALL_CHECKS[245], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
+          f"exits={[r.code for r in dd]} refusals={sorted({r.line1 for r in dd if r.code})} "
+          f"landed={len(downs(pl, 'ddlink'))} press y={[c['y'] for c in downs(pl, 'ddlink')]}", "#181")
+
+    deep, fdeep, said, wheels = [], [], [], []
+    for _ in range(3):  # a fresh load each time: the shell's list and the card's frame start scrolled to the top
+        o = abx("open", BASE + "/clipped.html?tag=clipdeep")
+        for _ in range(10):  # the iframe loads after the page
+            s = abx("snapshot")
+            if o.code or s.code or fref(s.out, "button", "Frame deep"):
+                break
+            time.sleep(0.5)
+        deep.append(abx("click", ref(s.out, "link", "Deep row link") or "e0"))
+        fdeep.append(abx("click", fref(s.out, "button", "Frame deep") or "e0"))
+        said.append(re.search(r"Frame deep clicked trusted=(\w+) wheels=(\d+)", abx("text").out))
+        time.sleep(1.2)
+        wheels.append((page_line("clipped.html", "clipdeep") or {"x": {}})["x"].get("wheels") or 0)
+    landed = [r for r in deep if r.code == 0 and any(c["el"] == c["clicked"] == "deep" for c in clicks_in(r))]
+    check(ALL_CHECKS[246], len(landed) == 3 and all(wheels),
+          f"exits={[r.code for r in deep]} refusals={sorted({r.line1 for r in deep if r.code})} "
+          f"landed={len(landed)} wheels per load={wheels}", "#181")
+    check(ALL_CHECKS[247], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
+          f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
+          f"frame text={[m and m[0] for m in said]}", "#181")
+
+    o = abx("open", BASE + "/clipped.html?tag=clipzoom")
+    s = abx("snapshot")
+    sized = {el: tries("button", name, 3) for el, name in
+             [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
+    time.sleep(1.2)
+    pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
+    check(ALL_CHECKS[248], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
+          and all(len(downs(pl, el)) == 3 for el in sized),
+          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
+          f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
+          f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
+
+    o = abx("open", BASE + "/clipped.html?tag=clipmirror")
+    s = abx("snapshot")
+    mirrored = {el: tries("button", name, 3) for el, name in
+                [("mb1", "Mirror one"), ("mb2", "Mirror two"), ("mb3", "Mirror three")]}
+    time.sleep(1.2)
+    pl = wait_for(lambda: page_line("clipped.html", "clipmirror")) or {"x": {"clicks": []}}
+    check(ALL_CHECKS[249], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
+          and all(len(downs(pl, el)) == 3 for el in mirrored),
+          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in mirrored.items()} } "
+          f"refusals={sorted({r.line1 for rs in mirrored.values() for r in rs if r.code})} "
+          f"landed={ {el: len(downs(pl, el)) for el in mirrored} }", "#181")
 
 
 def check_roles():
@@ -1676,6 +3174,70 @@ def check_presentational_frame():
           "#278 click inside a role=presentation iframe")
 
 
+def check_role_frames():
+    """#301: roleframes.html's frames, whose owner elements Chrome gives an AX role other than Iframe: role=region,
+    role=application and role=none iframes (the last two cross-site), an <object> and an <embed>."""
+    other = f"http://localhost:{WEB_PORT}"
+    urls = {"region": BASE, "app": other, "none": other, "object": BASE, "embed": BASE}
+    urls = {k: f"{u}/frame.html?name={k}" for k, u in urls.items()}
+
+    def head(lines, k):
+        return next((ln for ln in lines if ln.startswith('- iframe "') and ln.endswith(f"-> {urls[k]}")), None)
+    o = abx("open", BASE + "/roleframes.html?tag=roleframes")
+    w = [abx("wait", "--text", f"{k} frame button", "--timeout", "5") for k in urls]
+    only = [abx(*a) for k in ("object", "embed") for a in (("open", f"{BASE}/roleframes.html?tag=roleonly&only={k}"),
+                                                           ("wait", "--text", f"{k} frame button", "--timeout", "5"))]
+    check(ALL_CHECKS[282], o.code == 0 and all(x.code == 0 for x in w + only),
+          f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
+          f"only-object/embed open, wait exits={[x.code for x in only]} outs={[x.out[:120] for x in w + only]}",
+          "#301 wait --text inside frames whose owner has another AX role")
+    abx("open", BASE + "/roleframes.html?tag=roleframes")
+    s = abx("snapshot")
+    for _ in range(10):  # the frames load after the page
+        if s.code != 0 or all(fref(s.out, "button", f"{k} frame button") for k in urls):
+            break
+        time.sleep(0.5)
+        s = abx("snapshot")
+    refs = {k: fref(s.out, "button", f"{k} frame button") for k in urls}
+    heads = {k: head(s.out.splitlines(), k) for k in urls}
+    check(ALL_CHECKS[283], s.code == 0 and all(refs.values()) and all(heads.values()),
+          f"exit={s.code} refs={refs} heads={heads} out={s.out[:1500]!r}",
+          "#301 snapshot inside frames whose owner has another AX role")
+    tx = abx("text")
+    sec = text_sections(tx.out)
+    inner = {k: sec.get(head(sec, k), "") for k in urls}
+    check(ALL_CHECKS[284], tx.code == 0 and all(f"{k} frame button" in v for k, v in inner.items())
+          and "frame button" not in sec.get("", ""),
+          f"exit={tx.code} sections={ {h[:80]: v[:80] for h, v in sec.items()} }",
+          "#301 text inside frames whose owner has another AX role")
+    c = [abx("click", refs[k] or "e0") for k in urls]
+    after = abx("text")
+    check(ALL_CHECKS[285], all(x.code == 0 for x in c) and all(f"{k} clicked trusted=true" in after.out for k in urls),
+          f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:900]!r}",
+          "#301 click inside frames whose owner has another AX role")
+
+
+def check_pdf_frames():
+    """#301: OWNERS_JS leaves out the viewer's <embed type="application/x-google-chrome-pdf">, so `snapshot` of a PDF
+    attaches to the viewer's frame and not to the PDF content frame that <embed> holds (#393 asks the owner to rule).
+    Snapshot output is the same either way; the agent's state records each frame snapshot attached to."""
+    pdf = BASE + "/doc.pdf"
+
+    def frame_urls():
+        return {t["id"]: t["url"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                                  timeout=5).read()) if t["type"] == "iframe"}
+    o = abx("open", pdf)
+    content = wait_for(lambda: pdf in frame_urls().values())
+    s = abx("snapshot")
+    urls = frame_urls()
+    recorded = [urls.get(f["frame"], f["frame"]) for f in
+                json.loads((HOME / "agents" / f"{AGENT}.json").read_text())["snapshot"].get("frames", [])]
+    check(ALL_CHECKS[286], o.code == 0 and s.code == 0 and content and len(recorded) == 1
+          and recorded[0].startswith("chrome-extension://"),
+          f"open exit={o.code} snapshot exit={s.code} PDF content frame made={content} recorded={recorded} "
+          f"out={s.out[:300]!r}", "#301 PDF: snapshot attaches to the viewer's frame only (#393)")
+
+
 def check_shadow_text():
     """#167: shadow.html renders its results into an open shadow root 1.5 s after loading, with a nested component."""
     o = abx("open", BASE + "/shadow.html?tag=shadow")
@@ -1687,6 +3249,18 @@ def check_shadow_text():
     check(ALL_CHECKS[121], tx.code == 0 and "Tee times" in tx.out and "3 tee times found" in tx.out
           and "Nested note ready" in tx.out and "darkgreen" not in tx.out and "Searching" not in tx.out,
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
+
+
+def check_wait_spaces():
+    """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
+    `snapshot` prints as one space."""
+    o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+    names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+    w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+          and all(x.code == 0 and x.secs < 1 for x in w),
+          f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+          f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
 
 
 def check_mac_keys():
@@ -1802,6 +3376,60 @@ def check_editors():
                                and r["after"] == [("has text hello", r["before"][0][1]), ("hello", r["before"][1][1]),
                                                   ("hello", r["before"][2][1])] for r in runs),
           f"runs={[(r['exits'], r['said'], r['after']) for r in runs]}", "abx type into an editor; #286")
+
+
+def check_chip_editors():
+    """#228: chip.html's editors hold a mention chip, a contenteditable=false span. A click on the chip puts the caret
+    inside it, where the keys insert nothing; main's `type` sent them there and printed `ok`
+    (evidence/issues/228-chip-type-drop/r1-coder/repro/). Reply's chip spans the band a click lands in, Note's comes
+    first so the click lands on its text, and Chip (the #170 r2 verifier's field) lets the click land on either; the
+    two Shadow fields repeat Reply and Note in an open shadow root. Three fresh loads, then six for Chip."""
+    refused = "error: nothing typed (focus is on a part of the field that takes no text)"
+    texts = {"Reply": " thanks", "Shadow reply": " thanks", "Note": " tomorrow", "Shadow note": " tomorrow"}
+
+    def value(out, name):
+        m = re.search(rf'^\s*- textbox "{name}"(?: = "(.*?)")?(?: \([a-z, ]+\))? \[', out, re.M)
+        return m and " ".join((m[1] or "").split())
+
+    def typed(r):
+        return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
+
+    runs = []
+    for i in range(3):
+        o = abx("open", f"{BASE}/chip.html?tag=chip{i}")
+        s = abx("snapshot")
+        ts = {name: abx("type", ref(s.out, "textbox", name) or "e0", text) for name, text in texts.items()}
+        ts["Keys"] = abx("type", ref(s.out, "textbox", "Keys") or "e0", " thanks")
+        a = abx("snapshot")
+        time.sleep(1.2)
+        runs.append({"exits": [o.code, s.code, a.code], **{name: (t.code, t.line1, typed(t), value(a.out, name))
+                                                            for name, t in ts.items()}})
+    check(ALL_CHECKS[266], all(r["exits"] == [0] * 3 and r["Note"][2] == " tomorrow"
+                               and all(r[name] == (1, refused, " thanks", "Hi @Robert Johnson-Smith")
+                                       for name in ("Reply", "Shadow reply")) for r in runs),
+          f"runs (exits open/snapshot/snapshot; per field: exit, line1, keys the page saw, value after)="
+          f"{[(r['exits'], r['Reply'], r['Shadow reply'], r['Note'][2]) for r in runs]}",
+          "abx type: caret in a chip; #228")
+    check(ALL_CHECKS[267], all(r["exits"] == [0] * 3 and all(r[name][0] == 0 and r[name][3]
+                                                              == "@Bob see you at the golf course tomorrow"
+                                                              for name in ("Note", "Shadow note")) for r in runs),
+          f"runs={[(r['exits'], r['Note'], r['Shadow note']) for r in runs]}", "abx type: caret in a chip; #228")
+    check(ALL_CHECKS[269], all(r["exits"] == [0] * 3
+                               and r["Keys"] == (0, "ok", " thanks", "Hi @Robert Johnson-Smith thanks") for r in runs),
+          f"runs={[(r['exits'], r['Keys']) for r in runs]}", "abx type: caret in a chip; #228")
+    chip = []
+    for i in range(6):
+        o = abx("open", f"{BASE}/chip.html?tag=chipfield{i}")
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "textbox", "Chip") or "e0", " yo")
+        a = abx("snapshot")
+        time.sleep(1.2)
+        chip.append(([o.code, s.code, a.code], t.code, t.line1, typed(t), value(a.out, "Chip")))
+    check(ALL_CHECKS[268], all(ex == [0] * 3 and (row in ([0, "ok", " yo", "Hi there @Bob yo"],
+                                                         [1, refused, " yo", "Hi there @Bob"]))
+                               for ex, *row in chip),
+          f"runs (exits open/snapshot/snapshot, type exit, line1, keys the page saw, value after)={chip}",
+          "abx type: caret in a chip; #228")
 
 
 def check_wheel_point():
@@ -2132,11 +3760,16 @@ def check_focus(launch_end):
               "DESIGN v2.2 focus restore")
 
 
+def run_only(names):
+    for name in names:
+        t0 = time.time()
+        globals()[name]()
+        record("INFO", name, f"took {time.time() - t0:.1f} s", "")
+    return exit_code(RESULTS)
+
+
 def run_checks():
     U = BASE + "/index.html?tag=it"
-    pre_pid, pre_bid = chrome.frontmost()
-    PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
-    print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
 
     # 1 launch -------------------------------------------------------------------------------------------------
     r = abx("open", U)
@@ -2256,6 +3889,23 @@ def run_checks():
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
           f"keys={[(k['key'], k['code'], k['kc']) for k in ks][-len(na):]} input data={data[-len(na):]} "
           f"types={sorted({(e['ty'], e['it'], e['tr']) for e in iev})}", "Issue #10: non-ASCII typing")
+
+    # issue #279: U+1FAE9 (Unicode 16) and U+20C1 (Unicode 17) are unknown to the Python running abx, still text
+    new = "so tired \U0001fae9 ⃁"
+    r = abx("type", tb, new, "--clear")
+    pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == new else None)(page_line("index.html", "it")))
+    ks = [k for k in keys_in(r) if k["el"] == "typebox" and k["ty"] == "d"][-len(new):]
+    iev = [e for l in latest_per_page() for e in in_window(l["x"].get("inputEv", []), r)
+           if e["el"] == "typebox" and e["ty"] == "input" and e["it"] != "deleteContentBackward"][-len(new):]
+    check("type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key "
+          "(#279)",
+          r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
+          and [(k["code"], k["kc"]) for k in ks if k["key"] in ("\U0001fae9", "⃁")] == [("", 0), ("", 0)]
+          and [e["data"] for e in iev] == list(new) and all(e["tr"] and e["it"] == "insertText" for e in iev),
+          f"exit={r.code} line1={r.line1!r} err={r.err.strip()[-160:]!r} "
+          f"value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
+          f"keys={[(k['key'], k['code'], k['kc']) for k in ks]} input={[(e['data'], e['it'], e['tr']) for e in iev]}",
+          "Issue #279: characters newer than Python's Unicode tables")
 
     r = abx("press", "Enter")
     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
@@ -2424,8 +4074,8 @@ def run_checks():
 
     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
     r = abx("back")
-    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
-                                                                         timeout=5).read()) if t.get("type") == "page"]
+    left = [t.get("url", "") for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                             timeout=5).read()) if t.get("type") == "page"]
     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
     check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
           and not any("page2.html" in u for u in left),
@@ -2547,10 +4197,10 @@ def run_checks():
         note = next((i for i, ln in enumerate(dl) if "rest of the page is behind" in ln), -1)
         drawer = next((i for i, ln in enumerate(dl) if '"Menu drawer"' in ln), -1)
         books = sum('button "Book row' in ln for ln in dl)
-        check(ALL_CHECKS[70] + f" --max {cap}",
+        check(ALL_CHECKS[70],
               o.code == 0 and d.code == 0 and len(dl) > 2 and '- dialog "Sign up for offers"' in dl[2]
               and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+              f"--max {cap} open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
               f"drawer at={drawer} book rows={books} last={dl[-1] if dl else None!r}", "issue #3, #40")
 
     o = abx("open", BASE + "/headlessmodal.html?tag=headlessmodal")
@@ -2618,7 +4268,7 @@ def run_checks():
 
     # 10b probe controls (A11, B3) ----------------------------------------------------------------------------------------
     check_probe_controls()
-    # 10c per-window caps (#12), before the challenge doubles the gaps ---------------------------------------------------
+    # 10c per-window caps (#12) ---------------------------------------------------------------------------------------
     check_caps()
     # 10d hover menus (#7) --------------------------------------------------------------------------------------------
     o = abx("open", BASE + "/hover.html?tag=hover")
@@ -2738,6 +4388,8 @@ def run_checks():
     check_scroll_focused_field()
     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
     check_scroll_after_click()
+    # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
+    check_clipped()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
@@ -2752,18 +4404,55 @@ def run_checks():
           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
           "Challenge: bump multiplier, screenshot to the run dir")
 
+    # 11a pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
+    # Chrome resolves *.localhost to loopback, but abx skips pacing only for exactly localhost/127.0.0.1, so this site is
+    # paced for real. ABX_PACE is unset here. After the challenge the multiplier is 2 (gaps ~10 s after open, ~5 s after
+    # an act), so back-to-back commands wait despite uv start-up between them.
+    paced = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+    pc = [abx("open", f"http://pace.localhost:{WEB_PORT}/index.html?tag=pace", env=paced),
+          abx("press", "Tab", env=paced), abx("press", "Tab", env=paced)]
+    prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
+                   if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
+    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
+          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
+    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
+    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
+    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
+    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
+    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+          and page_gap is not None and page_gap >= pace.FLOOR_S,
+          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
     check_429()
     # 11c iframes (#9) ------------------------------------------------------------------------------------------------
     check_frames()
     check_presentational_frame()
+    check_role_frames()
+    check_pdf_frames()
     check_shadow_text()
+    check_wait_spaces()
     check_mac_keys()
     check_type_appends()
     check_editors()
+    check_chip_editors()
     check_date_field()
+    check_hidden_date_field()
     check_type_settle()
     check_range_thumb()
+    check_settings()
+    check_shortcuts()
+    check_calendar()
+    check_wizard()
+    check_shop()
+    check_autocomplete()
+    check_slider()
+    check_drag()
+    check_drop_target()
+    check_spinner()
+    check_table_sort()
+    check_grid_rows()
+    check_wait_state()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 
@@ -2802,6 +4491,15 @@ def run_checks():
     check_download()
     # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
     check_prerender()
+    # 12j2 three deals compared in new tabs and a five-deep tab chain unwound with back (#361): own agent and ABX_HOME
+    check_tabs_journey()
+    # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+    check_slow_page()
+    check_leave_loading()
+    # 12k2 a new tab whose site has not sent its page is still loading, not about:blank (#336): own agent and ABX_HOME
+    check_new_tab_loading()
+    # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
+    check_self_close()
 
     # 13 probe-wide --------------------------------------------------------------------------------------------------------
     time.sleep(1.5)
@@ -2867,6 +4565,7 @@ def run_checks():
               if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
         check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
               gating=False)
+    fail_unreported()
     return exit_code(RESULTS)
 
 

@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DAY = 24 * 3600
+FLOOR_S = 1.0  # no gap is shorter (before the challenge multiplier); ACCEPTANCE check 11 grades against it
 # HTTP 429/503 (TELLS D12). Retry-After is not readable without the Network domain, so back off conservatively:
 # BACKOFF_S x 2^(n-1) for the n-th consecutive one on a domain, at most BACKOFF_MAX_S, +0-20 % jitter.
 BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
@@ -45,7 +46,7 @@ def window_s(key):
 
 
 def sample_gap(kind, multiplier, rng):
-    return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4) * multiplier
+    return max(FLOOR_S, rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4)) * multiplier
 
 
 class Pacer:
@@ -135,20 +136,26 @@ class Pacer:
                     self._record(st, d, now)  # the act loaded a page there too
         return gap
 
-    def response(self, domain, status, landed_domain=None):
-        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
-        differ after a redirect). 429/503: hold both (never shortening a later slot) and return the longest wait;
-        anything else ends their backoff streaks and returns 0."""
+    def response(self, domain, status, landed_domain=None, kind="act", start_status=0):
+        """A new document came with HTTP `status` after an act of `kind` paced on `domain` that started on a page with
+        HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect or a cross-site
+        click). 429/503: hold both (never shortening a later slot) and return the longest wait. Anything else returns 0
+        and ends the backoff streak of `landed_domain or domain`, and of `domain` too unless an act other than `open`
+        started on a page with no normal answer (`start_status` 0, 429 or 503), such as a click on `domain`'s own 429
+        page, which asked `domain` nothing (#175). An `open` asked `domain`, and a link on a page it answered may lead
+        through its redirect, as a 429 hold of it assumes (#175 V1, V2)."""
         domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
         if not domains:
             return 0
         wait = 0
         with self._state() as st:
             streak = st.setdefault("backoff", {})
+            if status not in BACKOFF_STATUS:
+                streak.pop(landed_domain or domain, None)
+                if kind == "open" or start_status not in (0, *BACKOFF_STATUS):
+                    streak.pop(domain, None)
+                return 0
             for d in domains:
-                if status not in BACKOFF_STATUS:
-                    streak.pop(d, None)
-                    continue
                 streak[d] = n = streak.get(d, 0) + 1
                 w = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)
                 st["next"][d] = max(float(st["next"].get(d, 0.0)), self.clock() + w)

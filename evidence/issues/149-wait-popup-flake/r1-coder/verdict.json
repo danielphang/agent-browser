@@ -1,0 +1,86 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py, scripts/slim.py (usage)",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 149 --comments; titles and state of #33, #130, #140, #340",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "stealth-check/t_abx.py (header, Preferences, check, abx, ref, main, check_wait_popup, check_leave_guard, run order), stealth-check/www/waitpopup.html, stealth-check/server.py",
+    "abx/abx/cli.py (Run.main, close, attach, adopt_new_tab), abx/abx/chrome.py (pick_new_tab, launch flags)",
+    "evidence/issues/334-back-while-loading/r1-verifier/flake34/run_check.py, evidence/issues/348-wait-gone-url/r1-coder/repeat-34/one_check.py, evidence/issues/348-wait-gone-url (verdict and REPORT format)",
+    "DECISIONS.md (#290 entry and recent entries)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at b54ccb36: 1209 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at b54ccb36, ports 9343/8781, screen locked: 308 PASS, 0 FAIL, 23 not exercised (lock-forced), exit 0; the #34 check passed with `page's tab opened=True`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, red: on the tests commit 336af9ae (tab at 6 s, no popup exception) check_wait_popup failed in 3 of 3 runs, each with `page's tab opened=False`",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "issue proof, green: check_wait_popup passed in 10 of 10 runs, screen locked; run on 336af9ae with the fix's t_abx.py change uncommitted, which was then committed unedited as b54ccb36",
+      "result": "pass",
+      "evidence": "green.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, check_wait_popup alternating: origin/main 53cfd545 passed 7 of 8 (its failing run has no ?popup=1 request, main-fail-headers.txt), the branch at b54ccb36 passed 8 of 8",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, cause: at 53cfd545 with the popup exception added before launch, a window.open 6 s after the click (activation false) opened in 3 of 3 runs and the #34 sequence passed",
+      "result": "pass",
+      "evidence": "exp-6000-allow.txt"
+    },
+    {
+      "name": "issue proof, cause: at 53cfd545 without the exception, the same window.open was blocked (`opened: False`) in 3 of 3 runs and the #34 sequence failed",
+      "result": "pass",
+      "evidence": "exp-6000-block.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 336af9ae -- abx/tests stealth-check/t_abx.py` changes the Preferences line (fix commit b54ccb36), and the tests commit changed 4 docstring lines of check_wait_popup; neither is ruled in DECISIONS.md yet (finding C149-1)",
+      "result": "fail",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow before every run); 23 NOT-EXERCISED lines in integration.txt; the diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C149-1",
+      "severity": "blocking",
+      "lens": "test-change rule",
+      "location": "stealth-check/t_abx.py:79-81 (Preferences), stealth-check/t_abx.py:951-954 (check_wait_popup docstring)",
+      "claim": "Changed test lines awaiting the verifier's ruling (Severity e). The fix commit changes the Preferences dict line to add `profile.content_settings.exceptions.popups` for BASE; the tests commit changed 4 docstring lines (4 s became 6 s, and the activation and popup-exception reason). The check's condition is unchanged; the tests commit added 2 lines (`opened`) and 1 detail line.",
+      "evidence": "tests-diff.txt",
+      "reproduced": true,
+      "fix": "The r1 verifier rules both changes in DECISIONS.md."
+    },
+    {
+      "id": "C149-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "stealth-check/t_abx.py:955 (check_wait_popup docstring)",
+      "claim": "The docstring says Chrome opens this tab as a popup window. In 4 solo runs on main 53cfd545 (3 passed) and 1 on the branch, Browser.getWindowForTarget gave the page and its tab the same windowId. The sentence predates this change, and main and the branch behave the same.",
+      "evidence": "windows.txt",
+      "reproduced": true,
+      "fix": "Reword the sentence after a run on an unlocked screen shows where the tab opens there."
+    }
+  ],
+  "summary": "Root cause measured: with the screen locked the page is hidden after `click` returns, its 4 s popup timer fires on a one-second tick (4561-4853 ms after the click), and Chrome's user activation from the click ends between 4853 and 5485 ms, so a later tick gets the tab blocked and no tab opens. Fix: the throwaway profile allows popups on BASE, and waitpopup.html opens its tab at 6 s, after the activation, so the tab opens in every run and a lost exception fails the check in every run. The detail line says whether the page's tab opened. Red 3/3 on the tests commit, green 10/10 plus 8/8 alternating with main (main 7/8), full integration 308 PASS 0 FAIL. One blocking item: the changed t_abx.py lines need the verifier's ruling."
+}

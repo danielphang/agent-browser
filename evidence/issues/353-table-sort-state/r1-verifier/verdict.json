@@ -1,0 +1,88 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 353 (no comments)",
+    "git diff origin/main..HEAD: abx/abx/page.py, abx/abx/cli.py, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md",
+    "tests commit 06a01e26: abx/tests/test_snapshot.py (#353 tests), stealth-check/t_abx.py (check_table_sort)",
+    "stealth-check/www/table.html",
+    "evidence/issues/353-table-sort-state/INTENT.md, REPORT.md, r1-coder/verdict.json, calls.py, calls-branch.txt, tests-diff.txt, screen-state.txt, flake34/run_check.py"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 93f3d246: 1107 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 93f3d246, lane A ports 9344/8783, screen locked: 292 PASS, 0 FAIL, 23 not exercised (all 23 lock-forced), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when 1), integration check 294: on 3 of 3 fresh loads of table.html no line says sorted before a click; after one click only `button \"Points\"` says `sorted ascending`; after the second only it says `sorted descending`; 8 of 8 commands exit 0 per load",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, integration check 295: on each load the Points values `text` prints rise after the first click and fall after the second, so the page sorted as the snapshot says",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (Done-when 3), CDP calls of one snapshot, rerun of the coder's calls.py: table.html makes 9 calls on main 260204a3 code (4 isolated-world) and 12 on the branch (5 isolated-world, 1 DOM.describeNode), one extra isolated-world call; slider.html (no header) makes 9 on both; main prints no sort state, the branch prints sorted ascending/descending on the Points button and on a shadow-root header",
+      "result": "pass",
+      "evidence": "calls-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on ordinary pages, a fresh throwaway Chrome per case (abx open + snapshot via the CLI): table.html, clobber-parent2.html and clobber-host.html print the same lines on main and on the branch and the page answers afterwards on both; big.html (two sorted tables 16 000 elements apart) prints the same apart from `(sorted ascending)` on Rank, 5 snapshots each: main 1.83-1.94 s, branch 1.97-2.05 s. The clobber-parent.html cases in the same file are finding V353-1's reproduction, not this check",
+      "result": "pass",
+      "evidence": "repro/clobber.txt"
+    },
+    {
+      "name": "tests-untouched: no commit after the tests commit 06a01e26 touches abx/tests or stealth-check/t_abx.py, no merge commits; the tests commit and the branch as a whole only add test lines (8426+163+39 added, 0 removed), so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); t_abx.py reported 23 checks NOT-EXERCISED, every one naming the locked screen. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V353-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py SORTED_JS (`up` = n.parentNode || n.host, used by `holds` and the reduce); abx/abx/cli.py cmd_snapshot",
+      "claim": "SORTED_JS climbs the tree with `n.parentNode`, a property a page can shadow: a <form> exposes its controls by name and overrides built-ins, so inside `<form><input name=parentNode>...</form>` `form.parentNode` is the input and `input.parentNode` is the form again. When the form holds a table whose headers set aria-sort (any two, `none` included), `holds` never ends: the isolated-world script loops on the page's main thread for good. Measured 3 of 3 on clobber-parent.html (table.html wrapped in such a form): the branch's `abx snapshot` exits 3 after 16.15 s with `error: page not responding (JS dialog open, or page hung)`, and the page's main world still does not answer 60 s later, so the user's tab stays frozen after abx exits. Main 260204a3 snapshots the same page in 0.13 s, exit 0, and the page answers at once. Severity (a): main does better than the branch on the same reproduction. The frozen page is also page-visible (its timers and input stop), and abx blames the page for a hang it caused.",
+      "evidence": "repro/clobber-parent-x3.txt (3 of 3 main vs branch, liveness at +5 s and +60 s); repro/clobber.txt (first run); repro/clobber-parent.html; repro/run.py",
+      "reproduced": true,
+      "fix": "Never read tree links through page-shadowable properties: take the getters once from the prototypes (`const parentOf = Object.getOwnPropertyDescriptor(Node.prototype, 'parentNode').get, hostOf = Object.getOwnPropertyDescriptor(ShadowRoot.prototype, 'host').get` and `up = n => parentOf.call(n) || (n instanceof ShadowRoot ? hostOf.call(n) : null)`), or drop the climb entirely (for example by describing the document). Add a test that fails on the current code: a t_abx.py or unit case with a sorted table inside `<form><input name=parentNode>`. While there, have Tab.sorts return {} when Runtime.evaluate reports exceptionDetails instead of describing the thrown object."
+    },
+    {
+      "id": "V353-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.sorts",
+      "claim": "Tab.sorts does not check `exceptionDetails`: if SORTED_JS throws, `result` is the Error object, which has an objectId, so DOM.describeNode of it raises a CDPError and the whole snapshot fails instead of printing without sort states. No page that makes the script throw was found (clobber-parent2.html, with two inputs named parentNode, completes normally).",
+      "evidence": "repro/clobber.txt (clobber-parent2.html: branch exit 0)",
+      "reproduced": false,
+      "fix": "`if 'exceptionDetails' in r or 'objectId' not in r['result']: return {}`."
+    },
+    {
+      "id": "V353-3",
+      "severity": "nit",
+      "lens": "performance",
+      "location": "abx/abx/page.py SORTED_JS, Tab.sorts",
+      "claim": "Measured cost of coder nit C353-2: on big.html (two sorted tables 16 000 elements apart, nearest common ancestor <body>), 5 snapshots each, main took 1.83-1.94 s and the branch 1.97-2.05 s, about 0.1 s more, comparable to main's own 0.11 s spread. The AX tree read dominates both. Not worth a change on its own.",
+      "evidence": "repro/big.txt"
+    }
+  ],
+  "summary": "fail. The Done-when holds on the fixture: unit suite 1107 passed; integration 292 PASS / 0 FAIL / 23 lock-forced not exercised, with checks 294 and 295 passing on 3 of 3 fresh loads; one extra isolated-world call per snapshot of table.html (9 calls on main, 12 on the branch), none on a page with no header; SKILL.md and DESIGN-abx.md list the state; the tests diff only adds lines. Blocking V353-1: SORTED_JS walks parentNode, which a <form> lets the page shadow with a control named parentNode. A sorted table inside such a form sends the isolated-world script into an endless loop: `abx snapshot` fails after 16 s with `page not responding` and the tab stays frozen (3 of 3; main snapshots the same page in 0.13 s). A page-level `<img name=host>` did not trigger it (clobber-host.html passes). Nits: Tab.sorts ignores exceptionDetails (not reproduced); +0.1 s per snapshot on a 16 000-element page. No flake to log on #340 (0 FAIL). No test line removed or changed, so no DECISIONS.md ruling."
+}

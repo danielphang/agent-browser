@@ -1,0 +1,39 @@
+# rf2 coder: tests-untouched diff at ad5511fa against the tests commit cbad2941
+$ git log --merges --oneline cbad2941..HEAD
+(no merge commits)
+$ git diff --numstat cbad2941 HEAD -- abx/tests stealth-check/t_abx.py
+63	0	abx/tests/test_frames.py
+$ git diff cbad2941 HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   # lines from the tests commit removed or changed
+(none)
+$ git log -p --first-parent --no-merges 08f47c56..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave's own commits
+commit ad5511fa9ea20783850112cb8b6f18a7018d865e
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 21 02:42:35 2026 -0800
+
+    test(frames): pin the <object> contentWindow clause with an untyped image <object> (#301 rf2)
+    
+    The image <object> stub had type "image/png", so the image-type clause alone
+    kept it out, and no test failed when FRAMES_SEEN_JS counted an <object>
+    whatever its contentWindow (R2-1). Chrome gives an <object data=_logo.png>
+    with no type attribute the type "" and a null contentWindow
+    (r2-verifier/contentwindow.txt), so the stub now carries "". That mutation
+    now fails 2 of the 9 rf1 tests, every other clause is still pinned, and the
+    branch passes 9 of 9 (rf2-coder/mutations.txt). This changes one test line
+    added after the tests commit; the r3 verifier rules it.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index d28b5cf7..5862cc47 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -693,7 +693,7 @@ def test_an_iframe_page_script_cannot_reach_is_still_listed(tmp_path):
+ # elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt). An SVG is a frame: getSVGDocument() returns
+ # its document when page script may read it (same origin), else null, and `type` is what the page wrote
+ # (rf1-coder/svg-probe.txt).
+-IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
++IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
+ EMBED = {"localName": "embed", "type": ""}
+ FRAME_OBJECT = {"localName": "object", "type": "text/html", "contentWindow": {}, "contentDocument": {}}
+ HIDDEN_IFRAME = {"localName": "iframe", "contentWindow": {}, "contentDocument": {}, "shown": False}

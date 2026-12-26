@@ -5,6 +5,7 @@ two #106 leave-guard clicks) is reported as INFO and gated on the front coming b
 harness gives the front back by PID when the app recorded before launch is the operator's Chrome, which shares the test
 Chrome's bundle id."""
 import importlib.util
+import socket
 import subprocess
 import sys
 import time
@@ -128,3 +129,27 @@ def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monke
     assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
     [restored_at] = t.HARNESS_RESTORES
     assert before <= restored_at <= time.time()
+
+
+def test_test_chrome_pid_is_the_browser_process_among_its_helpers(t, tmp_path):
+    """#271: Chrome's helpers run with the browser's --user-data-dir. With a renderer on a lower pid than the browser,
+    the harness took the renderer for the test Chrome: "launch: exact Chrome flags" read the renderer's argv, and the
+    focus monitor sampled its pid. Stand-in processes carry a real run's browser and renderer command lines, and the
+    profile holds the SingletonLock Chrome writes."""
+    def start(binary, *flags):
+        exe = tmp_path / binary
+        exe.parent.mkdir(parents=True)
+        exe.write_text("import time\ntime.sleep(60)\n")
+        return subprocess.Popen([sys.executable, str(exe), *flags])
+
+    profile = f"--user-data-dir={t.PROFILE}"
+    renderer = start("Google Chrome Helper (Renderer).app/Contents/MacOS/Google Chrome Helper (Renderer)",
+                     "--type=renderer", profile)
+    browser = start("Google Chrome.app/Contents/MacOS/Google Chrome", profile, f"--remote-debugging-port={t.CDP_PORT}")
+    (t.PROFILE / "SingletonLock").symlink_to(f"{socket.gethostname()}-{browser.pid}")
+    try:
+        assert t.chrome_main_pid() == browser.pid, f"renderer={renderer.pid}"
+    finally:
+        for p in (renderer, browser):
+            p.kill()
+            p.wait()

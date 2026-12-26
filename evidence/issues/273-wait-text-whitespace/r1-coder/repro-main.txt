@@ -1,0 +1,22 @@
+[excerpt: 20 of 112 lines; full file: issues/273-wait-text-whitespace/r1-coder/repro-main.txt in the raw evidence folder, or that name plus .6e04837c3ac8 (see slim.py); sha256 6e04837c3ac8f667092a6ddb4cca4883305a74ecbf7fa62967d5971172807686]
+$ uv run --project abx python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/repro.py <worktree> <scratch>  # code = main ce6ca774 (worktree before any change), page = stealth-check/www/spaces.html
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-273/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-273/abx
+[… 92 lines cut …]
+$ abx 'wait' '--text' '7:05 AM\t$45' '--timeout' '3'
+[exit 0] [0.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8781/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Price: $46' '--timeout' '2'
+[exit 1] [2.34s]
+--- stdout
+error: timeout: text 'Price: $46' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/run-20261207-201622/home/runs/2026-12-07/201646-wait.png
+--- stderr
+
+[exit 0]

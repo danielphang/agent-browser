@@ -1,0 +1,20 @@
+$ uv run --project abx python - (load stealth-check/t_abx.py, print ALL_CHECKS labels 258-265, count, duplicates, and the check() index lines)
+labels: 266
+duplicates: []
+258 type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), `type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the page sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)
+259 new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: <that url>` and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)
+260 new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, `wait --text` for its text exits 0 with its url= line (#336)
+261 shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between them read 60, 30, 20, 20, 16, 12, 12 and 12 results, and the last click prints url= on shop/product.html?id=37, 2 of 2 fresh loads (#359)
+262 shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and a `click` on Add to cart then send one GET for it with product=37 and size=10 (#359)
+263 shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the start URL; each row whose url differs from the row before it is a click, press or select (#359)
+264 shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the probe-wide checks cover them (#359)
+265 back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)
+t_abx.py:1466: check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
+t_abx.py:1519: check(ALL_CHECKS[259], o.code == 0 and c.code == 0 and c.line1 == "ok" and f"new tab: {sit
+t_abx.py:1525: check(ALL_CHECKS[260], n.code == 1 and n.line1.startswith("error: the page is still loadin
+t_abx.py:1817: check(ALL_CHECKS[258], o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01
+t_abx.py:2167: check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
+t_abx.py:2174: check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+t_abx.py:2185: check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == 
+t_abx.py:2195: check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] ==
+exit=0

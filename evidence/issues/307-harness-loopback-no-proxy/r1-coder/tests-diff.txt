@@ -1,0 +1,22 @@
+[excerpt: 20 of 239 lines; full file: issues/307-harness-loopback-no-proxy/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .4f77137f11fa (see slim.py); sha256 4f77137f11fa9784731a0840825af0bc23f85f58e90fcc3d382ceb25c848c36c]
+$ git diff 2b79b0a9 -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 9069ad81..78f4bb98 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+[… 219 lines cut …]
+ 
+ 
+ def check_roles():
+@@ -2617,8 +2619,8 @@ def run_checks():
+ 
+     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+     r = abx("back")
+-    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+-                                                                         timeout=5).read()) if t.get("type") == "page"]
++    left = [t.get("url", "") for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
++                                                             timeout=5).read()) if t.get("type") == "page"]
+     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+     check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
+           and not any("page2.html" in u for u in left),
+exit=0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 81 lines; full file: issues/175-landed-domain-reset/rf2-coder/test-diff.txt in the raw evidence folder, or that name plus .9dc85f71702c (see slim.py); sha256 9dc85f71702ce0db5482ac8c96eea1440d2a3d1e099fd81f59159a88208d4e6f]
+$ git log --merges --oneline 093d37a..HEAD   # merge commits on the branch since the tests commit
+(end)
+
+$ git diff --stat d818c39 HEAD -- abx/tests stealth-check/t_abx.py   # this wave
+ abx/tests/CONTRACT.md    |  2 +-
+[… 61 lines cut …]
+     """#175 V1 (r1-verifier/redirect-main.txt vs redirect-branch.txt): `open http://twitter.test/` redirects to x.test,
+-    which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
+-    page that lands on x.test got no answer from twitter.test, so its streak goes on."""
++    which answers 200; twitter.test answered too, with the redirect, so its streak ends, even when the open left
++    twitter.test's own 429 page. V2 (r2-verifier/newtab-main.txt vs newtab-branch.txt): a click on twitter.test's
++    normal page that lands on x.test may have gone through twitter.test, as a 429 there would have assumed, so its
++    streak ends too. A `back` or click from twitter.test's own 429 page got no answer from it, so its streak goes on."""
+     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+     (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1, "x.test": 1}}))
+-    cdp = ActCDP("http://twitter.test/")
++    cdp = ActCDP("http://twitter.test/", (1.0, start))
+     run = run_in(tmp_path, ["snapshot"], cdp)
+     run.state = {}
+ 

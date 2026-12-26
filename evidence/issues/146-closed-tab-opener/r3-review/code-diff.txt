@@ -1,0 +1,22 @@
+[excerpt: 20 of 355 lines; full file: issues/146-closed-tab-opener/r3-review/code-diff.txt in the raw evidence folder, or that name plus .d5d5bcc442e3 (see slim.py); sha256 d5d5bcc442e394dd998199633aeeb98067ef9ec26bcf3f420aad57b212f60334]
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index a549cfca..eb1e85c8 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -92,8 +92,27 @@ dir adds a `warning:` line (`Run.check_profile`).
+[… 335 lines cut …]
+@@ -312,7 +316,13 @@ answered (about 30 s of `dialog:` lines, then exit 3 with the last dialog still
+ 
+ Errors you will see: `error: stale ref, run snapshot` (a new page loaded since your snapshot — take a new one),
+ `error: no previous page in this tab` (the agent's own window, or a tab whose opener is gone; `back` never closes
+-these), `error: navigation failed: net::ERR_…`,
++these), `error: navigation failed: net::ERR_…`, `error: this tab closed and no tab that opened it is open; …`
++(your next command starts in a new, blank agent window), `error: the tab closed before <command> finished: …` with
++`closed tab: <url>` (the tab closed while abx was still typing, moving the pointer or clicking — you are in the tab that
++opened it; part of the action may not have happened: snapshot and check before going on), `error: this tab closed; …`
++(it closed while abx was reading it, e.g. during `wait` or `snapshot`, or after an act sent its action: the action may
++have happened, so snapshot to check before you repeat it; your next command starts with `closed tab: <url>` in the tab
++that opened it),
+ `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again` (a heavy page can crash the tab;
+ `abx open` the URL from your last `url=` line, then snapshot. In a crashed tab each command takes about 15 s.),
+ `error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment` (a slow site: an

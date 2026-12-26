@@ -1,0 +1,18 @@
+$ cd <export of 4914be1e (tests commit of this wave: cmd_wait still collapses the wanted string in Python)>/abx && uv run pytest -q tests/test_wait_text.py
+
+tests/test_wait_text.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Gift\ufeffcard]
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Unit\x1fsep]
+2 failed, 12 passed in 6.86s
+[exit 1]
+
+$ cd <export of main ce6ca774 + test_wait_text.py from 4914be1e>/abx && uv run pytest -q tests/test_wait_text.py -k u_feff   # main finds both
+..                                                                       [100%]
+2 passed, 12 deselected in 0.12s
+[exit 0]
+
+$ cd abx && uv run pytest -q tests/test_wait_text.py   # branch head 319efa6a (fix)
+..............                                                           [100%]
+14 passed in 4.35s
+[exit 0]

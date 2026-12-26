@@ -1,0 +1,22 @@
+[excerpt: 20 of 260 lines; full file: issues/360-press-chords/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .7ff27ea348ea (see slim.py); sha256 7ff27ea348ea3d69b385af48b9c3671666db232255a1c7fc2eb81131033d8523]
+$ git diff --stat d5b01e16 43bb79e9
+ DECISIONS.md                     | 28 +++++++++++++
+ DESIGN-abx.md                    | 21 ++++++----
+ TELLS.md                         |  2 +-
+ abx/abx/human.py                 | 46 ++++++++++++++++-----
+[… 240 lines cut …]
++  if (e.metaKey && e.key === 'k') { $('palette').hidden = false; $('command').focus(); }
++  else if (e.target === $('editor') && e.metaKey && (e.key === 'b' || e.key === 'i'))
++    document.execCommand(e.key === 'b' ? 'bold' : 'italic');
++  else if (typing || !plain) return;
++  else if (e.key === '/') $('search').focus();
++  else if (e.key === '?') $('help').hidden = false;
++  else if (e.key === 'Delete') $('rows').querySelector('[aria-selected=true]')?.remove();
++  else return;
++  e.preventDefault();
++});
++for (const t of ['focusin', 'focusout', 'input']) document.addEventListener(t, () => setTimeout(show), true);
++show();
++</script>
++<script src=probe.js></script>
++</body>

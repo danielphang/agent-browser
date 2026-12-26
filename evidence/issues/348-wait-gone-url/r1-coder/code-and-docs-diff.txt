@@ -1,0 +1,22 @@
+[excerpt: 20 of 150 lines; full file: issues/348-wait-gone-url/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .cca96f4f2090 (see slim.py); sha256 cca96f4f209092ea7d76dc9f3bada2b228ed7d58b8f8bf72c6822ade4c9d78d8]
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 46f84119..893c8a1d 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+@@ -415,6 +415,14 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
+[… 130 lines cut …]
+    page still looks unchanged afterwards, `abx snapshot` again a moment later before concluding the click failed.
+    A link's `-> <url>` may redirect elsewhere or open a new tab; trust the `url=` / `new tab:` lines.
+@@ -260,6 +261,12 @@ Observe (never paced):
+   copied from `snapshot` or `text` is found.
+   It looks inside web components and every iframe the snapshot would list, including one that loads late, and keeps
+   waiting while a slow site's page is still on its way. `error: timeout …` (exit 1) if it never appears.
++- `abx wait --gone "<substring>" [--timeout S]` — wait until neither the page nor those iframes show the substring
++  any more, matched as `--text` matches it: a "Searching…" or "Loading…" overlay has gone. On a timeout the error
++  names it: `error: timeout: "Searching…" still on the page after 15 s` (exit 1).
++- `abx wait --url "<substring>" [--timeout S]` — wait until the tab's url, as `url=` prints it, contains the
++  substring, also when a script changes only the address (a sort or a filter). On a timeout the error names the url
++  the tab still has (exit 1). `wait` takes exactly one of `--text`, `--gone` and `--url`.
+ 
+ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
