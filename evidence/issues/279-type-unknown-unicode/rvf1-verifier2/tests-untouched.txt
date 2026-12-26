@@ -1,0 +1,14 @@
+# HEAD 06cb6520666635db1843c5f208f105ca7632d315; origin/main c47404edd28b539c1d1601f548c07424cbf54019
+$ git diff --name-only 563ea27d HEAD -- . ":!evidence"   # files the fix wave changed outside evidence/
+DECISIONS.md
+exit=0
+$ git diff --stat e4a54f31 HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md   # product and test tree since r4-verifier ran integration and main-vs-branch
+exit=0 (empty above = unchanged)
+$ git log --oneline e4a54f31..HEAD
+06cb6520 evidence for #279 (loop 6 review fix wave): report the r4 ruling and regression run, name the check in DECISIONS.md
+563ea27d evidence for #279 (loop 6 review): pass-with-fixes, two stale-doc should-fix
+f233ad82 evidence for #279 (loop 6 r4 verifier): test-change ruling, regression run
+$ git log -p --first-parent --no-merges 563ea27d..HEAD -- abx/tests stealth-check/t_abx.py   # test lines this wave touched
+exit=0 (empty above = no test line touched)
+$ git log --merges --oneline 563ea27d..HEAD   # merges this wave
+exit=0

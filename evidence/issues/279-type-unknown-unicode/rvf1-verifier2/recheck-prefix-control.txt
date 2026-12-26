@@ -1,0 +1,38 @@
+# control: the pre-fix commit 563ea27d with the pre-fix PR body (rvf1-coder2/pr-body-before.md); both findings should reproduce
+$ python3 recheck.py /Users/dphang/dev/agent-browser-wt/issue-279 563ea27d ../rvf1-coder2/pr-body-before.md
+# commit 563ea27db3bcb8b2f8bfd1cfae0d9c02707610ec
+
+# RV2-1: the stale sentences r1-review2/stale-docs.txt quoted (REPORT.md 78, 89-91; PR body 34-36)
+FAIL REPORT.md no longer says "left to that round's verifier"
+FAIL REPORT.md no longer says 'the loop 6 coder did not run it'
+FAIL REPORT.md no longer says "The two test changes wait for the verifier's ruling"
+FAIL REPORT.md no longer says "wait for that round's verifier to rule"
+FAIL PR body no longer says "wait for the verifier's ruling"
+FAIL PR body no longer says 'left to the verifier'
+FAIL REPORT.md prose has no other pending-ruling wording: wait for that round's verifier; left to that round's verifier; wait for the verifier's ruling
+FAIL PR body has no other pending-ruling wording: wait for the verifier's ruling; left to the verifier
+FAIL REPORT.md has an r4-verifier checks table
+FAIL REPORT.md prose cites r4-verifier/main-vs-branch.txt
+FAIL PR body states the post-merge main run (302 PASS) and the ruling
+ok   PR body (from 'Closes #279' to the end) is at most 40 lines: 40
+
+# RV2-1: each new pointer says what the prose claims
+FAIL REPORT.md quote is in r4-verifier/main-vs-branch.txt: main: ['SUMMARY: 302 PASS, 0 FAIL, 20 not exercise...
+FAIL REPORT.md quote is in r4-verifier/main-vs-branch.txt: branch: ['SUMMARY: 303 PASS, 0 FAIL, 20 not exerci...
+FAIL REPORT.md quote is in r4-verifier/main-vs-branch.txt: only on main: {}...
+FAIL REPORT.md quote is in r4-verifier/main-vs-branch.txt: status differs (main -> branch): {}...
+FAIL REPORT.md quote is in r4-verifier/main-vs-branch.txt: PASS on main, not all PASS on branch: []...
+ok   r4-verifier/repro-main.txt: main's abx type exits 2 and types nothing
+ok   line 21 of the raw r4-verifier/integration-branch.txt is the #279 PASS line: PASS type: emoji and symbols newer than Python's Unicode tables land as trusted insertText
+ok   DECISIONS.md holds r4-verifier's ruling, accepted: line 5596
+
+# RV2-2: the #279 decision names its check; that name is the one t_abx.py passes and reports
+FAIL the #279 decision has no 'check 186' pointer
+len(ALL_CHECKS)=306 ALL_CHECKS[186]='challenge: a paced [::1] page titled `mysql - Access denied for user .' #279 index=[305]
+ok   exactly one ALL_CHECKS name carries (#279)
+FAIL the decision quotes that name exactly: type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)
+ok   the raw integration run reports that name, PASS
+  note: '186' in '## `abx type` refuses by Unicode category, so characters new...': U+1FAE9 and U+20C1 as typed (t_abx check 186). The refusal said "not a single printable character", which was
+  note: '186' in '## Test-change ruling: the type-unicode check passes its nam...': and the 273 index reads match main's (`r4-verifier/allchecks-main-vs-head.txt`). With the name left at index 1
+
+exit=1
