@@ -120,3 +120,24 @@ def test_dialog_accept_still_leaves(page, capsys, argv, landed):
     assert 'dialog: beforeunload "" -> accepted' in out
     assert out[-1] == f"url={landed} title=Booking"
     assert page.answers == [True]
+
+
+class LinkTab(Tab):
+    """The fake tab with a link at every point, in focus: a click on it, or Enter, starts the navigation that asks
+    "Leave site?" while the Input call waits."""
+
+    async def viewport(self):
+        return 800, 600, 0, 0
+
+    async def click_at(self, x, y):
+        await self.cdp.handlers["Page.javascriptDialogOpening"](LEAVE, self.sid)
+
+    async def keys(self, events):
+        await self.cdp.handlers["Page.javascriptDialogOpening"](LEAVE, self.sid)
+
+
+@pytest.mark.parametrize("argv", [["click", "300,200"], ["press", "Enter"]], ids=["click", "press"])
+def test_a_click_or_a_key_that_leaves_hands_off_as_back_and_open_do(page, capsys, monkeypatch, argv):
+    """#316: SKILL.md promises the same hand-off when a click or a key makes the page ask "Leave site?"."""
+    monkeypatch.setattr(cli, "Tab", LinkTab)
+    test_leave_site_keeps_the_page_and_hands_off_to_the_user(page, capsys, argv)
