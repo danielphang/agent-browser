@@ -5538,8 +5538,9 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `other-pythons.txt`). No new CDP method and no new event shape.
 - **Why.** Python's tables lag Chrome's: CPython 3.13 refused U+1FAE9 🫩 (Unicode 16) and the riyal sign U+20C1
   (Unicode 17), and 3.11 also refused 2022 emoji such as U+1FA77 (`r1-coder/categories.txt`); Chrome 158 inserts
-  U+1FAE9 and U+20C1 as typed (t_abx check 186). The refusal said "not a single printable character", which was
-  false, so an agent would strip text the user asked for.
+  U+1FAE9 and U+20C1 as typed (the `stealth-check/t_abx.py` check "type: emoji and symbols newer than Python's
+  Unicode tables land as trusted insertText, keydowns with no key (#279)"). The refusal said "not a single printable
+  character", which was false, so an agent would strip text the user asked for.
 - **Tradeoff accepted.** Python cannot tell a character assigned after its tables from one never assigned, so Cn also
   lets through the 66 noncharacters (U+FFFE, U+FDD0...) and code points unassigned in every version. abx types them
   as asked rather than refuse. Rejected: shipping newer tables (a `unicodedata2` dependency to keep current for one

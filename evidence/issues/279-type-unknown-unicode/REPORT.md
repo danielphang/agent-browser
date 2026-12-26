@@ -32,7 +32,9 @@
   ```
 
   Main's challenge-title check (#280) reports its own name once, and no name is left unreported. Before the merge,
-  r1-verifier ran the same check with the same values (`r1-verifier/integration-branch.txt` line 20).
+  r1-verifier ran the same check with the same values (`r1-verifier/integration-branch.txt` line 20). The loop 6
+  verifier (r4-verifier) ran it again at e4a54f31 and got the same PASS line and summary
+  (`r4-verifier/integration-branch.txt`, line 21 of the full file in the raw folder).
 - Done-when, unit: the new cases fail on main's predicate (`r1-coder/red.txt`) and pass on the branch. The mutation
   run reverts only the predicate and fails all 7 #279 cases on CPython 3.11 and 3.13, and the noncharacter cases on
   3.14 too (`rvf1-verifier/r1-mutant-check.txt`).
@@ -49,12 +51,25 @@
   not on the branch. Chrome inserts noncharacters and never-assigned code points exactly as typed, and U+2028 and ZWJ
   are still refused (`r1-verifier/hunt-branch.txt`). Over all 1,114,112 code points on CPython 3.11, 3.13 and 3.14,
   only Cn changes, from refuse to accept (`r1-coder/predicate-diff.txt`, `r1-coder/other-pythons.txt`).
+- No regression after the merge: the loop 6 verifier ran the full `t_abx.py` on main c47404ed and on the branch at
+  e4a54f31, on the same lane and ports, and found no check that passes on main and not on the branch. The only extra
+  name on the branch is the #279 check's PASS (`r4-verifier/main-vs-branch.txt`). On main, the same `abx type` exits
+  2 and types nothing (`r4-verifier/repro-main.txt`).
+
+  ```
+  main: ['SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0', 'exit=0', 'elapsed_s=2558']
+  branch: ['SUMMARY: 303 PASS, 0 FAIL, 20 not exercised, 1556 INFO; exit 0', 'exit=0', 'elapsed_s=2566']
+  only on main: {}
+  status differs (main -> branch): {}
+  PASS on main, not all PASS on branch: []
+  ```
 - Test changes: the review fix wave changed one test line (`abx/tests/test_human.py`, raw invisible characters
-  written as escapes, same values), ruled encoding-only in `DECISIONS.md`. Loop 6 changes two more, which wait for
-  that round's verifier to rule in `DECISIONS.md`: the #279 `check()` call that passes its name as text (fc72c226)
-  and the merge's `ALL_CHECKS` resolution (6fc603a9). The new test file adds lines only
-  (`c2-coder/tests-untouched.txt`). In loop 6 a branch commit changes one test line, and the merge moves the #279 entry
-  from the conflict to the end of the list:
+  written as escapes, same values), ruled encoding-only in `DECISIONS.md`. Loop 6 changes two more, and the loop 6
+  verifier ruled both accepted in `DECISIONS.md`: the #279 `check()` call that passes its name as text (fc72c226) and the
+  merge's `ALL_CHECKS` resolution (6fc603a9). The call keeps the same name and, by `ast.dump`, the same other
+  arguments (`r4-verifier/check-call-ruling.txt`). The new test file adds lines only
+  (`r4-verifier/tests-untouched.txt`). In loop 6 a branch commit changes one test line, and the merge moves the #279
+  entry from the conflict to the end of the list:
 
   ```
   -    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
@@ -74,8 +89,8 @@
 ## Unproven or not exercised
 - The focus checks (launch frontmost restore, focus steal, new-tab focus restore, the tabs journey's frontmost check)
   and the prerender check: the screen was locked for every integration run (`r1-verifier/screen-state.txt`,
-  `c2-coder/screen-state.txt`, `com.apple.loginwindow`). The diff touches no launch or focus code.
-- Main-vs-branch after the merge: the loop 6 coder did not run it; it is left to that round's verifier.
+  `c2-coder/screen-state.txt`, `r4-verifier/screen-state.txt`, `r4-verifier/screen-state-main.txt`,
+  `com.apple.loginwindow`). The diff touches no launch or focus code.
 
 ## Review findings and how they closed
 - r1-review R1 (tests stop catching a revert on newer Pythons) and R2 (raw invisible characters in a test line): fixed
@@ -87,8 +102,13 @@
 - r1-review R3 / r2-review R2-3 (raw U+20C1 in `test_human.py` and `t_abx.py`, nit): left as is.
   Escaping it would be a changed test line needing a ruling, for a glyph-rendering nit.
 - The loop 5 gatekeeper's merge finding (GK5-1: main and the branch both used `ALL_CHECKS[186]`): fixed in loop 6 by
-  the name-keyed call and the appended entry, with the unit test above. The two test changes wait for the verifier's
-  ruling.
+  the name-keyed call and the appended entry, with the unit test above. The loop 6 verifier (r4-verifier) ruled the
+  two test changes accepted in `DECISIONS.md`.
+- The loop 6 reviewer's two doc findings (r1-review2): this report and the PR body still said the loop 6 test-change
+  rulings and the main-vs-branch run after the merge were pending (RV2-1), and the #279 decision in `DECISIONS.md`
+  pointed at t_abx check 186, which is main's challenge-title check after the merge (RV2-2). Both are fixed in loop 6's
+  review fix wave (`rvf1-coder2/`): this report and the PR body give the ruling and the run, and the decision names
+  the check. The two nits (RV2-3, RV2-4) are in the r1-review2 table below.
 
 ## Deferred and out of scope
 - Nothing deferred.
@@ -228,3 +248,48 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (burn-dow
 | tests diff since the tests commit 0ab79a67, branch commits plus the merge's remerge-diff: the new test file adds lines only; two test changes wait for this round's verifier ruling in DECISIONS.md: the #279 check() call now passes its name as text (fc72c226), and the merge's ALL_CHECKS resolution appends the #279 name after main's last name (6fc603a9); 5c27cbca's line was ruled in loop 4 | pass | `c2-coder/tests-untouched.txt` |
 | focus checks (launch frontmost restore, focus steal, new-tab focus restore, tabs-journey frontmost) and the prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt marks each of the 20 lines 'screen locked (frontmost=loginwindow)'. The diff touches no launch or focus code. |
 | main-vs-branch regression run (full t_abx.py on main c47404ed) | not-exercised | Left to the verifier: one integration run at a time per lane, and the branch run took 2564 s (integration.txt last line). r1-verifier/main-vs-branch.txt compared main a36d9e70 with the pre-merge branch. |
+
+### r4-verifier — verifier (burn-down loop 6, narrowed: GK5-1 merge fix, test-change ruling, regression run) round 4
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 4, "role": "verifier (burn-down loop 6, narrowed: GK5-1 merge fix, test-change ruling, regression run)", "failed_checks": [], "not_exercised": ["focus checks (launch frontmost restore, focus steal, new-tab focus restore, tabs-journey frontmost) and the prerender check"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD e4a54f31 (origin/main c47404ed merged at 6fc603a9), macOS, CPython 3.13.13: 1200 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| integration t_abx.py at HEAD e4a54f31, lane ports CDP 9343 / web 8781 (screen locked, load 6.28): 303 PASS, 0 FAIL, 20 not exercised (every one says 'screen locked'), exit 0, 2566 s; no 'not reported' line | pass | `r4-verifier/integration-branch.txt` |
+| issue proof, end to end on local pages: t_abx.py reports the #279 check once, PASS, under its own name (value 'so tired \U0001fae9 \u20c1', keydowns ('\U0001fae9','',0) and ('\u20c1','',0), all input events trusted insertText); an ad hoc throwaway Chrome (CDP 9344, probe server 8791) on the branch: `abx type e4 'so tired \U0001fae9 \u20c1'` exits 0 with ok and the Name field holds that text | pass | `r4-verifier/repro-branch.txt` |
+| tests-untouched: branch commits since tests commit 0ab79a67 plus the remerge-diff of 6fc603a9. Changed test lines: the #279 check() call passes its name as text (fc72c226) and the merge moves its ALL_CHECKS entry to the end; both ruled accepted in DECISIONS.md this round (same name, condition identical by ast.dump, check-call-ruling.txt). 5c27cbca's line was ruled in loop 4. test_it_check_sites.py adds lines only | pass | `r4-verifier/tests-untouched.txt` |
+| main-vs-branch regression run: full t_abx.py on main c47404ed (302 PASS, 0 FAIL, 20 not exercised, exit 0, 2558 s) vs the branch (303 PASS, 0 FAIL, exit 0, 2566 s), same ports and lane: no check passes on main and not on the branch, no status differs, the only extra name is #279's PASS. Same issue reproduction on main: `abx type` exits 2 'cannot type: '\U0001fae9' is not a single printable character' and types nothing (repro-main.txt) | pass | `r4-verifier/main-vs-branch.txt` |
+| focus checks (launch frontmost restore, focus steal, new-tab focus restore, tabs-journey frontmost) and the prerender check | not-exercised | screen locked: screen-state.txt and screen-state-main.txt show com.apple.loginwindow; both runs mark the same 20 lines 'screen locked (frontmost=loginwindow)'. The diff touches no launch or focus code. |
+
+Nits:
+- **V4-N1** The new test's index count repeats test_it_check_ids.py's: every tree test_it_check_ids fails, the new test fails too. When the by-name PR (#480) lands, its test_it_check_ids counts names passed as text, and one of the two files can go. — new-test-red-on-naive-merge.txt (naive tree: test_it_check_ids passes, test_it_check_sites fails with the #279 name counted twice; real tree: both pass)
+
+### r1-review2 — code-reviewer (burn-down loop 6, after r4-verifier) round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer (burn-down loop 6, after r4-verifier)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD f233ad82 (origin/main c47404ed merged), macOS: 1200 passed, exit 0 | pass | `r1-review2/unit.txt` |
+| tests-untouched: the branch's removed or changed test lines since tests commit 0ab79a67 (5c27cbca's parametrize line, fc72c226's check() call) and the merge 6fc603a9's ALL_CHECKS resolution each have a ruling in DECISIONS.md (lines 5550 and 5596); test_it_check_sites.py adds lines only | pass | `r1-review2/tests-untouched.txt` |
+| issue proof, read not rerun: r4-verifier's full raw integration log reports the #279 check PASS under its own name with value 'so tired \U0001fae9 \u20c1', keydowns ('\U0001fae9','',0) and ('\u20c1','',0), all trusted insertText; repro-branch.txt shows `abx type e4` exit 0 and the field holding the text; main-vs-branch.txt shows no check better on main | pass | `r1-review2/../r4-verifier/repro-branch.txt` |
+
+Findings:
+- **RV2-1** (should-fix) REPORT.md and the PR body still say the two loop-6 test changes wait for the verifier's ruling and that main-vs-branch after the merge is left to the verifier. r4-verifier ruled both (DECISIONS.md:5596) and ran main-vs-branch (302 vs 303 PASS, nothing better on main). REPORT.md has no r4-verifier checks table, so its table does not show the post-merge regression run. A reader of the PR is told the merge gate is still open. — stale-docs.txt (grep of REPORT.md at HEAD and the PR body), ../r4-verifier/verdict.json
+- **RV2-2** (should-fix) The #279 decision says Chrome inserts U+1FAE9 and U+20C1 '(t_abx check 186)'. After the merge, ALL_CHECKS[186] is main's challenge-title check (#280) and the #279 check is index 305, passed by name. A reader following the pointer lands on the wrong check. — stale-docs.txt: 'ALL_CHECKS[186] = challenge: a paced [::1] page titled ...', 'index of #279 name = [305]', 'DECISIONS.md:5541 ... (t_abx check 186)'
+
+Nits:
+- **RV2-3** The new file repeats test_it_check_ids.py's harness path and index walk (every tree the old test fails, this one fails too; V4-N1), and its docstring opens with the internal finding id 'GK5-1', which a reader can only resolve from the evidence folder. Two files now answer 'which test guards check call sites'. — abx/tests/test_it_check_ids.py:8-14 vs abx/tests/test_it_check_sites.py:8-20; ../r4-verifier/new-test-red-on-naive-merge.txt
+- **RV2-4** The loop-6 decision spends two sentences on what the loop brief wrongly said about #374/#480. The decision stands on 'main still reads checks by index and #480 is open'; the brief's mistake is run history, not part of the decision. — DECISIONS.md:5584 'The loop-6 brief says the change that looks checks up by name (#374) has merged. On main at c47404ed it has not'
+
+### rvf1-coder2 — coder (burn-down loop 6, review fix wave 1 after r1-review2) round 1
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder (burn-down loop 6, review fix wave 1 after r1-review2)", "failed_checks": [], "not_exercised": ["integration t_abx.py", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on the fix-wave tree (HEAD 563ea27d plus this wave's DECISIONS.md and REPORT.md edits), macOS, CPython 3.13.13: 1200 passed, exit 0 | pass | `rvf1-coder2/unit.txt` |
+| tests-untouched: this wave changes DECISIONS.md (one sentence in the #279 decision), REPORT.md and files in this folder only; git diff HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md is empty, so no test line and no product line changed | pass | `rvf1-coder2/tests-untouched.txt` |
+| integration t_abx.py | not-exercised | Left to the verifier after this wave, per the brief. This wave changes no file under abx, stealth-check or skills (tests-untouched.txt); r4-verifier ran t_abx.py at e4a54f31, the same product and test tree (../r4-verifier/integration-branch.txt: 303 PASS, 0 FAIL, exit 0). |
+| main-vs-branch regression run | not-exercised | No product or test file changed since r4-verifier's main-vs-branch run at e4a54f31 (tests-untouched.txt); ../r4-verifier/main-vs-branch.txt (main c47404ed 302 PASS vs branch 303 PASS, only on main: {}) still describes this tree. |
