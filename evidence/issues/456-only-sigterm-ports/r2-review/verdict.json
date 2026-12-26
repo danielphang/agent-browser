@@ -1,0 +1,33 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 456 (body, no comments); PR #482 body and head 9982fca3, ready (not draft)",
+    "git diff origin/main...HEAD (merge base 5aee27ca = origin/main): stealth-check/t_abx.py, abx/tests/test_it_run.py, README.md, DECISIONS.md",
+    "stealth-check/t_abx.py: check/record/fail_unreported/exit_code/summary, port_open, main, ALL_CHECKS head, check_back_into_hold, run_only, run_checks start and end, __main__ block",
+    "evidence/issues/456-only-sigterm-ports/REPORT.md, MANIFEST.tsv, r1-review/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/verdict.json",
+    "raw: r2-verifier/only-wait-popup.txt, r2-verifier/sigterm-branch-python.txt, r2-verifier/sigterm-main-python.txt, r2-verifier/port-taken-branch.txt (excerpt), rvf1-verifier/integration.txt (excerpt)"
+  ],
+  "checks": [
+    {"name": "full unit suite at 9982fca3, -n 12: 1221 passed in 58.27 s, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "abx/tests/test_it_run.py at 9982fca3, serial: 12 passed in 9.84 s, slowest 2.14 s, exit 0", "result": "pass", "evidence": "test-it-run.txt"},
+    {"name": "tests-untouched: no merge commit in 65035faa..HEAD; abx/tests has 0 removed lines since the tests commit; t_abx.py's 23 removed or changed lines are the set the r1 ruling in DECISIONS.md accepts (plus the added line the r2 ruling covers); the rvf1 fix wave since b1471d61 removes 0 lines and adds 38", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/456-only-sigterm-ports/REPORT.md:136-137 and :166; PR #482 body, Verification, last bullet",
+      "claim": "The rvf1 verifier's nit VF456-1 is still open. REPORT.md and the PR body say commit fbe6986c has no full integration run, but rvf1-verifier/integration.txt is a full run at d7b763b7, which has the same abx and stealth-check code as fbe6986c and as HEAD 9982fca3. A reader undercounts the verification; nothing in the code is affected.",
+      "evidence": "REPORT.md:136 `No full run has been made at commit fbe6986c yet.`; REPORT.md:166 `The full integration run at commit fbe6986c: not run in the second-SIGTERM fix wave`; PR body `Commit fbe6986c, which adds one line to the cleanup, has no full run yet.`; rvf1-verifier/integration.txt line 2 `# HEAD d7b763b7` and `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`; `git diff --stat fbe6986c 9982fca3 -- abx stealth-check README.md` prints nothing",
+      "reproduced": true,
+      "fix": "Replace the two REPORT.md sentences and the PR bullet with the rvf1-verifier/integration.txt result at d7b763b7."
+    }
+  ],
+  "summary": "Round 2 review of PR #482 at 9982fca3. The diff does what #456 asks and stays small: one WEB_PORTS range replaces ten `WEB_PORT + n` sums, the start-up guard checks all ten ports at 127.0.0.1 and ::1, `--only` checks names before anything starts and times each function, and SIGTERM becomes sys.exit(143) so the existing finally does the cleanup. The rvf1 fix for R456-1 is one line, `signal.signal(signal.SIGTERM, signal.SIG_IGN)` first in that finally, with a two-signal test and an autouse fixture that puts the test process's handler back. README and the docstring match the behaviour; no abx code and no CDP method change; the branch is current with origin/main. The Done-when proofs hold in the raw files: `INFO check_wait_popup — took 13.2 s` with `SUMMARY: 1 PASS ... exit 0` (main: unrecognized argument), SIGTERM leaves nothing listening where main leaves Chrome and the server, each of the ten ports held gives `SETUP ERROR ... in use: <port>`, exit 2, no Chrome. Under the test lens the new tests assert what a caller sees (exit code, SETUP ERROR line, ports free, --out files) rather than internals. Unit 1221 passed; test_it_run.py 12 passed serially; the fix wave adds test lines only. No blocking or should-fix finding. One nit: REPORT.md and the PR body still say the final code has no full integration run (VF456-1 carried). The already-recorded nit C456-2 still holds at HEAD: `--only check_focus` and `--only check_back_into_hold` end in a TypeError traceback with exit 1, after cleanup, with nothing left listening (only-arg-check.txt); the PR's Tradeoffs section discloses it."
+}

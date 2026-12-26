@@ -3,12 +3,16 @@
 
 DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 
-    uv run --project abx python stealth-check/t_abx.py [--out DIR]
+    uv run --project abx python stealth-check/t_abx.py [--out DIR] [--only check_a,check_b]
 
 - Three environment variables let two runs share one machine (defaults in brackets):
   ABX_IT_CDP_PORT [9335] is the throwaway Chrome's CDP port; ABX_IT_WEB_PORT [8771] is the first of the local server
-  ports (the run uses it and up to six above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
+  ports (the run uses it and the nine above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
   The run refuses 9222/9333/9334, a CDP port inside its own web-port range, and a scratch folder inside a real profile.
+  It exits 2 with SETUP ERROR, before it starts anything, when the CDP port or any of its ten web ports is in use.
+- `--only check_a,check_b` runs those check functions alone, in that order, and prints the seconds each took after
+  its lines. It reports only what they check: no FAIL lines at the end for the ALL_CHECKS names they do not report.
+  A name that is not a check function in this script is a SETUP ERROR.
 - Starts stealth-check/server.py on 127.0.0.1:ABX_IT_WEB_PORT (the page POSTs its own measurements to the probe log; the
   server logs every GET's request headers to headers.jsonl, for the B8 navigation-header checks).
 - Starts NO Chrome itself: the first `abx open` must launch one (ABX_PORT=ABX_IT_CDP_PORT, ABX_PROFILE/ABX_HOME in the
@@ -20,7 +24,8 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
 - Each ALL_CHECKS name that no line reported (the run never reached its check) gets a FAIL line at the end, also on a
   locked screen.
 - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
-- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit, also when stopped with
+  SIGTERM (exit 143).
 - Talks to the test Chrome (`/json/*` and its websockets) and the probe server directly, never through a proxy (#307).
 """
 import argparse
@@ -56,12 +61,14 @@ POPUP_BASE = f"http://localhost:{WEB_PORT}"
 DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 AGENT = "it"
 FORBIDDEN_PORTS = {9222, 9333, 9334}
+WEB_PORTS = range(WEB_PORT, WEB_PORT + 10)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", help="copy transcript, probe log, results here (e.g. evidence/03-verify-r1/)")
+ap.add_argument("--only", help="run these check functions alone, e.g. check_wait_popup,check_drag")
 args = ap.parse_args()
 # Refuse before writing anything: a forbidden CDP port, or a scratch folder inside a real Chrome profile
-assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+assert CDP_PORT not in FORBIDDEN_PORTS and CDP_PORT not in WEB_PORTS, f"refusing CDP port {CDP_PORT}"
 assert not any(p in (Path("~/.agent-chrome").expanduser(), chrome.DEFAULT_DATA_DIR) for p in (SCRATCH.resolve(), *SCRATCH.resolve().parents)), "ABX_IT_BASE is inside a real profile"
 
 RUN = SCRATCH / time.strftime("run-%Y%m%d-%H%M%S")
@@ -124,9 +131,13 @@ def summary(results, rc):
 
 
 def port_open(port):
-    with socket.socket() as s:
-        s.settimeout(0.3)
-        return s.connect_ex(("127.0.0.1", port)) == 0
+    """True when something listens on the port at 127.0.0.1 or ::1: the run's servers bind one or the other."""
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        with socket.socket(family) as s:
+            s.settimeout(0.3)
+            if s.connect_ex((host, port)) == 0:
+                return True
+    return False
 
 
 # ---- focus monitor (lsappinfo), as in t_focus2.py ---------------------------------------------------------------
@@ -166,7 +177,7 @@ class R:
 CMDS = []
 
 
-PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in run_checks)
+PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in main)
 HARNESS_RESTORES = []  # times the harness, not abx, gave the front back to that app
 
 
@@ -324,11 +335,18 @@ def png_size(path):
 
 # ================================================================================================================
 def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+    only = args.only.split(",") if args.only is not None else []
+    unknown = [n for n in only if not (n.startswith("check_") and callable(globals().get(n)))]
+    if unknown:
+        print(f"SETUP ERROR: --only: not a check function in t_abx.py: {', '.join(unknown)}", flush=True)
+        return 2
     if port_open(CDP_PORT):
         print(f"SETUP ERROR: port {CDP_PORT} already in use (stale Chrome?)", flush=True)
         return 2
-    if port_open(WEB_PORT):
-        print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
+    if taken := [p for p in WEB_PORTS if port_open(p)]:
+        print(f"SETUP ERROR: web ports {WEB_PORTS[0]}-{WEB_PORTS[-1]} must be free; in use: "
+              f"{', '.join(map(str, taken))}", flush=True)
         return 2
     srv = subprocess.Popen([sys.executable, str(SC / "server.py"), str(SC / "www"), str(LOG), str(WEB_PORT), str(HDRLOG)])
     try:
@@ -340,8 +358,12 @@ def main():
                 time.sleep(0.1)
         threading.Thread(target=monitor, daemon=True).start()
         time.sleep(0.5)
-        return run_checks()
+        pre_pid, pre_bid = chrome.frontmost()
+        PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+        print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+        return run_only(only) if only else run_checks()
     finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         _stop.set()
         subprocess.run(["pkill", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
         srv.terminate()
@@ -835,7 +857,7 @@ FRAME_PAGE = "/frame.html"
 
 
 # issue #13: a server on [::1] (domain "::1": not localhost/127.0.0.1, so pacing applies) that always answers 429.
-BUSY_PORT = WEB_PORT + 1
+BUSY_PORT = WEB_PORTS[1]
 BUSY_HITS = []  # (time, path) of document requests (favicon excluded)
 
 
@@ -1156,7 +1178,7 @@ def check_probe_controls():
 # issue #12: per-window caps. A 200-answering server on [::1] (paced, like the 429 one); pacing.json caps ::1 to 2 acts
 # per 30 s, so the third open must wait until the first leaves the window. Before each open the check drops ::1's next
 # slot, so no open gap can outlast the cap (#140) and only the cap can make an open wait.
-OK_PORT = WEB_PORT + 2
+OK_PORT = WEB_PORTS[2]
 OK_HITS = []  # (time, path)
 
 
@@ -1212,7 +1234,7 @@ def check_caps():
 # issue #166: a challenge counts once per document. A block page on [::1] (paced, like the 429 server): the snapshots
 # the skill prescribes after the hand-off look at the same document and must not double the multiplier again. On
 # 127.0.0.1 (pacing off) a challenge never counts.
-CHAL_PORT = WEB_PORT + 3
+CHAL_PORT = WEB_PORTS[3]
 
 
 class Chal(Busy):
@@ -1249,7 +1271,7 @@ def check_challenge_once():
 # issue #276: a block page that came with a 429 (Cloudflare's rate-limit page is reportedly one) must still hold the
 # site. Own agent and ABX_HOME with pacing on, run after the action-log check: ::1 starts free of the 429 check's hold,
 # and the "it" agent's window and log stay untouched. The harness closes the agent's window afterwards.
-CHAL429_PORT = WEB_PORT + 4
+CHAL429_PORT = WEB_PORTS[4]
 
 
 class Chal429(Busy):
@@ -1284,7 +1306,7 @@ def check_429_challenge():
 
 # issue #280: a block page is a vendor's whole title, not a page whose title mentions "Access denied". Paced ([::1]),
 # own agent and ABX_HOME, so a wrong hand-off shows as a doubled multiplier.
-SO_PORT = WEB_PORT + 5
+SO_PORT = WEB_PORTS[5]
 SO_TITLE = "mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow"
 
 
@@ -1320,7 +1342,7 @@ def check_ordinary_title():
 # 429 that doubles the hold nor a 200 that ends the streak. Paced ([::1]), own agent and ABX_HOME, after the action-log
 # check. Before each `back` the test lifts the hold the last 429 set, as if it had run out, so the back runs at once and
 # only its own effect on pacing.json shows.
-CACHED_PORT = WEB_PORT + 6
+CACHED_PORT = WEB_PORTS[6]
 CACHED_HITS = []  # paths of document requests (favicon excluded)
 
 
@@ -1537,7 +1559,7 @@ def check_prerender():
 
 # issue #235: a site that answers slowly. Once a navigation to it has started, Chrome holds abx's calls to the page until
 # the page arrives; that is a slow page, not a hung one.
-SLOW_PORT = WEB_PORT + 7
+SLOW_PORT = WEB_PORTS[7]
 SLOW_HITS = []  # (time, path) of document requests (favicon excluded)
 
 
@@ -1605,7 +1627,7 @@ def check_slow_page():
         srv.shutdown()
 
 
-NEVER_PORT = WEB_PORT + 8
+NEVER_PORT = WEB_PORTS[8]
 
 
 class Never(http.server.BaseHTTPRequestHandler):
@@ -1662,7 +1684,7 @@ def check_leave_loading():
 
 # issue #336: a link that opens a new tab on a slow site. Until the site sends the page, Chrome shows an empty document
 # in the tab and answers reads there at once (it holds them only in a tab whose page has committed, #235).
-NEWTAB_PORT = WEB_PORT + 9
+NEWTAB_PORT = WEB_PORTS[9]
 NEWTAB_SEND = threading.Event()  # set by the check: the site may send /held
 
 
@@ -3881,11 +3903,16 @@ def check_focus(launch_end):
               "DESIGN v2.2 focus restore")
 
 
+def run_only(names):
+    for name in names:
+        t0 = time.time()
+        globals()[name]()
+        record("INFO", name, f"took {time.time() - t0:.1f} s", "")
+    return exit_code(RESULTS)
+
+
 def run_checks():
     U = BASE + "/index.html?tag=it"
-    pre_pid, pre_bid = chrome.frontmost()
-    PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
-    print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
 
     # 1 launch -------------------------------------------------------------------------------------------------
     r = abx("open", U)

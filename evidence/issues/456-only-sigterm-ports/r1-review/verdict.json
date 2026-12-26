@@ -1,0 +1,42 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue 456 (body; no comments); PR #482 body",
+    "git diff origin/main...HEAD (2ec714b4): stealth-check/t_abx.py, abx/tests/test_it_run.py, README.md, DECISIONS.md",
+    "stealth-check/t_abx.py: check/record/fail_unreported/exit_code/summary, port_open, main, run_only, run_checks start and end, __main__ block",
+    "evidence/issues/456-only-sigterm-ports/INTENT.md, REPORT.md, MANIFEST.tsv, r1-verifier/verdict.json, r2-verifier/verdict.json",
+    "raw: r2-verifier/only-wait-popup.txt, sigterm-branch-python.txt, sigterm-main-python.txt, sigterm.sh, port-taken-branch.txt (excerpt); r1-verifier/sigterm-branch-group-checkserver.txt, sigterm-branch-uv.txt; r1-coder/taskstop.txt"
+  ],
+  "checks": [
+    {"name": "abx/tests/test_it_run.py at 2ec714b4, serial: 11 passed in 7.96 s, slowest 2.14 s", "result": "pass", "evidence": "test-it-run.txt"},
+    {"name": "tests-untouched: 65035faa..HEAD has no merge commit, 0 removed lines under abx/tests, 23 removed or changed t_abx.py lines (the set the r1 ruling in DECISIONS.md accepts) plus the one fix-wave line the r2 ruling accepts", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R456-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py:338 (SIGTERM handler stays installed) and :365 (main's finally)",
+      "claim": "A second SIGTERM that lands while main's finally runs raises SystemExit inside the cleanup and skips the rest of it: the `pkill -9` by profile path, the `--out` copies and the `run dir:` line. The handler stays installed for the whole finally, which includes a 1 s sleep. A process-group SIGTERM can deliver two (one from the kernel, one forwarded by `uv run`); the verifier's one group run came out clean. With a stand-in Chrome that ignores SIGTERM, one signal leaves nothing listening and copies all five --out files; two signals 0.3 s apart leave the stand-in listening on the CDP port, copy no --out files and print no `run dir:` line. A real Chrome usually exits on the first pkill's SIGTERM, so the lost --out files are the likely real cost.",
+      "evidence": "r1-review/double-sigterm.txt: signals=1 -> `cdp 9345 listening after: False`, `--out files: ['focus-samples.json', 'headers.jsonl', 'probe-abx.jsonl', 'results.json', 'transcript.txt']`; signals=2 -> `cdp 9345 listening after: True`, `processes with the scratch folder after: 47164 ... --user-data-dir=...`, `harness output after the signal ...: ''`, `--out files: none` (script: r1-review/double_term.py)",
+      "reproduced": true,
+      "fix": "Make the first line of main's finally `signal.signal(signal.SIGTERM, signal.SIG_IGN)`, and add a test that sends two SIGTERMs and asserts the CDP port is free and the --out files exist."
+    },
+    {
+      "id": "R456-2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/456-only-sigterm-ports/REPORT.md:63, :84, :95-103; PR #482 body (Tradeoffs, Verification)",
+      "claim": "REPORT.md and the PR body still describe the r1 coder's state. They say the 23 changed t_abx.py lines 'need the r1 verifier's ruling (finding C456-1)', which DECISIONS.md now records as accepted; they give 1219 unit tests where the head gives 1220; they omit the fix wave for `--only ''` (V456-1) and the r1 and r2 verifier rows. A reader of the PR sees an open blocking finding that is closed.",
+      "evidence": "REPORT.md:84 `They need the r1\\nverifier's ruling (finding C456-1).`; REPORT.md:97 the only `###` round is `r1-coder`; r2-verifier/verdict.json `full unit suite at 1fffd083, -n 12: 1220 passed`",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py, update the prose for the rulings, V456-1 and the r2 proofs, and refresh the PR body to match."
+    }
+  ],
+  "summary": "The diff does what #456 asks, in a small, readable change: one WEB_PORTS range replaces ten `WEB_PORT + n` sums, the guard checks all ten at 127.0.0.1 and ::1, `--only` validates names before anything starts, and SIGTERM becomes sys.exit(143) so the existing finally does the cleanup. README and the docstring describe the three changes; no abx code and no CDP method change. The new tests assert what a caller sees (exit code, SETUP ERROR line, no abx command, nothing listening) and the verifiers' raw files show each Done-when proof beating main. No blocking finding. Two should-fix: a second SIGTERM during the cleanup aborts it (reproduced with a stand-in Chrome: --out files lost, pkill -9 skipped), and REPORT.md and the PR body are stale against the verifier rulings and the V456-1 fix wave."
+}

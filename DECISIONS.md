@@ -5256,3 +5256,77 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`rvf1-verifier/mutant-selfclose.txt`, `rvf1-verifier/mutant-choose-seat.txt`). The full run at b5b6ec71 passed
   (`rvf1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`).
 - **Undo.** Revert the squash commit.
+
+## #456: `t_abx.py` runs named checks alone, cleans up on SIGTERM and checks its ten web ports first (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** `--only check_a,check_b` calls those functions in order after the usual setup (probe server, focus
+  monitor, frontmost-app note), and records `INFO <function> — took N.N s` after each. The end-of-run `FAIL` lines
+  for unreported `ALL_CHECKS` names do not run. A name that does not start with `check_`, or names nothing in the
+  script, is a `SETUP ERROR` (exit 2). `main` installs a SIGTERM handler that calls `sys.exit(143)`, so a stopped run
+  leaves through `main`'s `finally`: it kills the Chrome by its profile path, stops the probe server and copies the
+  `--out` files. `WEB_PORTS = range(WEB_PORT, WEB_PORT + 10)` is read by the CDP-port assert, by the setup guard and
+  by every check server's port (`WEB_PORTS[n]`). `port_open` connects to 127.0.0.1 and to ::1. The frontmost-app note
+  moved from `run_checks` to `main`.
+- **Why.** The issue asks to "print the seconds each check took" in its `--only` item; this change prints them for the
+  functions `--only` runs. The full run gets no new timing: its checks sit inline in `run_checks`, and timing each one
+  would touch the lines that the check-by-name change (#374, PR #480) rewrites. Exit 143 is 128 plus SIGTERM's
+  number, the code a shell reports for a process that signal killed; `uv run` passes it on. Six of the ten servers
+  bind ::1 (the 429, caps, challenge, 429-challenge, ordinary-title and cached-429 checks), so the guard connects to
+  both addresses. A server port written as `WEB_PORTS[10]` raises IndexError when the script loads, which fails every
+  harness unit test; the guard and the docstring still said six after the range had grown to ten. An `--only` run
+  needs the frontmost app for `check()`'s locked-screen rule, so `main` records it for both kinds of run.
+- **Evidence.** `evidence/issues/456-only-sigterm-ports/r1-coder/`: `red.txt` and `unit.txt` (unit tests),
+  `only-wait-popup.txt`, `sigterm-branch-python.txt`, `sigterm-branch-uv.txt`, `sigterm-main-python.txt` (main's
+  harness leaves its Chrome on 9335 and its server on 8771), `taskstop.txt` (a background run ended by TaskStop),
+  `port-taken.txt`, `integration.txt`.
+- **Tests.** The tests commit (65035faa) adds `abx/tests/test_it_run.py`. The fix commit (2bf56117) changes 23 lines
+  of `stealth-check/t_abx.py` (`r1-coder/tests-diff.txt`): docstring lines, the CDP-port assert, `port_open`, `main`'s
+  port guard and its last line, the three frontmost-app lines moved out of `run_checks`, the `PRE_FRONT` comment and
+  the nine `*_PORT = WEB_PORT + n` lines. They need the r1 verifier's ruling.
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #456 changed lines in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r1 verifier)
+- **What.** Against the tests commit 65035faa, the fix commit 2bf56117 removes or changes 23 lines of
+  `stealth-check/t_abx.py`: three docstring lines (the usage line gains `--only`, "up to six above it" becomes "the
+  nine above it", the cleanup line adds SIGTERM), the CDP-port assert (`WEB_PORT <= CDP_PORT <= WEB_PORT + 6` becomes
+  `CDP_PORT not in WEB_PORTS`), the three lines of `port_open` (it now connects to ::1 as well as 127.0.0.1), the
+  `PRE_FRONT` comment, `main`'s two-line single-port guard and its `return run_checks()` line, the three
+  frontmost-app lines that move from `run_checks` to `main`, and the nine `*_PORT = WEB_PORT + n` lines, now
+  `WEB_PORTS[n]` for the same n. No file under `abx/tests` changes after the tests commit, and the branch has no merge
+  commit (`evidence/issues/456-only-sigterm-ports/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** No `check()` call, check condition or `ALL_CHECKS` entry changes, and the full run still
+  calls `run_checks()`. `WEB_PORTS[n]` is `WEB_PORT + n`, so every check server keeps its port. The assert and the
+  port guard refuse more than before, never less: the assert covers ten ports in place of seven, and `port_open`
+  reports a listener on either address. The frontmost-app lines run unchanged, at the same point of a full run
+  (after the probe server and the focus monitor start, before the first `abx open`). The full run at 8fbe7299
+  reports the same counts as main's last runs (`r1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not
+  exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #456 fix wave's changed line in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r2 verifier)
+- **What.** The fix wave for the empty `--only` value (2392cfa4) changes one line of `main()` in
+  `stealth-check/t_abx.py`: `only = args.only.split(",") if args.only else []` becomes
+  `only = args.only.split(",") if args.only is not None else []`. The r1 fix commit (2bf56117) added that line, so
+  against the tests commit 65035faa it reads as an added line. The 23 removed or changed lines are the same set the
+  r1 ruling above accepts. The fix wave adds 7 lines to `abx/tests/test_it_run.py` and removes none, and the branch
+  has no merge commit (`evidence/issues/456-only-sigterm-ports/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Without `--only`, `args.only` is None and the run still calls `run_checks()`. With
+  `--only ''`, the value splits to `['']`, and the existing unknown-name check refuses it: `SETUP ERROR`, exit 2 after
+  0.2 s, no Chrome (`r2-verifier/only-empty.txt`). No `check()` call, check condition or `ALL_CHECKS` entry changes.
+  The full run at 1fffd083 reports the same counts as at 8fbe7299 (`r2-verifier/integration.txt`: `SUMMARY: 308
+  PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
+- **Undo.** Revert the squash commit.
+
+## #456 review fix wave: a second SIGTERM no longer cuts `t_abx.py`'s cleanup short (2026-12-26, #456, burn-down loop 6, rvf1 coder)
+- **What.** The first line of `main`'s `finally` in `stealth-check/t_abx.py` sets SIGTERM to `SIG_IGN` (fbe6986c),
+  so a SIGTERM that arrives during the cleanup is ignored and the cleanup runs to its `run dir:` line. The tests
+  commit (971ae7ac) adds a two-signal test and an autouse fixture to `abx/tests/test_it_run.py`. After each test,
+  the fixture puts back the SIGTERM handler that the test process had before it.
+- **Why.** A SIGTERM sent to the whole process group can reach the harness twice, once from the kernel and once
+  forwarded by `uv run`. The second one raised `SystemExit` inside the cleanup and skipped `pkill -9`, the `--out`
+  copies and the `run dir:` line (reviewer finding R456-1). The unit tests call `main` inside the pytest process, and `main` leaves `SIG_IGN` there once it
+  returns (`rvf1-coder/sigterm-leak-after.txt`), so without the fixture that process would ignore SIGTERM for the
+  rest of the run.
+- **Evidence.** `evidence/issues/456-only-sigterm-ports/rvf1-coder/`: `double-sigterm-before.txt` (b1471d61, two
+  signals: the stand-in Chrome still listening, no `--out` files), `double-sigterm-after.txt` (fbe6986c, one, two and
+  three signals: nothing listening, all five `--out` files), `red.txt`, `unit.txt`, `sigterm-after-pytest.txt`.
+- **Undo.** Revert fbe6986c and 971ae7ac.
