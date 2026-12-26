@@ -149,6 +149,29 @@ def test_a_chrome_with_another_profile_on_the_port_prints_the_warning(tmp_path, 
     assert run.lines[0].startswith(f"warning: the Chrome on port 9338 runs profile {tmp_path / 'other'}, not {expected}")
 
 
+@pytest.mark.parametrize("profile", [None, "work"])
+@pytest.mark.parametrize("listener, warns", [
+    ("ssh -N -L 9343:127.0.0.1:9222 build-box", False),
+    ("socat TCP-LISTEN:9343,fork,reuseaddr TCP:127.0.0.1:9222", False),
+    ("/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary --remote-debugging-port=9343", False),
+    ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", True),
+    ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9343", True),
+])
+def test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile(tmp_path, monkeypatch, listener, warns,
+                                                                               profile):
+    """A tunnel or port forward to a Chrome elsewhere, or another Chrome build, has no --user-data-dir that tells its
+    profile, so abx prints no warning; Google Chrome without one runs the everyday Chrome's data dir (V460-1)."""
+    monkeypatch.setattr(chrome, "chrome_pid", lambda port: 4242 if port == 9343 else None)
+    monkeypatch.setattr(chrome, "command_line", lambda pid: listener if pid == 4242 else "")
+    run = run_with(tmp_path, {"ABX_PORT": "9343"} | ({"ABX_PROFILE": str(tmp_path / profile)} if profile else {}))
+    run.check_profile()
+    if warns:
+        assert len(run.lines) == 1
+        assert run.lines[0].startswith(f"warning: the Chrome on port 9343 runs profile {DEFAULT_DIR}, not ")
+    else:
+        assert run.lines == []
+
+
 @pytest.mark.parametrize("actual", ["same", "symlink", "unknown"])
 def test_match_prints_nothing(tmp_path, monkeypatch, actual):
     (tmp_path / "work").mkdir()
