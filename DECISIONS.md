@@ -5185,3 +5185,22 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   pointerdown pressure 0, buttons 1), `r1-verifier/repro/force.txt`; `r2-review/verdict.json`.
 - **Undo.** (1) Reopen it as a blocking finding: send `force` 0.5 on the press and on held moves (#451) before
   merging the next drag change. (2) Work #452.
+
+## #149: the test Chrome allows popups on the probe origin, and the wait-popup page opens its tab after the click's user activation (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** `t_abx.py` writes `profile.content_settings.exceptions.popups` for `BASE` into the throwaway profile's
+  `Default/Preferences`, next to the download folder (#290). `www/waitpopup.html` opens its tab 6 s after the click
+  (was 4 s) and shows the text `wait --text` looks for at 8 s (was 6 s). The check's detail line starts with
+  `page's tab opened=<bool>`, read from `/json/list`.
+- **Why.** The page's `window.open` needed the click's user activation, and the 4 s timer landed close to its end.
+  With the screen locked, the page was hidden after `click` returned, and its timers fired on one-second ticks: the
+  4 s timer at 4561 to 4853 ms after the click in 9 runs. The page read its activation as true at 4853 ms at the latest
+  and as false from 5485 ms after the click. When the timer fired later than that, Chrome blocked the tab, `wait` and the next snapshot saw no
+  new tab, and the check failed. With the profile setting the tab opens without activation. The 6 s timer keeps it
+  that way: if the setting stops working, the check fails in every run and its detail says the tab never opened.
+- **Evidence.** `evidence/issues/149-wait-popup-flake/r1-coder/exp-main-4000.txt` (timer and activation readings at
+  4 s), `exp-main-lifespan.txt` (activation without a popup), `exp-6000-block.txt` and `exp-6000-allow.txt` (a 6 s
+  `window.open`: `opened: false` in 3 of 3 runs without the setting, `opened: true` in 3 of 3 with it); `red.txt`,
+  `green.txt`, `main-vs-branch.txt`.
+- **Tests.** The tests commit (336af9ae) changes the check's docstring and adds two lines to `check_wait_popup`; the
+  fix commit changes the Preferences line. Both need the verifier's ruling.
+- **Undo.** Revert the squash commit; the check goes back to the 4 s popup and its activation timing.
