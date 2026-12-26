@@ -1,0 +1,24 @@
+== r1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": ["tests-untouched: `git diff f168c5a9 -- abx/tests stealth-check/t_abx.py` leaves abx/tests unchanged and removes 371 and adds 889 lines in t_abx.py; not yet ruled in DECISIONS.md (finding C374-1)"], "not_exercised": ["focus and frontmost checks"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+== r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit=10
+== r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}
+exit=10
+== r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=0
+== rf1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": ["tests-untouched: this wave changes abx/tests only (test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5 with the second test renamed test_every_all_checks_name_has_a_call_site); t_abx.py is unchanged since 9fdd9dbc. The changed lines are not yet ruled in DECISIONS.md (finding C374-3)"], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+== rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-fix-wave", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run at 3e79cdae"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0

@@ -5337,3 +5337,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   tuple passes both tests (`r2-verifier/guard-mutations.txt`); main has no name test, so the same removal passes
   there too, and the end-of-run guard (#270) reports the name as not reported.
 - **Undo.** Revert the squash commit.
+
+## #374 Done-when: one name per call site, the drawer's double report left to #481 (2026-12-25, #374, burn-down loop 6, gatekeeper)
+- **What.** #374's Done-when ends "t_abx.py reports every name once", and `INTENT.md` asks for "every `ALL_CHECKS`
+  name exactly once". In the branch run, 311 of the 312 names are reported once and none never. The drawer check
+  reports its one name twice, once for each `--max` cap in its loop (`stealth-check/t_abx.py:4780-4790`), and main
+  5aee27ca's run does the same (`evidence/issues/374-check-by-name/r2-verifier/main-vs-branch.txt`: `more than once
+  [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 2)]` for
+  both runs).
+- **Decision.** The gatekeeper reads the Done-when as the failure the issue describes: no name is read by two call
+  sites or by none, before or after a merge. Each of the 312 names has one call site (`rf1-coder/call-sites.txt`),
+  so the Done-when holds and its proof is not a blocking finding. The drawer's double report needs a check-name
+  change, which `INTENT.md` puts out of scope, so it is filed as #481.
+- **Undo.** Fix #481 on this branch in the next fix wave, with a verifier ruling for the changed test lines.

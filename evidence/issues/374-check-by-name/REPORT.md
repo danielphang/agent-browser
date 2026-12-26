@@ -1,5 +1,8 @@
 # Report: each integration check passes its own name to `check()` (#374)
 
+Status: not merged. One should-fix finding from the second review (R2-1, a `check()` name missing from
+`ALL_CHECKS` passes the name tests) goes to a fix wave; see Gatekeeper below.
+
 ## What changed
 
 Each `check()` call in `stealth-check/t_abx.py` passes its check's name as text, spelled as in `ALL_CHECKS`. No line
@@ -121,6 +124,8 @@ Running `codemod.py` on a branch after it merges main would bake in that merge's
 
 - Focus and frontmost checks: the screen was locked (`r1-coder/screen-state.txt`: `com.apple.loginwindow`), so
   they printed NOT-EXERCISED. The diff touches no launch or focus code.
+- The last integration run, the r2 verifier's at 75048f5c, also ran with the screen locked
+  (`r2-verifier/screen-state.txt`), so no run exercised the focus checks on this PR's code.
 - The main-vs-branch comparison uses an earlier run of main's code (the #149 rvf1 verifier's, at b5b6ec71); no run
   of main 5aee27ca was made in this round.
 - The coder fix wave (rf1) ran no integration run. It changed only the two name tests, and `stealth-check/` is
@@ -139,6 +144,11 @@ Running `codemod.py` on a branch after it merges main would bake in that merge's
 - Any tuple element counts as a call site. A tuple that held `back`, `text` or `screenshot` as a command word would
   read as a second call site and fail `test_it_check_ids.py`. Today each of those names has one call site
   (`rf1-coder/call-sites.txt`).
+- The gatekeeper reads the Done-when ("t_abx.py reports every name once") as the failure the issue describes: no
+  name is read by two call sites or by none. Each of the 312 names has one call site, so the proof holds. The drawer
+  check still reports its one name twice per run, once for each `--max` cap, as main does
+  (`r2-verifier/main-vs-branch.txt`). Fixing that changes a check name, which `INTENT.md` puts out of scope, so it is
+  filed as #481 (`DECISIONS.md`, "#374 Done-when").
 
 ## Verifier round 1
 
@@ -220,6 +230,73 @@ exit 1 (1 = no match)
 The ten open issue PRs that section names each still add `check(ALL_CHECKS[N], …)` lines
 (`rvf1-coder/open-branches.txt`). No code or test changed, and the unit suite passed (`rvf1-coder/unit.txt`:
 `1211 passed`).
+
+## Verifier round 3 (rvf1)
+
+The rvf1 verifier checked the review fix wave at 3e79cdae and found nothing new (`rvf1-verifier/verdict.json`).
+The live PR body no longer reports the fix wave's test edits as awaiting a ruling (`rvf1-verifier/r374-1-recheck.txt`:
+`grep -n "C374-3\|await the next ruling\|awaits" pr-body-live.txt` → `exit 1 (1 = no match)`). The wave changed only
+files under `evidence/` (`rvf1-verifier/fix-wave-scope.txt`), and the unit suite passed (`rvf1-verifier/unit.txt`:
+`1211 passed`). It ran no integration run, since nothing outside `evidence/` and `DECISIONS.md` changed after the r2
+verifier's run.
+
+## Review round 2
+
+The r2 reviewer read the diff at e1b69ead and found nothing blocking (`r2-review/verdict.json`). The unit suite
+passed (`r2-review/unit.txt`: `1211 passed`), and no line of `t_abx.py` reads `ALL_CHECKS` by subscript
+(`r2-review/call-names.txt`).
+
+- One should-fix finding (R2-1). The name tests check one direction: each `ALL_CHECKS` name needs a call site, but
+  a name passed to `check()` need not be in `ALL_CHECKS`. A new gating `check()` call whose name is never added to
+  the list passes both name tests, and the end-of-run guard (#270) never covers it. On main the same omission
+  raises `IndexError` (`r2-review/unlisted-call.txt`):
+
+```
+3 passed in 0.18s
+pytest exit=0
+...
+check(ALL_CHECKS[312], ...) -> IndexError: list index out of range (the run stops at that call)
+```
+
+  The suggested fix adds a test (added lines only): every constant first argument of a gating `check()` call is in
+  `ALL_CHECKS`, except `focus: frontmost app restored after new-tab click`, which main already leaves out of the
+  list. The PR body's Tradeoffs line "the name tests fail when the two drift apart" then holds, or it says that
+  only the list-to-call direction is tested.
+- One nit (R2-2): the Gates tables stopped at the rvf1 coder. The tables below now include every round.
+
+## Gatekeeper (r2-gatekeeper)
+
+`gate.py` on every verdict (`r2-gatekeeper/gates.txt`): the last verifier rounds pass (r2 verifier and rvf1
+verifier, exit 0) and the last review passes with fixes (r2 review, exit 10). The two earlier `fail` gates are the
+coder rounds' unruled test changes, C374-1 and C374-3, which the r1 and r2 verifiers ruled accepted in
+`DECISIONS.md` (lines 5282 and 5325). No test line changed after 71561819, and the branch has no merge commit, so no
+test change is unruled.
+
+Spot checks. `r2-review/unlisted-call.txt` shows the unlisted call passing the name tests and main's `IndexError`,
+as R2-1 claims. `rvf1-verifier/r374-1-recheck.txt` shows the grep with no match and both ruling headings, as the
+rvf1 verifier claims. `r2-verifier/main-vs-branch.txt` shows `gating rows equal in name, order and status: True`
+and the same drawer count for main and the branch.
+
+**The PR is not merged yet.** R2-1 is an open should-fix and the loop cap is not reached, so under the merge rule
+it goes to a fix wave. No blocking finding and no failed check is open, so the PR stays ready for review.
+
+## Deferred
+
+Nothing is deferred to a follow-up issue yet. R2-1 goes to the next fix wave.
+
+The drawer check reports its one name twice per run, on main as on the branch. It is filed as #481, outside this
+PR's scope (see Decisions).
+
+## Nits
+
+- The launch-failure loop builds the set of reported names that `fail_unreported()` also builds (R374-2).
+- The two name tests each write out the call-site rule (R374-3).
+- Any tuple element counts as a call site, so a `check()` call removed while its name stays in an unrelated tuple
+  passes both name tests; main has no name test (V374-R2-1, C374-4).
+- The coder's merge proof resolves the conflict with `git merge-file --union`; a real `git merge` gives the same
+  result (V374-3).
+- `test_it_check_ids.py` counted only constant-index reads before the fix wave (C374-2, fixed by rf1).
+- The Gates tables omitted the rvf1 verifier round (R2-2, fixed in this report).
 
 ## Gates
 
@@ -334,3 +411,30 @@ gate: `{"gate": "pass", "stage": "06-fix-wave", "round": 1, "role": "coder", "fa
 | full unit suite at a171da6c, which this wave leaves unchanged outside evidence/ (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
 | tests-untouched: since tests commit f168c5a9 the branch has no merge commit, and its test changes are bd886d55 (t_abx.py, ruled by the r1 verifier) and 71561819 (the two name tests, ruled by the r2 verifier); this wave changes no line in abx/tests or stealth-check/t_abx.py | pass | `rvf1-coder/tests-diff.txt` |
 | integration t_abx.py and the main-vs-branch regression run | not-exercised | the brief assigns the t_abx.py run to the verifier after this wave; this wave changes only the PR body, REPORT.md and this folder (tests-diff.txt: empty diff for abx/tests and stealth-check/t_abx.py; abx/abx untouched) |
+
+### rvf1-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run at 3e79cdae"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R374-1 fixed: the live PR #480 body at head 3e79cdae matches neither 'C374-3' nor 'await the next ruling' (grep exit 1); its Blast Radius now says verifier rulings in DECISIONS.md accept both test changes (r1 t_abx.py, r2 name tests), and both ruling headings exist at DECISIONS.md:5282 and :5325 with 'Ruling: accepted.'; the body is 40 lines with Why, What changed, Scope, Tradeoffs, Blast Radius, Verification in order | pass | `rvf1-verifier/r374-1-recheck.txt` |
+| fix wave's own diff cf371bcb..3e79cdae changes only files under evidence/ (diff outside evidence/ is empty); origin/main 5aee27ca is already in the branch | pass | `rvf1-verifier/fix-wave-scope.txt` |
+| full unit suite at 3e79cdae (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| tests-untouched: no merge commit since tests commit f168c5a9; test changes are bd886d55 (ruled r1) and 71561819 (ruled r2) only; this wave changes no line in abx/tests or stealth-check/t_abx.py | pass | `rvf1-verifier/tests-diff.txt` |
+| integration t_abx.py and the main-vs-branch regression run at 3e79cdae | not-exercised | the brief exempts a fix wave that changed only docs or evidence: cf371bcb..HEAD changes only evidence/, and since the r2 verifier's integration and main-vs-branch run at 75048f5c only DECISIONS.md changed outside evidence/ (fix-wave-scope.txt); that run is r2-verifier/integration-branch.txt and r2-verifier/main-vs-branch.txt |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at e1b69ead (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `r2-review/unit.txt` |
+| no line of t_abx.py at e1b69ead reads ALL_CHECKS by subscript; its 312 names are distinct; every non-list constant name passed to check() was already a literal on main (8 INFO calls with gating=False, and one gating name at t_abx.py:4315/4319) | pass | `r2-review/call-names.txt` |
+
+Findings:
+- **R2-1** (should-fix) A new gating check() call whose name is never appended to ALL_CHECKS passes both name tests. The name tests check one direction only: each ALL_CHECKS name needs a call site, but a call-site name need not be in ALL_CHECKS. On main the same omission is loud, since check(ALL_CHECKS[312], ...) raises IndexError when the list has 312 names. On the branch the check runs and reports, but the #270 end-of-run guard never covers it, so if its call later stops running the run still exits 0. The PR body's Tradeoffs line 'the name tests fail when the two drift apart' holds for a renamed or removed call, not for a call added without its list entry. — unlisted-call.txt: 'Edit: a new gating check() call whose name is NOT appended to ALL_CHECKS' -> '3 passed in 0.18s' / 'pytest exit=0'; main's convention: 'check(ALL_CHECKS[312], ...) -> IndexError: list index out of range'. call-names.txt lists the one gating name already outside the list on main: 'focus: frontmost app restored after new-tab click' (t_abx.py:4315, 4319).
+
+Nits:
+- **R2-2** The Gates tables stop at rvf1-coder. The rvf1-verifier verdict committed in e1b69ead is not in REPORT.md, so a reader on GitHub does not see the last verifier round. — REPORT.md headings: last is '### rvf1-coder — coder round 1' (line 328); evidence/issues/374-check-by-name/rvf1-verifier/verdict.json exists at e1b69ead.
