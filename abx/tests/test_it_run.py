@@ -107,6 +107,13 @@ def test_only_refuses_a_name_that_is_no_check_function(load, ports, monkeypatch,
     assert ran == [] and t.abx_calls == []
 
 
+def test_only_with_an_empty_name_list_is_refused(load, ports, capsys):
+    t = load(ports, "--only", "")
+    assert t.main() == 2
+    assert re.search(r"^SETUP ERROR: --only\b", capsys.readouterr().out, re.M)
+    assert t.abx_calls == []
+
+
 @pytest.mark.parametrize("offset, host", [(0, "127.0.0.1"), (3, "::1"), (9, "127.0.0.1")])
 def test_a_taken_web_port_stops_the_run_before_any_abx_command(load, ports, capsys, offset, host):
     t = load(ports)
