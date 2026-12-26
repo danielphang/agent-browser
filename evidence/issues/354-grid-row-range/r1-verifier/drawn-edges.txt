@@ -1,0 +1,12 @@
+$ cd abx && uv run python ../evidence/issues/354-grid-row-range/r1-verifier/drawn_edges.py
+'500' ['1', '2', '600'] -> 'rows 1-2, 600 of 500'
+'0' ['1', '2'] -> 'rows 1-2 of 0'
+'3' [] -> '3 rows'
+'0' [] -> '0 rows'
+' 500 ' ['1'] -> 'rows 1 of 500'
+'٥٠٠' ['١', '2'] -> 'rows 1-2 of 500'
+'500' ['-3', '1'] -> 'rows 1 of 500'
+'500' ['01', '1'] -> 'rows 1 of 500'
+'1e3' ['1'] -> None
+'-1' ['0'] -> None
+[exit 0]

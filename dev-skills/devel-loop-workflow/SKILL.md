@@ -13,7 +13,8 @@ severity, merge rule, who files issues, locked screen, real-site limits) apply h
 
 Request: $ARGUMENTS
 
-Default cap: 30 issue attempts. Loop 1 (cap 20) ran ~9 h with 156 agents; plan on ~25 min per issue.
+Default cap: 30 issue attempts. Loop 5 (45 attempts, two browser lanes) ran 106 h with 307 agents; plan on 4
+agent-hours per browser issue.
 
 ## 1. Say back the intent
 
@@ -23,7 +24,9 @@ what will be skipped and why (`needs-user`, `blocked`), and the expected duratio
 `not-exercised` this loop — a warning, never a reason to wait.
 
 Preflight, each a standalone command: `git -C <repo> status` (on `main`, clean, up to date), the unit suite green on
-main, `gh auth status`, and `.claude/settings.json` allowing the narrow `gh issue`/`gh pr` commands.
+main, `gh auth status`, `.claude/settings.json` allowing the narrow `gh issue`/`gh pr` commands, and nothing listening
+on the lanes' ports (`lsof -nP -iTCP -sTCP:LISTEN`, rows on 9335-9359, 8771-8799, 8871-8899; stop a leftover only when
+its command line holds a path under `$TMPDIR` or the session scratchpad, otherwise tell the user).
 With `pstack`: `test -f <pstack>/skills/poteto-mode/worker.md`; the wrap-up records the pstack folder (its version) in the ledger.
 
 ## 2. Plan the backlog
@@ -31,7 +34,11 @@ With `pstack`: `test -f <pstack>/skills/poteto-mode/worker.md`; the wrap-up reco
 `gh issue list --state open --limit 200 --json number,title,labels` and `gh pr list --state open --json
 number,headRefName,isDraft,title`. Build the order from `/devel-workflow` Burn-down step 1:
 
-0. **ready** — open PRs whose gates already pass (merge only; not counted against the cap)
+- **prep** — issues that change lines every branch touches: run one at a time and merged before any lane starts
+  (loop 6: #374)
+
+0. **ready** — open PRs whose gates already pass (merge only; not counted against the cap); a PR whose merge with
+   main conflicts in abx/tests or stealth-check/t_abx.py is a carry
 1. **carry** — open PRs from the last loop, cheapest first, on their existing branch (≤2 more rounds)
    - **verify** — open PRs whose coder finished but no verifier ran: verifier → reviewer → gatekeeper, no coder
 2. **high** — issues whose last attempt failed on design (`POSTMORTEM.md`, or rounds failing on different cases):
@@ -42,7 +49,8 @@ Split into lanes: **lane A** takes anything touching browser behaviour; **lane B
 Lanes A and A2 may each run one `stealth-check/t_abx.py` at a time, on their own ports and scratch folder
 (`ABX_IT_CDP_PORT`, `ABX_IT_WEB_PORT`, `ABX_IT_BASE`); lane B never runs it. Split lane-A items between lanes A and
 A2 so items touching the same files stay in one lane; every item touching abx/abx/page.py or abx/abx/cli.py goes to
-lane A. Lane A2 is a trial for loop 5 (`evidence/INDEX.md` row L5-P1). Look up every PR's real branch name
+lane A. Size each lane by its expected hours (loop 5: lane A 106 h, A2 59 h, so A2 sat idle for 47 h). Lane A2
+stays a trial through loop 6 (`evidence/INDEX.md` row L6-P1). Look up every PR's real branch name
 (`gh pr view N --json headRefName`) rather than guessing it.
 
 ## 3. Run the burn-down
@@ -52,6 +60,7 @@ Run the Workflow tool with `scriptPath: ${CLAUDE_SKILL_DIR}/scripts/burn-down.js
 ```json
 { "cap": 30, "loop": 3,
   "ready": [{"n": 17, "pr": 44, "branch": "issue/17-pacing-check"}],
+  "prep": [{"n": 374, "kind": "new", "labels": ["enhancement"]}],
   "laneA": [{"n": 81, "kind": "new", "labels": ["bug"]},
             {"n": 3, "kind": "carry", "pr": 37, "branch": "issue/3-snapshot-modal-first", "hint": "what is left", "labels": []},
             {"n": 1, "kind": "high", "pr": 35, "branch": "issue/1-settle-carousel", "related": [36], "labels": []}],
@@ -67,7 +76,7 @@ Optional `repo` and `worktrees` override the paths. Optional `pstack` (the plugi
 principles (see `/devel-workflow` "Agents (pstack)"). Optional `scan` (`[{unit, files, lane}]`) turns on
 self-repair: two scanners per unit (Opus, Fable) → one filer dedups, files `self-repair` issues and returns already-open issues the scanners rediscovered (no
 duplicate; never ones labelled `needs-user`/`blocked`, with an open PR, or already attempted this run) → the lanes fix them
-→ rescan main, up to `scanRounds` (default 4), until a round files nothing new or the cap is reached. The script runs: ready merges → lanes A, A2 and B in parallel (coder →
+→ rescan main, up to `scanRounds` (default 4), until a round files nothing new or the cap is reached. The script runs: ready merges → prep items one at a time → lanes A, A2 and B in parallel (coder →
 verifier loop → reviewer loop → gatekeeper per issue, the cap shared across lanes; `blocked` and `merge-refused`
 don't count) → a wrap-up agent that files leftover issues, files one `needs-user` issue for PRs merged without
 exercised focus checks, and appends the loop's rows to `evidence/INDEX.md` through a PR.
@@ -89,7 +98,8 @@ Before reporting, as the orchestrator:
 - Re-run `dev-skills/devel-workflow/scripts/gate.py` over every verdict of every merged issue
   (`evidence/issues/*/*/verdict.json`) and compare with what the gatekeepers claimed.
 - Open at least one raw proof file for a sample of merged PRs (always for any PR touching launch, focus, input or
-  pacing) and confirm it says what the report claims.
+  pacing) and confirm it says what the report claims. Full logs are in the raw folder; an excerpt's first line gives
+  the path.
 - File anything a gatekeeper could not file; list refused commands.
 
 ## 5. Learn: proposals decided independently

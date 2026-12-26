@@ -1,55 +1,10 @@
+[excerpt: 20 of 67 lines; full file: issues/172-port-profile-boundary/r1-verifier/repro-branch.txt in the raw evidence folder, or that name plus .ae252d8ea12e (see slim.py); sha256 ae252d8ea12e0a41fe69a69be1123c2d5c92c96fd713d60969eab436136f0cfb]
 $ uv run --project <branch tree>/abx python repro.py <branch tree>   # main=826c34a branch=bfde7d7
 Using CPython 3.13.13
 Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch/abx/.venv
    Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch/abx
       Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch/abx
-Installed 7 packages in 5ms
-tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/branch
-ABX_PORT='92x2' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=92x2 is not a port number
-ABX_PORT='' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT= is not a port number
-ABX_PORT='9²22' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9²22 is not a port number
-ABX_PORT=' 9222' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT= 9222 is not a port number
-ABX_PORT='9222\n' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9222
- is not a port number
-ABX_PORT='+9222' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=+9222 is not a port number
-ABX_PORT='9_222' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9_222 is not a port number
-ABX_PORT='٩٢٢٢' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9222 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p; everyday data dir: False
-ABX_PORT='0' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=0 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p; everyday data dir: False
-ABX_PORT='99999' (no name)
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=99999 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/p; everyday data dir: False
-ABX_PORT='92x2' with --profile work
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=92x2 is not a port number
-ABX_PORT='9²22' with --profile work
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT=9²22 is not a port number
-ABX_PORT='9336' with --profile work
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9336 agent=work; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel; everyday data dir: False
-ABX_PORT=' 9336' with --profile work
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> Fail(code 2): ABX_PORT= 9336 is not a port number
-ABX_PROFILE='rel'
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel; everyday data dir: False
-profiles.json work.dir='rel'
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9336 agent=work; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/rel; everyday data dir: False
-ABX_PROFILE=<default data dir relative to />, cwd scratch
-    cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/Users/dphang/Library/Application Support/Google/Chrome
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/Users/dphang/Library/Application Support/Google/Chrome; everyday data dir: False
-ABX_PROFILE=<default data dir relative to />, cwd /
-    cwd=/ -> Fail(code 2): /Users/dphang/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
-ABX_PROFILE='../x'
+[… 47 lines cut …]
     cwd=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap -> guard passed; port=9399 agent=main; argv --user-data-dir=/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx172-cwd-8dgt08ap/../x
     dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/x; everyday data dir: False
 ABX_PROFILE=''

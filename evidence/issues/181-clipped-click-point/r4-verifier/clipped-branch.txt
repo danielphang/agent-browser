@@ -1,0 +1,35 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r4-verifier/repro.py abx clipped.html --tries 3 mb1:button:'Mirror one' mb2:button:'Mirror two' mb3:button:'Mirror three' pastend:button:'Past end' beyond:button:Beyond edge:button:Edge   (branch; HEAD 9ab87ce9, origin/main d5b01e16; load { 4.56 4.60 5.07 })
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx; page.py sha1: 678301098172475e9f94abe5c33ff013557fde7c; page: clipped.html
+
+== mb1 (button 'Mirror one')
+  try 1: ref=e106 exit=0 'ok' landed on mb1=1 at=[(25, 1187)] page wheels=0 every mousedown since click=[('mb1', 'mb1', 25, 1187)]
+  try 2: ref=e235 exit=0 'ok' landed on mb1=1 at=[(35, 1187)] page wheels=0 every mousedown since click=[('mb1', 'mb1', 35, 1187)]
+  try 3: ref=e364 exit=0 'ok' landed on mb1=1 at=[(37, 1182)] page wheels=0 every mousedown since click=[('mb1', 'mb1', 37, 1182)]
+
+== mb2 (button 'Mirror two')
+  try 1: ref=e496 exit=0 'ok' landed on mb2=1 at=[(36, 1238)] page wheels=0 every mousedown since click=[('mb2', 'mb2', 36, 1238)]
+  try 2: ref=e625 exit=0 'ok' landed on mb2=1 at=[(38, 1238)] page wheels=0 every mousedown since click=[('mb2', 'mb2', 38, 1238)]
+  try 3: ref=e754 exit=0 'ok' landed on mb2=1 at=[(37, 1241)] page wheels=0 every mousedown since click=[('mb2', 'mb2', 37, 1241)]
+
+== mb3 (button 'Mirror three')
+  try 1: ref=e886 exit=0 'ok' landed on mb3=1 at=[(36, 1293)] page wheels=0 every mousedown since click=[('mb3', 'mb3', 36, 1293)]
+  try 2: ref=e1015 exit=0 'ok' landed on mb3=1 at=[(26, 1299)] page wheels=0 every mousedown since click=[('mb3', 'mb3', 26, 1299)]
+  try 3: ref=e1144 exit=0 'ok' landed on mb3=1 at=[(27, 1288)] page wheels=0 every mousedown since click=[('mb3', 'mb3', 27, 1288)]
+
+== pastend (button 'Past end')
+  try 1: ref=e1264 exit=1 'error: not clickable (scrolled out of its container)' landed on pastend=0 at=[] page wheels=0 every mousedown since click=[]
+  try 2: ref=e1393 exit=1 'error: not clickable (scrolled out of its container)' landed on pastend=0 at=[] page wheels=0 every mousedown since click=[]
+  try 3: ref=e1522 exit=1 'error: not clickable (scrolled out of its container)' landed on pastend=0 at=[] page wheels=0 every mousedown since click=[]
+
+== beyond (button 'Beyond')
+  try 1: ref=e1572 exit=0 'ok' landed on beyond=1 at=[(225, 97)] page wheels=3 every mousedown since click=[('beyond', 'beyond', 225, 97)]
+  try 2: ref=e1702 exit=0 'ok' landed on beyond=1 at=[(211, 104)] page wheels=2 every mousedown since click=[('beyond', 'beyond', 211, 104)]
+  try 3: ref=e1830 exit=0 'ok' landed on beyond=1 at=[(261, 102)] page wheels=2 every mousedown since click=[('beyond', 'beyond', 261, 102)]
+
+== edge (button 'Edge')
+  try 1: ref=e1958 exit=0 'ok' landed on edge=1 at=[(270, 104)] page wheels=0 every mousedown since click=[('edge', 'edge', 270, 104)]
+  try 2: ref=e2086 exit=0 'ok' landed on edge=1 at=[(276, 112)] page wheels=0 every mousedown since click=[('edge', 'edge', 276, 112)]
+  try 3: ref=e2215 exit=0 'ok' landed on edge=1 at=[(287, 100)] page wheels=0 every mousedown since click=[('edge', 'edge', 287, 100)]
+
+SUMMARY landed of 3: {"mb1": 3, "mb2": 3, "mb3": 3, "pastend": 0, "beyond": 3, "edge": 3}
+exit=0

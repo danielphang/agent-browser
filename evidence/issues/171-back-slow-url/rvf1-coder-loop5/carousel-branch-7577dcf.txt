@@ -1,57 +1,10 @@
+[excerpt: 20 of 69 lines; full file: issues/171-back-slow-url/rvf1-coder-loop5/carousel-branch-7577dcf.txt in the raw evidence folder, or that name plus .53f4bb20e55c (see slim.py); sha256 53f4bb20e55c71f4ed6cebae6423f5536fe9d4ac5b5016f87d1eba3143f0d492]
 # tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9344, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r3rev-171-branch-vl7gef0y
 $ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=1
 [exit 0] [5.88s]
 --- stdout
 ok
-url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8795/backcarousel.html
-[exit 0] [1.46s]
---- stdout
-ok
-settle: cycling text (carousel or loading animation); if content is missing, abx wait --text "<expected>"
-url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
---- stderr
-
-$ abx back
-[exit 0] [6.13s]
---- stdout
-ok
-url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test
---- stderr
-
-RESULT run 1: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=1 title=Back test'; cycling line = False
-$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=2
-[exit 0] [3.21s]
---- stdout
-ok
-url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8795/backcarousel.html
-[exit 0] [1.77s]
---- stdout
-ok
-url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
---- stderr
-
-$ abx back
-[exit 0] [6.20s]
---- stdout
-ok
-url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test
---- stderr
-
-RESULT run 2: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=2 title=Back test'; cycling line = False
-$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=3
-[exit 0] [3.21s]
---- stdout
-ok
-url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8795/backcarousel.html
+[… 49 lines cut …]
 [exit 0] [1.46s]
 --- stdout
 ok

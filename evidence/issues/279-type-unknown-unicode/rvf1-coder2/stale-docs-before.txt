@@ -1,0 +1,14 @@
+# files at HEAD 563ea27d (before this wave), extracted with git archive; PR body as it was before this wave (pr-body-before.md)
+$ python3 stale_docs_check.py <HEAD 563ea27d files> pr-body-before.md
+# RV2-1: REPORT.md prose (above '## Checks') and the PR body no longer say the loop 6 rulings or the
+# main-vs-branch run after the merge are pending; REPORT.md has an r4-verifier checks table
+FAIL REPORT.md prose has no pending-ruling or left-to-verifier phrase: wait for that round's verifier; loop 6 coder did not run; left to that round's verifier; wait for the verifier
+FAIL REPORT.md has an r4-verifier checks section
+FAIL REPORT.md cites r4-verifier/main-vs-branch.txt in its prose
+FAIL PR body has no pending-ruling or left-to-verifier phrase: wait for the verifier; left to the verifier
+ok   PR body has at most 40 lines: 40
+# RV2-2: the #279 decision in DECISIONS.md names its t_abx.py check instead of pointing at index 186
+len(ALL_CHECKS)=306 ALL_CHECKS[186]='challenge: a paced [::1] page titled `mysql - Access denied '... index of #279 name=[305]
+FAIL the #279 decision has no 'check 186' pointer
+FAIL the #279 decision quotes the #279 check's name exactly: type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)
+exit=1

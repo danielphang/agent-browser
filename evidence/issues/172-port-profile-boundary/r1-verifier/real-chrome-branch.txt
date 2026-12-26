@@ -1,49 +1,10 @@
+[excerpt: 20 of 61 lines; full file: issues/172-port-profile-boundary/r1-verifier/real-chrome-branch.txt in the raw evidence folder, or that name plus .7008e352bb2b (see slim.py); sha256 7008e352bb2bb79275d583ee2e2ed4d18124376090f97c550ea8066d20b3dcbb]
 === relative profile: cwd=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-rel-RPM3 ABX_PROFILE='relprof' ABX_PORT=9335
 $ (cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-rel-RPM3; ABX_HOME=<scratch> ABX_PORT=9335 ABX_PROFILE='relprof' abx open http://127.0.0.1:8799/fields.html)
 ok
 url=http://127.0.0.1:8799/fields.html title=fields
 exit=0
-ok
-http://127.0.0.1:8799/fields.html · fields
-- heading "Fields page" [e21]
-- StaticText "Date" [e24]
-- textbox "Date" = "12/07/2026" [e2]
-snapshot exit=0
-$ ps -o command= -p 25877
-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-rel-RPM3/relprof --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
-$ lsof -a -d cwd -p 25877
-Google    25877 dphang  cwd    DIR   1,16      736    2 /
-$ ls <cwd> (profile files land here?)
-relprof
-$ ls -d /relprof
-ls: /relprof: No such file or directory
-chrome on 9335 after kill: none
-$ ls /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-rel-RPM3/relprof
-ActorSafetyLists
-AmountExtractionHeuristicRegexes
-BrowserMetrics
-CaptchaProviders
-CertificateRevocation
-ChromeFeatureState
-component_crx_cache
-Crowd Deny
-=== empty profile: cwd=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-empty-2OXu ABX_PROFILE='' ABX_PORT=9335
-$ (cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-empty-2OXu; ABX_HOME=<scratch> ABX_PORT=9335 ABX_PROFILE='' abx open http://127.0.0.1:8799/fields.html)
-ok
-url=http://127.0.0.1:8799/fields.html title=fields
-exit=0
-ok
-http://127.0.0.1:8799/fields.html · fields
-- heading "Fields page" [e21]
-- StaticText "Date" [e24]
-- textbox "Date" = "12/07/2026" [e2]
-snapshot exit=0
-$ ps -o command= -p 25978
-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/rc/cwd-empty-2OXu --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1 --no-first-run --no-default-browser-check
-$ lsof -a -d cwd -p 25978
-Google    25978 dphang  cwd    DIR   1,16      736    2 /
-$ ls <cwd> (profile files land here?)
-ActorSafetyLists
+[… 41 lines cut …]
 AmountExtractionHeuristicRegexes
 BrowserMetrics
 CaptchaProviders

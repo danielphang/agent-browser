@@ -1,0 +1,14 @@
+load: { 12.01 12.21 10.35 }
+$ python3 vbfcache.py <main e6012517 abx> <branch 274d706c abx> <main www> <main server.py> 9341 8790 <scratchpad>/vbf 5
+trial 0 main   back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: back_forward']
+trial 0 branch back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: navigate (restored from the back/forward cache)']
+trial 1 main   back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: navigate (restored from the back/forward cache)']
+trial 1 branch back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: navigate (restored from the back/forward cache)']
+trial 2 main   back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: back_forward']
+trial 2 branch back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: back_forward']
+trial 3 main   back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: navigate (restored from the back/forward cache)']
+trial 3 branch back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: back_forward']
+trial 4 main   back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: navigate (restored from the back/forward cache)']
+trial 4 branch back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: back_forward']
+exit=0
+load after: { 10.68 11.75 10.41 }

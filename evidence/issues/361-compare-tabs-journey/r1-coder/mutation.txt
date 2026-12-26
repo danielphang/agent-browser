@@ -1,0 +1,22 @@
+[excerpt: 20 of 65 lines; full file: issues/361-compare-tabs-journey/r1-coder/mutation.txt in the raw evidence folder, or that name plus .f9f0232c5cbd (see slim.py); sha256 f9f0232c5cbd82ef4956f08dc28e7248767022ff07d6c3787b354efb1f2383f9]
+$ git rev-parse HEAD; git status --short -- abx stealth-check
+1860a8c95acc1600fccd03c672c887132eaeb4a4
+?? stealth-check/www/chain.html
+?? stealth-check/www/tabsdetail.html
+?? stealth-check/www/tabsjourney.html
+[… 45 lines cut …]
+   PASS tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) and chain.html (five loads) each post probe rows, so the probe-wide checks cover them (#361) — loads=[('/chain.html', 'none'), ('/chain.html', 'none'), ('/chain.html', 'none'), ('/chain.html', 'none'), ('/chain.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsjourney.html', 'tj0'), ('/tabsjourney.html', 'tj1')]  [#361 compare-in-tabs journey; probe-wide checks]
+== mutation: fixture: the redirect's first page loads the probe too (a static script tag)
+   stealth-check/www/tabsdetail.html
+-  "  document.head.append(Object.assign(document.createElement('script'), {src: 'probe.js'}));\n}\n</script>\n"
++  '}\n</script>\n<script src=probe.js></script>\n'
+exit 0; FAIL checks []; want [281]: UNEXPECTED
+   PASS tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints `new tab:` with that deal's tabsdetail.html, `wait --text "per night"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s after load, one first redirects with location.replace), and `back` prints `closed tab:` and then url= of tabsjourney.html, 2 of 2 fresh loads (#361) — runs=[{'open': 0, 'start': 'http://127.0.0.1:8871/tabsjourney.html?tag=tj0', 'deals': [{'exits': [0, 0, 0, 0, 0], 'new tab': 'new tab: http://127.0.0.1:8871/tabsdetail.html?id=1', 'read': ('$212', '8.7'), 'back': ['closed tab: http://127.0.0.1:8871/tabsdetail.html?id=1', 'url=http://12
+   PASS tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the next chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page before it, the last chain.html?n=1; `abx tabs` after each of them lists the chain, 2 to 5 tabs and back to 1, the last one marked (current) (#361) — open exit=0 steps differing (got, want)=[]  [#361 tab chain; abx tabs (#350)]
+   NOT-EXERCISED focus: in the tabs journey (#361), the app frontmost before each command is frontmost again 0.7 to 1.0 s after it returns, and it is never the test Chrome — screen locked (frontmost=loginwindow); commands=53 front not back after (command, (before, 0.7-1.0 s after, chrome))=[]  [#361 focus; DESIGN v2.2 focus restore]
+   PASS tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) and chain.html (five loads) each post probe rows, so the probe-wide checks cover them (#361) — loads=[('/chain.html', 'none'), ('/chain.html', 'none'), ('/chain.html', 'none'), ('/chain.html', 'none'), ('/chain.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsdetail.html', 'none'), ('/tabsjourney.html', 'tj0'), ('/tabsjourney.html', 'tj1')]  [#361 compare-in-tabs journey; probe-wide checks]
+exit=0
+$ git status --short -- abx stealth-check   # after
+?? stealth-check/www/chain.html
+?? stealth-check/www/tabsdetail.html
+?? stealth-check/www/tabsjourney.html

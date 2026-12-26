@@ -1,0 +1,20 @@
+$ git log --merges --oneline 7b87118a..HEAD
+(end merges)
+
+$ git log -p --first-parent --no-merges 7b87118a..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^(commit|-[^-])"
+commit 465c6062eddcf94bc231052b606e34fb463e1faa
+-    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` exits 0 with url= the pushed ?sort=price "
+-    "URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when "
+-    "the page's 2 s timer fires on time), 3 of 3 fresh loads (#348)",
+-    its Sort by price link pushes ?sort=price 2 s after its click. The page logs each step with its Date.now(), which
+commit 95c7038af92e248bc008485087bf0244f3d7c753
+commit c69d555432d4b122b4d6e2bd2652e23ed336fd2f
+-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+commit b0a44bbc9fecb8b5bca89556d96094d159a70c0d
+commit 2615488a0429d6261d5f2140dfc7bc1d463e87a8
+
+$ grep "^## #348" DECISIONS.md
+4930:## #348: r1 verifier rules the two t_abx.py lines of check 288 changed after the tests commit (2026-12-21, burn-down loop 5)
+4944:## #348: spinner.html pushes `?sort=price` 4 s after the Sort by price click (2026-12-21, burn-down loop 5, rvf1 coder)
+4961:## #348: rvf1 verifier rules the two t_abx.py lines changed with the 4 s timer (2026-12-21, burn-down loop 5)

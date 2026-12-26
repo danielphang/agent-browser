@@ -1,0 +1,20 @@
+$ git rev-parse HEAD origin/main
+60d97950178606fcf42afe940c1ec2568284213e
+267cad5373681e9fc6c87d373ab7e9cd8c6d2659
+$ git merge-base HEAD origin/main
+a47d57758bbe6f4c67510db94571ddfa2353cf04
+$ git diff --stat origin/main...HEAD -- . ":(exclude)evidence"
+ DECISIONS.md                  | 16 +++++++++
+ skills/browser/SKILL.md       | 10 +++++-
+ stealth-check/t_abx.py        | 83 +++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/www/slider.html | 77 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 185 insertions(+), 1 deletion(-)
+[exit 0]
+$ git diff origin/main...HEAD -- abx/
+       0
+$ git log -p --first-parent --no-merges b245a8bf..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git show --numstat b245a8bf
+83	0	stealth-check/t_abx.py
+$ git log --merges origin/main..HEAD
+       0

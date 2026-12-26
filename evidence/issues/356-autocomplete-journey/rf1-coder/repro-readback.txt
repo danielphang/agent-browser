@@ -1,0 +1,22 @@
+[excerpt: 20 of 468 lines; full file: issues/356-autocomplete-journey/rf1-coder/repro-readback.txt in the raw evidence folder, or that name plus .10a75a63c858 (see slim.py); sha256 10a75a63c8585d5b1b4382ab62ba0fd40eddcc545adb53a3607142566d578cc3]
+$ ABX_IT_CDP_PORT=9353 ABX_IT_WEB_PORT=8883 ABX_IT_BASE=$TMPDIR/abx-it-a2c uv run --project abx python evidence/issues/356-autocomplete-journey/rf1-coder/run_check.py . evidence/issues/356-autocomplete-journey/rf1-coder/readback.py:readback   # SKILL.md at c95c70b6, before the fix
+
+===== rbfromclick: From
+$ abx open http://127.0.0.1:8883/autocomplete.html?tag=rbfromclick
+[exit 0] [3.86s]
+[… 448 lines cut …]
+
+
+===== ROWS
+{"tag": "rbfromclick", "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (focused) [e3]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+{"tag": "rbtoclick", "field_line": "- combobox \"To\" (focused) [e59]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+{"tag": "rbfromkeys", "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (focused) [e114]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+{"tag": "rbfromtyped", "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (expanded, focused) [e162]", "listed": ["- option \"San Francisco, CA (SFO)\" [e207]"], "before": true, "after": false, "page": "none", "page_picked": false}
+{"tag": "rbtotyped", "field_line": "- combobox \"To\" = \"San Francisco, CA (SFO)\" (expanded, focused) [e212]", "listed": ["- StaticText \"San Francisco, CA (SFO)\" [e258]"], "before": true, "after": false, "page": "none", "page_picked": false}
+{"tag": "rbvia", "field_line": "- combobox \"Stopover\" = \"San Francisco, CA (SFO)\" (focused) [e262]", "listed": [], "before": true, "after": true, "page": "SFO / San Francisco, CA", "page_picked": true}
+before agrees with the page: 4 of 6
+after agrees with the page: 6 of 6
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2c/run-20261220-095609
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2c/run-20261220-095609/transcript.txt
+[exit 0]

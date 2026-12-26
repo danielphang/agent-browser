@@ -1,0 +1,22 @@
+$ git show --stat d9a47551
+commit d9a47551aafbb5cfbf9947e2952c8a31ebd9577a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 00:21:59 2026 -0800
+
+    tests for #312
+    
+    A date or time field whose page hides every part is refused before any
+    input: unit cases in test_type.py, integration check 258 on
+    hiddendate.html.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+ abx/tests/test_type.py            | 13 +++++++++++++
+ stealth-check/t_abx.py            | 29 +++++++++++++++++++++++++++++
+ stealth-check/www/hiddendate.html | 11 +++++++++++
+ 3 files changed, 53 insertions(+)
+$ git diff 72bf2f98 d9a47551 --numstat
+13	0	abx/tests/test_type.py
+29	0	stealth-check/t_abx.py
+11	0	stealth-check/www/hiddendate.html

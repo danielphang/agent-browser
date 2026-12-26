@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>Flight search</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;
+  background:rgba(255,255,255,.92)}
+#overlay[hidden]{display:none}
+#log{margin:0;font-size:13px}
+</style>
+<body>
+<h1>Flights from SFO</h1>
+<button type=button id=search>Search</button>
+<div id=overlay role=status hidden>Searching…</div>
+<section id=results hidden>
+  <ul><li>SFO to JFK, 8:05 AM, $289</li><li>SFO to JFK, 11:40 AM, $214</li><li>SFO to JFK, 6:15 PM, $342</li></ul>
+</section>
+<p>Log:</p>
+<ol id=log></ol>
+<script>
+const $ = id => document.getElementById(id);
+const log = what => $('log').append(Object.assign(document.createElement('li'), {textContent: `${what} at ${Date.now()}`}));
+$('search').addEventListener('click', () => {
+  if (!$('overlay')) return;
+  $('overlay').hidden = false;
+  log('overlay shown');
+  setTimeout(() => {
+    $('overlay').remove();
+    $('results').hidden = false;
+    log('overlay removed');
+  }, 3000 + Math.random() * 5000);
+});
+</script>
+<script src=probe.js></script>
+</body>

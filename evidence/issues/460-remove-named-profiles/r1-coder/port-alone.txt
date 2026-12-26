@@ -1,0 +1,56 @@
+$ python3 r1-coder/port_alone.py <scratch>/pa <main abx at 6ce90c93> <branch abx at bd465fe5>
+scratch=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa
+launch: ABX_PORT=9340 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/other abx open about:blank -> exit=0 ['ok', 'url=about:blank title=']
+listener on 9340: pid 11738, user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/other: True
+
+[main] port alone: $ ABX_PORT=9340 abx snapshot
+exit=0 seconds=0.36
+  stdout: ok
+  stdout: about:blank · 
+  agent state files: ['main.json']
+
+[main] port and matching profile: $ ABX_PORT=9340 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/other abx snapshot
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: about:blank · 
+  agent state files: ['main.json']
+
+[main] --profile x: $ ABX_PORT=9340 abx --profile x snapshot
+exit=0 seconds=0.21
+  stdout: ok
+  stdout: about:blank · 
+  agent state files: ['main.json', 'x.json']
+
+[main] ABX_PROFILE_NAME=x: $ ABX_PORT=9340 ABX_PROFILE_NAME=x abx snapshot
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: about:blank · 
+  agent state files: ['main.json', 'x.json']
+
+[branch] port alone: $ ABX_PORT=9340 abx snapshot
+exit=0 seconds=0.20
+  stdout: ok
+  stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+  stdout: about:blank · 
+  agent state files: ['main.json']
+
+[branch] port and matching profile: $ ABX_PORT=9340 ABX_PROFILE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/other abx snapshot
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: about:blank · 
+  agent state files: ['main.json']
+
+[branch] --profile x: $ ABX_PORT=9340 abx --profile x snapshot
+exit=2 seconds=0.05
+  stderr: abx: error: argument command: invalid choice: 'x' (choose from snapshot, text, screenshot, open, click, hover, drag, type, select, press, scroll, upload, back, wait)
+  agent state files: ['main.json']
+
+[branch] ABX_PROFILE_NAME=x: $ ABX_PORT=9340 ABX_PROFILE_NAME=x abx snapshot
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: warning: the Chrome on port 9340 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/other, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/460/pa/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+  stdout: about:blank · 
+  agent state files: ['main.json']
+
+after pkill: listener on 9340: none
+exit=0

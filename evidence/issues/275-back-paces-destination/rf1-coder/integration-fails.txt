@@ -1,71 +1,10 @@
+[excerpt: 20 of 83 lines; full file: issues/275-back-paces-destination/rf1-coder/integration-fails.txt in the raw evidence folder, or that name plus .8ab23467ce3b (see slim.py); sha256 8ab23467ce3b2a0ea885eed1a48b4de6efc7c2751e8497ecf85d2a08df2a24b0]
 # FAIL and SUMMARY lines of the three t_abx.py runs in rf1-coder (same t_abx.py at 0412da5c)
 
 $ grep -nE '^(FAIL|SUMMARY)' integration.txt | cut -c1-260
 37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #
 519:SUMMARY: 176 PASS, 1 FAIL, 5 not exercised, 333 INFO; exit 1
-
-$ grep -nE '^(FAIL|SUMMARY)' integration-rerun.txt | cut -c1-260
-36:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield
-141:FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.3s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8771/waitpopup.html · Popup during wait\n- Static
-519:SUMMARY: 175 PASS, 2 FAIL, 5 not exercised, 333 INFO; exit 1
-
-$ grep -nE '^(FAIL|SUMMARY)' integration-main.txt | cut -c1-260
-125:FAIL 429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused naming ::1, and the server sees no second /first (#275) — open exit=0 back exit=0 line1='ok' server hits=['/first', '/first']  [Issue #275; TELLS D1
-524:SUMMARY: 176 PASS, 1 FAIL, 5 not exercised, 333 INFO; exit 1
-
-# Who requests the [::1] Busy server (the only code the fix wave changed): BUSY_ and Busy references in t_abx.py
-$ grep -n 'BUSY_\|Busy\|check_429\|check_back_into_hold' stealth-check/t_abx.py
-500:BUSY_PORT = WEB_PORT + 1
-501:BUSY_HITS = []  # (time, path) of document requests (favicon excluded)
-508:class Busy(http.server.BaseHTTPRequestHandler):
-511:            BUSY_HITS.append((time.time(), self.path))
-523:def check_429():
-526:    busy = f"http://[::1]:{BUSY_PORT}"
-527:    srv = BusyServer(("::1", BUSY_PORT), Busy)
-550:                    f"[t0={t0:.3f}]\n--- stdout\n{out.read_text()}--- stderr\n{e}\n--- busy server hits\n{BUSY_HITS}\n")
-551:        check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
-552:              f"still waiting at 6 s={running} stderr={e.strip()[-120:]!r} server hits={[h for _, h in BUSY_HITS]}",
-554:        check_back_into_hold(env)
-559:def check_back_into_hold(env):
-564:    hits = [h for _, h in BUSY_HITS]
-666:class Ok(Busy):
-716:class Chal(Busy):
-1934:    check_429()
-
-# Run order in branch run 1: the flaky type commands vs the first Busy request
-$ grep -n 'abx type e7[45] late\|abx type e47 b\|abx open http://\[::1\]:8772/first' evidence/issues/275-back-paces-destination/rf1-coder/it/transcript.txt
-170:$ abx type e74 late
-177:$ abx type e75 late
-184:$ abx type e47 b
-2562:$ abx open http://[::1]:8772/first
-$ sed -n 177,190p evidence/issues/275-back-paces-destination/rf1-coder/it/transcript.txt   (#164 RV1: previous command e75 ran 2.05s from t0=...12.227, so its last keyup falls inside e47's 300 ms lead pad from t0=...14.346; keys_in pad_ms=300, t_abx.py:193-194)
-$ abx type e75 late
-[exit 0] [2.05s] [t0=1796720012.227]
---- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-$ abx type e47 b
-[exit 0] [1.15s] [t0=1796720014.346]
---- stdout
-ok
-url=http://127.0.0.1:8771/index.html?tag=it title=probe
---- stderr
-
-
-# Run order in branch run 2
-$ grep -n 'abx type e7[45] late\|waitpopup.html$\|abx open http://\[::1\]:8772/first' evidence/issues/275-back-paces-destination/rf1-coder/it-rerun/transcript.txt
-170:$ abx type e74 late
-177:$ abx type e75 late
-2562:$ abx open http://[::1]:8772/first
-3832:$ abx open http://127.0.0.1:8771/waitpopup.html
-
-# Tracked flakes on main
-#209 OPEN: t_abx.py: #164 V1 check 'a focusable icon that focuses its field 100 ms after the click' is flaky: its key window catches the previous command's last keyup
-#149 OPEN: t_abx.py: #34 check 'tab the page opened during wait --text is adopted by the next command' is flaky
-
-# Ok and Chal subclass Busy but override do_GET whole (they inherit only log_message), so the added header reaches only Busy's 429 replies
+[… 63 lines cut …]
 $ sed -n 666,673p stealth-check/t_abx.py; sed -n 716,721p stealth-check/t_abx.py
 class Ok(Busy):
     def do_GET(self):

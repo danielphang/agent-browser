@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Nest top</title>
-<body><h1>Nest top</h1>
-<iframe id=cross title="Cross-site frame" style="width:520px;height:260px"></iframe>
-<script>
-// R2-1: top on one loopback name, a cross-site (out-of-process) frame on the other, and inside it a same-site frame
-// with a file input: that inner frame shares the cross-site frame's process and CDP session.
-const other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
-document.getElementById("cross").src = `${location.protocol}//${other}:${location.port}/nest-mid.html${location.search}`;
-</script></body>

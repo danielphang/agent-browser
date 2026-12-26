@@ -1,58 +1,10 @@
+[excerpt: 20 of 70 lines; full file: issues/171-back-slow-url/rf1-coder/entry-probe.transcript.txt in the raw evidence folder, or that name plus .a84a739e04b5 (see slim.py); sha256 a84a739e04b53bc5ddcbaa365aebd3c3eab9c86179e882318865c78956fedb30]
 $ abx open http://127.0.0.1:8786/back.html?nostore&ep=plain
 [exit 0] [6.36s]
 --- stdout
 ok
 url=http://127.0.0.1:8786/back.html?nostore&ep=plain title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8786/back.html?next
-[exit 0] [1.49s]
---- stdout
-ok
-url=http://127.0.0.1:8786/back.html?next title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8786/back.html?nostore&ep=mainbu
-[exit 0] [3.54s]
---- stdout
-ok
-url=http://127.0.0.1:8786/back.html?nostore&ep=mainbu title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8786/bunext.html?bu=1500&ep
-[exit 0] [1.49s]
---- stdout
-ok
-url=http://127.0.0.1:8786/bunext.html?bu=1500&ep title=BU next
---- stderr
-
-$ abx open http://127.0.0.1:8786/back.html?nostore&ep=framebu
-[exit 0] [3.55s]
---- stdout
-ok
-url=http://127.0.0.1:8786/back.html?nostore&ep=framebu title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8786/bunextfr.html?bu=1500&ep
-[exit 0] [1.49s]
---- stdout
-ok
-url=http://127.0.0.1:8786/bunextfr.html?bu=1500&ep title=BU frame next
---- stderr
-
-$ abx open http://127.0.0.1:8786/back.html?ep=samepush
-[exit 0] [1.59s]
---- stdout
-ok
-url=http://127.0.0.1:8786/back.html?ep=samepush title=Back test
---- stderr
-
-$ abx open http://127.0.0.1:8786/back.html?next&ep=samepush
-[exit 0] [1.50s]
---- stdout
-ok
-url=http://127.0.0.1:8786/back.html?next&ep=samepush title=Back test
---- stderr
+[… 50 lines cut …]
 
 $ abx open http://127.0.0.1:8786/back.html?ep=leave
 [exit 0] [1.53s]

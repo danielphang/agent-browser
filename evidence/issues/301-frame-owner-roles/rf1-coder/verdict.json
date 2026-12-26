@@ -1,0 +1,84 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave 1 after verify r1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md and playbooks/bug-fix.md, playbooks/perf-issue.md",
+    "pstack principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 301; gh issue view 340 (flake tracker)",
+    "evidence/issues/301-frame-owner-roles/r1-verifier/verdict.json, stall-imgobject.txt, seen.txt, contentwindow.txt, walk-cost.txt, timing-many.txt, scripts/, pages/",
+    "evidence/issues/301-frame-owner-roles/r1-coder/prototype-suites.txt, timing-big-page.txt, REPORT.md, INTENT.md",
+    "git diff origin/main...9c9017a2 (abx/abx/cli.py read_frames, listed_frames, cmd_text, cmd_wait; abx/abx/page.py OWNERS_JS, FRAMES_SEEN_JS, TEXT_JS, Tab._world, Tab.frame_owners; DECISIONS.md, DESIGN-abx.md, TELLS.md B13/B14)",
+    "abx/tests/test_frames.py (FakeChrome, OwnersChrome, the #167 B14 tests), abx/tests/test_wait_text.py (node-backed fake), abx/tests/test_allowlist.py",
+    "stealth-check/t_abx.py (ports, check_wait_popup), stealth-check/server.py, stealth-check/www/roleframes.html, evidence/issues/359-shop-journey/r1-coder/run_check.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 257e8c71: 1072 passed, exit 0 (1063 before the fix wave plus 9 new rf1 tests)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "new tests red before each fix: the first 6 rf1 tests (f89b9ec3) against page.py at 9c9017a2 fail 4 (every page shape with an image <object> or <embed> reads the AX tree), the 2 frame-holding cases pass; the 3 SVG cases (946ab2f1) against page.py at 5fd83845 fail 3, the other 6 pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "each clause of the final FRAMES_SEEN_JS is pinned by a test: mutations A (window.length > 0 for <embed>), B (<embed> never counts), C (fix reverted), D (SVG counts), E (image type ignored), F (getSVGDocument ignored) each fail 1 to 7 of the 9 rf1 tests; the fix as written passes 9 of 9 (red-svg.txt has the SVG red run)",
+      "result": "pass",
+      "evidence": "mutations.txt"
+    },
+    {
+      "name": "integration t_abx.py at 257e8c71 (CDP 9347, web 8771-8780, screen locked): 281 PASS, 1 FAIL, 23 not exercised, exit 1; the four #301 checks pass (lines 164-167). The FAIL is the #34 wait-popup check (#149): the server logged no GET for /waitpopup.html?popup=1 (integration/waitpopup-gets.txt), the page has no frame, so FRAMES_SEEN_JS is '' there on main and the branch; 0 of 3 repeats failed (flake-wait-popup.txt). An earlier full run at 5fd83845 (before the SVG change) had 282 PASS, 0 FAIL",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "tests untouched: against the tests commit cbad2941 the branch adds 63 test lines in abx/tests/test_frames.py and removes or changes none; no merge commits. Commit 946ab2f1 edits 8 lines that f89b9ec3 added earlier in this fix wave (noted at the top of the file)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when at 257e8c71 on headless Chrome 159 (roleframes.html and its ?only=object and ?only=embed pages): snapshot lists each frame's button with an f<k>e<id> ref, text prints its text, wait --text finds it, and 7 of 7 clicks leave `<name> clicked trusted=true`; all 26 commands exit 0",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "main-vs-branch run of V1's reproduction (10 interleaved rounds, 16 000-element pages): `abx text` takes 0.14-0.17 s on both sides, and the page's longest heartbeat gap is 12-15 ms on main and 11-13 ms on the branch in 39 of 40 runs (one 48 ms) on the image <object>, image <embed>, SVG <object> and control pages; before the fix the branch measured 607-638 ms (image, stall-before.txt) and 653-681 ms (SVG at 5fd83845, stall-svg-before.txt). One FRAMES_SEEN_JS evaluation takes at most 3.6 ms in the page on the branch (seen-cost.txt). FRAMES_SEEN_JS on 17 pages for main, the pre-fix branch and the final branch: seen-after.txt",
+      "result": "pass",
+      "evidence": "stall-after.txt"
+    },
+    {
+      "name": "focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration/integration.txt name the locked screen. The fix wave changes FRAMES_SEEN_JS only, no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "correctness (residual of the V1 fix)",
+      "location": "abx/abx/page.py FRAMES_SEEN_JS",
+      "claim": "Page script cannot read a cross-site SVG document, so a cross-site SVG in an <object> or <embed> with no `type` still counts as a frame: on a page with no other frame, `text` and each `wait --text` listing read the AX tree (a stall on a big page) where main reads none. Main's FRAMES_SEEN_JS counts every rendered <iframe> the same way, a cross-site SVG one too, and a cross-site HTML <object> must count for `text` to read it. Recorded in DECISIONS.md, #301 entry, choice (5).",
+      "evidence": "seen-after.txt (_svgx.html: post='01', the '0' is the untyped cross-site SVG <object> xn); svg-probe.txt (xn: contentDocument null, getSVGDocument() null, type empty)",
+      "reproduced": false,
+      "fix": "None from page script. A browser-side probe would be needed to learn the frame's document type."
+    },
+    {
+      "id": "C4",
+      "severity": "nit",
+      "lens": "correctness (residual of the V1 fix)",
+      "location": "abx/abx/page.py FRAMES_SEEN_JS",
+      "claim": "window.length leaves out frames in shadow roots, so `text` and `wait --text` miss a frame held by an <embed> inside an open shadow root when the page has no other frame; `snapshot` lists it. Main lists it nowhere. Before the fix wave the branch counted every <embed>, which caused V1's stall. Recorded in DECISIONS.md, #301 entry, choice (4).",
+      "evidence": "edge-after.txt (_shembed.html: the branch's snapshot lists the frame, text omits it and wait --text times out, as on main); seen-after.txt (_shembed.html: window.length=0, one child frame in the frame tree)",
+      "reproduced": true,
+      "fix": "None from page script found: an <embed> exposes no contentWindow, and shadow-root frames are absent from window.length."
+    }
+  ],
+  "summary": "V1 (blocking) is fixed. FRAMES_SEEN_JS now counts an <object> only with a contentWindow, an <embed> only while window.length exceeds the frames the document's <iframe>, <frame> and <object> elements hold, and leaves out an SVG (an image `type`, or an SVG document page script can read), since TEXT_JS reads no text in an SVG document. The verifier's simpler <embed> rule (window.length > 0) still read the AX tree beside a hidden iframe (mutation A, seen-after.txt _hidimgembed.html). Counting a same-origin or typed SVG <object> as a frame gave the same stall as V1 (653-681 ms, stall-svg-before.txt), so the wave fixes that too. On V1's reproduction the branch now matches main (stall-after.txt). V2 (should-fix) is addressed by stating the owners x elements cost in DECISIONS.md, choice (2), with the verifier's numbers: walking once needs the array by reference, and then either a guard for an answer Chrome never gives or new fakes in the 8 test files that answer every evaluate by value (r1-coder/prototype-suites.txt). Tests: 9 new behavior tests that run the real FRAMES_SEEN_JS in node on a stub document with the values Chrome gives (svg-probe.txt, r1-verifier/contentwindow.txt), red before each fix, each clause pinned (mutations.txt). Unit 1072 passed; integration 281 PASS, 1 FAIL (#34 wait-popup flake, 0 of 3 repeats failed), 23 not exercised on a locked screen. TELLS B14, DESIGN-abx.md and DECISIONS.md updated. Two residuals recorded as nits C3 and C4; main misses both cases too, or stalls the same way on the matching <iframe>."
+}

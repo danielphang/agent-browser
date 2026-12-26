@@ -1,0 +1,21 @@
+Gatekeeper spot-check, #334 (PR 417), 2026-12-20. Raw files opened against the claims of the last verifier
+(r2-verifier) and last reviewer (r1-review) verdicts.
+
+r2-verifier/integration.txt
+  line 223: "PASS back while loading: ... open /a, /b, /never exits=[0, 0, 1] (30.3s); back exit=0 (31.3s)"
+  line 1365: "SUMMARY: 259 PASS, 0 FAIL, 12 not exercised, 1091 INFO; exit 0"
+  Matches the verdict's integration and issue-proof checks.
+r2-verifier/unit.txt
+  tail: "1034 passed in 184.49s", "exit=0". Matches.
+r2-verifier/main-vs-branch.txt
+  "## streak" (line 140): both sides set backoff[p.localhost] to 2, open /never exits 1 in 30.2 s / 30.3 s.
+  Matches the setup the V334-1 re-check claims.
+r1-review/head.txt
+  "HEAD 087d18c4..." The commits after it (cef57769) add only r1-review evidence, so the reviewer read the final
+  code diff (merge rule 2).
+r1-review/merge-tree.txt
+  git merge-tree reports conflicts in DECISIONS.md and stealth-check/t_abx.py, and main's check_shop uses
+  ALL_CHECKS[261..264] while the branch's check uses ALL_CHECKS[261] at line 1455. Matches nit R334-1, which the
+  gatekeeper's merge resolves (labels.txt, tests-changed.txt).
+r1-review/unit.txt
+  tail: "1034 passed in 185.49s". Matches.

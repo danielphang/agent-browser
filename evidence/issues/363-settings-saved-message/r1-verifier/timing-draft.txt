@@ -1,0 +1,13 @@
+# r1-coder/fixture-timing.txt (cited by REPORT.md for "the message goes away") was recorded on the ::after draft, not the committed fixture:
+$ grep -n "Security alerts" evidence/issues/363-settings-saved-message/r1-coder/fixture-timing.txt
+16:click 'Security alerts': exit=1 0.22s
+$ sed -n 36,40p $TMPDIR/abx-it-363/run-20261219-101617/transcript.txt  (that run's transcript)
+$ abx click e10
+[exit 1] [0.22s] [t0=1797704186.467]
+--- stdout
+error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+    at HTMLDivElement.<anonymous> (<anonymous>:7:37)
+$ stat -f "%Sm %N" (run times; the committed fixture first passes in run-20261219-101924, green-check.txt)
+Dec 19 10:16:35 2026 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-it-363/run-20261219-101617/transcript.txt
+Dec 19 10:20:33 2026 /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-it-363/run-20261219-101924/transcript.txt
+# the error is the #124 pseudo-element error that after-knob/after-knob.txt reports for the ::after draft only

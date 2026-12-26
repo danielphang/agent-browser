@@ -1,0 +1,22 @@
+[excerpt: 20 of 236 lines; full file: issues/309-ref-check-after-wait/r1-verifier/repro-frame-branch.txt in the raw evidence folder, or that name plus .354ae16b4643 (see slim.py); sha256 354ae16b4643a312b66e738554d72946cf7e210f9c21eb54ac6550fb00ed5be8]
+# case frame; abx project /Users/dphang/dev/agent-browser-wt/issue-309/abx; pages /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 14:27:50 2026
+## run 1
+$ ABX_AGENT=run1 abx open http://a.localhost:8794/frames.html
+[exit 0]
+ok
+[… 216 lines cut …]
+
+nothing typed
+- iframe "Cross-site frame" -> http://localhost:8794/frame.html?name=cross
+cross frame button 
+
+not clicked
+
+cross typed hello
+- iframe "" -> http://a.localhost:8794/frame.html?name=pres
+pres frame button 
+
+not clicked
+
+nothing typed
+

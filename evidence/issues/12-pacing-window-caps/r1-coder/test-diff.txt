@@ -1,107 +1,10 @@
+[excerpt: 20 of 119 lines; full file: issues/12-pacing-window-caps/r1-coder/test-diff.txt in the raw evidence folder, or that name plus .85b5dc2caa66 (see slim.py); sha256 85b5dc2caa665af1461fb0a3d6c7add26f2c17666af2ff88bcd92bc3a3f2d761]
 $ git diff --name-only 31cc9f5 -- abx/tests stealth-check/t_abx.py
 abx/tests/CONTRACT.md
 abx/tests/test_pace.py
 stealth-check/t_abx.py
 exit=0
-
-$ git diff 31cc9f5 -- abx/tests/test_pace.py stealth-check/t_abx.py
-diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
-index 6b11ea6..0d1148c 100644
---- a/abx/tests/test_pace.py
-+++ b/abx/tests/test_pace.py
-@@ -336,10 +336,12 @@ def test_caps_override_order_and_null_disables(tmp_path):
-     set_caps(p, {"*": {"10s": 50, "1m": 50}, "a.com": {"1m": 1, "24h": None}})
-     assert p.caps("a.com") == {"10s": 50, "1m": 1, "10m": 120, "1h": 400}
-     assert p.caps("b.com") == {"10s": 50, "1m": 50, "10m": 120, "1h": 400, "24h": 2000}
-+    t0 = ft.t
-     p.before("a.com")
-     p.before("b.com")
-     assert p.before("b.com") < 60, "b.com is not capped at 1/1m"
--    assert p.before("a.com") >= 60 - 1e-6 and p.cap == "1/1m"
-+    assert p.before("a.com") > 0 and p.cap == "1/1m"
-+    assert ft.t == pytest.approx(t0 + 60, abs=1e-6), "a.com waits until its first act leaves the 1m window"
- 
- 
- def test_history_persists_and_is_pruned(tmp_path):
-@@ -373,3 +375,12 @@ def test_caps_skipped_where_pacing_is(tmp_path, dom, env):
-         assert p.before(dom) == 0
-         p.after("act", dom)
-     assert ft.slept == []
-+
-+
-+@pytest.mark.parametrize("bad", [0, -1, 1.5, "5", True])
-+def test_bad_cap_value_raises(tmp_path, bad):
-+    ft = FakeTime()
-+    p = mk(tmp_path, ft)
-+    set_caps(p, {"*": {"1m": bad}})
-+    with pytest.raises(ValueError, match="pacing.json caps"):
-+        p.before("example.com")
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 5c47c96..4452f38 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -286,6 +286,8 @@ ALL_CHECKS = [
-     "type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
-     "429: open reports backoff, logs status 429, holds the domain >= 120 s",
-     "429: next act on that domain waits (announced), no early retry reaches the server",
-+    "caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap",
-+    "caps: the server sees the third request >= 30 s after the first",
- ]
- 
- 
-@@ -347,6 +349,57 @@ def check_429():
-         srv.shutdown()
- 
- 
-+# issue #12: per-window caps. A 200-answering server on [::1] (paced, like the 429 one); pacing.json caps ::1 to 2 acts
-+# per 30 s, so the third open must wait until the first leaves the window. Runs at multiplier 1 (before the challenge
-+# check): two open gaps (median 5 s each) then end well inside 30 s, so the cap, not the gap, sets the third wait.
-+OK_PORT = WEB_PORT + 2
-+OK_HITS = []  # (time, path)
-+
-+
-+class Ok(Busy):
-+    def do_GET(self):
-+        if self.path != "/favicon.ico":
-+            OK_HITS.append((time.time(), self.path))
-+        self.send_response(200)
-+        self.send_header("Content-Type", "text/html")
-+        self.end_headers()
-+        self.wfile.write(b"<title>ok</title><p>ok</p>")
-+
-+
-+def check_caps():
-+    env = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
-+    pacing = HOME / "pacing.json"
-+    st = json.loads(pacing.read_text()) if pacing.exists() else {}
-+    st["caps"] = {"::1": {"30s": 2}}
-+    pacing.write_text(json.dumps(st))
-+    srv = BusyServer(("::1", OK_PORT), Ok)
-+    threading.Thread(target=srv.serve_forever, daemon=True).start()
-+    try:
-+        rs = [abx("open", f"http://[::1]:{OK_PORT}/cap{i}", env=env) for i in (1, 2, 3)]
-+        rows = {}
-+        for f in (HOME / "runs").glob("*/actions.jsonl"):
-+            for ln in f.read_text().splitlines():
-+                row = json.loads(ln)
-+                if "/cap" in row["args"].get("url", ""):
-+                    rows[row["args"]["url"].rsplit("/", 1)[-1]] = row
-+        r3, row3 = rs[2], rows.get("cap3", {})
-+        check(ALL_CHECKS[46], all(r.code == 0 for r in rs) and "(cap 2 per 30s on ::1)" in r3.err
-+              and "paced: waiting" in r3.err and row3.get("waited_s", 0) > 0 and row3.get("cap") == "2/30s"
-+              and rows.get("cap1", {}).get("cap", "x") is None,
-+              f"exits={[r.code for r in rs]} stderr3={r3.err.strip()[-120:]!r} "
-+              f"log={[(k, v.get('waited_s'), v.get('cap')) for k, v in sorted(rows.items())]}", "Issue #12; TELLS D1")
-+        hits = dict((h, t) for t, h in OK_HITS)
-+        span = hits.get("/cap3", 0) - hits.get("/cap1", 0)
-+        check(ALL_CHECKS[47], [h for _, h in OK_HITS] == ["/cap1", "/cap2", "/cap3"] and span >= 29,
-+              f"server hits={[(h, round(t - OK_HITS[0][0], 2)) for t, h in OK_HITS]} first->third {span:.1f}s",
-+              "Issue #12; TELLS D1")
-+    finally:
-+        srv.shutdown()
-+        st = json.loads(pacing.read_text())
-+        st.pop("caps", None)  # leave ::1 to the 429 check with default caps
-+        pacing.write_text(json.dumps(st))
+[… 99 lines cut …]
 +
 +
  def run_checks():

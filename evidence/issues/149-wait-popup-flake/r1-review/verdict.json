@@ -1,0 +1,53 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load and test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 149 (body and all comments); gh pr view 479 (body, commits, files)",
+    "git diff origin/main...HEAD at b9200621: stealth-check/t_abx.py, stealth-check/www/waitpopup.html, DECISIONS.md (pr-code-diff.txt)",
+    "stealth-check/t_abx.py around the Preferences setup (73-84), check_wait_popup (948-972), check_self_close (1016-1041), check_upload (3700-3730); stealth-check/www/selfclose.html, upload.html, server.py",
+    "evidence/issues/149-wait-popup-flake: INTENT.md, REPORT.md, MANIFEST.tsv, r1-coder/verdict.json, r1-coder/exp-6000-block.txt, r1-verifier/verdict.json, mutant.diff, mutant.txt, red.txt, green.txt, main-vs-branch.txt (excerpt), run_check.py, shas.txt, screen-state.txt, loadavg.txt, integration.txt excerpt and the full file in the raw folder (lines 242, 277-278, 295)"
+  ],
+  "checks": [
+    {
+      "name": "tests-untouched diff at b9200621 against merge-base 53cfd545 (no merge commits; origin/main has not moved): the only test lines changed are the check_wait_popup docstring, the added opened read and detail line, and the Preferences line plus its comment, the lines ruled accepted in DECISIONS.md (Ruling: the #149 changed lines); no file under abx/ changed, so no CDP method or allowlist change",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R149-1",
+      "severity": "should-fix",
+      "lens": "test-behavior-not-implementation",
+      "location": "stealth-check/t_abx.py:81; stealth-check/www/selfclose.html:6",
+      "claim": "The popup exception covers the whole probe origin, so no t_abx.py check now depends on abx's click giving the page user activation. Before this PR, selfclose.html's `onclick=window.open(...)` opened its tab (checks 231/232) only if the click carried activation, and that page loads no probe.js, so nothing else on it asserts a trusted click. With the exception, a window.open with activation false opens anyway (exp-6000-allow: 'act': False, 'opened': True). The only other activation reading, check 150's act=, is taken at the upload `change` event, reads False on a passing run and is not asserted. If abx's click ever stopped granting activation, popups on real sites (sign-in and payment windows) would be blocked while the suite stays green. Before the PR, checks 231/232 would have failed in that case (inferred, not run).",
+      "evidence": "t_abx.py:81 (`{f\"{BASE},*\": {\"setting\": 1}}`); selfclose.html:6; ../r1-coder/exp-6000-allow.txt (`'act': False, 'opened': True`); raw ../r1-verifier/integration.txt:295 (`downEl=plain sinceDown=2852ms act=False`); server.py:20 binds 127.0.0.1 only",
+      "reproduced": false,
+      "fix": "Scope the exception to an origin only this check uses: allow popups on `http://localhost:{WEB_PORT},*` (the same server; Chrome sends localhost to loopback) and have check_wait_popup open `http://localhost:{WEB_PORT}/waitpopup.html` with `want` built from it, leaving BASE's default popup blocking in place for selfclose.html and the target=_blank pages. The changed test lines need the verifier's ruling."
+    },
+    {
+      "id": "R149-2",
+      "severity": "should-fix",
+      "lens": "readability",
+      "location": "evidence/issues/149-wait-popup-flake/REPORT.md:58-59; PR #479 body line 29 (r1-review/pr-body.txt)",
+      "claim": "REPORT.md's 'Unproven or not exercised' section and the PR body still say the changed t_abx.py lines need the verifier's ruling, but DECISIONS.md now holds that ruling (accepted). REPORT.md's Gates section lists only r1-coder, so the verifier's mutant proof (adoption switched off fails the check 3 of 3 with the tab open) and its 8 of 8 main run appear nowhere in the report. A cold reader of the merge report sees an open item that is closed and misses the strongest proof.",
+      "evidence": "REPORT.md:58-59 (`need the verifier's ruling in DECISIONS.md (finding C149-1 ...)`); r1-review/pr-body.txt:29 (`Open for the verifier: ... need a ruling in DECISIONS.md.`); DECISIONS.md '## Ruling: the #149 changed lines' (`Ruling: accepted.`); ../r1-verifier/mutant.txt",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py, replace the stale unproven line with the ruling's DECISIONS.md heading, name red.txt and mutant.txt as the proof in Proof (V149-2), and drop the 'Open for the verifier' line from the PR body."
+    },
+    {
+      "id": "R149-3",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "stealth-check/t_abx.py:963-964",
+      "claim": "The added `opened` read repeats the inline `json.loads(DIRECT.open(f\"http://127.0.0.1:{CDP_PORT}/json/list\", timeout=5).read())` that t_abx.py already spells out at 911, 922, 982, 1005, 1019, 1047, 1279 and 1313. A `page_targets()` helper would make each a one-line read. The pattern predates this PR.",
+      "reproduced": true,
+      "fix": "None needed here; a later cleanup can add the helper."
+    }
+  ],
+  "summary": "Read the whole diff at b9200621: two test-harness edits (a popup exception for BASE in the throwaway profile's Preferences, the probe page's popup moved from 4 s to 6 s and its text from 6 s to 8 s) plus a diagnostic `page's tab opened=` detail. No abx code, CDP method or allowlist change, so no new automation tell. The issue's Done-when holds in the raw files: red 3 of 3 with opened=False (r1-verifier/red.txt), green 10 of 10 (green.txt), adoption switched off fails 3 of 3 with opened=True (mutant.txt), and the full run's #34 check passes (raw integration.txt:242; 308 PASS, 0 FAIL). The changed test lines match the verifier's accepted ruling. Two should-fix: the origin-wide exception removes the suite's only dependence on abx's click granting user activation (selfclose.html), and REPORT.md and the PR body still list the ruling as open. One nit on the repeated /json/list read. Focus checks were not exercised by earlier rounds (screen locked); this review ran no Chrome."
+}

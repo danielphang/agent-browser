@@ -1,0 +1,49 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave 1 after verify r1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "evidence/issues/334-back-while-loading/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-verifier/verdict.json, r1-verifier/main-vs-branch.txt, r1-verifier/repro/repro.py, summarize.py, r1-coder/flake34/run_check.py and repeats.txt",
+    "abx/abx/cli.py (Run.__init__, act, check_status, cmd_back, DOC_JS, TRANSFER_JS, AGE_JS), abx/abx/page.py (Tab.send, read, eval, _world, Loading, Crashed), abx/abx/pace.py (pace_skipped, Pacer.before, response)",
+    "abx/tests/test_hung_page.py, test_slow_page.py, test_status.py (#285 restore tests)",
+    "DESIGN-abx.md (status and backoff section), DECISIONS.md (#334 entry), TELLS.md D12, stealth-check/t_abx.py (port use)",
+    "gh issue view 334 (no output), gh issue view 340 (last two comments)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with the fix (the tree committed as 4ae6a39d: tests commit 0faba377 + the fix): 1034 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 4ae6a39d, lane A (CDP 9342, web 8771), screen locked: 258 PASS, 1 FAIL, 12 not exercised, exit 1. The FAIL is the #34 wait-popup check (#149): the server logged no GET for /waitpopup.html?popup=1 (integration/headers.jsonl), in code the fix wave does not touch; 0 of 3 repeats fail (flake34/repeats.txt), so it is a flake by the workflow rule, commented on #340",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost; integration.txt lists the 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof, integration check 261 (#334): open /a, /b, /never exits [0, 0, 1], then back exits 0 with url= of /a",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "V334-1 proof and main-vs-branch regression run through the CLI on a real Chrome, seven paced flows, streak set to 2 before the act: back from a loading tab to a page the back/forward cache restores (entry navigate, age 70.8 to 76.1 s, no GET) ends the streak before the fix in both restore flows and keeps it at 2 after (no-store flow in both after runs, /bf/a flow in after2; in after run 1 Chrome took /bf/a from its HTTP cache, transferSize 0, kept by the #285 rule). Main's back exits 1 there and keeps 2. Where the site answers (GET /a after a cookie change, open /b) the streak ends on the branch before and after; open /b ends it on main too. The three loaded-tab controls are identical on main, before and after (2, 2, ended)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py adds 40 lines to test_hung_page.py and removes or changes none; no merge commits, so no ruling is needed in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "V334-1 fixed. Reproduced first on a real Chrome at a54709ce (repro/streak-before.jsonl): back from a loading tab to a page the back/forward cache restores ended the site's backoff streak with no request sent. Red unit test: abx back in a fake loading tab and a fake crashed tab on a paced site, restored landing page (own clock a minute) must keep the streak, refetched page (0) must end it; both restored cases fail before the fix (red.txt), both sent cases pass. Fix (4ae6a39d, one condition in check_status): when open or back went on in a tab it could not read (Run.unready), the page's own clock alone decides whether it was restored. Keyed on unready, not on doc_before is None as the verifier proposed: any act can also start with no document read and go on once the tab's slow navigation commits, and that late page should keep counting as the site's answer; read from the code, not reproduced; recorded in DECISIONS.md. The test fake answers performance.now() (added lines only). DESIGN-abx.md and the check_status docstring describe the rule. After the fix the streak stays at 2 on every back/forward-cache restore in two runs and still ends where the site sent the page. Unit 1034 passed; integration 258 PASS with the known #34 wait-popup flake (0 of 3 repeats fail, commented on #340); 12 focus checks not exercised on a locked screen. Comment Sicko (no-comments) could not be spawned: this session has no Task tool; the fix adds no comments. Verifier nit V334-2 (SKILL.md back bullet) not addressed: not in this wave's findings."
+}

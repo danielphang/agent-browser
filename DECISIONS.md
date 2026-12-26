@@ -3395,6 +3395,135 @@ Undo: restore that line from `3d15ce5`.
   `test_type.py::test_date_field_whose_own_role_is_spinbutton_is_pressed_in_its_first_part`.
 - **Undo.** Revert the #346 squash commit.
 
+## Probe KeyboardEvent.location check (2026-12-04, #72)
+- The probe logs `KeyboardEvent.location` and `t_abx.py` gates C13 probe-wide (left modifiers 1, everything else 0);
+  `abx press Control+Alt+Meta+Shift+End` covers all four modifiers. No abx code or CDP change.
+- Planned for merge by the loop-2 gatekeeper (without the user; the push was refused, see the correction below) with two nits open, before the loop cap: R72-1 (press exit
+  code not in the C13 detail) and V72-1 (probe key-log cap). Deferred to #92 rather than a fix wave because both are
+  diagnosability only. Focus checks not exercised (screen locked); the diff touches no focus code.
+  Evidence `evidence/issues/72-probe-key-location/` (REPORT.md, r1-verifier/, r1-review/). Undo: revert the squash commit.
+
+## #72 test-line ruling after the loop-3 rebase (2026-12-04, verifier, without the user)
+- Rebasing PR #91 onto main 95cf648 conflicted in `stealth-check/t_abx.py` (main grew `ALL_CHECKS` from 51 to 75
+  entries). The C13 check string is appended after main's entries, and its one changed line is the index:
+  `check(ALL_CHECKS[51], ...)` -> `check(ALL_CHECKS[75], ...)`. Ruled: accepted. The check text, condition and the
+  `press Control+Alt+Meta+Shift+End` step are unchanged; `[51]` would now name main's `caps:` check. No main check
+  was changed. TELLS.md and DECISIONS.md conflicts kept main's text plus #72's C13 row and entry.
+- Correction to the entry above: PR #91 was not merged in loop 2 (the gatekeeper's push was refused), and #92 was
+  closed by triage, so V72-1/R72-1 are no longer tracked there.
+- Evidence: `evidence/issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt` (range-diff of the tests commit),
+  `integration.txt` (C13 PASS, 120 key events), `red-run.txt` and `mutation-run.txt` (C13 FAIL). Undo: revert the PR.
+
+## #72 gatekeeper, burn-down loop 3 (2026-12-04, without the user)
+- Merge rule held on the rebased branch (origin/main 95cf648): last verifier and reviewer gates pass, no blocking,
+  should-fix or failed check; the reviewer read the final code diff; unit suite 333 passed
+  (`evidence/issues/72-probe-key-location/loop3-gatekeeper/rebased-tests.txt`); REPORT.md regenerated.
+- Open nits handled, no follow-up issue (not at the loop cap): L3V-1/RV2-1 (stale REPORT.md) fixed by the new
+  report; RV2-2 fixed by rewording the loop-2 entry above; L3V-2 (C13 covers probe pages only) needs no change today.
+  R72-1/V72-1 stay as triage left them (#92 closed, not planned).
+- Focus checks not exercised (screen locked in every run); the diff touches no launch or focus code.
+  Undo: revert the squash commit.
+
+## #72 gatekeeper, burn-down loop 4 (2026-12-05, without the user): not merged, back to draft
+- The loop-3 rebase (local 4c65ed9) could not be pushed without a force-push, so the branch had diverged from the PR
+  head 671dd40. Reconciled with no history rewrite: merged 671dd40 into the rebased branch with every conflict
+  resolved to the rebased side (tree identical to 4c65ed9, merge 74aaa3c), then merged origin/main b2feab3 (05e7715).
+  Both pushed as a plain fast-forward. Undo: revert the two merges, or `git reset` a local copy to 671dd40.
+- Conflicts with main kept both intents: DECISIONS.md main's entries then #72's; TELLS.md #72's C13 row and #73's C14
+  row; t_abx.py C13 name appended after main's 104 checks.
+- **Unruled test change, so blocking (Severity e):** main grew `ALL_CHECKS` from 75 to 104 entries and `[75]` is now
+  a #106 `back:` check, so the resolution changed `check(ALL_CHECKS[75], ...)` to `check(ALL_CHECKS[104], ...)` for
+  C13 (`evidence/issues/72-probe-key-location/loop4-gatekeeper/tests-diff.txt`). The gatekeeper made the change, so it
+  cannot rule on it. The same class was accepted in loop 3 ([51] to [75]). Next: one fresh verifier round that rules on
+  the change here and runs `t_abx.py` at 05e7715+ (C13 PASS under its own name, main-vs-branch run). Then merge.
+- Unit suite 474 passed after the merge (`loop4-gatekeeper/rebased-tests.txt`). PR #91 turned back to draft.
+
+## #72 test-line rulings for the loop-4 and loop-5 merges of main (2026-12-18, loop-5 verifier, without the user)
+- **Ruled: accepted, both.** Merge 05e7715 (main b2feab3) changed C13's `check(ALL_CHECKS[75], ...)` to
+  `check(ALL_CHECKS[104], ...)`. Merge dcd5722 (main 41c5f95, made by this verifier) changed it to
+  `check(ALL_CHECKS[217], ...)`. Each time, main had appended checks to `ALL_CHECKS` ahead of the C13 name, which
+  stays the last entry. The check's text, its condition and the `press Control+Alt+Meta+Shift+End` step are unchanged.
+  Left at the old index, C13 would report under main's #106 `back:` check (`[75]`) or #163 `cut emoji` check (`[104]`).
+- Evidence (`evidence/issues/72-probe-key-location/loop5-r1-verifier/`): `tests-diff.txt` (each merge's
+  `--remerge-diff`: the only changed test line is that index; the branch's own commits after the tests commit 9181a7c
+  touch no test file); `compare.txt` (every branch `ALL_CHECKS` name is reported exactly once, apart from one name that
+  main also never reports, tracked in #270; no check PASSes on main and fails on the branch); `integration.txt` and
+  `repeat1-3.txt` (C13 PASS under its own name, 258 key events, `bad=[]`); `mutation-run.txt` (C13 FAILs with abx's
+  location fix removed).
+- Undo: revert the PR. The index has now moved three times (51, 75, 104, 217). Looking the check up by name would
+  end that churn; proposed as a separate issue, not done here.
+
+## #72 rvf1 coder: merged main 3ca93db0, C13 moves to `ALL_CHECKS[219]`, not yet ruled (2026-12-18, burn-down loop 5)
+- **What.** The merge of origin/main 3ca93db0 (#345) conflicted in `ALL_CHECKS` and here. Both kept: #345's two
+  `type --settle` names, then the C13 name, which stays last; #345's entries, then #72's. The C13 call auto-merged at
+  `check(ALL_CHECKS[217], ...)`, the index of #345's first check, so this merge changes it to `[219]`.
+- **Why `[219]`, not a lookup by name.** It is the one-line fix every earlier merge made, and the other 200-odd checks
+  are still looked up by index. A lookup by name for C13 alone would be a second convention in one file.
+- **Not ruled.** It is a changed test line in a conflict resolution (Severity e). The next verifier rules on it here.
+  Evidence: `evidence/issues/72-probe-key-location/rvf1-coder/` (`tests-diff.txt`, `index-check.txt`,
+  `integration.txt`, `compare.txt`). Undo: revert the merge commit.
+
+## #72 test-line ruling for the merge of main 3ca93db0 (2026-12-18, loop-5 rvf1 verifier, without the user)
+- **Ruled: accepted.** Merge 838bb354 (main 3ca93db0, #345) changed C13's `check(ALL_CHECKS[217], ...)` to
+  `check(ALL_CHECKS[219], ...)`. #345 appended two `type --settle` names that its checks read at `[217]` and `[218]`;
+  the C13 name stays the last entry, now `[219]`. Left at `[217]`, C13 would report under #345's first name. The
+  check's text, its condition and the `press Control+Alt+Meta+Shift+End` step are unchanged, and the conflict kept
+  both of #345's names. The earlier `[75]` -> `[104]` -> `[217]` changes stay ruled (entry above).
+- Evidence (`evidence/issues/72-probe-key-location/rvf1-verifier/`): `tests-diff.txt` (the merge's `--remerge-diff`
+  changes only that index; the branch's own commits after tests commit 9181a7c touch no test file);
+  `index-check.txt` (220 names, `[217]`/`[218]` read once each by #345's checks, `[219]` once by C13, no index used
+  twice); `integration.txt` and `compare.txt` (C13 PASS under its own name and both #345 names reported once each).
+  Undo: revert the PR.
+
+## #72 gatekeeper, burn-down loop 5 (2026-12-18, without the user): merged main dd3b3f3b, not merged, PR stays draft
+- Merge rule step (3) merged origin/main dd3b3f3b (#346) as 5e361888. Conflicts kept both intents: `ALL_CHECKS` keeps
+  #346's three `range:` names, then the C13 name last; DECISIONS.md keeps main's entries, then #72's. git auto-merged
+  C13's call at `ALL_CHECKS[219]`, which is now #346's first range check, so the resolution moved it to `[222]`
+  (R2R-1). Unit suite 841 passed. The AST audit finds `[219]`-`[222]` each read once, and the never-read list is
+  main's own.
+- **Unruled test change, so blocking (Severity e, G5-1):** `check(ALL_CHECKS[219], ...)` -> `check(ALL_CHECKS[222], ...)`
+  is a changed test line in a conflict resolution. The gatekeeper made it, so it cannot rule on it. The same class
+  was accepted five times before. Next: one verifier round rules on it here and runs t_abx.py at this head (C13 PASS
+  under its own name, `[219]`-`[222]` each reported once, main-vs-branch). Then the gatekeeper merges at once,
+  before main moves again. The lasting fix is #374 (look checks up by name).
+- Evidence (`evidence/issues/72-probe-key-location/loop5-gatekeeper/`): `tests-diff.txt`, `index-check.txt`,
+  `rebased-tests.txt`, `gates.txt`, `verdict.json`. Undo: revert merge 5e361888.
+
+## #72 c2 coder: C13's check() passes its own name, then main 0594742b merged, not yet ruled (2026-12-26, loop 6)
+- **What.** Commit 112268ae changes one test line: C13's `check(ALL_CHECKS[222], ...)` now passes the name as text,
+  `check("probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)", ...)`. The condition, the
+  detail and the `press Control+Alt+Meta+Shift+End` step are unchanged. A new unit test,
+  `abx/tests/test_it_c13_name.py`, fails when C13 is read by index or is not reported by exactly one `check()` call.
+- **Why now.** Main 0594742b appends 84 names to `ALL_CHECKS`, which puts C13 at `[306]`. git would have kept
+  `[222]`, now main's first `drag:` check (#347). Main's #279 check already passes its name as text, so this adds no
+  second convention. The loop-6 brief said the by-name fix (#374) had merged. It has not: its PR (#480) is open.
+  C13's call already has the form that PR gives every call, so its tests pass on C13 when it merges.
+- **Merge.** The merge of main 0594742b (d6b1eb6b) changes no `check()` line. Its conflicts kept both intents:
+  `ALL_CHECKS` keeps main's names, then C13's name last; this file keeps the #72 entries, then main's.
+- **Not ruled.** The changed line in 112268ae, and the earlier `[219]` -> `[222]` move in merge 5e361888 (G5-1), are
+  test changes (Severity e). The next verifier rules on both here.
+- Evidence (`evidence/issues/72-probe-key-location/c2-coder/`): `tests-diff.txt` (both diffs), `red.txt` (the new
+  test fails on `[222]` and on `[306]`, passes on the name), `unit.txt`, `integration.txt`, `compare.txt`.
+  Undo: revert 112268ae and the merge.
+
+## #72 test-line rulings for merge 5e361888, commit 112268ae and merge d6b1eb6b (2026-12-26, loop-6 r4 verifier, without the user)
+- **Ruled: accepted, all three.**
+  - Merge 5e361888 (main dd3b3f3b, #346) changed C13's `check(ALL_CHECKS[219], ...)` to `check(ALL_CHECKS[222], ...)`
+    (G5-1). #346 appended three `range:` names that its checks read at `[219]`-`[221]`, and the C13 name stayed last,
+    at `[222]`. Left at `[219]`, C13 would have reported under #346's first range name. This is the same class as the
+    five index moves ruled above. Commit 112268ae replaces the line, so no index remains at HEAD.
+  - Commit 112268ae changed that line to `check("probe: left Shift/Meta/Control/Alt report location 1, every other
+    key 0 (C13)", ...)`. The string is the same text as C13's `ALL_CHECKS` entry, and the condition, the detail, the
+    `C13` design tag and the `press Control+Alt+Meta+Shift+End` step are unchanged. The commit's other test file,
+    `abx/tests/test_it_c13_name.py`, is added lines only. Main's #279 check already passes its name as text.
+  - Merge d6b1eb6b (main 0594742b) changes no `check()` line. Its conflict resolution keeps main's 84 new
+    `ALL_CHECKS` names (222 to 306) and puts C13's name line below them, with the same text.
+- Evidence (`evidence/issues/72-probe-key-location/r4-verifier/`): `tests-diff.txt` (the branch's own commits after
+  tests commit 9181a7c1, then each merge's `--remerge-diff`; 112268ae is the only branch commit that touches a test
+  file); `red.txt` (the new test fails when C13 is read as `[306]` or `[222]`, when its call is duplicated and when its
+  name leaves `ALL_CHECKS`); `integration.txt` and `name-counts.txt` (C13 PASS under its own name, reported once, at
+  48268999); `compare.txt` (main 0594742b, same command and ports). Undo: revert the PR.
+
 ## #350: `abx tabs` lists the agent's own tab chain, read-only (2026-12-18, burn-down loop 5, r1 coder)
 - **What.** `abx tabs` is a new observe command. It makes one `Target.getTargets` call and follows `openerId` from
   the current tab while it names an open page. It prints one `- <url> · <title>` line per tab, the chain's top first,
@@ -4009,6 +4138,1616 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Evidence.** `evidence/issues/17-pacing-check/gates.txt`, `loop5-gatekeeper/spot-check.txt`,
   `loop5-gatekeeper/rebased-tests.txt`, `loop5-gatekeeper/tests-diff-merge.txt`, `r2-review/verdict.json`.
 - **Undo.** Close #398 and make the edits on a branch of their own.
+
+## #363: the settings fixture's div switch draws its knob with a child element (2026-12-19, #363, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/settings.html` has three switches: a checkbox input with `role=switch`, a button with
+  `role=switch` and `aria-checked`, and a styled `<div role=switch>`. The div draws its knob with a child `<span>`.
+  A first draft drew the knob with `::after`. On that draft, `abx click` on the div switch exited 1 with
+  `error: CDPError: TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in 2 of 6 fresh loads,
+  whenever the random click point fell on the knob. An open bug reports this error (#124): a hit on a CSS
+  pseudo-element throws in `COVER_JS`.
+- **Why.** The issue asks for no abx code, and its fixture names only "a styled `<div role=switch>`". A fix for the
+  pseudo-element hit changes the click guard, which the workflow rates tier high, and it sits next to an open
+  honeypot gap (#125). The settings checks stay gating and pass with the child-element knob.
+- **Evidence.** `evidence/issues/363-settings-saved-message/r1-coder/after-knob/` (`settings-after.html`, the
+  `::after` draft; `after-knob.txt`, the 6 loads).
+- **Undo.** Once the pseudo-element bug (#124) is fixed, draw the knob with `.toggle::after` again
+  (`after-knob/settings-after.html` has the CSS) and rerun t_abx.py.
+
+## Ruling: the #363 merge with main changes two test lines (2026-12-19, #363, burn-down loop 5, r2 verifier)
+- **What.** The branch's own commits after tests commit 25ff6544 change no test line. The merge of `origin/main`
+  7b34b0c6 (62d3fe72) resolves the `ALL_CHECKS` conflict in `stealth-check/t_abx.py` by keeping both sides' entries,
+  main's two pacing checks first, and changes two lines in `check_settings`: `check(ALL_CHECKS[233], …)` becomes
+  `[235]` and `check(ALL_CHECKS[234], …)` becomes `[236]`. The conditions in both checks are unchanged
+  (`evidence/issues/363-settings-saved-message/r2-verifier/tests-untouched.txt`). Against `origin/main`, the branch
+  removes no line of `t_abx.py`.
+- **Ruling: accepted.** Main's #44 reports its pacing checks as 233 and 234. Without the renumbering, two call sites
+  report each of 233 and 234, and `test_it_check_ids.py` fails with `assert {233: 2, 234: 2} == {}`
+  (`rf1-coder/red-check-ids.txt`). After it, 233 and 234 point at the pacing names, 235 and 236 at the settings
+  names, each used once (`r2-verifier/check-ids.txt`). The unit suite passes 919 and both pairs pass in the full
+  `t_abx.py` run at 503c3243 (`r2-verifier/unit.txt`, `r2-verifier/integration.txt` lines 136-137 and 175-176).
+- **Undo.** Revert the #363 squash commit.
+
+## A click point is drawn from the part of the element its containers show (2026-12-07, #181, burn-down loop 4, r1 coder)
+- **What** (superseded in part by coder round c2 below: `SCROLLER_JS` and `Tab.clips` stay as on main, and the rows come from `Tab.cuts`). `CLIPS_JS` replaces `SCROLLER_JS`: for the element it lists every ancestor whose `overflow` is not
+  `visible` on either axis, as its padding box less scrollbars plus whether it scrolls vertically. `Tab.clips` adds each
+  frame's viewport (scrolls) and the frame's own clipping ancestors. `_shown` cuts the box on the axes no wheel can
+  change, and `click_node` draws its point from what is left. Those axes are each clip's width and the height of each
+  clip that does not scroll vertically. A vertical scroller's height and the page viewport keep main's path: the point
+  is drawn over the full height and wheeled into view. Nothing left → `not clickable (scrolled out of its container)`,
+  with no pointer input. The cover path (#174) wheels over the innermost clip that scrolls, which is what `clips[0]` was
+  on main. No new CDP method.
+- **Why.** Main drew the point from the unclipped box. A link cut by an ellipsis was refused 2 of 8 times in its `<li>`
+  and 6 of 8 in its `<td>`, and the half-shown strip button 6 of 8, all with `covered by body` or `covered by
+  LayoutTableCell "2 MB"`. A button wholly past the strip's end was refused after 54 useless wheel events. On the
+  branch every target lands 8 of 8, and the wholly hidden one is refused with no wheel
+  (`evidence/issues/181-clipped-click-point/r1-coder/repro-main.txt` vs `repro-branch.txt`).
+- **Decisions made without the user.**
+  - A vertical scroller's height does not cut the point. Main's wheel-into-view path stays exactly as it was, so a
+    partly shown row in a scrolling list keeps its random point and wheel, with no new sliver clicks at a scroller's
+    edge. Only what no wheel can change cuts the point.
+  - Containing blocks are followed conservatively. An absolute box skips static ancestors, and a fixed box escapes
+    all of them. A transformed ancestor that holds an absolute or fixed box is not treated as clipping it, so such a
+    box keeps main's unclipped point. Without this rule a dropdown positioned outside an `overflow:hidden` wrapper
+    would now be refused where main clicks it (t_abx.py check 140, "Escaped"/"Fixed").
+  - An ancestor with no client area is skipped. That covers inline elements, `display:contents`, and SVG elements
+    inside an `<svg>`, whose `clientWidth`/`clientHeight` are 0. Tailwind's `truncate` on an inline `<a>` computes
+    `overflow:hidden`, which does nothing on an inline box, and would otherwise cut the box to nothing.
+  - The refusal says `scrolled out of its container`, as the issue asked. A collapsed panel (height 0,
+    `overflow:hidden`) gets the same words. SKILL.md tells the agent to use the box's own arrows or open the panel.
+  - The Fitts width passed to the pointer path is the shown width, not the whole box's.
+- **Test lines changed after the tests commit (needs the r1 verifier's ruling).** Four fakes named `page.SCROLLER_JS`,
+  which no longer exists. They now name `page.CLIPS_JS`, in `test_click_guard.py:29`, `test_frames.py:106` and
+  `test_sticky_click.py:49,232`, and in the dict key at `test_type.py:22`. `FakeScroller` (`test_sticky_click.py:148-149`)
+  answered the old rect `[0, 300, 300, 300]` and now answers the row `[[0, 300, 300, 300, True]]`: the same pane, as one
+  clip that scrolls vertically. No assertion changed. Diff: `r1-coder/tests-untouched.txt`.
+- **Undo.** Revert the #181 squash commit. Only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change (since coder round c2 below: `CLIPS_JS`, `_shown`, `Tab.cuts` and `Tab.click_node`).
+- Test-change ruling (r1 verifier, #181, 2026-12-07): **accepted**. Seven existing lines changed after tests commit
+  `c6348fb`, all in fakes and none in an assertion (`r1-verifier/tests-untouched.txt`, the `---` block at its end). Six
+  rename `page.SCROLLER_JS`, which the fix deletes, to `page.CLIPS_JS` in `test_click_guard.py`, `test_frames.py`,
+  `test_sticky_click.py` and `test_type.py`; those fakes answer `None`, which `Tab.clips` reads as "no clipping
+  ancestor", the same meaning `None` had for `SCROLLER_JS`. The seventh is `FakeScroller` (`test_sticky_click.py:149`):
+  `[0, 300, 300, 300]` becomes `[[0, 300, 300, 300, True]]`, the same pane in `CLIPS_JS`'s row shape, marked as a
+  vertical scroller, which is what `SCROLLER_JS` only ever returned. Each test still drives the path it was written
+  for; the full suite passes at `caac480` (`r1-verifier/unit.txt`). `t_abx.py` gained lines only.
+- **Fix wave rf1 (r1 verifier F1-F3, 2026-12-07).** r1 cut the height by every clip that does not scroll, so three
+  layouts main clicks 3 of 3 were refused 3 of 3 `scrolled out of its container`
+  (`r1-verifier/vrepro-main.txt` vs `vrepro-branch.txt`, reproduced at `c47b8ba` in
+  `rf1-coder/vrepro-branch-before.txt`).
+  The rows behind each refusal are in `rf1-coder/instrument-before.txt`.
+  - F1 and F2: a box that clips and does not scroll, outside a vertical scroller or a frame's viewport, bounds where
+    that scroller shows its content, not where the content can be wheeled to. `_shown` now cuts the height only by the
+    clips inside the innermost one a wheel scrolls (rows before the first `wheel` row), and the width by every clip.
+    The outer boxes stay in `Tab.clips`, so a point outside one is still wheeled toward it.
+  - F3: `overflow-x:clip` leaves `overflow-y` computed `visible` (CSS Overflow 3), and the content shows below the box.
+    `CLIPS_JS` now gives such an axis the extent -1e9..1e9, wider than any layout, so the row keeps the shape
+    `[x, y, w, h, wheel]` the fakes and callers read and cuts nothing on that axis. A wheel row always clips both axes,
+    since `overflow-y:auto|scroll` turns a `visible` x into `auto`.
+  - Proof: `rf1-coder/vrepro-branch.txt` lands all five targets 3 of 3, as main does (`rf1-coder/vrepro-main.txt`).
+    New unit cases (`test_clipped_click.py`, shell around a pane: as wide, and narrower) are red at `c47b8ba`
+    (`rf1-coder/red.txt`). A mutant that drops the outer clips on both axes fails the narrower one
+    (`rf1-coder/mutant.txt`). t_abx.py checks 142-144 cover the dropdown, the shell and the card's frame in real Chrome.
+  - `stealth-check/www/clipped-frame.html` carries no probe.js. A probe inside an iframe counts the first mousedown of a
+    click into the frame as unfocused input (B5), since Chrome moves focus into the frame only after that mousedown.
+    Main does the same on the verifier's frame page (`rf1-coder/frame-focus-main-vs-branch.txt`), so it is not a new
+    tell. The first rf1 run, with the probe in the frame, failed B5 for that reason alone
+    (`rf1-coder/integration-147a09e.txt` line 146). The frame writes its trusted click and wheel count into its own
+    text, and check 144 reads that with `abx text`, as `frame.html` does for #9.
+  - Test lines: added only, in the tests commit of this wave. No existing test line changed.
+- **Review fix wave rvf1 (r1 review RV1-1, 2026-12-07).** `CLIPS_JS` placed a clip at its rendered position
+  (`getBoundingClientRect`) but gave it its layout size (`clientWidth`/`clientHeight`, before scale and zoom). A box
+  scaled 2x or zoomed 2x, or a plain card on a page with `body{zoom:1.5}`, cut a wholly shown button to nothing. Main
+  clicks each 3 of 3; the branch refused each 3 of 3 (`r1-review/rvrepro-main.txt` vs `rvrepro-branch.txt`,
+  `rvrepro-zoom-*.txt`). Chrome's own numbers are in `rvf1-coder/measure.txt`: `offsetWidth`, `clientWidth` and
+  `clientLeft` stay in layout px, the bounding rect is rendered, and their ratio is the scale (2, 2 and 1.5).
+  - Fix: the client box is scaled by the box's rendered size over its layout size (`r.width / offsetWidth`, the zoom
+    signal `FRAME_BOX_JS` already reads). The ratio means nothing under a rotation or skew: a scroller turned -90deg
+    gives 6 and 0.17 (`measure.txt`). So a box that is rotated or skewed, or sits inside one, gives its bounding rect.
+  - Decision made without the user: the reviewer proposed pushing no row for such a box. The bounding rect is used
+    instead. It holds everything the box shows, so it never cuts a visible part. It also keeps the box's `wheel` flag,
+    so a turned vertical scroller is still the one wheeled, as on main, whose `SCROLLER_JS` returned that same rect.
+    An `<svg>` has no `offsetWidth`, and it gets its bounding rect the same way, so no NaN reaches Python.
+  - Proof: on clipped.html's four new boxes (scaled, zoomed, inside a zoom:1.5 wrapper, a turned scroller) main lands
+    12 of 12, the branch before this wave 0 of 12, and after it 12 of 12 (`rvf1-coder/repro-main.txt`,
+    `repro-before.txt`, `repro-after.txt`). A mutant without the rotated-or-skewed fallback refuses the turned
+    scroller's button 3 of 3 (`repro-mutant.txt`, `mutant.diff`). The reviewer's scripts, unchanged, land 3 of 3 on
+    each target (`rvrepro-after.txt`, `rvrepro-zoom-after.txt`). On `pages/rvf1-extra.html` (an `<svg>` link in a
+    zoomed wrapper, a card rotated 3deg, a scaled scroller wheeled to a button below its fold) main lands 9 of 9, the
+    branch before 6 of 9 and after 9 of 9 (`extra-*.txt`). t_abx.py check 145 clicks the four buttons in real Chrome.
+  - Test lines: added only (t_abx.py check 145 and clipped.html's four boxes), in tests commit 235e1b7.
+  - Undo: revert ababa3f.
+- **Coder round c2 (burn-down loop 5, 2026-12-19): merge of origin/main d5b01e1 and the mirrored-clip fix (R2-1 =
+  RVF1V-1).** Evidence: `evidence/issues/181-clipped-click-point/c2-coder/`.
+  - Merge (2f0d73d). Main now uses `SCROLLER_JS` in `WHEEL_JS` (#287) and adds a sideways wheel (`STRIP_JS`,
+    `Tab.strip`, #182), so `SCROLLER_JS` stays and so does main's `Tab.clips`, which feeds the wheel path. The
+    branch's rows moved to a new `Tab.cuts`, and `_shown` cuts the box before main's loop draws the point. Main's
+    `_wheel_point` approves a wheel point only when `WHEEL_JS` returns the same rect it was given, and a `CLIPS_JS`
+    row (padding box plus a flag) never equals `SCROLLER_JS`'s bounding rect, so handing rows to the wheel path would
+    have dropped that check.
+  - Decision made without the user: when every clip together shows none of the box's width and a strip scrolls
+    sideways around the element, `_shown` keeps the width whole, and main's loop wheels the strip across (#182).
+    Without this, main's two narrow-frame strip tests fail and a strip item past the edge is refused where main
+    clicks it (`c2-coder/red-merge-strip.txt`). A width the clips show part of is still cut, so a button partly shown
+    at a strip's end is pressed on that part with no wheel (`c2-coder/mirror-green.txt`, Edge 3 of 3, 0 wheels).
+  - Test lines in the merge: the fakes in `test_click_guard.py`, `test_frames.py`, `test_sticky_click.py` and
+    `test_type.py` are main's text again (the seven `CLIPS_JS` renames ruled in r1 are undone), since main's
+    `Tab.clips` asks `SCROLLER_JS`. The nine #181 checks follow main's 237 checks: `t_abx.py` indices 137-145 became
+    237-245. Both need the c2 verifier's ruling.
+  - Test lines changed after the merge (f6e43c2, needs the c2 verifier's ruling): check 239 asked that Beyond, past
+    the end of clipped.html's strip, be refused with no wheel. Main's #182 wheels that strip, which scrolls, to
+    Beyond, and `c2-coder/mirror-main.txt` shows main clicking Beyond 3 of 3. Check 239 now asks the same refusal
+    of Past end, in a new strip that clips and does not scroll (`#flat`, `overflow:hidden`). Its assertion is
+    unchanged. Four existing lines changed: the two lines of the `ALL_CHECKS[239]` text, one line of the
+    `check_clipped` docstring (now two) and the ref name. Every other test line in that commit is added.
+  - Fix (8e5aeba): `tilted` in `CLIPS_JS` also catches a mirror (`m.a < 0`, `m.d < 0`, a negative `scale`), so a
+    mirrored box, or one inside it, gives its bounding rect, as a rotated or skewed one does. Red at f6e43c2: the
+    three mirrored cards on clipped.html are refused 3 of 3 (`c2-coder/mirror-red.txt`). After the fix they land 3
+    of 3, as on main (`mirror-green.txt`, `mirror-main.txt`), and the reviewer's and verifier's own pages land every
+    try (`rv2-mirror-fix.txt`, `vf-extra-fix.txt`). `t_abx.py` check 246 covers it in real Chrome. The fix is page
+    JS, which the unit fakes stand in for, so it has no unit test.
+  - Undo: revert 8e5aeba for the mirror fix; the merge is undone with the squash commit.
+- Test-change ruling (r4 verifier, #181, 2026-12-19): **accepted**, both sets the c2 coder listed. Evidence:
+  `evidence/issues/181-clipped-click-point/r4-verifier/tests-untouched.txt`.
+  - The merge `2f0d73d`. Its remerge diff changes two kinds of test line. The four fakes in `test_click_guard.py`,
+    `test_frames.py`, `test_sticky_click.py` and `test_type.py` are main's text again (`git diff origin/main HEAD` on
+    them is empty). Main's `Tab.clips` asks `SCROLLER_JS`, and the branch's `CLIPS_JS` rows now come from `Tab.cuts`,
+    which these fakes answer with `""` (no rows). The cut is driven by `test_clipped_click.py` instead. The #181
+    checks in `t_abx.py` moved from indices 137-145 to 237-245, behind main's checks. Their texts are identical, and
+    `check_clipped` differs only in those indices. Against `origin/main`, the branch's test diff adds 349 lines and
+    removes none.
+  - `f6e43c2` changes four lines: check 239's text (two lines), one line of the `check_clipped` docstring, and the ref
+    name `Beyond` → `Past end`. The assertion is unchanged: a refusal `scrolled out of its container` with no wheel
+    and no mousedown. Main's #182 wheels the scrolling strip to Beyond and clicks it, so the old target would make
+    the branch refuse what main clicks. Past end sits in `#flat`, which clips and does not scroll, so nothing can
+    show it. Measured at HEAD 9ab87ce: Beyond lands 3 of 3 on the branch and on main; Past end is refused 3 of 3 on
+    both, the branch with 0 wheels and main with `covered by body` after 5 wheels (`r4-verifier/clipped-*.txt`);
+    `t_abx.py` check 239 passes (`r4-verifier/integration.txt`).
+- **Gatekeeper (burn-down loop 5, 2026-12-19): three nits deferred to #402.** The last verifier (r4) and reviewer
+  (r3) pass with no blocking or should-fix finding, and the loop cap is not reached. Three nits go to follow-up #402
+  with no fix wave: three ancestor walks per click step (R3-N1), a `getattr` in `test_clipped_click.py` that hides a
+  rename (R3-N4), and a strip that scrolls sideways lifting the cut of a clip inside it, as on main (R4-N2). R3-N3 is
+  fixed above with pointers from the r1 entry to coder round c2. Evidence: `r3-review/verdict.json`,
+  `r4-verifier/verdict.json`, `evidence/issues/181-clipped-click-point/REPORT.md` (Deferred). Undo: close #402 or work
+  it.
+- **Test-change ruling (gatekeeper, burn-down loop 5, 2026-12-19): accepted, the conflict resolution of merge 17418e5
+  (origin/main d7a31a7, #360).** Main appended three `press` checks at `ALL_CHECKS` 237-239, where the branch had
+  appended its ten #181 checks. The resolution keeps main's three at 237-239, puts the #181 entries after them at
+  240-249 with their text unchanged, and moves the ten `ALL_CHECKS[n]` indices in `check_clipped` up by 3. No
+  assertion changed. The ruling rests on a script, since the gatekeeper made the resolution itself:
+  `g5-gatekeeper/check_map.py` shows that the merged list is main's list plus the branch's added entries, and that
+  each function sees the same check texts as before the merge (`check_clipped` as on the branch, `check_shortcuts` as
+  on main) (`g5-gatekeeper/merge-check-map.txt`). Against origin/main the branch still adds 349 test lines and removes
+  none (`g5-gatekeeper/merge-tests-diff.txt`). Not exercised: a `t_abx.py` run at the merge.
+
+## #360: how `press` reads a character chord, and which chords it refuses (2026-12-19, #360, burn-down loop 5, r1 coder)
+- **What.** (1) After Meta, Control or Alt a letter names its key: `Meta+K` sends Cmd with the K key (`key` "k"),
+  and Shift comes only from `Shift+` in the chord. A lone `K` or `?` is pressed with Shift, as `type` types it. With
+  Shift in the chord a key reports its shifted character: `Shift+k` sends `K`, `Shift+/` sends `?`. (2) The chord
+  name that keys `human._MAC_COMMANDS` and `human._RESERVED` ends in the main key's `code` (`Meta+KeyA`), so
+  `press Meta+a` sends the `selectAll` that `type --clear` sends. No row is added. (3) `_RESERVED` holds the issue's
+  eight chords and nothing else: Cmd+Shift+W, Cmd+Shift+N and Cmd+1 go out. (4) A `+` with nothing after it is the
+  key itself (`+`, `Meta++`). (5) Delete sends no editing command.
+- **Why.** (1) The issue lists `Meta+T` and `Meta+Shift+T` as two different chords, which holds only when a letter's
+  case after Meta says nothing about Shift. If a capital letter added Shift there, `Meta+W` would send Cmd+Shift+W
+  and `Meta+A` Cmd+Shift+A. (2) One chord name serves both tables, and Cmd+A selects all in a Mac text field.
+  (3) On a throwaway Chrome with the screen locked, raw `Input.dispatchKeyEvent` chords Cmd+T, Cmd+N, Cmd+R,
+  Cmd+Shift+T, Cmd+1, Cmd+Shift+W and Cmd+W left the tab list as it was, and the page saw each keydown and keyup;
+  after Cmd+R the page still showed the chord, so it had not reloaded. The refusal guards against something that did
+  not happen here, so the list stays as the issue wrote it. (4) The issue asks for any one printable character, and
+  splitting on every `+` cannot express `+`. (5) The issue asks for no new editing command. With the caret between
+  `a` and `b` in `abc`, `press Delete` left `ac`, so Delete deletes forward in a text field without one.
+- **Test change, awaiting the r1 verifier's ruling.** After tests commit 33361a38, commit c460f8c4 changes one line
+  of `abx/tests/test_human.py`: the pair (`Meta+Shift+t`, `Meta+Shift+T`) in
+  `test_press_letter_case_and_shift_follow_the_keyboard` becomes (`Meta+Shift+k`, `Meta+Shift+K`). Meta+Shift+T is
+  one of the eight refused chords, so both sides of the first pair raised (`r1-coder/wrong-test-pair.txt`).
+  `test_press_refuses_browser_shortcuts_as_a_usage_error` still covers `Meta+Shift+t` and `Meta+Shift+T`.
+- **Evidence.** `evidence/issues/360-press-chords/r1-coder/chord-reach.txt` (both measurements; the script is
+  `chord_reach.py` beside it), `r1-coder/green-check.txt`, `r1-coder/unit.txt`.
+- **Undo.** (1) Drop the `name.lower()` step in `human.press_key_events`, so a capital letter adds Shift in every
+  chord, and refuse the Shift forms of the reserved letters. (3) Add chords to `human._RESERVED`. Or revert the #360
+  squash commit.
+
+## Ruling: the #360 coder's changed line in abx/tests/test_human.py (2026-12-19, #360, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 33361a38, commit c460f8c4 changes one line of `abx/tests/test_human.py`: in
+  `test_press_letter_case_and_shift_follow_the_keyboard` the pair (`Meta+Shift+t`, `Meta+Shift+T`) becomes
+  (`Meta+Shift+k`, `Meta+Shift+K`). No other test line is removed or changed after 33361a38, and the branch has no
+  merge commit (`evidence/issues/360-press-chords/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The issue lists Meta+Shift+T among the eight chords `press` refuses, and the same tests commit
+  asserts that refusal for `Meta+Shift+t` and `Meta+Shift+T` in
+  `test_press_refuses_browser_shortcuts_as_a_usage_error`. At the branch code both sides of the old pair raise
+  `ValueError: … is a browser shortcut`, so the old line could not pass without breaking the refusal. The new pair
+  asserts the same rule (after Meta a letter's case adds nothing; Shift in the chord gives the capital) on K, which no
+  refused chord uses: both sides send Meta, Shift, `K`/KeyK with modifiers 12 (`r1-verifier/test-change-ruling.txt`).
+  The refusal case keeps both spellings. The unit suite passes 987 at b8affacf (`r1-verifier/unit.txt`).
+- **Undo.** Revert c460f8c4 (the test then errors on both sides of the pair).
+
+## #360 fix wave 1: a modifier on a character with no key is refused; Option with a character stays, as a residual (2026-12-19, #360, burn-down loop 5, rf1 coder)
+- **What.** (1) `human.press_key_events` raises `unknown key` when the chord has a modifier and `key_for_char`
+  gives the character no key (code ""): `Meta+漢`, `Shift+漢`, `Control+😀` and `Alt+` a no-break space exit 2.
+  A lone `漢` still sends what `type` sends. (2) `Alt` with a character keeps sending the key's own character as
+  `key` (`Alt+a` sends `a`) and no text. TELLS C19 records that a Mac types another character with Option
+  (Option+a types `å`), and that the `key` a Mac reports for Option and Cmd+Shift character chords is unmeasured (#224).
+- **Why.** (1) The r1 verifier found that `Meta+漢` went out as a keydown with metaKey, code "" and keyCode 0,
+  which no keyboard produces (finding RV1-2; `evidence/issues/360-press-chords/rf1-coder/repro-before.txt`).
+  (2) The r1 verifier found the Option+character `key` value missing from C19 (finding RV1-1), not measured on a
+  real keyboard. Refusing `Alt` with a character would contradict the issue ("one printable character, alone or
+  with modifiers"; "a chord with Meta, Control or Alt sends no text") and turn three cases of tests commit
+  33361a38 red (`Alt+a`, `Alt+B`, `Alt+t`; `rf1-coder/alt-character-tests.txt`), and only a verifier can rule on a
+  changed test line. The C19 residual is the smaller of the two fixes the verifier proposed, and C19 records
+  Option+Space the same way.
+- **Evidence.** `evidence/issues/360-press-chords/rf1-coder/repro-before.txt`, `repro-after.txt`, `red.txt`,
+  `unit.txt`.
+- **Undo.** (1) Delete the two lines after `key_for_char` in `press_key_events`. (2) To refuse `Alt` with a
+  character instead, raise `unknown key` when `"Alt" in mods` on the character branch, and have a verifier rule on
+  the three test cases above.
+
+## #360 review fix wave 1: `press` refuses a chord that repeats a modifier (2026-12-19, #360, burn-down loop 5, rvf1 coder)
+- **What.** `human.press_key_events` raises `unknown key` when a chord names a modifier twice. `Meta+Meta+T`,
+  `Shift+Shift+k` and `Meta+Meta+ArrowUp` exit 2 and send nothing. On `origin/main`, `Meta+Meta+ArrowUp` and
+  `Shift+Shift+Tab` sent the modifier's keydown twice with no keyup between them.
+- **Why.** The code review found that `Meta+Meta+T` got past `human._RESERVED` and went out as Cmd+T (finding RR1-1;
+  `evidence/issues/360-press-chords/r1-review/repeated-modifier.txt`). The chord's name kept the modifiers as
+  written (`Meta+Meta+KeyT`), and that name is in neither table. The reviewer proposed this one-condition fix.
+- **Evidence.** `evidence/issues/360-press-chords/rvf1-coder/repro-before.txt`, `repro-after.txt`, `red.txt`,
+  `unit.txt`, `old-keys-same.txt`.
+- **Undo.** Drop `len(set(mods)) < len(mods) or` from the first check in `press_key_events`, and delete
+  `test_cli_refuses_a_repeated_modifier`.
+
+## #360 gatekeeper: merged with three nits deferred to #401 (2026-12-19, #360, burn-down loop 5, gatekeeper)
+- **What.** PR #400 merges with three nits open: RV1-3 (after Meta an accented capital adds Shift), RR2-1
+  (DESIGN-abx.md's "both tables below") and RR1-2 (the TELLS C19 status cell cites only the #169 run). Follow-up
+  issue #401 holds each one's claim, evidence path and suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and a fix wave for three doc nits would cost another verify and review round.
+- **Evidence.** `evidence/issues/360-press-chords/gates.txt`, `rebased-tests.txt`, `r2-review/verdict.json`,
+  `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the three nits under #401.
+
+## #358: the calendar fixture keeps its day buttons across months and marks past days aria-disabled (2026-12-19, #358, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/calendar.html` builds its 84 day buttons (two months of six weeks) once. A click on
+  Next or Previous month, or on a day, rewrites their text, names and states in place. A past day is
+  `aria-disabled`, and the page ignores a click on it. No day button carries the `disabled` attribute.
+- **Why.** The issue's journey clicks both days by refs from one snapshot, so the first pick must leave the buttons
+  in place. abx refuses a click on a `disabled` button (`not clickable (disabled)`, #277), so the page's click log
+  could never show a click on a past day; a click on an `aria-disabled` one logs as `disabled:<date>`. Because Next
+  rewrites the buttons, a ref from the snapshot before Next clicks the button that now shows another date, and abx
+  prints `ok` (`r1-coder/old-ref-head.txt`: the ref of January 18th picked 2027-02-22, 3 of 3 fresh loads). An
+  open issue (#355) describes this case for a result list. This PR does not fix it; the new SKILL.md recipe says to
+  take a new snapshot after Next or Previous month.
+- **Evidence.** `evidence/issues/358-popup-calendar/r1-coder/old-ref-head.txt`, `old_ref.py`, `integration.txt`.
+- **Undo.** Rebuild the grids in `fill()` on a month change, keep the in-place update for a day pick, and give the
+  past days the `disabled` attribute; the click-log check (251) then checks nothing about disabled days.
+
+## #358 gatekeeper: merged with three nits deferred to #404 (2026-12-19, #358, burn-down loop 5, gatekeeper)
+- **What.** PR #403 merges with three reviewer nits open: R2-358-2 (the recipe's quoted `--find` lines lose their
+  indentation), R2-358-3 (check 252's text says "the past days" and its code looks at December 17th only) and R358-2
+  (`page()` in `check_calendar` returns a positional list). Follow-up issue #404 holds each one's claim, evidence
+  path and suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and R2-358-3 changes a test line, which would need its own verifier ruling.
+- **Evidence.** `evidence/issues/358-popup-calendar/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the three nits under #404.
+
+## #362: the wizard check clicks Submit once, after its no-request check (2026-12-19, #362, burn-down loop 5, r1 coder)
+- **What.** `check_wizard` in `stealth-check/t_abx.py` stops both journey runs on the review page, then reads the
+  server's request log, which must hold no request for `wizard-done.html`. It then clicks Submit application once
+  on the last run's review page, and the log must hold one GET for `wizard-done.html` with the reviewed values.
+- **Why.** The issue's journey stops before Submit, and its proof is a request the log does not hold. A log that
+  never records `wizard-done.html` would pass that check too. The one Submit click shows that the log records a
+  submit from this page, with the values the review step listed.
+- **Evidence.** `evidence/issues/362-wizard-journey/r1-coder/trial.txt` and `integration.txt` (check 256).
+- **Undo.** Delete the snapshot and the Submit click after the two runs in `check_wizard`, and keep `held == []` as
+  check 256's only condition.
+
+## #362: SKILL.md warns against Enter in forms in steps, with no t_abx.py check for it (2026-12-19, #362, burn-down loop 5, rf1 coder)
+- **What.** The **Forms in steps** pattern in `skills/browser/SKILL.md` says to click Next to go to the next step,
+  never `abx press Enter`, because Enter in a field can send the whole form from an earlier step and skip the review
+  page. The verifier's optional `t_abx.py` check for Enter on step 2 of `wizard.html` was not added.
+- **Why.** With step 2 of `wizard.html` complete, Enter in `Tell us where` sent the form to `wizard-done.html`.
+  Whether Enter sends a form depends on the page's form and Chrome; abx only presses the key, so a check would test
+  the fixture and Chrome.
+- **Evidence.** `evidence/issues/362-wizard-journey/r1-verifier/paths.txt` (PATH2) and `rf1-coder/repro-v1.txt`.
+- **Undo.** Add a `t_abx.py` check that presses Enter in `Tell us where` on a complete step 2 of `wizard.html`
+  and expects a GET for `wizard-done.html`.
+
+## #362 gatekeeper: merged with five nits deferred to #407 (2026-12-19, #362, burn-down loop 5, gatekeeper)
+- **What.** PR #405 merges with five reviewer nits open: R2-1 (check 257 accepts the email error in one snapshot
+  layout only), R2-2 (a second identical Submit in the same Chrome is missing from the request log), R2-3 (`sent()`
+  greps the request log's raw JSON), R2-4 (SKILL.md states one page's error layout as a rule) and R2-5 (check 255
+  does not show that State depends on United States). Follow-up issue #407 holds each one's claim, evidence path and
+  suggested fix.
+- **Why.** The merge rule holds: the last verifier and the last reviewer have no blocking finding and no failed
+  check, the unit suite passes after `git merge origin/main`, and `REPORT.md` proves the Done-when. Nits do not hold
+  a merge, and R2-1, R2-3 and R2-5 change test lines, which would need their own verifier ruling.
+- **Evidence.** `evidence/issues/362-wizard-journey/gates.txt`, `rebased-tests.txt`, `tests-untouched.txt`,
+  `r2-review/verdict.json`, `rvf1-verifier/verdict.json`.
+- **Undo.** Fix the five nits under #407.
+
+## #312: `type` refuses a date or time field whose page hides every part (2026-12-20, #312, burn-down loop 5, r1 coder)
+- **What.** When `STYLE_JS` calls every `role=spinbutton` part of a shown date or time `<input>` hidden, `type`
+  exits 1 with `cannot type into <ref> (date or time field shows no part)` before any mouse or key input. Two cases
+  keep main's path. A field the page hides as a whole still gets the click's `not clickable (hidden)`
+  (`test_hidden_date_field_is_refused_as_hidden`). A field whose user-agent tree lists no part keeps the click on its
+  box (`test_date_field_with_no_part_is_pressed_in_its_box_then_typed`, #283).
+- **Why.** On main, `Tab.first_part` fell back to the input, the click on its box focused no part, and the keys
+  changed nothing while abx printed `ok`. That held for `::-webkit-datetime-edit` with `display:none` and with
+  `visibility:hidden`, and for Month, Day and Year each with `display:none`, 3 of 3 runs each. The issue also offered
+  a check after typing that the value changed. That check would fail when the typed date equals the one the field
+  holds, and the month and datetime-local fix (#311, PR #406) adds a read-back of its own. The refusal sends no
+  input at all.
+- **Changed behaviour.** With `::-webkit-datetime-edit{opacity:0}`, the transparent parts still take a click. Main's
+  click on the box set the typed date in 1 of 3 runs and `162029-01-02` in 2 of 3, printing `ok` each time. The
+  branch refuses that field too: `STYLE_JS` calls a part at opacity 0.1 or less hidden, as `click` does for any
+  element.
+- **Not a tell.** No new CDP method and no page script. The refusal reads the `DATE_FIELD_JS`, `DOM.describeNode`
+  and `STYLE_JS` answers that `type` already gets on a date field (#283). When every part is hidden, it adds one
+  `STYLE_JS` call on the field itself in the abx isolated world.
+- **Evidence.** `evidence/issues/312-date-field-no-part/r1-coder/repro/main-vs-branch.txt` (summary of
+  `repro-main.txt` and `repro-branch.txt`: Noedit date, Noedit time, Noparts date, Unseen date, Clear date, Gone date
+  and Shown date rows) and `r1-coder/red-hidden-field.txt`.
+- **Undo.** Revert the #312 squash commit.
+
+## #312: r1 verifier rules the two test_type.py docstring lines changed after the tests commit (2026-12-20, burn-down loop 5, lane A)
+- **What.** After tests commit `d9a47551`, `abx/tests/test_type.py` changes two lines: commit `24d7486d` rewrites the
+  docstring of `test_hidden_date_field_is_refused_as_hidden`, a case that `82d1f02b` added after the tests commit.
+  `stealth-check/t_abx.py` changes by none, and the branch has no merge commits. Against the tests commit the diff
+  adds 11 lines and removes none (`evidence/issues/312-date-field-no-part/r1-verifier/tests-untouched.txt`). Accepted.
+- **Why.** Only the docstring changes: "inside a box 0 px tall" becomes "0 px tall", and it now names its evidence.
+  `STYLE_JS` reads the field's own box, so a field inside a 0 px tall box is not hidden by it, and the new wording
+  matches the code. The case's setup and its two asserts are unchanged, and it passes at HEAD
+  (`r1-verifier/unit.txt`).
+- **Undo.** Revert the #312 squash commit.
+
+## #336: a new tab whose page has not arrived is still loading, not about:blank (2026-12-20, #336, burn-down loop 5, r1 coder)
+- **What.** When a page reads as about:blank, `Tab.location` reads the tab's history entry, as it already did for
+  Chrome's error page, and gives that entry's URL. A new tab whose first page has not arrived has an entry with no
+  URL, so its url is "". The act then prints `url=? (page still loading; run snapshot)`. The `new tab:` line, and the
+  `closed tab:` line of `back`, fall back to the URL Chrome listed the tab at when abx adopted it, which is the URL
+  the tab is loading. Chrome lists a tab a page script opened at "" from the start, so there both lines print `?`, as
+  `url=?` does (fix wave rf1; in round r1 both lines named no URL). `snapshot` and `text` exit 1 when the url is "", with
+  `error: the page is still loading, or the link that opened this tab led to no page — run abx snapshot in a moment;
+  abx back closes a tab a link opened`.
+- **Why.** Chrome answers reads in a new tab's empty first document at once. It holds them only in a tab whose page
+  has committed (#235). On main, a click on a target=_blank link to a page its site sent after 20 s printed
+  `new tab: about:blank` and `url=about:blank title=`, and the next snapshot printed `about:blank · `. abx's own fresh
+  window, and a popup its opener wrote into, have the history entry about:blank, so they read as before.
+- **Changed behaviour.** A new tab whose link answers 204 No Content never commits a page, and Chrome keeps the same
+  empty document and history entry there, so abx cannot tell it from a tab whose page is on its way. `snapshot` and
+  `text` there give the error above, which names both and says `abx back` closes the tab; main said about:blank, and
+  round r1 said only that the site had not answered yet. `snapshot` and `text` give that error whenever the page's url
+  stays unreadable for 5 s. For `text` that includes a page Chrome holds for a pending navigation (#235), where main
+  printed `ok` and no text. `snapshot` exits 1 there from its AX read, with the #235 message.
+- **Not a tell.** No new CDP method. `Page.getNavigationHistory` is on the allowlist, and Chrome answers it at once
+  even while it holds the page's calls (`evidence/issues/235-slow-page-not-hung/r1-coder/repro/spike_calls.txt`, G).
+  abx now also sends it when a page reads as about:blank.
+- **Test files.** Two existing test files gained lines and lost none. The fake tab in `test_open_url.py` answers
+  `Page.getNavigationHistory`, which the fix sends for `open about:blank`; that fake accepted only evals before.
+  `test_slow_page.py` has a new case for `text` on a held page. Added lines need no ruling.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-coder/repro/main-vs-branch.txt` (summary of
+  `probe-main-pending.txt`, `probe-main-edges.txt` and `probe-branch.txt`), `r1-coder/red.txt`,
+  `r1-coder/red-text-held.txt`, and for the script-opened tab and the 204 tab `r1-verifier/repro/vprobe-branch.txt`
+  and `rf1-coder/red.txt`.
+- **Undo.** Revert the #336 squash commit.
+
+## Ruling: #336 moved one assert out of an existing test_slow_page.py case (2026-12-20, #336, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `910c3b66`, `abx/tests` and `stealth-check/t_abx.py` gain 103 lines and lose none, and
+  the branch has no merge commits. Commit `ec531b80` (r1) inserted `test_text_of_a_page_still_on_its_way_says_it_is_still_loading`
+  above the last line of `test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading`, so that line,
+  `assert "not responding" not in out[0]`, now ends the new `text` case and no longer checks `snapshot`. The diff
+  shows only added lines, but the older case lost an assert
+  (`evidence/issues/336-newtab-about-blank/r2-verifier/tests-untouched.txt`). Accepted.
+- **Why.** The older case still asserts exit 1 and that the error starts with `error: the page is still loading`.
+  The message it guarded against starts `error: page not responding`, so the remaining assert already rules it out.
+  Both cases pass at `37c6978d` (`r2-verifier/unit.txt`). Putting the line back in the older case adds one line and
+  needs no ruling; the r2 verifier proposed it as a follow-up.
+- **Undo.** Revert the #336 squash commit.
+
+## #336: open nits go to a follow-up issue at the merge (2026-12-20, #336, burn-down loop 5, gatekeeper)
+- **What.** PR #414 merges with six nits open and no blocking or should-fix finding: the moved `not responding`
+  assert in `test_slow_page.py` (r2 verifier), the two messages for one held page (R2-1), the slow-download note in
+  SKILL.md (V3), and the review nits RV1 to RV3. The follow-up issue (#416) lists each with its claim, evidence path
+  and suggested fix. The review nit on stale report tables (RV4) is fixed: the gatekeeper regenerated `REPORT.md`.
+- **Why.** The loop cap was not reached, and the merge rule sends only should-fix findings to a fix wave. A wave for
+  nits alone would rerun the verifier and reviewer rounds for wording and docstrings.
+- **Evidence.** `evidence/issues/336-newtab-about-blank/r1-gatekeeper/gates.txt`, `r2-verifier/verdict.json`,
+  `r1-review/verdict.json`.
+- **Undo.** Fix the items in the follow-up issue (#416).
+
+## #359: the shop check clicks Add to cart once, after its no-request check (2026-12-19, #359, burn-down loop 5, r1 coder)
+- **What.** `check_shop` in `stealth-check/t_abx.py` stops both journey runs on `shop/product.html?id=37`, then reads
+  the server's request log, which must hold no request for `shop/cart.html`. It then picks Size 10 and clicks Add to
+  cart once on the last run's product page, and the log must hold one GET,
+  `/shop/cart.html?product=37&size=10`.
+- **Why.** The issue's journey stops before Add to cart, and its proof is a request the log does not hold. A log
+  that never records `shop/cart.html` would pass that check too. The one click shows that the log records an add
+  from this page. The same reasoning made `check_wizard` click Submit once (#362).
+- **Evidence.** `evidence/issues/359-shop-journey/r1-coder/trial.txt` (check 259) and `mutation.txt` (a product page
+  that sends the GET on load fails check 259).
+- **Undo.** Delete the snapshot, the Size select and the Add to cart click after the two runs in `check_shop`, and
+  keep `held == []` as check 259's only condition.
+
+## #359: the shop check types the maximum price with `--clear` (2026-12-20, #359, burn-down loop 5, rf1 coder)
+- **What.** `check_shop` in `stealth-check/t_abx.py` types 150 into the Maximum price field with `--clear`. No abx
+  code changes.
+- **Why.** abx's `type` clicks the field at a point from 20 to 80 percent of its width. On the shop's Maximum price
+  field, an `<input type=number>` 64 px wide, that point can land on the spin-up arrow, which steps the empty field to
+  1 before any key. `type` then appends 150 and prints `ok`, so the field reads 1150 and check 258 fails (finding V1,
+  filed as #412). With `--clear`, abx selects all and deletes after the click, so the field reads 150 after the same
+  step. The issue rules abx code out of scope, and #412 tracks the abx fix.
+- **Evidence.** `evidence/issues/359-shop-journey/rf1-coder/repro-spinner.txt`: with the click forced onto the up
+  arrow, `type 150` leaves 1150 in 2 of 2 loads and `type 150 --clear` leaves 150 in 2 of 2. `forced-shop.txt`:
+  `check_shop` with the same forced click fails check 258 at the r1 head and passes checks 258 to 261 with the fix.
+- **Cost.** The shop journey no longer meets the #412 defect. #412 asks for its own t_abx.py check.
+- **Test-file change.** The fix changes 1 line of `stealth-check/t_abx.py` after the tests commit. It needs a
+  verifier's ruling.
+- **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
+
+## Ruling: the #359 rf1 coder's changed line in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, r2 verifier)
+- **What.** After tests commit cab03eb7, commit caf4b711 changes one line of `check_shop` in `stealth-check/t_abx.py`:
+  the `type` of 150 into Maximum price gains `--clear`. No other test line is removed or changed after cab03eb7,
+  nothing under `abx/tests` changes, and the branch has no merge commit
+  (`evidence/issues/359-shop-journey/r2-verifier/tests-changed.txt`).
+- **Ruling: accepted.** The changed line keeps every assertion of checks 258 to 261: the same 19 commands, the same
+  counts, the same end URL, the same request-log and actions.jsonl conditions. It drops the journey's exposure to
+  #412, an abx defect in `type` that this issue keeps out of scope and that #412 tracks with its own check. `--clear`
+  runs after the click and before the keys (`abx/abx/cli.py` `cmd_type`), so a spin-button step at the click is
+  removed before 150 is typed. With type's click forced onto the spin-up arrow in both journey runs, the page records
+  a change to 1 at the click and then 150, and checks 258 to 261 pass at 183fcb43
+  (`r2-verifier/forced-shop-head.txt`). The same forced click on the r1 head, without `--clear`, records 1150 and
+  fails check 258 (`r2-verifier/forced-shop-r1head.txt`).
+- **Undo.** Drop `"--clear"` from that line once the #412 fix is on main.
+
+## #359: the merge of main moves the shop checks to 261 to 264 (2026-12-20, #359, burn-down loop 5, rvf1 coder)
+- **What.** Main at `2f200b32` appends three labels to `ALL_CHECKS` at 258 to 260: the hidden date field check (#312)
+  and the two new-tab checks (#336). The branch appended its four shop labels at the same place, so the merge of
+  `origin/main` conflicts there. The resolution keeps main's three labels first and the shop's four after them, and
+  moves the four `check(ALL_CHECKS[...])` calls in `check_shop` from 258 to 261 to 261 to 264. The three shop entries
+  above and the evidence of earlier rounds use the old numbers.
+- **Why.** Left at 258 to 261, three shop results would print under the labels of the hidden date field check and the
+  two new-tab checks, and three shop labels would get no result (finding RV1 in
+  `evidence/issues/359-shop-journey/r1-review/verdict.json`).
+- **Evidence.** `evidence/issues/359-shop-journey/rvf1-coder/resolve.py` does the resolution, and
+  `rvf1-coder/tests-changed.txt` holds the merge commit's remerge diff.
+- **Test-file change.** The merge commit changes 4 lines of `stealth-check/t_abx.py`, the four indices in
+  `check_shop`. They need a verifier's ruling.
+- **Undo.** Revert the #359 squash commit.
+
+## Ruling: the #359 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, rvf1 verifier)
+- **What.** The merge of `origin/main` at `2f200b32` (merge commit `ea00e946`) changes four lines of `check_shop` in
+  `stealth-check/t_abx.py`: the indices of its `check(ALL_CHECKS[...])` calls move from 258 to 261 to 261 to 264. The
+  resolution of `ALL_CHECKS` keeps main's three labels at 258 to 260 and the four shop labels after them, with no
+  label text changed. The branch's own commits change no other test line after the `--clear` line ruled above, and
+  nothing under `abx/tests` changes. Against main, the branch adds 91 lines to `t_abx.py` and removes none
+  (`evidence/issues/359-shop-journey/rvf1-verifier/tests-changed.txt`).
+- **Ruling: accepted.** The four lines change only which label each shop result prints under. Each check keeps its
+  condition, its detail and its tag. In a full run at `cebdee91`, each label from 258 to 264 gets one result line
+  under its own check's tag (258 #312, 259 and 260 #336, 261 to 264 #359), all 265 labels report, and no
+  `not reported` FAIL appears (`rvf1-verifier/labels.txt`, `rvf1-verifier/integration.txt` lines 199 to 202).
+- **Undo.** Revert the #359 squash commit.
+
+## #359: the gatekeeper fixes the stale report text itself (2026-12-20, #359, burn-down loop 5, r1 gatekeeper)
+- **What.** The r2 review's should-fix (RV2-1) and the rvf1 verifier's nit (RVF1-N1) say `REPORT.md` and the PR body
+  still call the merge's four index lines unruled and cite an older integration run. The gatekeeper rewrote those
+  lines in `REPORT.md` and the PR body, without a coder round.
+- **Why.** Both findings name only the report and the PR text, and the gatekeeper writes both. No code or test line
+  changes.
+- **Evidence.** `evidence/issues/359-shop-journey/REPORT.md`, `r1-gatekeeper/spot-check.txt`,
+  `r1-gatekeeper/tests-changed.txt`.
+- **Undo.** Edit `REPORT.md` and the PR body.
+
+## #334: `back` goes on in a tab still loading or crashed, to the entry before the one Chrome marks current (2026-12-20, #334, burn-down loop 5, r1 coder)
+- **What.** `Run.act` lets `back` go on when it cannot read or ready the tab, as it already let `open`: in a tab
+  Chrome holds for a pending navigation (`Loading`, #235) and in a crashed tab (`Crashed`, #289). `back` readies the
+  tab right after `Page.navigateToHistoryEntry`, as `open` does after `Page.navigate`. Every other act still exits 1
+  there: each needs the page.
+- **Decided without the user: where `back` goes while a navigation is pending.** `back` keeps its rule and goes to
+  the entry before `Page.getNavigationHistory`'s `currentIndex`. A page a link click or a typed navigation is loading
+  gets no entry until it commits, and `currentIndex` stays on the page the tab shows, so `back` lands on the page
+  before that one. During a pending back, `currentIndex` is the entry that back goes to, so the next `back` lands one
+  before it (`evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, cases L, T and H). The issue
+  says Chrome's GoBack during a pending new navigation goes back from the last committed entry, which is the same
+  entry. Staying on the page the tab shows would need another call, such as `Page.stopLoading`, which is off the
+  allowlist. The `url=` line names the page `back` lands on, and SKILL.md says where it goes.
+- **Why.** In both tabs Chrome answers `Page.getNavigationHistory`, `Page.navigateToHistoryEntry` and the
+  `Emulation.setFocusEmulationEnabled` sent right after it within 0.04 s, and the page `back` lands on reads
+  `document.hidden` false and a 1200 px `outerWidth` (`spike_back.txt`, cases L, T, H and K). On main, `back` there
+  exited 1 without navigating once its first calls timed out: after 30.3 s (two held calls) in a loading tab, after
+  15.2 s (one) in a crashed one (`r1-coder/main-vs-branch.txt`).
+- **Not a tell.** No new CDP method. `back` sends the history calls it sends in any tab, and `ready_tab`'s two calls
+  after the navigation, which `open` already sends in these tabs.
+- **Cost kept.** In a loading tab `back` still makes the act's two held calls before it navigates: 31.3 s in the
+  repro. `open` takes 31.4 s there (`evidence/issues/235-slow-page-not-hung/r1-coder/main-vs-branch.txt`, run 3).
+  The open issue about that wait (#335) covers both.
+- **Test files.** `abx/tests/test_slow_page.py`, `abx/tests/test_hung_page.py` and `stealth-check/t_abx.py` gain
+  lines and lose none (`r1-coder/tests-diff.txt`). Added lines need no ruling.
+- **Evidence.** `evidence/issues/334-back-while-loading/r1-coder/repro/spike_back.txt`, `r1-coder/main-vs-branch.txt`
+  (from `repro/repro-{main,branch}.jsonl`), `r1-coder/red.txt`, `r1-coder/mutation-ready.txt`.
+- **Fix wave 1: a page restored after `back` from such a tab keeps the site's backoff streak (V334-1).** `act` cannot
+  read the document it leaves there, so `check_status` had nothing to order the landing page against and counted a
+  back/forward cache restore as the site's 200: the streak ended with no request sent
+  (`r1-verifier/main-vs-branch.txt`, ## streak; `rf1-coder/main-vs-branch.txt`). Now, when `open` or `back` went on
+  in such a tab (`Run.unready`), the page's own clock alone decides: a page that began before the command was
+  restored. A page `open` or `back` fetches begins during the act, so it still counts.
+- **Decided without the user: the restore test keys on `unready`.** The verifier proposed keying it on the missing
+  document (`doc_before is None`). From the code (not reproduced), any act also reaches that state when its first
+  read times out while the tab's slow navigation is pending and that navigation commits before `ready_tab`'s call:
+  the act goes on, and the late page counts as the site's answer today. Keyed on `unready`, that path stays as it
+  is. To undo, key `check_status`'s restore test on `doc_before is None`.
+- **Test files, fix wave 1.** `abx/tests/test_hung_page.py` gains lines and loses none
+  (`rf1-coder/tests-diff.txt`).
+- **Undo.** Revert the #334 squash commit.
+
+## Ruling: the #334 merge commit's changed line in stealth-check/t_abx.py (2026-12-20, #334, burn-down loop 5, r1 gatekeeper)
+- **What.** Main at `401d9d0d` appends the four shop labels (#359) to `ALL_CHECKS` at 261 to 264, where the branch
+  appended its back-while-loading label. The merge of `origin/main` conflicts there and in this file. The resolution
+  keeps main's four labels first and the branch's label after them, keeps both sets of `DECISIONS.md` entries, and
+  moves the one `check(ALL_CHECKS[...])` call of the back-while-loading check from 261 to 265. No label text changes,
+  and nothing under `abx/tests` changes.
+- **Ruling: accepted.** The line changes only which label the back-while-loading result prints under. The check keeps
+  its condition, its detail and its tag. After the merge, `ALL_CHECKS` holds 266 labels with no duplicate, 261 to
+  264 are the shop labels that `check_shop` reports, and 265 is the back-while-loading label
+  (`evidence/issues/334-back-while-loading/r1-gatekeeper/labels.txt`, `tests-changed.txt`). A wrong index would
+  print a `not reported` FAIL for the unreported label (`fail_unreported`, #270). The integration run was not
+  repeated after the merge.
+- **Undo.** Revert the #334 squash commit.
+
+## #228: `type` refuses when the click puts the caret in a mention chip (2026-12-20, #228, burn-down loop 5, r1 coder)
+- **What.** `FOCUS_JS` reads the caret of a focused editor (contenteditable) from the editor's own root. When the caret
+  sits in a `contenteditable=false` part, such as a mention chip, it returns `a part of the field that takes no text`,
+  and `type` exits 1 `nothing typed (focus is on a part of the field that takes no text)` before any key, as it does
+  when the click leaves focus on `<body>`.
+- **Why.** On the issue's Chip field, main's `type` printed `ok` with the field unchanged in 3 of 10 runs. In each of
+  the 3, the press landed on the chip and Chrome put the caret inside the chip's text. `Meta+ArrowDown` left it there,
+  and the keys reached the editor with no `input` event. In the other 7 runs the caret sat in `Hi there ` after the
+  press, and the text landed at the end (`evidence/issues/228-chip-type-drop/r1-coder/main-vs-branch.txt`).
+- **Decided without the user: check the caret before the keys, and keep no text compare after them.** The issue
+  suggests comparing the field's text before and after typing. The reproduction shows one cause, the caret inside the
+  chip, and abx can read it before any key, so a refusal sends the page no key. A compare after typing would first
+  send the keys into the chip. A page that drops text for another reason, such as a cancelled `beforeinput` or a full
+  field, is outside this change. To undo, revert the #228 squash commit.
+  > Superseded in rf1: the keys go out, and `type` refuses after them when the editor's text did not change. See
+  > "#228 rf1 coder" below.
+- **Decided without the user: no second click.** `type` does not click again elsewhere in the field. The error names
+  the case, and SKILL.md says to run the same `type` again, because each click lands at a new random point in the
+  field. In the branch's 10 runs on the Chip field, 6 typed and 4 refused. On chip.html's Reply field, whose chip
+  spans the whole band a click lands in, every run refuses.
+- **Shadow roots.** The document reports a caret inside an open shadow root as the host's position (`body@9` in
+  `r1-coder/repro/spike-main.jsonl`), so `FOCUS_JS` asks the editor's root node, the document or the shadow root.
+- **Not a tell.** No new CDP method and no new input. `FOCUS_JS` already ran in the isolated world after the click; it
+  now also reads the selection there. The change only withholds keys.
+- **Test files.** The tests commit adds `stealth-check/www/chip.html` and three checks (266 to 268) to
+  `stealth-check/t_abx.py`. It changes and removes no test line, and the fix commit touches no test file
+  (`r1-coder/tests-diff.txt`). Added lines need no ruling.
+- **Evidence.** `r1-coder/repro/` (the reproduction and the shadow-root spike), `r1-coder/red.txt`,
+  `r1-coder/green-checks.txt`, `r1-coder/main-vs-branch.txt`, `r1-coder/integration.txt`.
+
+## #228 rf1 coder: send the keys into a chip, and refuse after them when the text did not change (2026-12-20, #228, burn-down loop 5, rf1 coder)
+- **What.** `FOCUS_JS` is main's again. After the end chord (or the clear), `type` asks `CHIP_CARET_JS` for the focused
+  editor's text when its caret sits in a `contenteditable=false` part, such as a mention chip. The keys then go out as
+  on main. When the caret sat in such a part and the editor's text reads the same after the last key, `type` exits 1
+  `nothing typed (focus is on a part of the field that takes no text)`. Otherwise it prints `ok` as main does.
+- **Why.** The r1 verifier's keyins editor inserts each printable key itself from keydown (V228-1,
+  `evidence/issues/228-chip-type-drop/r1-verifier/tally.txt`). With the caret in its chip, main typed ` yo` in 10 of
+  10 loads, and r1's check before the keys refused in 10 of 10 with no key sent. The reproduction at r1's head repeats
+  it: main 3 of 3 typed, the branch 3 of 3 refused (`rf1-coder/repro/`). Only the editor's text after the keys tells
+  that page from chip.html's Reply, where Chrome inserts nothing.
+- **Decided without the user: the compare runs only with the caret in such a part.** The issue suggests comparing the
+  text after typing into any contenteditable. Elsewhere, `type` behaves as on main, so an editor that renders typed
+  text late is never refused. A page that drops the text with the caret in editable text, such as a cancelled
+  `beforeinput`, still prints `ok`, as on main.
+- **Cost.** A refused `type` now sends its keys into the chip, as main did. The page sees them, and the text does not
+  change.
+- **SKILL.md (V228-2).** After this error, run the same `type` once more. A second refusal means stop and report it:
+  on an editor whose chip covers the band a click lands in, every `type` refuses (r1 verifier: Mid, Lead and Clear 5
+  of 5; integration check 266, Reply and Shadow reply 3 of 3).
+- **Not a tell.** No new CDP method and no new input. `CHIP_CARET_JS` runs in the isolated world `type` already uses,
+  before the first key and after the last.
+- **Test files, for the r2 verifier's ruling.** The rf1 tests commit adds check 269 (Keys, a field on chip.html that
+  inserts keys from keydown), its fixture lines and two unit tests in `abx/tests/test_type.py`, plus one added line in
+  that file's `FakeCDP` (`CHIP_CARET_JS` answers None). A later commit adds two lines to `abx/tests/test_frames.py`'s
+  `FakeChrome`, which answers None to `CHIP_CARET_JS` as it does to `SCROLLER_JS`. Without them, the fake's `""` read
+  as an empty editor with the caret in a chip, and `type` on a frame ref refused
+  (`rf1-coder/unit-a19ad823-frames-fake-failed.txt`). It changes five lines of `stealth-check/t_abx.py`: the
+  `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines of the `ALL_CHECKS[268]` text
+  (`with no key and the field unchanged` → `once the page has seen the keys, with the field unchanged`), and the two
+  assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""` → `" yo"` in check 268). Each
+  still requires exit 1, the same error line and the field unchanged.
+- **Evidence.** `rf1-coder/repro/` (V228-1 and V228-2 at r1's head), `rf1-coder/red/` (the new tests at r1's code:
+  two unit cases failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`,
+  `rf1-coder/unit.txt`, `rf1-coder/integration.txt`, `rf1-coder/hunt/` (main vs branch on the r1 verifier's hunt
+  page), `rf1-coder/tests-diff.txt`.
+- **Undo.** Revert the #228 squash commit.
+
+## Ruling: the #228 rf1 coder's five changed lines in stealth-check/t_abx.py (2026-12-20, #228, burn-down loop 5, r2 verifier)
+- **What.** After tests commit `9d3947b0`, the rf1 tests commit `952ec866` changes five lines of
+  `stealth-check/t_abx.py`: the `ALL_CHECKS[266]` text (`the page sees no key` → `the page sees the keys`), two lines
+  of the `ALL_CHECKS[268]` text (`with no key and the field unchanged` → `once the page has seen the keys, with the
+  field unchanged`), and the two assertions that expected no key on a refusal (`""` → `" thanks"` in check 266, `""`
+  → `" yo"` in check 268). Every other test change after `9d3947b0` adds lines only: check 269 and its Keys field,
+  two unit tests and one `FakeCDP` line in `abx/tests/test_type.py`, two `FakeChrome` lines in
+  `abx/tests/test_frames.py` (`14b4cbf1`). The branch has no merge commit
+  (`evidence/issues/228-chip-type-drop/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The lines follow the fix V228-1 asked for: on main the keys go out when the caret sits in a
+  chip, and an editor that inserts them itself takes them (keyins 10 of 10 on main and on the branch,
+  `r2-verifier/tally.txt`), so a refusal can only be judged after the keys. Each changed assertion is still an exact
+  match: exit 1, the same error line, the keys the page saw equal to the typed text, and the field unchanged. A
+  refusal with no key, or with only some keys, now fails the check. "No key on a refusal" was r1's own design, not
+  main's behaviour and not the issue's ask (the issue asks for an error instead of `ok` when the text did not land).
+  INTENT.md's Done-when still says "sends no key"; DECISIONS.md "#228 rf1 coder" supersedes that line.
+- **Undo.** Revert the #228 squash commit.
+
+## #228 gatekeeper: merge with two review nits open, follow-up #420 (2026-12-20, #228, burn-down loop 5, gatekeeper)
+- **What.** PR #419 merges with the r2 review's two nits open. R2-228-1 (rename `stuck` in `cmd_type` to
+  `chip_text`) is carried in #420. R2-228-2 is closed by a superseded note in `INTENT.md` and a `REPORT.md` whose
+  tables cover every round.
+- **Why.** The last verifier (rvf1) and last reviewer (r2) gates pass with no blocking or should-fix finding, and the
+  merge rule holds (`evidence/issues/228-chip-type-drop/gates.txt`, `rebased-tests.txt`). V228-2's remaining case, an
+  editor whose chip covers the band a click lands in, refuses every run; fixing it changes where the click lands, so
+  it goes to #420 with a design note.
+- **Undo.** Revert the #228 squash commit; close #420.
+
+## #356: the autocomplete journey's commands and the datalist advice (2026-12-20, #356, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/autocomplete.html` has three airport fields: an ARIA 1.2 combobox whose listbox sits in
+  a portal at the end of `<body>`, a react-select style combobox whose options have no role, and an `<input list>`
+  with a `<datalist>`. The click journeys on the first two run the issue's commands: plain `type`, `wait --text "San
+  Francisco"`, `snapshot`, `click`. The keyboard journey types with `--settle`, the flag that the settle-after-type
+  issue (#345) shipped in 3ca93db0, and takes its snapshot at once. SKILL.md's recipe gives both: `type --settle`
+  and `snapshot` first, then `wait --text` when the suggestion is not listed yet. For a `<datalist>` field, SKILL.md
+  says to type the full value with `--clear`.
+- **Why.** The settle-after-type change landed as a flag, so plain `type` still returns at its last key, and this
+  issue's Done-when names plain `type` and `wait --text`. One journey per form proves each line of the recipe. On the
+  datalist field, the snapshot after `type San F --settle` listed no suggestion in 3 of 3 loads, so an agent has no
+  ref to pick.
+- **Evidence.** `evidence/issues/356-autocomplete-journey/r1-coder/integration.txt` (checks 265 to 268) and
+  `r1-coder/spike.txt`.
+- **Undo.** Revert the #356 squash commit.
+
+## Ruling: the #356 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, rvf1 verifier)
+- **What.** The merge of `origin/main` at `af9ed17a` (merge commit `9d616906`) changes four lines of
+  `check_autocomplete` in `stealth-check/t_abx.py`: the indices of its `check(ALL_CHECKS[...])` calls move from 265 to
+  268 to 266 to 269. The resolution of `ALL_CHECKS` keeps main's back-while-loading label at 265 and the four
+  autocomplete labels after it, with no label text changed. The branch's own commits change no test line after the
+  tests commit `279d5de5`, and nothing under `abx/tests` changes. Against main, the branch adds 108 lines to
+  `t_abx.py` and removes none (`evidence/issues/356-autocomplete-journey/rvf1-verifier/remerge-diff.txt`,
+  `tests-untouched.txt`, `branch-vs-main.txt`).
+- **Ruling: accepted.** The four lines change only which label each autocomplete result prints under. Each check
+  keeps its condition, its detail and its tag. `ALL_CHECKS` holds 270 labels with no duplicate, and each literal index
+  from 258 to 269 is called once, under a tag naming the label's issue (`rvf1-verifier/labels.txt`). In a full run at
+  `d17af104`, each label from 258 to 269 gets one result line under its own check's tag (265 #334, 266 to 269 #356),
+  all 270 labels report, and no FAIL appears (`rvf1-verifier/labels-run.txt`, `rvf1-verifier/integration.txt` lines
+  203 to 206 and 232).
+- **Undo.** Revert the #356 squash commit.
+
+## Deferral: the #356 nits go to follow-up issue #421 (2026-12-20, #356, burn-down loop 5, gatekeeper)
+- **What.** PR #418 merges with four nits open: the read-back that passes a typed full name once the list closes on
+  blur (V356-4), the long suggestion-box bullet in SKILL.md (R2-356-2), the keyboard check that does not assert the
+  list closed (R2-356-3), and no check for a dropdown that opens on a click (C356-1). Issue #421 lists each with its
+  evidence path and suggested fix.
+- **Why.** The last verifier and the last reviewer pass with nits only, and the merge rule sends only `should-fix`
+  findings to a fix wave (`evidence/issues/356-autocomplete-journey/gatekeeper/gates.txt`, `REPORT.md` "Deferred").
+- **Undo.** Work #421, or reopen #356.
+
+## Ruling: the #356 second merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, gatekeeper)
+- **What.** Main moved to `cb1bcdd0` (#228) after the reviewer's round, and the merge of `origin/main` (merge commit
+  `baaffb0a`) conflicts in `ALL_CHECKS` and `DECISIONS.md`. The resolution keeps main's four chip labels at 266 to 269
+  and the four autocomplete labels after them, with no label text changed, and moves the four
+  `check(ALL_CHECKS[...])` calls of `check_autocomplete` from 266-269 to 270-273. Nothing under `abx/tests` changes
+  (`evidence/issues/356-autocomplete-journey/gatekeeper/remerge-diff.txt`).
+- **Ruling: accepted.** The four lines change only which label each autocomplete result prints under. Each check
+  keeps its condition, its detail and its tag. `ALL_CHECKS` holds 274 labels with no duplicate, and each literal index
+  from 258 to 273 is called once (`gatekeeper/labels.txt`). In a full lane A2 run at `baaffb0a`, every label gets a
+  result line, 266 to 269 under the #228 tag and 270 to 273 under the #356 tags (`gatekeeper/labels-run.txt`).
+- **Undo.** Revert the #356 squash commit.
+
+## A ref act checks its documents again after the pacing wait (2026-12-20, #309, burn-down loop 5, r1 coder)
+- **What.** `check_ref` checks the page's document and each out-of-process frame this command has attached so far
+  (`frame_tabs`), and sets `Run.ref_checked`. `act` calls `check_ref` again right after `pacer.before` when that flag
+  is set. `frame_tab` still checks each frame as it attaches it. `click` and `hover` attach the ref's frames inside the
+  act's function, after the wait, so that check covers them.
+- **Why.** The ref was checked before the pacing wait, which can sleep for seconds. When the same URL loaded in a new
+  renderer process during the wait, the old backend id named another node, and main pressed it and printed `ok`. In
+  a real Chrome, main pressed `Cancel 8:10 AM` for the snapshot's `Cancel 9:20 AM` in 3 of 3 runs, and the branch
+  refused in 3 of 3. A control run with the same 7.9 s wait and no load clicked `Cancel 9:20 AM` on both
+  (`evidence/issues/309-ref-check-after-wait/r1-coder/main-vs-branch.txt`). `type`, `select` and `upload` attach the
+  ref's frame before the wait, to read the node, so their frame refs had the same gap (`r1-coder/red.txt`: main's
+  `type` pressed step 2's `Cancel booking`).
+- **Choices made without you.** (1) Both checks stay. The check before the wait refuses before any wait, and before
+  `type`, `select` and `upload` read the node; the check after the wait closes the gap. (2) The check after the wait
+  reads the page's identity once more: one more isolated-world eval per ref act. The issue suggested reusing the
+  identity `act` reads next (`DOC_JS`); that was considered and not done, so one function holds the whole rule.
+  (3) `check_ref` sets the flag itself, so every command that checks a ref gets the second check.
+- **Residual.** The time between the check after the wait and the press is not covered: the pointer's move to the node
+  (`human.mouse_path`, about 250 ms and more with distance, `abx/tests/CONTRACT.md`).
+- **Not a tell.** No new CDP method. The check is the abx isolated-world eval (`Page.createIsolatedWorld`,
+  `Runtime.evaluate`) that `check_ref` and `frame_tab` already ran; a ref act now runs it once more for the page and
+  for each out-of-process frame attached before the wait.
+- **Undo.** Revert the #309 squash commit.
+
+## Merge of #309 with the review's report finding fixed and three nits deferred to #424 (2026-12-20, #309, burn-down loop 5, gatekeeper)
+- **What.** The second code review left one should-fix finding (R2-1): REPORT.md and the PR body said only frame
+  refs of `select` and `upload` lacked a unit test. The gatekeeper rewrote that item in `REPORT.md` and the PR body
+  with the reviewer's wording: `select` has no unit test on a page ref or a frame ref, `upload` has none in the suite,
+  a reviewer probe of an `upload` page ref was refused, and an `upload` on a cross-site frame ref is refused before
+  the wait. The four empty `r1-verifier/*.log` files are deleted (R2-4). Three nits go to follow-up issue #424: a
+  refused ref act keeps its pacing slot (R2-5), the `ref_checked` name (R2-2) and the DESIGN-abx.md wording (R2-3).
+- **Why.** R2-1 is about the report text, which the gatekeeper writes, and no code changes for it. The last verifier
+  and the last reviewer have no blocking finding and no failed check, and the merge rule sends only `should-fix`
+  findings to a fix wave (`evidence/issues/309-ref-check-after-wait/gatekeeper/gates.txt`, `spot-check.txt`).
+- **Undo.** Work #424, or reopen #309.
+
+## #357: the slider journey's fixture, its fourth check and the keys it presses (2026-12-20, #357, burn-down loop 5, r1 coder)
+- **What.** `stealth-check/www/slider.html` puts its sliders below a block taller than the window, so `click` wheels
+  the page down to them. A fourth check, past the issue's Done-when, asserts that Home and PageUp on a focused slider
+  scroll nothing there (no scroll without a wheel, page at scrollY > 0). Each of the 3 loads sets all three sliders:
+  Max price to 200, Minimum distance to 100, Maximum distance to 400. The fixture's thumbs also take ArrowUp and
+  ArrowDown, as the native range does. SKILL.md's `press` entry says a focused slider moves on Home, End, PageUp,
+  PageDown and the arrows.
+- **Why.** SKILL.md says `Home` and `End` scroll the page on a Mac, even in a field, and the recipe tells agents to
+  press them on a slider, so the run shows they move the slider on a page that can scroll. The fix that makes `click`
+  press a native range's thumb is merged (#346, dd3b3f3b), so the journey uses it and records the value the click
+  left. From Home, PageUp alone reaches 200, 100 and 400, so the gated checks never press ArrowRight; the two spikes
+  press ArrowRight, ArrowLeft, End and PageDown on all three sliders.
+- **Evidence.** `evidence/issues/357-slider-journey/r1-coder/integration.txt` (checks 274 to 277),
+  `r1-coder/spike.txt`, `r1-coder/spike2.txt`.
+- **Undo.** Revert the #357 squash commit.
+
+## Merge of #357 with four nits deferred to #426 (2026-12-20, #357, burn-down loop 5, gatekeeper)
+- **What.** The gatekeeper merged `origin/main` into the branch and kept both `DECISIONS.md` appends, #309's first
+  (R357-2). It gzipped the two integration transcripts (R357-4) and, in `REPORT.md`, cited the verifier's load v3 for
+  the keys the gated checks never press, since `r1-coder/spike.txt` ran on a draft of the fixture (V357-1). Four nits
+  go to follow-up issue #426: the `press` sentence on sliders (R357-1), the id and short-name coupling in check 276
+  (R357-3), the 1 s wheel window in check 277 (V357-2) and the keys the checks never press (C357-1). The reviewer's
+  observation of three equal key holds goes to #425.
+- **Why.** The last verifier and the last reviewer have no blocking finding, no should-fix and no failed check, so
+  no fix wave is due (`evidence/issues/357-slider-journey/gatekeeper/gates.txt`, `spot-check.txt`).
+- **Undo.** Work #426, or reopen #357.
+
+## #361: the compare-in-tabs journey's price delay, its probe-free redirect page, a fourth check and a 1 s pause (2026-12-20, #361, burn-down loop 5, r1 coder)
+- **What.** The slow deal page (`stealth-check/www/tabsdetail.html?id=2`) draws its price 5 s after load. The issue
+  asked for 2 s. The redirecting deal (`?id=3`) loads `probe.js` only on the page the redirect lands on. A fourth check,
+  past the issue's Done-when, asserts that tabsjourney.html (2 loads), tabsdetail.html (6 loads) and chain.html (5
+  loads) post probe rows. `check_tabs_journey` waits 1 s after each of its 53 commands, so its focus check reads the
+  front app 0.7 to 1.0 s after each one. The chain runs once; the deals run on 2 fresh loads, as the Done-when says.
+- **Why.** With a 2 s timer, `click` returned 2.82 s after the request for the slow page, so the price was already drawn
+  and `wait --text "per night"` returned in 0.13 to 0.14 s. With 5 s, `click` returns 2.52 to 2.57 s after that request
+  and `wait` waits 1.65 to 1.67 s, so a `wait` that returns at once fails the journey check
+  (`evidence/issues/361-compare-tabs-journey/r1-coder/slow-wait.txt`, `mutation.txt`). The probe posts its first row
+  before its worker answers, and the A4 and A11 probe-wide checks read each load's last row. Loading the probe only
+  after the redirect keeps the redirect's first page from posting such a row. A static script tag there posted no row in
+  2 of 2 loads (`mutation.txt`), so this is a guard against a race no run has shown. The fourth check fails when the
+  deal pages load no probe (`mutation2.txt`). The 0.7 to 1.0 s window is the one the new-tab focus check uses (DESIGN
+  v2.2); the pauses add about 53 s to a run.
+- **Undo.** Revert the #361 squash commit, or set the timer in `tabsdetail.html` back to 2000.
+
+## Ruling: the #361 review fix's changed lines in stealth-check/t_abx.py (2026-12-20, #361, burn-down loop 5, rvf1 verifier)
+- **What.** After tests commit 1860a8c9, commit 5c2e550a changes 7 lines of `stealth-check/t_abx.py`: the description
+  of check 278 (3 lines out, 4 in) and `deal_ok` in `check_tabs_journey` (4 lines out, 3 in). `deal_ok` now compares
+  each deal's result with one expected dict: `new tab:` and `closed tab:` name the URL the tab lands on
+  (`tabsdetail.html?id=1`, `?id=2`, `?id=3&r=1`), and the line after `closed tab:` is `url=<list> title=Hotel results`.
+  The old one matched both tab lines by the prefix `tabsdetail.html?id={k+1}` and the url line by `url=<list> `. No
+  other test line is removed or changed after 1860a8c9, and the branch has no merge commit
+  (`evidence/issues/361-compare-tabs-journey/rvf1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** Review finding R1 asked for this change: the prefix let the redirecting deal pass with the
+  pre-redirect URL `?id=3`, the URL the tab left. The new `deal_ok` only narrows what passes. Lifted from both commits
+  and run on 4119 results (the run's output and single-field mutations of it), it accepts none the old one rejects and
+  rejects 25 the old one accepts, among them every case with `?id=3` in either tab line (`rvf1-verifier/narrowing.txt`).
+  The description now says the redirecting deal is named by the URL it lands on, which is what the code asserts. The
+  unit suite passes 1047 at d1120ab2 (`rvf1-verifier/unit.txt`), and check 278 passes in the full lane-A2 run at
+  d1120ab2 (`rvf1-verifier/integration.txt`).
+- **Undo.** Revert 5c2e550a.
+
+## #301: frame owners found in the DOM, read one at a time, with the PDF viewer's own `<embed>` left out (2026-12-20, #301, burn-down loop 5, r1 coder)
+- **What.** `read_frames` lists a frame when a script in the abx isolated world finds the element that holds it
+  (`Tab.frame_owners`, `OWNERS_JS`: each `<iframe>`, `<frame>`, `<object>` and `<embed>` in the document and its open
+  shadow roots), whatever AX role Chrome gives that element. It still lists an AX `Iframe` or `IframePresentational`
+  node the script cannot reach. `FRAMES_SEEN_JS` counts those of the same elements that hold a frame, so `text` and
+  `wait --text` look into a page whose only frame an `<object>` or `<embed>` holds, and read no AX tree on a page
+  whose `<object>` or `<embed>` shows an image or an SVG (rf1). The script leaves out `<embed
+  type="application/x-google-chrome-pdf">`, in which Chrome's PDF viewer shows the PDF.
+- **Why.** An ARIA role replaces an iframe's AX role, and Chrome gives `<object>` and `<embed>` the roles
+  `PluginObject` and `EmbeddedObject`, so main listed none of them: on roleframes.html its `snapshot` and `text` show
+  only the role=none frame, and `wait --text` times out for the region and the object frames
+  (`evidence/issues/301-frame-owner-roles/r1-coder/repro-main.txt`). The branch lists, reads, waits on and clicks all
+  five (`r1-coder/repro-branch.txt`). Main lists an iframe inside a closed shadow root through its AX role `Iframe`,
+  and no page script reaches it (`r1-coder/probe-owners.txt`), so the AX check stays for that case
+  (`r1-coder/edge-branch.txt`).
+- **Choices made without you.** (1) abx does not attach to the PDF content frame: the owner has not yet ruled on that
+  attach (#393), and that issue names this fix as one that would make it. On a PDF tab the branch records the same one
+  frame as main, the viewer. On a page with a PDF `<object>` or `<embed>`, it lists the frame that element holds and
+  attaches to the viewer inside it, as main does on every PDF tab (`r1-coder/pdf-main-vs-branch.txt`).
+  (2) `frame_owners` evaluates `OWNERS_JS[i]` once per index and stops at the first answer with no object, so the walk
+  runs once per owner plus once. A single evaluate that returns the whole array was tried first: the fakes in 8 test
+  files answer every `Runtime.evaluate` by value, and 54 tests failed on `KeyError: 'objectId'`. Read per index, a
+  by-value answer ends the walk as Chrome's `undefined` does, and those fakes need no change
+  (`r1-coder/prototype-suites.txt`). On a scratch page with 16 000 elements and 20 iframes, `snapshot` and `text` took
+  about 30 to 50 ms longer than on main, against about 0.9 to 1.0 s (`r1-coder/timing-big-page.txt`). Each index walks
+  the whole document again, so the cost grows with owners × elements (the r1 verifier's should-fix V2). One walk takes
+  0.9 to 1.1 ms on a page with 20 000 elements, and with 100 iframes there `frame_owners` takes 158 to 183 ms, so
+  `snapshot` takes 1.64 to 1.87 s against 1.46 to 1.55 s on main, and `text` 1.64 to 1.72 s against 1.42 to 1.52 s
+  (`r1-verifier/walk-cost.txt`, `r1-verifier/timing-many.txt`). Each walk is its own evaluate, so the page sees no
+  long task. One walk needs the array by reference, and then either a guard for an answer Chrome never gives (an array
+  with no object id) or new fakes in those 8 test files, so the per-index form stays (rf1).
+  (3) The two duck-typed `FakeTab`s in `abx/tests/test_snapshot.py` gained a `frame_owners` that returns `{}`, in the
+  tests commit (added lines only).
+  (4) Page script cannot tell an `<embed>` that holds a frame from one that shows an image: `<embed>` has no
+  `contentWindow` (`r1-verifier/contentwindow.txt`). `FRAMES_SEEN_JS` counts a rendered `<embed>` while `window.length`
+  exceeds the frames that the document's `<iframe>`, `<frame>` and `<object>` elements hold. A hidden iframe beside an
+  image `<embed>` makes `window.length` 1, so the r1 verifier's simpler rule, `window.length > 0`, would read the AX tree
+  there, where main reads none (`rf1-coder/seen-after.txt`, `_hidimgembed.html`; `rf1-coder/mutations.txt`, mutation
+  A). `window.length` leaves out frames in shadow roots, so `text` and `wait --text` miss a frame that an `<embed>`
+  in a shadow root holds when the page has no other frame; `snapshot` lists it, and main lists it nowhere
+  (`_shembed.html` in `rf1-coder/seen-after.txt`, `rf1-coder/edge-after.txt`).
+  (5) An SVG in an `<object>`, `<embed>` or `<iframe>` is a frame whose document has no body, so `TEXT_JS` reads no
+  text in it. Counted as a frame (5fd83845), an SVG `<object>` on a 16 000-element page made `text` stall the page 653
+  to 681 ms, where main reads no AX tree (`rf1-coder/stall-svg-before.txt`). `FRAMES_SEEN_JS` leaves out an element
+  whose `type` starts with `image/` and one whose SVG document page script can read (`getSVGDocument()`, same origin)
+  (`rf1-coder/svg-probe.txt`). A same-origin SVG `<iframe>`, which main counts, so no longer makes `text` or `wait
+  --text` read the AX tree. A cross-site SVG in an `<object>` or `<embed>` with no `type` still counts, as page script
+  cannot read its document (`_svgx.html` in `rf1-coder/seen-after.txt`), and on a page with no other frame `text`
+  then reads the AX tree where main reads none. Main's `FRAMES_SEEN_JS` counts every rendered `<iframe>`, a cross-site
+  SVG one too, and a cross-site HTML `<object>` must count for `text` to read it.
+- **Not a tell.** No new CDP method: `Runtime.evaluate` in the abx isolated world and `DOM.describeNode` by object id
+  are on the allowlist. `snapshot` now runs that script in each in-process frame it lists, as `text` and `wait --text`
+  already ran theirs (TELLS.md B13). `FRAMES_SEEN_JS` reads `contentWindow`, `type`, `getSVGDocument()` and
+  `window.length` in the abx isolated world (rf1).
+- **Undo.** Revert the #301 squash commit.
+
+## Ruling: the #301 fix wave's changed lines in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r2 verifier)
+- **What.** After tests commit cbad2941, commit f89b9ec3 adds 55 lines to `abx/tests/test_frames.py`, and commit
+  946ab2f1 changes 8 of them (16 in, 8 out): the section heading and its comment, the `IMAGE_OBJECT`, `EMBED` and
+  `FRAME_OBJECT` stubs (each gains a `type`), the node stub (it gains `getSVGDocument`), and the parametrize list (it
+  gains three SVG cases). No test line from cbad2941 or earlier is removed or changed, and the branch has no merge
+  commit (`evidence/issues/301-frame-owner-roles/r2-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The four earlier cases stay, with the same assertions, and three cases are added. The stubs now
+  carry the `type` and `getSVGDocument()` values that Chrome gives (`rf1-coder/svg-probe.txt`). One side effect stays
+  open as should-fix R2-1 in `r2-verifier/verdict.json`: with `type: "image/png"` on `IMAGE_OBJECT`, the image-type
+  clause alone keeps the `object` cases out, so no test fails when the `<object>` `contentWindow` clause, the V1 fix,
+  is replaced by `true` (`r2-verifier/mutation-object-clause.txt`). Chrome gives `type` "" for an `<object>` with no
+  `type` attribute and a null `contentWindow` when it shows an image (`r2-verifier/contentwindow.txt`), so on such a
+  page only that clause keeps `text` from reading the AX tree (`r2-verifier/seen.txt`, `_uimgobject.html`). The unit
+  suite passes 1072 at 08f47c56 (`r2-verifier/unit.txt`).
+- **Undo.** Revert 946ab2f1.
+
+## Ruling: the #301 rf2 fix wave's changed line in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r3 verifier)
+- **What.** Commit ad5511fa changes one line that f89b9ec3 added and 946ab2f1 changed after tests commit cbad2941:
+  the `IMAGE_OBJECT` stub's `type` goes from `"image/png"` to `""`. No test line from cbad2941 or earlier is removed or
+  changed, and the branch has no merge commit (`evidence/issues/301-frame-owner-roles/r3-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The test cases and their assertions stay as they were. The stub now carries the value Chrome
+  gives an `<object data=_logo.png>` with no `type` attribute: `type` "" and a null `contentWindow`
+  (`r2-verifier/contentwindow.txt`). With the change, replacing the `<object>` clause `? f.contentWindow` with
+  `? true` fails 2 tests in `test_frames.py`; with the old stub it failed none (`r3-verifier/mutation-g.txt`). This
+  closes should-fix R2-1. Dropping the image-type clause still fails the 2 cross-site SVG cases
+  (`r3-verifier/mutation-e.txt`), so the change unpins no clause. The unit suite passes 1072 at ef76a62d
+  (`r3-verifier/unit.txt`).
+- **Undo.** Revert ad5511fa.
+
+## #301 review fix: a t_abx.py check keeps `snapshot` of a PDF tab to the viewer's frame (2026-12-21, #301, burn-down loop 5, rvf1 coder)
+- **What.** A new `t_abx.py` check (`check_pdf_frames`, commit 12de61fa) opens `stealth-check/www/doc.pdf`, waits
+  until Chrome has made the PDF content frame inside the viewer, runs `snapshot` and reads the agent's state. It
+  passes when the state records exactly one frame, the viewer's `chrome-extension://` frame. The check guards the
+  `:not([type="application/x-google-chrome-pdf"])` clause in `OWNERS_JS`, which no test covered: with the clause
+  deleted, all 1072 unit tests still passed (the reviewer's should-fix RV1,
+  `evidence/issues/301-frame-owner-roles/r1-review/mutation-pdf-embed.txt`).
+- **Why it reads the agent's state.** With the clause deleted, `snapshot` prints the same lines, and the state records
+  a second frame, the PDF content frame (`rvf1-coder/proto-state-branch.txt`, `rvf1-coder/proto-state-mut.txt`). A
+  trimmed harness run (the launch check, then this check) fails with the clause deleted and passes on the branch
+  (`rvf1-coder/mutation-pdf-check-mut.txt`, `rvf1-coder/pdf-check-trimmed-branch.txt`).
+- **Why the PDF spike's deferral does not cover it.** The spike's entry above (#364) gives `t_abx.py` no PDF check
+  until the owner rules, and its follow-up (#393) names those checks in its Done-when: `snapshot` lists the PDF's
+  sentences, `text` prints one, and `wait --text` finds it. This check reads no PDF text. It holds the behaviour main
+  has today, where `snapshot` of a PDF tab records one frame, the viewer (`r1-coder/pdf-main-vs-branch.txt`). If the
+  owner allows the attach, the frames this check expects change with it, and that test-line change needs a ruling.
+- **Undo.** Revert 12de61fa.
+
+## #301 gatekeeper: merge with the open nits sent to follow-up issues (2026-12-21, #301, burn-down loop 5, gatekeeper)
+- **What.** PR #430 merges with no fix wave for the open nits. The last verifier (rvf1) and the last reviewer (r2)
+  passed with no blocking or should-fix finding, and the loop was below its cap. The open nits go to issues:
+  the `<embed>` in a shadow root and the cross-site untyped SVG `<object>` (coder nits C3 and C4) to #431, and the
+  `frame_owners` docstring and the fake that pins its call shape (reviewer nit R2-1) to #432. The ARIA-role owner in a
+  closed shadow root (coder nit C1) is a comment on #396, which covers closed shadow roots. The PDF viewer frame
+  listed for an `<object>` or `<embed>` PDF (coder nit C2) waits on the owner's ruling in #393. The stale REPORT.md
+  line and its missing tables (reviewer nit R2-2) are fixed in REPORT.md.
+- **Why.** The merge rule sends only should-fix findings to a fix wave before the cap. Each of these nits needs a
+  design choice or a test fake rewrite outside #301's Done-when.
+- **Evidence.** `evidence/issues/301-frame-owner-roles/gates.txt`, `r2-review/verdict.json`,
+  `rf1-coder/verdict.json`, `r1-coder/verdict.json`, `rebased-tests.txt`.
+- **Undo.** Reopen #301, or work #431 and #432.
+
+## #348: r1 verifier rules the two t_abx.py lines of check 288 changed after the tests commit (2026-12-21, burn-down loop 5)
+- **What.** After tests commit `7b87118a`, commit `c69d5554` changes two lines of check 288 (`wait --url`) in
+  `stealth-check/t_abx.py`: its `ALL_CHECKS` text and its gate. The gate was "at most 2500 ms after the page's logged
+  click and no earlier than its logged pushState"; it is now "0 to 500 ms after the logged pushState". The other test
+  commits (`2615488a`, `b0a44bbc`) add lines only, and the branch has no merge commit
+  (`evidence/issues/348-wait-gone-url/r1-verifier/tests-diff.txt`). Accepted.
+- **Why.** The page pushes `?sort=price` from a 2 s `setTimeout`. With the timer on time, both gates give abx the
+  same 500 ms after the push. On the locked screen the timer fired late: the push came 2599 to 2667 ms after the
+  click in this verifier's three loads (`r1-verifier/adhoc-branch/results.json`) and 2495 ms after it in spin1 of the
+  integration run (`r1-verifier/integration.txt`, check 288). The old gate would fail those loads on the page's timer,
+  while abx returned 25 to 122 ms after the push. The new gate keeps the lower bound and holds abx to the same 500 ms.
+  The check still prints the time from the click.
+- **Undo.** Revert `c69d5554`.
+
+## #348: spinner.html pushes `?sort=price` 4 s after the Sort by price click (2026-12-21, burn-down loop 5, rvf1 coder)
+- **What.** The Sort by price link in `stealth-check/www/spinner.html` pushes `?sort=price` from a 4 s `setTimeout`.
+  The issue asked for 2 s, and its Done-when says `wait --url` "returns ok within 2.5 s of the click". Check 288 holds
+  the wait to 0 to 500 ms after the page's logged pushState (the r1 verifier's ruling above), and that bound is
+  unchanged; with the new timer the wait ends about 4 s after the click. Two lines of `stealth-check/t_abx.py` change
+  with the timer, for this round's verifier to rule: check 288's `ALL_CHECKS` text drops "(2.5 s after its logged
+  click when the page's 2 s timer fires on time)" and says the wait starts before the logged pushState, which its gate
+  has required since commit `95c7038a`; the docstring of `check_spinner` says 4 s.
+- **Why.** Check 288 fails when `wait --url` starts after the pushState. `click` settles for at least 1.5 s, and the
+  harness spawned the wait 1825 to 1836 ms after the page's logged click
+  (`evidence/issues/348-wait-gone-url/r2-verifier/url-start.txt`). With a 2 s timer firing on time, about 170 ms
+  separated the spawn from the push, so a slower click would fail check 288 while abx is correct (review finding RV-1,
+  `r1-review/verdict.json`). With 4 s, the harness spawned the wait 1824 to 1837 ms after the click and 2545 to 2573 ms
+  before the push, which fired 369 to 404 ms late on the locked screen; `wait --url` ended 35 to 42 ms after the push
+  (`rvf1-coder/url-start.txt`). With the timer on time the gap would be about 2.16 s (4000 ms less the 1837 ms spawn).
+- **Undo.** Set the timer in `spinner.html` back to 2000 and revert the two `t_abx.py` lines.
+
+## #348: rvf1 verifier rules the two t_abx.py lines changed with the 4 s timer (2026-12-21, burn-down loop 5)
+- **What.** Commit `465c6062` changes two test lines in `stealth-check/t_abx.py`. Check 288's `ALL_CHECKS` text drops
+  "(2.5 s after its logged click when the page's 2 s timer fires on time)" and now says the wait starts before the
+  page's logged pushState. The docstring of `check_spinner` says the push comes 4 s after the click. No line of the
+  check's code changes: `git diff 95c7038a HEAD -- stealth-check/t_abx.py` holds only these lines, and the branch has
+  no merge commit (`evidence/issues/348-wait-gone-url/rvf1-verifier/tests-diff.txt`). Accepted.
+- **Why.** The new text states what the gate asserts. The gate has required `u.t0 * 1000 < pushed` since `95c7038a`
+  and `0 <= ms after the push <= 500` since `c69d5554`; it has not asserted a time from the click since `c69d5554`,
+  so the dropped parenthetical described the old 2 s timer and nothing the check tests. The docstring matches
+  `spinner.html`, whose timer is now 4000 ms. In this verifier's run at `354e7a6f` check 288 passed: the wait was
+  spawned 1816 to 1839 ms after the logged click and 2473 to 2562 ms before the logged pushState, and exited 38 to
+  107 ms after it, 3 of 3 loads (`rvf1-verifier/url-start.txt`, `rvf1-verifier/integration.txt`).
+- **Undo.** Revert `465c6062`.
+
+## #351: `forward` stays out of a crashed or still-loading tab, and `back` loads nothing when the history runs out during its wait (2026-12-21, burn-down loop 5, r1 coder)
+- **What.** `back` and `forward` share one step through the tab's history (`Run.step_history` in `abx/abx/cli.py`).
+  Two choices came with it. (1) `forward` in a crashed tab, or in one Chrome holds while a page is on its way, exits 1
+  as other acts do; only `open` and `back` go on there (#334). (2) When the history read after the pacing wait has no
+  entry that way, both commands exit 1 with `error: no previous page in this tab` or `error: no next page in this tab`
+  and load nothing. On main, `back` then indexed entry -1 and loaded the tab's newest entry: in the red run main printed
+  `ok` and `url=http://b.test/`, the page the tab was already on (`evidence/issues/351-forward/r1-coder/red.txt`,
+  `test_no_entry_left_that_way_after_the_pacing_wait_loads_nothing[back]`).
+- **Why.** (1) The issue asks for none of it, and the crashed-tab error already tells the agent to `open` the URL.
+  (2) A page that navigates during the wait drops the entries after it, so without the check `forward` raised an
+  `IndexError` there; the same check stops `back` from loading an entry the agent did not ask for.
+- **Undo.** (1) Add `"forward"` beside `"open", "back"` in `Run.act` and test it as `test_hung_page.py` tests `back`.
+  (2) Revert the `if not (now := …)` check in `step_history`.
+
+## #351 gatekeeper: merge with the open nits sent to a follow-up issue (2026-12-21, #351, burn-down loop 5, gatekeeper)
+- **What.** PR #438 merges with no fix wave for the open nits. The last verifier (r1) and the last reviewer (r1)
+  passed with no blocking or should-fix finding, and the loop was below its cap. Two doc nits go to follow-up issue
+  #439: SKILL.md says `forward` at the newest entry sends nothing, though abx takes its error screenshot (verifier
+  nit V351-1), and SKILL.md's unreachable-page paragraph does not name `forward` (reviewer nit R351-1). The
+  back/forward-cache restores that `forward` now reaches (verifier nit V351-2, coder nit C1-F2) are a comment on #318,
+  which covers them. The coder's other nits are fixed in the PR (C1-F1), recorded above (C1-F3) or need nothing (C1-F4).
+- **Why.** The merge rule sends only should-fix findings to a fix wave before the cap. Neither doc nit changes what
+  abx does.
+- **Evidence.** `evidence/issues/351-forward/gates.txt`, `r1-verifier/verdict.json`, `r1-review/verdict.json`,
+  `rebased-tests.txt`.
+- **Undo.** Reopen #351, or work #439.
+
+## #353: where the sort state prints, and how abx reads `aria-sort` (2026-12-21, burn-down loop 5, r1 coder)
+- **What.** (1) The default snapshot lists a `columnheader` or `rowheader` only with `--all`, so a sorted header
+  gives `sorted <value>` to the first line listed inside it: its sort button, or its text when it has no button.
+  Later lines in the header get nothing. (2) The read is one script in the abx isolated world (`SORTED_JS`), which
+  returns the deepest node that holds every element with `aria-sort`, then one `DOM.describeNode` of that node (depth
+  -1, pierce), which gives each value with its backend id. It runs only when the AX tree has a column or row header.
+  (3) Only the page's own headers count: headers inside iframes print as on main. (4) Only the values `ascending`,
+  `descending` and `other`, in lower case, print; `none`, other spellings, and `aria-sort` on any other role print
+  nothing.
+- **Why.** (1) The issue asks for the state on the line the default snapshot shows for the header. (2) A script
+  cannot return backend ids, and the snapshot matches AX nodes by them; both CDP methods are on the allowlist. On
+  table.html a snapshot makes one more isolated-world call and one `DOM.describeNode` than main (9 calls on main, 12
+  on the branch); slider.html, with no header, makes 9 on both. The describe answer was 4.3 KB on table.html, 0.5 KB
+  for one sorted header in a shadow root, and 38.8 KB when sorted headers sit in two tables whose nearest common
+  ancestor is the body. (3) Each frame would need its own read, and the issue's proof is on the page. (4) Chrome's AX
+  node for a sorted header carries no sort property, so abx reads the attribute as the page wrote it.
+- **Evidence.** `evidence/issues/353-table-sort-state/r1-coder/calls-main.txt`, `calls-branch.txt`, `capture.txt`.
+- **Undo.** (1) to (4): revert the PR. (3) alone: call `Tab.sorts` for each listed frame's Tab and key the result by
+  frame.
+
+## #353: the sort read climbs a form's real parent (2026-12-22, burn-down loop 5, rf1 coder)
+- **What.** (1) `SORTED_JS` reads `parentNode` and `shadowRoot` through the getters on `Node.prototype` and
+  `Element.prototype`, and keeps its climb to the deepest node that holds every element with `aria-sort`. (2)
+  `Tab.sorts` gets no `exceptionDetails` check (the r1 verifier's nit V353-2). (3) The new integration check 296 loads
+  table.html with `?sort=points`, so the page's own script sorts the table, and runs no `abx click`.
+- **Why.** (1) A `<form>` answers to its controls' names ahead of its own properties, in the abx world as in the page's.
+  With a control named `parentNode`, the climb never ended and the tab stayed hung; with two controls named
+  `shadowRoot`, the script threw and the snapshot failed. The getters keep the read as the r1 entry above describes it:
+  one script, then one `DOM.describeNode` of the node it returns. (2) The script now reads a property only on
+  `document`, on an open shadow root, or through the getters: `document`'s named properties do not reach the abx world,
+  and a shadow root has none. No page found makes it throw, and the check would turn a script bug into a missing sort
+  state. (3) `abx click` on a button inside such a form leaves the page hung on main as well, because the click path
+  climbs `parentNode` itself; a separate issue covers it.
+- **Evidence.** `evidence/issues/353-table-sort-state/rf1-coder/repro/shadow-probe.txt`, `rf1-coder/red-check.txt`,
+  `rf1-coder/green-check.txt`, `rf1-coder/repro/click-hang-main.txt`.
+- **Undo.** (1) Revert the fix commit. (2) In `Tab.sorts`, return `{}` when the evaluate answer has `exceptionDetails`.
+  (3) Click the Points button with abx once the click path's climb is fixed.
+
+## #354: how the snapshot names the rows a grid has drawn (2026-12-22, burn-down loop 5, r1 coder)
+- **What.** (1) A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` gets a line in the default
+  snapshot, and its contents move one level under it. (2) The line names the drawn rows as runs of their
+  `aria-rowindex` values, `rows 1, 64-92 of 500`, where the issue asked for the first and last index. (3)
+  `aria-rowcount=-1` prints `of unknown`; a grid whose rows carry no index that is a number prints `500 rows`; a count
+  that is no whole number from -1 up, or -1 with no index, prints nothing. (4) `Tab.rows` reads the attributes with
+  the script `Tab.sorts` uses (`SORTED_JS`, renamed `HOLDER_JS` and given the attribute's name), then one
+  `DOM.describeNode` of the node it returns. It runs only when the AX tree has a grid, treegrid or table. (5) Only
+  the page's own grids count: grids inside iframes print as on main. (6) (rf1 coder) A grid's range leaves out the
+  rows inside a grid in it that sets its own `aria-rowcount`. The rows of a grid in it without one still count.
+- **Why.** (1) The issue asks for the range on the grid's line, and the default snapshot lists no grid. (2) A grid's
+  header row stays drawn while its body scrolls: on table.html after a scroll the drawn indexes are 1 and 64 to 92,
+  so the first and last index would print `rows 1-92` and name rows the page has not drawn. (3) ARIA defines -1 as
+  "total unknown", the case where an agent most needs to hear the grid is partial. (4) Chrome 159's AX tree carries
+  neither attribute (`capture.txt`). Both CDP methods are on the allowlist. On table.html a snapshot makes 15 calls
+  on the branch and 12 on main: one more isolated-world call and one `DOM.describeNode`, whose answer is 36.7 KB for
+  the 30 drawn rows, and 77.5 KB when a second grid sits in a shadow root elsewhere in the body. With
+  `aria-rowcount` removed it makes 14 and prints as on main; slider.html makes 9 on both. (5) Each frame would need
+  its own read, as with the sort state (#353). (6) On the verifier's nested.html, an outer grid of 100 rows that
+  draws rows 1-5 printed `rows 1-5, 900-902 of 100`, taking the rows of the detail grid in its row 3 (V354-1). A
+  grid with its own count gets its own line and range. To tell the rows of a nested grid without one apart, the read
+  would need each element's role, and `DOM.describeNode` gives a role only when the page sets the attribute.
+- **Evidence.** `evidence/issues/354-grid-row-range/r1-coder/capture.txt`, `calls-main.txt`, `calls-branch.txt`;
+  (6) `r1-verifier/proof-branch/results.jsonl` (step nested.html), `rf1-coder/red.txt`, `rf1-coder/nested.jsonl`.
+- **Undo.** Revert the PR. (2) alone: print `rows <first>-<last>` from the lowest and highest index. (5) alone: call
+  `Tab.rows` for each listed frame's Tab and key the result by frame. (6) alone: drop the third argument of the
+  `_attrs` call in `Tab.rows`.
+
+## #349: how `abx wait` waits on a control's state (2026-12-22, burn-down loop 5, r1 coder)
+> Changed in rf1: (2) now moves the last paced read before the timeout to the timeout, and the stall numbers below
+> are r1's. See "#349 rf1" below.
+- **What.** (1) The shape is `abx wait --ref <ref> --state enabled|disabled|expanded|collapsed|checked|unchecked` and
+  `abx wait --ref <ref> --value "<text>"`. `--state` and `--value` join `wait`'s one-of group; `--ref` goes with
+  them and nothing else, checked in `cli.main` after parsing (exit 2). (2) The wait reads the ref's AX node, as
+  `snapshot` does, and its AX tree again only after 9 × the last read's time. (3) `collapsed` and `unchecked` need an
+  AX `expanded` false or `checked` "false"; a node with neither property never counts. (4) A frame ref whose frame
+  has gone is refused as a stale ref: `Run.on_ref` now also maps a `getFullAXTree` error to it. (5) The fixture is a
+  new page, `stealth-check/www/waitstate.html`, where the issue suggested `spinner.html`: its From field fills in 3 s
+  after load, Continue is enabled 5 s after load (the issue: 4 s), and Fare details expands 4 s after its click (the
+  issue: 2 s).
+- **Why.** (1) The issue's own example; one option per condition keeps `wait`'s one-of rule. (2) An AX read stalls a
+  big page's main thread (TELLS B14); past the first read this keeps the reads to about a tenth of the wait, the
+  bound `wait --text`'s frame listing keeps. A 12 s wait on a 16 000-element page stalled it for 1.8 to 2.0 s, two
+  reads of about 0.9 s (`wait --text` there: 0 to 475 ms). On waitstate.html a read takes 1 to 30 ms and the AX tree
+  shows a change within about 30 ms of the DOM, so the waits still end 58 to 370 ms after the change. (3) A wait for a plain button to be "collapsed"
+  would otherwise print ok for a change that never happened. (4) Without it, a removed same-origin iframe printed
+  `error: CDPError: Accessibility.getFullAXTree: Frame with the given frameId is not found.`; a removed cross-site
+  iframe's session is gone (`Session with given id not found`). (5) The `wait --gone` checks on `spinner.html`
+  (#348) time the Search click's settle against a 3 to 8 s overlay, and timers on the same page would change its
+  text during that settle. A `click` settles for 1.5 s or more (the two clicks on spinner.html in #348's integration
+  run took 2.3 and 2.7 s), so a 2 s expansion could land before the next command's wait begins. With Continue at
+  5 s, its waits began 1.6 to 1.8 s before the change in the prototype runs.
+- **Evidence.** `evidence/issues/349-wait-state/r1-coder/prototype/ax-lag.txt`, `ax-first-read.txt`, `output.txt`;
+  `prototype2/output.txt`, `frame-gone.txt`, `oopif-gone-trace.txt`; `r1-coder/red.txt`; `r1-coder/bench/summary.txt`
+  (the stall); the click times:
+  `evidence/issues/348-wait-gone-url/r1-coder/integration/transcript.txt`.
+- **Undo.** Revert the PR. (3) alone: list `None` beside `False` and `"false"` for `collapsed` and `unchecked` in
+  `page.WAIT_STATES`. (4) alone: drop `getFullAXTree` from the pattern in `Run.on_ref`.
+
+## #349 rf1: a ref wait reads the node at its timeout (2026-12-22, burn-down loop 5, rf1 coder, r1-verifier V1)
+- **What.** In `cmd_wait`, a read that would be the last paced read before the timeout comes at the timeout
+  instead: after a read that started at `start` and took `took`, the next comes at `start + 10 * took` when the read
+  after it could still start by the timeout (`start + 20 * took <= end`), and at the timeout otherwise.
+- **Why.** On a 16 000-element page (reads of about 0.9 s), the next read came 9 × the last read's time later, past
+  the timeout of an 8 s wait. A Continue button enabled about 3 s before the timeout was never read again: the wait
+  exited 1 and named the state `(disabled)`, 3 of 3 loads (`r1-verifier/stale-now/output.txt`). With this change
+  the same repro exits 0 in 3 of 3 loads, 3.8 to 4.0 s after the change (`rf1-coder/stale-now/output.txt`).
+  The verifier proposed `relist = min(end, …)`. That change passes the two new unit cases, but it reads the tree
+  once more, at the timeout, less than 9 × a read's time after the read before it. Its 3 s wait with 0.2 s reads
+  made three reads, and the existing pacing test (`test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait`)
+  failed (`rf1-coder/min-end-tried.txt`). Moving the last paced read keeps reads at least 9 × a read's time apart,
+  except in a wait shorter than ten reads, which reads at its start and at its timeout. A 12 s wait on a
+  16 000-element page still logged two read gaps, and 1.6 to 2.1 s of stall in all (r1: 1.8 to 2.0 s).
+  Cost: (a) a wait that times out now ends after the read at its timeout: 13.3 to 13.6 s for that 12 s wait (r1:
+  12.3 to 12.4 s). (b) On a page whose read takes `took`, a change less than `19 * took` before the timeout may be
+  seen only at the timeout read. With 30 ms reads, that window is at most 0.57 s.
+- **Evidence.** `evidence/issues/349-wait-state/rf1-coder/red.txt` (the two new unit tests fail before the change),
+  `min-end-tried.txt`, `unit.txt`, `stale-now/output.txt`, `bench/summary.txt`, `integration.txt`.
+- **Undo.** Revert the rf1 fix commit. `relist = start + 10 * took` alone restores r1's pacing.
+
+## #347: how `abx drag` presses, moves and releases (2026-12-22, burn-down loop 5, r1 coder)
+- **What.** (1) The shape is `abx drag <ref> --to <ref>` or `abx drag <ref> --by <dx> <dy>`, one of the two
+  required. (2) A source that is, or sits in, an element with computed `-webkit-user-drag: element` (what
+  `draggable=true` gives) is refused before any input and before the pacing turn, in the issue's words. (3) Links and
+  images are not refused before the drag. Before the press, abx adds a `pointercancel` listener in the abx world of the
+  source's document; a pointercancel during the drag exits 1 after the release (`drag: Chrome took the drag over as
+  its own …`). (4) With `--by`, the press point comes from the part of the source where the drop point is in the
+  viewport too, when there is one. (5) A drop point outside the viewport is refused before the press. (6) The drag
+  waits `human.hold_ms` (40 to 140 ms) after the press and again before the release, and moves along
+  `human.mouse_path` with the default target width of 40 px. (7) The fixture is a new page,
+  `stealth-check/www/drag.html`, and `probe.js` logs each pointer event sent while a button is down (`x.held`).
+- **Why.** (1) The issue left the shape to the coder. With `--to`, an agent drops one snapshot ref onto another and
+  needs no pixel positions, which a snapshot does not give. With `--by`, the distance is what counts, as on a map or a
+  slider. The delta is two numbers because argparse reads `-200` as a value and `-200,0` as an unknown option (Python
+  3.13.13 here). (2) The issue's rule. Chrome's user-agent style turns `draggable=true` into that computed value, and
+  the computed value also follows a page that overrides it. (3) The spike pressed, moved 25 times with `buttons=1` and
+  released on 8 elements of a local page, on a locked screen with focus emulation on. On a link and an image (computed
+  `auto`), and on a `draggable=true` box, the page got dragstart, pointercancel, a drag and a dragover for each later
+  move and dragend at the release, and no pointerup, mouseup or click; the tab stayed on its page and no tab
+  opened. With `draggable=false`, with `-webkit-user-drag: none`, or with a dragstart listener that cancels it, an
+  image or a link got a full pointer drag: 25 pointermoves with `buttons=1`, then pointerup. The page can cancel
+  Chrome's drag from a script, so a check before the press would refuse drags that work there. The listener catches
+  the drag Chrome took. Whether Chrome hands such a drag to macOS on an unlocked screen, where it could follow the
+  user's own mouse, is unmeasured. (4) The press point is random in the inner 60 % of the source: a map near the
+  viewport's left edge dragged 200 px left would otherwise be refused at random. (5) `human.mouse_path` keeps a path
+  inside the viewport only when both its ends are inside (TELLS C20). (6) A click's press already holds 40 to 140 ms
+  between down and up; the issue asks for the click's curve at hand speed. A person's drag speed is not measured.
+- **Evidence.** `evidence/issues/347-pointer-drag/r1-coder/spike/spike.txt` (the 8 elements);
+  `spike/spike-r1.txt` (the first run, with no focus emulation, where every second `mouseMoved` got no answer within
+  4 s and the others took about 1 s); `r1-coder/red.txt`, `r1-coder/red-unit.txt`; `r1-coder/integration.txt`.
+- **Undo.** Revert the PR. (3) alone: drop the two `DRAG_*_JS` calls from `cmd_drag`, and a drag that Chrome takes
+  prints `ok`.
+
+## #347 rf1: a `--to` drop target is cut to what shows and hit-tested (2026-12-22, burn-down loop 5, rf1 coder, r1-verifier V347-1)
+- **What.** `drag --to` picks its drop point from the part of the target's box inside the viewport and inside every
+  box that clips the target, on both axes, then runs the click's hit test at that point. With no part left it refuses
+  `off-screen`; when the hit test finds something else there it refuses with the cover's name. Both refusals come
+  before the press. abx does not wheel the target into view. After a covered point, the next one comes from the
+  largest part of what is left above, below, left or right of the box of the node it hit, 4 points at most (rvf1,
+  review finding R347-1).
+- **Why.** Before this, the point came from the box cut to the viewport only, so a release over a banner or below a
+  scroll box printed `ok` (Severity b). A wheel during the drag would move the source the press already chose.
+  `click` also refuses a covered point it cannot wheel from under the cover. A drop target hidden in its scroll box is
+  refused `off-screen`; `click` would wheel that box instead. With one point, a target half under a banner was
+  refused on 5 of 12 fresh loads and got the release in the other 7. More random points of the same part would still
+  refuse at random; cutting out the cover's box reaches a strip below every point a first try can take.
+- **Evidence.** `evidence/issues/347-pointer-drag/rf1-coder/repro/shelves-summary.txt` (drag.html's Shelves before
+  and after); `repro/compare.txt` (every r1 verifier scenario before and after); `repro/clip-two-debug.jsonl` (the
+  verifier's Clip two: its scroll box shows none of its text in this Chrome, so `off-screen` is right there);
+  `rf1-coder/red-unit.txt`, `rf1-coder/unit.txt`. The half-covered target: `r2-verifier/repro/partial.txt` (one
+  point), `rvf1-coder/repro/partial.txt` (with the cut); `rvf1-coder/red-unit.txt`, `rvf1-coder/mutants.txt` (more
+  random points of the same part fail the strip test).
+- **Undo.** Revert the rf1 fix commit; `drag --to` then releases over whatever is at a point of the target's box
+  on screen. Revert the rvf1 fix commit alone; `drag --to` then tests one point and refuses at random a target that
+  a cover hides only in part.
+
+## #347 gatekeeper: pressure 0 is not a new tell; four nits deferred (2026-12-22, burn-down loop 5, gatekeeper)
+- **What.** (1) The page sees pressure 0 on a drag's held pointermoves. The gatekeeper rules this a tell main already
+  has, not a new one under Severity (d), and files it as #451. (2) Review nits R347-2, R347-3, R347-5 and R347-6 are
+  deferred to #452, and PR #450 merges with them open.
+- **Why.** (1) On main, every abx click already gives the page a pointerdown with pressure 0 and buttons 1. A page
+  that reads pressure sees that on the drag's pointerdown before any move, on main and on the branch alike. Both come
+  from the same `Input.dispatchMouseEvent` call sent with no `force` (TELLS C8). (2) The last reviewer and the last
+  verifier left no blocking or should-fix finding; the four are nits.
+- **Evidence.** `evidence/issues/347-pointer-drag/r1-verifier/repro/compare.txt` (main's `vdrag click` row:
+  pointerdown pressure 0, buttons 1), `r1-verifier/repro/force.txt`; `r2-review/verdict.json`.
+- **Undo.** (1) Reopen it as a blocking finding: send `force` 0.5 on the press and on held moves (#451) before
+  merging the next drag change. (2) Work #452.
+
+## #149: the test Chrome allows popups on the probe origin, and the wait-popup page opens its tab after the click's user activation (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** `t_abx.py` writes `profile.content_settings.exceptions.popups` for `BASE` into the throwaway profile's
+  `Default/Preferences`, next to the download folder (#290). `www/waitpopup.html` opens its tab 6 s after the click
+  (was 4 s) and shows the text `wait --text` looks for at 8 s (was 6 s). The check's detail line starts with
+  `page's tab opened=<bool>`, read from `/json/list`.
+- **Why.** The page's `window.open` needed the click's user activation, and the 4 s timer landed close to its end.
+  With the screen locked, the page was hidden after `click` returned, and its timers fired on one-second ticks: the
+  4 s timer at 4561 to 4853 ms after the click in 9 runs. The page read its activation as true at 4853 ms at the latest
+  and as false from 5485 ms after the click. When the timer fired later than that, Chrome blocked the tab, `wait` and the next snapshot saw no
+  new tab, and the check failed. With the profile setting the tab opens without activation. The 6 s timer keeps it
+  that way: if the setting stops working, the check fails in every run and its detail says the tab never opened.
+- **Evidence.** `evidence/issues/149-wait-popup-flake/r1-coder/exp-main-4000.txt` (timer and activation readings at
+  4 s), `exp-main-lifespan.txt` (activation without a popup), `exp-6000-block.txt` and `exp-6000-allow.txt` (a 6 s
+  `window.open`: `opened: false` in 3 of 3 runs without the setting, `opened: true` in 3 of 3 with it); `red.txt`,
+  `green.txt`, `main-vs-branch.txt`.
+- **Tests.** The tests commit (336af9ae) changes the check's docstring and adds two lines to `check_wait_popup`; the
+  fix commit changes the Preferences line. Both need the verifier's ruling.
+- **Undo.** Revert the squash commit; the check goes back to the 4 s popup and its activation timing.
+
+## Ruling: the #149 changed lines in stealth-check/t_abx.py (2026-12-25, #149, burn-down loop 6, r1 verifier)
+- **What.** Against main 53cfd545, tests commit 336af9ae changes the first two lines of `check_wait_popup`'s docstring
+  and adds two (4 s becomes 6 s; the activation and popup-exception reason), and adds the `opened` read and its
+  detail line. Fix commit b54ccb36 changes the throwaway profile's Preferences line to add
+  `profile.content_settings.exceptions.popups` for `BASE`, and adds one comment line. No other test line is removed or
+  changed, and the branch has no merge commit
+  (`evidence/issues/149-wait-popup-flake/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The check's condition is the same expression as on main. The `opened` read feeds only the
+  detail line. The docstring now gives the page's timing (6 s) and why the tab opens. Three runs show the check still
+  decides on tab adoption: with late-tab adoption switched off in abx (`r1-verifier/mutant.diff`), it failed 3 of 3
+  with `page's tab opened=True` (`r1-verifier/mutant.txt`). Without the Preferences exception it failed 3 of 3 with
+  `page's tab opened=False` (`r1-verifier/red.txt`), and with it the check passed 10 of 10 (`r1-verifier/green.txt`),
+  8 of 8 alternating with main (`r1-verifier/main-vs-branch.txt`) and in the full run at d67347d5
+  (`r1-verifier/integration.txt`). The exception covers the whole probe origin, so the self-close page's
+  `window.open` no longer needs the click's user activation either (nit V149-1 in `r1-verifier/verdict.json`).
+- **Undo.** Revert the squash commit.
+
+## #149: popups are allowed on localhost alone, so a probe-origin page's tab still needs the click's activation (2026-12-25, burn-down loop 6, rvf1 coder)
+- **What.** `t_abx.py` names a second origin for the same probe server, `POPUP_BASE` (`http://localhost:<web
+  port>`), and writes the popup exception for it alone. `check_wait_popup` opens `waitpopup.html` there and reads its
+  tab's URL from it. Pages on `BASE` (`127.0.0.1`) keep Chrome's popup blocking.
+- **Why.** With the exception on `BASE`, the self-close page's `window.open` (checks 231 and 232) opened a tab
+  without the click's user activation, so no check failed if abx's `click` stopped giving activation (review finding
+  R149-1).
+- **Evidence.** With abx's `click` changed to a script click (`evidence/issues/149-wait-popup-flake/rvf1-coder/mutant.diff`),
+  the r1 head 8d831117 passed both self-close checks in 2 of 2 runs, and its second "Choose seat" click printed
+  `new tab: http://127.0.0.1:8795/selfclose-popup.html`. This wave's commit 0a1df922 failed check 232 in 2 of 2 runs,
+  and the same click opened no tab (`rvf1-coder/mutant-selfclose.txt`, `rvf1-coder/mutant-choose-seat.txt`). Without
+  the mutant, 0a1df922 passed both self-close checks in 2 of 2 runs (`rvf1-coder/selfclose.txt`) and
+  `check_wait_popup` in 5 of 5 with `page's tab opened=True` (`rvf1-coder/waitpopup.txt`).
+- **Tests.** Commit 0a1df922 adds the `POPUP_BASE` line and changes six lines of `t_abx.py`: the Preferences line and
+  its comment, one docstring line of `check_wait_popup`, and the check's `open`, `want` and `opened` lines
+  (`rvf1-coder/tests-diff.txt`). They need the rvf1 verifier's ruling.
+- **Undo.** Revert 0a1df922; the exception covers `BASE` again.
+
+## Ruling: the #149 lines the review fix changed in stealth-check/t_abx.py (2026-12-25, #149, burn-down loop 6, rvf1 verifier)
+- **What.** The review fix commit (0a1df922) adds one line, `POPUP_BASE = f"http://localhost:{WEB_PORT}"`, and
+  changes six: the Preferences line now writes the popup exception for `POPUP_BASE` in place of `BASE`, its comment
+  says so, one docstring line of `check_wait_popup` names `POPUP_BASE` ("about 5 s" became "~5 s"), and the check's
+  `open`, `want` and `opened` lines build their URLs from `POPUP_BASE`. No test line is removed, no file under
+  `abx/tests` changes, and the branch has no merge commit
+  (`evidence/issues/149-wait-popup-flake/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The check's condition is the same expression as before; only the origin of the page it opens
+  changed. Four runs show the check still decides on the right things. With the exception put back on `BASE` while
+  the page opens on `localhost`, the check failed 2 of 2 with `page's tab opened=False`, and the branch passed 2 of 2
+  alternating with it (`rvf1-verifier/waitpopup-red.txt`): the `localhost` exception is what opens the late tab, and
+  an exception on one origin does not reach the other. With abx's `click` changed to a script click
+  (`rvf1-coder/mutant.diff`), self-close check 232 failed 2 of 2, and the branch without the mutant passed it 2 of 2
+  (`rvf1-verifier/mutant-selfclose.txt`, `rvf1-verifier/mutant-choose-seat.txt`). The full run at b5b6ec71 passed
+  (`rvf1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`).
+- **Undo.** Revert the squash commit.
+
+## #456: `t_abx.py` runs named checks alone, cleans up on SIGTERM and checks its ten web ports first (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** `--only check_a,check_b` calls those functions in order after the usual setup (probe server, focus
+  monitor, frontmost-app note), and records `INFO <function> — took N.N s` after each. The end-of-run `FAIL` lines
+  for unreported `ALL_CHECKS` names do not run. A name that does not start with `check_`, or names nothing in the
+  script, is a `SETUP ERROR` (exit 2). `main` installs a SIGTERM handler that calls `sys.exit(143)`, so a stopped run
+  leaves through `main`'s `finally`: it kills the Chrome by its profile path, stops the probe server and copies the
+  `--out` files. `WEB_PORTS = range(WEB_PORT, WEB_PORT + 10)` is read by the CDP-port assert, by the setup guard and
+  by every check server's port (`WEB_PORTS[n]`). `port_open` connects to 127.0.0.1 and to ::1. The frontmost-app note
+  moved from `run_checks` to `main`.
+- **Why.** The issue asks to "print the seconds each check took" in its `--only` item; this change prints them for the
+  functions `--only` runs. The full run gets no new timing: its checks sit inline in `run_checks`, and timing each one
+  would touch the lines that the check-by-name change (#374, PR #480) rewrites. Exit 143 is 128 plus SIGTERM's
+  number, the code a shell reports for a process that signal killed; `uv run` passes it on. Six of the ten servers
+  bind ::1 (the 429, caps, challenge, 429-challenge, ordinary-title and cached-429 checks), so the guard connects to
+  both addresses. A server port written as `WEB_PORTS[10]` raises IndexError when the script loads, which fails every
+  harness unit test; the guard and the docstring still said six after the range had grown to ten. An `--only` run
+  needs the frontmost app for `check()`'s locked-screen rule, so `main` records it for both kinds of run.
+- **Evidence.** `evidence/issues/456-only-sigterm-ports/r1-coder/`: `red.txt` and `unit.txt` (unit tests),
+  `only-wait-popup.txt`, `sigterm-branch-python.txt`, `sigterm-branch-uv.txt`, `sigterm-main-python.txt` (main's
+  harness leaves its Chrome on 9335 and its server on 8771), `taskstop.txt` (a background run ended by TaskStop),
+  `port-taken.txt`, `integration.txt`.
+- **Tests.** The tests commit (65035faa) adds `abx/tests/test_it_run.py`. The fix commit (2bf56117) changes 23 lines
+  of `stealth-check/t_abx.py` (`r1-coder/tests-diff.txt`): docstring lines, the CDP-port assert, `port_open`, `main`'s
+  port guard and its last line, the three frontmost-app lines moved out of `run_checks`, the `PRE_FRONT` comment and
+  the nine `*_PORT = WEB_PORT + n` lines. They need the r1 verifier's ruling.
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #456 changed lines in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r1 verifier)
+- **What.** Against the tests commit 65035faa, the fix commit 2bf56117 removes or changes 23 lines of
+  `stealth-check/t_abx.py`: three docstring lines (the usage line gains `--only`, "up to six above it" becomes "the
+  nine above it", the cleanup line adds SIGTERM), the CDP-port assert (`WEB_PORT <= CDP_PORT <= WEB_PORT + 6` becomes
+  `CDP_PORT not in WEB_PORTS`), the three lines of `port_open` (it now connects to ::1 as well as 127.0.0.1), the
+  `PRE_FRONT` comment, `main`'s two-line single-port guard and its `return run_checks()` line, the three
+  frontmost-app lines that move from `run_checks` to `main`, and the nine `*_PORT = WEB_PORT + n` lines, now
+  `WEB_PORTS[n]` for the same n. No file under `abx/tests` changes after the tests commit, and the branch has no merge
+  commit (`evidence/issues/456-only-sigterm-ports/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** No `check()` call, check condition or `ALL_CHECKS` entry changes, and the full run still
+  calls `run_checks()`. `WEB_PORTS[n]` is `WEB_PORT + n`, so every check server keeps its port. The assert and the
+  port guard refuse more than before, never less: the assert covers ten ports in place of seven, and `port_open`
+  reports a listener on either address. The frontmost-app lines run unchanged, at the same point of a full run
+  (after the probe server and the focus monitor start, before the first `abx open`). The full run at 8fbe7299
+  reports the same counts as main's last runs (`r1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not
+  exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #456 fix wave's changed line in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r2 verifier)
+- **What.** The fix wave for the empty `--only` value (2392cfa4) changes one line of `main()` in
+  `stealth-check/t_abx.py`: `only = args.only.split(",") if args.only else []` becomes
+  `only = args.only.split(",") if args.only is not None else []`. The r1 fix commit (2bf56117) added that line, so
+  against the tests commit 65035faa it reads as an added line. The 23 removed or changed lines are the same set the
+  r1 ruling above accepts. The fix wave adds 7 lines to `abx/tests/test_it_run.py` and removes none, and the branch
+  has no merge commit (`evidence/issues/456-only-sigterm-ports/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Without `--only`, `args.only` is None and the run still calls `run_checks()`. With
+  `--only ''`, the value splits to `['']`, and the existing unknown-name check refuses it: `SETUP ERROR`, exit 2 after
+  0.2 s, no Chrome (`r2-verifier/only-empty.txt`). No `check()` call, check condition or `ALL_CHECKS` entry changes.
+  The full run at 1fffd083 reports the same counts as at 8fbe7299 (`r2-verifier/integration.txt`: `SUMMARY: 308
+  PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
+- **Undo.** Revert the squash commit.
+
+## #456 review fix wave: a second SIGTERM no longer cuts `t_abx.py`'s cleanup short (2026-12-26, #456, burn-down loop 6, rvf1 coder)
+- **What.** The first line of `main`'s `finally` in `stealth-check/t_abx.py` sets SIGTERM to `SIG_IGN` (fbe6986c),
+  so a SIGTERM that arrives during the cleanup is ignored and the cleanup runs to its `run dir:` line. The tests
+  commit (971ae7ac) adds a two-signal test and an autouse fixture to `abx/tests/test_it_run.py`. After each test,
+  the fixture puts back the SIGTERM handler that the test process had before it.
+- **Why.** A SIGTERM sent to the whole process group can reach the harness twice, once from the kernel and once
+  forwarded by `uv run`. The second one raised `SystemExit` inside the cleanup and skipped `pkill -9`, the `--out`
+  copies and the `run dir:` line (reviewer finding R456-1). The unit tests call `main` inside the pytest process, and `main` leaves `SIG_IGN` there once it
+  returns (`rvf1-coder/sigterm-leak-after.txt`), so without the fixture that process would ignore SIGTERM for the
+  rest of the run.
+- **Evidence.** `evidence/issues/456-only-sigterm-ports/rvf1-coder/`: `double-sigterm-before.txt` (b1471d61, two
+  signals: the stand-in Chrome still listening, no `--out` files), `double-sigterm-after.txt` (fbe6986c, one, two and
+  three signals: nothing listening, all five `--out` files), `red.txt`, `unit.txt`, `sigterm-after-pytest.txt`.
+- **Undo.** Revert fbe6986c and 971ae7ac.
+
+## #475: the `type --settle` check takes its starting counts from the probe's last line before the last key (2026-12-26, #475, burn-down loop 6, rf1 coder)
+- **What.** In `check_type_settle` (`stealth-check/t_abx.py`), `moved()` now compares the probe's mousemove, wheel and
+  scroll counts in the page load's last line before the last key with its last line by the end of `type` (+300 ms).
+  It compared the first line after the last key before (efa4b8fe). The check's name in `ALL_CHECKS` and at its
+  `check()` call says so, and says the window ends 300 ms after `type` returns (nit V475-2). The call keeps its name
+  as text, the form the open check-name PR (#480) gives every call.
+- **Why.** In 10 of the 18 recorded settle runs, the first line after the last key came 202-219 ms after it. Input in
+  that span reached both compared lines, and the check passed (verifier finding V475-1).
+- **Evidence.** `evidence/issues/475-seven-missing-tests/rf1-coder/`: with the harness at 8ade3407, three mousemoves
+  written into settle1's first line after the last key (219 ms after it) and into settle2's (5 ms after it) both pass
+  the check (`repro-head.txt`). With the harness at efa4b8fe both fail, and all 18 recorded settle runs of six
+  integration runs still pass (`repro-fixed.txt`). `unit.txt`: 1227 passed.
+- **Tests.** Commit efa4b8fe adds 9 lines to `stealth-check/t_abx.py` and removes 8, all in the settle check that the
+  tests commit (c2cbe625) added for #372: one `ALL_CHECKS` entry (2 lines), the `moved()` docstring's first line and
+  body, and the name at the check's `check()` call (`rf1-coder/tests-diff.txt`). They need the next verifier's
+  ruling. Against main the branch still only adds test lines.
+- **Undo.** Revert efa4b8fe.
+
+## Ruling: the #475 fix wave's changed lines in stealth-check/t_abx.py (2026-12-26, #475, burn-down loop 6, r2 verifier)
+- **What.** The fix commit efa4b8fe adds 9 lines to `stealth-check/t_abx.py` and removes 8, all in the #372 settle
+  check that the tests commit c2cbe625 added: its `ALL_CHECKS` entry and the name at its `check()` call (2 lines
+  each), the first line of `moved()`'s docstring, and `moved()`'s body, which takes the starting counts from the load's
+  last probe line before the last key instead of its first line after it. No `abx/tests` line changes, the branch has
+  no merge commit, and against main 8cd9cdc3 the branch removes no test line
+  (`evidence/issues/475-seven-missing-tests/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The probe's `mmEv`, `wheels` and `scrolls` only count up within a page load
+  (`stealth-check/www/probe.js` lines 27, 75 and 77), and the new starting line is posted no later than the old one.
+  So the check fails wherever the old one failed, and it also fails on input sent before the old starting line was
+  posted. Replayed on the recorded logs of 13 integration runs (39 settle runs), the starting line holds the same counts
+  as the first and last lines after the last key in all 39. The check passes on all 13 runs, and 3 mousemoves added
+  from the first line after the last key fail it in all 39 variants. The check before the fix (8ade3407) passes all
+  39 (`r2-verifier/replay-r2-summary.txt`). The name at the `check()` call is `ALL_CHECKS[313]`, the only #372 entry
+  (`r2-verifier/check-name.txt`).
+- **Undo.** Revert efa4b8fe.
+
+## #475: merge with the live t_abx.py run of the two new checks not exercised (2026-12-26, #475, burn-down loop 6, gatekeeper)
+- **What.** The PR (#484) merges although no round ran `stealth-check/t_abx.py` live with its two new checks (the
+  typed-URL headers of an `open` from a loaded page, and the `type --settle` input counts). The follow-up issue (#485)
+  asks for one live run on main.
+- **Why.** Every round's brief reserved `t_abx.py` for lane A's ports. The merge rule allows a not-exercised item once
+  one follow-up issue names it. The checks' code passes on the recorded logs of 13 integration runs, and main's 8 nav
+  and settle checks get the same status from the branch's harness in all 13.
+- **Evidence.** `evidence/issues/475-seven-missing-tests/r2-verifier/replay-r2-summary.txt`, `r2-verifier/verdict.json`,
+  `rebased-tests.txt`, `REPORT.md` ("Deferred").
+- **Undo.** Revert the squash commit of the PR (#484), or fix the check that fails in the live run under the follow-up
+  issue (#485).
+
+## #461: `forward`, `tabs`, `wait --url`, `wait --ref --value` and the `sorted` mark are removed (2026-12-26, burn-down loop 6, r1 coder)
+- **What.** abx no longer has the `forward` and `tabs` commands, the `wait --url` and `wait --ref --value` options, or
+  the `sorted <value>` state that `snapshot` printed on a sorted column or row header. Each is now an argparse usage
+  error (exit 2). In `abx/abx/cli.py`, `cmd_tabs` and `cmd_forward` go, and `step_history` becomes `cmd_back` with
+  `previous_entry`. `cmd_wait` loses its url and value branches, and `Tab.location` loses the `wait` parameter that
+  only the url branch passed. In `abx/abx/page.py`, `has_value`, `HEADERS`, `SORTS`, `Tab.sorts` and the `sort` carry
+  in `format_snapshot` go. The skill text, the `--help` lines, the README rows, the `DESIGN-abx.md` entries and the
+  `aria-sort` clause of TELLS B13 go with them; `abx/tests/CONTRACT.md` has no entry for any of the five. Kept:
+  `wait --gone`, `wait --ref --state`, `drag`, `type --settle`, and the grid row range with `HOLDER_JS`, `_holder`
+  and `_attrs`.
+- **Why.** The issue's reason: loop 5 added these for needs nobody had met on a real site. The usage log
+  (`~/.abx/runs`) holds 54 real commands, all from before loop 5, and `back` itself has 0 uses. Each has a second
+  route to the same result, and each costs skill words that every agent reads. Two independent reviewers
+  (2026-12-22) agreed on the removals, and the owner accepted them on 2026-12-25.
+- **Decisions made without the user.**
+  - In `stealth-check/t_abx.py`, the nine slots that the removed checks free in `ALL_CHECKS` take the nine names
+    that ended the list (the drag checks, #347). Only those nine call sites change index; every other name keeps its
+    index. A renumbering of every later name would touch about 80 call sites that the check-by-name change (#374,
+    PR #480) also rewrites. An open PR that appends names would then merge without a conflict and report under
+    shifted names. With the list's end moved, it conflicts there. `r1-coder/relist.py` made the move and asserted
+    that each of the 275 constant-index call sites reads the same name as before, or the rewritten check's new name.
+  - Two #353 checks stay, rewritten. The rows check (Points values after one and two clicks on the header) proves
+    the route the issue names in place of the mark: read the first rows with `text`. The form check proved that
+    `HOLDER_JS` climbs out of a `<form>` whose controls shadow `parentNode` and `shadowRoot`; it now reads the row
+    range. For that, `table.html?form=` makes the Season scoring table set `aria-rowcount`, so the row-count read
+    climbs out of the form to the Players grid. Only the check of the mark itself goes.
+  - The tabs-journey chain check reads each click's `url=` line where it read `abx tabs`'s `(current)` marker.
+  - The pages only removed checks loaded go: `hist-a.html` to `hist-c.html`, `tabs2.html` and `tabs3.html`.
+    `tabs.html` loses the link that started the tab chain (#350), and `spinner.html` its Sort by price link and
+    pushState, which only `wait --url` used.
+- **Tests.** The tests commit (ddbb02dc) adds `abx/tests/test_removed_commands.py` and moves the `back` case of
+  `test_forward.py` to `test_back_close.py`. The fix commit after it deletes and changes test lines in
+  `abx/tests/test_forward.py`, `test_tabs.py`, `test_wait_gone_url.py`, `test_wait_state.py`, `test_snapshot.py` and
+  `stealth-check/t_abx.py`, each listed with its reason under "Deleted and changed tests" in
+  `evidence/issues/461-remove-five-features/REPORT.md`. They need the r1 verifier's ruling.
+- **Evidence.** `evidence/issues/461-remove-five-features/r1-coder/`.
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #461 removed and changed test lines (2026-12-26, #461, burn-down loop 6, r1 verifier)
+- **What.** The tests commit ddbb02dc only adds lines (`test_removed_commands.py`, and the `back` case moved into
+  `test_back_close.py`). The fix commit e45bd795 deletes `abx/tests/test_forward.py` and `abx/tests/ax_table.json`,
+  deletes the #350 tests of `test_tabs.py` (its #34 and #146 tests stay unchanged), the #353 block of
+  `test_snapshot.py`, the `--url` tests of `test_wait_gone_url.py` and the `--value` tests of `test_wait_state.py`;
+  it drops the `--url` and `--value` cases of four parametrized tests, the `sorts` stub of one fake tab, and the
+  matching docstring words. In `stealth-check/t_abx.py` it deletes `check_forward`, `check_tabs` and nine
+  `ALL_CHECKS` names, and rewrites seven checks. The branch has no merge commit, and the commit after e45bd795
+  (274d706c) touches evidence only (`evidence/issues/461-remove-five-features/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Each deleted test or check asserts only a command, option or output the issue removes, and
+  each removed option is now a usage error that `test_removed_commands.py` asserts (exit 2, argparse's own message).
+  The dropped parametrized cases still exit 2 on the branch. The one `back` case in `test_forward.py` moved
+  unchanged in substance to `test_back_close.py` before the file went. The rewritten checks keep their kept-behaviour
+  conditions: the `--gone` and `--state` halves are unchanged; the tabs-journey check reads each click's `url=` line
+  where it read `abx tabs`; the form check reads the row range, and a `HOLDER_JS` mutant still fails it
+  (`r1-coder/mutant-form-check.txt`). An independent pairing of every `ALL_CHECKS[n]` call site before and after
+  the fix commit finds 283 that read the same text and 3 that read a rewritten name, with nothing else moved
+  (`r1-verifier/check-ids.txt`). The full integration run at 274d706c passes every check except one strip check
+  that then passes 3 of 3 repeats (`r1-verifier/integration.txt`, `r1-verifier/strip-repeat-{1,2,3}.txt`).
+- **Undo.** Revert the squash commit.
+
+## #460: named profiles are removed, and `ABX_PORT` alone keeps the wrong-profile warning (2026-12-26, burn-down loop 6, r1 coder)
+- **What.** abx no longer has the `--profile NAME` flag, the `ABX_PROFILE_NAME` variable or the
+  `$ABX_HOME/profiles.json` lookup. `abx --profile x snapshot` is an argparse usage error (exit 2, before any run
+  starts). `ABX_PROFILE_NAME` is ignored: no code reads it or `profiles.json`. `cli.profile_settings` reads only
+  `ABX_PROFILE` and `ABX_PORT`, and the agent name is `ABX_AGENT` or `main`. `Run.any_profile` goes, so with
+  `ABX_PORT` alone abx compares the running Chrome's profile with the default `~/.agent-chrome` and warns on a
+  mismatch. abx adds no refusal to launch. The warning's hint drops `profiles.json`. `stealth-check/t_profiles.py`
+  goes, with the skill sentence, the README rows and paragraph, the `DESIGN-abx.md` entries and the named-profile
+  clause of TELLS A7. Kept: the refusal of the everyday Chrome's data dir, the numeric check on `ABX_PORT`, the
+  empty-dir check and the warning line.
+- **Why.** The issue's reason: no `profiles.json` exists on the owner's machine 18 days after named profiles merged
+  (PR #63), and the usage log (`~/.abx/runs`, 54 commands) shows none of the three named routes. Two independent
+  reviewers (2026-12-22) agreed to remove them, and the owner accepted on 2026-12-25. With the `ABX_PORT`-alone
+  exemption, a user who set the port and forgot the dir reached a Chrome with other logins and saw no warning.
+- **Decisions made without the user.**
+  - `--profile` is a usage error with argparse's own message, because the flag no longer exists, and
+    `ABX_PROFILE_NAME` is an ignored variable. The issue allowed either for each; a refusal of the variable would
+    need code that reads it.
+  - The fake-Chrome fixtures in eleven test files gain one added line each (two in `test_paced_refusal.py`):
+    `monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)`. These fixtures set `ABX_PORT` alone, so the
+    exemption kept `check_profile` from running `lsof` and `ps`. Without it, `lsof` finds the pytest process on the
+    fake server's port, its command line has no `--user-data-dir`, and six tests failed on the warning line
+    (`r1-coder/unit-before-stubs.txt`). The stub fakes the Chrome's profile as the fixtures already fake `ensure`.
+    The docstring of the `test_challenge_count.py` fixture loses its sentence saying that `ABX_PORT` alone keeps the
+    profile check off the port.
+  - `t_profiles.py` goes whole. Unit tests cover its kept-behaviour checks (the warning, the everyday-dir refusal);
+    no integration check replaces it. The end-to-end proof of `ABX_PORT` alone is a main-against-branch run on a
+    throwaway Chrome (`r1-coder/port-alone.txt`).
+  - The dated pages under `docs/` and the loop walkthrough keep their named-profile text, because each describes
+    the project at a date. The lane instructions in `dev-skills/devel-loop-workflow/scripts/burn-down.js` still
+    name `t_profiles.py`; workflow files change through the Learning review, so the coder proposes an issue.
+- **The port range issue (#238) and the `~name` crash issue (#239).** Both stay open. The port range check still
+  applies to `ABX_PORT`; its `profiles.json` port half no longer applies, and neither do its two review nits: the
+  `ABX_PROFILE_NAME` case of `test_relative_dir_is_taken_from_the_working_directory` (RV2-1) is gone, and
+  `profile_settings` has one branch, so `profile` is always a str before `Path()` (RV2-2). The `~name` crash (#239)
+  still applies to `ABX_PROFILE`; its `profiles.json` `dir` half no longer applies. The PR closes the `lsof` call
+  without `-b` in `t_profiles.py` (#241), which concerns only the deleted script.
+- **Tests.** The tests commit (df4343d2) only adds lines. The fix commit after it deletes and changes test lines in
+  `abx/tests/test_profiles.py`, `test_it_scripts.py`, `test_challenge_count.py` (the fixture docstring) and ten
+  other files' environment clearing (`ABX_PROFILE_NAME` dropped), and deletes `stealth-check/t_profiles.py`, each
+  listed with its reason under "Deleted and changed tests" in `evidence/issues/460-remove-named-profiles/REPORT.md`.
+  They need the verifier's ruling (r1).
+- **Evidence.** `evidence/issues/460-remove-named-profiles/r1-coder/`.
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #460 removed and changed test lines (2026-12-26, #460, burn-down loop 6, r1 verifier)
+- **What.** The tests commit df4343d2 only adds lines. The fix commit bd465fe5 is the only later commit that touches
+  tests (c30e043b is evidence only, and the branch has no merge commit;
+  `evidence/issues/460-remove-named-profiles/r1-verifier/tests-diff.txt`). It deletes `stealth-check/t_profiles.py`
+  and, in `abx/tests/test_profiles.py`, the `registry` helper and the 12 tests whose every case sets a named
+  profile; it drops the named case of three parametrized tests (non-numeric port, relative dir, empty dir), deletes `test_mismatch_prints_a_warning` and `test_abx_port_alone_means_whatever_chrome_is_on_that_port`,
+  and renames `test_no_name_keeps_the_defaults`. It removes `ABX_PROFILE_NAME` from the environment clearing of ten
+  fixtures, drops `t_profiles.py` from `test_it_scripts.py` (and renames its docs test), and shortens one fixture
+  docstring in `test_challenge_count.py`. The `chrome.user_data_dir` stubs in eleven fixtures are added lines.
+- **Ruling: accepted.** Each deleted test or case asserts only `--profile`, `ABX_PROFILE_NAME` or `profiles.json`,
+  which the issue removes, and the issue lists `t_profiles.py` for removal. Kept behaviour keeps a test: the warning
+  with `ABX_PROFILE` and `ABX_PORT` (the issue's required rewrite of `test_mismatch_prints_a_warning`) and with
+  `ABX_PORT` alone are the two cases of `test_a_chrome_with_another_profile_on_the_port_prints_the_warning`, which
+  asserts the whole line where the old test asserted three substrings; the exit 2 before Chrome is touched moved to
+  `test_the_everyday_chrome_dir_exits_2_before_chrome_is_touched`; the non-numeric, relative-dir and empty-dir tests
+  keep their `ABX_PORT`/`ABX_PROFILE` cases. `test_abx_port_alone_means_whatever_chrome_is_on_that_port` asserts the
+  exemption the issue deletes. The environment-clearing lines name a variable no code reads. The kept checks of the
+  deleted `t_profiles.py` (the warning from a real Chrome's `ps` line, the everyday-dir refusal with no Chrome
+  started) ran end to end on throwaway Chromes, main against the branch (`r1-verifier/repro.txt`, cases 1, 4, 7).
+  Unit suite at c30e043b: 1178 passed (`r1-verifier/unit.txt`).
+- **Undo.** Revert the squash commit.
+
+## #460: a listener that is not Google Chrome has no known profile (2026-12-26, #460, burn-down loop 6, rf1 coder)
+- **What.** `chrome.parse_user_data_dir` returns the default data dir for a command line without `--user-data-dir`
+  only when the text before its first ` -` ends in `/Contents/MacOS/Google Chrome`. Any other program gives `None`,
+  so `Run.check_profile` adds no line. `user_data_dir` and `profile_pid` read that `None` as an unknown dir.
+- **Why.** The round 1 verifier found that with `ABX_PORT` alone pointed at a forwarder to a Chrome running
+  `~/.agent-chrome`, the branch warned that the everyday Chrome's data dir runs there, where main printed nothing
+  (finding V460-1, `r1-verifier/repro.txt` case 10). abx read the forwarder's own command line as Chrome's and took
+  the missing flag for the default dir. Google Chrome with no flags does run the default dir: the everyday Chrome's
+  browser process on this Mac has the command line `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
+  and nothing more (`rf1-coder/chrome-argv0.txt`).
+- **Decisions made without the user.**
+  - Another Chrome build without the flag (Canary, Beta, Chrome for Testing) also gives `None`. Their default data
+    dirs differ from Google Chrome's, so the old answer named the wrong dir for them too.
+  - The `chrome.user_data_dir` stubs that round 1 added to the fake-Chrome fixtures stay. Their six failures without
+    the stubs (`r1-coder/unit-before-stubs.txt`) were this fault: the listener there is the pytest process. With the
+    fix, the eleven fixture files pass without the stubs (`rf1-coder/no-stubs.txt`: 148 passed; 6 failed before the
+    fix). The stubs keep those tests from calling `lsof` and `ps`, as the fixtures' fake `ensure` keeps them from
+    starting Chrome.
+  - A listener with `--user-data-dir` in its command line keeps that dir whatever the program, as before.
+- **Tests.** The test commit 24fe1134 only adds lines (one parametrized test in `abx/tests/test_profiles.py`), so it
+  needs no ruling.
+- **Evidence.** `evidence/issues/460-remove-named-profiles/rf1-coder/`.
+- **Undo.** Revert the squash commit.
+
+## `abx type` refuses by Unicode category, so characters newer than Python's tables type (2026-12-08, #279, burn-down loop 4, r1 coder)
+- **What.** `key_for_char` (`abx/abx/human.py`) refuses a character whose category is Cc, Cf, Cs, Co, Zl or Zp
+  (control, format, surrogate, private use, line and paragraph separators) instead of one `str.isprintable()` rejects
+  unless it is a space separator. The one difference is category Cn, every code point the running Python's Unicode
+  tables do not know: it is now typed like 😀 (one keyDown with `text`, `code ""`, keyCode 0) instead of refused.
+  Measured over all 1,114,112 code points on CPython 3.11 (Unicode 14.0), 3.13 (15.1) and 3.14 (16.0): only Cn
+  changes, and only from refuse to accept (`evidence/issues/279-type-unknown-unicode/r1-coder/predicate-diff.txt`,
+  `other-pythons.txt`). No new CDP method and no new event shape.
+- **Why.** Python's tables lag Chrome's: CPython 3.13 refused U+1FAE9 🫩 (Unicode 16) and the riyal sign U+20C1
+  (Unicode 17), and 3.11 also refused 2022 emoji such as U+1FA77 (`r1-coder/categories.txt`); Chrome 158 inserts
+  U+1FAE9 and U+20C1 as typed (the `stealth-check/t_abx.py` check "type: emoji and symbols newer than Python's
+  Unicode tables land as trusted insertText, keydowns with no key (#279)"). The refusal said "not a single printable
+  character", which was false, so an agent would strip text the user asked for.
+- **Tradeoff accepted.** Python cannot tell a character assigned after its tables from one never assigned, so Cn also
+  lets through the 66 noncharacters (U+FFFE, U+FDD0...) and code points unassigned in every version. abx types them
+  as asked rather than refuse. Rejected: shipping newer tables (a `unicodedata2` dependency to keep current for one
+  check); refusing noncharacters by number (a guard for text no agent has been seen to send).
+- **Undo.** Restore main's condition `not (ch.isprintable() or unicodedata.category(ch) == "Zs")`, or revert the
+  squash commit.
+
+## Test-change ruling: `test_separators_surrogates_and_private_use_raise` escapes only (2026-12-08, #279, burn-down loop 4, rvf1 verifier)
+- **What.** Review fix wave 1 (commit 5c27cbca) changed one test line after the tests commit 0ab79a67:
+  `abx/tests/test_human.py:291`, the parametrize list of `test_separators_surrogates_and_private_use_raise`, now
+  writes U+2028, U+2029 and U+E000 as `"\u2028"`, `"\u2029"`, `"\ue000"` instead of the raw invisible characters.
+  Ruled **accepted, encoding-only**: `ast.literal_eval` of the list gives the same four values before and after
+  (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co), the test body is unchanged, and it is the only removed or changed
+  test line on the branch (`evidence/issues/279-type-unknown-unicode/rvf1-verifier/r2-encoding-check.txt`,
+  `rvf1-verifier/tests-untouched.txt`). The other fix-wave test lines are additions
+  (`test_noncharacter_claims_no_key_on_every_python`) and need no ruling.
+- **Why.** Review finding R2: the raw characters rendered in `gh pr diff` as two spaces and an empty string, which
+  read as the opposite of what the test asserts. The escaped line is ASCII-only and renders as written.
+- **Undo.** Put the raw characters back; behaviour is identical either way.
+
+## Gatekeeper closes review round 2's two doc findings itself (2026-12-08, #279, burn-down loop 4, gatekeeper)
+- **What.** r2-review left two should-fix findings, both in text the gatekeeper writes, with the loop under its cap.
+  R2-1: the test-change ruling above quoted the raw U+2028, U+2029 and U+E000 it says were replaced; it now shows the
+  ASCII escapes, and no raw Zl, Zp or Co code point is left in this file
+  (`evidence/issues/279-type-unknown-unicode/gk/decisions-ascii-check.txt`). R2-2: REPORT.md and the PR body were
+  stale; both are rewritten from every round's verdict. The ruling's substance is unchanged. R2-3 (raw U+20C1 in
+  three test lines, a nit) is left as is, since escaping it would be a changed test line needing its own ruling.
+- **Why.** Both fixes are docs and evidence, not product or test code, and the gatekeeper rewrites REPORT.md and the
+  PR body in every case. A fresh coder, verifier and reviewer round for them would re-check text the gatekeeper
+  verifies mechanically.
+- **Undo.** Revert the gatekeeper commit; the product and test code are unchanged by it.
+
+## The type-unicode integration check passes its name as text (2026-12-26, #279, burn-down loop 6, c2 coder)
+- **What.** The integration check for characters newer than Python's tables (#279) in `stealth-check/t_abx.py` now
+  passes its name as text: `check("type: emoji and symbols newer than Python's Unicode tables land as trusted
+  insertText, keydowns with no key (#279)", …)` (commit fc72c226). It read `ALL_CHECKS[186]` before. The merge of
+  `origin/main` (6fc603a9, main at c47404ed) keeps main's `ALL_CHECKS` names in their places and appends this
+  check's name after main's last one, at index 305, so no index that main's checks read moves. A new unit test,
+  `abx/tests/test_it_check_sites.py`, counts a name read by index and a name passed as text as one call site each,
+  and fails when one name has two.
+- **Why.** Main gives `ALL_CHECKS[186]` to the challenge-title check (#280)
+  (`evidence/issues/279-type-unknown-unicode/gk-loop5/index-collision.txt`). The loop-6 brief says the change that
+  looks checks up by name (#374) has merged. On main at c47404ed it has not: its PR (#480) is open, and main's calls
+  still read by index. `check()` on main already takes the name as text, so the call works on main as it is and
+  under that PR's convention. With the name left in its old place, ahead of main's names, main's `ALL_CHECKS[186]`
+  read would report this check's name too. `test_it_check_ids.py` passes that tree, and the new test fails it
+  (`evidence/issues/279-type-unknown-unicode/c2-coder/red-naive-merge.txt`). Once the by-name PR merges, its
+  `test_it_check_ids.py` also counts names passed as text and covers the new test.
+- **Tests.** Two test changes wait for this round's verifier to rule: the changed `check()` line (fc72c226) and the
+  `ALL_CHECKS` conflict resolution in the merge (`evidence/issues/279-type-unknown-unicode/c2-coder/tests-untouched.txt`).
+  The new test file adds lines only.
+- **Undo.** Revert the two commits and change the call back to an index read, `ALL_CHECKS[305]` on main at c47404ed.
+
+## Test-change ruling: the type-unicode check passes its name as text, and its list entry moves to the end (2026-12-26, #279, burn-down loop 6, r4 verifier)
+- **What.** Two test changes after the tests commit 0ab79a67 are ruled **accepted**. First, the type-unicode
+  integration check in `stealth-check/t_abx.py` (#279) passes its name as text instead of reading `ALL_CHECKS[186]`
+  (commit fc72c226). Second, the merge of `origin/main` (6fc603a9) moves that check's `ALL_CHECKS` entry from the
+  conflict, ahead of main's names, to the end of the list, at index 305.
+- **Why.** The check keeps the same name and the same condition. Before fc72c226, `ALL_CHECKS[186]` resolved to the
+  #279 name. At HEAD, the text equals `ALL_CHECKS[305]` character for character, and the condition, detail and design
+  arguments are identical by `ast.dump` (`evidence/issues/279-type-unknown-unicode/r4-verifier/check-call-ruling.txt`).
+  The list entry's text did not change. At HEAD, `ALL_CHECKS` is main's 305 names in main's order plus that one name,
+  and the 273 index reads match main's (`r4-verifier/allchecks-main-vs-head.txt`). With the name left at index 186,
+  main's challenge-title check (#280) would report the #279 name, and the new `abx/tests/test_it_check_sites.py`
+  fails that tree (`r4-verifier/new-test-red-on-naive-merge.txt`). The integration run at HEAD reports the check under
+  its own name (`r4-verifier/integration-branch.txt`). The new test file adds lines only and needs no ruling.
+  The tests diff is `r4-verifier/tests-untouched.txt`.
+- **Undo.** Change the call back to `check(ALL_CHECKS[305], ...)` on main at c47404ed; the list entry stays at the end.
+
+## Gatekeeper merges #279 with the lock-forced checks not exercised and no follow-up issue (2026-12-26, #279, burn-down loop 6, gatekeeper)
+- **What.** PR #302 merges with no follow-up issue. Two not-exercised items are counted as needing none. First, the
+  prerender check is one of the 20 lines `t_abx.py` reports NOT-EXERCISED because the screen was locked, on main and
+  on the branch alike, so it is treated like the focus checks a locked screen forces. Second, rvf1-verifier2 did not
+  rerun the integration or main-vs-branch runs after a wave that changed only `DECISIONS.md` and evidence;
+  r4-verifier's runs at e4a54f31 count for the merged code, since the product and test files are the same
+  (`evidence/issues/279-type-unknown-unicode/gk-loop6/spot-check.txt`, `r4-verifier/main-vs-branch.txt`).
+- **Why.** The diff touches no prerender, launch or focus code, and nothing a rerun could check changed since e4a54f31.
+- **Undo.** File the follow-up issue: one unlocked `t_abx.py` run on main covers the prerender and focus checks.
 
 ## `back` waits until the page being left stops answering as itself, then settles (2026-12-06, #171, burn-down loop 4; r1 coder, rewritten in fix wave 1)
 - Changed in burn-down loop 5 (the c2 coder entry below): the wait reads `[performance.timeOrigin, location.href]`,

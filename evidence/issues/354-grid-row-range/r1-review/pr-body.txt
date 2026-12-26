@@ -1,0 +1,37 @@
+Closes #354.
+
+## Why
+An agent reading a long data grid that draws only the rows in view saw the first 30 rows with no sign that more existed.
+
+## What changed
+- A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` gets a line in the default snapshot, its contents one level under it, ending in the rows it has drawn and its total: `- grid "Players" (rows 1-30 of 500) [e167]`. After a scroll it reads `(rows 1, 64-92 of 500)`.
+- A grid drawn in a cell of another grid keeps its rows when it sets its own `aria-rowcount`: the outer grid's range leaves them out.
+- `Tab.rows` reads both attributes with the isolated-world script the sort state uses (`SORTED_JS`, renamed `HOLDER_JS` and given the attribute's name), then one `DOM.describeNode`. Chrome's AX tree carries neither attribute. No new CDP method.
+- `stealth-check/www/table.html` gains a virtualized "Players" grid; `t_abx.py` gains checks 297 and 298; `test_snapshot.py` gains 10 tests on a real Chrome 159 capture.
+- `skills/browser/SKILL.md` says what the range means and how to read the rest; `DESIGN-abx.md`, `TELLS.md` (B13) and `DECISIONS.md` record the read.
+
+## Scope
+`text` is unchanged. Grids inside iframes print as on main.
+
+## Tradeoffs
+Decisions made without you, recorded in `DECISIONS.md`:
+- The drawn rows print as runs where the issue asked for the first and last index. The header row stays drawn after a scroll, so `rows 1-92` would name rows 2 to 63, which the page has not drawn.
+- `aria-rowcount=-1` prints `of unknown`; rows with no index print `500 rows`; any other count prints nothing.
+- The read sends the whole subtree under the grid: 36.7 KB per snapshot on table.html (nit C354-2).
+- A grid nested in another grid's cell that sets no `aria-rowcount` of its own still lends its rows to the outer grid's range (nit C354-4).
+
+## Blast Radius
+Every snapshot of a page whose AX tree has a grid, treegrid or table makes one more isolated-world call, plus one `DOM.describeNode` when an element sets `aria-rowcount`. Lines inside such a grid move one level deeper.
+
+## Verification
+- Integration run at commit aa362ae1 (lane A, screen locked): 294 PASS, 1 FAIL, 23 not exercised. Checks 297 and 298 pass on 3 of 3 fresh loads. The FAIL is the wait-popup check (#34), a known flake (#340) that passed 3 of 3 alone.
+- Unit: 1117 passed; the 10 new tests failed before the change (10 failed, 1107 passed).
+- Main vs branch on table.html: 12 vs 15 CDP calls; slider.html makes 9 on both.
+- Fix wave at commit 1c138461: on the verifier's master/detail page the outer grid reads `rows 1-5 of 100`, where it read `rows 1-5, 900-902 of 100`. Unit: 1118 passed, the new test red first. Integration: 295 PASS, 0 FAIL, 23 not exercised (screen locked).
+- Evidence and the check table: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/354-grid-row-range/evidence/issues/354-grid-row-range/REPORT.md)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+

@@ -1,0 +1,16 @@
+# rf1 coder: the #34 wait-popup check (check_wait_popup), which failed once in integration/integration.txt at 257e8c71 with no GET for /waitpopup.html?popup=1 in the server log, repeated 3 times alone with scripts/run_check.py (copied from evidence/issues/359-shop-journey/r1-coder/) on the same ports, screen locked
+## repeat 1, loadavg { 2.98 3.36 3.87 }
+$ ABX_IT_CDP_PORT=9347 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratchpad>/c301/it-repeat uv run --project abx python evidence/issues/301-frame-owner-roles/rf1-coder/scripts/run_check.py . check_wait_popup
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.6s) new tab=False; wait exit=0 (4.7s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://127.0.0.1:8771/waitpopup.html?popup=1\nhttp://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait\n- StaticText "Issue #34: the button op'  [#34; Run.close() seen = targets at command star
+SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit=0
+## repeat 2, loadavg { 2.72 3.27 3.83 }
+$ ABX_IT_CDP_PORT=9347 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratchpad>/c301/it-repeat uv run --project abx python evidence/issues/301-frame-owner-roles/rf1-coder/scripts/run_check.py . check_wait_popup
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.6s) new tab=False; wait exit=0 (4.8s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://127.0.0.1:8771/waitpopup.html?popup=1\nhttp://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait\n- StaticText "Issue #34: the button op'  [#34; Run.close() seen = targets at command star
+SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit=0
+## repeat 3, loadavg { 2.72 3.24 3.81 }
+$ ABX_IT_CDP_PORT=9347 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratchpad>/c301/it-repeat uv run --project abx python evidence/issues/301-frame-owner-roles/rf1-coder/scripts/run_check.py . check_wait_popup
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.0s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://127.0.0.1:8771/waitpopup.html?popup=1\nhttp://127.0.0.1:8771/waitpopup.html?popup=1 · Popup during wait\n- StaticText "Issue #34: the button op'  [#34; Run.close() seen = targets at command star
+SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit=0

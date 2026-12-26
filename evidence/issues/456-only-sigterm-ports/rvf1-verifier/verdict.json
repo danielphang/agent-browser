@@ -1,0 +1,38 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1; folder rvf1-verifier)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "gh issue 456 (body, no comments); PR #482 body, head d7b763b7, ready (not draft)",
+    "git show 971ae7ac (the two-SIGTERM test), git show fbe6986c (the fix); stealth-check/t_abx.py main()",
+    "evidence/issues/456-only-sigterm-ports/REPORT.md, MANIFEST.tsv, r1-review/double_term.py, rvf1-coder/verdict.json, r2-verifier/verdict.json",
+    "DECISIONS.md #456 headings (r1 and r2 rulings, rvf1 coder entry)"
+  ],
+  "checks": [
+    {"name": "R456-1 fixed, the reviewer's script (r1-review/double_term.py, copied with the gap as a parameter), stand-in Chrome that ignores SIGTERM, CDP 9346, web 8781: at b1471d61 (git archive, before the fix) two signals 0.3 s apart leave `cdp 9346 listening after: True`, the stand-in alive, no `run dir:` line and `--out files: none`; one signal there is clean. At HEAD d7b763b7, two signals at gaps 0.0, 0.05, 0.3, 0.6 and 0.9 s and three signals at 0.3 s each give `cdp 9346 listening after: False`, `processes with the scratch folder after: none`, the `run dir:` line and all five --out files", "result": "pass", "evidence": "double-sigterm.txt"},
+    {"name": "R456-1 with a real Chrome through uv run: SIGTERM to the whole process group once Chrome listens on 9341, then again 0.3 s and (second run) 0.6 s later. The second killpg succeeded each time, so the group was still alive, and uv run exited 1.1 s after the first signal, the length of the cleanup with its 1 s sleep. Each run: `uv run exit=143`, nothing listening on 9341 or 8781-8790 2 s after, no process with the scratch folder, all five --out files, the `run dir:` line. Main's harness (5aee27ca, git archive), same command: exit 143 at the first signal, `listening 2 s after exit: [9341]`, the Chrome processes still running, `--out files: none` (stopped by the verifier afterwards)", "result": "pass", "evidence": "group-double-sigterm.txt"},
+    {"name": "R456-1's new test: red on 971ae7ac's tree (git archive: the test without the fix) with `assert (143, [36832]) == (143, [])`, the stand-in still on its CDP port; green at HEAD, test_it_run.py serially 3 runs, 12 passed each, exit 0", "result": "pass", "evidence": "red-green.txt"},
+    {"name": "R456-2 fixed: report.py regenerated on the committed evidence (this round's folder held aside) gives tables identical to REPORT.md from `### r1-coder` on, with the r1-verifier, rf1-coder, r2-verifier, r1-review and rvf1-coder rows. The prose above them names the two DECISIONS.md rulings as accepted, the V456-1 and R456-1 fix waves and 1221 tests; `1219`/`1220`/`not yet ruled`/`awaiting` appear only in report.py's per-round tables quoting each round's own verdict. The PR #482 body is 35 lines, headings Why / What changed / Scope / Tradeoffs / Blast Radius / Verification in order, gives 1221 tests, the empty --only fix and the two-SIGTERM fix, and none of the stale phrases", "result": "pass", "evidence": "r456-2-report.txt"},
+    {"name": "full unit suite at HEAD d7b763b7, -n 12: 1221 passed in 58.29 s, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD d7b763b7, CDP 9340 / web 8771-8780, screen locked, load 5.69 at start: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, the same counts as r2 at 1fffd083 and r1 at 8fbe7299; all 23 NOT-EXERCISED lines say screen locked; the `run dir:` line printed; nothing listening on 9340 or 8771-8781 after", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: no merge commit in 65035faa..HEAD; this fix wave (b1471d61..HEAD) adds 37 lines to abx/tests/test_it_run.py and one to stealth-check/t_abx.py and removes none, so it needs no ruling; since the tests commit, abx/tests has 44 added and 0 removed lines, and t_abx.py's 23 removed or changed lines are the set the r1 ruling accepts", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch regression run for the changed path: the same two-group-SIGTERM reproduction on main 5aee27ca leaves Chrome on 9341 and copies no --out file; the branch leaves nothing and copies all five. Nothing main does better", "result": "pass", "evidence": "group-double-sigterm.txt"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before the integration run and before the group-SIGTERM runs; integration.txt's 23 NOT-EXERCISED lines are lock-forced"}
+  ],
+  "findings": [
+    {
+      "id": "VF456-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/456-only-sigterm-ports/REPORT.md:136-137 and :166; PR #482 body, Verification, last bullet",
+      "claim": "REPORT.md and the PR body say commit fbe6986c has no full integration run yet. This round ran one at d7b763b7 (fbe6986c plus evidence only): `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`. The next agent that regenerates REPORT.md should update those two sentences and the PR bullet.",
+      "evidence": "integration.txt: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`; REPORT.md:136 `No full run has been made at commit fbe6986c yet.`",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md's tables with report.py and change the two sentences and the PR bullet to cite rvf1-verifier/integration.txt."
+    }
+  ],
+  "summary": "R456-1 and R456-2 are fixed. R456-1: the reviewer's stand-in reproduction fails before the fix (b1471d61: two signals leave the stand-in on CDP 9346, no run dir line, no --out files) and passes at HEAD for two signals at five gaps from 0.0 to 0.9 s and for three signals. With a real Chrome through uv run, two process-group SIGTERMs 0.3 s and 0.6 s apart both landed inside the 1.1 s cleanup (the second killpg succeeded and uv exited 1.1 s after the first) and left nothing listening, no process and all five --out files; main's harness under the same command left Chrome on 9341 and no --out files. The new unit test is red on 971ae7ac's tree and green at HEAD three times serially. R456-2: report.py's regenerated tables match REPORT.md exactly, the prose and the 35-line PR body are current except one sentence that this round's integration run made stale (nit VF456-1). Regression: unit 1221 passed; integration at HEAD 308 PASS, 0 FAIL, 23 lock-forced not exercised, the same counts as r1 and r2. The fix wave only adds test lines. Focus checks are not exercised: the screen was locked."
+}

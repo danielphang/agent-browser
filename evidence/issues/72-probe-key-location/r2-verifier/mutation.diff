@@ -1,0 +1,13 @@
+# HEAD 589b447a tree (git archive of abx/ and stealth-check/) with human._ev's location line removed
+$ diff -u abx/abx/human.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut-589b447/abx/abx/human.py
+--- /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/human.orig.py	2026-12-18 11:30:40
++++ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut-589b447/abx/abx/human.py	2026-12-18 11:30:40
+@@ -147,7 +147,7 @@
+ 
+ def _ev(type_, key, code, kc, modifiers=0, **extra):
+     if code in _LEFT_MODIFIERS:
+-        extra["location"] = 1  # left-hand key, as a real keyboard reports it
++        pass  # MUTATION (verifier #72 loop 5 r2): location removed
+     return {"type": type_, "key": key, "code": code, "windowsVirtualKeyCode": kc, "modifiers": modifiers, **extra}
+ 
+ 

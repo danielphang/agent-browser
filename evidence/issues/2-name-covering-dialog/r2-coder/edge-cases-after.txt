@@ -1,91 +1,10 @@
+[excerpt: 20 of 103 lines; full file: issues/2-name-covering-dialog/r2-coder/edge-cases-after.txt in the raw evidence folder, or that name plus .15354633238a (see slim.py); sha256 15354633238a9ef4e934d0210338067098070b9f272c43922015944951a8d653]
 $ /Users/dphang/dev/agent-browser-wt/issue-2/evidence/issues/2-name-covering-dialog/r2-coder/edge-cases.sh   (AFTER fix, uncommitted working tree)
 # commit: ad6c6b0 dirty: 2 files
 === sticky
 $ abx open http://127.0.0.1:8772/sticky.html
 ok
-url=http://127.0.0.1:8772/sticky.html title=sticky
-[exit 0]
-$ abx snapshot
-ok
-http://127.0.0.1:8772/sticky.html · sticky
-- link "Target link" [e4] -> http://127.0.0.1:8772/sticky.html#hit
-- button "Close" [e8]
-[exit 0]
-$ abx click e4
-error: not clickable (covered by div)
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/cd2/run-021710/home/runs/2026-12-04/021716-click.png
-[exit 1]
-=== form
-$ abx open http://127.0.0.1:8772/form.html
-ok
-url=http://127.0.0.1:8772/form.html title=form
-[exit 0]
-$ abx snapshot
-ok
-http://127.0.0.1:8772/form.html · form
-- link "Target link" [e14] -> http://127.0.0.1:8772/form.html#hit
-[exit 0]
-$ abx click e14
-error: not clickable (covered by div)
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/cd2/run-021710/home/runs/2026-12-04/021717-click.png
-[exit 1]
-=== cookie
-$ abx open http://127.0.0.1:8772/cookie.html
-ok
-url=http://127.0.0.1:8772/cookie.html title=cookie
-[exit 0]
-$ abx snapshot
-ok
-http://127.0.0.1:8772/cookie.html · cookie
-- link "Target link" [e21] -> http://127.0.0.1:8772/cookie.html#hit
-- StaticText "We use cookies." [e25]
-- button "Accept all" [e26]
-- button "Reject" [e28]
-[exit 0]
-$ abx click e21
-error: not clickable (covered by region "Cookie consent")
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/cd2/run-021710/home/runs/2026-12-04/021718-click.png
-[exit 1]
-=== twodialogs: click, click the reported close ref, then retry
-$ abx open http://127.0.0.1:8772/twodialogs.html
-ok
-url=http://127.0.0.1:8772/twodialogs.html title=two
-[exit 0]
-$ abx snapshot
-ok
-http://127.0.0.1:8772/twodialogs.html · two
-- link "Target link" [e34] -> http://127.0.0.1:8772/twodialogs.html#hit
-- button "Close" [e37]
-- button "Close" [e41]
-[exit 0]
-$ abx click e34
-error: not clickable (covered by dialog "Spring sale" (close: e41))
-screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/cd2/run-021710/home/runs/2026-12-04/021720-click.png
-[exit 1]
-$ abx click e41
-ok
-url=http://127.0.0.1:8772/twodialogs.html title=two
-[exit 0]
-$ abx click e34
-ok
-url=http://127.0.0.1:8772/twodialogs.html#hit title=two
-[exit 0]
-$ abx screenshot /Users/dphang/dev/agent-browser-wt/issue-2/evidence/issues/2-name-covering-dialog/r2-coder/twodialogs-after.png
-ok
-/Users/dphang/dev/agent-browser-wt/issue-2/evidence/issues/2-name-covering-dialog/r2-coder/twodialogs-after.png
-[exit 0]
-=== offscreen: click, click the reported close ref, then retry
-$ abx open http://127.0.0.1:8772/offscreen.html
-ok
-url=http://127.0.0.1:8772/offscreen.html title=offscreen
-[exit 0]
-$ abx snapshot
-ok
-http://127.0.0.1:8772/offscreen.html · offscreen
-- link "Target link" [e47] -> http://127.0.0.1:8772/offscreen.html#hit
-- button "Close" [e50]
-- button "Close" [e54]
-[exit 0]
+[… 83 lines cut …]
 $ abx click e47
 error: not clickable (covered by dialog "Spring sale" (close: e54))
 screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/cd2/run-021710/home/runs/2026-12-04/021727-click.png

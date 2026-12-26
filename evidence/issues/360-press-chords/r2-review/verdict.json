@@ -1,0 +1,52 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 360 (body; no comments); gh pr view 400 (body, 35 lines; commits); gh pr diff 400",
+    "git diff d5b01e16..a7379f5a for abx/abx/human.py, abx/tests/test_human.py, stealth-check/t_abx.py, stealth-check/www/shortcuts.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/human.py key_for_char, _ev, press_key_events; abx/abx/cli.py checked (:105-114), press parser (:148), callers (:733, :805)",
+    "stealth-check/t_abx.py keys_in, check_shortcuts",
+    "evidence/issues/360-press-chords/REPORT.md; r1-review/verdict.json; r1-verifier/verdict.json; r2-verifier/verdict.json; rvf1-verifier/{verdict.json,integration.txt lines 177-179 and SUMMARY,screen-state.txt,loadavg.txt,head.txt}"
+  ],
+  "checks": [
+    {"name": "full unit suite at a7379f5a (code identical to 9af4ec9b; only evidence changed since f4affc09): 999 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff 33361a38..HEAD, first-parent, no merges: no merge commit; the only removed or changed test line is c460f8c4's pair, ruled accepted by the r1 verifier in DECISIONS.md; all other test changes are added lines; branch base equals origin/main d5b01e16", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RR2-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:334",
+      "claim": "'The chord's name, its modifiers in Shift, Control, Alt, Meta order then the main key's `code` (`Meta+KeyA`), keys both tables below.' No table follows the sentence; `_RESERVED` comes next in the same bullet and `_MAC_COMMANDS` after that. A reader has to guess which two tables 'below' means.",
+      "evidence": "DESIGN-abx.md:334 as quoted",
+      "reproduced": true,
+      "fix": "Name them: '... is the key of both `human._RESERVED` and `human._MAC_COMMANDS`.'"
+    },
+    {
+      "id": "RR2-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/360-press-chords/REPORT.md:27",
+      "claim": "REPORT.md says test_human.py gets 68 test cases; the fix waves brought it to 80 (the PR body says 80). Its checks table also stops at rvf1-coder; the rvf1-verifier and this round are not in it yet.",
+      "evidence": "REPORT.md:27 '`abx/tests/test_human.py` gets 68 test cases'; PR #400 body 'and 80 unit cases in abx/tests/test_human.py'",
+      "reproduced": true,
+      "fix": "Say 80, and regenerate the tables with report.py before merge."
+    },
+    {
+      "id": "RR1-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "TELLS.md:63 (C19, Status column)",
+      "claim": "Still open from review round 1: the C19 status cell cites only the #169 run, so the row does not lead to a run where the #360 keys passed.",
+      "evidence": "TELLS.md:63 last cell: 'TESTED locally (`evidence/issues/169-mac-editing-commands/r1-coder/integration.txt`)'",
+      "reproduced": true,
+      "fix": "Append '; #360: evidence/issues/360-press-chords/rvf1-verifier/integration.txt'."
+    }
+  ],
+  "summary": "The PR meets the issue and RR1-1 is fixed. At a7379f5a press_key_events refuses a repeated modifier (human.py:175), and the chord name for _RESERVED and _MAC_COMMANDS is built from distinct modifiers in a fixed order plus the main key's code. The refusal therefore keys on what goes out on the wire. Edge probes (probe.txt) confirm it: Meta+ť, Meta+Ť and Meta+ẃ map to KeyT or KeyW and are refused as browser shortcuts, Meta+ł, Meta+ß and fullwidth Meta+Ｔ are 'unknown key', and +, Meta++ and Shift++ parse as the + key. The code change stays in human.py. cli.py, the CDP surface and the allowlist are unchanged. SKILL.md, DESIGN-abx.md, TELLS C19 and DECISIONS.md describe the new behaviour. The evidence proves the Done-when: rvf1-verifier/integration.txt lines 177-179 pass at f4affc09 (237 PASS, 0 FAIL, 11 not exercised, screen locked per screen-state.txt), and the code has not changed since. The unit suite passes 999 at the head. The only changed test line is ruled in DECISIONS.md. No blocking or should-fix finding. Three docs nits: RR2-1, RR2-2, and RR1-2 carried from round 1. RV1-3 stays open from the verifier rounds and is not repeated as a finding: after Meta a non-ASCII letter keeps its own key value (Meta+é sends key 'é', Meta+É adds Shift; probe.txt). Lenses: by Minimize Reader Load, press_key_events rewrites `name` twice and appends Shift to `mods`, all inside one 30-line function, so there is no layer to collapse. By Test Behavior, the new tests assert the CDP events sent and the CLI exit code and message. The two self-comparison tests (letter case, Meta+a vs type --clear) are anchored by absolute-value cases for ?, K, Meta+k and Control+Shift+T."
+}

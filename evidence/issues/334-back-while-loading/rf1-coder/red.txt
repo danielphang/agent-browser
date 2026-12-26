@@ -1,0 +1,22 @@
+[excerpt: 20 of 61 lines; full file: issues/334-back-while-loading/rf1-coder/red.txt in the raw evidence folder, or that name plus .2170daafc71b (see slim.py); sha256 2170daafc71b8f65fade1fbf7ad2fa9b9213dbee13ffe4e95d4826838ef7934e]
+$ git rev-parse HEAD; uv run pytest -q tests/test_hung_page.py   (HEAD a54709ce + the new test and the fake's performance.now() answer; abx/abx unchanged)
+a54709ce3d7f13b4d4aacd98acc6e5e0ceea92aa
+.........FF..                                                            [100%]
+=================================== FAILURES ===================================
+_ test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-loading] _
+[… 41 lines cut …]
+        assert (code, out[0]) == (0, "ok"), out
+        assert "url=http://shop.test/list title=Probe" in out
+>       assert json.loads((hung_page / "pacing.json").read_text())["backoff"] == streak
+E       AssertionError: assert {} == {'shop.test': 1}
+E         
+E         Right contains 1 more item:
+E         {'shop.test': 1}
+E         Use -v to get more diff
+
+tests/test_hung_page.py:215: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-loading]
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-crashed]
+2 failed, 11 passed in 14.06s
+exit 1

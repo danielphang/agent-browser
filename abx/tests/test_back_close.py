@@ -245,3 +245,17 @@ def test_back_goes_to_the_entry_before_the_current_one_as_the_history_stands_aft
 
     assert line1 == "ok"
     assert cdp.sent("Page.navigateToHistoryEntry") == [({"entryId": 2}, "S-B")]
+
+
+def test_back_loads_nothing_once_the_page_went_back_on_its_own_during_the_pacer_wait(home, monkeypatch):
+    """R106-1: the entry is read again after the pacing wait. A page that goes back on its own meanwhile can reach the
+    oldest entry: then no entry is left that way, and abx loads none rather than another one, and closes no tab."""
+    pages = [page("A"), page("B", opener="A")]
+    FakeTab.history = {"A": 2, "B": 1}
+    monkeypatch.setattr(cli.pace.Pacer, "before", lambda self, domain: FakeTab.history.update(B=0) or 0.0)
+    run, line1, cdp = back(home, "B", pages)
+
+    assert line1 == "error: no previous page in this tab"
+    assert not cdp.sent("Page.navigateToHistoryEntry")
+    assert not cdp.sent("Page.close")
+    assert run.tab.target_id == "B"

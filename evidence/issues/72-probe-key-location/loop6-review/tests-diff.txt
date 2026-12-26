@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/72-probe-key-location/loop6-review/tests-diff.txt in the raw evidence folder, or that name plus .a20c9e1939fc (see slim.py); sha256 a20c9e1939fcdba6b2ce81e5faf10a87a0cc95d61d250e7de2e75e4744431779]
+# head=cdc48766; tests commit 9181a7c1
+$ git log --oneline --first-parent --no-merges 9181a7c1..HEAD -- abx/tests stealth-check/t_abx.py
+112268ae test(stealth-check): C13's check() passes its own name, not ALL_CHECKS[222] (#72)
+$ git log -p --first-parent --no-merges 9181a7c1..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" | grep -v "^+++\|^---"
++"""#72 G5-1: C13's check() read its name as ALL_CHECKS[219]. Main's #346 appended three names, git kept [219], and C13
+[… 42 lines cut …]
+-    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[219], {k for _, k, _ in seen} == mod_names and not bad_loc,
+$ git show --remerge-diff 7004f078 -- abx/tests stealth-check/t_abx.py | grep changed lines
+$ git show --remerge-diff dcd5722f -- abx/tests stealth-check/t_abx.py | grep changed lines
+-    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+-    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
+$ git show --remerge-diff 05e7715b -- abx/tests stealth-check/t_abx.py | grep changed lines
+-    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+-    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
+$ git show --remerge-diff 74aaa3cd -- abx/tests stealth-check/t_abx.py | grep changed lines
+-    check(ALL_CHECKS[51], {k for _, k, _ in seen} == mod_names and not bad_loc,

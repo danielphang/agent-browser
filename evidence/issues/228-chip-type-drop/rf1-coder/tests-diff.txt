@@ -1,0 +1,22 @@
+[excerpt: 20 of 194 lines; full file: issues/228-chip-type-drop/rf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .cda46317dadc (see slim.py); sha256 cda46317dadc903edc0e173d516aed3cd51ab036f748102ff7b31e8f6acd0f6f]
+$ git log --merges --oneline 9d3947b0..HEAD   (merge commits on the branch since the tests commit)
+[none above = no merges]
+
+$ git log -p --first-parent --no-merges 9d3947b0..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/chip.html   (HEAD 14b4cbf1)
+commit 14b4cbf170a6979b8512a5732471e9401138bb9b
+[… 174 lines cut …]
++  if (e.key.length !== 1 || e.metaKey) return;
++  e.preventDefault();
++  keys.append(e.key === ' ' ? '\u00a0' : e.key);
++});
+ const root = document.getElementById('host').attachShadow({mode: 'open'});
+ root.innerHTML = '<style>' + document.querySelector('style').textContent + '</style>'
+   + '<div class=row><div class=ed contenteditable role=textbox aria-label="Shadow reply">Hi <span contenteditable=false>'
+
+--- removed or changed test lines in that range (lines starting with '-', diff headers dropped):
+-    "is on a part of the field that takes no text)`; the page sees no key and the field still reads `Hi @Robert "
+-    "and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` with no key and the field unchanged; never "
+-    "exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
+-                               and all(r[name] == (1, refused, "", "Hi @Robert Johnson-Smith")
+-                                                         [1, refused, "", "Hi there @Bob"]))
+--- count: 5

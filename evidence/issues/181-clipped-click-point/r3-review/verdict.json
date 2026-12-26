@@ -1,0 +1,83 @@
+{
+  "stage": "07-review",
+  "round": 3,
+  "role": "correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 181 --comments",
+    "gh pr view 258 (body, head dc801a45)",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_clipped_click.py, stealth-check/t_abx.py, stealth-check/www/clipped.html, stealth-check/www/clipped-frame.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md)",
+    "abx/abx/page.py:100-190 (SCROLL_BOX_JS, SCROLLER_JS, WHEEL_JS, STRIP_JS, CLIPS_JS), 310-330 (_overlap, _shown), 780-960 (box, frame_box, origin, clips, frame_clips, cuts, strip, click_node)",
+    "evidence/issues/181-clipped-click-point/REPORT.md",
+    "evidence/issues/181-clipped-click-point/gates.txt",
+    "evidence/issues/181-clipped-click-point/r4-verifier/verdict.json",
+    "evidence/issues/181-clipped-click-point/r4-verifier/integration.txt (lines 125-145, 187, 1193)",
+    "evidence/issues/181-clipped-click-point/r4-verifier/screen-state.txt",
+    "evidence/issues/181-clipped-click-point/r4-verifier/head.txt",
+    "evidence/issues/181-clipped-click-point/r4-verifier/clipped-main.txt",
+    "evidence/issues/181-clipped-click-point/r4-verifier/clipped-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD dc801a45 (cd abx && uv run pytest -q): 931 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: against origin/main (d5b01e1, an ancestor of HEAD) the branch's test diff adds 216 lines to test_clipped_click.py and 133 to t_abx.py and removes or changes none; no code or test file changed after 9ab87ce, the head the r4 verifier ruled (only DECISIONS.md, its ruling)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration run (t_abx.py) by this reviewer: not run; the r4 verifier ran it at 9ab87ce, whose code equals HEAD (tests-untouched.txt), and its #181 checks 237-246 pass (r4-verifier/integration.txt lines 132-141)",
+      "result": "not-exercised",
+      "evidence": "reviewer role; code at HEAD equals 9ab87ce per tests-untouched.txt, so the r4 verifier's run covers it"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-N1",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:826 (Tab.clips), 839 (Tab.cuts), 850 (Tab.strip), 926-927 (click_node)",
+      "claim": "Each step of click_node now walks the element's ancestors three times (SCROLLER_JS via clips, STRIP_JS via strip, CLIPS_JS via cuts), each with its own recursion through the frames. Two of the three are named clips and cuts and return lists of boxes around the element, and _shown's parameter is also named clips while it receives cuts (page.py:317 vs the local clips at page.py:926). A reader asking which boxes bound the point has to trace both. The split is forced by main: WHEEL_JS compares its answer with SCROLLER_JS's bounding rect (DECISIONS.md #181, coder round c2), so merging the walks is outside this issue.",
+      "evidence": "page.py:926-927: `clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)` then `_shown((x, y, w, h), await self.cuts(backend_id), strip)`; page.py:317 `def _shown(box, clips, strip=None)`",
+      "reproduced": true,
+      "fix": "Optional: rename _shown's parameter to `cuts` and drop the unused `strip=None` default (its only caller passes strip). A single ancestor walk serving all three is a separate refactor."
+    },
+    {
+      "id": "R3-N2",
+      "severity": "nit",
+      "lens": "evidence prose",
+      "location": "PR #258 body (Blast Radius); evidence/issues/181-clipped-click-point/REPORT.md (Status, Unproven)",
+      "claim": "The PR body says the merge's test lines and check 239's four changed lines 'need the verifier's ruling', and REPORT.md's Status (head 05a6d35) and Unproven sections say they 'need the c2 verifier's ruling'. The r4 verifier ruled both accepted in DECISIONS.md at dc801a45. A reader of the PR would think a ruling is still open.",
+      "evidence": "DECISIONS.md, entry 'Test-change ruling (r4 verifier, #181, 2026-12-19): accepted'; r4-verifier/verdict.json check 'tests-untouched' pass",
+      "reproduced": true,
+      "fix": "Gatekeeper: refresh REPORT.md (report.py) and the PR body's Blast Radius line to say the r4 verifier accepted the test changes."
+    },
+    {
+      "id": "R3-N3",
+      "severity": "nit",
+      "lens": "decision log",
+      "location": "DECISIONS.md, #181 r1 coder entry ('What' and 'Undo')",
+      "claim": "The r1 entry still says `CLIPS_JS` replaces `SCROLLER_JS` and that only `CLIPS_JS`, `_shown`, `Tab.clips` and `Tab.click_node` change. Since the c2 merge, SCROLLER_JS and Tab.clips are main's, and the rows come from the new Tab.cuts. The c2 entry further down says so, but nothing in the r1 entry points to it.",
+      "evidence": "DECISIONS.md #181 r1 entry vs its 'Coder round c2' bullet ('SCROLLER_JS stays and so does main's Tab.clips ... The branch's rows moved to a new Tab.cuts'); page.py:110 SCROLLER_JS still defined, page.py:839 Tab.cuts",
+      "reproduced": true,
+      "fix": "Optional: add '(superseded by coder round c2 below)' to the r1 entry's What and Undo lines."
+    },
+    {
+      "id": "R3-N4",
+      "severity": "nit",
+      "lens": "tests (test behavior, not implementation)",
+      "location": "abx/tests/test_clipped_click.py:18",
+      "claim": "`getattr(page, \"CLIPS_JS\", None)` and `getattr(page, \"SCROLLER_JS\", None)` were written so the tests could run red on main, where CLIPS_JS did not exist. Both names exist now, so the getattr hides a rename: a removed CLIPS_JS would make the fake answer '' instead of failing at import. The tests themselves assert observable results (where the press lands, the refusal text the CLI prints, no pointer input), so this changes no verdict.",
+      "evidence": "test_clipped_click.py:18; page.py:110 SCROLLER_JS, page.py:167 CLIPS_JS",
+      "reproduced": true,
+      "fix": "None in this PR (changing an existing test line needs a ruling). If touched later: `page.CLIPS_JS`, `page.SCROLLER_JS`."
+    }
+  ],
+  "summary": "Reviewed the whole diff of PR #258 at dc801a45 against #181. Correctness: CLIPS_JS follows the containing-block chain the way STRIP_JS does, uses the flat tree, skips boxes with no client area, scales the client box by rendered over layout size and falls back to the bounding rect for rotated, skewed or mirrored boxes; _shown cuts the width by every clip and the height only inside the innermost wheel row, keeps the width whole when a strip scrolls sideways (#182), and the hit test still judges every point, so no hidden element becomes clickable (D9 holds). No new CDP method (test_allowlist.py untouched); SKILL.md, DESIGN-abx.md and TELLS.md D9 describe the new refusal and point. Evidence: the r4 verifier's integration run at 9ab87ce (code equal to HEAD) passes checks 237-246, and its main-vs-branch run shows main better on no target (clipped-main.txt vs clipped-branch.txt). Unit suite 931 passed at HEAD; the test diff against main adds 349 lines and removes none. Four nits, no blocking or should-fix finding."
+}

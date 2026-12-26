@@ -1,0 +1,22 @@
+[excerpt: 20 of 296 lines; full file: issues/348-wait-gone-url/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .35d82c042cc1 (see slim.py); sha256 35d82c042cc13c6afd2cb35b87ca2a505fab243271b05448f1e77fd69c906242]
+$ git log -p --first-parent --no-merges 7b87118a~1..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" (removed/changed lines are the "-" lines not starting with ---)
+commit c69d5554 test(#348): time the wait --url check from the page's pushState
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 4dd2e1dd..e6db90bf 100644
+[… 276 lines cut …]
+     check_shop()
+     check_autocomplete()
+     check_slider()
++    check_spinner()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+
+$ removed lines (excluding --- headers):
+commit c69d5554
+-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+commit b0a44bbc
+commit 2615488a
+$ git log --merges 7b87118a..HEAD

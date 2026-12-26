@@ -1,0 +1,14 @@
+# ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v456r2/owp uv run --project abx python stealth-check/t_abx.py --only check_wait_popup --out /Users/dphang/dev/agent-browser-wt/issue-456/evidence/issues/456-only-sigterm-ports/r2-verifier/only-wait-popup
+# tree 1fffd083
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — page's tab opened=True; click exit=0 (2.5s) new tab=False; wait exit=0 (6.6s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://localhost:8781/waitpopup.html?popup=1\nhttp://localhost:8781/waitpopup.html?popup=1 · Popup during wait\n- StaticText "Issue #34: the button op'  [#34; Run.close() seen = targets at command start]
+INFO check_wait_popup — took 13.2 s
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v456r2/owp/run-20261226-014252
+SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0
+exit=0
+# after: listeners on 9341/8781-8790: 0; chrome with /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v456r2/owp: 0
+
+# main 5aee27ca (git archive), same command:
+usage: t_abx.py [-h] [--out OUT]
+t_abx.py: error: unrecognized arguments: --only check_wait_popup
+exit=2

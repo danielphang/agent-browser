@@ -1,0 +1,11 @@
+--- /Users/dphang/dev/agent-browser-wt/issue-72/abx/abx/human.py	2026-12-04 10:55:50
++++ abx/abx/human.py	2026-12-04 11:00:43
+@@ -80,7 +80,7 @@
+ 
+ def _ev(type_, key, code, kc, modifiers=0, **extra):
+     if code in _LEFT_MODIFIERS:
+-        extra["location"] = 1  # left-hand key, as a real keyboard reports it
++        pass  # MUTATION (verifier #72): location removed
+     return {"type": type_, "key": key, "code": code, "windowsVirtualKeyCode": kc, "modifiers": modifiers, **extra}
+ 
+ 

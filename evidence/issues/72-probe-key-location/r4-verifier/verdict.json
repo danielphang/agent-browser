@@ -1,0 +1,35 @@
+{
+  "stage": "issue-72-verifier-loop6",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 72 --comments (body: Done-when is the probe logging location and t_abx.py gating C13); gh pr view 91 (head 48268999, OPEN); gh pr view 480 (OPEN, not merged); gh issue view 481 (OPEN)",
+    "evidence/issues/72-probe-key-location/loop5-gatekeeper/verdict.json (G5-1), c2-coder/verdict.json, compare.txt, name-counts.txt, name_counts.py; loop5-r1-verifier/compare.py",
+    "DECISIONS.md #72 entries (lines 3398-3507 before this round's ruling)",
+    "git show 112268ae; git show --remerge-diff d6b1eb6b and 5e361888; git diff origin/main HEAD outside evidence; stealth-check/t_abx.py check(), fail_unreported(), the #279 check call"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 48268999 (origin/main 0594742b already merged, origin/main unchanged at the end of this round): 1201 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: the branch's own commits after tests commit 9181a7c1 touch a test file once, 112268ae (C13's check() passes its name as text; test_it_c13_name.py added lines only); merge 5e361888 changes C13's [219] -> [222] (G5-1); merge d6b1eb6b changes no check() line, only moves the C13 name line below main's 84 new names; merge 7004f078 touches no test file; earlier merges were ruled before. All three unruled changes ruled accepted by this verifier in DECISIONS.md ('#72 test-line rulings for merge 5e361888, commit 112268ae and merge d6b1eb6b')", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "fix wave's own test: test_it_c13_name.py passes at HEAD and fails on four mutated copies of t_abx.py (C13 read as ALL_CHECKS[306], as [222], call duplicated, name dropped from ALL_CHECKS)", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof: C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name at 48268999, reported exactly once ([306] of 307 names): Alt/Control/Meta/Shift keydown and keyup all location 1, bad=[], 1646 key events checked (integration.txt line 286)", "result": "pass", "evidence": "name-counts.txt"},
+    {"name": "integration run at HEAD 48268999 (CDP 9335, web 8771, load 4.39 at start): SUMMARY 304 PASS, 0 FAIL, 20 not exercised, exit 0; the only name reported twice is the drawer check, which main also reports twice (#481)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch regression run: origin/main 0594742b (303 PASS, 0 FAIL, 20 not exercised, exit 0; load 7.32 at start) right after the branch run, same command and ports; the only status difference is the new C13 PASS; regressions []; no FAIL line on either side", "result": "pass", "evidence": "compare.txt"},
+    {"name": "branch vs main outside evidence and DECISIONS.md: TELLS.md C13 row, probe.js `loc` field, t_abx.py C13 name, press step and check, test_it_c13_name.py; no abx/abx, skills or allowlist change, so no new CDP method or tell", "result": "pass", "evidence": "branch-vs-main.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen-state.txt and screen-state-main-integration.txt: bundleID com.apple.loginwindow (screen locked) before both runs; the PR diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "R4V-1",
+      "severity": "nit",
+      "lens": "deletions",
+      "location": "abx/tests/test_it_c13_name.py",
+      "claim": "When PR #480 (#374, every check() passes its own name) merges, its name tests cover C13 too, and this C13-only test duplicates them. It could be deleted in that merge. It costs nothing until then.",
+      "evidence": "gh pr view 480: OPEN; red.txt shows the test does its job today"
+    }
+  ],
+  "summary": "G5-1 and the fix wave check out. I ruled all three unruled test changes accepted in DECISIONS.md: merge 5e361888's [219] -> [222], commit 112268ae's switch to the name as text (same string as the ALL_CHECKS entry; condition, detail and press step unchanged), and merge d6b1eb6b, which changes no check() line. The new unit test passes at HEAD and fails on four mutants (index [306], index [222], duplicate call, name dropped). Unit 1201 passed. Integration at 48268999: 304 PASS / 0 FAIL, C13 PASS once under its own name, all four left modifiers at location 1 over 1646 key events, bad=[]. Main 0594742b, same command and ports right after: 303 PASS / 0 FAIL; the only difference is C13's new PASS, no regressions. origin/main is still 0594742b. Focus checks not exercised (screen locked). One nit: the C13-only test becomes redundant once #480 merges."
+}

@@ -1,0 +1,24 @@
+$ cd abx && uv run pytest -q tests/test_frames.py -k wait_gone   (before the fix: cli.py reads an unreadable frame as not showing the text)
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_______ test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read _______
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3061/test_wait_gone_keeps_waiting_w1')
+
+    def test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read(tmp_path):
+        """A frame between two documents may show the text again once it answers, as an unreadable page may: neither ends
+        a wait."""
+        fake = FakeChrome(gone={"FA"})
+        fake.texts = dict(TEXTS)
+>       assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "1.5"], fake) == (
+            1, ['error: timeout: "Searching…" still on the page after 1.5 s'])
+E       AssertionError: assert (0, ['url=htt...itle=Frames']) == (1, ['error: ...after 1.5 s'])
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/test_frames.py:808: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read
+1 failed, 2 passed, 64 deselected in 1.59s
+[exit 1]

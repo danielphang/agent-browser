@@ -1,0 +1,22 @@
+[excerpt: 20 of 126 lines; full file: issues/362-wizard-journey/r1-coder/fixture-and-docs-diff.txt in the raw evidence folder, or that name plus .563cc761811e (see slim.py); sha256 563cc761811e7881064b55fe8b9d747686f4196d3ad5cfa123145aea53ce1a7c]
+$ git diff d3addc73 -- stealth-check/www skills DECISIONS.md
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1f8275b4..21ecc5e5 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 106 lines cut …]
++  $('step-error').textContent = fields.every(el => el.checkValidity()) ? '' : 'Complete this step to continue';
++  if ($('step-error').textContent) return;
++  steps[step].hidden = true;
++  steps[++step].hidden = false;
++  if (step < 2) return;
++  $('nav').hidden = true;
++  const rows = [['Full name', form.fullname.value], ['Email', form.email.value], ['Country', form.country.value],
++    ...form.country.value === 'United States' ? [['State', form.state.value]] : [],
++    ['Heard about us', form.heard.value === 'Other' ? `Other (${form.other.value})` : form.heard.value],
++    ['Email me updates', form.updates.value], ['Terms', 'Agreed']];
++  $('review').replaceChildren(...rows.map(([k, v]) => Object.assign(document.createElement('li'), {textContent: `${k}: ${v}`})));
++});
++</script>
++<script src=probe.js></script>
++</body>

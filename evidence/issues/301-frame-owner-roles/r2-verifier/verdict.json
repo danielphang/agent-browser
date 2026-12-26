@@ -1,0 +1,62 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 301",
+    "evidence/issues/301-frame-owner-roles/INTENT.md",
+    "evidence/issues/301-frame-owner-roles/r1-verifier/verdict.json, scripts/ (cw.py, drive.sh, seen.py, stall.py), pages/, pdf-main-vs-branch.txt",
+    "evidence/issues/301-frame-owner-roles/rf1-coder/verdict.json, mutations.txt, tests-untouched.txt, proof-branch.txt, stall-after.txt, seen-after.txt, scripts/stall.py, scripts/drive.sh, pages/",
+    "git diff 9c9017a2..08f47c56 excluding evidence (abx/abx/page.py FRAMES_SEEN_JS, abx/tests/test_frames.py, DECISIONS.md #301 entry, DESIGN-abx.md, TELLS.md B14)",
+    "git show 946ab2f1 -- abx/tests/test_frames.py",
+    "stealth-check/www/roleframes.html, stealth-check/server.py, stealth-check/t_abx.py port constants"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 08f47c56: 1072 passed, exit 0 (verifier re-run)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 08f47c56 (CDP 9341, web 8771-8780, screen locked, loadavg 10.61 at start): 282 PASS, 0 FAIL, 23 not exercised, exit 0; the four #301 checks pass (lines 165-168)",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "tests-untouched diff since the tests commit cbad2941: 63 test lines added, 0 removed, no merge commit; within the fix wave, 946ab2f1 changes 8 lines that f89b9ec3 added. Ruled accepted in DECISIONS.md ('Ruling: the #301 fix wave's changed lines in abx/tests/test_frames.py'), with its side effect kept open as R2-1",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when end to end on roleframes.html and its ?only=object / ?only=embed pages (headless Chrome 159): snapshot lists the region, application, none, <object> and <embed> frames' buttons with f<k>e<id> refs, text prints each frame's text, wait --text finds each, and 7 of 7 clicks leave `<name> clicked trusted=true`; 26 of 26 commands exit 0",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run. Done-when reproduction on main 995b2111: only the role=none frame is listed, wait --text times out for region, app, object and embed, 1 click of 7 lands (proof-main.txt). V1's reproduction, 5 interleaved rounds on 7 16 000-element pages (typed and untyped image <object>/<embed>, typed and untyped SVG, control): `abx text` takes 0.13-0.17 s on both sides; main's longest gap is 12-14 ms, the branch's 11-12 ms in 30 of 35 runs and 20-49 ms in the other 5, all in round 2 and one of them on the control page with no <object> or <embed>; the pre-fix branch measured 607-638 ms. FRAMES_SEEN_JS is '' on both sides on all 9 pages whose main string is empty (no rendered iframe), and the branch's string covers each frame-holding <object>/<embed> (seen.txt)",
+      "result": "pass",
+      "evidence": "stall.txt"
+    },
+    {
+      "name": "focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration/integration.txt name the locked screen. The fix wave changes FRAMES_SEEN_JS only, no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "test coverage (fix wave's own diff, commit 946ab2f1)",
+      "location": "abx/tests/test_frames.py:696 IMAGE_OBJECT; abx/abx/page.py:79 FRAMES_SEEN_JS `? f.contentWindow`",
+      "claim": "No test pins the V1 fix's own clause. Commit 946ab2f1 gave IMAGE_OBJECT `type: \"image/png\"`, so the image-type clause alone now keeps the `object` cases out. With `? f.contentWindow` replaced by `? true`, the 9 rf1 tests and all 149 tests in test_frames.py, test_snapshot.py and test_wait_text.py still pass. Chrome gives `type` \"\" and a null contentWindow for `<object data=_logo.png>` with no type attribute (contentwindow.txt), so on such a page only that clause keeps `text` and `wait --text` from reading the AX tree. The branch's code is right today (seen.txt _uimgobject.html: ''; stall.txt: 11-12 ms), but a later edit could drop the clause and bring V1's 0.6 s stall back with no test failing.",
+      "evidence": "mutation-object-clause.txt, contentwindow.txt, seen.txt",
+      "reproduced": true,
+      "fix": "Set IMAGE_OBJECT's type to \"\" (Chrome's value for an untyped image <object>), or add an untyped image <object> case. With that, the mutation fails the `object` and `object and embed` cases, and the branch still passes 9 of 9 (mutation-object-clause.txt)."
+    }
+  ],
+  "summary": "Narrowed round 2 for the rf1 fix wave. V1 (blocking) is fixed. On V1's reproduction, main and the branch both take 0.13-0.17 s for `abx text`. The page's longest gap stays at 11-14 ms in 30 of 35 branch runs and in every main run; the 5 branch outliers (20-49 ms, all in round 2, one on the control page) are far below the pre-fix branch's 607-638 ms (stall.txt). FRAMES_SEEN_JS is '' on main and on the branch for the image and SVG <object>/<embed> pages, typed and untyped. It still covers the frame-holding ones (seen.txt). V2 (should-fix) is closed the way V2's own fix allowed: DECISIONS.md now states the owners x elements cost with the r1 numbers. The issue's Done-when holds end to end (proof-branch.txt), and main fails it (proof-main.txt). Unit: 1072 passed. Integration: 282 PASS, 0 FAIL, 23 not exercised because the screen is locked. No new CDP method. Test change: 946ab2f1 changes 8 lines that this fix wave added. I ruled it accepted in DECISIONS.md. The change leaves one should-fix, R2-1: no test now pins the <object> contentWindow clause (mutation-object-clause.txt). The coder's nits C3 and C4 were not re-checked."
+}

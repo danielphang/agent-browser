@@ -1,0 +1,85 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 357 (body, labels, the coordinator comment)",
+    "git diff origin/main...HEAD: stealth-check/www/slider.html, stealth-check/t_abx.py (check_slider, ALL_CHECKS 274-277), skills/browser/SKILL.md, DECISIONS.md",
+    "stealth-check/t_abx.py helpers (abx, page_line, ref, REF, check), stealth-check/www/probe.js (keys, scroll, changes, desc)",
+    "abx/abx/human.py (_NAMED, _MAC_COMMANDS, click_point)",
+    "evidence/issues/357-slider-journey/INTENT.md, REPORT.md, r1-coder/verdict.json, integration.txt lines 212-215, spike.py, spike.txt, spike2.py, spike2.txt, run_check.py, mutate.sh, tests-untouched.txt, abx-vs-main.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 391080c8: 1037 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 391080c8, screen locked: 275 PASS, 0 FAIL, 12 not exercised, exit 0; slider checks 274-277 pass (lines 212-215); probe-wide checks pass and read the 3 slider loads (B5 rows /slider.html 18/0/0; A11 and B3 list slider0-slider2)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: the tests commit b245a8bf adds 83 lines to t_abx.py and removes none; git log -p --first-parent --no-merges b245a8bf..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; abx/ has no diff against origin/main, so no test ruling is due",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof, ARIA slider and native range (verifier's own reproduction, repro.py, loads v0-v2): click each thumb's ref, press Home, then PageUp/ArrowRight until the snapshot reads the goal; every command exits 0, snapshots read price 200, min 100, max 400, #state reads price=200 min=100 max=400, 3 of 3 fresh loads; the click leaves Max price at 500 and every thumb (focused) in the next snapshot",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "issue proof, keys (repro.py, all 4 loads): probe untrustedInput false with no untrusted change or click; probe keydowns equal the keys pressed, in order, on the slider being set; one keyup per keydown 53.3-120.9 ms later, no repeat; the page logs one change per key, each `by keydown <that key>`; scrollNoWheel 0 and the probe's scrollY never changes during a slider's keys",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "keys the gated checks never press, on the committed fixture (repro.py load v3): price to 230 (Home, PageUp x2, ArrowRight x3), min to 130 (Home, PageUp, ArrowRight x3), max to 370 (End, PageDown x6, ArrowLeft x3): every value lands, #state agrees, no scroll, all keys trusted",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: repro.py on the branch fixture with abx from origin/main a47d5775 (git archive to a scratch folder) and from the branch: every load passes on both, and the keys, values, #state and expectation results are identical",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md: a Sliders page pattern (click the thumb's ref, Home/End/PageUp/PageDown/arrows, read the value from a snapshot after each key) and a `press` line for a focused slider",
+      "result": "pass",
+      "evidence": "skill-diff.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt, screen-state-repro-branch.txt and screen-state-repro-main.txt show com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V357-1",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/357-slider-journey/REPORT.md, Proof, 'Other keys'",
+      "claim": "REPORT.md says End, PageDown, ArrowLeft and ArrowRight each move the value on all three sliders, citing spike.txt and spike2.txt. spike.txt ran on a draft fixture before the fixture commit (thumb ids dmin/dmax in its probe keys, page at scrollY 0; file time 13:45, commit 8b309e17 at 13:54), and neither spike presses ArrowRight on Maximum distance. The behaviour holds on the committed fixture: the verifier's load v3 presses ArrowRight on Max price and Minimum distance and End, PageDown and ArrowLeft on Maximum distance, all landing with no scroll.",
+      "evidence": "r1-coder/spike.txt line 128 (\"el\": \"dmin\"/\"dmax\", scrollY 0); r1-verifier/repro-branch.txt load v3",
+      "reproduced": true,
+      "fix": "Cite r1-verifier/repro-branch.txt load v3 for the other keys, or say spike.txt ran on a draft of the fixture."
+    },
+    {
+      "id": "V357-2",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py check_slider, ALL_CHECKS[277]; stealth-check/www/probe.js:70",
+      "claim": "Check 277 reads scrolls from the probe's scrollNoWheel, which counts only scrolls more than 1 s after the last wheel. A key that scrolled the page within 1 s of the click's last wheel would pass. Each abx command takes about 2 s, so the coder's no-preventDefault mutant was caught, and the verifier's per-key scrollY reading (repro.py) found no scroll from any key.",
+      "evidence": "probe.js:70 `if (now() - X.lastWheel > 1000 && now() > 1500)`; r1-verifier/repro-branch.txt (scrollY per key constant per slider)",
+      "reproduced": false,
+      "fix": "Optional: also compare the probe's scrollY at the first and last key of each slider."
+    }
+  ],
+  "summary": "The issue's Done-when holds on the committed fixture at 391080c8. Unit suite 1037 passed. Full lane A2 integration run: 275 PASS, 0 FAIL, 12 not exercised (screen locked), exit 0, slider checks 274-277 green and the probe-wide checks reading the 3 slider loads. An independent reproduction (repro.py, its own logic over the abx CLI) sets price 200, min 100, max 400 in 3 of 3 fresh loads plus an off-grid load (230/130/370 via ArrowRight, End, PageDown, ArrowLeft): every command exits 0, snapshots and #state agree, every key is one trusted keydown/keyup pair 53-121 ms apart on the right slider, the page logs each change by that keydown, and no key scrolls the page. The same reproduction with main's abx (a47d5775) gives identical outcomes; the branch changes no abx code, adds no CDP method and no tell. Tests commit adds lines only, so no ruling is due. My first reproduction run failed on my own expectation (one scrollY across sliders, while each click wheels to its own thumb); kept as repro-branch-try1-wrong-expectation.txt with a note. Two nits: REPORT.md cites a spike run on a draft fixture, and check 277's scroll counter ignores scrolls within 1 s of a wheel."
+}

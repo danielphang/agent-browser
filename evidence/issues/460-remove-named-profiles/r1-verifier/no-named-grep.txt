@@ -1,0 +1,10 @@
+$ rg -n -i "named profile|profiles\.json|PROFILE_NAME|--profile|any_profile|args\.profile" README.md DESIGN-abx.md TELLS.md skills/ abx/abx/   # HEAD c30e043b
+exit=1
+
+$ same search on main 6ce90c93 (git grep)
+      19
+
+$ rg -n "t_profiles" --glob "!evidence/**" --glob "!docs/**" --glob "!DECISIONS.md" .
+./README.md:164:Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
+./dev-skills/devel-loop-workflow/scripts/burn-down.js:54:  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane
+./dev-skills/devel-loop-workflow/scripts/burn-down.js:55:  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.p

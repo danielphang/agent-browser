@@ -1,0 +1,22 @@
+[excerpt: 20 of 73 lines; full file: issues/312-date-field-no-part/r1-review/tests-untouched.txt in the raw evidence folder, or that name plus .e074ad01c76a (see slim.py); sha256 e074ad01c76acd46b2a165fe7501bc442ca25daec27da2329863e61d441ec9f0]
+$ git log -p --first-parent --no-merges d9a47551..HEAD -- abx/tests stealth-check/t_abx.py
+commit 24d7486d4ad741fbbddff01ada0fdfa1ee34be8b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:00:40 2026 -0800
+
+[… 53 lines cut …]
++    assert str(e.value) == "not clickable (hidden)"
++    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
++
++
+ class SpinbuttonDateFieldCDP(DateFieldCDP):
+     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+$ git diff --stat d9a47551 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_type.py | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+$ git diff -U0 d9a47551 HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]' (removed lines)
+grep-exit=1 (1 = no removed line)
+$ git log --merges origin/main..HEAD
+$ added lines in abx/abx matching send("Method")
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py

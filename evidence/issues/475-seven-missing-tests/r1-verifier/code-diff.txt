@@ -1,0 +1,5 @@
+$ git diff --stat origin/main HEAD -- abx/abx abx/pyproject.toml abx/uv.lock skills stealth-check/www stealth-check/server.py DESIGN-abx.md TELLS.md DECISIONS.md abx/tests/test_allowlist.py   # main 8cd9cdc3 vs branch 8f01ec29
+[exit 0 ; empty above = no abx code, dependency, skill, probe page, probe server, design, tells, decisions or allowlist change]
+
+$ git diff origin/main HEAD -- abx/abx | grep -c "\"[A-Z][A-Za-z]*\.[a-z][A-Za-z]*\""   # CDP method strings in the abx code diff
+0

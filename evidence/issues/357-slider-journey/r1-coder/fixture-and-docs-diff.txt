@@ -1,0 +1,22 @@
+[excerpt: 20 of 112 lines; full file: issues/357-slider-journey/r1-coder/fixture-and-docs-diff.txt in the raw evidence folder, or that name plus .84cb9fdd5352 (see slim.py); sha256 84cb9fdd5352864dd6d170d0cd4967cc1f92751f007b9230fc55d20a61baf538]
+$ git diff b245a8bfc10cde3761cd2f6fd278a56973ddb3e5 HEAD -- stealth-check/www skills
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index e3f83c46..a8ed8e04 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+[… 92 lines cut …]
++    const to = {Home: lo, End: hi}[ev.key] ?? dist[which] + MOVES[ev.key];
++    if (Number.isNaN(to)) return;
++    ev.preventDefault();
++    const value = Math.min(hi, Math.max(lo, to));
++    if (value === dist[which]) return;
++    changed(which, dist[which], value);
++    dist[which] = value;
++    draw();
++  });
++
++draw();
++state();
++</script>
++<script src=probe.js></script>
++</body>

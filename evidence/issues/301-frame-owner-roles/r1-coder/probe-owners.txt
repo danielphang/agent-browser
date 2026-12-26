@@ -1,0 +1,22 @@
+[excerpt: 20 of 125 lines; full file: issues/301-frame-owner-roles/r1-coder/probe-owners.txt in the raw evidence folder, or that name plus .e1ddf55bc78a (see slim.py); sha256 e1ddf55bc78afb52fba3358117898992697979557a7c5be79e44d7fdf4d99657]
+# main 995b2111, no fix; scratch page _edge.html (not committed, source below): an iframe in a closed shadow root is listed through its AX role Iframe, which no page-script walk reaches
+$ abx open http://127.0.0.1:8785/_edge.html
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+[… 105 lines cut …]
+            owners[node["backendNodeId"]] = node["frameId"]
+        i += 1
+    nodes = (await tab.send("Accessibility.getFullAXTree"))["nodes"]
+    for nd in nodes:
+        be = nd.get("backendDOMNodeId")
+        role = nd.get("role", {}).get("value")
+        if be in owners or role in ("Iframe", "IframePresentational", "PluginObject", "EmbeddedObject"):
+            print("AX", role, "ignored", nd.get("ignored"), "backend", be, "owner?", be in owners, "childIds", nd.get("childIds"))
+    targets = (await cdp.send("Target.getTargets"))["targetInfos"]
+    for t in targets:
+        if t["type"] not in ("page",):
+            print("target", t["type"], t["targetId"], t["url"])
+    await cdp.close()
+
+asyncio.run(main())

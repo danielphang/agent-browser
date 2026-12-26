@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>v106 leave guard</title>
-<body><h1>v106 leave guard</h1>
-<p><input id=draft aria-label="Draft" value=""></p>
-<button id=arm onclick="fetch('/log',{method:'POST',body:JSON.stringify({ev:'bu-armed-click'})})">Arm</button>
-<script>
-localStorage.removeItem('bu_beforeunload');localStorage.removeItem('bu_pagehide');
-addEventListener('beforeunload',e=>{localStorage.setItem('bu_beforeunload',String(Date.now()));navigator.sendBeacon('/log',JSON.stringify({ev:'bu-beforeunload'}));e.preventDefault();e.returnValue='';});
-addEventListener('pagehide',()=>{localStorage.setItem('bu_pagehide',String(Date.now()));navigator.sendBeacon('/log',JSON.stringify({ev:'bu-pagehide'}))});
-</script></body>

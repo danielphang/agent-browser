@@ -1,65 +1,10 @@
+[excerpt: 20 of 77 lines; full file: issues/274-required-invalid-states/r1-review/findings-quotes.txt in the raw evidence folder, or that name plus .fded4111655a (see slim.py); sha256 fded4111655a8b297dff5362e094964972f80dab6286b5e16040a0759308f322]
 # Quoted lines for review findings at HEAD 7696b6d6
 
 $ sed -n 587,602p abx/tests/test_snapshot.py
 def test_required_and_invalid_fields_are_marked():
     """#274: a submit Chrome refuses leaves the page where it was; the snapshot says which fields stopped it. Shapes as
-    Chrome gives them on stealth-check/www/required.html: `required` is a boolean, `invalid` a token whose default is
-    "false"; a required checkbox carries only `invalid`. A spelling mark is not a refusal."""
-    name = n(2, "textbox", "Name", 3, parent=1)
-    name["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", True)]
-    agree = n(3, "checkbox", "I agree", 4, parent=1)
-    agree["properties"] = [prop("invalid", "token", "true")]
-    phone = n(4, "textbox", "Phone", 5, parent=1)
-    phone["properties"] = [prop("invalid", "token", "false"), prop("required", "boolean", False)]
-    notes = n(5, "textbox", "Notes", 6, parent=1)
-    notes["properties"] = [prop("invalid", "token", "spelling")]
-    out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2, 3, 4, 5]), name, agree, phone, notes], URL, TITLE)
-    assert lines(out)[1:] == ['- textbox "Name" (required) [e3]', '- checkbox "I agree" (invalid) [e4]',
-                              '- textbox "Phone" [e5]', '- textbox "Notes" [e6]']
-
-
-$ grep -n "Spelling\|Grammar" evidence/issues/274-required-invalid-states/rf1-coder/v1-ax-raw.txt evidence/issues/274-required-invalid-states/rf1-coder/v1-snapshot-branch.txt
-evidence/issues/274-required-invalid-states/rf1-coder/v1-ax-raw.txt:7:textbox    'Spelling'     invalid='true' required=False
-evidence/issues/274-required-invalid-states/rf1-coder/v1-ax-raw.txt:8:textbox    'Grammar'      invalid='true' required=False
-evidence/issues/274-required-invalid-states/rf1-coder/v1-snapshot-branch.txt:9:- heading "Spelling page" [e12]
-evidence/issues/274-required-invalid-states/rf1-coder/v1-snapshot-branch.txt:16:- StaticText "Spelling" [e27]
-evidence/issues/274-required-invalid-states/rf1-coder/v1-snapshot-branch.txt:17:- textbox "Spelling" = "teh" (invalid) [e7]
-evidence/issues/274-required-invalid-states/rf1-coder/v1-snapshot-branch.txt:18:- StaticText "Grammar" [e30]
-evidence/issues/274-required-invalid-states/rf1-coder/v1-snapshot-branch.txt:19:- textbox "Grammar" = "he go" (invalid) [e8]
-
-$ sed -n 108,114p DESIGN-abx.md
-  it (#178). Links always add
-  `-> <url>` (AX `url` property). Between name and ref: ` = "<AX value>"` when non-empty (whitespace collapsed, cut at
-  100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/required/invalid/
-  focused that are set (#105; tristate "mixed" prints as `mixed`; Chrome sends aria-invalid "spelling" and "grammar" as
-  `invalid` "true", so they print `invalid` too; #274: a submit Chrome's form check refuses leaves the url and shows
-  only in `required` and `invalid`).
-  Skip ignored nodes; collapse generic/none wrappers. `--all` keeps every named node.
-
-$ grep -n "awaits\|next verifier rules" evidence/issues/274-required-invalid-states/REPORT.md
-9:  It is a changed line under `abx/tests`, so the next verifier rules it in `DECISIONS.md`.
-37:- The `abx/tests/CONTRACT.md` line changed in fix wave rf1 awaits the next verifier's ruling in `DECISIONS.md`.
-85:| tests-untouched diff since tests commit 4f572f5c at HEAD 4187786c: no merge commits; stealth-check/t_abx.py unchanged; one changed line, abx/tests/CONTRACT.md:50 (4283f3c7, V2: the words `required, invalid,` added to the format_snapshot states list), which awaits the next verifier's ruling in DECISIONS.md | pass | `rf1-coder/tests-diff.txt` |
-
-$ grep -n "^### " evidence/issues/274-required-invalid-states/REPORT.md   (no r2-verifier section)
-41:### r1-coder — coder round 1
-57:### r1-verifier — verifier round 1
-76:### rf1-coder — coder round 2
-
-$ gh pr view 292 --json body -q .body | grep -n "next verifier"
-9: - `abx/tests/CONTRACT.md`: the `format_snapshot` states list gains `required, invalid` (fix wave rf1, V2). This is a changed line under `abx/tests`, so the next verifier rules it in `DECISIONS.md`.
-
-$ sed -n 8,20p evidence/issues/274-required-invalid-states/r2-verifier/repro-branch.txt   (first snapshot, before any click)
-
-$ abx snapshot
-[exit 0]
-ok
-http://127.0.0.1:8811/required.html · required
-- heading "Required page" [e8]
-- StaticText "Name" [e11]
-- textbox "Name" (required) [e3]
-- StaticText "Email" [e14]
-- textbox "Email" = "abc" (required, invalid) [e4]
+[… 57 lines cut …]
 - StaticText "Phone" [e18]
 - textbox "Phone" [e5]
 - checkbox "I agree" (invalid) [e6]

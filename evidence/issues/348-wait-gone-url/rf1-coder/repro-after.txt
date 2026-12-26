@@ -1,0 +1,25 @@
+$ git diff -- stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index e6db90bf..95e5bf40 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -2473,6 +2473,7 @@ def check_spinner():
+           "#348 wait --gone")
+     check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
+                                and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
++                               and r["url"][4]
+                                for r in runs),
+           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
+           f"wait began before the push)", "#348 wait --url")
+$ uv run --project abx python evidence/issues/348-wait-gone-url/rf1-coder/repro_288_gate.py
+PASS wait --gone: on spinner.html, after `click` Search, `wait --gone "Searching…"` starts while the overlay shows and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348) — runs=[('spin0', [0, 0, 0, 0, 0, 0, 0, 0, 0], ['ok', -3000, 40]), ('spin1', [0, 0, 0, 0, 0, 0, 0, 0, 0], ['ok', -3000, 40]), ('spin2', [0, 0, 0, 0, 0, 0, 0, 0, 0], ['ok', -3000, 40])] (line1, wait start and end in ms after removal)  [#348 wait --gone]
+FAIL wait --url: after `click` Sort by price, `wait --url "sort=price"` exits 0 with url= the pushed ?sort=price URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when the page's 2 s timer fires on time), 3 of 3 fresh loads (#348) — runs=[('spin0', ['ok', True, 2040, 40, False]), ('spin1', ['ok', True, 2040, 40, False]), ('spin2', ['ok', True, 2040, 40, False])] (line1, url= line, ms after the click, ms after the push, wait began before the push)  [#348 wait --url]
+PASS wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348) — runs=[('spin0', [[0, None, None, 0], [0, None, None, 0], [0, None, None, 0], [0, None, None, 0]]), ('spin1', [[0, None, None, 0], [0, None, None, 0], [0, None, None, 0], [0, None, None, 0]]), ('spin2', [[0, None, None, 0], [0, None, None, 0], [0, None, None, 0], [0, None, None, 0]])] ([inputs, mousemoves, wheels, keys] before and after wait --gone, then wait --url)  [#348 wait reads only]
+FAIL wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the text or the url the tab has; `wait` with no option, or with two, exits 2 (#348) — exits=[0, 0, 0, 0] gone='ok' url='ok' none='' two=''  [#348 wait timeouts and usage]
+late: check 288 FAIL — runs=[('spin0', ['ok', True, 2040, 40, False]), ('spin1', ['ok', True, 2040, 40, False]), ('spin2', ['ok', True, 2040, 40, False])] (line1, url= line, ms after the click, ms after the push, wait began before the push)
+PASS wait --gone: on spinner.html, after `click` Search, `wait --gone "Searching…"` starts while the overlay shows and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348) — runs=[('spin0', [0, 0, 0, 0, 0, 0, 0, 0, 0], ['ok', -3000, 40]), ('spin1', [0, 0, 0, 0, 0, 0, 0, 0, 0], ['ok', -3000, 40]), ('spin2', [0, 0, 0, 0, 0, 0, 0, 0, 0], ['ok', -3000, 40])] (line1, wait start and end in ms after removal)  [#348 wait --gone]
+PASS wait --url: after `click` Sort by price, `wait --url "sort=price"` exits 0 with url= the pushed ?sort=price URL, no earlier than the page's logged pushState and at most 0.5 s after it (2.5 s after its logged click when the page's 2 s timer fires on time), 3 of 3 fresh loads (#348) — runs=[('spin0', ['ok', True, 2040, 40, True]), ('spin1', ['ok', True, 2040, 40, True]), ('spin2', ['ok', True, 2040, 40, True])] (line1, url= line, ms after the click, ms after the push, wait began before the push)  [#348 wait --url]
+PASS wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348) — runs=[('spin0', [[0, None, None, 0], [0, None, None, 0], [0, None, None, 0], [0, None, None, 0]]), ('spin1', [[0, None, None, 0], [0, None, None, 0], [0, None, None, 0], [0, None, None, 0]]), ('spin2', [[0, None, None, 0], [0, None, None, 0], [0, None, None, 0], [0, None, None, 0]])] ([inputs, mousemoves, wheels, keys] before and after wait --gone, then wait --url)  [#348 wait reads only]
+FAIL wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the text or the url the tab has; `wait` with no option, or with two, exits 2 (#348) — exits=[0, 0, 0, 0] gone='ok' url='ok' none='' two=''  [#348 wait timeouts and usage]
+early: check 288 PASS — runs=[('spin0', ['ok', True, 2040, 40, True]), ('spin1', ['ok', True, 2040, 40, True]), ('spin2', ['ok', True, 2040, 40, True])] (line1, url= line, ms after the click, ms after the push, wait began before the push)
+[exit 0]

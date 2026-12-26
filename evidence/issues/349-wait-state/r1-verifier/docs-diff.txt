@@ -1,0 +1,22 @@
+[excerpt: 20 of 94 lines; full file: issues/349-wait-state/r1-verifier/docs-diff.txt in the raw evidence folder, or that name plus .c206666484b7 (see slim.py); sha256 c206666484b747179d417276f60156216cc6511a688c4cebf8e0c3fa2ae824c2]
+$ git diff 9d4d943a..HEAD -- skills/browser/SKILL.md DESIGN-abx.md README.md
+diff --git a/DESIGN-abx.md b/DESIGN-abx.md
+index 0e0e9609..29135923 100644
+--- a/DESIGN-abx.md
++++ b/DESIGN-abx.md
+[… 74 lines cut …]
++  hides it. `wait` takes exactly one of `--text`, `--gone`, `--url`, `--state` and `--value`; `--state` and
++  `--value` need `--ref`.
+ 
+ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+ 
+@@ -296,7 +308,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
+   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a
+   disabled button or field takes no click until the page enables it, often once the form is complete: look for an
+-  empty `(required)` or an `(invalid)` field rather than retrying);
++  empty `(required)` or an `(invalid)` field rather than retrying; `abx wait --ref eN --state enabled` waits for the
++  page to enable it);
+   `(transformed iframe)` for content in a scaled or rotated iframe — click it by point from a screenshot instead;
+   `(scrolled out of its container)` when a box around it that clips and does not scroll shows none of it (a
+   carousel that moves only by its arrows, a collapsed panel): use that box's own arrows or open the panel, then

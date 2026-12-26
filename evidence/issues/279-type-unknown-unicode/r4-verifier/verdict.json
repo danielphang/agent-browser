@@ -1,0 +1,37 @@
+{
+  "stage": "06-verify",
+  "round": 4,
+  "role": "verifier (burn-down loop 6, narrowed: GK5-1 merge fix, test-change ruling, regression run)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 (body and comments)",
+    "evidence/issues/279-type-unknown-unicode/gk-loop5/verdict.json, c2-coder/verdict.json, c2-coder/press-cn.txt, c2-coder/tests-untouched.txt, c2-coder/head-diff.txt, r1-verifier/main-vs-branch.txt, REPORT.md",
+    "DECISIONS.md #279 sections; git diff origin/main HEAD (abx/abx, DESIGN-abx.md, skills, tests)",
+    "stealth-check/t_abx.py: check(), fail_unreported(), ALL_CHECKS, the #279 check; abx/tests/test_it_check_ids.py, abx/tests/test_it_check_sites.py",
+    "skills/browser/SKILL.md type and press text"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD e4a54f31 (origin/main c47404ed merged at 6fc603a9), macOS, CPython 3.13.13: 1200 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at HEAD e4a54f31, lane ports CDP 9343 / web 8781 (screen locked, load 6.28): 303 PASS, 0 FAIL, 20 not exercised (every one says 'screen locked'), exit 0, 2566 s; no 'not reported' line", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "issue proof, end to end on local pages: t_abx.py reports the #279 check once, PASS, under its own name (value 'so tired \\U0001fae9 \\u20c1', keydowns ('\\U0001fae9','',0) and ('\\u20c1','',0), all input events trusted insertText); an ad hoc throwaway Chrome (CDP 9344, probe server 8791) on the branch: `abx type e4 'so tired \\U0001fae9 \\u20c1'` exits 0 with ok and the Name field holds that text", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "tests-untouched: branch commits since tests commit 0ab79a67 plus the remerge-diff of 6fc603a9. Changed test lines: the #279 check() call passes its name as text (fc72c226) and the merge moves its ALL_CHECKS entry to the end; both ruled accepted in DECISIONS.md this round (same name, condition identical by ast.dump, check-call-ruling.txt). 5c27cbca's line was ruled in loop 4. test_it_check_sites.py adds lines only", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "main-vs-branch regression run: full t_abx.py on main c47404ed (302 PASS, 0 FAIL, 20 not exercised, exit 0, 2558 s) vs the branch (303 PASS, 0 FAIL, exit 0, 2566 s), same ports and lane: no check passes on main and not on the branch, no status differs, the only extra name is #279's PASS. Same issue reproduction on main: `abx type` exits 2 'cannot type: '\\U0001fae9' is not a single printable character' and types nothing (repro-main.txt)", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore, tabs-journey frontmost) and the prerender check", "result": "not-exercised", "evidence": "screen locked: screen-state.txt and screen-state-main.txt show com.apple.loginwindow; both runs mark the same 20 lines 'screen locked (frontmost=loginwindow)'. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "V4-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_it_check_sites.py:11",
+      "claim": "The new test's index count repeats test_it_check_ids.py's: every tree test_it_check_ids fails, the new test fails too. When the by-name PR (#480) lands, its test_it_check_ids counts names passed as text, and one of the two files can go.",
+      "evidence": "new-test-red-on-naive-merge.txt (naive tree: test_it_check_ids passes, test_it_check_sites fails with the #279 name counted twice; real tree: both pass)",
+      "reproduced": true,
+      "fix": "When #480 merges, delete test_it_check_sites.py if its test_it_check_ids covers names passed as text."
+    }
+  ],
+  "summary": "GK5-1 (the ALL_CHECKS[186] collision with main's #280 check) is fixed at HEAD e4a54f31. ALL_CHECKS is main's 305 names in main's order plus the #279 name at index 305, and the 273 index reads match main's (allchecks-main-vs-head.txt). The #279 check() call passes that exact name as text, with the same condition, detail and design arguments as before (check-call-ruling.txt). The new unit test fails a rebuilt naive merge (the #279 name at index 186) while main's test_it_check_ids passes it, and both pass the real tree (new-test-red-on-naive-merge.txt). I ruled the two changed test lines accepted in DECISIONS.md. Unit: 1200 passed. Integration at HEAD: 303 PASS, 0 FAIL, exit 0, and the #279 check passes under its own name. Main c47404ed on the same lane and ports: 302 PASS, 0 FAIL; the only difference is the added #279 PASS, and the branch took 8 s longer (main-vs-branch.txt). Done-when holds: on the branch `abx type` puts 'so tired \\U0001fae9 \\u20c1' in the local page's Name field with code '' and keyCode 0 keydowns, and main exits 2 on the same command (repro-branch.txt, repro-main.txt). The merge also brings `abx press <one character>`: `abx press \\U0001fae9` now types it on the branch and exits 2 'unknown key' on main, as c2-coder/press-cn.txt said. Problems main already has: the drawer check reports its name twice per run on main and branch alike (#481). Focus and prerender checks are not exercised because the screen was locked. No new CDP method; the product diff is still the one human.py predicate line."
+}

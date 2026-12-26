@@ -1,0 +1,69 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 362 (body, no comments); gh pr view 405 (body 35 lines, ready, head 424cd197)",
+    "git diff origin/main...HEAD outside evidence/: DECISIONS.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/wizard.html, stealth-check/www/wizard-done.html; abx/ diff (empty)",
+    "skills/browser/SKILL.md lines 85-112 and the Rules, Autonomy section (370-371)",
+    "evidence/issues/362-wizard-journey: REPORT.md, r2-verifier/verdict.json, gate.txt, head.txt, integration.txt (lines 1-5, 194-197, 229, 235, summary), r2-verifier/recipe.py, r1-coder/run_check.py, r1-coder/it/transcript.txt (press Tab timing), r1-verifier/verdict.json"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 424cd197: 1011 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; the tests commit d3addc73 adds 75 lines to t_abx.py and removes none; abx/ has no diff against origin/main",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof read from the last verifier's run at 62fcbe4b (HEAD 424cd197 adds only evidence): checks 254-257 PASS (lines 194-197); B5 and A11 read /wizard.html x3 and /wizard-done.html (lines 229, 235)",
+      "result": "pass",
+      "evidence": "../r2-verifier/integration.txt"
+    },
+    {
+      "name": "integration run at this head",
+      "result": "not-exercised",
+      "evidence": "reviewer round; HEAD 424cd197 changes only evidence/ since 62fcbe4b, where r2-verifier ran it (../r2-verifier/integration.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "stealth-check/www/wizard.html:13, :22, :39-40",
+      "claim": "Submit application does nothing unless the journey chose United States and Other. The State select and the `Tell us where` box stay `required` while their rows are `hidden`, and hidden controls still take part in form validation, so on any other path the empty hidden field blocks the submit and Chrome cannot focus it to show why. The issue's fixture says Submit sends a GET to wizard-done.html so the request log records any submit; on these paths it records none, and a later check that drives Canada or `A friend` and expects a submit would fail for a fixture bug. The same rows also send a stale value: choose United States and California, then Canada, and the GET still carries state=California while the review step leaves State out.",
+      "evidence": "canada-branch.txt: Canada, `A friend`, I agree, Next, Next reaches the review page; `abx click` on Submit application exits 0, the page text after it is still the review step, and the /wizard* request log holds only /wizard.html?tag=rcanada",
+      "reproduced": true,
+      "fix": "Set `disabled` together with `hidden` on the two revealed controls (e.g. `form.state.disabled = $('state-row').hidden = ...`, same for `form.other`, and `disabled` in the markup). Disabled controls are skipped by validation and left out of the GET, and checkValidity() returns true for them, so the `.filter(el => !el.closest('[hidden]'))` at line 58 can go."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "stealth-check/t_abx.py:1971, 1975",
+      "claim": "Check 255 compares the snapshot before any country with the one after United States. A page that shows State after any country choice still passes it, so the check does not show that State depends on United States. The issue's Done-when wording (appears only after United States is chosen) is met as written.",
+      "evidence": "t_abx.py:1971 builds `state` from (s1, s2) only; ../r1-coder/mutation.txt's State mutant shows State before any country, not after another country",
+      "reproduced": false,
+      "fix": "In a later check, select Canada first and assert State is absent, then United States."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:105",
+      "claim": "`The message is listed as text on the line under the field, which may be marked (invalid).` states as a rule where every site puts its error, from one local page. `which` can attach to the line or to the field. The issue itself allows the field's description or a text line near it.",
+      "evidence": "../r2-verifier/integration.txt line 197 shows this layout for wizard.html only",
+      "reproduced": false,
+      "fix": "e.g. `Look for the message as text near the field; the field line may also be marked (invalid).`"
+    }
+  ],
+  "summary": "The diff meets the issue's Done-when: checks 254-257 and the probe-wide checks pass in the last verifier's run, tests are untouched since d3addc73, no abx code or CDP method changes, and SKILL.md and DECISIONS.md cover the new pattern and the two decisions. One should-fix in the fixture: Submit application is dead on every path except United States plus Other, because the hidden revealed fields stay required (reproduced on Canada plus A friend); disabling them with hidden fixes it and lets the Next filter go. Two nits: check 255 has no other-country case, and one SKILL.md sentence states one page's layout as a rule."
+}

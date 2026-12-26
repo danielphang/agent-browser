@@ -1,0 +1,82 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 349 (no comments); gh pr view 446 (body, commits, files)",
+    "git diff 9d4d943a..a2dba5b1 (merge-base = origin/main) of abx/abx/cli.py, abx/abx/page.py, abx/tests/test_wait_state.py, stealth-check/t_abx.py, stealth-check/www/waitstate.html, skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/cli.py check_ref, frame_tab, ref_tab, on_ref, act, Run error mapping; abx/abx/page.py _props, _extra, _rendered, format_snapshot walk, Tab.send, Tab.ax_tree; abx/abx/cdp.py CDPError, send; abx/tests/test_allowlist.py ALLOW",
+    "evidence/issues/349-wait-state/REPORT.md, r2-verifier/verdict.json, r2-verifier/integration.txt (checks 299-302), r2-verifier/tests-diff.txt, r2-verifier/pacing/pacing.txt, r1-verifier/verdict.json, r1-verifier/edges/branch-summary.txt, rf1-coder/stale-now/output.txt, rf1-coder/bench/summary.txt",
+    "abx/tests/test_snapshot.py test_only_the_editing_host_is_a_textbox (Chrome's contenteditable AX shape, #286)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD a2dba5b1: 1169 passed (includes test_allowlist.py: no CDP method off the allowlist)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched: since the tests commit bc9226a3 the branch's own commits add 19 test lines and remove 0; no merge commits; no code change since b124ca05, the head the r2 verifier and rf1 integration ran",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof read in the r2 verifier's integration run at the same code (b124ca05): checks 299-302 PASS (waits start 1.6 to 2.9 s before the logged change and end 37 to 365 ms after it, 3 of 3 loads; timeouts name the state; stale ref after reload for wait and click; no input counted)",
+      "result": "pass",
+      "evidence": "../r2-verifier/integration.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:434 (node_line)",
+      "claim": "node_line's docstring says it is the element's `snapshot` line without indent and ref, and SKILL.md/DESIGN say the timeout names the element as snapshot does, but snapshot rewrites an editing host's role to `textbox` (_editing_host, #286) and node_line does not. A `wait --ref <contenteditable> --value X` that times out prints `now: paragraph \"\" = \"SFO\"` for an element the agent's snapshot listed as `textbox \"\" = \"SFO\"`. The state and value are right; only the role differs.",
+      "evidence": "node_line_editable.txt (Chrome 158's <p contenteditable> AX shape from test_snapshot.py: snapshot line `- textbox \"\" = \"SFO\" [e4]`, timeout line `paragraph \"\" = \"SFO\"`)",
+      "reproduced": true,
+      "fix": "Either drop the claim from node_line's docstring (the role is the AX role), or pass the role snapshot would print; the rewrite needs the enclosing control (`inside`), so the docstring change is the cheap one."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:719",
+      "claim": "When one AX read takes 1/20 of the timeout or more (0.75 s for the default 15 s; a 16 000-element page reads in about 0.9 s), the rf1 rule reads only at the start and at the timeout, so the wait cannot end early: a Continue enabled 2 s in returns ok at 15.96 s. This is the cost DECISIONS '#349 rf1' (b) records and the PR's Tradeoffs names ('19 x near the timeout'); under the B14 bound one read past the first fits, and at the timeout is where it catches V1, so I do not ask to change the rule here. SKILL.md does not tell the agent that a big page's wait may only end at its timeout.",
+      "evidence": "big_page_latency.txt (unit tests' fake Chrome, 0.9 s reads, default timeout: reads start at 0.0 and 15.06 s, returned_after=15.96s for a change at 2.0 s); rf1-coder/stale-now/output.txt (real Chrome, 16 000 elements, 8 s wait: ok 3.8 to 4.0 s after the change)",
+      "reproduced": true,
+      "fix": "Out of scope for this PR: a follow-up issue to measure a per-node read (Accessibility.getPartialAXTree, a new CDP method needing a stealth decision) against B14, which could let the wait poll often on a big page. Proposed in new_issues."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:445",
+      "claim": "`Both make only the calls --text and url= already make` now follows a sentence that lists five options, so `Both` (meant: --gone and --url) reads as dangling; the --ref paragraph after it lists its own calls.",
+      "evidence": "DESIGN-abx.md:442-445",
+      "fix": "`--gone` and `--url` make only the calls `--text` and `url=` already make: no new CDP method."
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "tests",
+      "location": "abx/tests/test_wait_state.py:239",
+      "claim": "The docstring says the wait 'reads the tree about every 2 s'; at this head a 3 s wait with 0.2 s reads reads at 0 and at the timeout only (r2-verifier/pacing/pacing.txt rf1 rows). The assertion is right; the description is stale. Changing it is a changed test line, so it needs a verifier ruling; leave it unless another test change is made in a later wave.",
+      "evidence": "../r2-verifier/pacing/pacing.txt (rf1 R=0.1 timeout=3 rows: reads at 0.0, 1.31, 3.22 for 0.1 s reads; with 0.2 s reads start + 20 x 0.2 > 3, so the next read is the timeout)",
+      "fix": "'Each read takes 0.2 s, so the wait reads the tree at its start and at its 3 s timeout.'"
+    },
+    {
+      "id": "R5",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #446 body",
+      "claim": "The PR body is 41 lines with the attribution footer; the bar is at most 40.",
+      "evidence": "gh pr view 446 --json body -q .body | wc -l -> 41",
+      "fix": "Join two Verification bullets, or drop the Scope sentence that repeats the What changed file list."
+    }
+  ],
+  "summary": "The diff does what #349 asks: `wait --ref REF --state STATE|--value TEXT` reads the ref's AX node as snapshot does, refuses a stale ref before the wait and on each poll, and names the node's state on a timeout. The state table (page.WAIT_STATES, in_state) is small and table-driven; collapsed/unchecked need the property, so a plain button never counts. No new CDP method (allowlist test passes); the only stealth cost is the existing B14 AX-read stall, bounded and recorded in TELLS. Docs (SKILL.md, README, DESIGN, TELLS, DECISIONS) match the code. Tests drive cmd_wait through a fake Chrome that refuses any other call and assert exit codes, output lines, timing and the AX reads Chrome receives: behaviour, not internals. The Done-when holds in raw files (checks 299-302 in r2-verifier/integration.txt). Unit 1169 passed at HEAD; tests only added since the tests commit. Five nits, no blocking or should-fix: the timeout line's role differs from snapshot's for a contenteditable (R1), a big page's wait ends only at its timeout (R2, recorded tradeoff; follow-up proposed), a dangling 'Both' in DESIGN (R3), a stale test docstring (R4), and a 41-line PR body (R5)."
+}

@@ -1,0 +1,59 @@
+[excerpt: 41 of 143 lines; full file: issues/456-only-sigterm-ports/r1-coder/stray-runs.txt in the raw evidence folder, or that name plus .c170075b5a6c (see slim.py); sha256 c170075b5a6ccb6a693feb69a0e9bafefda75c98095d1a46da7949083ec1eb61]
+# NOT the port-taken proof. My loop ran in zsh, which did not split "127.0.0.1 8780" into host and port, so no listener started and each iteration began a full lane A run of the branch harness. The first run was stopped with kill -TERM on its python pid (see the first 'run dir:' line); the second by TaskStop on the background task (taskstop.txt). Both reached main's cleanup.
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import socket,sys,time; fam=socket.AF_INET6 if ':' in sys.argv[1] else socket.AF_INET; s=socket.create_server((sys.argv[1], int(sys.argv[2])), family=fam); time.sleep(60)
+                                                                                                                                ~~~^^^^^^^^^^^^^
+[… 3 lines cut …]
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+[… 1 lines cut …]
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=49779  [Chrome lifecycle: re-activate recorded app]
+[… 4 lines cut …]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 53, 'movesEv': 53, 'buttons': 1, 'button': 0, 'tr': True, 'x': 110, 'y': 179, 'dx': 0.065, 'dy': -0.225, 't': 3007, 'wall': 1798271030306, 'hold': 111, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+[… 7 lines cut …]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+[… 6 lines cut …]
+PASS StaticText: clicking a label's text clicks it (checkbox toggled) — exit=0 line1='ok' clicks=[{'el': 'agreelbl', 'moves': 112, 'movesEv': 112, 'buttons': 1, 'button': 0, 'tr': True, 'x': 94, 'y': 351, 'dx': 0.091, 'dy': 0.209, 't': 26833, 'wall': 1798271054132, 'hold': 135, 'upButtons': 0, 'clicked': 'agree', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] agree='checked'  [Issue #66]
+[… 2 lines cut …]
+PASS StaticText: clicking text directly under a shadow root clicks it — exit=0 line1='ok' clicks=[{'el': 'shadowtext', 'moves': 67, 'movesEv': 67, 'buttons': 1, 'button': 0, 'tr': True, 'x': 66, 'y': 371, 'dx': -0.457, 'dy': 0.291, 't': 33352, 'wall': 1798271060652, 'hold': 56, 'upButtons': 0, 'clicked': 'shadowtext', 'vis': 'visible', 'focus': True, 'page': '/index.html'}]  [Issue #66 (verify r1 V1-1)]
+[… 5 lines cut …]
+PASS type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e72 exit=1 line1='error: nothing typed (focus is on body)' clicks=[{'el': 'spanbtn', 'moves': 38, 'movesEv': 38, 'buttons': 1, 'button': 0, 'tr': True, 'x': 367, 'y': 394, 'dx': 0.057, 'dy': -0.007, 't': 41616, 'wall': 1798271068915, 'hold': 136, 'upButtons': 0, 'clicked': 'spanbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e73 exit=1 line1='error: nothing typed (focus is on button)' clicks=[{'el': 'divbtn', 'moves': 38, 'movesEv': 38, 'buttons': 1, 'button': 0, 'tr': True, 'x': 436, 'y': 399, 'dx': -0.134, 'dy': 0.264, 't': 44346, 'wall': 1798271071645, 'hold': 55, 'upButtons': 0, 'clicked': 'divbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1) — exit=0 line1='ok' latefield='late' keys=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield'), ('d', 't', 'latefield'), ('u', 't', 'latefield'), ('d', 'e', 'latefield'), ('u', 'e', 'latefield')]  [Issue #164 V1]
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+[… 1 lines cut …]
+PASS scroll container: inner button clicked via wheel — exit=0 line1='ok' clicks=[{'el': 'innerbtn', 'moves': 72, 'movesEv': 72, 'buttons': 1, 'button': 0, 'tr': True, 'x': 106, 'y': 518, 'dx': 0.292, 'dy': -0.238, 't': 58401, 'wall': 1798271085701, 'hold': 136, 'upButtons': 0, 'clicked': 'innerbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] sdivTop=3852.5 wheels=53 scrollNoWheel=0  [Integration: target inside a scrollable div; C7/C11]
+[… 5 lines cut …]
+PASS new tab: act on adopted tab — snapshot header='http://127.0.0.1:8771/page2.html?tag=p2 · Page two' click exit=0 probe={'el': 'p2btn', 'moves': 26, 'movesEv': 26, 'buttons': 1, 'button': 0, 'tr': True, 'x': 62, 'y': 212, 'dx': -0.257, 'dy': 0.146, 't': 3263, 'wall': 1798271113705, 'hold': 141, 'upButtons': 0, 'clicked': 'p2btn', 'vis': 'visible', 'focus': True, 'page': '/page2.html'}  [new tab adoption; B5]
+[… 9 lines cut …]
+PASS back: click in the opener after the close lands visible and focused (#106) — snapshot header='http://127.0.0.1:8771/index.html?tag=it · probe' click exit=0 probe={'el': 'btn', 'moves': 34, 'movesEv': 34, 'buttons': 1, 'button': 0, 'tr': True, 'x': 114, 'y': 179, 'dx': 0.095, 'dy': -0.225, 't': 95431, 'wall': 1798271122731, 'hold': 140, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [#106; B5]
+[… 9 lines cut …]
+PASS snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password masked (#105) — open exit=0 snapshot exit=0 missing=[] password leaked=False  [abx snapshot: values and states; #105]
+PASS snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105) — type exit=0 click exit=0 snapshot exit=0 missing=[] lines=['- StaticText "Empty box" [e218]', '- textbox "Empty box" = "hello" [e192]', '- checkbox "Early bird" (checked, focused) [e205]']  [abx snapshot: verify step after type/click; #105]
+[… 18 lines cut …]
+PASS hover: click on CSS menu item lands — click exit=0 line1='ok' probe={'el': 'css-laptops', 'moves': 58, 'movesEv': 58, 'buttons': 1, 'button': 0, 'tr': True, 'x': 158, 'y': 222, 'dx': 0.283, 'dy': -0.046, 't': 3547, 'wall': 1798271217799, 'hold': 93, 'upButtons': 0, 'clicked': 'css-laptops', 'vis': 'visible', 'focus': True, 'page': '/hover.html'}  [#7 proof: click on a hover-menu item]
+PASS hover: JS mouseenter menu listed after hover and item click lands — hover exit=0 click exit=0 line1='ok' probe=[{'el': 'js-signout', 'moves': 59, 'movesEv': 59, 'buttons': 1, 'button': 0, 'tr': True, 'x': 355, 'y': 260, 'dx': 0.044, 'dy': -0.119, 't': 7524, 'wall': 1798271221777, 'hold': 67, 'upButtons': 0, 'clicked': 'js-signout', 'vis': 'visible', 'focus': True, 'page': '/hover.html'}] chosen=True  [#7 proof: JS menu]
+[… 7 lines cut …]
+PASS cover: link clickable once the modal is closed (#2) — exit=0 line1='ok' clicks=[{'el': 'booklink', 'moves': 38, 'movesEv': 38, 'buttons': 1, 'button': 0, 'tr': True, 'x': 122, 'y': 174, 'dx': 0.168, 'dy': 0.159, 't': 6433, 'wall': 1798271247252, 'hold': 136, 'upButtons': 0, 'clicked': 'booklink', 'vis': 'visible', 'focus': True, 'page': '/modal.html'}] out_tail='ok\nurl=http://127.0.0.1:8771/modal.html?tag=cover#booked title=modal'  [issue #2: original click works after closing]
+[… 2 lines cut …]
+PASS cover: link clickable once the aria-modal dialog is closed (#2) — exit=0 line1='ok' clicks=[{'el': 'salelink', 'moves': 54, 'movesEv': 54, 'buttons': 1, 'button': 0, 'tr': True, 'x': 54, 'y': 171, 'dx': -0.153, 'dy': 0.05, 't': 6695, 'wall': 1798271255918, 'hold': 77, 'upButtons': 0, 'clicked': 'salelink', 'vis': 'visible', 'focus': True, 'page': '/ariamodal.html'}] out_tail='ok\nurl=http://127.0.0.1:8771/ariamodal.html?tag=cover#sale title=ariamodal'  [issue #2: original click works after closing]
+[… 8 lines cut …]
+PASS snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178) — click exit=0 line1='ok' snapshot exit=0 lines=['- DisclosureTriangle "More filters" (expanded, focused) [e497]', '- checkbox "Walking only" [e472]']  [abx snapshot: verify a <details> opened; #178]
+[… 10 lines cut …]
+(eval):kill:1: kill 49751 failed: no such process
+[… 5 lines cut …]
+ValueError: invalid literal for int() with base 10: ''
+# a listener holds [::1 8774]: (pid 56453); lane A run, no --only
+$ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratch>/abx-it-456-taken uv run --project abx python stealth-check/t_abx.py   (at 2bf56117, 23:49:01)
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=56493  [Chrome lifecycle: re-activate recorded app]
+INFO launch: flicker (test Chrome frontmost during launch) — 0 samples, 0.00s span  [DECISIONS launch flicker]
+PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9335', '--user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-456-taken/run-20261225-234901/profile']  [Chrome lifecycle: exact flags (A1, A6)]
+PASS snapshot: header + refs + link urls — exit=0 header='http://127.0.0.1:8771/index.html?tag=it · probe' missing=[] p2url='http://127.0.0.1:8771/page2.html?tag=p2'  [abx snapshot]
+PASS snapshot: display:none honeypot not listed — display:none link absent  [snapshot; D9]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 36, 'movesEv': 36, 'buttons': 1, 'button': 0, 'tr': True, 'x': 95, 'y': 176, 'dx': -0.05, 'dy': -0.299, 't': 2918, 'wall': 1798271348381, 'hold': 74, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+PASS click: mousedown buttons==1, mouseup buttons==0, hold>=30ms — buttons=1 up=0 hold=74ms  [abx click; C4]
+PASS click: act output ends with url=/title= — last line='url=http://127.0.0.1:8771/index.html?tag=it title=probe'  [Commands: act ends with url=… title=…]
+INFO click: offset from centre (C3) — dx=-0.05 dy=-0.299  [C3]
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-456-taken/run-20261225-234901

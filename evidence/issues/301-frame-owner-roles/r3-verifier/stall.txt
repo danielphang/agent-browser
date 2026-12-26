@@ -1,0 +1,22 @@
+[excerpt: 20 of 75 lines; full file: issues/301-frame-owner-roles/r3-verifier/stall.txt in the raw evidence folder, or that name plus .d023bed5f35a (see slim.py); sha256 d023bed5f35a0590ecb02d564f5b6b60381469028b864dd220437fa795c8fdc0]
+# r3 verifier: V1's reproduction, main 995b2111 vs the branch ef76a62d (abx/abx byte-identical to 08f47c56): the page's longest heartbeat gap (10 ms timer, read and reset between runs) during one `abx text`, 5 interleaved rounds per page; headless Chrome 159.0.8154.112 on 9343, server.py on 8792; no integration run in parallel. Decision rule written before the run: a branch gap above 100 ms where main stays near its 11-15 ms floor reopens V1 (the pre-fix branch measured 607-638 ms, rf1-coder/stall-before.txt).
+# loadavg at start: { 4.43 3.96 4.20 }
+$ ROUNDS=5 uv run --project abx python r3-verifier/scripts/stall.py <scratch> <worktree> _imgobject.html _uimgobject.html _imgembed2.html _uimgembed.html _svgbig.html _usvg.html _imgnone.html
+_imgobject.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgobject.html round=1 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+[… 55 lines cut …]
+_usvg.html round=4 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_usvg.html round=5 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_usvg.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=11
+_imgnone.html round=1 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_imgnone.html round=1 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=2 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=13
+_imgnone.html round=3 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=4 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=5 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+exit=0
+# loadavg at end: { 3.38 3.68 4.05 }

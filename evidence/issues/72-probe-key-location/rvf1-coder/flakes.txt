@@ -1,0 +1,51 @@
+# FAIL lines in this round's t_abx.py runs (lane A2, screen locked; load average in loadavg*.txt)
+## integration.txt: SUMMARY: 217 PASS, 1 FAIL, 6 not exercised, 689 INFO; exit 1  load: { 3.14 3.86 4.17 }
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' 
+## main-integration.txt: SUMMARY: 217 PASS, 0 FAIL, 6 not exercised, 688 INFO; exit 0  load: { 4.91 5.17 4.65 }
+## repeat1.txt: SUMMARY: 216 PASS, 2 FAIL, 6 not exercised, 689 INFO; exit 1  load: { 5.57 3.99 3.85 }
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' 
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (5
+## repeat2.txt: SUMMARY: 216 PASS, 2 FAIL, 6 not exercised, 689 INFO; exit 1  load: { 3.79 3.62 3.87 }
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latef
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (5
+## repeat3.txt: SUMMARY: 218 PASS, 0 FAIL, 6 not exercised, 689 INFO; exit 0  load: { 5.85 6.84 5.54 }
+
+# #164 V1 / RV1 key-window gap (#209): FAIL iff the previous type's last keyup is < 300 ms before t0
+$ python3 -I rvf1-coder/rv1_gap.py <run folders>
+V1  PASS gap= 373.0 ms  previous type returned  294.0 ms after its last keyup (latefield), next command  79.0 ms later  rvf1-coder/integration-run
+RV1 FAIL gap= 299.0 ms  previous type returned  213.0 ms after its last keyup (latefield2), next command  86.0 ms later  rvf1-coder/integration-run
+V1  PASS gap= 410.0 ms  previous type returned  342.0 ms after its last keyup (latefield), next command  68.0 ms later  rvf1-coder/main-integration-run
+RV1 PASS gap= 404.0 ms  previous type returned  326.0 ms after its last keyup (latefield2), next command  78.0 ms later  rvf1-coder/main-integration-run
+V1  PASS gap= 455.0 ms  previous type returned  378.0 ms after its last keyup (latefield), next command  77.0 ms later  rvf1-coder/repeat1-run
+RV1 FAIL gap= 267.0 ms  previous type returned  189.0 ms after its last keyup (latefield2), next command  78.0 ms later  rvf1-coder/repeat1-run
+V1  FAIL gap= 296.0 ms  previous type returned  216.0 ms after its last keyup (latefield), next command  80.0 ms later  rvf1-coder/repeat2-run
+RV1 PASS gap= 411.0 ms  previous type returned  336.0 ms after its last keyup (latefield2), next command  75.0 ms later  rvf1-coder/repeat2-run
+V1  PASS gap=1083.0 ms  previous type returned 1002.0 ms after its last keyup (latefield), next command  81.0 ms later  rvf1-coder/repeat3-run
+RV1 PASS gap= 564.0 ms  previous type returned  474.0 ms after its last keyup (latefield2), next command  90.0 ms later  rvf1-coder/repeat3-run
+V1  PASS gap= 980.0 ms  previous type returned  900.0 ms after its last keyup (latefield), next command  80.0 ms later  loop5-r1-verifier/integration-run
+RV1 PASS gap= 313.0 ms  previous type returned  218.0 ms after its last keyup (latefield2), next command  95.0 ms later  loop5-r1-verifier/integration-run
+V1  PASS gap= 353.0 ms  previous type returned  285.0 ms after its last keyup (latefield), next command  68.0 ms later  loop5-r1-verifier/mutation-run-run
+RV1 PASS gap= 381.0 ms  previous type returned  291.0 ms after its last keyup (latefield2), next command  90.0 ms later  loop5-r1-verifier/mutation-run-run
+V1  PASS gap= 309.0 ms  previous type returned  222.0 ms after its last keyup (latefield), next command  87.0 ms later  r2-verifier/integration-run
+RV1 PASS gap= 469.0 ms  previous type returned  374.0 ms after its last keyup (latefield2), next command  95.0 ms later  r2-verifier/integration-run
+V1  PASS gap= 335.0 ms  previous type returned  249.0 ms after its last keyup (latefield), next command  86.0 ms later  r2-verifier/mutation-run
+RV1 FAIL gap= 242.0 ms  previous type returned  150.0 ms after its last keyup (latefield2), next command  92.0 ms later  r2-verifier/mutation-run
+V1  PASS gap= 386.0 ms  previous type returned  308.0 ms after its last keyup (latefield), next command  78.0 ms later  rf1-coder/integration-run
+RV1 PASS gap= 420.0 ms  previous type returned  336.0 ms after its last keyup (latefield2), next command  84.0 ms later  rf1-coder/integration-run
+exit 0
+
+# The same gap on main's code: #345's runs (abx code as squash-merged into main 3ca93db0; lane A, evidence on main)
+$ cd evidence/issues && python3 -I 72-probe-key-location/rvf1-coder/rv1_gap.py 345-type-settle/r1-coder/it{,-2,-3,-4} 345-type-settle/r1-verifier/it
+V1  FAIL gap= 292.0 ms  previous type returned  220.0 ms after its last keyup (latefield), next command  72.0 ms later  345-type-settle/r1-coder/it
+RV1 PASS gap= 362.0 ms  previous type returned  284.0 ms after its last keyup (latefield2), next command  78.0 ms later  345-type-settle/r1-coder/it
+V1  PASS gap= 402.0 ms  previous type returned  335.0 ms after its last keyup (latefield), next command  67.0 ms later  345-type-settle/r1-coder/it-2
+RV1 PASS gap= 562.0 ms  previous type returned  487.0 ms after its last keyup (latefield2), next command  75.0 ms later  345-type-settle/r1-coder/it-2
+V1  PASS gap= 868.0 ms  previous type returned  799.0 ms after its last keyup (latefield), next command  69.0 ms later  345-type-settle/r1-coder/it-3
+RV1 PASS gap= 347.0 ms  previous type returned  271.0 ms after its last keyup (latefield2), next command  76.0 ms later  345-type-settle/r1-coder/it-3
+V1  PASS gap= 309.0 ms  previous type returned  224.0 ms after its last keyup (latefield), next command  85.0 ms later  345-type-settle/r1-coder/it-4
+RV1 FAIL gap= 269.0 ms  previous type returned  188.0 ms after its last keyup (latefield2), next command  81.0 ms later  345-type-settle/r1-coder/it-4
+V1  PASS gap= 370.0 ms  previous type returned  305.0 ms after its last keyup (latefield), next command  65.0 ms later  345-type-settle/r1-verifier/it
+RV1 PASS gap= 368.0 ms  previous type returned  291.0 ms after its last keyup (latefield2), next command  77.0 ms later  345-type-settle/r1-verifier/it
+exit 0
+
+# Tally: 30 measured cases (20 on this PR's runs incl. 1 main, 10 on #345's main-code runs). Every FAIL has gap < 300 ms (242-299), every PASS >= 309 ms. The harness step between the two commands is 65-95 ms in every case; the spread is how long `abx type` returns after its last keyup (150-1002 ms), and abx's code is the same on both sides (branch-vs-main-code.txt).

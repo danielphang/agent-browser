@@ -1,0 +1,22 @@
+[excerpt: 20 of 1793 lines; full file: issues/359-shop-journey/r1-verifier/proof.txt in the raw evidence folder, or that name plus .134dacd2f9a2 (see slim.py); sha256 134dacd2f9a2862580273c6ae4fb61c80b33903dade6e90439c69b5212fd21d7]
+$ git rev-parse HEAD
+d65e959dca93bddeda99107e31acdcea997a6a6a
+$ ABX_IT_CDP_PORT=9352 ABX_IT_WEB_PORT=8873 ABX_IT_BASE=$TMPDIR/abx-it-359v uv run --project abx python evidence/issues/359-shop-journey/r1-coder/run_check.py . evidence/issues/359-shop-journey/r1-verifier/proof.py:proof
+$ abx open http://127.0.0.1:8873/shop/index.html?tag=verA
+[exit 0]
+[… 1773 lines cut …]
+     "sort",
+     "price-asc",
+     true
+    ]
+   ],
+   "wheels": 6,
+   "scrolls": 5,
+   "scrollNoWheel": 0
+  }
+ ]
+}
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-359v/run-20261220-005356
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-359v/run-20261220-005356/transcript.txt
+exit 0

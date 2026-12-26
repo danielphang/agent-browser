@@ -1,0 +1,11 @@
+$ git diff 1d33a87c HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log --merges --oneline origin/main..HEAD
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ CDP method names in abx/abx/*.py, main vs HEAD
+identical
+$ git diff --stat origin/main...HEAD -- abx/tests/test_allowlist.py TELLS.md
+(empty = unchanged)
+$ same file set both sides: every abx/abx/*.py at origin/main vs HEAD, quoted Domain.method names
+identical

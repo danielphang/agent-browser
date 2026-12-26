@@ -1,0 +1,22 @@
+[excerpt: 20 of 83 lines; full file: issues/360-press-chords/rvf1-coder/red.txt in the raw evidence folder, or that name plus .0528553b6297 (see slim.py); sha256 0528553b6297871257376fcfe99f676c6644f176b9503210fef158da2e6ee9c5]
+$ git rev-parse --short HEAD
+94f747b6
+$ uv run pytest -q tests/test_human.py -k repeated_modifier
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+[… 63 lines cut …]
+    def test_cli_refuses_a_repeated_modifier(spec, capsys):
+        from abx import cli
+>       with pytest.raises(SystemExit) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests/test_human.py:509: Failed
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_cli_refuses_a_repeated_modifier[Meta+Meta+T]
+FAILED tests/test_human.py::test_cli_refuses_a_repeated_modifier[Meta+Meta+,]
+FAILED tests/test_human.py::test_cli_refuses_a_repeated_modifier[Shift+Meta+Shift+T]
+FAILED tests/test_human.py::test_cli_refuses_a_repeated_modifier[Shift+Shift+k]
+FAILED tests/test_human.py::test_cli_refuses_a_repeated_modifier[Meta+Meta+ArrowUp]
+5 failed, 194 deselected in 0.11s
+exit 1

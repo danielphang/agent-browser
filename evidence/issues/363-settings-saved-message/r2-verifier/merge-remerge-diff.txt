@@ -1,0 +1,22 @@
+[excerpt: 20 of 106 lines; full file: issues/363-settings-saved-message/r2-verifier/merge-remerge-diff.txt in the raw evidence folder, or that name plus .42a897fe7cea (see slim.py); sha256 42a897fe7ceadd1c68c88c98db8b92393769a23427a86580f3263ab67782b5e2]
+$ git show --remerge-diff 62d3fe72 -- abx/tests stealth-check/t_abx.py DECISIONS.md
+commit 62d3fe721bd424a02ac46444ad029626ac5c37bd
+Merge: 788857b9 7b34b0c6
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 11:26:31 2026 -0800
+[… 86 lines cut …]
+-    check(ALL_CHECKS[233], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
++    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+                                and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
+                                and r["wait"][1] < 1 and r["stored"] for r in runs),
+           f"runs={runs}", "#363 settings journey")
+@@ -1763,7 +1760,7 @@ def check_settings():
+     s = abx("snapshot")
+     c = abx("click", ref(s.out, "switch", switches["weekly"]) or "e0")
+     w = abx("wait", "--text", "Saved", "--timeout", "3")
+-    check(ALL_CHECKS[234], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
++    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+           f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
+           "#363 settings journey")
+ 
+exit=0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 81 lines; full file: issues/334-back-while-loading/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .232095fe60aa (see slim.py); sha256 232095fe60aae029bb5a8932b781b943401a5ab90d1ba6af8a70771d0186e73a]
+$ git log --oneline 57468723..HEAD
+125f9b95 evidence(#334): rf1 coder: a restored page keeps the streak, unit 1034, integration check 261 passes
+4ae6a39d fix(status): a page restored after back from a tab still loading or crashed keeps the streak (#334)
+0faba377 tests for #334 V334-1: back from a tab still loading or crashed keeps a restored page's streak
+a54709ce evidence(#334): r1 verifier: Done-when holds, one should-fix (restore ends backoff streak)
+[… 61 lines cut …]
++        return super().answer(msg)
++
++
++@pytest.mark.parametrize("crashed", [False, True], ids=["loading", "crashed"])
++@pytest.mark.parametrize("age, streak", [(60_000.0, {"shop.test": 1}), (0.0, {})], ids=["restored", "sent"])
++def test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent(
++        hung_page, monkeypatch, capsys, crashed, age, streak):
++    """shop.test answered 429 once (streak 1). A page the back/forward cache restores sent nothing, so the streak stays
++    and the next 429 there waits twice as long. A page the site sends again is its 200, which ends the streak."""
++    (hung_page / "pacing.json").write_text(json.dumps({"backoff": {"shop.test": 1}}))
++    monkeypatch.setitem(globals(), "PAGE", BackToAPacedSite(crashed, age))
++    code, out = run_abx(["back"], capsys)
++    assert (code, out[0]) == (0, "ok"), out
++    assert "url=http://shop.test/list title=Probe" in out
++    assert json.loads((hung_page / "pacing.json").read_text())["backoff"] == streak

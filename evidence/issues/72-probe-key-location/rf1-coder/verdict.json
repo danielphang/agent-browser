@@ -1,0 +1,37 @@
+{
+  "stage": "issue-72-fix-wave-loop5",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72 --comments; gh issue view 149 (body and comments)",
+    "evidence/issues/72-probe-key-location/loop5-r1-verifier/verdict.json, flake-34.txt, TRIMMED.txt, compare.py, idxcheck.py",
+    "evidence/issues/72-probe-key-location/loop5-r1-verifier/{integration,repeat1,repeat2,repeat3,main-integration,mutation-run}-run/transcript.txt, headers.jsonl, results.json",
+    "git diff origin/main..HEAD outside evidence/ (DECISIONS.md, TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js)",
+    "stealth-check/t_abx.py check_wait_popup() and its call site; stealth-check/www/waitpopup.html"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 7004f07 (after git merge origin/main 2c4ac47): 771 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: the branch's own commits after tests commit 9181a7c touch no test file; this round's merge 7004f07 has an empty remerge-diff on abx/tests and t_abx.py; the earlier merges' C13 index changes (74aaa3c, 05e7715, dcd5722) were ruled in DECISIONS.md by the loop-3 and loop-5 verifiers; C13 is still ALL_CHECKS[217] (index-check.txt)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run at 7004f07 (lane A2): 215 PASS, 6 not-exercised (5 lock-forced, 1 prerender, both as on main), 1 FAIL; that FAIL is the #34 wait-popup check, the reproduction of V5-1, which main fails the same way; no other FAIL", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name at 7004f07: Alt/Control/Meta/Shift keydown and keyup all location 1, 258 key events, bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "main-vs-branch: no check PASSes on main and fails on the branch (main side: the loop-5 verifier's origin/main 41c5f95 run; 41c5f95..2c4ac47 changes only abx/abx/cli.py outside tests and evidence); differences are the new C13 PASS and #164 RV1 (FAIL on main, PASS here)", "result": "pass", "evidence": "compare.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen-state.txt: frontmost=com.apple.loginwindow (screen locked) before the run"}
+  ],
+  "findings": [
+    {
+      "id": "V5-1",
+      "severity": "should-fix",
+      "lens": "integration flake (3-repeat rule), pre-existing on main",
+      "location": "stealth-check/t_abx.py check_wait_popup (#34 check) and stealth-check/www/waitpopup.html",
+      "claim": "Reproduced: the #34 check FAILed again at 7004f07, so it has now failed in 4 of 7 lane-A2 runs today: 3 of 5 unmutated branch runs (this one included), the 1 main run, and 0 of 1 mutation run. New fact from the probe server's request log: in every FAIL run Chrome never requested waitpopup.html?popup=1. Inferred from that and from the next snapshot listing no new tab: the page's window.open opened no tab, so abx had nothing to adopt. In every PASS run the request came 5.05-5.41 s after the click command started. The verifier's wait-time split does not hold: the mutation run PASSed with wait at 5.33 s. The fault is the page's timing against Chrome's popup rule (window.open 4 s after the click, inside the roughly 5 s user-activation window). It is not in abx's tab adoption. PR #91 does not touch that path: no abx, skill or waitpopup.html change, check_wait_popup is identical to main, and waitpopup.html does not load probe.js.",
+      "evidence": "popup34.txt (per-run #34 result, timings and popup request count; script popup34.py); integration.txt line 167 (FAIL); v5-1-scope.txt (the PR diff against main leaves the #34 path untouched)",
+      "reproduced": true,
+      "fix": "No change on this branch: out of #72's scope and failing the same way on main. Deferred to open issue #149, where this round's data and the request-log fact were added as a comment. Suggested there: have the #34 check report whether the server saw the popup request, so a FAIL reads 'popup never opened' at a glance, and open the popup earlier in the activation window or skip the check when Chrome blocked it."
+    }
+  ],
+  "summary": "Merged origin/main 2c4ac47 (7004f07; DECISIONS.md conflict kept main's #313 entries, then #72's; no test file changed in the resolution). Unit 771 passed. Integration at 7004f07: C13 PASS under its own name (258 key events, bad=[]), no regression against main, and one FAIL, the #34 wait-popup check, which reproduces V5-1. V5-1 is not this PR's: main fails it the same way, and the PR diff leaves the #34 path untouched. The probe server's log shows the popup tab was never requested in any FAIL run, so (inferred) Chrome did not open the page's late popup and abx's adoption was never reached. No code changed in this fix wave; V5-1 stays open, deferred to #149. Focus checks not exercised (screen locked)."
+}

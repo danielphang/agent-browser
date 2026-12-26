@@ -213,6 +213,13 @@ def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatc
     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
 
 
+def test_an_act_from_its_503_page_keeps_the_streak(tmp_path, monkeypatch):
+    """#382: a click on twitter.test's 503 page that lands on x.test asked twitter.test nothing, as one on its 429 page
+    did, so twitter.test's streak goes on. Ending it would shorten its next hold (TELLS D12)."""
+    test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, "act", None, 503,
+                                                            {"twitter.test": 1})
+
+
 class HostlessCDP(ActCDP):
     """Chrome's reads on a page with no host (c2-coder/probe-status0.txt): it is not Chrome's error page, and its
     navigation entry has a transferSize. about:blank reads status 0 and transferSize 0, a file:// page 200 and its

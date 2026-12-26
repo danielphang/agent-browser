@@ -1,0 +1,47 @@
+# wall time of abx snapshot and abx text --max 200000 on _many.html (20 000 elements, 100 same-origin iframes); headless Chrome 159 on 9344; interleaved main/branch rounds; each run includes uv start-up
+# loadavg at start: { 4.43 4.71 4.79 }
+ok
+url=http://127.0.0.1:8790/_many.html title=Many
+## round 1 main
+snapshot run=1 exit=0 secs=1.55 iframe_lines=32
+snapshot run=2 exit=0 secs=1.53 iframe_lines=32
+snapshot run=3 exit=0 secs=1.532 iframe_lines=32
+text run=1 exit=0 secs=1.52 iframe_lines=100
+text run=2 exit=0 secs=1.457 iframe_lines=100
+text run=3 exit=0 secs=1.523 iframe_lines=100
+## round 1 branch
+snapshot run=1 exit=0 secs=1.65 iframe_lines=32
+snapshot run=2 exit=0 secs=1.869 iframe_lines=32
+snapshot run=3 exit=0 secs=1.773 iframe_lines=32
+text run=1 exit=0 secs=1.658 iframe_lines=100
+text run=2 exit=0 secs=1.66 iframe_lines=100
+text run=3 exit=0 secs=1.686 iframe_lines=100
+## round 2 main
+snapshot run=1 exit=0 secs=1.478 iframe_lines=32
+snapshot run=2 exit=0 secs=1.551 iframe_lines=32
+snapshot run=3 exit=0 secs=1.491 iframe_lines=32
+text run=1 exit=0 secs=1.416 iframe_lines=100
+text run=2 exit=0 secs=1.495 iframe_lines=100
+text run=3 exit=0 secs=1.417 iframe_lines=100
+## round 2 branch
+snapshot run=1 exit=0 secs=1.714 iframe_lines=32
+snapshot run=2 exit=0 secs=1.644 iframe_lines=32
+snapshot run=3 exit=0 secs=1.703 iframe_lines=32
+text run=1 exit=0 secs=1.655 iframe_lines=100
+text run=2 exit=0 secs=1.715 iframe_lines=100
+text run=3 exit=0 secs=1.68 iframe_lines=100
+## round 3 main
+snapshot run=1 exit=0 secs=1.495 iframe_lines=32
+snapshot run=2 exit=0 secs=1.463 iframe_lines=32
+snapshot run=3 exit=0 secs=1.504 iframe_lines=32
+text run=1 exit=0 secs=1.42 iframe_lines=100
+text run=2 exit=0 secs=1.437 iframe_lines=100
+text run=3 exit=0 secs=1.416 iframe_lines=100
+## round 3 branch
+snapshot run=1 exit=0 secs=1.71 iframe_lines=32
+snapshot run=2 exit=0 secs=1.677 iframe_lines=32
+snapshot run=3 exit=0 secs=1.726 iframe_lines=32
+text run=1 exit=0 secs=1.641 iframe_lines=100
+text run=2 exit=0 secs=1.707 iframe_lines=100
+text run=3 exit=0 secs=1.674 iframe_lines=100
+# loadavg at end: { 4.19 4.59 4.73 }

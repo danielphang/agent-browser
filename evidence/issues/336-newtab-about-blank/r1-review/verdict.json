@@ -1,0 +1,74 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 336 (body, no comments); gh pr view 414 (body: 32 lines, ready, head 34e8a174)",
+    "gh pr diff 414 / git diff origin/main...HEAD: abx/abx/cli.py, abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, abx/tests/test_new_tab_loading.py, abx/tests/test_open_url.py, abx/tests/test_slow_page.py, stealth-check/t_abx.py",
+    "abx/abx/cli.py callers of Tab.location and readers of state['url'] (close, error_shot, attach, act, switch_to, remember, check_status, cmd_snapshot, cmd_text, cmd_wait, cmd_back, close_to_opener); abx/abx/pace.py domain_of; abx/tests/test_allowlist.py",
+    "evidence: REPORT.md; r1-coder/repro/probe-main-pending.txt, probe-main-edges.txt; r2-verifier/verdict.json, gate.txt, integration/integration.txt lines 224-225, repro/vprobe-branch.txt case nocontent"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 34e8a174 (code tree 37c6978d plus evidence commits): 1027 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 910c3b66 HEAD -- abx/tests stealth-check/t_abx.py adds 103 lines and removes none; no merge commits. The one moved assert in test_slow_page.py is ruled in DECISIONS.md (r2 verifier)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py and the issue's proof (checks 259, 260)",
+      "result": "not-exercised",
+      "evidence": "reviewer did not run it; HEAD differs from the r2 verifier's run only by evidence files. Read ../r2-verifier/integration/integration.txt:224-225: both #336 checks PASS (click prints `new tab: http://127.0.0.1:8780/held` and `url=? (page still loading; run snapshot)`; snapshot exits 1 with the new error; wait --text exits 0 with url=.../held)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_new_tab_loading.py:221-230",
+      "claim": "test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page builds the same fake tab (Page(opener='A', loading=SLOW), current N, url=SLOW) as test_reading_a_tab_whose_page_has_not_arrived_says_it_is_still_loading at lines 157-163. Its docstring names a 204 tab, but no input models a 204; the case is the first one with two more substring asserts on the message. A reader looks for a 204 difference that is not there.",
+      "evidence": "abx/tests/test_new_tab_loading.py:157-163 and :221-226 (identical fake_chrome calls)",
+      "reproduced": true,
+      "fix": "Say in the docstring that Chrome shows a 204 tab exactly as this pending tab, so the input is the same and only the message is checked; or later, with a verifier ruling, fold its two asserts into the first case."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:436, cli.py:442, cli.py:883",
+      "claim": "Unknown URL has two spellings: Tab.location returns \"\", remember() stores \"?\" in state['url'], and close_to_opener re-defaults to \"?\" with state.get('url', '?'). A reader of `new tab:` and `closed tab:` must trace both sentinels through remember() to see why the line never prints empty. No wrong output found.",
+      "evidence": "cli.py:436 `(await self.tab.location())[0] or self.state['url']`; cli.py:442 `url=info[\"url\"] or \"?\"`; cli.py:883 `... or self.state.get(\"url\", \"?\")`",
+      "reproduced": true,
+      "fix": "Leave as is, or note in remember()'s docstring that state['url'] is never empty so the two fallbacks print `?`."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:119-120",
+      "claim": "DESIGN says `<url>` in `new tab: <url>` is the URL Chrome lists the tab at, or `?`. The code prints the page's own url when it reads one (Tab.location) and uses the listed URL only as the fallback (cli.py:436), as switch_to's docstring says.",
+      "evidence": "DESIGN-abx.md:119-120 vs abx/abx/cli.py:430-436",
+      "reproduced": true,
+      "fix": "`<url>` is the page's url; while the tab's first page has not arrived, the URL Chrome lists the tab at, or `?` when it lists \"\"."
+    },
+    {
+      "id": "RV4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/336-newtab-about-blank/REPORT.md (Checks section); PR #414 body, Verification",
+      "claim": "REPORT.md's checks tables and the PR's `Gates:` line stop at rf1-coder; the r2 verifier round (gate pass, nits R2-1 and V3, the test_slow_page.py ruling) and this review are missing.",
+      "evidence": "REPORT.md has sections r1-coder, r1-verifier, rf1-coder only; r2-verifier/gate.txt exists",
+      "reproduced": true,
+      "fix": "Regenerate with scripts/report.py before merge and add r2 verifier and review to the PR's Gates line."
+    }
+  ],
+  "summary": "PR #414 at 34e8a174 meets the issue. Tab.location reads the history entry when a page reads as about:blank (page.py:677), so a new tab whose first page has not committed gives \"\" and the act prints url=?; new tab:/closed tab: fall back to the listed URL or `?`; snapshot and text exit 1 with NO_PAGE. Raw probes show Chrome's pending and 204 tabs have history entry '' while abx's own window has about:blank (r1-coder/repro/probe-main-pending.txt, probe-main-edges.txt). No new CDP method (Page.getNavigationHistory is on test_allowlist.py:10) and no page-visible call, so no tell. SKILL.md, DESIGN-abx.md and DECISIONS.md describe the change. Unit suite 1027 passed here; tests diff adds lines only and the moved assert is ruled. The issue proof passes in the r2 verifier's integration run (lines 224-225). Four nits, nothing blocking or should-fix; I agree with the r2 verifier's open nits R2-1 and V3 and did not repeat them."
+}

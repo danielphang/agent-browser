@@ -1,0 +1,12 @@
+$ cd abx && uv run --isolated --python 3.11 --with pytest pytest -q tests/test_human.py -k 'newer_than_python or separators_surrogates or unprintable'
+Installed 7 packages in 7ms
+3.11.15 unicodedata 14.0.0 ['Cn', 'Cn', 'Cn', 'Cn']
+................                                                         [100%]
+16 passed, 112 deselected in 0.07s
+exit=0
+$ cd abx && uv run --isolated --python 3.14 --with pytest pytest -q tests/test_human.py -k 'newer_than_python or separators_surrogates or unprintable'
+Installed 7 packages in 6ms
+3.14.5 unicodedata 16.0.0 ['So', 'So', 'Cn', 'Cn']
+................                                                         [100%]
+16 passed, 112 deselected in 0.09s
+exit=0

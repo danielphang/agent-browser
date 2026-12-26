@@ -1,0 +1,13 @@
+$ git show --stat --format="%H %s" 279d5de5 -- abx/tests stealth-check/t_abx.py
+279d5de56a909bfec78ad4b899814f3bb2ef6147 test(autocomplete): tests for #356 autocomplete journey
+
+ stealth-check/t_abx.py | 108 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 108 insertions(+)
+$ git show 279d5de5 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed lines in the tests commit)
+0
+$ git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py
+[end; empty above = untouched]
+$ git log --merges --oneline origin/main..HEAD
+[end]
+$ git diff --stat origin/main HEAD -- abx
+[end]

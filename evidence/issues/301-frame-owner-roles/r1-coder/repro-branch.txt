@@ -1,0 +1,22 @@
+[excerpt: 20 of 179 lines; full file: issues/301-frame-owner-roles/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .27fa17fdf48d (see slim.py); sha256 27fa17fdf48dd9bb1db8f07e0b79d380a03d597b690248804c0db61109589fc1]
+# branch 553e48b8 (fix committed); headless Chrome 159.0.8154.112 on 9343, server.py on 127.0.0.1:8785 serving a copy of stealth-check/www
+$ abx open http://127.0.0.1:8785/roleframes.html
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+exit=0
+[… 159 lines cut …]
+exit=0
+$ abx wait --text embed frame button --timeout 5
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=embed title=Role frames
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=embed
+embed frame button 
+
+not clicked
+
+nothing typed
+exit=0

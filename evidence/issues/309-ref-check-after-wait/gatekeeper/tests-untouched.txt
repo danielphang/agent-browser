@@ -1,0 +1,16 @@
+$ git log -p --first-parent --no-merges 910bdf48..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty: no branch commit changes a test line after the tests commit)
+
+$ git show --remerge-diff 3c74f6e2676367989199f296a457189983360dcd -- abx/tests stealth-check/t_abx.py
+3c74f6e2676367989199f296a457189983360dcd
+[exit 0] (only the commit id: the conflict resolution changes no test line)
+
+$ git show --numstat --format=%H 910bdf48 -- abx/tests stealth-check/t_abx.py
+910bdf48c37dca11f2f33c0d371f8113f660cc3c
+
+72	0	abx/tests/test_stale_ref.py
+[exit 0]
+
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+72	0	abx/tests/test_stale_ref.py
+[exit 0]

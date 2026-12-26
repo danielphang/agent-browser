@@ -1,0 +1,20 @@
+# Gatekeeper spot check (#279, burn-down loop 4). Raw files opened, and what each says against the verdict that cites it.
+
+Last verifier: rvf1-verifier/verdict.json
+- rvf1-verifier/r1-mutant-check.txt: the mutant swaps human.py:132 back to main's isprintable() predicate (diff shown).
+  On CPython 3.11 and 3.13 the mutant fails all 7 #279 cases including both noncharacter cases (U+FFFF, U+10FFFF);
+  the unmutated branch passes 7/7. Matches the verdict's R1 check.
+- rvf1-verifier/r2-encoding-check.txt: test_human.py:291 is ASCII-only at HEAD and ast.literal_eval gives the same four
+  values before and after (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co); "values identical: True". Matches the R2 check.
+
+Last reviewer: r2-review/verdict.json
+- r2-review/raw-chars-in-changed-files.txt: DECISIONS.md:2316 held raw U+2028/U+2029/U+E000 (R2-1), and
+  test_human.py:282 and t_abx.py:1556/1563 hold raw U+20C1 (R2-3). Matches both findings.
+  R2-1 is fixed by the gatekeeper: gk/decisions-ascii-check.txt shows no raw Zl/Zp/Co/Cn/Cf/Cc left in DECISIONS.md.
+- r2-review/unit.txt: "710 passed", exit=0. Matches the unit check.
+
+Proof the verdicts lean on (r1-verifier, product code unchanged since):
+- r1-verifier/integration-branch.txt line 20: PASS check 186, value 'so tired \U0001fae9 ⃁', both new characters
+  ('', 0), all 12 input events trusted insertText; summary 186 PASS, 0 FAIL, 5 not exercised.
+- r1-verifier/main-vs-branch.txt: "checks PASS on main but not PASS on branch: []"; only the new #279 check differs.
+- r1-verifier/screen-state.txt: com.apple.loginwindow (screen locked), so the 3 focus checks are not exercised.

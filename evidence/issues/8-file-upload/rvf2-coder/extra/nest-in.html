@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Nest in</title>
-<body><input type=file id=nf aria-label="Nested file">
-<script>
-// Logs click/input/change on the input to the probe server (same origin as this frame), with the files it got.
-const tag = new URLSearchParams(location.search).get("tag") || "nest";
-for (const ty of ["click", "input", "change", "cancel"]) nf.addEventListener(ty, e => fetch("/log", {method: "POST",
-  body: JSON.stringify({tag, ty, tr: e.isTrusted, files: [...nf.files].map(f => f.name), wall: Date.now()})}));
-</script></body>

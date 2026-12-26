@@ -1,0 +1,21 @@
+$ git diff --numstat d5b01e16 33361a38d4f2bd657fb2da6750d2c3e895c41136 -- abx/tests stealth-check/t_abx.py   (the tests commit against its base: added, removed)
+86	0	abx/tests/test_human.py
+74	0	stealth-check/t_abx.py
+$ git diff 33361a38d4f2bd657fb2da6750d2c3e895c41136 -- abx/tests stealth-check/t_abx.py   (after the tests commit, to HEAD 43bb79e9)
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index 76a95660..af935d72 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
+     assert _sent(spec) == sent
+ 
+ 
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
++@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                         ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                         ("Shift+1", "!"), ("Shift+?", "?")])
+ def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+$ git log --oneline 33361a38d4f2bd657fb2da6750d2c3e895c41136..HEAD -- abx/tests stealth-check/t_abx.py
+c460f8c4 test(human): the letter-case pair for Meta+Shift uses K, a key no browser shortcut takes (#360)
+$ git log --merges --oneline 33361a38d4f2bd657fb2da6750d2c3e895c41136..HEAD
+(no merge commits)

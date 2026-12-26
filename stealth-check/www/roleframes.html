@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>Role frames</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} iframe,object,embed{width:420px;height:150px;border:1px solid #888;display:block;margin:8px 0}</style>
+<body>
+<h1>Role frames</h1>
+<iframe role=region aria-label="Booking" src="frame.html?name=region"></iframe>
+<iframe id=app role=application aria-label="Checkout"></iframe>
+<iframe id=none role=none></iframe>
+<object data="frame.html?name=object" type="text/html"></object>
+<embed src="frame.html?name=embed" type="text/html">
+<script>
+// #301: frame owners whose AX role is not Iframe. An ARIA role replaces the iframe's (region, application);
+// <object> and <embed> are PluginObject and EmbeddedObject. The application and the role=none iframes are cross-site
+// (the other loopback host name, out of process), as frames.html's cross-site one. ?only=object or ?only=embed keeps
+// just that element, so the page has no <iframe> at all.
+const q = new URLSearchParams(location.search), other = location.hostname === "localhost" ? "127.0.0.1" : "localhost";
+document.getElementById("app").src = `${location.protocol}//${other}:${location.port}/frame.html?name=app`;
+document.getElementById("none").src = `${location.protocol}//${other}:${location.port}/frame.html?name=none`;
+if (q.get("only")) document.querySelectorAll("iframe, object, embed").forEach(e => e.localName === q.get("only") || e.remove());
+</script>
+</body>

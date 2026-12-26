@@ -1,0 +1,35 @@
+Closes #359
+
+## Why
+An agent should find "the cheapest 4-star waterproof hiking boot under $150 in size 10" on a shop and stop before Add to cart. Each existing page in `stealth-check/www/` tests one mechanism, so problems that show only when search, facets, price, sort and pages combine went unchecked.
+
+## What changed
+- `stealth-check/www/shop/`: `index.html` with a search box, a facet sidebar in its own scroll pane (Size 10 to 13 behind Show more), Min and Max price with Go, Sort by, an `N results` line, 8 cards per page and numbered page links. Each change writes the URL with `pushState` and redraws the cards in place 300 ms later. `products.json` holds 60 products, and product 37 alone answers the task. `product.html` has a Size dropdown and an Add to cart GET to `cart.html`. Every page loads `probe.js`.
+- `stealth-check/t_abx.py`: `check_shop`, four checks (261 to 264): the journey ends on `product.html?id=37` with the expected result counts, 2 of 2 fresh loads; no request for `shop/cart.html` until one Add to cart click; one `open` per run in `actions.jsonl`, every url change from a click, press or select; probe rows from every shop page. The journey types the maximum price with `--clear`.
+- `DECISIONS.md`: why the check clicks Add to cart once, after its no-request check, why it types the maximum price with `--clear`, and how the merge of main moved the shop checks to 261 to 264.
+
+## Scope
+No abx code, no new CDP method, `server.py` unchanged. A click on a ref from before a redraw is left to its own open issue (#355). The abx defect the journey met has its own issue (#412).
+
+## Tradeoffs
+- Decisions made without you: the one Add to cart click shows the request log can see an add. `check_shop` types the maximum price with `--clear`, so the number-field defect (#412) cannot fail the journey check; the r2 verifier ruled that changed test line accepted (`DECISIONS.md`). The merge of main at `2f200b32` keeps main's three new checks at 258 to 260 and moves the shop checks to 261 to 264; those four changed index lines await a verifier's ruling (`DECISIONS.md`).
+- The journey no longer types into a number field without `--clear`. #412 asks for its own t_abx.py check.
+- The shop page fits the test Chrome's 1200 x 1459 viewport, so only the facet pane is wheeled; a page-level wheel on this page is not exercised.
+
+## Blast Radius
+The integration run gains 41 abx commands. The shop checks take indices 261 to 264, which may collide with other open PRs that append to `ALL_CHECKS` (open issue #374 asks for checks looked up by name).
+
+## Verification
+Evidence and the checks table: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/359-shop-journey/evidence/issues/359-shop-journey/REPORT.md).
+- Red at the tests commit `cab03eb7` (no fixture): all four shop checks fail.
+- Lane A2 integration after the merge of main, at `ea00e946`, screen locked: 261 PASS, 1 FAIL, 12 not exercised. The four shop checks pass, each label from 258 to 264 reports once, and the probe-wide checks read all 5 shop loads. The FAIL is the wait-tab check (#34, #149), a flake by the workflow's rule: 3 of 3 repeats pass.
+- Unit suite after the merge of main: 1027 passed.
+- abx error met on the way: `type` into an empty number field can click its spin-up arrow, which steps the field to 1, then append the text and print `ok` (1150 for 150). It failed the journey check in both journey runs of the r1 verifier's run (#412).
+- With that click forced onto the arrow in both journey runs, the r1 head fails the journey check and the fix passes all four shop checks (`rf1-coder/forced-shop.txt`).
+- Five mutants of the shop pages each fail the checks they should.
+- The tests commit adds lines only. The r2 verifier ruled the `--clear` line (`caf4b711`) accepted; the merge's four index lines (`ea00e946`) await a verifier's ruling.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+

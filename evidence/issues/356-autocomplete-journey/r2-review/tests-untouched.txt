@@ -1,0 +1,22 @@
+[excerpt: 20 of 85 lines; full file: issues/356-autocomplete-journey/r2-review/tests-untouched.txt in the raw evidence folder, or that name plus .13d009bd1175 (see slim.py); sha256 13d009bd1175c941ed9acffce4f606007617b512370788b9e4d3d192b336c842]
+$ git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git show --remerge-diff 9d616906 -- abx/tests stealth-check/t_abx.py
+commit 9d616906bc0c09df4851c552c7e568abd83825e5
+Merge: 1c292a53 af9ed17a
+[… 65 lines cut …]
+           "#356 autocomplete journey, datalist")
+     time.sleep(1.5)  # the last load's probe post
+@@ -2300,7 +2297,7 @@ def check_autocomplete():
+         r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
+         r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+             and all(e["tr"] for e in x.get("inputEv", []))
+-    check(ALL_CHECKS[268], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
++    check(ALL_CHECKS[269], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+                                and r["after"] == r["pick"] for r in loads),
+           f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
+           "#356 autocomplete journey; C1")
+$ grep -n 'Ruling: the #356 merge commit' DECISIONS.md
+4584:## Ruling: the #356 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #356, burn-down loop 5, rvf1 verifier)
+$ git diff --stat origin/main...HEAD -- abx   (expect empty)
+exit 0

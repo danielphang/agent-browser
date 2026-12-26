@@ -1,0 +1,22 @@
+[excerpt: 20 of 66 lines; full file: issues/181-clipped-click-point/rf1-coder/frame-focus-main-vs-branch.txt in the raw evidence folder, or that name plus .0b7d7e8d16de (see slim.py); sha256 0b7d7e8d16dedc58fa73514c2d2f517c742fe1644a97d33cf6e7423a6e4fc087]
+Probe focus counters per page load (inputs = mousedown+mouseup+click+keydown; inputUnfocused = of those, fired while document.hasFocus() was false), read from the probe logs the verifier's vrepro.py left in its temp run folders.
+Main run = the one behind vrepro-main.txt; branch run = the one behind vrepro-branch.txt (fix 147a09e). Each v-frame.html load that got a click shows 3 inputs, 1 unfocused, on main as on the branch: the first mousedown into an iframe arrives before focus moves into that frame (Chrome moves focus as the mousedown's default action), as for any person's click.
+
+== main (/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-181v-a06p08xh/probe.jsonl)
+  /v-shell.html   tag=vshell  inputs=3 inputHidden=0 inputUnfocused=0 clicks=['near']
+[… 46 lines cut …]
+  /v-frame.html   tag=vframe  inputs=3 inputHidden=0 inputUnfocused=1 clicks=['ftop']
+  /v-shell.html   tag=vshell  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]
+  /v-frame.html   tag=vframe  inputs=3 inputHidden=0 inputUnfocused=1 clicks=['ftop']
+  /v-shell.html   tag=vshell  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]
+  /v-frame.html   tag=vframe  inputs=3 inputHidden=0 inputUnfocused=1 clicks=['fdeep']
+  /v-shell.html   tag=vshell  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]
+  /v-frame.html   tag=vframe  inputs=3 inputHidden=0 inputUnfocused=1 clicks=['fdeep']
+  /v-shell.html   tag=vshell  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]
+  /v-frame.html   tag=vframe  inputs=3 inputHidden=0 inputUnfocused=1 clicks=['fdeep']
+  /v-shell.html   tag=vshell  inputs=3 inputHidden=0 inputUnfocused=0 clicks=['ddlink']
+  /v-frame.html   tag=vframe  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]
+  /v-shell.html   tag=vshell  inputs=3 inputHidden=0 inputUnfocused=0 clicks=['ddlink']
+  /v-frame.html   tag=vframe  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]
+  /v-shell.html   tag=vshell  inputs=3 inputHidden=0 inputUnfocused=0 clicks=['ddlink']
+  /v-frame.html   tag=vframe  inputs=0 inputHidden=0 inputUnfocused=0 clicks=[]

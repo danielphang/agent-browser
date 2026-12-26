@@ -4,7 +4,8 @@ import base64
 import random
 import re
 import time
-from itertools import accumulate, takewhile
+from contextlib import suppress
+from itertools import accumulate, count, groupby, takewhile
 
 from . import human
 from .cdp import SESSION_GONE, CDPError
@@ -54,16 +55,46 @@ TEXT_JS = """(() => {
   visit(document);
   return out.filter(Boolean).join('\\n');
 })()"""
-# The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
-# <iframe>/<frame> in the document or an open shadow root (AX leaves hidden ones out, so `snapshot` never lists them),
-# "1" while its document is readable from here (same origin, or the initial about:blank) and "0" once it is not (a
-# cross-site page committed and may have moved out of process). Empty: nothing to list, short of a frame inside a
-# closed shadow root, which page script cannot reach.
-FRAMES_SEEN_JS = """(function frames(root) {
-  return [...root.querySelectorAll('iframe, frame')].filter(f => f.checkVisibility({visibilityProperty: true}))
-    .map(f => f.contentDocument ? 1 : 0).join('')
-    + [...root.querySelectorAll('*')].map(e => e.shadowRoot ? frames(e.shadowRoot) : '').join('');
+# The elements in one document that may hold a frame (#301): each <iframe>, <frame>, <object> and <embed> in it or an
+# open shadow root. Their AX role does not tell: an ARIA role on one replaces it (region, application, ...), and an
+# <object> or <embed> is PluginObject or EmbeddedObject. One inside a closed shadow root is out of page script's reach.
+# Left out: the <embed> in which Chrome's PDF viewer shows the PDF itself, a frame abx has never attached to (#364),
+# until the owner rules on that attach (#393).
+OWNERS_JS = """(function owners(root) {
+  return [...root.querySelectorAll('iframe, frame, object, embed:not([type="application/x-google-chrome-pdf"])'),
+    ...[...root.querySelectorAll('*')].flatMap(e => e.shadowRoot ? owners(e.shadowRoot) : [])];
 })(document)"""
+# The page's frames as `text` and `wait --text` check them before listing any (#167): one character per rendered
+# OWNERS_JS element that holds a frame TEXT_JS may read text in (AX leaves hidden ones out, so `snapshot` never lists
+# them), "1" while its document is readable from here (same origin, or the initial about:blank) and "0" once it is not
+# (a cross-site page committed and may have moved out of process). An <object> that shows an image holds no frame: its
+# contentWindow is null. An SVG is a frame whose document has no body, so TEXT_JS reads nothing in it: one in an
+# element with an image `type`, or one getSVGDocument() returns (same origin), does not count. An <embed> has no
+# contentWindow, so one counts only while the document has more child frames (window.length, which leaves out frames
+# in shadow roots) than its <iframe>, <frame> and <object> elements hold. Empty: nothing to list, short of a frame
+# inside a closed shadow root or held by an <embed> inside an open one.
+FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProperty: true})
+    && !f.type?.startsWith('image/') && !f.getSVGDocument?.()
+    && (f.localName !== 'embed'
+      ? f.contentWindow
+      : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
+  .map(f => f.contentDocument ? 1 : 0).join('')"""
+# Called with an attribute's name (`aria-rowcount`, #354): the deepest node in one document that
+# holds every element with that attribute, in it or an open shadow root (a shadow root's host holds it), or undefined
+# when there is none. DOM.describeNode of that node reads their values.
+# It reads parentNode and shadowRoot through the prototypes' getters. A <form> answers to its controls' names ahead of
+# its own properties: with a control named parentNode, form.parentNode is that control, and the climb never ends.
+HOLDER_JS = """(attr => {
+  const {get: parent} = Object.getOwnPropertyDescriptor(Node.prototype, 'parentNode');
+  const {get: shadow} = Object.getOwnPropertyDescriptor(Element.prototype, 'shadowRoot');
+  const up = n => parent.call(n) || (n instanceof ShadowRoot ? n.host : null);
+  const holds = (top, n) => { for (; n; n = up(n)) if (n === top) return true; return false; };
+  const all = (function marked(root) {
+    return [...root.querySelectorAll(`[${attr}]`),
+      ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(marked)];
+  })(document);
+  return all.reduce((top, e) => { while (!holds(top, e)) top = up(top); return top; }, all[0]);
+})"""
 
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
@@ -154,6 +185,41 @@ STRIP_JS = """function () {
   }
   return null;
 }"""
+# Run on the element or a text node: [x, y, w, h, wheel] of each ancestor that clips it (overflow not visible on either
+# axis), innermost first: its padding box less scrollbars in rendered px, and whether it scrolls vertically (a wheel
+# can bring its content into view). The client box is scaled by the ancestor's rendered size over its layout size
+# (getBoundingClientRect over offsetWidth/offsetHeight), which carries any scale or zoom on it or around it. An ancestor
+# that is rotated, skewed or mirrored (a negative scale, rotateY(180deg)), or sits inside one, or has no layout size
+# (an <svg>) gives its bounding rect instead, which holds all it shows. An axis whose overflow stays `visible` (beside
+# `clip` on the other, CSS Overflow 3) clips nothing: it spans -1e9..1e9, wider than any layout. Only ancestors on the
+# containing-block chain clip: an absolute box skips static ones, a fixed box escapes them all. The walk follows the
+# flat tree (slots, shadow hosts) and stops at <body>. An ancestor with no client area (inline, display:contents, an SVG
+# element inside an <svg>) clips nothing.
+CLIPS_JS = """function () {
+  const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
+  const tilted = e => {
+    for (; e; e = up(e)) {
+      const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
+      if (t.rotate !== 'none' || m.b || m.c || m.a < 0 || m.d < 0 || /-/.test(t.scale)) return true;
+    }
+    return false;
+  };
+  let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
+  for (let c = up(this); c && pos !== 'fixed' && c !== document.body && c !== document.documentElement; c = up(c)) {
+    const s = getComputedStyle(c);
+    if (pos === 'absolute' && s.position === 'static') continue;
+    pos = s.position;
+    if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
+    const r = c.getBoundingClientRect(), kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight;
+    const [x, y, w, h] = kx && ky && !tilted(c)
+      ? [r.x + c.clientLeft * kx, r.y + c.clientTop * ky, c.clientWidth * kx, c.clientHeight * ky]
+      : [r.x, r.y, r.width, r.height];
+    const clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';
+    out.push([clipX ? x : -1e9, clipY ? y : -1e9, clipX ? w : 2e9, clipY ? h : 2e9,
+              /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);
+  }
+  return out;
+}"""
 # Run on an <iframe>: its content box (where the frame's viewport sits) in its own frame's viewport; null if it or an
 # element around it is scaled, rotated or skewed, since the frame's points would then not map by an offset alone.
 FRAME_BOX_JS = """function () {
@@ -225,6 +291,20 @@ DATE_FIELD_JS = """function () {
 }"""
 # Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
 RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
+# Run on a `drag` source (#347): true when it or an ancestor in the flat tree is an HTML5 drag source, as
+# draggable=true makes one (Chrome's user-agent style gives it `-webkit-user-drag: element`).
+HTML5_DRAG_JS = """function () {
+  for (let n = this; n; n = n.assignedSlot || n.parentElement || n.getRootNode().host)
+    if (n.nodeType === 1 && getComputedStyle(n).webkitUserDrag === 'element') return true;
+  return false;
+}"""
+# Evaluated in the drag source's document before the press, then DRAG_TAKEN_JS after the release: whether the page got a
+# pointercancel in between, as it does when Chrome starts its own drag of a link, an image or selected text under the
+# pointer; the page then gets no pointerup (evidence/issues/347-pointer-drag/r1-coder/spike/spike.txt). The listener and
+# the flag live in the abx world.
+DRAG_WATCH_JS = ("window.abxTaken = false; "
+                 "window.abxWatch ??= addEventListener('pointercancel', () => { window.abxTaken = true; }, true) ?? 1")
+DRAG_TAKEN_JS = "window.abxTaken"
 # Run on the clicked node: where keys would go in its document, if not somewhere that may take them: 'body' when
 # nothing editable has focus (page shortcuts listen there), the role of a custom control a key would activate, else
 # NO_TEXT_JS's reason for the focused element, open shadow roots crossed.
@@ -252,6 +332,18 @@ END_KEY_JS = """function () {
   if (!line && el.getAttribute('role') !== 'combobox') return 'Meta+ArrowDown';
   return getComputedStyle(el).direction === 'rtl' ? 'Meta+ArrowLeft' : 'Meta+ArrowRight';
 }"""
+# Run on the clicked node once the caret is where the text will go: the focused editor's (contenteditable) text when
+# its caret sits in a contenteditable=false part, such as a mention chip the click landed on, else null. Chrome inserts
+# no key there, though a page may insert the keys itself (#228). The editor's own root reports the caret: the document
+# reports a caret inside a shadow root as the host's position.
+CHIP_CARET_JS = """function () {
+  let el = this.ownerDocument.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el?.isContentEditable) return null;
+  const at = el.getRootNode().getSelection()?.anchorNode;
+  const holder = at?.nodeType === 1 ? at : at?.parentElement;
+  return holder && !holder.isContentEditable ? el.textContent : null;
+}"""
 
 
 def _name(node, field="name"):
@@ -262,14 +354,22 @@ def _url(node):
     return next((p["value"].get("value") for p in node.get("properties", []) if p["name"] == "url"), None)
 
 
+def _attrs(node, name, stop=None):
+    """(node, value) of `node` and each element below it that has attribute `name`, in its DOM.describeNode tree,
+    shadow roots included, in order. An element below `node` that has attribute `stop` is skipped, and all below it."""
+    attrs = node.get("attributes", [])
+    if (value := dict(zip(attrs[::2], attrs[1::2])).get(name)) is not None:
+        yield node, value
+    for child in node.get("shadowRoots", []) + node.get("children", []):
+        if stop not in child.get("attributes", [])[::2]:
+            yield from _attrs(child, name, stop)
+
+
 def _parts(node, name, value):
     """Backend ids of the elements below `node` whose attribute `name` is `value` in its DOM.describeNode tree, shadow
     roots included, in order. Never `node`: the page sets its attributes, as <input type=range id=thumb> (#346)."""
     for child in node.get("shadowRoots", []) + node.get("children", []):
-        attrs = child.get("attributes", [])
-        if dict(zip(attrs[::2], attrs[1::2])).get(name) == value:
-            yield child["backendNodeId"]
-        yield from _parts(child, name, value)
+        yield from (n["backendNodeId"] for n, v in _attrs(child, name) if v == value)
 
 
 def _overlap(box, within):
@@ -277,6 +377,31 @@ def _overlap(box, within):
     x, y = max(box[0], within[0]), max(box[1], within[1])
     right, bottom = min(box[0] + box[2], within[0] + within[2]), min(box[1] + box[3], within[1] + within[3])
     return (x, y, right - x, bottom - y) if x < right and y < bottom else box
+
+
+def _outside(box, cut):
+    """The largest part of `box` above, below, left or right of `cut` (each x, y, w, h), else None when `cut` covers
+    all of it."""
+    x0, y0, x1, y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
+    c0, d0, c1, d1 = cut[0], cut[1], cut[0] + cut[2], cut[1] + cut[3]
+    parts = [(x0, y0, x1, min(y1, d0)), (x0, max(y0, d1), x1, y1), (x0, y0, min(x1, c0), y1), (max(x0, c1), y0, x1, y1)]
+    left, top, right, bottom = max(parts, key=lambda p: max(p[2] - p[0], 0) * max(p[3] - p[1], 0))
+    return (left, top, right - left, bottom - top) if left < right and top < bottom else None
+
+
+def _shown(box, clips, strip=None):
+    """`box` ([x, y, w, h]) cut to what `clips` (`Tab.cuts`) show on the axes no wheel can change: every clip's width,
+    and the height of each clip inside the innermost one a wheel scrolls. Those move with the element; the wheel moves
+    it past that one and the clips around it. With a `strip` around the element (`Tab.strip`), a width the clips show
+    none of stays whole: that strip is wheeled sideways to it (#182). None when nothing is left."""
+    x0, y0, x1, y1 = box[0], box[1], box[0] + box[2], box[1] + box[3]
+    for cx, cy, cw, ch, _ in clips:
+        x0, x1 = max(x0, cx), min(x1, cx + cw)
+    if strip and x1 <= x0:
+        x0, x1 = box[0], box[0] + box[2]
+    for cx, cy, cw, ch, _ in takewhile(lambda r: not r[4], clips):
+        y0, y1 = max(y0, cy), min(y1, cy + ch)
+    return (x0, y0, x1 - x0, y1 - y0) if x1 > x0 and y1 > y0 else None
 
 
 def iframe_line(node, sub):
@@ -288,21 +413,58 @@ def iframe_line(node, sub):
 STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
           "focused")  # in this order, when set
 VALUE_CUT = 100
+GRIDS = {"grid", "treegrid", "table"}
 
 
 def _props(node):
     return {p["name"]: p["value"].get("value") for p in node.get("properties", [])}
 
 
-def _extra(node):
+def _extra(node, *more):
     """' = "value" (checked, focused)' for a line: the AX value (whitespace collapsed, cut at VALUE_CUT chars; Chrome
-    masks passwords) and the states that are set. Checked/pressed are tristate strings: "mixed" prints as itself."""
+    masks passwords) and the states that are set, then each of `more` that is set. Checked/pressed are tristate strings:
+    "mixed" prints as itself."""
     out = ""
     if value := _name(node, "value"):
         out = f' = "{value[:VALUE_CUT]}…"' if len(value) > VALUE_CUT else f' = "{value}"'
     props = _props(node)
     states = ["mixed" if props.get(s) == "mixed" else s for s in STATES if props.get(s) in (True, "true", "mixed")]
+    states += [m for m in more if m]
     return out + (f' ({", ".join(states)})' if states else "")
+
+
+WAIT_STATES = {"enabled": ("disabled", (None, False, "false")), "disabled": ("disabled", (True, "true")),
+               "expanded": ("expanded", (True, "true")), "collapsed": ("expanded", (False, "false")),
+               "checked": ("checked", (True, "true")), "unchecked": ("checked", (False, "false"))}
+
+
+def in_state(node, state):
+    """Whether AX `node` is in `state`, a WAIT_STATES key: its AX property has one of the values listed there (#349).
+    Disabled, expanded and checked are set as `snapshot` prints them; enabled is not disabled; collapsed and unchecked
+    need an expanded or checked state at all, so a plain button is neither, and a mixed checkbox is neither checked
+    nor unchecked."""
+    prop, values = WAIT_STATES[state]
+    return _props(node).get(prop) in values
+
+
+def node_line(node):
+    """`role "name" = "value" (states)`: AX `node`'s `snapshot` line without its indent and ref."""
+    return f'{node.get("role", {}).get("value", "")} "{_name(node)}"{_extra(node)}'
+
+
+def _drawn(rowcount, indexes):
+    """The rows a grid's line names (#354), from its aria-rowcount (-1: the page does not know the total) and the
+    aria-rowindex values in it: the indexes as runs, `rows 1, 64-92 of 500`, or `500 rows` when none is a number.
+    None when the count is no whole number from -1 up, or is -1 with no index."""
+    if not re.fullmatch(r"-1|\d+", rowcount.strip()):
+        return None
+    total = int(rowcount)
+    rows = sorted({int(i) for i in indexes if re.fullmatch(r"\d+", i.strip())} - {0})
+    runs = [[i for _, i in run] for _, run in groupby(enumerate(rows), lambda p: p[1] - p[0])]
+    shown = ", ".join(f"{run[0]}-{run[-1]}" if len(run) > 1 else f"{run[0]}" for run in runs)
+    if not shown:
+        return f"{total} rows" if total >= 0 else None
+    return f"rows {shown} of {total if total >= 0 else 'unknown'}"
 
 
 def _repeats(text, control):
@@ -408,15 +570,18 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
     return f'{role(box)} "{name if len(name) <= 60 else name[:59] + "…"}"', close
 
 
-def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None):
+def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
+                    rows=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
     With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
-    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first."""
-    frames = frames or {}
-    moved, rows = [], []  # (depth, role, name and value: what `find` reads, line)
+    frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
+    `rows` = {backend id: (aria-rowcount, [aria-rowindex values in it])} of the page's elements (`Tab.rows`). A grid,
+    treegrid or table of the page with one is listed, its states ending in the rows it has drawn (`_drawn`) (#354)."""
+    frames, rows = frames or {}, rows or {}
+    moved, listed = [], []  # (depth, role, name and value: what `find` reads, line)
 
     def walk(key, by_id, nid, depth, inside, out):
         node = by_id.get(nid)
@@ -434,32 +599,34 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
                 out.pop()
             return
         modal = _rendered(node) and _modal(node)
-        if modal and key == 0 and out is rows and (on_screen is None or node["backendDOMNodeId"] in on_screen):
+        if modal and key == 0 and out is listed and (on_screen is None or node["backendDOMNodeId"] in on_screen):
             out, depth = moved, 0
+        grid = rows.get(node.get("backendDOMNodeId")) if key == 0 and role in GRIDS else None
+        drawn = grid and _drawn(*grid)
         control = role in INTERACTIVE or role == "heading"
-        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or (
+        keep = bool(_rendered(node) and role not in NEVER_LISTED and (role in DIALOGS or modal or control or drawn or (
             name and (all_nodes or role == "StaticText") and not (role == "StaticText" and _repeats(name, inside)))))
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
-            line = (f'{"  " * depth}- {role} "{name}"{_extra(node)} [{ref}]'
+            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, drawn)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
         for c in node.get("childIds", []):
             walk(key, by_id, c, depth + int(keep), node if keep and control else inside, out)
 
     if nodes:
-        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, rows)
-    rows, k = moved + rows, len(moved)  # the first k rows are the moved ones
+        walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, listed)
+    listed, k = moved + listed, len(moved)  # the first k rows are the moved ones
     if find is not None:
         needle, path, hits = find.casefold(), [], set()
-        for i, (depth, role, words, _) in enumerate(rows):
+        for i, (depth, role, words, _) in enumerate(listed):
             path[depth:] = [i]  # this row and its kept ancestors
             if needle in role.casefold() or needle in words.casefold():
                 hits.update(path)
         k = sum(i < k for i in hits)
-        rows = [r for i, r in enumerate(rows) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
-    lines = [row[-1] for row in rows]
+        listed = [r for i, r in enumerate(listed) if i in hits] or [(0, "", "", f'(nothing matches "{find}")')]
+    lines = [row[-1] for row in listed]
     out = [f"{url} · {title}"] + lines[:k] + [BEHIND_NOTE] * bool(k) + lines[k:]
     text = "\n".join(out)
     if len(text) <= max_chars:
@@ -605,6 +772,38 @@ class Tab:
                                                                  "functionDeclaration": fn, "arguments": list(args),
                                                                  "returnByValue": True}))
 
+    async def frame_owners(self):
+        """{backend id: frame id} of each OWNERS_JS element in this document that holds a frame, read one at a time in
+        the abx world until an index past the last. A document that stops answering (it navigated, or its frame went)
+        leaves out the rest."""
+        owners = {}
+        with suppress(CDPError):
+            for i in count():
+                el = (await self._world("Runtime.evaluate", {"expression": f"{OWNERS_JS}[{i}]"}, "contextId"))["result"]
+                if "objectId" not in el:
+                    break
+                node = (await self.send("DOM.describeNode", {"objectId": el["objectId"]}))["node"]
+                if "frameId" in node:
+                    owners[node["backendNodeId"]] = node["frameId"]
+        return owners
+
+    async def _holder(self, attr):
+        """The DOM.describeNode tree, whole and through shadow roots, of the node in this document that holds every
+        element with attribute `attr`, open shadow roots included, found by one isolated-world call (HOLDER_JS); None
+        when no element has it."""
+        top = (await self._world("Runtime.evaluate", {"expression": f"{HOLDER_JS}('{attr}')"}, "contextId"))["result"]
+        if "objectId" not in top:
+            return None
+        return (await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True}))["node"]
+
+    async def rows(self):
+        """{backend id: (aria-rowcount, [aria-rowindex of each element in it, in order])} of the elements in this
+        document that set aria-rowcount, for `format_snapshot` (#354). Rows inside a grid in it that sets its own
+        aria-rowcount are that grid's, not its. Chrome's AX tree has neither attribute."""
+        top = await self._holder("aria-rowcount")
+        return {n["backendNodeId"]: (rowcount, [i for _, i in _attrs(n, "aria-rowindex", "aria-rowcount")])
+                for n, rowcount in _attrs(top, "aria-rowcount")} if top else {}
+
     async def read(self, expr, default, wait=5.0):
         """eval that rides out navigations (context destroyed / no frame, or held until the new page commits: Loading):
         retries, then returns `default`. A page that does not answer (a JS dialog is open, it hangs or crashed) raises
@@ -620,9 +819,11 @@ class Tab:
 
     async def location(self):
         """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
-        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain."""
+        (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain. A tab
+        whose first page has not arrived reads as about:blank (Chrome answers there instead of holding the read) and
+        its history entry has no URL yet, so its url is "", as on a page still loading (#336)."""
         url, title = await self.read("[location.href, document.title]", ["", ""])
-        if url.startswith("chrome-error:"):
+        if url.startswith("chrome-error:") or url == "about:blank":
             h = await self.send("Page.getNavigationHistory")
             url = h["entries"][h["currentIndex"]]["url"]
         return [url, title]
@@ -700,7 +901,8 @@ class Tab:
     async def mouse_event(self, **p):
         await self.send("Input.dispatchMouseEvent", p)
 
-    async def move_to(self, x, y, target_width=40):
+    async def move_to(self, x, y, target_width=40, buttons=0):
+        """`buttons` 1: with the left button held (`drag`)."""
         size = (await self.viewport())[:2]
         if self.mouse is None:
             self.mouse = human.initial_pointer(*size, self.rng)
@@ -710,7 +912,8 @@ class Tab:
         t0 = time.monotonic()
         for px, py, t in human.mouse_path(start, (x, y), target_width, self.rng, size)[1:]:
             await asyncio.sleep(max(0.0, t0 + t / 1000 - time.monotonic()))
-            await self.mouse_event(type="mouseMoved", x=px, y=py, button="none", buttons=0)
+            await self.mouse_event(type="mouseMoved", x=px, y=py, button="left" if buttons else "none",
+                                   buttons=buttons)
         self.mouse, self.new_doc = (x, y), False
 
     async def wheel(self, total_px, sideways=False, moved=None):
@@ -731,6 +934,16 @@ class Tab:
         await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
         await asyncio.sleep(human.hold_ms(self.rng) / 1000)
         await self.mouse_event(type="mouseReleased", x=x, y=y, button="left", buttons=0, clickCount=1)
+
+    async def drag(self, x, y, drop):
+        """Press at (x, y), wait as a press does, move with the left button held along a `mouse_path` to the point the
+        async `drop(x, y)` gives, wait again, release there (#347). `drop` runs before the press, so it may refuse."""
+        ex, ey = await drop(x, y)
+        await self.mouse_event(type="mousePressed", x=x, y=y, button="left", buttons=1, clickCount=1)
+        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        await self.move_to(ex, ey, buttons=1)
+        await asyncio.sleep(human.hold_ms(self.rng) / 1000)
+        await self.mouse_event(type="mouseReleased", x=ex, y=ey, button="left", buttons=0, clickCount=1)
 
     async def box(self, backend_id):
         try:
@@ -786,6 +999,17 @@ class Tab:
         """`clips` around this frame's viewport: its <iframe>'s content box, then what clips that <iframe>."""
         return [await self.frame_box(), *await self.parent.clips(self.owner)] if self.parent else []
 
+    async def cuts(self, backend_id):
+        """[x, y, w, h, wheel] of each box that clips the element, innermost first: the ancestors CLIPS_JS lists, then
+        each frame's viewport (which a wheel scrolls) and the ancestors that clip that frame's <iframe>."""
+        out = []
+        if rows := await self.call(backend_id, CLIPS_JS):
+            ox, oy = await self.origin()
+            out = [[x + ox, y + oy, w, h, wheel] for x, y, w, h, wheel in rows]
+        if self.parent:
+            out += [[*await self.frame_box(), True], *await self.parent.cuts(self.owner)]
+        return out
+
     async def strip(self, backend_id, vw, vh):
         """[left, top, right, bottom] of the on-screen part of the strip around the element (STRIP_JS): inside the
         viewport and every frame around the element's, and what clips those frames. None: no strip. The element's own
@@ -800,14 +1024,17 @@ class Tab:
     async def first_part(self, backend_id):
         """The node `type` clicks: a date or time <input>'s first shown part (Month, Hours; Day when the page hides
         Month), the first spinbutton in its user-agent shadow tree that is not hidden, else the node. Keys go to the
-        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283)."""
+        part a click lands on, and a click elsewhere in the box lands on a later part or the picker (#283). None when
+        the page shows the field and hides every part: a click on the box focuses none, and the keys change nothing
+        (#312)."""
         if not await self.call(backend_id, DATE_FIELD_JS):
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        for part in _parts(node, "role", "spinbutton"):
+        parts = list(_parts(node, "role", "spinbutton"))
+        for part in parts:
             if not await self.hidden(part):
                 return part
-        return backend_id
+        return None if parts and not await self.hidden(backend_id) else backend_id
 
     async def thumb(self, backend_id):
         """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
@@ -822,7 +1049,34 @@ class Tab:
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
         await self.click_node(backend_id, press=False)
 
-    async def click_node(self, backend_id, text=True, press=True, file_ok=False):
+    async def drop_point(self, backend_id):
+        """Where `drag --to` releases over the element (#347): a `click_point` of the part of its box that the viewport
+        and every box clipping it show, on both axes (no wheel brings more of it into view: the source is pressed where
+        it is), where the browser hit-tests the element. Where it hits something else, the next point comes from the
+        largest part outside that node's box, 4 points at most: a banner over half the element leaves the other half
+        (R347-1). Else NotClickable, before the press, also at once for a cover `hit_cover` gives no node for (one that
+        spans the viewport)."""
+        vw, vh = (await self.top.viewport())[:2]
+        x0, y0, w, h = await self.box(backend_id)
+        x1, y1 = x0 + w, y0 + h
+        for cx, cy, cw, ch, *_ in [*await self.cuts(backend_id), (0, 0, vw, vh)]:
+            x0, y0, x1, y1 = max(x0, cx), max(y0, cy), min(x1, cx + cw), min(y1, cy + ch)
+        if x1 <= x0 or y1 <= y0:
+            raise NotClickable("off-screen")
+        part = (x0, y0, x1 - x0, y1 - y0)
+        for _ in range(4):
+            x, y = human.click_point(part, self.rng)
+            reason, cover = await self.hit_cover(backend_id, x, y)
+            if not reason:
+                return x, y
+            if not cover:
+                break
+            frame, (node, _), _ = cover
+            if not (part := _outside(part, await frame.box(node))):
+                break
+        raise NotClickable(reason)
+
+    async def click_node(self, backend_id, text=True, press=True, file_ok=False, then=None, room=None):
         """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
         until the point is hittable. A point covered in the viewport (a fixed or sticky header or footer) is wheeled
         toward the middle of its scroller, unless the cover is a backdrop, is also where the wheel would bring the
@@ -834,7 +1088,11 @@ class Tab:
         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
         (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
         point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
-        box around the range can crop that part. Every check still judges the element (#346)."""
+        box around the range can crop that part. Every check still judges the element (#346). The element's box is
+        first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
+        nothing left, `scrolled out of its container`, before any input. `then` (`drag`, #347): called with the point
+        in place of the press, after the same checks. `room` (dx, dy): the point comes from the part where a point dx,
+        dy px further is in the viewport too, when there is one."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
@@ -860,9 +1118,14 @@ class Tab:
         for _ in range(30):
             vw, vh = (await top.viewport())[:2]
             x, y, w, h = await self.box(backend_id)
-            ax, ay, aw, ah = (x, y, w, h) if part == backend_id else _overlap(await self.box(part), (x, y, w, h))
-            px, py = ax + fx * aw, ay + fy * ah
             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            if not (shown := _shown((x, y, w, h), await self.cuts(backend_id), strip)):
+                raise NotClickable("scrolled out of its container")
+            ax, ay, aw, ah = shown if part == backend_id else _overlap(await self.box(part), shown)
+            if room:
+                ax, ay, aw, ah = _overlap((ax, ay, aw, ah), (max(0, -room[0]), max(0, -room[1]),
+                                                             vw - abs(room[0]), vh - abs(room[1])))
+            px, py = ax + fx * aw, ay + fy * ah
             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
             cut = strip and not strip[0] <= px < strip[2]
             if 0 <= px < vw and 0 <= py < vh and not out and not cut:
@@ -879,7 +1142,7 @@ class Tab:
                 if reason := (await self.cover(backend_id, px, py, file_ok) if press
                               else await self.hidden(backend_id, text)):
                     raise NotClickable(reason)
-                return await top.press(px, py) if press else None
+                return await (then or top.press)(px, py) if press else None
             across = cut and 0 <= py < vh and all(r[1] <= py < r[1] + r[3] for r in clips)
             if (x, y) == last and (across or stuck):
                 raise NotClickable("off-screen")
@@ -1054,6 +1317,16 @@ class Tab:
                 flight = min(flight, 600)
             await asyncio.sleep(flight / 1000)
         return False
+
+    async def ax_node(self, backend_id):
+        """The node's AX node as `snapshot` lists it; None while the page hides it (no AX node, or an ignored one:
+        display:none, aria-hidden). NotClickable("detached") once the node has left its document (#349)."""
+        node = next((n for n in await self.ax_tree() if n.get("backendDOMNodeId") == backend_id), None)
+        if node and _rendered(node):
+            return node
+        if not await self.call(backend_id, "function () { return this.isConnected; }"):
+            raise NotClickable("detached")
+        return None
 
     async def expanded(self, backend_id):
         """Whether the node's popup (a <select>'s menu) is open, per the accessibility tree."""

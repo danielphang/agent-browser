@@ -1,51 +1,10 @@
+[excerpt: 20 of 63 lines; full file: issues/10-type-non-ascii/r2-coder/diff.txt in the raw evidence folder, or that name plus .c78b1520d6bd (see slim.py); sha256 c78b1520d6bd5802a7c956ad8f86c5af23f8035e83425f78d2536f8510630be8]
 diff --git a/TELLS.md b/TELLS.md
 index 2e5cc86..a61e5b7 100644
 --- a/TELLS.md
 +++ b/TELLS.md
 @@ -49,7 +49,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
- | C12 | Programmatic focus: typing into a field that was never clicked (`locator.type`/`press_sequentially` focus via script) | click the field (C2–C4) before typing | probe: focus with no pointerdown/Tab | TODO |
- | C13 | Modifier key events with `KeyboardEvent.location` 0 (a real left Shift/Meta reports 1) — found by verifier r1 | send `location:1` for left modifiers | probe logs `location` on keydown | TODO (fix in coder r2) |
- | C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale; bounds-check click points | — | TODO (fix in coder r2) |
--| C15 | Non-ASCII text without the events a real keyboard/IME makes (#10). `Input.insertText` = text with no key events (C5). On macOS, dead-key accents and CJK IMEs go through composition (`compositionstart/end`, `inputType: insertCompositionText`, keyCode 229), which `Input.dispatchKeyEvent` cannot produce. Residual: abx sends one plain trusted keyDown(text)+keyUp per char → `insertText`, no composition; CJK/emoji/€ carry `code: ""`, keyCode 0 (no physical key claimed). A detector that expects composition for CJK, or a layout-consistent `code` for accents, could flag it | accented Latin letter = its base letter's key (`é` → `KeyE`/69, capitals with Shift), as a layout with that letter reports it; never fake IME (`key: "Process"`/229 also fires a `keypress`, which a real IME never does: spike `evidence/issues/10-type-non-ascii/r1-coder/spike-variants.txt`) | t_abx.py "type: non-ASCII lands…"; probe logs beforeinput/input/composition | TESTED locally (`evidence/issues/10-type-non-ascii/`); residual composition gap ACCEPTED |
-+| C15 | Non-ASCII text without the events a real keyboard/IME makes (#10). `Input.insertText` = text with no key events (C5). On macOS, dead-key accents and CJK IMEs go through composition (`compositionstart/end`, `inputType: insertCompositionText`, keyCode 229), which `Input.dispatchKeyEvent` cannot produce. Residual: abx sends one plain trusted keyDown(text)+keyUp per char → `insertText`, no composition; CJK/emoji/€ and Unicode spaces (U+3000, NBSP) carry `code: ""`, keyCode 0 (no physical key claimed). abx sends one keystroke per code point: outside the BMP (😀, 𠀀) Chrome's `keypress` reports a lone high surrogate as charCode/keyCode (55357, 55360), and a combining mark (U+0301) or variation selector (U+FE0F in ❤️) gets its own keydown; the text still lands (verifier `evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt`). A detector that expects composition for CJK, or a layout-consistent `code` for accents, could flag it | accented Latin letter = its base letter's key (`é` → `KeyE`/69, capitals with Shift), as a layout with that letter reports it; never fake IME (`key: "Process"`/229 also fires a `keypress`, which a real IME never does: spike `evidence/issues/10-type-non-ascii/r1-coder/spike-variants.txt`) | t_abx.py "type: non-ASCII lands…"; probe logs beforeinput/input/composition | TESTED locally (`evidence/issues/10-type-non-ascii/`); residual composition gap ACCEPTED |
- | C8 | Event property oddities from CDP dispatch (`screenX/Y` vs `clientX/Y`, `movementX`, `pointerType`, `sourceCapabilities`) | match real values if a gap is found | compare a human click vs abx click field-by-field | RESEARCH |
- 
- ## D. Behaviour / pacing / network
-diff --git a/abx/abx/human.py b/abx/abx/human.py
-index b875d6b..9bd3a49 100644
---- a/abx/abx/human.py
-+++ b/abx/abx/human.py
-@@ -58,9 +58,10 @@ def hold_ms(rng):
- 
- 
- def key_for_char(ch):
--    """US-layout key for printable ASCII. Other printable chars (#10): an accented Latin letter is its base letter's key
--    (as a layout with that letter on the key reports it); anything else claims no physical key (code "", keyCode 0)."""
--    if len(ch) != 1 or not ch.isprintable():
-+    """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
-+    letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
-+    ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
-+    if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
-         raise ValueError(f"{ch!r} is not a single printable character")
-     if not ch.isascii():
-         base = unicodedata.normalize("NFD", ch)[0]
-diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
-index f41c8ff..d512a34 100644
---- a/abx/tests/test_human.py
-+++ b/abx/tests/test_human.py
-@@ -216,6 +216,14 @@ def test_char_without_base_key_claims_no_key(ch):
-     assert all(e["key"] == ch and e["key"] != "Process" and e["windowsVirtualKeyCode"] != 229 for e in ev)
- 
- 
-+@pytest.mark.parametrize("ch", ["\u3000", "\u00a0", "\u202f"])
-+def test_unicode_spaces_claim_no_key(ch):
-+    # Space separators other than " " are not isprintable(), but a full-width IME space (山田　太郎) or NBSP is text.
-+    k = human.key_for_char(ch)
-+    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
-+    assert [e["type"] for e in human.char_key_events(ch)] == ["keyDown", "keyUp"]
-+
-+
- def test_cli_accepts_non_ascii_text():
+[… 43 lines cut …]
      from abx import cli
      a = cli.parser().parse_args(["type", "e3", "José Ñoño 東京"])
 diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md

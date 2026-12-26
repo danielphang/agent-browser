@@ -1,0 +1,19 @@
+$ grep -n "rows 1-30 of 500\|of unknown\|500 rows" skills/browser/SKILL.md
+118:  stops changing there, say the list may be incomplete. A `grid` or `table` line ending in `(rows 1-30 of 500)` has
+225:  rows it has drawn and its total after its states: `- grid "Players" (rows 1-30 of 500) [e12]`. A long grid may
+227:  `(rows 1, 64-92 of 500)`: its header row and the rows now in view. `of unknown` means the page does not know the
+228:  total, and `(500 rows)` alone means its rows carry no row numbers. Grids inside an iframe never show a range.
+$ sed -n 115,121p skills/browser/SKILL.md
+  again, and repeat until the number of results stops changing. For a list in its own pane (results beside a map,
+  a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
+  This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
+  stops changing there, say the list may be incomplete. A `grid` or `table` line ending in `(rows 1-30 of 500)` has
+  drawn only those rows: `abx hover` one of its cells, `abx scroll down`, then `snapshot` (or `text`) again, and
+  repeat until the range reaches the last row.
+- **Settings with a Save button:** `snapshot` marks a `switch` line `(checked)` when the switch is on. Click the
+$ sed -n 224,228p skills/browser/SKILL.md
+  A grid or table that gives its row count (`aria-rowcount`) gets a line of its own, also without `--all`, with the
+  rows it has drawn and its total after its states: `- grid "Players" (rows 1-30 of 500) [e12]`. A long grid may
+  draw only the rows in view, so its other rows are in neither `snapshot` nor `text`. After a scroll it may show
+  `(rows 1, 64-92 of 500)`: its header row and the rows now in view. `of unknown` means the page does not know the
+  total, and `(500 rows)` alone means its rows carry no row numbers. Grids inside an iframe never show a range.

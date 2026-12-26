@@ -1,0 +1,17 @@
+# abx press on a character newer than Python's tables, main c47404ed vs branch 61ca69ea (human.press_key_events; #360's press of one character calls key_for_char)
+## main c47404ed (git archive)
+'\U0001fae9' -> ValueError "unknown key '\\U0001fae9'"
+'\u20c1' -> ValueError "unknown key '\\u20c1'"
+'\U0001f600' -> [('keyDown', '😀', '', 0, '😀'), ('keyUp', '😀', '', 0, None)]
+'Meta+\U0001fae9' -> ValueError "unknown key 'Meta+\\U0001fae9'"
+'Shift+\U0001fae9' -> ValueError "unknown key 'Shift+\\U0001fae9'"
+'\u2028' -> ValueError "unknown key '\\u2028'"
+## branch
+'\U0001fae9' -> [('keyDown', '\U0001fae9', '', 0, '\U0001fae9'), ('keyUp', '\U0001fae9', '', 0, None)]
+'\u20c1' -> [('keyDown', '\u20c1', '', 0, '\u20c1'), ('keyUp', '\u20c1', '', 0, None)]
+'\U0001f600' -> [('keyDown', '😀', '', 0, '😀'), ('keyUp', '😀', '', 0, None)]
+'Meta+\U0001fae9' -> ValueError "unknown key 'Meta+\\U0001fae9'"
+'Shift+\U0001fae9' -> ValueError "unknown key 'Shift+\\U0001fae9'"
+'\u2028' -> ValueError "unknown key '\\u2028'"
+## python
+3.13.13 15.1.0 Cn Cn

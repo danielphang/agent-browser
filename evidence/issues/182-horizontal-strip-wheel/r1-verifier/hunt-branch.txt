@@ -1,73 +1,10 @@
+[excerpt: 20 of 85 lines; full file: issues/182-horizontal-strip-wheel/r1-verifier/hunt-branch.txt in the raw evidence folder, or that name plus .bc2d893c617f (see slim.py); sha256 bc2d893c617f9be9d0ce5c078f6a1efd215410ec43984c378ee9bfa81c978188]
 $ uv run --project abx python evidence/issues/182-horizontal-strip-wheel/r1-verifier/hunt.py abx branch   # HEAD 711471f, Mon Dec  7 11:38:34 PST 2026
 label=branch abx=/Users/dphang/dev/agent-browser-wt/issue-182/abx sideways wheel in page.py: True
 
 == D. Done-when on strip.html (opened after index.html, so a history entry is behind it): Dec 25, Away button; then Dec 30 and Dec 1, whose last gesture asks the strip to scroll past its end/start
 $ abx open http://127.0.0.1:8783/index.html?tag=v0
-  exit=0 (4.2 s) out='ok | url=http://127.0.0.1:8783/index.html?tag=v0 title=probe'
-$ abx open http://127.0.0.1:8783/strip.html?tag=v
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip.html?tag=v title=strip'
-$ abx snapshot
-  exit=0 (0.1 s) out='ok | http://127.0.0.1:8783/strip.html?tag=v · strip | - button "Menu item" [e65]'
-  page: picked none; wheel dx=0 dy=0
-$ abx click e115
-  exit=0 (6.0 s) out='ok | url=http://127.0.0.1:8783/strip.html?tag=v title=strip'
-  page: picked 25; wheel dx=2350 dy=0
-$ abx click e131
-  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-4xvwbeou/home/runs/2026-12-07/113847-click.png'
-  page: picked 25; wheel dx=2350 dy=-565
-$ abx click e125
-  exit=0 (3.1 s) out='ok | url=http://127.0.0.1:8783/strip.html?tag=v title=strip'
-  page: picked 30; wheel dx=2840 dy=-565
-$ abx click e67
-  exit=0 (6.3 s) out='ok | url=http://127.0.0.1:8783/strip.html?tag=v title=strip'
-  page: picked 1; wheel dx=-23 dy=-565
-  after Dec 1, page title/url per the last click's output line; text: ['ok', 'Menu item']
-  probe[v]: wheels=70 scrolls=59 scrollNoWheel=0 noWheelLog=[] mousedowns=['d25', 'd30', 'd1']
-
-== H. strip-hunt.html: Long 40, Long 80, Slide 3, Corner, Blk 9, hover Hov 9
-$ abx open http://127.0.0.1:8783/strip-hunt.html?tag=h
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=h title=strip hunt'
-$ abx snapshot
-  exit=0 (0.1 s) out='ok | http://127.0.0.1:8783/strip-hunt.html?tag=h · strip hunt | - StaticText "picked none" [e145]'
-$ abx click e229
-  exit=0 (12.1 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=h title=strip hunt'
-  page: picked l40; hovered none; wheel dx=4165 dy=0
-$ abx click e309
-  exit=0 (12.4 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=h title=strip hunt'
-  page: picked l80; hovered none; wheel dx=8574 dy=0
-$ abx click e138
-  exit=1 (1.1 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-4xvwbeou/home/runs/2026-12-07/113926-click.png'
-  page: picked l80; hovered none; wheel dx=8784 dy=0
-$ abx click e319
-  exit=0 (5.4 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=h title=strip hunt'
-  page: picked corner; hovered none; wheel dx=9630 dy=655
-$ abx click e338
-  exit=1 (1.1 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-4xvwbeou/home/runs/2026-12-07/113933-click.png'
-  page: picked corner; hovered none; wheel dx=9840 dy=655
-$ abx hover e363
-  exit=0 (3.4 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=h title=strip hunt'
-  page: picked corner; hovered h9; wheel dx=10470 dy=655
-  probe[h]: wheels=142 scrolls=169 scrollNoWheel=0 noWheelLog=[] mousedowns=['l40', 'l80', 'corner']
-
-== F. strip-frame.html: strip.html in a same-origin iframe, Dec 25 inside it
-$ abx open http://127.0.0.1:8783/strip-frame.html?tag=fo
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame.html?tag=fo title=strip frame'
-$ abx snapshot
-  exit=0 (0.1 s) out='ok | http://127.0.0.1:8783/strip-frame.html?tag=fo · strip frame | - StaticText "outer page" [e377]'
-  ref of Dec 25 in the frame: f1e430
-$ abx click f1e430
-  exit=0 (5.8 s) out='ok | url=http://127.0.0.1:8783/strip-frame.html?tag=fo title=strip frame'
-  probe[vf]: wheels=25 scrolls=25 scrollNoWheel=0 noWheelLog=[] mousedowns=['d25']
-
-== N. strip-frame-narrow.html: strip.html in a 400 px iframe (strip runs past the frame's edge), Dec 5 and Dec 12 inside it, each from a fresh page
-$ abx open http://127.0.0.1:8783/strip-frame-narrow.html?tag=no
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
-$ abx click f1e469
-  exit=1 (0.8 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-branch-4xvwbeou/home/runs/2026-12-07/113950-click.png'
-  probe[vn]: wheels=2 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
-$ abx open http://127.0.0.1:8783/strip-frame-narrow.html?tag=no
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
-$ abx click f1e563
+[… 65 lines cut …]
   exit=0 (3.3 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame'
   probe[vn]: wheels=11 scrolls=11 scrollNoWheel=0 noWheelLog=[] mousedowns=['d12']
 $ abx open http://127.0.0.1:8783/strip-frame-narrow.html?tag=no

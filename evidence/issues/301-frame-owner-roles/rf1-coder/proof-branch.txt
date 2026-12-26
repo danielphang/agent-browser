@@ -1,0 +1,22 @@
+[excerpt: 20 of 189 lines; full file: issues/301-frame-owner-roles/rf1-coder/proof-branch.txt in the raw evidence folder, or that name plus .70ba612502fa (see slim.py); sha256 70ba612502fae95148d2d50e44cd5e0a9a5845a5fe9f602d4d10cf07ddafbd1e]
+# rf1 coder: the issue's Done-when on the branch with the final rf1 fix (257e8c71), headless Chrome 159 on 9346, server.py on 8785; scripts/drive.sh (the r1 verifier's, ports changed)
+# loadavg: { 3.24 2.64 2.81 }
+$ abx open http://127.0.0.1:8785/roleframes.html
+ok
+url=http://127.0.0.1:8785/roleframes.html title=Role frames
+[… 169 lines cut …]
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text embed frame button --timeout 4
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=embed title=Role frames
+exit=0
+$ abx click f1e11
+ok
+url=http://127.0.0.1:8785/roleframes.html?only=embed title=Role frames
+exit=0
+# after clicks: text
+embed clicked trusted=true
+exit=0

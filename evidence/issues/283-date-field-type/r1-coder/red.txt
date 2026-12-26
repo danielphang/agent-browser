@@ -1,96 +1,10 @@
+[excerpt: 20 of 108 lines; full file: issues/283-date-field-type/r1-coder/red.txt in the raw evidence folder, or that name plus .ebe7ed993d06 (see slim.py); sha256 ebe7ed993d06ede86660b9972229165b59c68c61a353e892865c75ab05ebf2f2]
 $ cd abx && uv run pytest -q   (tests commit on origin/main ce0d3197 code)
 ........................................................................ [  9%]
 ........................................................................ [ 19%]
 ........................................................................ [ 29%]
 ........................................................................ [ 39%]
-........................................................................ [ 49%]
-........................................................................ [ 59%]
-........................................................................ [ 69%]
-........................................................................ [ 79%]
-........................................................................ [ 89%]
-......................................................FFFF.............. [ 99%]
-..                                                                       [100%]
-=================================== FAILURES ===================================
-_ test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear0-date-parts0] _
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b495c50>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1725/test_date_or_time_field_is_pre0')
-kind = 'date'
-parts = [(35, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 24.0, 22.0)), (36, ['pseudo', '-webkit-datetime-ed...dit-text'], (160.0, 204.0, 8.0, 22.0)), (39, ['role', 'spinbutton', 'aria-label', 'Year'], (168.0, 204.0, 48.0, 22.0))]
-clear = []
-
-    @pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
-    @pytest.mark.parametrize("clear", [[], ["--clear"]])
-    def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
-        cdp = DateFieldCDP(kind, parts)
-        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
-        x, y, w, h = parts[0][2]
->       assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
-E       AssertionError: [{'type': 'mousePressed', 'x': 200.40378281611078, 'y': 215.30726222478407, 'button': 'left', ...}]
-E       assert [(False, True)] == [(True, True)]
-E         
-E         At index 0 diff: (False, True) != (True, True)
-E         Use -v to get more diff
-
-tests/test_type.py:287: AssertionError
-_ test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear0-time-parts1] _
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b368130>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1725/test_date_or_time_field_is_pre1')
-kind = 'time'
-parts = [(45, ['role', 'spinbutton', 'aria-label', 'Hours'], (104.0, 204.0, 24.0, 22.0)), (46, ['pseudo', '-webkit-datetime-ed...it-text'], (160.0, 204.0, 8.0, 22.0)), (49, ['role', 'spinbutton', 'aria-label', 'AM/PM'], (168.0, 204.0, 30.0, 22.0))]
-clear = []
-
-    @pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
-    @pytest.mark.parametrize("clear", [[], ["--clear"]])
-    def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
-        cdp = DateFieldCDP(kind, parts)
-        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
-        x, y, w, h = parts[0][2]
->       assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
-E       AssertionError: [{'type': 'mousePressed', 'x': 145.64316090637016, 'y': 208.40411943558126, 'button': 'left', ...}]
-E       assert [(False, True)] == [(True, True)]
-E         
-E         At index 0 diff: (False, True) != (True, True)
-E         Use -v to get more diff
-
-tests/test_type.py:287: AssertionError
-_ test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-date-parts0] _
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b497a80>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1725/test_date_or_time_field_is_pre2')
-kind = 'date'
-parts = [(35, ['role', 'spinbutton', 'aria-label', 'Month'], (104.0, 204.0, 24.0, 22.0)), (36, ['pseudo', '-webkit-datetime-ed...dit-text'], (160.0, 204.0, 8.0, 22.0)), (39, ['role', 'spinbutton', 'aria-label', 'Year'], (168.0, 204.0, 48.0, 22.0))]
-clear = ['--clear']
-
-    @pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
-    @pytest.mark.parametrize("clear", [[], ["--clear"]])
-    def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
-        cdp = DateFieldCDP(kind, parts)
-        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
-        x, y, w, h = parts[0][2]
->       assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
-E       AssertionError: [{'type': 'mousePressed', 'x': 185.18161932964077, 'y': 211.61841602667582, 'button': 'left', ...}]
-E       assert [(False, True)] == [(True, True)]
-E         
-E         At index 0 diff: (False, True) != (True, True)
-E         Use -v to get more diff
-
-tests/test_type.py:287: AssertionError
-_ test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-time-parts1] _
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b32e970>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1725/test_date_or_time_field_is_pre3')
-kind = 'time'
-parts = [(45, ['role', 'spinbutton', 'aria-label', 'Hours'], (104.0, 204.0, 24.0, 22.0)), (46, ['pseudo', '-webkit-datetime-ed...it-text'], (160.0, 204.0, 8.0, 22.0)), (49, ['role', 'spinbutton', 'aria-label', 'AM/PM'], (168.0, 204.0, 30.0, 22.0))]
-clear = ['--clear']
-
-    @pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
-    @pytest.mark.parametrize("clear", [[], ["--clear"]])
-    def test_date_or_time_field_is_pressed_in_its_first_part_then_typed(monkeypatch, tmp_path, kind, parts, clear):
-        cdp = DateFieldCDP(kind, parts)
-        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
-        x, y, w, h = parts[0][2]
+[… 88 lines cut …]
 >       assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
 E       AssertionError: [{'type': 'mousePressed', 'x': 177.0764046784173, 'y': 216.3672225079236, 'button': 'left', ...}]
 E       assert [(False, True)] == [(True, True)]

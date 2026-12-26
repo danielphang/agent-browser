@@ -1,0 +1,68 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py (header)",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works and explain-the-number",
+    "gh issue view 461; gh pr view 486; gh issue view 377, 439, 441, 443 (state); gh issue list (flake dedup)",
+    "git diff origin/main...HEAD of abx/abx/cli.py, abx/abx/page.py, abx/tests, stealth-check/t_abx.py, stealth-check/www, DESIGN-abx.md, README.md, TELLS.md, skills/browser/SKILL.md, DECISIONS.md",
+    "evidence/issues/461-remove-five-features: INTENT.md, REPORT.md, MANIFEST.tsv, r1-coder/verdict.json, regress.py, regression-runs.txt, regression-main/branch.jsonl, mutant-form-check.txt, screen-state.txt, loadavg.txt; the raw r1-coder/integration.txt",
+    "origin/main e6012517 (git show --stat; merge-tree against HEAD)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at HEAD 274d706c: `cd abx && uv run pytest -q -n 12` gives 1189 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 274d706c (CDP 9335, web 8771, screen locked, load 3.30 at the start): SUMMARY 299 PASS, 1 FAIL, 20 not exercised, 1555 INFO; exit 1. The one FAIL is `strip: Dec 25, past the viewport's right edge` (#182: `error: not clickable (covered by div)`), which no line of the diff touches; repeated 3 times with `--only check_strip` (load 10.2 to 10.9) it passes 3 of 3 (strip-repeat-1/2/3.txt), so it is a flake by the SKILL.md rule and has no open flake issue (proposed in new_issues). Every other check passes, including the seven rewritten ones",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (20 NOT-EXERCISED lines, each `screen locked (frontmost=loginwindow)`)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow, so t_abx.py records the 20 focus and frontmost lines as NOT-EXERCISED"
+    },
+    {
+      "name": "tests-untouched diff: `git log -p --first-parent --no-merges ddbb02dc..HEAD -- abx/tests stealth-check/t_abx.py` (no merge commit): the tests commit only adds lines; every line e45bd795 removes or changes is ruled accepted in DECISIONS.md ('Ruling: the #461 removed and changed test lines'). An independent ast pairing of every ALL_CHECKS[n] call site before and after e45bd795 (vcheckids.py, check-ids.txt) finds 283 reading the same text, 3 reading a rewritten name, and only the removed checks' call sites gone",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof: `abx forward`, `abx tabs`, `abx wait --url …` (alone, with --text, with --gone), `abx wait --ref e12 --value …` (alone, with --state), `abx wait --value …`, `forward --dialog accept`, `tabs --help` and `forward --help` each exit 2 on the branch with argparse's own message (`invalid choice`, `one of the arguments --text --gone --state is required`, `unrecognized arguments`); on main the same commands run (exit 0 or 1)",
+      "result": "pass",
+      "evidence": "usage.txt"
+    },
+    {
+      "name": "issue proof: no handler code remains: rg for cmd_forward, cmd_tabs, step_history, history_entry, has_value, SORTS, HEADERS, sorts(, aria-sort, \"--url\", \"--value\", \"forward\", \"tabs\", location(0)/location(wait in abx/abx/ finds nothing (exit 1; 29 lines on main); abx/tests/CONTRACT.md, SKILL.md, README.md and DESIGN-abx.md name none of the five",
+      "result": "pass",
+      "evidence": "no-handler-grep.txt"
+    },
+    {
+      "name": "issue proof, main-vs-branch regression (own script vregress.py, written apart from r1-coder/regress.py): 70 commands on main's pages, main e6012517 then the branch 274d706c, each on a fresh throwaway Chrome (CDP 9341, web 8790): back in history (also from the middle with newer entries, and at the root tab's oldest entry), back out of two adopted tabs, wait --text (page, late frame, timeout), wait --gone (overlay, timeout, absent), wait --ref --state (disabled, enabled, expanded, collapsed timeout, stale ref after reload), snapshot/--all/--find and text on the sortable table and the two form loads. With refs, page times and screenshot paths masked: 52 same; 5 differ only by the `sorted …` mark; 4 are the removed commands (main exit 0, branch exit 2); 8 usage or help texts that no longer list the removed options; 1 is `text` after `back`, where main's hist-b came from Chrome's back/forward cache and the branch's loaded again. Five alternating trials each (bfcache-trials.txt) show both outcomes on both builds (main 3 of 5 restored, branch 2 of 5), so that row is Chrome's cache, not the branch. All 58 action-log rows of kept commands match main's. The branch is at most 0.93 s slower on one command (wait --ref --state expanded, whose end follows a 4 s page timer from the click)",
+      "result": "pass",
+      "evidence": "regression-compare.txt"
+    },
+    {
+      "name": "issue proof: PR #486 closes #377, #441 and #443 (closingIssuesReferences), says #439 is already closed (it is), and names the moot findings of #436, #449 and #429 under Blast Radius",
+      "result": "pass",
+      "evidence": "pr-closes.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V461-1",
+      "severity": "nit",
+      "lens": "deletion",
+      "location": "stealth-check/www/table.html:57 (the `?sort=<key>` comment) and the code that clicks that column on load",
+      "claim": "No check or test loads table.html with `?sort=` any more: the form check that used `&sort=points` now reads the row range. The parameter's handler is dead fixture code the issue's 'prefer deletions' would remove.",
+      "evidence": "rg -n 'sort=' stealth-check/t_abx.py abx/tests/ finds only the two `wait --url sort=price` usage cases in test_removed_commands.py",
+      "fix": "Delete the `?sort=` comment and its on-load click from table.html."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. Unit 1189 passed. Integration 299 PASS with one strip FAIL that passes 3 of 3 repeats (a flake, proposed as an issue), 20 focus lines not exercised on a locked screen. The removed commands and options exit 2 with argparse's message, no handler remains, and the main-vs-branch run on 70 commands differs only by the sorted mark, the removed commands, their usage text, and one back/forward-cache restore that bfcache-trials.txt shows varies on both builds. Every removed or changed test line is ruled accepted in DECISIONS.md, backed by an independent ALL_CHECKS call-site pairing (check-ids.txt). No new CDP method and no new page-visible call: the branch only drops the aria-sort read. Merging origin/main (e6012517) conflicts in DECISIONS.md and at the end of ALL_CHECKS, as the PR body says; main's two appended checks need indexes on the shorter list when it is resolved."
+}

@@ -1,0 +1,15 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/rvf1-verifier/repro.py <HEAD abx + mirror-fixprobe.diff> vf-extra.html --tries 3 mbtn:button:M hbtn:button:Half   (fix probe only, not a branch change)
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1v181-fixprobe/abx; page.py sha1: 63fa4411d1ee2ef958366ee30c4609a74c0707e0; page: vf-extra.html
+
+== mbtn (button 'M')
+  try 1: ref=e11 exit=0 'ok' landed on mbtn=1 at=[(34, 215)] page wheels=0
+  try 2: ref=e28 exit=0 'ok' landed on mbtn=1 at=[(37, 218)] page wheels=0
+  try 3: ref=e45 exit=0 'ok' landed on mbtn=1 at=[(33, 216)] page wheels=0
+
+== hbtn (button 'Half')
+  try 1: ref=e56 exit=0 'ok' landed on hbtn=1 at=[(198, 37)] page wheels=0
+  try 2: ref=e73 exit=0 'ok' landed on hbtn=1 at=[(187, 39)] page wheels=0
+  try 3: ref=e90 exit=0 'ok' landed on hbtn=1 at=[(199, 30)] page wheels=0
+
+SUMMARY landed of 3: {"mbtn": 3, "hbtn": 3}
+exit=0

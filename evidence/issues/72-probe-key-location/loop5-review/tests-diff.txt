@@ -1,0 +1,22 @@
+[excerpt: 20 of 130 lines; full file: issues/72-probe-key-location/loop5-review/tests-diff.txt in the raw evidence folder, or that name plus .52b5e166f9d3 (see slim.py); sha256 52b5e166f9d31a227fa91092882b6071347c5f455db32998e964e7d4e88c1526]
+# HEAD 336a4d99; tests commit 9181a7c
+$ git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+(end; exit=0)
+
+$ git show --remerge-diff 7004f078 -- abx/tests stealth-check/t_abx.py
+[… 110 lines cut …]
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+
+# pending: trial merge of origin/main 3ca93db0 (git merge-tree --write-tree HEAD origin/main), t_abx.py conflict region and main-side check() calls on [217]/[218]:
+$ git merge-tree --write-tree HEAD origin/main  -> exit 1, tree eb7979ab94eac59289cb16f8b615890e31420953, conflicts: DECISIONS.md, stealth-check/t_abx.py
+590:<<<<<<< HEAD
+591:    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+592:=======
+593:    "type --settle: `type <combobox ref> \"San F\" --settle` on typesettle.html, then `snapshot` at once, lists the three "
+595:    "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
+597:>>>>>>> origin/main
+1443:    check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
+1445:    check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
+2778:    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,

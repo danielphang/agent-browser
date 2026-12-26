@@ -42,9 +42,10 @@ def held_site(monkeypatch, tmp_path):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         port = server.socket.getsockname()[1]
         monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
+        monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
         monkeypatch.setattr(cli.sys, "platform", "darwin")
         monkeypatch.setattr(pace, "Pacer", functools.partial(pace.Pacer, sleep=no_sleep))
-        for name in ("ABX_PROFILE", "ABX_PROFILE_NAME", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
+        for name in ("ABX_PROFILE", "ABX_AGENT", "ABX_PACE", "ABX_MAX_WAIT"):
             monkeypatch.delenv(name, raising=False)
         monkeypatch.setenv("ABX_HOME", str(tmp_path))
         monkeypatch.setenv("ABX_PORT", str(port))
@@ -132,6 +133,7 @@ def back(held_site, monkeypatch, capsys):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         port = server.socket.getsockname()[1]
         monkeypatch.setattr(chrome, "ensure", lambda *a: f"ws://127.0.0.1:{port}/devtools/browser/fake")
+        monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
         monkeypatch.setenv("ABX_PORT", str(port))
         monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
         monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
@@ -167,3 +169,20 @@ def test_back_into_a_site_held_over_the_limit_is_refused_and_names_it(held_site,
                         r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
     assert "Page.navigateToHistoryEntry" not in sent
     assert (tmp_path / "pacing.json").read_bytes() == state
+
+
+def test_with_abx_max_wait_unset_an_act_sleeps_at_most_9_minutes(held_site, monkeypatch, capsys):
+    """#256: SKILL.md tells agents an act sleeps at most 9 min for pacing and to run acts with a 10-minute timeout. A
+    535 s hold is slept; a 545 s hold is refused."""
+    set_hold, sent = held_site
+    slept = []
+    monkeypatch.setattr(pace, "Pacer", functools.partial(pace.Pacer, sleep=slept.append))
+    set_hold(535)
+    run_abx(["open", "https://example.com/"], capsys)
+    assert len(slept) == 1 and 530 < slept[0] <= 535, slept
+    set_hold(545)
+    code, out = run_abx(["open", "https://example.com/"], capsys)
+    assert code == 1
+    assert re.fullmatch(r"error: paced: next act on example\.com allowed in 54[45]s "
+                        r"\(backoff after HTTP 429/503\); not waiting", out[0]), out
+    assert len(slept) == 1

@@ -1,68 +1,10 @@
+[excerpt: 20 of 80 lines; full file: issues/24-macos-only/r1-review/pr-diff.txt in the raw evidence folder, or that name plus .a4f1b2625215 (see slim.py); sha256 a4f1b26252159e854d2850adfa1e97e962e48eedfbe95efa03ffba2e6edfad7b]
 $ gh pr diff 31 -- (excluding evidence/)
 diff --git a/DESIGN-abx.md b/DESIGN-abx.md
 index d713d7d..5d3e864 100644
 --- a/DESIGN-abx.md
 +++ b/DESIGN-abx.md
-@@ -4,6 +4,8 @@ Scope of this build: the `abx` CLI + the `browser` skill, enough to run a real f
- (acceptance: "open baylandsgolflinks.com, find the book-a-tee-time link, report tomorrow's tee times").
- Later steps (1Password, batch, upload, full stealth probe suite) are out of scope unless the acceptance task needs them.
- Tags: [TESTED] ran here · [SOURCE] read in code · [UNTESTED].
-+Platform: macOS only (`open -na`, `lsappinfo`, `lsof`, JXA in `chrome.py`); `cli.main` refuses other OSes with exit 1
-+before touching Chrome. Linux/Windows would need per-OS launch and focus restore (e.g. xdotool/wmctrl) — issue #24.
- 
- ## Key decision: raw CDP, no patchright
- Spike 2026-12-03 (`scratchpad/spike_ax.py`, against the stealth-check page) [TESTED]:
-diff --git a/README.md b/README.md
-index 5ae4bc1..7d442c2 100644
---- a/README.md
-+++ b/README.md
-@@ -18,7 +18,10 @@ Why it avoids automation "tells", and how each one is tested: `TELLS.md`. Design
- 
- ## Quick start
- 
--Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/).
-+Requirements: macOS, Google Chrome, [uv](https://docs.astral.sh/uv/). **macOS only**: launching Chrome without
-+taking focus and giving focus back use `open -na`, `lsappinfo`, `lsof` and JXA. On any other OS abx exits 1 with
-+`error: abx supports macOS only` (on Windows it fails earlier, importing `fcntl`). Linux/Windows support is
-+tracked in [#24](https://github.com/danielphang/agent-browser/issues/24).
- 
- ```sh
- git clone https://github.com/danielphang/agent-browser && cd agent-browser
-diff --git a/abx/abx/cli.py b/abx/abx/cli.py
-index f9bbce2..3547255 100644
---- a/abx/abx/cli.py
-+++ b/abx/abx/cli.py
-@@ -301,6 +301,9 @@ def log_row(run, line1, t0):
- 
- def main(argv=None):
-     args = parser().parse_args(argv)
-+    if sys.platform != "darwin":  # launch and focus restore use open/lsappinfo/lsof/JXA (#24)
-+        print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
-+        sys.exit(1)
-     t0, run = time.time(), Run(args, os.environ)
-     run.state_path.parent.mkdir(parents=True, exist_ok=True)
-     with open(run.state_path.with_suffix(".lock"), "w") as lock:
-diff --git a/abx/tests/test_platform.py b/abx/tests/test_platform.py
-new file mode 100644
-index 0000000..0d7f076
---- /dev/null
-+++ b/abx/tests/test_platform.py
-@@ -0,0 +1,15 @@
-+"""abx is macOS-only (#24): on another OS it must say so on line 1 and exit 1 before touching Chrome."""
-+import pytest
-+
-+from abx import chrome, cli
-+
-+
-+@pytest.mark.parametrize("platform", ["linux", "win32"])
-+def test_main_refuses_non_macos(platform, monkeypatch, capsys, tmp_path):
-+    monkeypatch.setattr(cli.sys, "platform", platform)
-+    monkeypatch.setenv("ABX_HOME", str(tmp_path))
-+    monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on an unsupported OS"))
-+    with pytest.raises(SystemExit) as e:
-+        cli.main(["snapshot"])
-+    assert e.value.code == 1
-+    assert capsys.readouterr().out.splitlines()[0].startswith("error: abx supports macOS only")
+[… 60 lines cut …]
 diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
 index 5137e80..5a0faeb 100644
 --- a/skills/browser/SKILL.md

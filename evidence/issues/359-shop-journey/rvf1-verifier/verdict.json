@@ -1,0 +1,61 @@
+{
+ "stage": "06-verify",
+ "round": 3,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+  "r1-review/verdict.json (RV1, RV2), rvf1-coder/verdict.json, rvf1-coder/labels.py",
+  "git show --remerge-diff ea00e946 (t_abx.py, DECISIONS.md); stealth-check/t_abx.py ALL_CHECKS and check_shop at cebdee91",
+  "REPORT.md at cebdee91; gh pr view 410 body (pr-body.txt)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at cebdee91 (origin/main 2f200b32 merged), macOS: 1027 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit-tests.txt"
+  },
+  {
+   "name": "integration t_abx.py at cebdee91, lane A2 (CDP 9350, web 8871), screen locked: 262 PASS, 0 FAIL, 12 not exercised, exit 0",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof at cebdee91: the four shop checks 261 to 264 PASS (integration.txt lines 199-202); B5, A11 and B3 PASS (lines 236, 242, 243)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "RV1: each ALL_CHECKS label from 258 to 264 gets exactly one result line under its own check's tag (258 #312, 259-260 #336, 261-264 #359 shop journey); 265 labels, none unreported, no `not reported` FAIL (label 70 reports twice, as on main)",
+   "result": "pass",
+   "evidence": "labels.txt"
+  },
+  {
+   "name": "tests-untouched: branch's own commits since cab03eb7 change one test line (caf4b711, ruled by r2); merge ea00e946 remerge diff changes 4 index lines of check_shop and keeps every ALL_CHECKS label text; nothing under abx/tests; against origin/main 2f200b32 abx/ and server.py are identical and t_abx.py gains 91 lines, removes 0. The 4 index lines are ruled accepted in DECISIONS.md by this verifier",
+   "result": "pass",
+   "evidence": "tests-changed.txt"
+  },
+  {
+   "name": "main-vs-branch regression run",
+   "result": "not-exercised",
+   "evidence": "not run this round: the branch's diff against origin/main 2f200b32 changes no file under abx/ and not server.py, and only adds lines to t_abx.py (tests-changed.txt), so main's checks run the same code on both; the branch run has 0 FAIL. r2-verifier/main-vs-branch.txt holds the last main run (b9638e64)"
+  },
+  {
+   "name": "focus, frontmost and prerender lines of the integration run (12 lines: 4, 219, 223, 276, 286-293)",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "RVF1-N1",
+   "severity": "nit",
+   "location": "evidence/issues/359-shop-journey/REPORT.md lines 70-73 and 'Decisions made without you'; PR #410 body Tradeoffs and Verification",
+   "claim": "REPORT.md and the PR body say the merge's four index lines await a verifier's ruling. This round rules them accepted in DECISIONS.md, so that text is now stale; REPORT.md also has no rvf1-verifier table yet.",
+   "evidence": "pr-body.txt ('those four changed index lines await a verifier's ruling'); DECISIONS.md 'Ruling: the #359 merge commit's four changed lines'",
+   "fix": "Gatekeeper: change 'await a verifier's ruling' to 'ruled accepted by the rvf1 verifier' and rerun report.py."
+  }
+ ],
+ "summary": "RV1 fixed. The merge of origin/main 2f200b32 put main's #312 and #336 checks at ALL_CHECKS 258-260 and moved check_shop to 261-264 (main had moved past b9638e64, so 261-264, not the review's 259-262, is right). Static map and a fresh full run agree: each label 258-264 reports once under its own tag, all 265 labels report (labels.txt). This verifier ruled the four changed index lines accepted in DECISIONS.md. RV2 fixed: REPORT.md line 3 names branch point 72bf2f98 and merged main 2f200b32, the --clear line reads as ruled accepted by r2, and REPORT.md has an r2-verifier section; the PR body (35 lines) says the same. Regression: unit 1027 passed; integration 262 PASS, 0 FAIL, 12 not exercised (screen locked), exit 0. The coder's run had 261 PASS and 1 FAIL; the difference is the #34 wait-tab flake, which passed this time. One nit: REPORT.md and the PR body still say the four index lines await a ruling."
+}

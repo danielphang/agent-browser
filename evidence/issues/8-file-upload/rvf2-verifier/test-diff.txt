@@ -1,90 +1,10 @@
+[excerpt: 20 of 102 lines; full file: issues/8-file-upload/rvf2-verifier/test-diff.txt in the raw evidence folder, or that name plus .4e74c7012b28 (see slim.py); sha256 4e74c7012b28ca43787d678f129214026dd94b5830018bba1abdfc25ab5c7f92]
 ### 1. This fix wave's own test diff: git show 055fef1 46e1579 -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py stealth-check/www/upload.html (removed/changed lines: count of '^-[^-]')
 commit 055fef1d86b98d6212a1bb58942ecc99b39b72ea
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Sat Dec 5 06:56:06 2026 -0800
 
-    test: upload in a frame nested in a cross-site iframe is refused before any click (#8 R2-1, red)
-    
-    The unit case fails on this tree: abx clicks, then says `no file chooser opened`.
-    End to end on local pages (rvf2-coder/red-R2-1-e2e.txt) the page gets a trusted click
-    and cancel on the nested input.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_upload.py b/abx/tests/test_upload.py
-index e2d5f99..fad6922 100644
---- a/abx/tests/test_upload.py
-+++ b/abx/tests/test_upload.py
-@@ -163,6 +163,18 @@ def test_upload_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, mon
-     assert clicked == [] and not order(run)
- 
- 
-+def test_upload_in_a_frame_nested_in_a_cross_site_iframe_is_refused_before_any_click(tmp_path, monkeypatch,
-+                                                                                      two_files):
-+    """A same-site frame inside an out-of-process one shares that frame's session, where Page is not enabled (R2-1)."""
-+    run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], None, ref="f2e5")
-+    run.frame_tabs[1] = Tab(run.cdp, "F1", "S-OOPIF", parent=run.tab, owner=3, oopif=True, key=1)
-+    run.frame_tabs[2] = Tab(run.cdp, "F2", "S-OOPIF", parent=run.frame_tabs[1], owner=4, key=2)
-+    with pytest.raises(cli.Fail) as e:
-+        asyncio.run(run.cmd_upload())
-+    assert "cross-site iframe" in str(e.value)
-+    assert clicked == [] and not order(run)
-+
-+
- def test_upload_in_a_same_site_iframe_uses_the_frame_world(tmp_path, monkeypatch, two_files):
-     """An in-process frame shares the page's session: intercept, wait and set there (#9)."""
-     run, clicked = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "F1", "mode": "selectSingle",
-removed/changed lines: 0
-
-### 2. Merge conflict resolution: git show --remerge-diff ebe3997 -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py stealth-check/www/upload.html
-commit ebe39978eb042b60b60c0287a1d6382ce4363a04
-Merge: 9a84c02 b2feab3
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Sat Dec 5 06:47:10 2026 -0800
-
-    Merge origin/main into issue/8-file-upload (#8)
-    
-    Conflicts resolved as the loop-3 rebase (tag loop3-rebased-8, commit f43bce2) resolved them:
-    each conflicted file equals git merge-tree f43bce2 origin/main, and the two files that still
-    conflicted there (DECISIONS.md, skills/browser/SKILL.md) keep both sides, main's text first.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
-remerge CONFLICT (content): Merge conflict in abx/tests/test_allowlist.py
-index b67d7fe..bb81bd2 100644
---- a/abx/tests/test_allowlist.py
-+++ b/abx/tests/test_allowlist.py
-@@ -10,15 +10,12 @@ ALLOW = {
-     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
-     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
-     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
--<<<<<<< 9a84c02 (evidence: #8 r4 verifier (gate fail: no fix wave landed; V3-1 still reproduces, reclassified blocking); rule r1/r2 test-line changes in D-8)
--    # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
--    "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
--    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
--=======
-     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
-     "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
-     "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
-->>>>>>> b2feab3 (devel-loop: poteto-agent workers, self-repair scan mode, merge-not-rebase (#160))
-+    # #8 upload: a trusted click opens the chooser, intercepted (Page.enable delivers the event); DECISIONS.md D-8
-+    "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
-+    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
- }
- ALLOW |= {"DOM.describeNode"}  # #9: an <iframe> element's frameId (read-only, not page-visible; DECISIONS.md, TELLS B13)
- 
-
-### 3. Cherry-picked loop-3 commits vs the tagged commits the rulings cite (test paths only, patch-id)
-552fead c5536eedec7538a6d21154d319cd1f127153ddc1 | 5937e99 7dc1ff7c88864d2748666c1e06858e34e4f168c1 | DIFFERENT
-54c0171 f87c51e4cc222f4381b70751e08900c9119bf78f | 8a168f6 f87c51e4cc222f4381b70751e08900c9119bf78f | same
-c1c447e 74f5eb15de8f5887fe4fa3dc9b8230908ab52360 | 9c94bab 74f5eb15de8f5887fe4fa3dc9b8230908ab52360 | same
-
-### 4. ALLOW set at HEAD vs at tag loop3-rebased-8 (python set equality)
-ALLOW at HEAD: 26 members; at loop3-rebased-8: 26; equal: True; only HEAD: []; only tag: []
-Page.enable in HEAD: True | Page.disable in HEAD: False
+[… 82 lines cut …]
 
 ### 5. Lines of main's tests the branch removes or changes, end state ('-' lines of git diff origin/main HEAD), compared with the tag vs its base 9260b74
 HEAD vs origin/main: 0 removed/changed lines; tag vs its base 9260b74: 0

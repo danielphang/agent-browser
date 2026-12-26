@@ -1,54 +1,10 @@
+[excerpt: 20 of 66 lines; full file: issues/171-back-slow-url/rf1-coder/red.txt in the raw evidence folder, or that name plus .b91278f9fd95 (see slim.py); sha256 b91278f9fd9593c7875d5b602324593b0a4d74a6bb1b22d2fbc068c50b649b01]
 $ cd abx && uv run pytest -q tests/test_back_commit.py   # tests commit 9c7a99b (unpushed, amended), before the fix: abx/abx = main 826c34a
 FFFF...                                                                  [100%]
 =================================== FAILURES ===================================
 ______ test_back_that_commits_late_prints_the_page_it_went_back_to[1.5s] _______
 
-back = <function back.<locals>.run at 0x10b579580>, commit_s = 1.5
-opaque = False
-
-    @pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
-                             ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
-    def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
-        lines, secs = back(commit_s=commit_s, opaque=opaque)
->       assert f"url={S} title=Page S" in lines, lines
-E       AssertionError: ['url=http://x/l title=Page L']
-E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
-
-tests/test_back_commit.py:116: AssertionError
-_______ test_back_that_commits_late_prints_the_page_it_went_back_to[3s] ________
-
-back = <function back.<locals>.run at 0x10b57aac0>, commit_s = 3.0
-opaque = False
-
-    @pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
-                             ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
-    def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
-        lines, secs = back(commit_s=commit_s, opaque=opaque)
->       assert f"url={S} title=Page S" in lines, lines
-E       AssertionError: ['url=http://x/l title=Page L']
-E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
-
-tests/test_back_commit.py:116: AssertionError
-_______ test_back_that_commits_late_prints_the_page_it_went_back_to[6s] ________
-
-back = <function back.<locals>.run at 0x10b57af20>, commit_s = 6.0
-opaque = False
-
-    @pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
-                             ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
-    def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
-        lines, secs = back(commit_s=commit_s, opaque=opaque)
->       assert f"url={S} title=Page S" in lines, lines
-E       AssertionError: ['url=http://x/l title=Page L']
-E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
-
-tests/test_back_commit.py:116: AssertionError
-_ test_back_that_commits_late_prints_the_page_it_went_back_to[3s-opaque-origin] _
-
-back = <function back.<locals>.run at 0x10b57a660>, commit_s = 3.0
-opaque = True
-
-    @pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
+[… 46 lines cut …]
                              ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
     def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
         lines, secs = back(commit_s=commit_s, opaque=opaque)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 447 lines; full file: issues/351-forward/r1-verifier/proof-branch.txt in the raw evidence folder, or that name plus .b2caa1f066ab (see slim.py); sha256 b2caa1f066ab78ef1c9c1401f1195b3c751c89c7214744edaf81becb66eb2c62]
+branch HEAD=93d8b3068ff6b777cb70edc1b6fbb1721035402e abx=/Users/dphang/dev/agent-browser-wt/issue-351/abx ports cdp 9343 web 8795 loadavg={ 3.17 4.08 5.05 } start=2026-12-21 22:42:36
+$ python3 evidence/issues/351-forward/r1-verifier/proof.py abx branch 9343 8795 <scratchpad>/proof-branch
+
+===== branch run 0 (fresh profile run0/profile) =====
+$ abx open http://127.0.0.1:8795/hist-a.html?tag=branch0
+[… 427 lines cut …]
+- button "Arm" (focused) [e137]
+
+$ abx forward --dialog accept
+[exit 0] [2.54s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8795/page2.html title=Page two
+
+
+SUMMARY branch
+{"run": 0, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=branch0 title=History B"], "forward": [0, "url=http://127.0.0.1:8795/hist-c.html?tag=branch0 title=History C"], "forward_GETs": [], "nav": ["navigation type: back_forward"], "forward_at_newest": [1, ["error: no next page in this tab"]], "newest_GETs": [], "text_after_newest": ["History C"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch0 title=History B"], [0, "url=http://127.0.0.1:8795/hist-a.html?tag=branch0 title=History A"], [0, "url=about:blank title="]], "forward_x2": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=branch0 title=History A"], [0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch0 title=History B"]], "nav_after_forward_x2": ["navigation type: navigate (restored from the back/forward cache) (restored from the back/forward cache) (restored from the back/forward cache)"]}
+{"run": 1, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=branch1 title=History B"], "forward": [0, "url=http://127.0.0.1:8795/hist-c.html?tag=branch1 title=History C"], "forward_GETs": [], "nav": ["navigation type: back_forward"], "forward_at_newest": [1, ["error: no next page in this tab"]], "newest_GETs": [], "text_after_newest": ["History C"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch1 title=History B"], [0, "url=http://127.0.0.1:8795/hist-a.html?tag=branch1 title=History A"], [0, "url=about:blank title="]], "forward_x2": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=branch1 title=History A"], [0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch1 title=History B"]], "nav_after_forward_x2": ["navigation type: navigate (restored from the back/forward cache) (restored from the back/forward cache) (restored from the back/forward cache)"]}
+{"run": 2, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=branch2 title=History B"], "forward": [0, "url=http://127.0.0.1:8795/hist-c.html?tag=branch2 title=History C"], "forward_GETs": [], "nav": ["navigation type: back_forward"], "forward_at_newest": [1, ["error: no next page in this tab"]], "newest_GETs": [], "text_after_newest": ["History C"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch2 title=History B"], [0, "url=http://127.0.0.1:8795/hist-a.html?tag=branch2 title=History A"], [0, "url=about:blank title="]], "forward_x2": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=branch2 title=History A"], [0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch2 title=History B"]], "nav_after_forward_x2": ["navigation type: navigate (restored from the back/forward cache) (restored from the back/forward cache) (restored from the back/forward cache)"]}
+{"same_doc_back": [0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch2sd title=History B"], "same_doc_forward": [0, "url=http://127.0.0.1:8795/hist-b.html?tag=branch2sd#second title=History B"], "guard_back": [0, "url=http://127.0.0.1:8795/leaveguard.html title=Leave guard"], "guard_forward": [3, ["error: this page asks before leaving (\"Leave site?\") and abx stayed on it \u2014 ask the user whether to leave (changes made there may not be saved), then continue"]], "guard_after": ["http://127.0.0.1:8795/leaveguard.html \u00b7 Leave guard"], "guard_accept": [0, "url=http://127.0.0.1:8795/page2.html title=Page two"]}
+exit=0 end=2026-12-21 22:43:53

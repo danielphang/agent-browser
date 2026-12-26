@@ -1,0 +1,45 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r4-verifier/repro.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main181/abx r4-mirror.html --tries 3 vb1:button:'Vert one' vb2:button:'Vert two' vb3:button:'Vert three' wb4:button:'Wrapped four' mb5:button:'Matrix five' mb6:button:'Both six' sb7:button:'Scroller seven' nb8:button:'Hidden in strip'   (main; HEAD 9ab87ce9, origin/main d5b01e16; load { 4.50 4.24 4.71 })
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main181/abx; page.py sha1: 4e9e24f47fc79cd7eda84c0bd30ca32d981adfd5; page: r4-mirror.html
+
+== vb1 (button 'Vert one')
+  try 1: ref=e4 exit=0 'ok' landed on vb1=1 at=[(107, 33)] page wheels=0 every mousedown since click=[('vb1', 'vb1', 107, 33)]
+  try 2: ref=e47 exit=0 'ok' landed on vb1=1 at=[(51, 33)] page wheels=0 every mousedown since click=[('vb1', 'vb1', 51, 33)]
+  try 3: ref=e90 exit=0 'ok' landed on vb1=1 at=[(68, 28)] page wheels=0 every mousedown since click=[('vb1', 'vb1', 68, 28)]
+
+== vb2 (button 'Vert two')
+  try 1: ref=e135 exit=0 'ok' landed on vb2=1 at=[(53, 141)] page wheels=0 every mousedown since click=[('vb2', 'vb2', 53, 141)]
+  try 2: ref=e178 exit=0 'ok' landed on vb2=1 at=[(60, 130)] page wheels=0 every mousedown since click=[('vb2', 'vb2', 60, 130)]
+  try 3: ref=e221 exit=0 'ok' landed on vb2=1 at=[(47, 143)] page wheels=0 every mousedown since click=[('vb2', 'vb2', 47, 143)]
+
+== vb3 (button 'Vert three')
+  try 1: ref=e266 exit=0 'ok' landed on vb3=1 at=[(83, 246)] page wheels=0 every mousedown since click=[('vb3', 'vb3', 83, 246)]
+  try 2: ref=e309 exit=0 'ok' landed on vb3=1 at=[(77, 239)] page wheels=0 every mousedown since click=[('vb3', 'vb3', 77, 239)]
+  try 3: ref=e352 exit=0 'ok' landed on vb3=1 at=[(111, 243)] page wheels=0 every mousedown since click=[('vb3', 'vb3', 111, 243)]
+
+== wb4 (button 'Wrapped four')
+  try 1: ref=e398 exit=0 'ok' landed on wb4=1 at=[(33, 356)] page wheels=0 every mousedown since click=[('wb4', 'wb4', 33, 356)]
+  try 2: ref=e441 exit=0 'ok' landed on wb4=1 at=[(29, 356)] page wheels=0 every mousedown since click=[('wb4', 'wb4', 29, 356)]
+  try 3: ref=e484 exit=0 'ok' landed on wb4=1 at=[(38, 347)] page wheels=0 every mousedown since click=[('wb4', 'wb4', 38, 347)]
+
+== mb5 (button 'Matrix five')
+  try 1: ref=e530 exit=0 'ok' landed on mb5=1 at=[(39, 414)] page wheels=0 every mousedown since click=[('mb5', 'mb5', 39, 414)]
+  try 2: ref=e573 exit=0 'ok' landed on mb5=1 at=[(38, 406)] page wheels=0 every mousedown since click=[('mb5', 'mb5', 38, 406)]
+  try 3: ref=e616 exit=0 'ok' landed on mb5=1 at=[(35, 415)] page wheels=0 every mousedown since click=[('mb5', 'mb5', 35, 415)]
+
+== mb6 (button 'Both six')
+  try 1: ref=e661 exit=0 'ok' landed on mb6=1 at=[(33, 473)] page wheels=0 every mousedown since click=[('mb6', 'mb6', 33, 473)]
+  try 2: ref=e704 exit=0 'ok' landed on mb6=1 at=[(27, 475)] page wheels=0 every mousedown since click=[('mb6', 'mb6', 27, 475)]
+  try 3: ref=e747 exit=0 'ok' landed on mb6=1 at=[(25, 483)] page wheels=0 every mousedown since click=[('mb6', 'mb6', 25, 483)]
+
+== sb7 (button 'Scroller seven')
+  try 1: ref=e802 exit=0 'ok' landed on sb7=1 at=[(194, 556)] page wheels=2 every mousedown since click=[('sb7', 'sb7', 194, 556)]
+  try 2: ref=e845 exit=0 'ok' landed on sb7=1 at=[(188, 555)] page wheels=2 every mousedown since click=[('sb7', 'sb7', 188, 555)]
+  try 3: ref=e888 exit=0 'ok' landed on sb7=1 at=[(200, 555)] page wheels=3 every mousedown since click=[('sb7', 'sb7', 200, 555)]
+
+== nb8 (button 'Hidden in strip')
+  try 1: ref=e939 exit=1 'error: not clickable (off-screen)' landed on nb8=0 at=[] page wheels=4 every mousedown since click=[]
+  try 2: ref=e982 exit=1 'error: not clickable (off-screen)' landed on nb8=0 at=[] page wheels=5 every mousedown since click=[]
+  try 3: ref=e1025 exit=1 'error: not clickable (off-screen)' landed on nb8=0 at=[] page wheels=4 every mousedown since click=[]
+
+SUMMARY landed of 3: {"vb1": 3, "vb2": 3, "vb3": 3, "wb4": 3, "mb5": 3, "mb6": 3, "sb7": 3, "nb8": 0}
+exit=0

@@ -1,0 +1,30 @@
+Same script (verify_348.py), same Chrome port 9346 / web port 8785, same www; abx from the branch vs origin/main 17418195.
+Raw: adhoc-branch/{run.txt,transcript.jsonl,results.json}, adhoc-main/{...}. Screen locked for both (screen-state.txt).
+
+== issue proof on spinner.html, 3 fresh loads (wait --gone, then wait --url) ==
+branch v0 wait_gone exit 0 end ms after removal 44 | wait_url exit 0 end ms after push 80 after click 2699 push after click 2619
+branch v1 wait_gone exit 0 end ms after removal 49 | wait_url exit 0 end ms after push 122 after click 2721 push after click 2599
+branch v2 wait_gone exit 0 end ms after removal 51 | wait_url exit 0 end ms after push 25 after click 2692 push after click 2667
+main v0 wait_gone exit 2 end ms after removal None | wait_url exit 2 end ms after push None after click None push after click None
+main v1 wait_gone exit 2 end ms after removal None | wait_url exit 2 end ms after push None after click None push after click None
+main v2 wait_gone exit 2 end ms after removal None | wait_url exit 2 end ms after push None after click None push after click None
+
+== wait --text 'SFO to JFK, 11:40 AM' after click Search (both can run it): [exit, line1, start ms, end ms after removal] ==
+branch [[0, 'ok', -2580, 49], [0, 'ok', -2216, 77], [0, 'ok', -4370, 92]]
+main   [[0, 'ok', -3459, 69], [0, 'ok', -3209, 47], [0, 'ok', -2486, 138]]
+
+== wait --text, timeout message ==
+branch [1, "error: timeout: text 'zzz absent' not on the page after 2 s"]
+main   [1, "error: timeout: text 'zzz absent' not on the page after 2 s"]
+
+== frames.html, roleframes.html, doc.pdf, full navigation: [exit, line1, seconds] ==
+branch frames_html {"text_cross": [0, "ok", 0.18], "gone_cross_stays": [1, "error: timeout: \"cross frame button\" still on the page after 3 s", 3.46], "gone_same_stays": [1, "error: timeout: \"same frame button\" still on the page after 3 s", 3.45], "gone_absent": [0, "ok", 0.15], "url_frames": [0, "ok", 0.12]}
+main   frames_html {"text_cross": [0, "ok", 0.19], "gone_cross_stays": [2, "", 0.06], "gone_same_stays": [2, "", 0.06], "gone_absent": [2, "", 0.06], "url_frames": [2, "", 0.06]}
+branch roleframes_gone_absent [0, "ok", 0.2]
+main   roleframes_gone_absent [2, "", 0.12]
+branch pdf {"gone_absent": [0, "ok", 0.17], "url_doc": [0, "ok", 0.12]}
+main   pdf {"gone_absent": [2, "", 0.12], "url_doc": [2, "", 0.06]}
+branch full_navigation {"click": [0, "ok"], "url": [0, "ok\nurl=http://127.0.0.1:8785/index.html?tag=p2link title=probe"], "gone": [0, "ok\nurl=http://127.0.0.1:8785/index.html?tag=p2link title=probe"]}
+main   full_navigation {"click": [0, "ok"], "url": [2, ""], "gone": [2, ""]}
+
+Verdict: main exits 2 on every --gone/--url call (usage error, option unknown); on the --text reproductions both exit 0 with the same kind of latency, and wait --text 'cross frame button' passes on both. Main does better on nothing.
