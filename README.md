@@ -155,6 +155,11 @@ The integration test drives a throwaway Chrome against a local page that records
 The run also fails when it skips a check: each name in the script's `ALL_CHECKS` list that no line reported
 gets a `FAIL` line at the end, also on a locked screen.
 The last line counts each status, e.g. `SUMMARY: 49 PASS, 0 FAIL, 3 not exercised, 35 INFO; exit 0`.
+To run some check functions alone, name them: `--only check_wait_popup,check_drag`. Each prints its lines and then
+the seconds it took, and the run adds no `FAIL` lines for the `ALL_CHECKS` names they don't report.
+`t_abx.py` uses its web port (`ABX_IT_WEB_PORT`, default 8771) and the nine above it. Before it starts anything, it
+exits 2 with `SETUP ERROR` when one of those ports or its CDP port is in use, or when an `--only` name is not a check
+function. A run stopped with SIGTERM still stops its Chrome and its probe server.
 These scripts keep their throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
