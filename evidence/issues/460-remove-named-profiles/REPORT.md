@@ -158,11 +158,43 @@ files fail six tests before the fix and pass after it (`rf1-coder/no-stubs.txt`)
 148 passed in 12.83s
 ```
 
+### Fix wave 1 re-verified (r2) and reviewed
+
+The round 2 verifier reran the unit suite, `t_abx.py` and the 13 main-against-branch cases on the fix (ff00b33f).
+The unit suite gives `1188 passed` (`r2-verifier/unit.txt`). `t_abx.py` on the fix, screen locked, load 5.46
+(`r2-verifier/integration.txt`, `r2-verifier/screen-state.txt`, `r2-verifier/loadavg.txt`):
+
+```
+SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0
+```
+
+Case 10, `ABX_PORT` alone through the forwarder, now gives the same lines on main and the branch. Case 10b loses the
+false warning that main prints. No case shows main doing better (`r2-verifier/compare.txt`):
+
+```
+10 ABX_PORT alone, forwarder to Chrome B (which runs the default profile): same; branch -0.06 s
+2 ABX_PORT alone, Chrome B (the default ~/.agent-chrome) on it: same; branch +0.05 s
+```
+
+The reviewer read the whole diff at 7cbd5991, whose code is the same as ff00b33f, and found no blocking or
+should-fix item (`r1-review/verdict.json`; unit suite there `1188 passed`, `r1-review/unit.txt`).
+
+The gatekeeper ran `git merge origin/main`, which printed `Already up to date.`: main is still 6ce90c93, the
+branch's merge-base. The full unit suite on the branch after it (`rebased-tests.txt`):
+
+```
+1188 passed in 47.72s
+exit=0
+```
+
+`gates.txt` holds `gate.py` on every verdict: each passes (exit 0) except round 1's verifier (exit 20, finding
+V460-1), which fix wave 1 closed and round 2 re-checked.
+
 ## Deleted and changed tests
 
 The tests commit (df4343d2) only adds lines. The fix commit (bd465fe5) deletes and changes the lines below
 (`r1-coder/tests-diff.txt`). "Removed behaviour" means the test covers only the named route or the `ABX_PORT`-alone
-exemption that this PR removes. They need the verifier's ruling (r1) in `DECISIONS.md`.
+exemption that this PR removes. The round 1 verifier ruled them accepted in `DECISIONS.md` ("Ruling: the #460 removed and changed test lines").
 
 ### `abx/tests/test_profiles.py`
 
@@ -229,12 +261,52 @@ Each is recorded in `DECISIONS.md`, in the entry for this issue (#460).
 
 ## Unproven or not exercised
 
-- The 20 focus and frontmost checks of the integration run: the screen was locked (`r1-coder/screen-state.txt`
-  reads `com.apple.loginwindow`). The diff touches no launch or focus code.
+- The 20 focus and frontmost checks of the integration run, in every run on this branch: the screen was locked
+  (`r1-coder/screen-state.txt`, `r1-verifier/screen-state.txt` and `r2-verifier/screen-state.txt` read
+  `com.apple.loginwindow`). The diff changes one line of `chrome.profile_pid`, which `chrome.launch` calls before it
+  starts Chrome; it changes no focus code. An unlocked `t_abx.py` run on main covers these checks.
 - The `ABX_PORT`-alone warning on a real Chrome is proven with a fake `HOME`; a run against the real
   `~/.agent-chrome` was not made, because tests never use that profile.
-- Fix wave 1 ran no `t_abx.py`: the verifier after it runs one. Its forwarder runs used a Python forwarder on the
-  same Mac; an `ssh -L` and a `socat` listener are proven by the unit test only.
+- The forwarder runs used a Python forwarder on the same Mac. An `ssh -L` and a `socat` listener are proven by the
+  unit test and the round 2 in-process probe only (`r2-verifier/parse-probe.txt`).
+- The round 2 verifier's nit on the Google Chrome command-line match (V460r2-1, below) is shown only in-process: an
+  end-to-end run needs the everyday Chrome on a debugging port, which the project rules forbid.
+
+## Deferred
+
+None. No should-fix finding is open, and the only not-exercised items are the focus checks a locked screen forces,
+so no follow-up issue was filed.
+
+## Nits
+
+- **C460-1** (coder) `abx --profile x snapshot` prints argparse's `invalid choice: 'x'`, which names the value and not
+  the flag (`r1-coder/usage.txt`).
+- **C460-2** (coder) The `#460:` docstring of `test_a_chrome_with_another_profile_on_the_port_prints_the_warning`
+  restates what its `expected` line computes; it sits in the tests commit.
+- **V460-2** (round 1 verifier) A loop over the one-element tuple `("ABX_PROFILE",)` could be one `monkeypatch.delenv`
+  call (`r1-verifier/tests-diff.txt`).
+- **V460-3** (round 1 verifier) Commands with `ABX_PORT` alone now pay `chrome.user_data_dir` (`lsof` and `ps`) each
+  time: median 43 ms of 20 calls (`r1-verifier/repro.txt`).
+- **V460r2-1** (round 2 verifier) `chrome.parse_user_data_dir` keeps the default dir only when the text before the
+  first ` -` ends in `/Contents/MacOS/Google Chrome`. A Google Chrome command line whose first argument is not a flag,
+  or whose install path holds ` -`, now gives `None` where main gave the everyday data dir
+  (`r2-verifier/parse-probe.txt`). Suggested fix: match the executable with
+  `re.match(r".*?/Contents/MacOS/Google Chrome(?= |$)", cmdline)`.
+- **R460-1** (reviewer) The PR body's Verification section cited `t_abx.py` only at round 1. The gatekeeper replaced
+  it with the round 2 result.
+
+## Gatekeeper decisions
+
+- Merge rule: the last verifier (round 2) and the last reviewer (round 1) have no blocking finding and no failed
+  check; the reviewer read the final code; the unit suite passes after `git merge origin/main`; this report proves the
+  Done-when. The PR merges with no deferred follow-up issue.
+- Test changes: the removed and changed test lines are all in bd465fe5 and are ruled in `DECISIONS.md` ("Ruling: the
+  #460 removed and changed test lines"). Every later commit adds test lines only, and the branch has no merge commit.
+- The out-of-scope note on `dev-skills/devel-loop-workflow/scripts/burn-down.js`, which still names `t_profiles.py`,
+  became one issue (#489); the three proposals for it were the same finding.
+- An open issue about `t_profiles.py` waiting for its probe server through the environment's proxy (#388) also
+  names `stealth-check/rt_enable.py` as having the same defaults. This PR deletes `t_profiles.py` only, so #388 stays
+  open with a comment that only its `rt_enable.py` note still applies.
 
 ## Checks by round
 
@@ -295,3 +367,31 @@ gate: `{"gate": "pass", "stage": "06-code-fix", "round": 1, "role": "coder", "fa
 | issue proof on the fix: ABX_PORT alone with a throwaway Chrome on another profile (CDP 9340) still prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/other, not <scratch>/fakehome/.agent-chrome; ...` on snapshot and on open (cases 1, 1b), the same lines as before the fix | pass | `rf1-coder/repro.txt` |
 | main-vs-branch regression run of the r1 verifier's 13 cases on two throwaway Chromes (CDP 9340, 9341), a forwarder on 9343 and the local probe page, with main 6ce90c93, the branch before the fix (fbf5dc35) and with it: the fix changes only cases 10 and 10b; in case 10 (ABX_PORT alone through the forwarder) it prints what main prints, no warning; in 10b it drops the false warning that main and the pre-fix branch print; every other difference from main is one r1 intended (1, 1b, 4's hint, 5, 6, 9's message); screen locked, no case depends on focus | pass | `rf1-coder/compare.txt` |
 | integration stealth-check/t_abx.py on the fix | not-exercised | this fix wave's brief says no full t_abx.py run: the verifier after the fix runs it; the wave changes no launch, focus or CDP code |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at ff00b33f, -n 12: 1188 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py at ff00b33f (CDP 9335, web 8771, load 5.46, screen locked): SUMMARY 302 PASS, 0 FAIL, 20 not exercised, exit 0 | pass | `r2-verifier/integration.txt` |
+| focus and frontmost checks of the integration run | not-exercised | screen locked: screen-state.txt reads com.apple.loginwindow; all 20 NOT-EXERCISED lines in integration.txt name the locked screen |
+| tests-untouched diff: the fix wave fbf5dc35..HEAD removes or changes 0 test lines (24fe1134 adds one parametrized test); no merge commits on the branch; the 129 removed lines of bd465fe5 are ruled in DECISIONS.md ('Ruling: the #460 removed and changed test lines'); nothing uncommitted under abx/tests or t_abx.py | pass | `r2-verifier/tests-diff.txt` |
+| issue proof at ff00b33f: ABX_PORT alone with Chrome A on another profile prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/v460r2/other, not <scratch>/v460r2/fakehome/.agent-chrome` on snapshot and open, main prints none (1, 1b); `abx --profile x snapshot` exits 2 invalid choice (5); ABX_PROFILE_NAME=x is ignored and the audit hook records profiles.json opened `never` (6); the kept checks exit 2 on both builds (7, 8, 9); rg finds no named-profile mention in README.md, DESIGN-abx.md, TELLS.md, skills/, abx/abx/ (exit 1) | pass | `r2-verifier/repro.txt` |
+| V460-1 re-check: with ABX_PORT alone through a forwarder to Chrome B, branch and main both print `ok` and no warning (case 10, same lines); with ABX_PROFILE set to Chrome B's dir the branch prints no warning where main prints the false `runs profile <scratch>/v460r2/fakehome/Library/Application Support/Google/Chrome` (10b); in-process, an ssh -L listener gives user_data_dir None and no line on the branch | pass | `r2-verifier/compare.txt` |
+| main 6ce90c93 vs branch ff00b33f regression run, the r1 verifier's 13 cases on two throwaway Chromes (CDP 9340, 9341), a forwarder on 9343 and stealth-check/www on 8790: 2, 3, 5b, 7, 8, 10 give the same exit code and lines; 1, 1b, 4 (hint loses `/ profiles.json`), 5, 6, 9 (message) differ as the issue intends; 10b loses main's false warning; no case where main does better; branch at most 0.16 s slower in one run per case (case 6) | pass | `r2-verifier/compare.txt` |
+
+Nits:
+- **V460r2-1** parse_user_data_dir keeps the default dir only when the text before the first ` -` ends in `/Contents/MacOS/Google Chrome`. A Google Chrome command line whose first argument is not a flag (`... Google Chrome https://example.test/`) or whose install path holds ` -` (`/Volumes/Apps - Work/Google Chrome.app/...`) now gives None where main gave the everyday data dir, so with ABX_PROFILE set the warning main printed is gone. Not reproduced end to end: it needs the everyday Chrome on a debugging port, which the project rules forbid; the in-process probe shows the parse difference only. — parse-probe.txt ([main] and [branch] lines for `Google Chrome https://example.test/` and `/Volumes/Apps - Work/...`)
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 7cbd5991 (code identical to ff00b33f), -n 12: 1188 passed, exit 0 | pass | `r1-review/unit.txt` |
+
+Nits:
+- **R460-1** The Verification section is stale: it cites t_abx.py only at r1 and says 'the next verifier runs it on fix wave 1'. The r2 verifier ran it at ff00b33f (SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, exit 0) and the forwarder case is fixed. A reader of the PR body sees a pending check that already passed. — gh pr view 488 body: 't_abx.py at r1: 302 PASS, 0 FAIL, 20 not exercised (screen locked); the next verifier runs it on fix wave 1.'; r2-verifier/integration.txt line 112: 'SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0'
