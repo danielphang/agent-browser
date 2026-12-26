@@ -96,6 +96,21 @@ processes with the scratch folder after: none
 --out files: ['focus-samples.json', 'headers.jsonl', 'probe-abx.jsonl', 'results.json', 'transcript.txt']
 ```
 
+The rvf1 verifier reran the reviewer's script at commit d7b763b7 with two signals at gaps of 0.0, 0.05, 0.3, 0.6 and
+0.9 s and with three signals at 0.3 s. Each gave `cdp 9346 listening after: False` and all five `--out` files
+(`rvf1-verifier/double-sigterm.txt`). With a real Chrome under `uv run` on CDP port 9341, two SIGTERMs to the whole
+process group 0.3 s apart gave, at commit d7b763b7 (`rvf1-verifier/group-double-sigterm.txt`):
+
+```
+uv run exit=143 after 3.3 s
+listening 2 s after exit: none
+processes with the scratch folder after: none
+--out files: ['focus-samples.json', 'headers.jsonl', 'probe-abx.jsonl', 'results.json', 'transcript.txt']
+```
+
+Two signals 0.6 s apart gave `uv run exit=143 after 3.2 s` and the same three lines after it. Main's harness (5aee27ca) under the same two signals 0.3 s apart left
+`listening 2 s after exit: [9341]`, its Chrome processes still running, and `--out files: none`.
+
 ### Taken web ports
 
 At commit 2bf56117, a full run on CDP port 9335 and web port 8771 (`r1-coder/port-taken.txt`):
@@ -123,18 +138,21 @@ first-port case of the taken-port test (`[0-127.0.0.1]`) and the test that a tak
 run. Each fix wave landed its test before its fix, and each test failed on the tree before the fix: the empty
 `--only` test with `assert 1 == 2` (`r2-verifier/red-reason.txt`), and the two-SIGTERM test with
 `assert (143, [36881]) == (143, [])`, its stand-in Chrome still on the CDP port (`rvf1-coder/red.txt`). The full
-suite at commit fbe6986c gives `1221 passed` (`rvf1-coder/unit.txt`).
+suite at commit fbe6986c gives `1221 passed` (`rvf1-coder/unit.txt`). The gatekeeper ran `git merge origin/main`
+at commit 7d1e2942 (`Already up to date`: the branch already contains origin/main 5aee27ca), and the full suite
+there gives `1221 passed in 58.25s`, `exit=0` (`rebased-tests.txt`).
 
-The full integration run at commit 1fffd083 reports the same counts as main's last runs
+The full integration run at commit d7b763b7, which has the same `t_abx.py` and abx code as fbe6986c and as the
+merged head, reports the same counts as main's last runs
 (`evidence/issues/149-wait-popup-flake/rvf1-verifier/integration.txt`), with the screen locked
-(`r2-verifier/integration.txt`):
+(`rvf1-verifier/integration.txt`):
 
 ```
 SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0
 ```
 
-Each of its 23 NOT-EXERCISED lines says `screen locked`. No full run has been made at commit fbe6986c yet. That
-commit adds one line to `main`'s cleanup.
+Each of its 23 NOT-EXERCISED lines says `screen locked`. The full runs at commits 8fbe7299 and 1fffd083 gave the
+same counts (`r1-verifier/integration.txt`, `r2-verifier/integration.txt`).
 
 ## Decisions made without you
 
@@ -156,17 +174,48 @@ accepted in `DECISIONS.md` ("Ruling: the #456 changed lines in stealth-check/t_a
 The empty-`--only` fix changes one `t_abx.py` line that the fix commit added, and the verifier (r2) ruled it accepted
 ("Ruling: the #456 fix wave's changed line"). The second-SIGTERM fix wave adds one line to `t_abx.py` and 37 lines
 to `test_it_run.py`, and removes none (`rvf1-coder/tests-diff.txt`). No line under `abx/tests` is removed or changed
-after the tests commit.
+after the tests commit. At the gatekeeper the branch has no merge commit, and the branch's own commits remove or
+change 24 `t_abx.py` lines: the 23 that the r1 ruling covers and the one that the r2 ruling covers (`gates.txt`).
 
 ## Unproven or not exercised
 
 - Focus and frontmost checks: the screen was locked for every run (`r1-coder/screen-state.txt`,
-  `r2-verifier/screen-state.txt`), so they report NOT-EXERCISED. The diff moves the harness's frontmost-app note from
-  `run_checks` to `main`.
-- The full integration run at commit fbe6986c: not run in the second-SIGTERM fix wave (`rvf1-coder/verdict.json`).
+  `r2-verifier/screen-state.txt`, `rvf1-verifier/screen-state.txt`), so they report NOT-EXERCISED. The diff moves
+  the harness's frontmost-app note from `run_checks` to `main`. It changes no abx code.
 - A SIGTERM during an abx command leaves that command's python running after its `uv run` is killed. In 3 trials
   nothing listened 30 s later; whether such a process can relaunch Chrome after the cleanup is not shown
   (`r1-verifier/uv-orphan.txt`, `r1-verifier/sigterm-abxstart.txt`, nit V456-2).
+
+## Deferred
+
+None. The last verifier (rvf1-verifier) and the last reviewer (r2-review) have no `blocking` or `should-fix` finding
+open, so no follow-up issue was filed.
+
+## Nits
+
+- `--only check_focus` and `--only check_back_into_hold` end in a TypeError traceback and exit 1, because those
+  functions take arguments. The cleanup still runs and nothing is left listening (C456-2,
+  `r2-review/only-arg-check.txt`).
+- The test's driver reads the stand-in Chrome's `ready` line with no time limit, so a stand-in that cannot bind its
+  port would hang the test. No run showed it (C456-3).
+- A SIGTERM during an abx command leaves that command's python running after its `uv run` is killed (V456-2, listed
+  under "Unproven or not exercised").
+- The full run prints no per-check seconds; only `--only` runs do (V456-3, recorded in `DECISIONS.md`).
+- For an empty name (`--only ''` or `--only ','`) the `SETUP ERROR` line ends after the colon and names nothing
+  (CF456-1, `r2-verifier/only-empty.txt`).
+- REPORT.md and the PR body said commit fbe6986c had no full integration run (VF456-1, RV2-1). The gatekeeper
+  updated both to cite `rvf1-verifier/integration.txt`.
+
+## Gatekeeper
+
+`gate.py` on each verdict (`gates.txt`): the r1 coder's verdict fails on its unruled test lines (C456-1), which the
+r1 verifier's ruling has since accepted. The r1 verifier and r1 reviewer verdicts pass with fixes, and the fix waves
+(rf1, rvf1) closed their should-fix findings. Every later verdict passes: rf1-coder, r2-verifier, rvf1-coder,
+rvf1-verifier and r2-review. Spot checks: `rvf1-verifier/integration.txt` ends
+`SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0` with 23 NOT-EXERCISED lines, all lock-forced;
+`rvf1-verifier/group-double-sigterm.txt` (raw folder copy) gives `listening 2 s after exit: none` for both branch
+runs and `listening 2 s after exit: [9341]` for main; `r2-review/unit.txt` ends `1221 passed`, `exit=0`.
+
 
 ## Checks
 
@@ -281,3 +330,35 @@ gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder (re
 | tests-untouched: git diff b1471d61 HEAD -- abx/tests stealth-check/t_abx.py removes no line and adds 37 lines to test_it_run.py and one to t_abx.py; against the tests commit 65035faa, test_it_run.py has 44 added and 0 removed lines, and t_abx.py's 23 removed or changed lines are the set the r1 ruling in DECISIONS.md accepts; no merge commit | pass | `rvf1-coder/tests-diff.txt` |
 | integration t_abx.py full run | not-exercised | the review fix-wave brief says no full t_abx.py run here; the verifier after this wave runs it |
 | focus and frontmost checks | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before the reproduction runs; no run here starts a real Chrome |
+
+### rvf1-verifier — verifier (re-check after review fix wave 1; folder rvf1-verifier) round 1
+
+gate: `{"gate": "pass", "stage": "07-review-fix-verify", "round": 1, "role": "verifier (re-check after review fix wave 1; folder rvf1-verifier)", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| R456-1 fixed, the reviewer's script (r1-review/double_term.py, copied with the gap as a parameter), stand-in Chrome that ignores SIGTERM, CDP 9346, web 8781: at b1471d61 (git archive, before the fix) two signals 0.3 s apart leave `cdp 9346 listening after: True`, the stand-in alive, no `run dir:` line and `--out files: none`; one signal there is clean. At HEAD d7b763b7, two signals at gaps 0.0, 0.05, 0.3, 0.6 and 0.9 s and three signals at 0.3 s each give `cdp 9346 listening after: False`, `processes with the scratch folder after: none`, the `run dir:` line and all five --out files | pass | `rvf1-verifier/double-sigterm.txt` |
+| R456-1 with a real Chrome through uv run: SIGTERM to the whole process group once Chrome listens on 9341, then again 0.3 s and (second run) 0.6 s later. The second killpg succeeded each time, so the group was still alive, and uv run exited 1.1 s after the first signal, the length of the cleanup with its 1 s sleep. Each run: `uv run exit=143`, nothing listening on 9341 or 8781-8790 2 s after, no process with the scratch folder, all five --out files, the `run dir:` line. Main's harness (5aee27ca, git archive), same command: exit 143 at the first signal, `listening 2 s after exit: [9341]`, the Chrome processes still running, `--out files: none` (stopped by the verifier afterwards) | pass | `rvf1-verifier/group-double-sigterm.txt` |
+| R456-1's new test: red on 971ae7ac's tree (git archive: the test without the fix) with `assert (143, [36832]) == (143, [])`, the stand-in still on its CDP port; green at HEAD, test_it_run.py serially 3 runs, 12 passed each, exit 0 | pass | `rvf1-verifier/red-green.txt` |
+| R456-2 fixed: report.py regenerated on the committed evidence (this round's folder held aside) gives tables identical to REPORT.md from `### r1-coder` on, with the r1-verifier, rf1-coder, r2-verifier, r1-review and rvf1-coder rows. The prose above them names the two DECISIONS.md rulings as accepted, the V456-1 and R456-1 fix waves and 1221 tests; `1219`/`1220`/`not yet ruled`/`awaiting` appear only in report.py's per-round tables quoting each round's own verdict. The PR #482 body is 35 lines, headings Why / What changed / Scope / Tradeoffs / Blast Radius / Verification in order, gives 1221 tests, the empty --only fix and the two-SIGTERM fix, and none of the stale phrases | pass | `rvf1-verifier/r456-2-report.txt` |
+| full unit suite at HEAD d7b763b7, -n 12: 1221 passed in 58.29 s, exit 0 | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py at HEAD d7b763b7, CDP 9340 / web 8771-8780, screen locked, load 5.69 at start: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, the same counts as r2 at 1fffd083 and r1 at 8fbe7299; all 23 NOT-EXERCISED lines say screen locked; the `run dir:` line printed; nothing listening on 9340 or 8771-8781 after | pass | `rvf1-verifier/integration.txt` |
+| tests-untouched: no merge commit in 65035faa..HEAD; this fix wave (b1471d61..HEAD) adds 37 lines to abx/tests/test_it_run.py and one to stealth-check/t_abx.py and removes none, so it needs no ruling; since the tests commit, abx/tests has 44 added and 0 removed lines, and t_abx.py's 23 removed or changed lines are the set the r1 ruling accepts | pass | `rvf1-verifier/tests-diff.txt` |
+| main-vs-branch regression run for the changed path: the same two-group-SIGTERM reproduction on main 5aee27ca leaves Chrome on 9341 and copies no --out file; the branch leaves nothing and copies all five. Nothing main does better | pass | `rvf1-verifier/group-double-sigterm.txt` |
+| focus and frontmost checks | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow before the integration run and before the group-SIGTERM runs; integration.txt's 23 NOT-EXERCISED lines are lock-forced |
+
+Nits:
+- **VF456-1** REPORT.md and the PR body say commit fbe6986c has no full integration run yet. This round ran one at d7b763b7 (fbe6986c plus evidence only): `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`. The next agent that regenerates REPORT.md should update those two sentences and the PR bullet. — integration.txt: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`; REPORT.md:136 `No full run has been made at commit fbe6986c yet.`
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 9982fca3, -n 12: 1221 passed in 58.27 s, exit 0 | pass | `r2-review/unit.txt` |
+| abx/tests/test_it_run.py at 9982fca3, serial: 12 passed in 9.84 s, slowest 2.14 s, exit 0 | pass | `r2-review/test-it-run.txt` |
+| tests-untouched: no merge commit in 65035faa..HEAD; abx/tests has 0 removed lines since the tests commit; t_abx.py's 23 removed or changed lines are the set the r1 ruling in DECISIONS.md accepts (plus the added line the r2 ruling covers); the rvf1 fix wave since b1471d61 removes 0 lines and adds 38 | pass | `r2-review/tests-diff.txt` |
+
+Nits:
+- **RV2-1** The rvf1 verifier's nit VF456-1 is still open. REPORT.md and the PR body say commit fbe6986c has no full integration run, but rvf1-verifier/integration.txt is a full run at d7b763b7, which has the same abx and stealth-check code as fbe6986c and as HEAD 9982fca3. A reader undercounts the verification; nothing in the code is affected. — REPORT.md:136 `No full run has been made at commit fbe6986c yet.`; REPORT.md:166 `The full integration run at commit fbe6986c: not run in the second-SIGTERM fix wave`; PR body `Commit fbe6986c, which adds one line to the cleanup, has no full run yet.`; rvf1-verifier/integration.txt line 2 `# HEAD d7b763b7` and `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`; `git diff --stat fbe6986c 9982fca3 -- abx stealth-check README.md` prints nothing
