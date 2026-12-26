@@ -73,10 +73,12 @@ DOWNLOADS = RUN / "downloads"
 for d in (PROFILE, HOME):
     d.mkdir(parents=True, exist_ok=True)
 # #290: Chrome reads the profile's Preferences at launch, so the throwaway Chrome saves downloads here, never ~/Downloads
+# #149: it also allows popups on BASE, so the #34 page's window.open after the click's 5 s user activation still opens.
 for d in (PROFILE / "Default", DOWNLOADS):
     d.mkdir(parents=True, exist_ok=True)
 (PROFILE / "Default" / "Preferences").write_text(json.dumps(
-    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
+    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False},
+     "profile": {"content_settings": {"exceptions": {"popups": {f"{BASE},*": {"setting": 1}}}}}}))
 LOG.touch()
 HDRLOG.touch()
 
