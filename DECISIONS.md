@@ -5609,3 +5609,13 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   its own name (`r4-verifier/integration-branch.txt`). The new test file adds lines only and needs no ruling.
   The tests diff is `r4-verifier/tests-untouched.txt`.
 - **Undo.** Change the call back to `check(ALL_CHECKS[305], ...)` on main at c47404ed; the list entry stays at the end.
+
+## Gatekeeper merges #279 with the lock-forced checks not exercised and no follow-up issue (2026-12-26, #279, burn-down loop 6, gatekeeper)
+- **What.** PR #302 merges with no follow-up issue. Two not-exercised items are counted as needing none. First, the
+  prerender check is one of the 20 lines `t_abx.py` reports NOT-EXERCISED because the screen was locked, on main and
+  on the branch alike, so it is treated like the focus checks a locked screen forces. Second, rvf1-verifier2 did not
+  rerun the integration or main-vs-branch runs after a wave that changed only `DECISIONS.md` and evidence;
+  r4-verifier's runs at e4a54f31 count for the merged code, since the product and test files are the same
+  (`evidence/issues/279-type-unknown-unicode/gk-loop6/spot-check.txt`, `r4-verifier/main-vs-branch.txt`).
+- **Why.** The diff touches no prerender, launch or focus code, and nothing a rerun could check changed since e4a54f31.
+- **Undo.** File the follow-up issue: one unlocked `t_abx.py` run on main covers the prerender and focus checks.
