@@ -5301,3 +5301,17 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   reports the same counts as main's last runs (`r1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not
   exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
 - **Undo.** Revert the squash commit.
+
+## Ruling: the #456 fix wave's changed line in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r2 verifier)
+- **What.** The fix wave for the empty `--only` value (2392cfa4) changes one line of `main()` in
+  `stealth-check/t_abx.py`: `only = args.only.split(",") if args.only else []` becomes
+  `only = args.only.split(",") if args.only is not None else []`. The r1 fix commit (2bf56117) added that line, so
+  against the tests commit 65035faa it reads as an added line. The 23 removed or changed lines are the same set the
+  r1 ruling above accepts. The fix wave adds 7 lines to `abx/tests/test_it_run.py` and removes none, and the branch
+  has no merge commit (`evidence/issues/456-only-sigterm-ports/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Without `--only`, `args.only` is None and the run still calls `run_checks()`. With
+  `--only ''`, the value splits to `['']`, and the existing unknown-name check refuses it: `SETUP ERROR`, exit 2 after
+  0.2 s, no Chrome (`r2-verifier/only-empty.txt`). No `check()` call, check condition or `ALL_CHECKS` entry changes.
+  The full run at 1fffd083 reports the same counts as at 8fbe7299 (`r2-verifier/integration.txt`: `SUMMARY: 308
+  PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
+- **Undo.** Revert the squash commit.
