@@ -1,0 +1,15 @@
+== r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-475-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py with the two new checks live"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-475-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py with the two new checks live"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== rf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-475-coder-fix", "round": 1, "role": "coder (fix wave after verify r1; folder rf1-coder)", "failed_checks": [], "not_exercised": ["tests-untouched diff: after the tests commit c2cbe625, commit efa4b8fe adds 9 lines to stealth-check/t_abx.py and removes 8, all inside the settle check the tests commit added (one ALL_CHECKS entry, moved()'s docstring first line and body, the name at its check() call); no abx/tests change and no merge commit; against main 8cd9cdc3 the branch still adds test lines only. The changed lines await the next verifier's ruling in DECISIONS.md", "integration stealth-check/t_abx.py full run with the fixed check live"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== r2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-475-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py with the two new checks live"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=0
+== r1-review/verdict.json
+{"gate": "pass", "stage": "issue-475-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration stealth-check/t_abx.py with the two new checks live"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0

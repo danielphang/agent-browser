@@ -290,6 +290,11 @@ def nav_headers_checks():
     opened = doc_request("/index.html?tag=it")
     check(ALL_CHECKS[99], opened is not None and nav_profile(opened) == typed,
           f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
+    reopened = doc_request("/index.html?tag=stale")
+    check("nav headers: an `open` from a loaded page (index.html?tag=stale, opened on page2.html) sends the typed-URL "
+          "profile too (#153)", reopened is not None and nav_profile(reopened) == typed,
+          f"open={nav_profile(reopened) if reopened else None} want={typed}",
+          "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
     clicks = {"/page2.html?tag=p2": BASE + "/index.html?tag=it",       # target=_blank link (new tab)
               "/index.html?tag=p2link": BASE + "/page2.html?tag=p2"}   # same-tab link
     got = {p: doc_request(p) for p in clicks}
@@ -831,6 +836,10 @@ ALL_CHECKS = [
     "wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with "
     "`error: stale ref, run snapshot` (#349)",
     "wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
+    "nav headers: an `open` from a loaded page (index.html?tag=stale, opened on page2.html) sends the typed-URL "
+    "profile too (#153)",
+    "type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+    "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1963,6 +1972,15 @@ def check_type_settle():
     def typed(r):
         return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
 
+    def moved(r, tag):
+        """The probe's mousemove, wheel and scroll counts on the `tag` load in its last line before `r`'s last key event
+        and in its last line by the end of `r` (in_window's 300 ms after it)."""
+        last = max([k["wall"] for k in keys_in(r)], default=math.inf)
+        load = [l for l in sorted(lines(), key=lambda l: l.get("wall", 0)) if l.get("tag") == tag and "pid" in l]
+        before = [l["x"] for l in load if l["wall"] < last]
+        after = [l["x"] for l in load if last <= l["wall"] <= r.t1 * 1000 + 300]
+        return [[x["mmEv"], x["wheels"], x["scrolls"]] for x in before[-1:] + after[-1:]]
+
     runs = []
     for i in range(3):
         o = abx("open", f"{BASE}/typesettle.html?tag=settle{i}")
@@ -1973,10 +1991,15 @@ def check_type_settle():
         runs.append({"exits": [o.code, s.code, t.code, a.code], "type_s": round(t.secs, 2),
                      "options": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "keys": typed(t),
                      "presses": len(clicks_in(t))})
+        runs[-1]["moved"] = moved(t, f"settle{i}")
     check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
           "abx type --settle; #345")
     check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
           "abx type --settle: settle sends no input; #345")
+    check("type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+          "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
+          all(len(r["moved"]) == 2 and r["moved"][0] == r["moved"][1] for r in runs), f"runs={runs}",
+          "abx type --settle: settle sends no input; #372")
 
 
 def check_range_thumb():

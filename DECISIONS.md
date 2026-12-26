@@ -5331,6 +5331,53 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   three signals: nothing listening, all five `--out` files), `red.txt`, `unit.txt`, `sigterm-after-pytest.txt`.
 - **Undo.** Revert fbe6986c and 971ae7ac.
 
+## #475: the `type --settle` check takes its starting counts from the probe's last line before the last key (2026-12-26, #475, burn-down loop 6, rf1 coder)
+- **What.** In `check_type_settle` (`stealth-check/t_abx.py`), `moved()` now compares the probe's mousemove, wheel and
+  scroll counts in the page load's last line before the last key with its last line by the end of `type` (+300 ms).
+  It compared the first line after the last key before (efa4b8fe). The check's name in `ALL_CHECKS` and at its
+  `check()` call says so, and says the window ends 300 ms after `type` returns (nit V475-2). The call keeps its name
+  as text, the form the open check-name PR (#480) gives every call.
+- **Why.** In 10 of the 18 recorded settle runs, the first line after the last key came 202-219 ms after it. Input in
+  that span reached both compared lines, and the check passed (verifier finding V475-1).
+- **Evidence.** `evidence/issues/475-seven-missing-tests/rf1-coder/`: with the harness at 8ade3407, three mousemoves
+  written into settle1's first line after the last key (219 ms after it) and into settle2's (5 ms after it) both pass
+  the check (`repro-head.txt`). With the harness at efa4b8fe both fail, and all 18 recorded settle runs of six
+  integration runs still pass (`repro-fixed.txt`). `unit.txt`: 1227 passed.
+- **Tests.** Commit efa4b8fe adds 9 lines to `stealth-check/t_abx.py` and removes 8, all in the settle check that the
+  tests commit (c2cbe625) added for #372: one `ALL_CHECKS` entry (2 lines), the `moved()` docstring's first line and
+  body, and the name at the check's `check()` call (`rf1-coder/tests-diff.txt`). They need the next verifier's
+  ruling. Against main the branch still only adds test lines.
+- **Undo.** Revert efa4b8fe.
+
+## Ruling: the #475 fix wave's changed lines in stealth-check/t_abx.py (2026-12-26, #475, burn-down loop 6, r2 verifier)
+- **What.** The fix commit efa4b8fe adds 9 lines to `stealth-check/t_abx.py` and removes 8, all in the #372 settle
+  check that the tests commit c2cbe625 added: its `ALL_CHECKS` entry and the name at its `check()` call (2 lines
+  each), the first line of `moved()`'s docstring, and `moved()`'s body, which takes the starting counts from the load's
+  last probe line before the last key instead of its first line after it. No `abx/tests` line changes, the branch has
+  no merge commit, and against main 8cd9cdc3 the branch removes no test line
+  (`evidence/issues/475-seven-missing-tests/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The probe's `mmEv`, `wheels` and `scrolls` only count up within a page load
+  (`stealth-check/www/probe.js` lines 27, 75 and 77), and the new starting line is posted no later than the old one.
+  So the check fails wherever the old one failed, and it also fails on input sent before the old starting line was
+  posted. Replayed on the recorded logs of 13 integration runs (39 settle runs), the starting line holds the same counts
+  as the first and last lines after the last key in all 39. The check passes on all 13 runs, and 3 mousemoves added
+  from the first line after the last key fail it in all 39 variants. The check before the fix (8ade3407) passes all
+  39 (`r2-verifier/replay-r2-summary.txt`). The name at the `check()` call is `ALL_CHECKS[313]`, the only #372 entry
+  (`r2-verifier/check-name.txt`).
+- **Undo.** Revert efa4b8fe.
+
+## #475: merge with the live t_abx.py run of the two new checks not exercised (2026-12-26, #475, burn-down loop 6, gatekeeper)
+- **What.** The PR (#484) merges although no round ran `stealth-check/t_abx.py` live with its two new checks (the
+  typed-URL headers of an `open` from a loaded page, and the `type --settle` input counts). The follow-up issue (#485)
+  asks for one live run on main.
+- **Why.** Every round's brief reserved `t_abx.py` for lane A's ports. The merge rule allows a not-exercised item once
+  one follow-up issue names it. The checks' code passes on the recorded logs of 13 integration runs, and main's 8 nav
+  and settle checks get the same status from the branch's harness in all 13.
+- **Evidence.** `evidence/issues/475-seven-missing-tests/r2-verifier/replay-r2-summary.txt`, `r2-verifier/verdict.json`,
+  `rebased-tests.txt`, `REPORT.md` ("Deferred").
+- **Undo.** Revert the squash commit of the PR (#484), or fix the check that fails in the live run under the follow-up
+  issue (#485).
+
 ## #461: `forward`, `tabs`, `wait --url`, `wait --ref --value` and the `sorted` mark are removed (2026-12-26, burn-down loop 6, r1 coder)
 - **What.** abx no longer has the `forward` and `tabs` commands, the `wait --url` and `wait --ref --value` options, or
   the `sorted <value>` state that `snapshot` printed on a sorted column or row header. Each is now an argparse usage
