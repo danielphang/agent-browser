@@ -1,0 +1,45 @@
+$ git diff --stat f168c5a9 -- abx/tests stealth-check/t_abx.py   (tests commit .. working tree)
+ abx/tests/test_it_check_ids.py   |   11 +-
+ abx/tests/test_it_check_names.py |    9 +-
+ stealth-check/t_abx.py           | 1260 +++++++++++++++++++++++++++-----------
+ 3 files changed, 901 insertions(+), 379 deletions(-)
+exit=0
+
+$ git diff 9fdd9dbc -- abx/tests stealth-check/t_abx.py   (this fix wave: changed test lines in abx/tests, t_abx.py untouched)
+diff --git a/abx/tests/test_it_check_ids.py b/abx/tests/test_it_check_ids.py
+index 4e1eac13..ab59370a 100644
+--- a/abx/tests/test_it_check_ids.py
++++ b/abx/tests/test_it_check_ids.py
+@@ -8,7 +8,10 @@ HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
+ 
+ 
+ def test_no_two_call_sites_report_the_same_check():
+-    used = Counter(node.slice.value for node in ast.walk(ast.parse(HARNESS.read_text()))
+-                   if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "ALL_CHECKS"
+-                   and isinstance(node.slice, ast.Constant))
+-    assert {i: n for i, n in used.items() if n > 1} == {}
++    tree = ast.parse(HARNESS.read_text())
++    names = {e.value for n in tree.body
++             if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "ALL_CHECKS" for e in n.value.elts}
++    sites = [n.args[0] for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check"
++             and n.args] + [e for n in ast.walk(tree) if isinstance(n, ast.Tuple) for e in n.elts]
++    used = Counter(s.value for s in sites if isinstance(s, ast.Constant) and s.value in names)
++    assert {name: n for name, n in used.items() if n > 1} == {}
+diff --git a/abx/tests/test_it_check_names.py b/abx/tests/test_it_check_names.py
+index 96aec8d4..f118c3d5 100644
+--- a/abx/tests/test_it_check_names.py
++++ b/abx/tests/test_it_check_names.py
+@@ -16,7 +16,8 @@ def test_nothing_reads_all_checks_by_position():
+     assert reads == []
+ 
+ 
+-def test_every_all_checks_name_is_written_outside_the_list():
+-    outside = {n.value for n in ast.walk(TREE) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+-               and not NAMES.lineno <= n.lineno <= NAMES.end_lineno}
+-    assert [e.value for e in NAMES.elts if e.value not in outside] == []
++def test_every_all_checks_name_has_a_call_site():
++    sites = [n.args[0] for n in ast.walk(TREE) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check"
++             and n.args] + [e for n in ast.walk(TREE) if isinstance(n, ast.Tuple) for e in n.elts]
++    written = {s.value for s in sites if isinstance(s, ast.Constant)}
++    assert [e.value for e in NAMES.elts if e.value not in written] == []
+exit=0

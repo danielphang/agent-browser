@@ -16,7 +16,12 @@ to `check()`.
   like) now carry their 30 names in their own tuples, and the launch-failure loop reports the names not yet reported,
   which replaces `ALL_CHECKS[1:]`. Two docstrings that named checks by index now name them by text.
 - `abx/tests/test_it_check_names.py` (the tests commit, f168c5a9) fails when any line reads `ALL_CHECKS` by
-  position, and when a name in `ALL_CHECKS` is written nowhere else in the file.
+  position, and when a name in `ALL_CHECKS` has no call site. A call site is the first argument of a `check()` call,
+  or an element of a tuple; the loops and helper calls hand their names to `check()` in tuples.
+- `abx/tests/test_it_check_ids.py` (#17) counts the same call sites and fails when a name has two. The fix wave
+  (rf1) changed both tests to count call sites. Before it, the first counted `ALL_CHECKS[<constant>]` reads and
+  passed on any file once none were left (finding V374-1), and the name test searched every string constant outside
+  the list (finding V374-2).
 
 No check's condition, detail, design tag or order changed, and no abx code changed.
 
@@ -27,10 +32,45 @@ No check's condition, detail, design tag or order changed, and no abx code chang
   (`r1-coder/unit.txt`: `1211 passed`).
 - The same checks, by name. With each `ALL_CHECKS[k]` in main's file replaced by its name, main and the branch differ
   only at the hand-edited sites, the launch-failure loop and the two docstrings (`r1-coder/equivalence.txt`:
-  `changed lines: -32 +33`). Each of the 312 names is written exactly once outside the list, and the 30 names the
-  loops and helpers carry match main's indexes for those sites in order (`r1-coder/static-names.txt`).
+  `changed lines: -32 +33`). The 30 names the loops and helpers carry match main's indexes for those sites in order
+  (`r1-coder/static-names.txt`).
+- Each of the 312 names has exactly one call site: 282 as the first argument of `check()` and 30 in tuples
+  (`rf1-coder/call-sites.txt`). Three names are also abx command words, so they appear as string constants outside
+  the list more often than at call sites:
+
+```
+call sites per name: {1: 312}  (count -> number of names)
+as check()'s first argument: 282; in a tuple: 30
+names written as a string constant outside the list more often than at call sites: [('back', 23, 1), ('text', 37, 1), ('screenshot', 3, 1)]  (name, constants, call sites)
+```
+
 - The tests catch the failure. A positional read put back, a copied call that keeps another check's name, and a name
-  changed in `ALL_CHECKS` alone each fail `test_it_check_names.py` (`r1-coder/mutations.txt`).
+  changed in `ALL_CHECKS` alone each fail `test_it_check_names.py` (`r1-coder/mutations.txt`). After the fix wave, a
+  second call site for an existing name fails `test_it_check_ids.py`, and a misspelled or copied name fails the name
+  tests, for `back` and `text` too and where a loop row or helper call carries the name. Before the fix wave, the
+  verifier's three edits passed (`rf1-coder/repro-before.txt`):
+
+```
+branch + a second call site for 'snapshot: display:none honeypot not listed': pytest exit 0
+branch, check("back", ...) renamed check("bakc", ...) (a typo in the call): pytest exit 0
+branch, check("text", ...) renamed check("back", ...) (a copied call that keeps another name): pytest exit 0
+```
+
+  After it (`rf1-coder/guard-mutations.txt`):
+
+```
+branch + a second call site for 'snapshot: display:none honeypot not listed': pytest exit 1
+    FAILED abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+branch, check("back", ...) renamed check("bakc", ...) (a typo in the call): pytest exit 1
+    FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+branch, check("text", ...) renamed check("back", ...) (a copied call that keeps another name): pytest exit 1
+    FAILED abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+    FAILED abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+branch + a second covered('modal.html', ...) call (a helper call that carries three names, copied): pytest exit 1
+branch, the third `refused` row carries the first row's name (a copied loop row that keeps another name): pytest exit 1
+branch, a typo in a loop row's name ('cut emoji in the page text' -> 'cut emoji in the page txt'): pytest exit 1
+branch, 'back' renamed in ALL_CHECKS alone (the list entry, not its call): pytest exit 1
+```
 - Two branches merge with no change to any `check()` call (the issue's Done-when). `r1-coder/merge_proof.py` cuts
   branches X and Y from one commit; each appends a name and adds one call. Both append at the end of `ALL_CHECKS`, so
   the merge conflicts there; keeping both lines resolves it (`git merge-file --union`). On the branch's file
@@ -83,14 +123,20 @@ Running `codemod.py` on a branch after it merges main would bake in that merge's
   they printed NOT-EXERCISED. The diff touches no launch or focus code.
 - The main-vs-branch comparison uses an earlier run of main's code (the #149 rvf1 verifier's, at b5b6ec71); no run
   of main 5aee27ca was made in this round.
+- The coder fix wave (rf1) ran no integration run. It changed only the two name tests, and `stealth-check/` is
+  unchanged since the r1 verifier's runs (`rf1-coder/tests-diff.txt`).
 
 ## Decisions made without the user
 
 - Names as text in each call; the issue also offered short keys looked up in a dict. Keys would have needed 312 new
   identifiers, and two branches picking the same next key would collide at merge (inferred; recorded in
   `DECISIONS.md`).
-- `abx/tests/test_it_check_ids.py` stays. It counts `ALL_CHECKS` reads by constant index, so it now counts nothing
-  and passes; removing it is a changed test line for the verifier to rule on (nit C374-2).
+- `abx/tests/test_it_check_ids.py` stays. The fix wave (rf1) points it at names: it counts each `ALL_CHECKS` name's
+  call sites and fails on two. Its changed lines and the name test's await the next verifier's ruling
+  (`rf1-coder/tests-diff.txt`).
+- Any tuple element counts as a call site. A tuple that held `back`, `text` or `screenshot` as a command word would
+  read as a second call site and fail `test_it_check_ids.py`. Today each of those names has one call site
+  (`rf1-coder/call-sites.txt`).
 
 ## Verifier round 1
 
@@ -118,6 +164,12 @@ all rows equal in name and order once ref ids (e<n> and frame refs f<n>e<n>, whi
   second call site for an existing name passes the branch's unit suite and fails main's (V374-1). The name test
   cannot see the calls for `back`, `text` and `screenshot`, which are also abx command words (V374-2).
 - Pre-existing on main: the drawer check reports its one name twice in every run.
+
+## Coder fix wave (rf1)
+
+The rf1 coder fixed both should-fix findings in the two name tests (What changed, Proof); `stealth-check/` did not
+change. The unit suite passed (`rf1-coder/unit.txt`: `1211 passed`). The changed test lines await the next
+verifier's ruling (finding C374-3, `rf1-coder/tests-diff.txt`).
 
 ## Gates
 
@@ -171,3 +223,19 @@ Findings:
 
 Nits:
 - **V374-3** The coder's merge proof resolves the conflict with `git merge-file --union`; the same result holds with `git merge` and both lines kept by hand (merge-git.txt), so REPORT.md can cite either. — merge-git.txt
+
+### rf1-coder — coder round 2
+
+gate: `{"gate": "fail", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": ["tests-untouched: this wave changes abx/tests only (test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5 with the second test renamed test_every_all_checks_name_has_a_call_site); t_abx.py is unchanged since 9fdd9dbc. The changed lines are not yet ruled in DECISIONS.md (finding C374-3)"], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite with the rf1 test edits (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `rf1-coder/unit.txt` |
+| tests-untouched: this wave changes abx/tests only (test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5 with the second test renamed test_every_all_checks_name_has_a_call_site); t_abx.py is unchanged since 9fdd9dbc. The changed lines are not yet ruled in DECISIONS.md (finding C374-3) | fail | `rf1-coder/tests-diff.txt` |
+| integration t_abx.py and the main-vs-branch regression run | not-exercised | the brief assigns the full t_abx.py run to the verifier after this wave; stealth-check/ is unchanged since 9fdd9dbc, whose runs are r1-verifier/integration-branch.txt and r1-verifier/main-vs-branch.txt (tests-diff.txt shows no t_abx.py change) |
+
+Findings:
+- **C374-3** (blocking) Changed test lines awaiting the verifier's ruling (Severity e). Both tests now count the call sites of each ALL_CHECKS name (check()'s first argument, or a tuple element): the #17 test fails on two, the #374 name test on none. With these edits, a second call site, a misspelled or reused name (back and text included), a copied helper call or loop row, a misspelled loop-row name and a name changed in ALL_CHECKS alone each fail; before them, the r1 verifier's three edits passed (repro-before.txt). Each of the 312 names has one call site (call-sites.txt). — tests-diff.txt; repro-before.txt; guard-mutations.txt; call-sites.txt; unit.txt
+
+Nits:
+- **C374-4** Any tuple element counts as a call site and no list element does. A future tuple holding back, text or screenshot as a command word fails test_it_check_ids.py, and a name carried in a list fails the name test; both fail loudly, neither passes silently. Lists stay out because the leave-guard loop's row holds ["back"] (t_abx.py line 1085). The two tests repeat the same two-line walk, as each test_it_*.py parses t_abx.py on its own. — call-sites.txt; DECISIONS.md '#374 fix wave' Limit
