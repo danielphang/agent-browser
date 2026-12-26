@@ -8,7 +8,10 @@ HARNESS = Path(__file__).resolve().parents[2] / "stealth-check" / "t_abx.py"
 
 
 def test_no_two_call_sites_report_the_same_check():
-    used = Counter(node.slice.value for node in ast.walk(ast.parse(HARNESS.read_text()))
-                   if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "ALL_CHECKS"
-                   and isinstance(node.slice, ast.Constant))
-    assert {i: n for i, n in used.items() if n > 1} == {}
+    tree = ast.parse(HARNESS.read_text())
+    names = {e.value for n in tree.body
+             if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "ALL_CHECKS" for e in n.value.elts}
+    sites = [n.args[0] for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check"
+             and n.args] + [e for n in ast.walk(tree) if isinstance(n, ast.Tuple) for e in n.elts]
+    used = Counter(s.value for s in sites if isinstance(s, ast.Constant) and s.value in names)
+    assert {name: n for name, n in used.items() if n > 1} == {}

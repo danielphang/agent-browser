@@ -16,7 +16,8 @@ def test_nothing_reads_all_checks_by_position():
     assert reads == []
 
 
-def test_every_all_checks_name_is_written_outside_the_list():
-    outside = {n.value for n in ast.walk(TREE) if isinstance(n, ast.Constant) and isinstance(n.value, str)
-               and not NAMES.lineno <= n.lineno <= NAMES.end_lineno}
-    assert [e.value for e in NAMES.elts if e.value not in outside] == []
+def test_every_all_checks_name_has_a_call_site():
+    sites = [n.args[0] for n in ast.walk(TREE) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check"
+             and n.args] + [e for n in ast.walk(TREE) if isinstance(n, ast.Tuple) for e in n.elts]
+    written = {s.value for s in sites if isinstance(s, ast.Constant)}
+    assert [e.value for e in NAMES.elts if e.value not in written] == []

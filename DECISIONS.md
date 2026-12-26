@@ -5296,3 +5296,28 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`r1-verifier/launch-failure.txt`). `test_it_check_ids.py` is unchanged; with no index reads left it passes on any
   file, which finding V374-1 in `r1-verifier/verdict.json` covers.
 - **Undo.** Revert the squash commit.
+
+## #374 fix wave: the two name tests count call sites (2026-12-25, #374, burn-down loop 6, rf1 coder)
+- **What.** `abx/tests/test_it_check_ids.py` and `abx/tests/test_it_check_names.py` count the call sites of each
+  `ALL_CHECKS` name in `stealth-check/t_abx.py`. A call site is the first argument of a `check()` call, or an element
+  of a tuple; the loops and helper calls hand their names to `check()` in tuples. The first test fails when a name has
+  two call sites, the second when a name has none. Until now the first counted `ALL_CHECKS[<constant>]` reads, and
+  the second searched every string constant outside the list.
+- **Why.** The r1 verifier found two gaps (V374-1 and V374-2 in
+  `evidence/issues/374-check-by-name/r1-verifier/verdict.json`). With no index reads left, the first test passed on
+  any file, so a second `check()` call for an existing name passed the unit suite. Three names, `back`, `text` and
+  `screenshot`, are also abx command words, so the second test found them in calls such as `abx("back")` after their
+  `check()` call was misspelled or reused for another name. Before the change, all three of the verifier's edits
+  passed the unit tests (`rf1-coder/repro-before.txt`).
+- **Tests.** Both files change after the tests commit (f168c5a9): `test_it_check_ids.py` replaces 4 lines with 7, and
+  `test_it_check_names.py` replaces 4 lines with 5, renaming `test_every_all_checks_name_is_written_outside_the_list`
+  to `test_every_all_checks_name_has_a_call_site` (`rf1-coder/tests-diff.txt`). These changed lines need the next
+  verifier's ruling. On the branch each of the 312 names has one call site (`rf1-coder/call-sites.txt`), the unit
+  suite passes (`rf1-coder/unit.txt`), and seven edits each fail one or both tests: a second call site, a misspelled
+  or reused name in a `check()` call, a copied helper call, a copied loop row, a misspelled loop-row name, and a name
+  changed in `ALL_CHECKS` alone (`rf1-coder/guard-mutations.txt`).
+- **Limit.** Any tuple element counts as a call site, and no list element does. A tuple that held `back`, `text` or
+  `screenshot` as a command word would read as a second call site and fail `test_it_check_ids.py`. A name carried in
+  a list would read as no call site and fail `test_every_all_checks_name_has_a_call_site`. Lists stay out because the
+  leave-guard loop's row holds `["back"]` (`stealth-check/t_abx.py` line 1085).
+- **Undo.** Revert the fix-wave commit.
