@@ -5368,3 +5368,24 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `evidence/issues/461-remove-five-features/REPORT.md`. They need the r1 verifier's ruling.
 - **Evidence.** `evidence/issues/461-remove-five-features/r1-coder/`.
 - **Undo.** Revert the squash commit.
+
+## Ruling: the #461 removed and changed test lines (2026-12-26, #461, burn-down loop 6, r1 verifier)
+- **What.** The tests commit ddbb02dc only adds lines (`test_removed_commands.py`, and the `back` case moved into
+  `test_back_close.py`). The fix commit e45bd795 deletes `abx/tests/test_forward.py` and `abx/tests/ax_table.json`,
+  deletes the #350 tests of `test_tabs.py` (its #34 and #146 tests stay unchanged), the #353 block of
+  `test_snapshot.py`, the `--url` tests of `test_wait_gone_url.py` and the `--value` tests of `test_wait_state.py`;
+  it drops the `--url` and `--value` cases of four parametrized tests, the `sorts` stub of one fake tab, and the
+  matching docstring words. In `stealth-check/t_abx.py` it deletes `check_forward`, `check_tabs` and nine
+  `ALL_CHECKS` names, and rewrites seven checks. The branch has no merge commit, and the commit after e45bd795
+  (274d706c) touches evidence only (`evidence/issues/461-remove-five-features/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Each deleted test or check asserts only a command, option or output the issue removes, and
+  each removed option is now a usage error that `test_removed_commands.py` asserts (exit 2, argparse's own message).
+  The dropped parametrized cases still exit 2 on the branch. The one `back` case in `test_forward.py` moved
+  unchanged in substance to `test_back_close.py` before the file went. The rewritten checks keep their kept-behaviour
+  conditions: the `--gone` and `--state` halves are unchanged; the tabs-journey check reads each click's `url=` line
+  where it read `abx tabs`; the form check reads the row range, and a `HOLDER_JS` mutant still fails it
+  (`r1-coder/mutant-form-check.txt`). An independent pairing of every `ALL_CHECKS[n]` call site before and after
+  the fix commit finds 283 that read the same text and 3 that read a rewritten name, with nothing else moved
+  (`r1-verifier/check-ids.txt`). The full integration run at 274d706c passes every check except one strip check
+  that then passes 3 of 3 repeats (`r1-verifier/integration.txt`, `r1-verifier/strip-repeat-{1,2,3}.txt`).
+- **Undo.** Revert the squash commit.
