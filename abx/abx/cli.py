@@ -22,8 +22,8 @@ from .page import (CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCU
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
-# Which document and URL the page shows: a back to another URL changes the URL when it commits, and the document when
-# it leaves it, also where the new document is at the URL left (a sign-in page that sends a signed-in user on; #171).
+# The document and URL the page shows. A back to another URL changes the URL when it commits; a back that lands on a
+# new document at the URL it left (a sign-in page that sends a signed-in user on, #171) changes the document.
 ENTRY_JS = "[performance.timeOrigin, location.href]"
 # Bytes the site sent for the current document: 0 when it came from Chrome's cache (#285). Chrome's own error page for
 # an error status with an empty body reads 0 even when fetched, so there it is true instead.
@@ -913,9 +913,10 @@ class Run:
         calm and complete until the back commits: Chrome first runs every frame's beforeunload (a cross-site iframe's
         can take seconds while this page answers), then waits for the server (#171). So when settle stops on the page
         being left while a back to another URL is still pending, wait until the page no longer answers as the document
-        and URL it was (a read that fails: the document is gone) or Chrome's history no longer shows the entry the back
-        goes to (Chrome dropped the back: the previous page answered 204), then delete the first settle's note, which
-        was about the page left, and settle again. If the back is still pending 10 s after it started, back reports the
+        and URL it was (a read that fails: the document is gone) or Chrome's history no longer shows the URL the back
+        goes to (Chrome dropped the back, as when the previous page answers 204; or the back committed and a
+        single-page app's popstate handler put back the URL it left), then delete the first settle's note, which was
+        about the page left, and settle again. If the back is still pending 10 s after it started, back reports the
         page being left with that note. A back to an entry with the same URL (one the page pushed, or an iframe's)
         prints the same url= either way and may change nothing the page shows, so it never waits; nor does a back from
         a page abx could not read (still loading or crashed, #334)."""
@@ -931,7 +932,7 @@ class Run:
                 if await self.tab.read(ENTRY_JS, None, 0) != left:
                     return False
                 h = await self.tab.send("Page.getNavigationHistory")
-                return h["entries"][h["currentIndex"]]["id"] == now["id"]
+                return h["entries"][h["currentIndex"]]["url"] == now["url"]
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": now["id"]})
             if self.unready:
                 await self.ready_tab()
