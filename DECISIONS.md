@@ -5315,3 +5315,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   The full run at 1fffd083 reports the same counts as at 8fbe7299 (`r2-verifier/integration.txt`: `SUMMARY: 308
   PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, each NOT-EXERCISED line lock-forced).
 - **Undo.** Revert the squash commit.
+
+## #456 review fix wave: a second SIGTERM no longer cuts `t_abx.py`'s cleanup short (2026-12-26, #456, burn-down loop 6, rvf1 coder)
+- **What.** The first line of `main`'s `finally` in `stealth-check/t_abx.py` sets SIGTERM to `SIG_IGN` (fbe6986c),
+  so a SIGTERM that arrives during the cleanup is ignored and the cleanup runs to its `run dir:` line. The tests
+  commit (971ae7ac) adds a two-signal test and an autouse fixture to `abx/tests/test_it_run.py`. After each test,
+  the fixture puts back the SIGTERM handler that the test process had before it.
+- **Why.** A SIGTERM sent to the whole process group can reach the harness twice, once from the kernel and once
+  forwarded by `uv run`. The second one raised `SystemExit` inside the cleanup and skipped `pkill -9`, the `--out`
+  copies and the `run dir:` line (reviewer finding R456-1). The unit tests call `main` inside the pytest process, and `main` leaves `SIG_IGN` there once it
+  returns (`rvf1-coder/sigterm-leak-after.txt`), so without the fixture that process would ignore SIGTERM for the
+  rest of the run.
+- **Evidence.** `evidence/issues/456-only-sigterm-ports/rvf1-coder/`: `double-sigterm-before.txt` (b1471d61, two
+  signals: the stand-in Chrome still listening, no `--out` files), `double-sigterm-after.txt` (fbe6986c, one, two and
+  three signals: nothing listening, all five `--out` files), `red.txt`, `unit.txt`, `sigterm-after-pytest.txt`.
+- **Undo.** Revert fbe6986c and 971ae7ac.

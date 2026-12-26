@@ -1,0 +1,22 @@
+[excerpt: 20 of 76 lines; full file: issues/456-only-sigterm-ports/rvf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .f5b71bff3399 (see slim.py); sha256 f5b71bff3399d18051341dd994a33d9273377c4db2b2a298487a82333e6a9d14]
+# git diff b1471d61 HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave: b1471d61 is the head the review read; HEAD fbe6986c)
+diff --git a/abx/tests/test_it_run.py b/abx/tests/test_it_run.py
+index fbc89155..d6027da3 100644
+--- a/abx/tests/test_it_run.py
++++ b/abx/tests/test_it_run.py
+[… 56 lines cut …]
++        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+         _stop.set()
+         subprocess.run(["pkill", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
+         srv.terminate()
+
+# removed lines in this wave (lines starting with '-', headers excluded):
+0
+# added lines in this wave:
+32
+
+# git diff --numstat 65035faa HEAD -- abx/tests stealth-check/t_abx.py   (against the tests commit)
+44	0	abx/tests/test_it_run.py
+50	23	stealth-check/t_abx.py
+# merge commits since the tests commit:
+       0
