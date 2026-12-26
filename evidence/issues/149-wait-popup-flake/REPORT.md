@@ -105,6 +105,17 @@ Runs before the review fix (r1), while the branch's exception covered the probe 
   after the click's user activation has ended. Recorded in `DECISIONS.md` under the two #149 headings of the r1 coder
   and the rvf1 coder.
 
+## Gatekeeper
+
+- `gates.txt` holds `gate.py` on every verdict. The last verifier (`rvf1-verifier`) passes. The last reviewer
+  (`r2-review`) gives pass-with-fixes, with one should-fix and one nit. The two coder gates fail only on changed test
+  lines that the next verifier then ruled accepted.
+- The gatekeeper read the full `rvf1-verifier/integration.txt` from the raw folder: `SUMMARY: 308 PASS, 0 FAIL, 23 not
+  exercised, 1623 INFO; exit 0`, and all 23 NOT-EXERCISED lines say `screen locked`.
+- The gatekeeper fixed the should-fix R2-149-1 (two PR body sentences went stale after the rvf1 verifier's full run
+  and ruling) by rewriting the PR body. No code changed.
+- Deferred: none.
+
 ## Nits
 
 - The check's docstring says Chrome opens this tab "as a popup window". In 4 solo runs on main (3 that passed) and 1
@@ -112,6 +123,9 @@ Runs before the review fix (r1), while the branch's exception covered the probe 
   sentence predates this change, and main and the branch behave the same.
 - `t_abx.py` spells out the `/json/list` read inline in many places, and the added `opened` read repeats it (finding
   R149-3). The pattern predates this change.
+- The second origin `http://localhost:<web port>` has three spellings in `t_abx.py`: `POPUP_BASE`,
+  `check_role_frames`' local `other`, and `check_frames`' inline f-strings (finding R2-149-2). Those checks load
+  pages on that origin and so run under the popup exception, though no page there opens a tab by script today.
 
 ## Gates
 
@@ -200,3 +214,17 @@ gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (aft
 Nits:
 - **VF149-1** R149-1 is fixed. The popup exception covers http://localhost:<web port> alone, and pages on 127.0.0.1 keep Chrome's popup blocking. With abx's click made a script click (rvf1-coder/mutant.diff) on b5b6ec71, self-close check 232 failed 2 of 2 and the second 'Choose seat' click opened no tab (`url=http://127.0.0.1:8781/selfclose.html title=Seat`); the head without the mutant passed it 2 of 2 and that click printed `new tab: http://127.0.0.1:8781/selfclose-popup.html`. No other probe page opens a tab on the localhost origin (grep of www/ for window.open and _blank; check_frames and check_role_frames only load frames there). Check 231 still passes with the mutant, as the coder reported. — mutant-selfclose.txt; mutant-choose-seat.txt; trees.diff
 - **VF149-2** R149-2 is fixed. REPORT.md's Proof section names r1-verifier/red.txt and r1-verifier/mutant.txt, the stale r1 ruling line is gone, the tables include r1-verifier, r1-review and rvf1-coder, and the PR body has no 'Open for the verifier' line. Two PR body lines go stale with this round: Blast Radius says no full run has been made since the exception moved to localhost, and Verification says the localhost change needs the next verifier's ruling. This round adds the full run and the ruling; the gatekeeper updates the PR body. REPORT.md's matching lines are updated in this commit. — ../REPORT.md; gh pr view 479 body ('No full run has been made since the exception moved to `localhost`.', 'The `localhost` change needs the next verifier's ruling.')
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| tests-untouched at c9293a98: no merge commits and origin/main has not moved; the branch's own changed test lines after the tests commit are b54ccb36 (Preferences line and comment) and 0a1df922 (POPUP_BASE line, Preferences line and comment, one docstring line, the open/want/opened lines), each covered by an accepted ruling in DECISIONS.md ('Ruling: the #149 changed lines' and 'Ruling: the #149 lines the review fix changed'); no file under abx/ differs from origin/main, so no CDP method or allowlist change | pass | `r2-review/tests-diff.txt` |
+
+Findings:
+- **R2-149-1** (should-fix) Two PR body sentences are false at this head. 'No full run has been made since the exception moved to `localhost`.' The rvf1 verifier's full run at b5b6ec71 (code identical to HEAD) passed: 308 PASS, 0 FAIL. 'The `localhost` change needs the next verifier's ruling.' DECISIONS.md holds that ruling, accepted. The squash commit's PR is what the user reviews after merge, so it would show an open item that is closed and hide the full-run proof. REPORT.md already has the current text. This is nit VF149-2 left for the gatekeeper and still open. — pr-body.txt:27 and :38; raw ../rvf1-verifier/integration.txt (`SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, #34 line 242 with `http://localhost:8771`); DECISIONS.md '## Ruling: the #149 lines the review fix changed in stealth-check/t_abx.py' (`Ruling: accepted.`)
+
+Nits:
+- **R2-149-2** The same origin, http://localhost:<web port>, now has three spellings: POPUP_BASE, check_role_frames' local `other`, and check_frames' inline f-strings. Those checks also load pages from it, so they run under the popup exception too. None of them opens a tab by script today (grep of www/), so nothing changes, but the name POPUP_BASE says the origin exists for popups. A later check that loads a page on localhost and expects Chrome's popup blocking would get the exception. — t_abx.py:55 `POPUP_BASE = f"http://localhost:{WEB_PORT}"`; t_abx.py:3301 `other = f"http://localhost:{WEB_PORT}"`; t_abx.py:3197 `abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")`
