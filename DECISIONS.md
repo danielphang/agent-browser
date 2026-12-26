@@ -5527,3 +5527,95 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   needs no ruling.
 - **Evidence.** `evidence/issues/460-remove-named-profiles/rf1-coder/`.
 - **Undo.** Revert the squash commit.
+
+## `abx type` refuses by Unicode category, so characters newer than Python's tables type (2026-12-08, #279, burn-down loop 4, r1 coder)
+- **What.** `key_for_char` (`abx/abx/human.py`) refuses a character whose category is Cc, Cf, Cs, Co, Zl or Zp
+  (control, format, surrogate, private use, line and paragraph separators) instead of one `str.isprintable()` rejects
+  unless it is a space separator. The one difference is category Cn, every code point the running Python's Unicode
+  tables do not know: it is now typed like 😀 (one keyDown with `text`, `code ""`, keyCode 0) instead of refused.
+  Measured over all 1,114,112 code points on CPython 3.11 (Unicode 14.0), 3.13 (15.1) and 3.14 (16.0): only Cn
+  changes, and only from refuse to accept (`evidence/issues/279-type-unknown-unicode/r1-coder/predicate-diff.txt`,
+  `other-pythons.txt`). No new CDP method and no new event shape.
+- **Why.** Python's tables lag Chrome's: CPython 3.13 refused U+1FAE9 🫩 (Unicode 16) and the riyal sign U+20C1
+  (Unicode 17), and 3.11 also refused 2022 emoji such as U+1FA77 (`r1-coder/categories.txt`); Chrome 158 inserts
+  U+1FAE9 and U+20C1 as typed (the `stealth-check/t_abx.py` check "type: emoji and symbols newer than Python's
+  Unicode tables land as trusted insertText, keydowns with no key (#279)"). The refusal said "not a single printable
+  character", which was false, so an agent would strip text the user asked for.
+- **Tradeoff accepted.** Python cannot tell a character assigned after its tables from one never assigned, so Cn also
+  lets through the 66 noncharacters (U+FFFE, U+FDD0...) and code points unassigned in every version. abx types them
+  as asked rather than refuse. Rejected: shipping newer tables (a `unicodedata2` dependency to keep current for one
+  check); refusing noncharacters by number (a guard for text no agent has been seen to send).
+- **Undo.** Restore main's condition `not (ch.isprintable() or unicodedata.category(ch) == "Zs")`, or revert the
+  squash commit.
+
+## Test-change ruling: `test_separators_surrogates_and_private_use_raise` escapes only (2026-12-08, #279, burn-down loop 4, rvf1 verifier)
+- **What.** Review fix wave 1 (commit 5c27cbca) changed one test line after the tests commit 0ab79a67:
+  `abx/tests/test_human.py:291`, the parametrize list of `test_separators_surrogates_and_private_use_raise`, now
+  writes U+2028, U+2029 and U+E000 as `"\u2028"`, `"\u2029"`, `"\ue000"` instead of the raw invisible characters.
+  Ruled **accepted, encoding-only**: `ast.literal_eval` of the list gives the same four values before and after
+  (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co), the test body is unchanged, and it is the only removed or changed
+  test line on the branch (`evidence/issues/279-type-unknown-unicode/rvf1-verifier/r2-encoding-check.txt`,
+  `rvf1-verifier/tests-untouched.txt`). The other fix-wave test lines are additions
+  (`test_noncharacter_claims_no_key_on_every_python`) and need no ruling.
+- **Why.** Review finding R2: the raw characters rendered in `gh pr diff` as two spaces and an empty string, which
+  read as the opposite of what the test asserts. The escaped line is ASCII-only and renders as written.
+- **Undo.** Put the raw characters back; behaviour is identical either way.
+
+## Gatekeeper closes review round 2's two doc findings itself (2026-12-08, #279, burn-down loop 4, gatekeeper)
+- **What.** r2-review left two should-fix findings, both in text the gatekeeper writes, with the loop under its cap.
+  R2-1: the test-change ruling above quoted the raw U+2028, U+2029 and U+E000 it says were replaced; it now shows the
+  ASCII escapes, and no raw Zl, Zp or Co code point is left in this file
+  (`evidence/issues/279-type-unknown-unicode/gk/decisions-ascii-check.txt`). R2-2: REPORT.md and the PR body were
+  stale; both are rewritten from every round's verdict. The ruling's substance is unchanged. R2-3 (raw U+20C1 in
+  three test lines, a nit) is left as is, since escaping it would be a changed test line needing its own ruling.
+- **Why.** Both fixes are docs and evidence, not product or test code, and the gatekeeper rewrites REPORT.md and the
+  PR body in every case. A fresh coder, verifier and reviewer round for them would re-check text the gatekeeper
+  verifies mechanically.
+- **Undo.** Revert the gatekeeper commit; the product and test code are unchanged by it.
+
+## The type-unicode integration check passes its name as text (2026-12-26, #279, burn-down loop 6, c2 coder)
+- **What.** The integration check for characters newer than Python's tables (#279) in `stealth-check/t_abx.py` now
+  passes its name as text: `check("type: emoji and symbols newer than Python's Unicode tables land as trusted
+  insertText, keydowns with no key (#279)", …)` (commit fc72c226). It read `ALL_CHECKS[186]` before. The merge of
+  `origin/main` (6fc603a9, main at c47404ed) keeps main's `ALL_CHECKS` names in their places and appends this
+  check's name after main's last one, at index 305, so no index that main's checks read moves. A new unit test,
+  `abx/tests/test_it_check_sites.py`, counts a name read by index and a name passed as text as one call site each,
+  and fails when one name has two.
+- **Why.** Main gives `ALL_CHECKS[186]` to the challenge-title check (#280)
+  (`evidence/issues/279-type-unknown-unicode/gk-loop5/index-collision.txt`). The loop-6 brief says the change that
+  looks checks up by name (#374) has merged. On main at c47404ed it has not: its PR (#480) is open, and main's calls
+  still read by index. `check()` on main already takes the name as text, so the call works on main as it is and
+  under that PR's convention. With the name left in its old place, ahead of main's names, main's `ALL_CHECKS[186]`
+  read would report this check's name too. `test_it_check_ids.py` passes that tree, and the new test fails it
+  (`evidence/issues/279-type-unknown-unicode/c2-coder/red-naive-merge.txt`). Once the by-name PR merges, its
+  `test_it_check_ids.py` also counts names passed as text and covers the new test.
+- **Tests.** Two test changes wait for this round's verifier to rule: the changed `check()` line (fc72c226) and the
+  `ALL_CHECKS` conflict resolution in the merge (`evidence/issues/279-type-unknown-unicode/c2-coder/tests-untouched.txt`).
+  The new test file adds lines only.
+- **Undo.** Revert the two commits and change the call back to an index read, `ALL_CHECKS[305]` on main at c47404ed.
+
+## Test-change ruling: the type-unicode check passes its name as text, and its list entry moves to the end (2026-12-26, #279, burn-down loop 6, r4 verifier)
+- **What.** Two test changes after the tests commit 0ab79a67 are ruled **accepted**. First, the type-unicode
+  integration check in `stealth-check/t_abx.py` (#279) passes its name as text instead of reading `ALL_CHECKS[186]`
+  (commit fc72c226). Second, the merge of `origin/main` (6fc603a9) moves that check's `ALL_CHECKS` entry from the
+  conflict, ahead of main's names, to the end of the list, at index 305.
+- **Why.** The check keeps the same name and the same condition. Before fc72c226, `ALL_CHECKS[186]` resolved to the
+  #279 name. At HEAD, the text equals `ALL_CHECKS[305]` character for character, and the condition, detail and design
+  arguments are identical by `ast.dump` (`evidence/issues/279-type-unknown-unicode/r4-verifier/check-call-ruling.txt`).
+  The list entry's text did not change. At HEAD, `ALL_CHECKS` is main's 305 names in main's order plus that one name,
+  and the 273 index reads match main's (`r4-verifier/allchecks-main-vs-head.txt`). With the name left at index 186,
+  main's challenge-title check (#280) would report the #279 name, and the new `abx/tests/test_it_check_sites.py`
+  fails that tree (`r4-verifier/new-test-red-on-naive-merge.txt`). The integration run at HEAD reports the check under
+  its own name (`r4-verifier/integration-branch.txt`). The new test file adds lines only and needs no ruling.
+  The tests diff is `r4-verifier/tests-untouched.txt`.
+- **Undo.** Change the call back to `check(ALL_CHECKS[305], ...)` on main at c47404ed; the list entry stays at the end.
+
+## Gatekeeper merges #279 with the lock-forced checks not exercised and no follow-up issue (2026-12-26, #279, burn-down loop 6, gatekeeper)
+- **What.** PR #302 merges with no follow-up issue. Two not-exercised items are counted as needing none. First, the
+  prerender check is one of the 20 lines `t_abx.py` reports NOT-EXERCISED because the screen was locked, on main and
+  on the branch alike, so it is treated like the focus checks a locked screen forces. Second, rvf1-verifier2 did not
+  rerun the integration or main-vs-branch runs after a wave that changed only `DECISIONS.md` and evidence;
+  r4-verifier's runs at e4a54f31 count for the merged code, since the product and test files are the same
+  (`evidence/issues/279-type-unknown-unicode/gk-loop6/spot-check.txt`, `r4-verifier/main-vs-branch.txt`).
+- **Why.** The diff touches no prerender, launch or focus code, and nothing a rerun could check changed since e4a54f31.
+- **Undo.** File the follow-up issue: one unlocked `t_abx.py` run on main covers the prerender and focus checks.

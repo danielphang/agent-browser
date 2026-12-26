@@ -1,0 +1,21 @@
+$ uv run --project abx pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/naive-trees/real/abx/tests   # real tree
+..                                                                       [100%]
+2 passed in 0.13s
+exit=0
+$ uv run --project abx pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/naive-trees/naive/abx/tests   # naive tree
+                    and getattr(n.value, "id", None) == "ALL_CHECKS" and isinstance(n.slice, ast.Constant)]
+        by_text = [n.args[0].value for n in ast.walk(tree) if isinstance(n, ast.Call)
+                   and getattr(n.func, "id", None) == "check" and n.args and isinstance(n.args[0], ast.Constant)
+                   and n.args[0].value in names]
+>       assert {name: k for name, k in Counter(by_index + by_text).items() if k > 1} == {}
+E       assert {'type: emoji...ey (#279)': 2} == {}
+E         
+E         Left contains 1 more item:
+E         {"type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)": 2}
+E         Use -v to get more diff
+
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/naive-trees/naive/abx/tests/test_it_check_sites.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/naive-trees/naive/abx/tests/test_it_check_sites.py::test_no_check_name_has_two_call_sites_by_index_or_text
+1 failed, 1 passed in 0.14s
+exit=1

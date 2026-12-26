@@ -131,10 +131,11 @@ def dialog_ms(chars, rng):
 
 
 def key_for_char(ch):
-    """US-layout key for printable ASCII. Other printable chars and spaces (#10): an accented Latin letter is its base
-    letter's key (as a layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP or the
-    ideographic space U+3000, claims no physical key (code "", keyCode 0)."""
-    if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
+    """US-layout key for printable ASCII. Other text (#10): an accented Latin letter is its base letter's key (as a
+    layout with that letter on the key reports it); anything else, e.g. CJK, emoji, NBSP, the ideographic space U+3000
+    or a character newer than this Python's Unicode tables (category Cn, #279), claims no physical key (code "",
+    keyCode 0). Control, format, surrogate, private-use and line or paragraph separator characters are not text."""
+    if len(ch) != 1 or unicodedata.category(ch) in ("Cc", "Cf", "Cs", "Co", "Zl", "Zp"):
         raise ValueError(f"{ch!r} is not a single printable character")
     if not ch.isascii():
         base = unicodedata.normalize("NFD", ch)[0]

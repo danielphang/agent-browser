@@ -1,0 +1,28 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder (review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279",
+    "evidence/issues/279-type-unknown-unicode/r1-review/verdict.json, mutant-drift.txt, raw-invisible-chars.txt",
+    "evidence/issues/279-type-unknown-unicode/r1-verifier/verdict.json, hunt-branch.txt",
+    "evidence/issues/279-type-unknown-unicode/r1-coder/other-pythons.txt, tests-untouched.txt, gate.txt",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md",
+    "abx/tests/test_human.py:1-20, 228-310",
+    "abx/abx/cli.py:121 (type argument check calls key_for_char per character)"
+  ],
+  "checks": [
+    {"name": "unit suite at the fix-wave tree (committed unchanged as 5c27cbca): 710 passed (708 + the 2 new noncharacter cases), CPython 3.13.13", "result": "pass", "evidence": "unit.txt"},
+    {"name": "R1 fix proof: with key_for_char put back to main's isprintable() predicate in a scratch copy, test_noncharacter_claims_no_key_on_every_python fails both cases (U+FFFF, U+10FFFF: Cn on every Python) on CPython 3.11 (Unicode 14.0), 3.13 (15.1) and 3.14 (16.0), including 3.14 where 3 of the 5 older #279 cases pass the mutant; the unmutated branch passes all 7 #279 cases on all three", "result": "pass", "evidence": "mutant-every-python.txt"},
+    {"name": "R2 encoding-only: test_separators_surrogates_and_private_use_raise's parametrize values are identical before and after (U+2028 Zl, U+2029 Zp, U+D83D Cs, U+E000 Co, by ast.literal_eval); the line now holds no raw non-ASCII code point", "result": "pass", "evidence": "r2-encoding-only.txt"},
+    {"name": "tests-untouched diff 0ab79a67..HEAD (no merge commits): test_human.py +9 -1; 8 added lines (the R1 test) and one changed line, test_human.py:291 (R2, escapes only), which awaits this round's verifier ruling in DECISIONS.md; t_abx.py untouched", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py", "result": "not-exercised", "evidence": "This wave changes only abx/tests/test_human.py; abx/abx, abx/pyproject.toml, stealth-check and skills are byte-identical to 7773835e (product-unchanged.txt), where r1-verifier ran the full integration (r1-verifier/integration-branch.txt: 186 PASS, 0 FAIL). Not rerun, to keep the fixed ports free for lane A."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "No product change in this wave (product-unchanged.txt); r1-verifier/main-vs-branch.txt at 7773835e still describes this head's product code."}
+  ],
+  "findings": [],
+  "summary": "Fixed both review findings in abx/tests/test_human.py only (commit 5c27cbca). R1: added test_noncharacter_claims_no_key_on_every_python (U+FFFF, U+10FFFF), asserting the no-key result of key_for_char and that `abx type e30 \"a<ch>b\"` parses. Noncharacters are permanently Cn under Unicode's stability policy (measured Cn on 3.11, 3.13, 3.14), so a revert to main's predicate fails it on every interpreter, where on 3.14 three of the older cases pass the mutant (mutant-every-python.txt). Chrome inserts both code points exactly (r1-verifier/hunt-branch.txt). Added lines only. R2: test_human.py:291 now writes U+2028, U+2029 and U+E000 as escapes; the values are unchanged (r2-encoding-only.txt). That is one changed test line after the tests commit, so this round's verifier must rule it in DECISIONS.md; the coder did not rule it. The diff adds no comments. no-comments could not spawn Comment Sicko, because this session has no Agent tool. R3 (raw U+20C1) and R4 (stale REPORT.md text) are nits outside this wave's brief and remain open. Unit suite 710 passed; integration and main-vs-branch not rerun because no product file changed since r1-verifier's runs."
+}

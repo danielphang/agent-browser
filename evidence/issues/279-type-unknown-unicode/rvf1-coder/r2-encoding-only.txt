@@ -1,0 +1,8 @@
+# rvf1 coder, R2: line 291's parametrize values are identical before (HEAD 52acff61, raw characters) and after (escapes)
+$ python3 enc_check (ast.literal_eval of the parametrize list of test_separators_surrogates_and_private_use_raise)
+before: ['U+2028 Zl', 'U+2029 Zp', 'U+D83D Cs', 'U+E000 Co']
+after:  ['U+2028 Zl', 'U+2029 Zp', 'U+D83D Cs', 'U+E000 Co']
+identical: True
+after line, raw non-ASCII code points: []
+after line as text: @pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\ud83d", "\ue000"])
+exit=0

@@ -1,0 +1,35 @@
+$ git log --first-parent --no-merges --format='%h %s' 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py
+61ca69ea test(stealth-check): a check name read by index and passed as text counts as two call sites
+fc72c226 test(stealth-check): #279's check passes its name as text
+5c27cbca test(type): pin #279 on every Python and escape invisible test characters
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+][^-+]' (removed/changed lines start with -)
+-    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
+-@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
+removed-lines-in-branch-commits: 2
+$ git show --remerge-diff 6fc603a9 -- abx/tests stealth-check/t_abx.py
+6fc603a9 Merge origin/main (c47404ed) into issue/279-type-unknown-unicode
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 3a4fab89..208fb9f1 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -561,9 +561,6 @@ ALL_CHECKS = [
+     "frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line (#278)",
+     "frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278)",
+     "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+-<<<<<<< fc72c226 (test(stealth-check): #279's check passes its name as text)
+-    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+-=======
+     "challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: "
+     "open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)",
+     "stale ref: a ref from rows.html is refused (`stale ref, run snapshot`, exit 1) after a link to the other site and "
+@@ -843,7 +840,7 @@ ALL_CHECKS = [
+     "profile too (#153)",
+     "type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+     "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
+->>>>>>> c47404ed (feat(abx): remove named profiles; ABX_PORT alone keeps the wrong-profile warning (#460) (#488))
++    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"

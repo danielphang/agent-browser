@@ -371,10 +371,11 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   its value). These keys go out 50–120 ms apart, as `press`'s do (`Tab.keys`). Then per char using a US-layout table (`key`, `code`,
   `windowsVirtualKeyCode`; shifted chars wrapped in ShiftLeft down/up with modifiers 8): keyDown(text) · dwell 50–120 ms ·
   keyUp · flight log-normal (median 140 ms, σ 0.45), occasional 300–900 ms pause. Other printable characters (#10,
-  TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP) is sent with
-  `code ""` and keyCode 0. A character that is not printable (tab, newline, a control or format character) is a usage
-  error (exit 2). When the clear or the chord leaves the caret in a `contenteditable=false` part of the focused editor,
-  such as a mention chip the click landed on, Chrome inserts no key there, though a page may insert the keys itself:
+  TELLS C15): an accented Latin letter goes on its base letter's key; anything else (CJK, emoji, €, NBSP, and a
+  character newer than the running Python's Unicode tables, category Cn, #279) is sent with `code ""` and keyCode 0.
+  A control, format, surrogate, private-use or line/paragraph separator character (tab, newline, ZWJ, U+2028) is a
+  usage error (exit 2). When the clear or the chord leaves the caret in a `contenteditable=false` part of the focused
+  editor, such as a mention chip the click landed on, Chrome inserts no key there, though a page may insert the keys itself:
   the keys go out, and if the editor's text reads the same after the last key, exit 1 `nothing typed (focus is on a
   part of the field that takes no text)` (`CHIP_CARET_JS`, #228; the caret is read from the editor's own root, since
   the document reports a caret inside a shadow root as the host's position). With `--settle`, settle after the last

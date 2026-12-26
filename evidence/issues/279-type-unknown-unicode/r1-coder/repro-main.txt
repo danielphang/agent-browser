@@ -1,0 +1,22 @@
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-279/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-279/abx
+Installed 7 packages in 7ms
+# main a36d9e70; CPython 3.13.13 unicodedata 15.1.0
+$ uv run python -c <category/key_for_char per code point>
+U+1FAE9 category=Cn isprintable=False -> ValueError: '\U0001fae9' is not a single printable character
+U+1FADF category=Cn isprintable=False -> ValueError: '\U0001fadf' is not a single printable character
+U+1FAEA category=Cn isprintable=False -> ValueError: '\U0001faea' is not a single printable character
+U+20C1 category=Cn isprintable=False -> ValueError: '\u20c1' is not a single printable character
+U+1FA77 category=So isprintable=True -> accepted code='' keyCode=0
+U+1FAE8 category=So isprintable=True -> accepted code='' keyCode=0
+U+1F600 category=So isprintable=True -> accepted code='' keyCode=0
+U+2028 category=Zl isprintable=False -> ValueError: '\u2028' is not a single printable character
+U+200D category=Cf isprintable=False -> ValueError: '\u200d' is not a single printable character
+U+0009 category=Cc isprintable=False -> ValueError: '\t' is not a single printable character
+U+000A category=Cc isprintable=False -> ValueError: '\n' is not a single printable character
+$ uv run abx type e30 "so tired 🫩"   (argument parsing only; no browser is reached on a usage error)
+usage: abx type [-h] [--dialog {accept,dismiss}] [--clear] ref text
+abx type: error: argument text: cannot type: '\U0001fae9' is not a single printable character
+exit=2
