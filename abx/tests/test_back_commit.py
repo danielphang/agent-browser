@@ -252,3 +252,20 @@ def test_back_keeps_the_line_for_a_dialog_abx_answered_while_the_back_waited(bac
     lines, secs = back(commit_s=3.0)
     assert f"url={S} title=Page S" in lines, lines
     assert 'dialog: beforeunload "" -> accepted' in lines, lines
+
+
+def test_back_that_a_single_page_app_answers_by_restoring_the_url_it_left_is_not_slowed(back, monkeypatch):
+    """RV4-1: a single-page app's popstate handler cancels the back and puts the URL it left back with
+    history.replaceState (a leave guard). The back commits in L's document at once; the page then shows L's URL again,
+    and Chrome lists L at the entry the back went to. url= is L's either way (review2/spa-guard-*.txt: main 1.1-1.2 s,
+    the branch at 66ae3e8 10.3 s). Before the back, Chrome lists S at that entry."""
+    class Guard(Chrome):
+        async def send(self, method, params=None, *, session_id=None, timeout=None):
+            r = await super().send(method, params, session_id=session_id, timeout=timeout)
+            if method == "Page.getNavigationHistory" and self.shown == (L, "entry-l"):
+                r["entries"][0]["url"] = S
+            return r
+    monkeypatch.setattr(sys.modules[__name__], "Chrome", Guard)
+    lines, secs = back(commit_s=0, same_doc=True)
+    assert f"url={L} title=Page L" in lines, lines
+    assert secs < 1.5
