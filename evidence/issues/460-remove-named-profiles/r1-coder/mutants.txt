@@ -1,0 +1,24 @@
+$ python3 r1-coder/mutants.py <scratch>/mut/abx   # copy of abx/ at bd465fe5
+CAUGHT everyday-dir refusal removed: 8 failed, 19 passed in 0.32s
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[/Users/dphang/Library/Application
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[/Users/dphang/Library/Application
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[~/Library/Application
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[~/library/application
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_from_env[~/Library/Application
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_by_another_path_to_the_same_folder
+  tests/test_profiles.py::test_the_everyday_chrome_dir_exits_2_before_chrome_is_touched
+  tests/test_profiles.py::test_default_chrome_data_dir_is_refused_relative_to_the_working_directory
+CAUGHT numeric ABX_PORT check removed: 4 failed, 23 passed in 0.28s
+  tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[92x2]
+  tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[]
+  tests/test_profiles.py::test_non_numeric_port_is_a_usage_error[9\xb222]
+  tests/test_profiles.py::test_non_numeric_port_prints_a_usage_error_not_a_traceback
+CAUGHT empty-dir check removed: 1 failed, 26 passed in 0.22s
+  tests/test_profiles.py::test_empty_profile_dir_is_a_usage_error
+CAUGHT warning line removed: 2 failed, 25 passed in 0.08s
+  tests/test_profiles.py::test_a_chrome_with_another_profile_on_the_port_prints_the_warning[None]
+  tests/test_profiles.py::test_a_chrome_with_another_profile_on_the_port_prints_the_warning[work]
+CAUGHT ABX_PORT-alone exemption put back: 1 failed, 26 passed in 0.07s
+  tests/test_profiles.py::test_a_chrome_with_another_profile_on_the_port_prints_the_warning[None]
+unmutated: 27 passed in 0.06s
+exit=0

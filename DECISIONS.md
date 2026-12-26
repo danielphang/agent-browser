@@ -5468,15 +5468,16 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   - The dated pages under `docs/` and the loop walkthrough keep their named-profile text, because each describes
     the project at a date. The lane instructions in `dev-skills/devel-loop-workflow/scripts/burn-down.js` still
     name `t_profiles.py`; workflow files change through the Learning review, so the coder proposes an issue.
-- **#238 and #239.** Both stay open. The port range check (#238) still applies to `ABX_PORT`; its `profiles.json`
-  port half no longer applies, and neither do its two review nits: the `ABX_PROFILE_NAME` case of
-  `test_relative_dir_is_taken_from_the_working_directory` (RV2-1) is gone, and `profile_settings` has one branch, so
-  `profile` is always a str before `Path()` (RV2-2). The `~name` crash (#239) still applies to `ABX_PROFILE`; its
-  `profiles.json` `dir` half no longer applies.
+- **The port range issue (#238) and the `~name` crash issue (#239).** Both stay open. The port range check still
+  applies to `ABX_PORT`; its `profiles.json` port half no longer applies, and neither do its two review nits: the
+  `ABX_PROFILE_NAME` case of `test_relative_dir_is_taken_from_the_working_directory` (RV2-1) is gone, and
+  `profile_settings` has one branch, so `profile` is always a str before `Path()` (RV2-2). The `~name` crash (#239)
+  still applies to `ABX_PROFILE`; its `profiles.json` `dir` half no longer applies. The PR closes the `lsof` call
+  without `-b` in `t_profiles.py` (#241), which concerns only the deleted script.
 - **Tests.** The tests commit (df4343d2) only adds lines. The fix commit after it deletes and changes test lines in
   `abx/tests/test_profiles.py`, `test_it_scripts.py`, `test_challenge_count.py` (the fixture docstring) and ten
   other files' environment clearing (`ABX_PROFILE_NAME` dropped), and deletes `stealth-check/t_profiles.py`, each
   listed with its reason under "Deleted and changed tests" in `evidence/issues/460-remove-named-profiles/REPORT.md`.
-  They need the r1 verifier's ruling.
+  They need the verifier's ruling (r1).
 - **Evidence.** `evidence/issues/460-remove-named-profiles/r1-coder/`.
 - **Undo.** Revert the squash commit.
