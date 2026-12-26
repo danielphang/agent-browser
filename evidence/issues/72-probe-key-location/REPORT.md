@@ -2,14 +2,11 @@
 
 Closes #72
 
-**Status (loop-6 c2 coder, HEAD = branch + origin/main 0594742b): ready for the verifier.** C13's `check()` call now
-passes its name as text (commit 112268ae). A merge of main that appends names to `ALL_CHECKS` no longer moves a test
-line: this loop's merge of main 0594742b (d6b1eb6b) appended 84 names and changed no `check()` line. Its remerge-diff
-has hunks only in `ALL_CHECKS`, where C13's name line moves after main's names with the same text
-(`c2-coder/tests-diff.txt`, full file in the raw folder). Two test changes wait for a verifier ruling in
-`DECISIONS.md` (Severity e): the name line in 112268ae, and the loop-5 index move `[219]` -> `[222]` in merge 5e361888
-(G5-1), which 112268ae replaces. The by-name fix for every check (#374, PR #480) has not merged yet. C13's call
-already has the form that PR gives every call.
+**Status (loop-6 gatekeeper, HEAD 5c11381a, origin/main 0594742b already merged): meets the merge rule.** The last
+verifier (`r4-verifier`) and the last reviewer (`loop6-review`) both gate pass, with no blocking or should-fix
+finding and no failed check (`loop6-gatekeeper/gates.txt`). The r4 verifier ruled every changed test line in
+`DECISIONS.md`, and no test file changed after that round (`loop6-gatekeeper/tests-diff.txt`). The unit suite passes
+at HEAD: `1201 passed in 57.64s` (`loop6-gatekeeper/rebased-tests.txt`).
 
 ## What changed
 - `stealth-check/www/probe.js`: every keydown and keyup logs `loc` (`KeyboardEvent.location`).
@@ -17,45 +14,52 @@ already has the form that PR gives every call.
   one probe-wide check over every key event: "probe: left Shift/Meta/Control/Alt report location 1, every other key
   0 (C13)". The check passes that name as text.
 - `abx/tests/test_it_c13_name.py`: fails when C13 is read by index or is not reported by exactly one `check()` call.
-- `TELLS.md`: C13 moves from TODO to TESTED locally. `DECISIONS.md`: the #72 entries and index rulings. No abx code,
-  CDP method or allowlist change (`c2-coder/branch-vs-main-code.txt`). The behaviour already lives in `human._ev` and
-  is unit-tested by `test_focus.py::test_left_modifiers_carry_location_1`.
+- `TELLS.md`: C13 moves from TODO to TESTED locally. `DECISIONS.md`: the #72 entries and test-line rulings.
+- No abx code, CDP method or allowlist change, so no new tell (`r4-verifier/branch-vs-main.txt`). The behaviour
+  already lives in `human._ev` and is unit-tested by `test_focus.py::test_left_modifiers_carry_location_1`.
 
 ## Proof (Done-when)
-At d6b1eb6b (main 0594742b):
-1. Green: C13 PASSes under its own name, reported once, with all four modifiers at location 1 on keydown and keyup
-   over 1646 key events (`c2-coder/name-counts.txt`; line 286 of the full `c2-coder/integration.txt`):
+1. Green at 48268999 (main 0594742b merged; later commits add only `DECISIONS.md` and evidence). C13 PASSes once
+   under its own name (`r4-verifier/name-counts.txt`; line 286 of the full `r4-verifier/integration.txt`):
    `PASS probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13) — modifier (type, key,
    location) seen=[('d', 'Alt', 1), ('d', 'Control', 1), ('d', 'Meta', 1), ('d', 'Shift', 1), ('u', 'Alt', 1),
-   ('u', 'Control', 1), ('u', 'Meta', 1), ('u', 'Shift', 1)] bad=[] key events checked=1646`
-2. Can fail on abx: with `location: 1` removed from `human._ev`, C13 FAILs with every modifier at 0. Evidence from an
-   earlier head: `r2-verifier/mutation-run.txt` line 203.
-3. Red with main's probe (C13 FAILs, `loc=None`). Evidence from an earlier head: `loop3-r1-verifier/red-run.txt`.
-4. Main vs branch, back to back on the same ports (`c2-coder/compare.txt`):
-   `main: {'PASS': 303, 'NOT-EXERCISED': 20, 'INFO': 1556}  branch: {'PASS': 304, 'NOT-EXERCISED': 20, 'INFO': 1557}`;
-   the one status difference is the new C13 PASS, and `regressions (PASS on main, not all PASS on branch): []`.
-5. Unit suite: `1201 passed` (`c2-coder/unit.txt`). The new name test fails on C13's call as git would have merged
-   it, `check(ALL_CHECKS[222], ...)` (`assert (0, 0) == (1, 0)`; `[222]` is now main's first `drag:` check), and on C13
-   at its new index `[306]` (`assert (0, 1) == (1, 0)`). It passes at HEAD (`c2-coder/red.txt`).
+   ('u', 'Control', 1), ('u', 'Meta', 1), ('u', 'Shift', 1)] bad=[] key events checked=1646  [C13]`
+2. The check can fail on abx. With `location: 1` removed from `human._ev`, C13 FAILs with every modifier at 0
+   (`r2-verifier/mutation-run.txt` line 63, head 589b447): `seen=[('d', 'Alt', 0), ('d', 'Control', 0), ...]`.
+3. Red with main's probe (`loop3-r1-verifier/red-run.txt` line 29): `seen=[('d', 'Alt', None), ...]`.
+4. Main vs branch, back to back on the same ports (`r4-verifier/compare.txt`):
+   `main: {'PASS': 303, 'NOT-EXERCISED': 20, 'INFO': 1556}  branch: {'PASS': 304, 'NOT-EXERCISED': 20, 'INFO': 1557}`
+   and `regressions (PASS on main, not all PASS on branch): []`. The one status difference is the new C13 PASS.
+5. The name test passes at HEAD and fails on four mutated copies of `t_abx.py` (`r4-verifier/red.txt`):
+   `by index [306] (C13's index now): FAIL`, `by index [222] (...): FAIL`, `C13 call duplicated: FAIL`,
+   `C13 name dropped from ALL_CHECKS: FAIL`.
 
 ## Unproven / not-exercised
-- The test-change rulings above: a coder cannot rule its own change.
-- The mutation and red runs are from earlier heads. The C13 condition and the probe's `loc` field are unchanged since.
-- Focus/frontmost checks: the screen was locked in both runs (`c2-coder/screen-state.txt`). The diff touches no launch
-  or focus code.
+- Focus/frontmost checks: the screen was locked before both integration runs (`r4-verifier/screen-state.txt`,
+  `bundleID="com.apple.loginwindow"`). The diff touches no abx code, so no launch or focus code.
+- The mutation and red runs come from earlier heads. The C13 condition and the probe's `loc` field have not changed
+  since.
 - The drawer check reports its one name twice on main and on the branch alike (#481).
 
 ## Deferred
-- No follow-up issue, because the loop cap was not reached.
+- None. No should-fix finding is open, and the only not-exercised item is the focus checks the locked screen forces.
+
+## Nits
+- L6R-1 (`loop6-review`): REPORT.md and the PR body called the test-line rulings pending. This report and the
+  updated PR body fix it.
+- L6R-2 (`loop6-review`) and R4V-1 (`r4-verifier`): `test_it_c13_name.py` pins the form of C13's call. Once PR #480
+  (#374, every `check()` passes its own name) merges, its name tests cover C13, and the merge of #480 can drop this
+  file with a ruling in `DECISIONS.md`.
 
 ## Decisions made without you
 - Coder: `End` as the key under the four-modifier `press`, and location gated over the whole run (non-modifiers must
   be 0).
-- Verifiers accepted each forced index move: [51]->[75]->[104]->[217]->[219].
+- Verifiers accepted each forced index move, [51]->[75]->[104]->[217]->[219]->[222], and the switch to the name as
+  text (112268ae).
 - Loop-4 gatekeeper: reconciled the diverged branch by merging rather than force-pushing.
 - Loop-5 gatekeeper: merged main dd3b3f3b and moved C13 to `[222]`. Left the PR draft over G5-1. Filed #374 in place
   of the four near-identical by-name proposals.
-- Loop-6 c2 coder: keyed C13 by name before #374 merged. The brief said #374 had merged; its PR (#480) is open.
+- Loop-6 c2 coder: keyed C13 by name before #374 merged.
 
 ### r1-coder — coder round 1
 
@@ -319,3 +323,49 @@ gate: `{"gate": "pass", "stage": "issue-72-coder-loop6", "round": 2, "role": "co
 
 Nits:
 - **C2-1** The by-name fix (#374) has not merged: its PR #480 is OPEN, held for a fix wave (R2-1). C13 is keyed by name in this PR anyway, in the same form #480 gives every call (check("<name>", ...)), so #480's two name tests pass on C13 when it merges. Main's #279 check already passes its name as text, so this adds no second convention. — gh pr view 480: state OPEN, mergedAt null; tests-diff.txt; red.txt
+
+### r4-verifier — verifier round 4
+
+gate: `{"gate": "pass", "stage": "issue-72-verifier-loop6", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 48268999 (origin/main 0594742b already merged, origin/main unchanged at the end of this round): 1201 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| tests-untouched diff: the branch's own commits after tests commit 9181a7c1 touch a test file once, 112268ae (C13's check() passes its name as text; test_it_c13_name.py added lines only); merge 5e361888 changes C13's [219] -> [222] (G5-1); merge d6b1eb6b changes no check() line, only moves the C13 name line below main's 84 new names; merge 7004f078 touches no test file; earlier merges were ruled before. All three unruled changes ruled accepted by this verifier in DECISIONS.md ('#72 test-line rulings for merge 5e361888, commit 112268ae and merge d6b1eb6b') | pass | `r4-verifier/tests-diff.txt` |
+| fix wave's own test: test_it_c13_name.py passes at HEAD and fails on four mutated copies of t_abx.py (C13 read as ALL_CHECKS[306], as [222], call duplicated, name dropped from ALL_CHECKS) | pass | `r4-verifier/red.txt` |
+| issue proof: C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name at 48268999, reported exactly once ([306] of 307 names): Alt/Control/Meta/Shift keydown and keyup all location 1, bad=[], 1646 key events checked (integration.txt line 286) | pass | `r4-verifier/name-counts.txt` |
+| integration run at HEAD 48268999 (CDP 9335, web 8771, load 4.39 at start): SUMMARY 304 PASS, 0 FAIL, 20 not exercised, exit 0; the only name reported twice is the drawer check, which main also reports twice (#481) | pass | `r4-verifier/integration.txt` |
+| main-vs-branch regression run: origin/main 0594742b (303 PASS, 0 FAIL, 20 not exercised, exit 0; load 7.32 at start) right after the branch run, same command and ports; the only status difference is the new C13 PASS; regressions []; no FAIL line on either side | pass | `r4-verifier/compare.txt` |
+| branch vs main outside evidence and DECISIONS.md: TELLS.md C13 row, probe.js `loc` field, t_abx.py C13 name, press step and check, test_it_c13_name.py; no abx/abx, skills or allowlist change, so no new CDP method or tell | pass | `r4-verifier/branch-vs-main.txt` |
+| focus/frontmost checks in t_abx.py | not-exercised | screen-state.txt and screen-state-main-integration.txt: bundleID com.apple.loginwindow (screen locked) before both runs; the PR diff touches no launch or focus code |
+
+Nits:
+- **R4V-1** When PR #480 (#374, every check() passes its own name) merges, its name tests cover C13 too, and this C13-only test duplicates them. It could be deleted in that merge. It costs nothing until then. — gh pr view 480: OPEN; red.txt shows the test does its job today
+
+### loop6-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "issue-72-review-loop6", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD cdc48766 (origin/main 0594742b already merged): 1201 passed, exit 0 | pass | `loop6-review/unit.txt` |
+| tests-untouched diff at HEAD: the branch's own commits after tests commit 9181a7c1 change one test line (112268ae, C13's check() passes its name as text) and add test_it_c13_name.py; each merge's remerge-diff changes only C13's index ([51]->[75]->[104]->[217]->[219]->[222]) or moves its ALL_CHECKS name line with the same text; every changed line has a verifier ruling in DECISIONS.md (loop-3, loop-5, rvf1 and loop-6 r4 entries) | pass | `loop6-review/tests-diff.txt` |
+| issue proof re-read from the r4 verifier's raw files: C13 PASS once under its own name at 48268999, all four left modifiers at location 1 on keydown and keyup, bad=[] (full raw integration.txt line 286); C13 FAIL with abx's location fix removed (r2-verifier/mutation-run.txt line 63) and with main's probe (loop3-r1-verifier/red-run.txt line 29); the code diff since 48268999 is DECISIONS.md only | pass | `loop6-review/../r4-verifier/name-counts.txt` |
+| main-vs-branch regression run (r4 verifier, main 0594742b, same ports): regressions [], no FAIL on either side; origin/main has not moved since | pass | `loop6-review/../r4-verifier/compare.txt` |
+
+Nits:
+- **L6R-1** REPORT.md and the PR body still say the branch is 'ready for the verifier' and that two test changes 'wait for a verifier ruling'. The r4 verifier ruled all three accepted in DECISIONS.md (commit cdc48766), and REPORT.md has no r4-verifier section. A reader of the PR sees an open blocker that is closed. — REPORT.md line 5: '**Status (loop-6 c2 coder, ...): ready for the verifier.**'; line 9: 'Two test changes wait for a verifier ruling'; ../r4-verifier/verdict.json summary: 'I ruled all three unruled test changes accepted in DECISIONS.md'
+- **L6R-2** The test pins the form of C13's call (an ast.Constant first argument), not only the behaviour (C13 reported under its own name). A refactor to check(C13_NAME, ...) reports the same name and fails this test. At runtime, fail_unreported() (stealth-check/t_abx.py:117) already FAILs an ALL_CHECKS name nothing reported. Same conclusion as R4V-1: delete it when PR #480 merges, since #480's name tests cover every call. — test_it_c13_name.py:18 'by_text = [a for a in firsts if isinstance(a, ast.Constant) and a.value == C13]'; t_abx.py:117-121 fail_unreported(); origin/issue/374-check-by-name has no ALL_CHECKS[i] reads
+
+### loop6-gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "issue-72-gatekeeper-loop6", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus/frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite after git merge origin/main (already up to date: origin/main 0594742b is in HEAD 5c11381a): 1201 passed, exit 0 | pass | `loop6-gatekeeper/rebased-tests.txt` |
+| tests-untouched diff at HEAD 5c11381a: no test file changed since cdc48766, the head the r4 verifier and loop-6 reviewer checked; 112268ae and every merge's changed test line have a verifier ruling in DECISIONS.md | pass | `loop6-gatekeeper/tests-diff.txt` |
+| issue proof (spot-checked): C13 PASS once under its own name at 48268999, all four left modifiers at location 1, bad=[], 1646 key events; the code diff since 48268999 is DECISIONS.md and evidence only | pass | `loop6-gatekeeper/../r4-verifier/name-counts.txt` |
+| integration run at 48268999 (spot-checked): SUMMARY 304 PASS, 0 FAIL, 20 not exercised, exit 0 | pass | `loop6-gatekeeper/../r4-verifier/integration.txt` |
+| main-vs-branch regression run against origin/main 0594742b, still main's head (spot-checked): regressions [], no FAIL line on either side | pass | `loop6-gatekeeper/../r4-verifier/compare.txt` |
+| focus/frontmost checks in t_abx.py | not-exercised | ../r4-verifier/screen-state.txt: bundleID com.apple.loginwindow (screen locked) before the integration runs; the PR diff touches no abx code, so no launch or focus code |
