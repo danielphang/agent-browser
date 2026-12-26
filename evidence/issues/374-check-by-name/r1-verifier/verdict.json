@@ -1,0 +1,106 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 374 (no comments); gh pr view 480",
+    "evidence/issues/374-check-by-name/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/static-names.txt, static_names.py, merge-proof.txt, mutations.txt, launch-failure.txt, compare-results.txt",
+    "stealth-check/t_abx.py (check, record, fail_unreported, ALL_CHECKS, the diff against main), abx/tests/test_it_check_names.py, abx/tests/test_it_check_ids.py, DECISIONS.md (#374 and #149 entries), README.md integration section, abx/abx/chrome.py launch lines"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at fa2ba808 (code as bd886d55): 1211 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py on the branch, lane A ports 9335/8771, screen locked: 308 PASS, 0 FAIL, 23 not exercised (all lock-forced), 1623 INFO, exit 0",
+      "result": "pass",
+      "evidence": "integration-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: main 5aee27ca run right after the branch on the same ports; 331 gating rows equal in name, order and status, all 1954 rows equal in name and order once ref ids are masked, both exit 0, neither has a FAIL or a never-reported name",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, merge with real git: branches X and Y each append a name and add one check() call 265 lines apart; `git merge` conflicts only on the two appended ALL_CHECKS lines, both kept; each branch's call is unchanged, each new name has one call site, and both name tests pass. Main's convention on the same merge: both calls read ALL_CHECKS[312] = 'merge proof: X', Y has none",
+      "result": "pass",
+      "evidence": "merge-git.txt"
+    },
+    {
+      "name": "issue proof, each name reported: in the branch run 311 of 312 ALL_CHECKS names are reported once, none never; the drawer check reports twice, as in main's run",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "equivalence by AST: main's file with each ALL_CHECKS[<constant>] (282) replaced by its name matches the branch in 184 of 192 top-level statements; 1 differs only in its docstring, 7 are the hand-edited loop, helper and launch-failure sites",
+      "result": "pass",
+      "evidence": "ast-equiv.txt"
+    },
+    {
+      "name": "hand-edited sites: the 30 names the 12 loops and helper calls carry equal main's computed indexes, in order",
+      "result": "pass",
+      "evidence": "loop-sites.txt"
+    },
+    {
+      "name": "no new loop variable (name, check_name, upload_check, events_check) is read or written elsewhere in its function",
+      "result": "pass",
+      "evidence": "shadowing.txt"
+    },
+    {
+      "name": "launch-failure loop: with an `open` that exits 1 first on PATH, main and branch print the same 312 rows (launch FAIL, then 311 not-run rows), every name once",
+      "result": "pass",
+      "evidence": "launch-failure.txt"
+    },
+    {
+      "name": "tests-untouched: abx/tests unchanged after f168c5a9 (the tests commit only adds test_it_check_names.py); the t_abx.py changes (-371 +889) are ruled accepted in DECISIONS.md ('Ruling: the #374 changed lines', r1 verifier)",
+      "result": "pass",
+      "evidence": "tests-diff-summary.txt"
+    },
+    {
+      "name": "no new automation tell: the diff touches no abx/abx code, test_allowlist.py, TELLS.md or skills/",
+      "result": "pass",
+      "evidence": "tests-diff-summary.txt"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked before both runs (screen-state-branch.txt, screen-state-main.txt: com.apple.loginwindow); 23 lock-forced NOT-EXERCISED rows in each run; the diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V374-1",
+      "severity": "should-fix",
+      "lens": "test coverage",
+      "location": "abx/tests/test_it_check_ids.py:11; abx/tests/test_it_check_names.py:20",
+      "claim": "The guard against two call sites reporting one check (#17 G4-1) is gone. test_it_check_ids.py counts only ALL_CHECKS[<constant>] reads, so with none left it passes on any file. A second check() call that reports an existing name fails main's unit suite (test_no_two_call_sites_report_the_same_check) and passes the branch's, and at run time a name reported twice prints no FAIL. DECISIONS.md and REPORT.md say a copied call is caught; that holds only when the copy replaces a call, not when it is added. Not classed as Severity (a): both runs of t_abx.py print the same rows (main-vs-branch.txt); the difference is which unit test catches a future edit.",
+      "evidence": "guard-mutations.txt: 'main + a second call site for ALL_CHECKS[4]: pytest exit 1 ... FAILED .../test_it_check_ids.py::test_no_two_call_sites_report_the_same_check' and 'branch + a second call site for 'snapshot: display:none honeypot not listed': pytest exit 0'",
+      "reproduced": true,
+      "fix": "Point test_it_check_ids.py at names: count the check() calls whose first argument is a listed name plus the listed names written in loop rows and helper arguments, and fail on any name with two call sites. The drawer check is one call site in a loop, so it passes. The changed test lines need the next verifier's ruling."
+    },
+    {
+      "id": "V374-2",
+      "severity": "should-fix",
+      "lens": "test coverage",
+      "location": "abx/tests/test_it_check_names.py:20-22",
+      "claim": "test_every_all_checks_name_is_written_outside_the_list counts every string constant, and the names 'back' (23 constants outside the list), 'text' (37) and 'screenshot' (3) are also abx command words. A typo in check(\"back\", ...) or a copied call that keeps the name 'back' in place of 'text' passes the unit suite; only the run-time #270 guard reports the name as not reported. The coder's static_names.py counts those three names only as check() first arguments, so REPORT.md's 'Each of the 312 names is written exactly once outside the list' holds only with that unstated exception.",
+      "evidence": "guard-mutations.txt: 'branch, check(\"back\", ...) renamed check(\"bakc\", ...) (a typo in the call): pytest exit 0' and 'branch, check(\"text\", ...) renamed check(\"back\", ...) ...: pytest exit 0'; r1-coder/static_names.py: shared = {... \"back\", \"text\", \"screenshot\"}",
+      "reproduced": true,
+      "fix": "Count names at check() call sites and loop rows (the same walk V374-1's fix needs), not every string constant; say in REPORT.md how the three command-word names are counted."
+    },
+    {
+      "id": "V374-3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/374-check-by-name/REPORT.md (Proof, merge)",
+      "claim": "The coder's merge proof resolves the conflict with `git merge-file --union`; the same result holds with `git merge` and both lines kept by hand (merge-git.txt), so REPORT.md can cite either.",
+      "evidence": "merge-git.txt"
+    }
+  ],
+  "summary": "Each check() call passes its name as text, and the change reads the same names as main: the AST of main's file with each ALL_CHECKS[<constant>] replaced matches the branch outside the seven hand-edited functions and one docstring, the 30 loop and helper names match main's computed indexes, and main and the branch, run one after the other, printed the same 331 gating rows (308 PASS, 0 FAIL, 23 lock-forced not exercised, exit 0 each). With a real git merge, two branches that each append a name and a call conflict only on the appended ALL_CHECKS lines, keep both calls unchanged, and report each name once; main's convention reports X twice and Y never. The t_abx.py changes are ruled accepted in DECISIONS.md. Two should-fix findings: test_it_check_ids.py now passes on any file, so a second call site for an existing name passes the unit suite (main fails it) (V374-1); and the name test cannot see the calls for 'back', 'text' and 'screenshot', which are also abx command words (V374-2). Pre-existing on main: the drawer check reports its name twice in every run."
+}

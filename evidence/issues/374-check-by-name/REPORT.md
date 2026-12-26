@@ -92,6 +92,33 @@ Running `codemod.py` on a branch after it merges main would bake in that merge's
 - `abx/tests/test_it_check_ids.py` stays. It counts `ALL_CHECKS` reads by constant index, so it now counts nothing
   and passes; removing it is a changed test line for the verifier to rule on (nit C374-2).
 
+## Verifier round 1
+
+The r1 verifier reran everything at fa2ba808 (code as bd886d55) and ruled the `t_abx.py` changes accepted in
+`DECISIONS.md` ("Ruling: the #374 changed lines").
+
+- Main and the branch, run one after the other on ports 9335/8771 with the screen locked, print the same rows
+  (`r1-verifier/main-vs-branch.txt`):
+
+```
+main: {'PASS': 308, 'NOT-EXERCISED': 23, 'INFO': 1623}
+branch: {'PASS': 308, 'NOT-EXERCISED': 23, 'INFO': 1623}
+gating rows equal in name, order and status: True
+all rows equal in name and order once ref ids (e<n> and frame refs f<n>e<n>, which differ run to run) read e<N>: True
+```
+
+- By AST, main's file with each `ALL_CHECKS[<constant>]` replaced by its name matches the branch outside the
+  hand-edited sites (`r1-verifier/ast-equiv.txt`: `identical: 184; docstring-only differences: 1; other
+  differences: 7`). The 30 names at those sites match main's indexes (`r1-verifier/loop-sites.txt`: `sites: 12;
+  names checked: 30; sites differing: 0`).
+- A real `git merge` of two branches that each append a name and a call conflicts only on the appended
+  `ALL_CHECKS` lines (`r1-verifier/merge-git.txt`): `check() call sites per new name: [('merge proof: X', 1),
+  ('merge proof: Y', 1)]`; with main's convention `[('merge proof: X', 2), ('merge proof: Y', 0)]`.
+- Two should-fix findings (`r1-verifier/guard-mutations.txt`). `test_it_check_ids.py` now passes on any file, so a
+  second call site for an existing name passes the branch's unit suite and fails main's (V374-1). The name test
+  cannot see the calls for `back`, `text` and `screenshot`, which are also abx command words (V374-2).
+- Pre-existing on main: the drawer check reports its one name twice in every run.
+
 ## Gates
 
 ### r1-coder — coder round 1
@@ -118,3 +145,29 @@ Findings:
 
 Nits:
 - **C374-2** It counts reads of ALL_CHECKS by constant index; with none left it counts nothing and passes. A copied call that keeps another check's name now leaves a name unwritten, which test_it_check_names.py catches (mutations.txt, M2). Removing the old test is a changed test line, so the coder left it. — mutations.txt; static-names.txt
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at fa2ba808 (code as bd886d55): 1211 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+| integration t_abx.py on the branch, lane A ports 9335/8771, screen locked: 308 PASS, 0 FAIL, 23 not exercised (all lock-forced), 1623 INFO, exit 0 | pass | `r1-verifier/integration-branch.txt` |
+| main-vs-branch regression run: main 5aee27ca run right after the branch on the same ports; 331 gating rows equal in name, order and status, all 1954 rows equal in name and order once ref ids are masked, both exit 0, neither has a FAIL or a never-reported name | pass | `r1-verifier/main-vs-branch.txt` |
+| issue proof, merge with real git: branches X and Y each append a name and add one check() call 265 lines apart; `git merge` conflicts only on the two appended ALL_CHECKS lines, both kept; each branch's call is unchanged, each new name has one call site, and both name tests pass. Main's convention on the same merge: both calls read ALL_CHECKS[312] = 'merge proof: X', Y has none | pass | `r1-verifier/merge-git.txt` |
+| issue proof, each name reported: in the branch run 311 of 312 ALL_CHECKS names are reported once, none never; the drawer check reports twice, as in main's run | pass | `r1-verifier/main-vs-branch.txt` |
+| equivalence by AST: main's file with each ALL_CHECKS[<constant>] (282) replaced by its name matches the branch in 184 of 192 top-level statements; 1 differs only in its docstring, 7 are the hand-edited loop, helper and launch-failure sites | pass | `r1-verifier/ast-equiv.txt` |
+| hand-edited sites: the 30 names the 12 loops and helper calls carry equal main's computed indexes, in order | pass | `r1-verifier/loop-sites.txt` |
+| no new loop variable (name, check_name, upload_check, events_check) is read or written elsewhere in its function | pass | `r1-verifier/shadowing.txt` |
+| launch-failure loop: with an `open` that exits 1 first on PATH, main and branch print the same 312 rows (launch FAIL, then 311 not-run rows), every name once | pass | `r1-verifier/launch-failure.txt` |
+| tests-untouched: abx/tests unchanged after f168c5a9 (the tests commit only adds test_it_check_names.py); the t_abx.py changes (-371 +889) are ruled accepted in DECISIONS.md ('Ruling: the #374 changed lines', r1 verifier) | pass | `r1-verifier/tests-diff-summary.txt` |
+| no new automation tell: the diff touches no abx/abx code, test_allowlist.py, TELLS.md or skills/ | pass | `r1-verifier/tests-diff-summary.txt` |
+| focus and frontmost checks | not-exercised | screen locked before both runs (screen-state-branch.txt, screen-state-main.txt: com.apple.loginwindow); 23 lock-forced NOT-EXERCISED rows in each run; the diff touches no launch or focus code |
+
+Findings:
+- **V374-1** (should-fix) The guard against two call sites reporting one check (#17 G4-1) is gone. test_it_check_ids.py counts only ALL_CHECKS[<constant>] reads, so with none left it passes on any file. A second check() call that reports an existing name fails main's unit suite (test_no_two_call_sites_report_the_same_check) and passes the branch's, and at run time a name reported twice prints no FAIL. DECISIONS.md and REPORT.md say a copied call is caught; that holds only when the copy replaces a call, not when it is added. Not classed as Severity (a): both runs of t_abx.py print the same rows (main-vs-branch.txt); the difference is which unit test catches a future edit. — guard-mutations.txt: 'main + a second call site for ALL_CHECKS[4]: pytest exit 1 ... FAILED .../test_it_check_ids.py::test_no_two_call_sites_report_the_same_check' and 'branch + a second call site for 'snapshot: display:none honeypot not listed': pytest exit 0'
+- **V374-2** (should-fix) test_every_all_checks_name_is_written_outside_the_list counts every string constant, and the names 'back' (23 constants outside the list), 'text' (37) and 'screenshot' (3) are also abx command words. A typo in check("back", ...) or a copied call that keeps the name 'back' in place of 'text' passes the unit suite; only the run-time #270 guard reports the name as not reported. The coder's static_names.py counts those three names only as check() first arguments, so REPORT.md's 'Each of the 312 names is written exactly once outside the list' holds only with that unstated exception. — guard-mutations.txt: 'branch, check("back", ...) renamed check("bakc", ...) (a typo in the call): pytest exit 0' and 'branch, check("text", ...) renamed check("back", ...) ...: pytest exit 0'; r1-coder/static_names.py: shared = {... "back", "text", "screenshot"}
+
+Nits:
+- **V374-3** The coder's merge proof resolves the conflict with `git merge-file --union`; the same result holds with `git merge` and both lines kept by hand (merge-git.txt), so REPORT.md can cite either. — merge-git.txt

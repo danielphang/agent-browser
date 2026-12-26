@@ -5278,3 +5278,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   passes. A copied call that keeps another check's name leaves its own name unwritten, and `test_it_check_names.py`
   fails on that (`r1-coder/mutations.txt`, M2).
 - **Undo.** Revert the squash commit. Checks added after it then need their calls changed back to indexes.
+
+## Ruling: the #374 changed lines in stealth-check/t_abx.py (2026-12-25, #374, burn-down loop 6, r1 verifier)
+- **What.** Against tests commit f168c5a9, fix commit bd886d55 removes 371 lines and adds 889 in `t_abx.py`. Nothing
+  under `abx/tests` changes after f168c5a9, the tests commit only adds `test_it_check_names.py`, and the branch has no
+  merge commit (`evidence/issues/374-check-by-name/r1-verifier/tests-diff-summary.txt`, `r1-verifier/tests-diff.txt`).
+  The changed lines are the 282 `check(ALL_CHECKS[<constant>], …)` calls, now `check("<name>", …)`, seven functions
+  whose loops or helper calls computed an index, the launch-failure loop, and one docstring.
+- **Ruling: accepted.** With each `ALL_CHECKS[<constant>]` in main 5aee27ca's file replaced by its name, 184 of the 192
+  top-level statements are identical in AST to the branch's; one differs only in its docstring, and the other seven
+  are the loop, helper and launch-failure sites (`r1-verifier/ast-equiv.txt`). At those sites the 30 names the branch
+  writes equal, in order, the names main's computed indexes read (`r1-verifier/loop-sites.txt`), and no new loop
+  variable shadows another variable of its function (`r1-verifier/shadowing.txt`). Run one after the other on lane A's
+  ports, main and the branch printed the same 331 gating rows in name, order and status, and the same 1954 rows once
+  ref ids are masked: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0` in both
+  (`r1-verifier/main-vs-branch.txt`). With Chrome's launch blocked, both printed the same 312 rows, every name once
+  (`r1-verifier/launch-failure.txt`). `test_it_check_ids.py` is unchanged; with no index reads left it passes on any
+  file, which finding V374-1 in `r1-verifier/verdict.json` covers.
+- **Undo.** Revert the squash commit.

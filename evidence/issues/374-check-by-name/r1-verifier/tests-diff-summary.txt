@@ -1,0 +1,16 @@
+$ git merge-base HEAD origin/main; git log --oneline f168c5a9..HEAD
+5aee27cad8b716f02a1a6b67dd3f1245c2c7ee27
+fa2ba808 evidence: #374 r1 coder - check() calls pass names; merge proof, equivalence, integration 308 PASS
+bd886d55 fix(stealth-check): name each check in its check() call, not by ALL_CHECKS index (#374)
+$ git log --merges --oneline origin/main..HEAD   (merges of main into the branch: none expected)
+$ git diff --stat f168c5a9 HEAD -- abx/tests stealth-check/t_abx.py
+ stealth-check/t_abx.py | 1260 ++++++++++++++++++++++++++++++++++--------------
+ 1 file changed, 889 insertions(+), 371 deletions(-)
+$ git diff --stat origin/main...f168c5a9   (the tests commit: added lines only?)
+22	0	abx/tests/test_it_check_names.py
+$ git diff --stat origin/main...HEAD -- abx/abx abx/tests/test_allowlist.py TELLS.md skills/   (abx code, allowlist, tells, skill: expect nothing)
+(end)
+$ git diff --name-only origin/main...HEAD | grep -v ^evidence/
+DECISIONS.md
+abx/tests/test_it_check_names.py
+stealth-check/t_abx.py

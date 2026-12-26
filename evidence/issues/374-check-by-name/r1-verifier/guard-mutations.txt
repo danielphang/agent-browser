@@ -1,0 +1,19 @@
+$ python3 evidence/issues/374-check-by-name/r1-verifier/guard_mutations.py <git show 5aee27ca:stealth-check/t_abx.py> stealth-check/t_abx.py abx/tests abx <scratch>/mut   (branch at fa2ba808)
+main as committed: pytest exit 1
+    FAILED <scratch>/mut/case0/abx/tests/test_it_check_names.py::test_nothing_reads_all_checks_by_position
+    FAILED <scratch>/mut/case0/abx/tests/test_it_check_names.py::test_every_all_checks_name_is_written_outside_the_list
+    2 failed, 1 passed in 0.15s
+main + a second call site for ALL_CHECKS[4]: pytest exit 1
+    FAILED <scratch>/mut/case1/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+    FAILED <scratch>/mut/case1/abx/tests/test_it_check_names.py::test_nothing_reads_all_checks_by_position
+    FAILED <scratch>/mut/case1/abx/tests/test_it_check_names.py::test_every_all_checks_name_is_written_outside_the_list
+    3 failed in 0.16s
+branch as committed: pytest exit 0
+    3 passed in 0.15s
+branch + a second call site for 'snapshot: display:none honeypot not listed': pytest exit 0
+    3 passed in 0.16s
+branch, check("back", ...) renamed check("bakc", ...) (a typo in the call): pytest exit 0
+    3 passed in 0.14s
+branch, check("text", ...) renamed check("back", ...) (a copied call that keeps another name): pytest exit 0
+    3 passed in 0.14s
+exit=0

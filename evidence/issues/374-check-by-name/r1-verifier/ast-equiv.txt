@@ -1,0 +1,22 @@
+[excerpt: 20 of 1677 lines; full file: issues/374-check-by-name/r1-verifier/ast-equiv.txt in the raw evidence folder, or that name plus .2446e0c84ffc (see slim.py); sha256 2446e0c84ffc039750a15decd9736b6eb6c32d9246f1921de5df0742e532d9fb]
+$ python3 evidence/issues/374-check-by-name/r1-verifier/ast_equiv.py <git show 5aee27ca:stealth-check/t_abx.py> stealth-check/t_abx.py  (branch at fa2ba808)
+ALL_CHECKS equal on main and branch: True 312
+main constant-index reads replaced: 282
+main computed-index reads left: 15 [3896, 1072, 1495, 1737, 1810, 3604, 3779, 3782, 3838, 4071, 4082, 4089, 4436, 4442, 4448]
+top-level statements main/branch: 192 192 same keys in same order: True
+[… 1657 lines cut …]
+         s2 = abx('snapshot')
+         name = label.split('"')[1]
+-        check(ALL_CHECKS[i + 1], c.code == 0 and s2.code == 0 and (name not in s2.out) and bool(wait_for(lambda: [x for x in clicks_in(c) if x['el'] == el_close])), f'close exit={c.code} line1={c.line1!r}; {name!r} still in snapshot={name in s2.out}', 'issue #2: the close ref closes the cover')
++        check(names[1], c.code == 0 and s2.code == 0 and (name not in s2.out) and bool(wait_for(lambda: [x for x in clicks_in(c) if x['el'] == el_close])), f'close exit={c.code} line1={c.line1!r}; {name!r} still in snapshot={name in s2.out}', 'issue #2: the close ref closes the cover')
+         r = abx('click', link or 'e0')
+         cl = wait_for(lambda: [x for x in clicks_in(r) if x['el'] == el_link])
+-        check(ALL_CHECKS[i + 2], r.code == 0 and bool(cl), f'exit={r.code} line1={r.line1!r} clicks={(cl[-1:] if cl else None)} out_tail={r.out.strip()[-120:]!r}', 'issue #2: original click works after closing')
+-    covered('modal.html', 'Book tee times', 'dialog "2027 Links Card"', 'booklink', 'mclose', 92)
+-    covered('ariamodal.html', 'Target link', 'dialog "Spring sale"', 'salelink', 'sclose', 95)
++        check(names[2], r.code == 0 and bool(cl), f'exit={r.code} line1={r.line1!r} clicks={(cl[-1:] if cl else None)} out_tail={r.out.strip()[-120:]!r}', 'issue #2: original click works after closing')
++    covered('modal.html', 'Book tee times', 'dialog "2027 Links Card"', 'booklink', 'mclose', ("cover: error names the backdrop's dialog and its close ref (#2)", 'cover: that close ref closes the modal (#2)', 'cover: link clickable once the modal is closed (#2)'))
++    covered('ariamodal.html', 'Target link', 'dialog "Spring sale"', 'salelink', 'sclose', ('cover: aria-modal dialog beside a backdrop named with its close ref (#2)', 'cover: aria-modal close ref closes it (#2)', 'cover: link clickable once the aria-modal dialog is closed (#2)'))
+     o = abx('open', BASE + '/cover-penone.html?tag=cover')
+     s = abx('snapshot')
+exit=0
