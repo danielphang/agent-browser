@@ -858,8 +858,8 @@ ALL_CHECKS = [
     "(#347 V347-1)",
     "nav headers: an `open` from a loaded page (index.html?tag=stale, opened on page2.html) sends the typed-URL "
     "profile too (#153)",
-    "type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its first "
-    "line after the last key and its last line before `type` returned (#372)",
+    "type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+    "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -2049,12 +2049,13 @@ def check_type_settle():
         return "".join(k["key"] for k in keys_in(r) if k["ty"] == "d" and len(k["key"]) == 1)
 
     def moved(r, tag):
-        """The probe's mousemove, wheel and scroll counts on the `tag` load in its first line after `r`'s last key event
+        """The probe's mousemove, wheel and scroll counts on the `tag` load in its last line before `r`'s last key event
         and in its last line by the end of `r` (in_window's 300 ms after it)."""
         last = max([k["wall"] for k in keys_in(r)], default=math.inf)
-        after = [l["x"] for l in sorted(lines(), key=lambda l: l.get("wall", 0))
-                 if l.get("tag") == tag and "pid" in l and last <= l["wall"] <= r.t1 * 1000 + 300]
-        return [[x["mmEv"], x["wheels"], x["scrolls"]] for x in after[:1] + after[-1:]]
+        load = [l for l in sorted(lines(), key=lambda l: l.get("wall", 0)) if l.get("tag") == tag and "pid" in l]
+        before = [l["x"] for l in load if l["wall"] < last]
+        after = [l["x"] for l in load if last <= l["wall"] <= r.t1 * 1000 + 300]
+        return [[x["mmEv"], x["wheels"], x["scrolls"]] for x in before[-1:] + after[-1:]]
 
     runs = []
     for i in range(3):
@@ -2071,8 +2072,8 @@ def check_type_settle():
           "abx type --settle; #345")
     check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
           "abx type --settle: settle sends no input; #345")
-    check("type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its first "
-          "line after the last key and its last line before `type` returned (#372)",
+    check("type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+          "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
           all(len(r["moved"]) == 2 and r["moved"][0] == r["moved"][1] for r in runs), f"runs={runs}",
           "abx type --settle: settle sends no input; #372")
 
