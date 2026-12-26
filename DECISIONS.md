@@ -5359,8 +5359,8 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
     climbs out of the form to the Players grid. Only the check of the mark itself goes.
   - The tabs-journey chain check reads each click's `url=` line where it read `abx tabs`'s `(current)` marker.
   - The pages only removed checks loaded go: `hist-a.html` to `hist-c.html`, `tabs2.html` and `tabs3.html`.
-    `tabs.html` loses its #350 link, and `spinner.html` its Sort by price link and pushState, which only `wait --url`
-    used.
+    `tabs.html` loses the link that started the tab chain (#350), and `spinner.html` its Sort by price link and
+    pushState, which only `wait --url` used.
 - **Tests.** The tests commit (ddbb02dc) adds `abx/tests/test_removed_commands.py` and moves the `back` case of
   `test_forward.py` to `test_back_close.py`. The fix commit after it deletes and changes test lines in
   `abx/tests/test_forward.py`, `test_tabs.py`, `test_wait_gone_url.py`, `test_wait_state.py`, `test_snapshot.py` and

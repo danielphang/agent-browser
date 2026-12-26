@@ -1,0 +1,22 @@
+[excerpt: 20 of 9600 lines; full file: issues/461-remove-five-features/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .61a9f805fd57 (see slim.py); sha256 61a9f805fd57e7ff5ef86a3fbba365dcd8c55f7a656fd2aba0298d07804668af]
+$ git diff ddbb02dc -- abx/tests stealth-check/t_abx.py   (tests commit ddbb02dc to the fix commit e45bd795)
+diff --git a/abx/tests/ax_table.json b/abx/tests/ax_table.json
+deleted file mode 100644
+index eb95663f..00000000
+--- a/abx/tests/ax_table.json
+[… 9580 lines cut …]
+     check_leave_site_stays()
+-    # 12e2 `forward` through history, at its newest entry, and on a page that asks "Leave site?" (#351): own agent
+-    check_forward()
+     # 12f a page Chrome shows again from its cache is no answer from the site (#285): own agent and ABX_HOME, pacing on
+     check_cached_429()
+     # 12g a crashed tab: `open` loads the URL in it again and other commands say it crashed; a JS alert the page left
+@@ -4616,8 +4446,6 @@ def run_checks():
+     check_download()
+     # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
+     check_prerender()
+-    # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
+-    check_tabs()
+     # 12j2 three deals compared in new tabs and a five-deep tab chain unwound with back (#361): own agent and ABX_HOME
+     check_tabs_journey()
+     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check

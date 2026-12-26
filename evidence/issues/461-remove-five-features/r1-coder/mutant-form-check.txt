@@ -1,0 +1,23 @@
+# mutant: e45bd795 with HOLDER_JS reading n.parentNode and e.shadowRoot directly (the getters a form's controls shadow); diff:
+90c90
+<   const up = n => parent.call(n) || (n instanceof ShadowRoot ? n.host : null);
+---
+>   const up = n => n.parentNode || (n instanceof ShadowRoot ? n.host : null);
+94c94
+<       ...[...root.querySelectorAll('*')].map(e => shadow.call(e)).filter(Boolean).flatMap(marked)];
+---
+>       ...[...root.querySelectorAll('*')].map(e => e.shadowRoot).filter(Boolean).flatMap(marked)];
+frontmost: [ NULL ]  ASN:0x0-0x1001: (in front)     bundleID="com.apple.loginwindow"    bundle path=[ NULL ]     executable path=[ NULL ]  !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none   load: { 6.53 7.25 7.22 }
+$ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratchpad>/abx-it-mutant uv run --project abx python stealth-check/t_abx.py --only check_table_sort   (from the mutant tree)
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mutant/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mutant/abx
+Installed 9 packages in 7ms
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS table sort: on 3 of 3 fresh loads of table.html the 10 Points values `text` prints after one click on the Points header's button rise, and after a second click fall from a value at least the largest the first click showed (#353) — runs=[('sort0', [0, 0, 0, 0, 0, 0, 0, 0], [[0, 0, 2, 2, 4, 6, 8, 10, 10, 12], [80, 78, 78, 78, 76, 76, 74, 72, 72, 70]]), ('sort1', [0, 0, 0, 0, 0, 0, 0, 0], [[0, 0, 2, 2, 4, 6, 8, 10, 10, 12], [80, 78, 78, 78, 76, 76, 74, 72, 72, 70]]), ('sort2', [0, 0, 0, 0, 0, 0, 0, 0], [[0, 0, 2, 2, 4, 6, 8, 10, 10, 12], [80, 78, 78, 78, 76, 76, 74, 72, 72, 70]])] (exits; Points after the first click, then the second)  [#353 the page sorts on a header click]
+FAIL grid rows: on table.html with its Season scoring table in a <form> holding two hidden inputs named shadowRoot, and on another load one named parentNode (the table then sets aria-rowcount=121), the snapshot exits 0 and lists that table as `(121 rows)` and the Players grid as `(rows 1-30 of 500)` (#353) — runs=[{'form': 'shadowRoot,shadowRoot', 'exits': [0, 1], 'ranges': [None, None], 'errors': ["error: CDPError: DOM.describeNode: Object id doesn't reference a Node"]}, {'form': 'parentNode', 'exits': [0, 3], 'ranges': [None, None], 'errors': ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "it" window, then continue']}]  [#353 a form's controls shadow its DOM properties]
+INFO check_table_sort — took 41.8 s
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-mutant/run-20261226-044726
+SUMMARY: 1 PASS, 1 FAIL, 0 not exercised, 1 INFO; exit 1
+exit=1

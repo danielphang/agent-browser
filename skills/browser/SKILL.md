@@ -382,9 +382,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   names the page; it takes about 30 s there. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
-  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask "Leave site?" instead (or a page may be slow to close): `back` then
-  exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry. If the tab
-  closes after all, your next command continues in the tab that opened it and starts with `closed tab: <url>`.
+  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+  "Leave site?" instead (or a page may be slow to close): `back` then exits 3 and the tab stays open; hand it to the
+  user (they choose, it is their data), do not retry. If the tab closes after all, your next command continues in
+  the tab that opened it and starts with `closed tab: <url>`.
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
   input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
