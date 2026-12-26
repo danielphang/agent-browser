@@ -132,8 +132,8 @@ Running `codemod.py` on a branch after it merges main would bake in that merge's
   identifiers, and two branches picking the same next key would collide at merge (inferred; recorded in
   `DECISIONS.md`).
 - `abx/tests/test_it_check_ids.py` stays. The fix wave (rf1) points it at names: it counts each `ALL_CHECKS` name's
-  call sites and fails on two. Its changed lines and the name test's await the next verifier's ruling
-  (`rf1-coder/tests-diff.txt`).
+  call sites and fails on two. The r2 verifier ruled its changed lines and the name test's accepted in
+  `DECISIONS.md` (`r2-verifier/tests-diff.txt`).
 - Any tuple element counts as a call site. A tuple that held `back`, `text` or `screenshot` as a command word would
   read as a second call site and fail `test_it_check_ids.py`. Today each of those names has one call site
   (`rf1-coder/call-sites.txt`).
@@ -168,8 +168,32 @@ all rows equal in name and order once ref ids (e<n> and frame refs f<n>e<n>, whi
 ## Coder fix wave (rf1)
 
 The rf1 coder fixed both should-fix findings in the two name tests (What changed, Proof); `stealth-check/` did not
-change. The unit suite passed (`rf1-coder/unit.txt`: `1211 passed`). The changed test lines await the next
-verifier's ruling (finding C374-3, `rf1-coder/tests-diff.txt`).
+change. The unit suite passed (`rf1-coder/unit.txt`: `1211 passed`). The r2 verifier ruled the changed test lines
+(finding C374-3, `rf1-coder/tests-diff.txt`).
+
+## Verifier round 2
+
+The r2 verifier checked the two r1 findings, the fix wave's diff and a regression run at 75048f5c, and ruled the
+fix wave's changed test lines accepted in `DECISIONS.md` ("Ruling: the #374 fix wave's changed lines in the two name
+tests").
+
+- Both findings are fixed, and main catches the same edits (`r2-verifier/guard-mutations.txt`):
+
+```
+branch 75048f5c, V374-1: a second check() call for 'snapshot: display:none honeypot not listed': pytest exit 1 (expected fail) OK
+branch 75048f5c, V374-2: check("back", ...) misspelled check("bakc", ...): pytest exit 1 (expected fail) OK
+branch 75048f5c, V374-2: check("text", ...) renamed check("back", ...) (copied call keeps another name): pytest exit 1 (expected fail) OK
+main 5aee27ca, V374-1 on main: a second check() call for ALL_CHECKS[4] ('snapshot: display:none honeypot not listed'): pytest exit 1 (expected fail) OK
+```
+
+- The unit suite passed (`r2-verifier/unit.txt`: `1211 passed`). The branch integration run printed
+  `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0` (`r2-verifier/integration-branch.txt`, screen
+  locked). Its rows match the r1 verifier's run of main 5aee27ca, which is still `origin/main`
+  (`r2-verifier/main-vs-branch.txt`: `gating rows equal in name, order and status: True`).
+- With the new tests, the real-git merge proof still holds (`r2-verifier/merge-git.txt`: `check() call sites per
+  new name: [('merge proof: X', 1), ('merge proof: Y', 1)]`, `name tests on the merged tree: pytest exit 0`).
+- Nit: a `check()` call removed while its name stays in an unrelated tuple passes both name tests. Main has no name
+  test, so the same removal passes there too.
 
 ## Gates
 
@@ -239,3 +263,23 @@ Findings:
 
 Nits:
 - **C374-4** Any tuple element counts as a call site and no list element does. A future tuple holding back, text or screenshot as a command word fails test_it_check_ids.py, and a name carried in a list fails the name test; both fail loudly, neither passes silently. Lists stay out because the leave-guard loop's row holds ["back"] (t_abx.py line 1085). The two tests repeat the same two-line walk, as each test_it_*.py parses t_abx.py on its own. — call-sites.txt; DECISIONS.md '#374 fix wave' Limit
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 75048f5c (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+| integration t_abx.py on the branch at 75048f5c, lane A ports 9335/8771, screen locked, load 10.60: 308 PASS, 0 FAIL, 23 not exercised (all lock-forced), 1623 INFO, exit 0 | pass | `r2-verifier/integration-branch.txt` |
+| main-vs-branch regression run: this round's branch run against the r1 verifier's run of main 5aee27ca (origin/main has not moved; same lane and ports): 331 gating rows equal in name, order and status, all 1954 rows equal in name and order once ref ids are masked, no FAIL and no never-reported name on either side | pass | `r2-verifier/main-vs-branch.txt` |
+| main-vs-branch, the r1 findings' reproductions: a second call site for an existing name and a call pointed at another check's name fail the unit tests on both main 5aee27ca and the branch; both sides pass unchanged | pass | `r2-verifier/guard-mutations.txt` |
+| issue proof, merge with real git at 75048f5c: branches X and Y each append a name and one check() call; the only conflict is the two appended ALL_CHECKS lines; both calls are unchanged in the merge, each new name has one call site, and the rf1 name tests pass on the merged tree (3 passed) | pass | `r2-verifier/merge-git.txt` |
+| issue proof, each name reported: in the branch run 311 of 312 ALL_CHECKS names are reported once and none never; the drawer check reports its one name twice, as in main's run | pass | `r2-verifier/main-vs-branch.txt` |
+| fix wave's own claim: each of the 312 ALL_CHECKS names has exactly one call site (282 check() first arguments, 30 tuple elements), counted independently | pass | `r2-verifier/call-sites.txt` |
+| tests-untouched: since tests commit f168c5a9 the branch changes t_abx.py (bd886d55, ruled by the r1 verifier) and the two name tests (71561819: test_it_check_ids.py -4 +7, test_it_check_names.py -4 +5); no merge commit; the 71561819 lines are ruled accepted in DECISIONS.md ('Ruling: the #374 fix wave's changed lines in the two name tests', r2 verifier) | pass | `r2-verifier/tests-diff.txt` |
+| no new automation tell: abx/abx at HEAD has the same tree as main 5aee27ca (bbcfc96b); the fix wave touches only abx/tests, DECISIONS.md and evidence | pass | `r2-verifier/main-vs-branch.txt` |
+| focus and frontmost checks | not-exercised | screen locked before the run (screen-state.txt: com.apple.loginwindow); 23 lock-forced NOT-EXERCISED rows in integration-branch.txt; the diff touches no launch or focus code |
+
+Nits:
+- **V374-R2-1** Any tuple element counts as a call site, so a check() call removed while its name stays in an unrelated tuple passes both name tests. Main has no name test, so the same removal passes main's unit suite too, and the run-time #270 guard reports the name as not reported. Not worse than main. The rf1 coder's C374-4 records the same limit. — guard-mutations.txt: "probe: check('text') call removed, 'text' left only in an unrelated tuple (silent gap expected): pytest exit 0"

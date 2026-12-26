@@ -1,0 +1,20 @@
+$ python3 evidence/issues/374-check-by-name/r1-verifier/merge_git.py stealth-check/t_abx.py abx/tests abx <scratch>/mg-branch name   (branch at 75048f5c, with the rf1 name tests)
+branch x adds: ['    "merge proof: X",', '    check("merge proof: X", True, "", "#374 merge proof")']
+branch y adds: ['    "merge proof: Y",', '    check("merge proof: Y", True, "", "#374 merge proof")']
+$ git merge y (into x): exit 1
+  Auto-merging stealth-check/t_abx.py
+  CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+  Automatic merge failed; fix conflicts and then commit the result.
+conflict blocks: 1
+  ours=['    "merge proof: X",'] theirs=['    "merge proof: Y",']
+every conflict is the two appended ALL_CHECKS names: True
+check() lines that differ between x and the merge (only y's new call expected): ['+    check("merge proof: Y", True, "", "#374 merge proof")']
+check() lines that differ between y and the merge (only x's new call expected): ['+    check("merge proof: X", True, "", "#374 merge proof")']
+x's call unchanged in the merge: True; y's call unchanged: True
+merged ALL_CHECKS ends with ['merge proof: X', 'merge proof: Y'] (indexes 312, 313)
+merged line 4378: 'merge proof: Y' reports 'merge proof: Y'
+merged line 4643: 'merge proof: X' reports 'merge proof: X'
+check() call sites per new name: [('merge proof: X', 1), ('merge proof: Y', 1)]
+name tests on the merged tree: pytest exit 0
+    3 passed in 0.17s
+exit=0

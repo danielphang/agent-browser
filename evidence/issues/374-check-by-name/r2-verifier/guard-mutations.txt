@@ -1,0 +1,23 @@
+$ uv run --project abx python evidence/issues/374-check-by-name/r2-verifier/guard_mutations.py /Users/dphang/dev/agent-browser-wt/issue-374 /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-mut   (2026-12-25 22:31:18)
+branch 75048f5c, unchanged: pytest exit 0 (expected pass) OK
+branch 75048f5c, V374-1: a second check() call for 'snapshot: display:none honeypot not listed': pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+branch 75048f5c, V374-2: check("back", ...) misspelled check("bakc", ...): pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+branch 75048f5c, V374-2: check("text", ...) renamed check("back", ...) (copied call keeps another name): pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+    FAILED ../../../../..<case>/abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+branch 75048f5c, V374-2: check("screenshot", ...) misspelled check("screenshto", ...): pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_names.py::test_every_all_checks_name_has_a_call_site
+branch 75048f5c, probe: an unrelated tuple holding the command word 'back' (false alarm expected, loud): pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+branch 75048f5c, probe: check('text') call removed, 'text' left only in an unrelated tuple (silent gap expected): pytest exit 0 (expected pass) OK
+branch 75048f5c, probe: ALL_CHECKS written as a tuple instead of a list: pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+main 5aee27ca, unchanged: pytest exit 0 (expected pass) OK
+main 5aee27ca, V374-1 on main: a second check() call for ALL_CHECKS[4] ('snapshot: display:none honeypot not listed'): pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+main 5aee27ca, V374-2 analogue on main: the 'text' call reads ALL_CHECKS[28] -> the 'back' name's index: pytest exit 1 (expected fail) OK
+    FAILED ../../../../..<case>/abx/tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+all cases as expected: True
+exit=0

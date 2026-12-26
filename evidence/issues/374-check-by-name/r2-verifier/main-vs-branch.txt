@@ -1,0 +1,19 @@
+$ python3 r1-verifier/compare_runs.py <r1-verifier/integration-main/results.json> evidence/issues/374-check-by-name/r2-verifier/integration-branch/results.json stealth-check/t_abx.py
+main: r1 verifier's run of main 5aee27ca (origin/main is still 5aee27ca); branch: this round's run at 75048f5c, whose stealth-check/ and abx/abx trees equal fa2ba808's (stealth-check 3b7de546, abx/abx bbcfc96b); both lane A, ports 9335/8771, screen locked
+main: {'PASS': 308, 'NOT-EXERCISED': 23, 'INFO': 1623}
+branch: {'PASS': 308, 'NOT-EXERCISED': 23, 'INFO': 1623}
+gating rows: main 331, branch 331
+gating rows equal in name, order and status: True
+gating names in the same order: True
+gating rows whose status differs: []
+all rows (INFO included) equal in name and order: False
+  names only or more often in main: [('B6 focus/blur during `abx click e59`', 2), ('B6 focus/blur during `abx click e66`', 1), ('B6 focus/blur during `abx click e80`', 2), ('B6 focus/blur during `abx click e85`', 1), ('B6 focus/blur during `abx click e96`', 1), ('B6 focus/blur during `abx click e111`', 1), ('B6 focus/blur during `abx click e118`', 1), ('B6 focus/blur during `abx click e126`', 1), ('B6 focus/blur during `abx click e251`', 1), ('B6 focus/blur during `abx click e373`', 1)]
+  names only or more often in branch: [('B6 focus/blur during `abx click e58`', 2), ('B6 focus/blur during `abx click e183`', 1), ('B6 focus/blur during `abx click e65`', 1), ('B6 focus/blur during `abx click e79`', 2), ('B6 focus/blur during `abx click e84`', 1), ('B6 focus/blur during `abx click e95`', 1), ('B6 focus/blur during `abx click e110`', 1), ('B6 focus/blur during `abx click e117`', 1), ('B6 focus/blur during `abx click e125`', 1), ('B6 focus/blur during `abx click e248`', 1)]
+main: ALL_CHECKS names 312; reported once 311; never []; more than once [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 2)]
+main: rows with the never-reported detail (#270): []
+main: FAIL rows: []
+branch: ALL_CHECKS names 312; reported once 311; never []; more than once [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 2)]
+branch: rows with the never-reported detail (#270): []
+branch: FAIL rows: []
+all rows equal in name and order once ref ids (e<n> and frame refs f<n>e<n>, which differ run to run) read e<N>: True
+exit=0

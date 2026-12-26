@@ -5321,3 +5321,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   a list would read as no call site and fail `test_every_all_checks_name_has_a_call_site`. Lists stay out because the
   leave-guard loop's row holds `["back"]` (`stealth-check/t_abx.py` line 1085).
 - **Undo.** Revert the fix-wave commit.
+
+## Ruling: the #374 fix wave's changed lines in the two name tests (2026-12-25, #374, burn-down loop 6, r2 verifier)
+- **What.** Fix-wave commit 71561819 changes two test files after tests commit f168c5a9: `test_it_check_ids.py` (#17)
+  replaces 4 lines with 7, and `test_it_check_names.py` replaces 4 lines with 5, renaming its second test
+  `test_every_all_checks_name_has_a_call_site`. `t_abx.py` is unchanged since bd886d55, which the r1 verifier ruled,
+  and the branch has no merge commit (`evidence/issues/374-check-by-name/r2-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Both tests now catch what they missed in r1, and main catches the same edits. On the branch,
+  a second `check()` call for an existing name, `check("back")` misspelled, `check("text")` renamed to `back`, and
+  `check("screenshot")` misspelled each fail the unit tests; on main 5aee27ca, a second `check(ALL_CHECKS[4])` call and
+  the `text` call pointed at `back`'s index each fail `test_it_check_ids.py`; both sides pass unchanged
+  (`r2-verifier/guard-mutations.txt`). Each of the 312 names has one call site, 282 in `check()` calls and 30 in
+  tuples (`r2-verifier/call-sites.txt`), and the unit suite passes (`r2-verifier/unit.txt`: `1211 passed`).
+- **Limit.** Any tuple element counts as a call site. A `check()` call removed while its name stays in an unrelated
+  tuple passes both tests (`r2-verifier/guard-mutations.txt`); main has no name test, so the same removal passes
+  there too, and the end-of-run guard (#270) reports the name as not reported.
+- **Undo.** Revert the squash commit.
