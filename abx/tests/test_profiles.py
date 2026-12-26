@@ -23,6 +23,25 @@ def test_no_name_keeps_the_defaults(tmp_path):
     assert (run.port, run.profile, run.agent) == (9222, Path("~/.agent-chrome").expanduser(), "main")
 
 
+def test_abx_agent_names_the_window_and_its_state_file(tmp_path):
+    run = run_with(tmp_path, {"ABX_AGENT": "golf"})
+    assert run.agent == "golf" and run.state_path == tmp_path / "agents" / "golf.json"
+
+
+def test_abx_profile_name_and_profiles_json_are_ignored(tmp_path):
+    (tmp_path / "profiles.json").write_text(json.dumps({"work": {"dir": str(tmp_path / "work"), "port": 9336}}))
+    run = run_with(tmp_path, {"ABX_PROFILE_NAME": "work"})
+    assert (run.port, run.profile, run.agent) == (9222, Path("~/.agent-chrome").expanduser(), "main")
+
+
+def test_the_profile_flag_is_a_usage_error(monkeypatch, capsys):
+    monkeypatch.setattr(cli, "Run", lambda *a: pytest.fail("abx accepted --profile"))
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--profile", "work", "snapshot"])
+    assert e.value.code == 2
+    assert capsys.readouterr().err.splitlines()[-1].startswith("abx: error: ")
+
+
 def test_env_name_picks_dir_port_and_agent(tmp_path):
     registry(tmp_path, work={"dir": str(tmp_path / "work"), "port": 9336})
     run = run_with(tmp_path, {"ABX_PROFILE_NAME": "work"})
@@ -134,6 +153,19 @@ def test_non_numeric_port_prints_a_usage_error_not_a_traceback(tmp_path, monkeyp
     assert capsys.readouterr().out.splitlines() == ["error: ABX_PORT=92x2 is not a port number"]
 
 
+def test_the_everyday_chrome_dir_exits_2_before_chrome_is_touched(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli.sys, "platform", "darwin")
+    monkeypatch.setenv("ABX_HOME", str(tmp_path))
+    monkeypatch.setenv("ABX_PROFILE", str(DEFAULT_DIR))
+    monkeypatch.delenv("ABX_PORT", raising=False)
+    monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on a usage error"))
+    with pytest.raises(SystemExit) as e:
+        cli.main(["snapshot"])
+    assert e.value.code == 2
+    [line] = capsys.readouterr().out.splitlines()
+    assert line.startswith("error: ") and "default Chrome data dir" in line
+
+
 @pytest.mark.parametrize("env", [{"ABX_PROFILE": "rel"}, {"ABX_PROFILE_NAME": "work"}])
 def test_relative_dir_is_taken_from_the_working_directory(tmp_path, monkeypatch, env):
     """Chrome launched by `open` runs with cwd /, so it must get the absolute dir the guard checked."""
@@ -202,6 +234,18 @@ def test_mismatch_prints_a_warning(tmp_path, monkeypatch):
     run.check_profile()
     assert len(run.lines) == 1 and run.lines[0].startswith("warning: ")
     assert str(tmp_path / "play") in run.lines[0] and str(tmp_path / "work") in run.lines[0] and "9336" in run.lines[0]
+
+
+@pytest.mark.parametrize("profile", [None, "work"])
+def test_a_chrome_with_another_profile_on_the_port_prints_the_warning(tmp_path, monkeypatch, profile):
+    """#460: ABX_PORT alone expects the default ~/.agent-chrome, as when nothing is set."""
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: tmp_path / "other" if port == 9338 else None)
+    env = {"ABX_PORT": "9338"} | ({"ABX_PROFILE": str(tmp_path / profile)} if profile else {})
+    expected = tmp_path / profile if profile else Path("~/.agent-chrome").expanduser()
+    run = run_with(tmp_path, env)
+    run.check_profile()
+    assert len(run.lines) == 1
+    assert run.lines[0].startswith(f"warning: the Chrome on port 9338 runs profile {tmp_path / 'other'}, not {expected}")
 
 
 @pytest.mark.parametrize("actual", ["same", "symlink", "unknown"])
