@@ -68,6 +68,13 @@ def load(tmp_path, monkeypatch):
     return load
 
 
+@pytest.fixture(autouse=True)
+def sigterm_handler_restored():
+    handler = signal.getsignal(signal.SIGTERM)
+    yield
+    signal.signal(signal.SIGTERM, handler)
+
+
 def fake_check(t, ran, name, ok, secs):
     def run():
         ran.append(name)
@@ -178,6 +185,36 @@ def test_a_run_stopped_with_sigterm_leaves_nothing_listening(tmp_path, ports):
         while (listening(web) or listening(cdp)) and time.time() < end:
             time.sleep(0.1)
         assert (rc, [port for port in (web, cdp) if listening(port)]) == (128 + signal.SIGTERM, [])
+    finally:
+        p.kill()
+        subprocess.run(["pkill", "-9", "-f", str(tmp_path)], capture_output=True)
+
+
+CHROME_SLOW_TO_QUIT = "import signal; signal.signal(signal.SIGTERM, signal.SIG_IGN); " + CHROME
+DRIVER_WITH_OUT = DRIVER.replace("sys.argv = [harness]", "sys.argv = [harness, '--out', sys.argv[2]]").replace(
+    repr(CHROME), repr(CHROME_SLOW_TO_QUIT))
+
+
+def test_a_second_sigterm_during_the_cleanup_still_stops_chrome_and_copies_the_out_files(tmp_path, ports):
+    web, cdp = ports
+    out = tmp_path / "out"
+    env = dict(os.environ, ABX_IT_BASE=str(tmp_path), ABX_IT_WEB_PORT=str(web), ABX_IT_CDP_PORT=str(cdp))
+    p = subprocess.Popen([sys.executable, "-c", DRIVER_WITH_OUT, str(HARNESS), str(out)], env=env,
+                         stdout=subprocess.PIPE, text=True)
+    try:
+        assert "ready\n" in iter(p.stdout.readline, "")
+        p.send_signal(signal.SIGTERM)
+        end = time.time() + 10
+        while listening(web) and time.time() < end:
+            time.sleep(0.05)
+        p.send_signal(signal.SIGTERM)
+        rc = p.wait(timeout=20)
+        end = time.time() + 2
+        while listening(cdp) and time.time() < end:
+            time.sleep(0.1)
+        assert (rc, [port for port in (web, cdp) if listening(port)]) == (128 + signal.SIGTERM, [])
+        assert sorted(f.name for f in out.iterdir()) == ["focus-samples.json", "headers.jsonl", "probe-abx.jsonl",
+                                                          "results.json", "transcript.txt"]
     finally:
         p.kill()
         subprocess.run(["pkill", "-9", "-f", str(tmp_path)], capture_output=True)
