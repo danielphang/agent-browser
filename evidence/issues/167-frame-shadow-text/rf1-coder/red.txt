@@ -1,98 +1,10 @@
+[excerpt: 20 of 110 lines; full file: issues/167-frame-shadow-text/rf1-coder/red.txt in the raw evidence folder, or that name plus .ad610b66f8c0 (see slim.py); sha256 ad610b66f8c058d8ad5b14755144ca24541aa65a76a0427fb9facfa5bf421ae2]
 $ cd <c025383 tree + rf1 test_frames.py + only the FRAMES_SEEN_JS constant in page.py (red-tree-page-diff.txt)>/abx && uv run pytest -q tests/test_frames.py
 Using CPython 3.13.13
 Creating virtual environment at: .venv
    Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1/trees/red/abx
       Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1/trees/red/abx
-Installed 7 packages in 6ms
-................................FFFFF                                    [100%]
-=================================== FAILURES ===================================
-______________ test_text_reads_no_ax_tree_on_a_page_with_no_frame ______________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1032/test_text_reads_no_ax_tree_on_0')
-
-    def test_text_reads_no_ax_tree_on_a_page_with_no_frame(tmp_path):
-        fake = frameless()
-        assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
->       assert ax_reads(fake) == []
-E       assert [{}] == []
-E         
-E         Left contains one more item: {}
-E         Use -v to get more diff
-
-tests/test_frames.py:540: AssertionError
-______________ test_wait_reads_no_ax_tree_on_a_page_with_no_frame ______________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1032/test_wait_reads_no_ax_tree_on_0')
-
-    def test_wait_reads_no_ax_tree_on_a_page_with_no_frame(tmp_path):
-        fake = frameless()
-        assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake) == (
-            1, ["error: timeout: text 'nowhere' not on the page after 2.5 s"])
->       assert ax_reads(fake) == []
-E       assert [{}, {}, {}] == []
-E         
-E         Left contains 3 more items, first extra item: {}
-E         Use -v to get more diff
-
-tests/test_frames.py:547: AssertionError
-_____ test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings ______
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1032/test_wait_spends_at_most_about0')
-
-    def test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings(tmp_path):
-        """A 0.3 s listing is repeated after 2.7 s, not every second (which would list 4 times in 4 s)."""
-        fake = slow_listing(FakeChrome(), 0.3)
-        fake.texts = dict(TEXTS)
-        assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "4"], fake)[0] == 1
->       assert 1 <= len(listings(fake)) <= 2
-E       assert 4 <= 2
-E        +  where 4 = len([{}, {}, {}, {}])
-E        +    where [{}, {}, {}, {}] = listings(<test_frames.FakeChrome object at 0x106a719a0>)
-
-tests/test_frames.py:555: AssertionError
-_______ test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one _______
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1032/test_wait_lists_frames_again_a0')
-
-    def test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one(tmp_path):
-        """On a big page a widget's iframe that comes late is found at once: listed at 0 s, the next periodic listing of
-        a 0.4 s listing is due at 4 s, the widget comes at 2 s."""
-        fake = slow_listing(FakeChrome(), 0.4)
-        fake.texts = dict(TEXTS)
-        fake.shown, fake.frames["S"][None] = "1", [n(1, "RootWebArea", "Frames", 2, [2, 3], MAIN_URL), MAIN[1], MAIN[2]]
-        send, t0 = fake.send, time.monotonic()
-    
-        async def widget_at_2_s(method, params=None, *, session_id=None, timeout=None):
-            if time.monotonic() - t0 > 2:
-                fake.shown, fake.frames["S"][None] = "10", MAIN
-            return await send(method, params, session_id=session_id, timeout=timeout)
-        fake.send = widget_at_2_s
-        assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "6"], fake) == (
-            0, [f"url={MAIN_URL} title=Frames"])
->       assert time.monotonic() - t0 < 3.5 and len(listings(fake)) == 2
-E       assert ((871108.614898041 - 871106.202640541) < 3.5 and 3 == 2)
-E        +  where 871108.614898041 = <built-in function monotonic>()
-E        +    where <built-in function monotonic> = time.monotonic
-E        +  and   3 = len([{}, {}, {}])
-E        +    where [{}, {}, {}] = listings(<test_frames.FakeChrome object at 0x106a71b50>)
-
-tests/test_frames.py:573: AssertionError
-_ test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists _
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1032/test_wait_attaches_to_a_frame_0')
-
-    def test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists(tmp_path):
-        fake = FakeChrome()
-        fake.texts, attached, attach = dict(TEXTS), [], fake.attach
-    
-        async def counted(tid):
-            attached.append(tid)
-            return await attach(tid)
-        fake.attach = counted
-        assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "2.5"], fake)[0] == 1
-        worlds = sorted(p["frameId"] for _, m, p in fake.sent if m == "Page.createIsolatedWorld")
->       assert len(listings(fake)) >= 2 and attached == ["FB"] and worlds == ["FA", "FB", "T"]
-E       AssertionError: assert (3 >= 2 and ['FB', 'FB', 'FB'] == ['FB']
+[… 90 lines cut …]
 E        +  where 3 = len([{}, {}, {}])
 E        +    where [{}, {}, {}] = listings(<test_frames.FakeChrome object at 0x106a73b60>)
 E         

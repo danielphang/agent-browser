@@ -1,94 +1,10 @@
+[excerpt: 20 of 106 lines; full file: issues/181-clipped-click-point/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .e1e3761ee5e6 (see slim.py); sha256 e1e3761ee5e67c11f9b1759dc39accf04bb1ce601c7af684bf57f1247156eff7]
 git diff c6348fb HEAD -- abx/tests stealth-check/t_abx.py   (HEAD caac480); tests commit c6348fb
 diff --git a/abx/tests/test_click_guard.py b/abx/tests/test_click_guard.py
 index 8d897ff..a732a5a 100644
 --- a/abx/tests/test_click_guard.py
 +++ b/abx/tests/test_click_guard.py
-@@ -26,7 +26,7 @@ class FakeCDP:
-             return {"object": {"objectId": "obj"}}
-         if method == "Runtime.callFunctionOn":
-             fn = params["functionDeclaration"]
--            if fn == page.SCROLLER_JS:
-+            if fn == page.CLIPS_JS:
-                 return {"result": {"value": None}}
-             return {"result": {"value": self.blocked if ":modal" in fn and "inert" in fn else ""}}
-         if method == "Page.getLayoutMetrics":
-diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
-index b166438..9b81c49 100644
---- a/abx/tests/test_frames.py
-+++ b/abx/tests/test_frames.py
-@@ -103,7 +103,7 @@ class FakeChrome:
-             fn = params["functionDeclaration"]
-             if fn == page.FRAME_BOX_JS:
-                 return {"result": {"value": FRAME_BOX[(sid, int(bid))]}}
--            if fn == page.SCROLLER_JS:
-+            if fn == page.CLIPS_JS:
-                 return {"result": {"value": None}}
-             if fn == page.COVER_JS and params["arguments"][0]["objectId"].endswith("|99"):
-                 return {"result": {"value": "covered by div"}}
-diff --git a/abx/tests/test_sticky_click.py b/abx/tests/test_sticky_click.py
-index e835647..bf83cae 100644
---- a/abx/tests/test_sticky_click.py
-+++ b/abx/tests/test_sticky_click.py
-@@ -46,7 +46,7 @@ class FakePage:
-                 return {"result": {"value": f"covered by {self.tag}"}}
-             if fn == page.SPANS_JS:
-                 return {"result": {"value": self.spans}}
--            if fn == page.SCROLLER_JS:
-+            if fn == page.CLIPS_JS:
-                 return {"result": {"value": None}}
-             return {"result": {"value": ""}}  # STYLE_JS, BLOCKED_JS: shown and reachable
-         if method == "Input.dispatchMouseEvent":
-@@ -145,8 +145,8 @@ class FakeScroller(FakePage):
-         return 300 + self.top - self.inner
- 
-     async def send(self, method, params=None, **kw):
--        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
--            return {"result": {"value": [0, 300, 300, 300]}}
-+        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.CLIPS_JS:
-+            return {"result": {"value": [[0, 300, 300, 300, True]]}}
-         if method == "Input.dispatchMouseEvent" and params["type"] == "mouseMoved":
-             self.at = (params["x"], params["y"])
-         if method == "Input.dispatchMouseEvent" and params["type"] == "mouseWheel" and self.at[0] < 300 <= self.at[1]:
-@@ -229,7 +229,7 @@ class FakeFrame:
-                 return {"result": {"value": [0, self.frame_vy, 600, 400]}}
-             if fn == page.COVER_JS and params["arguments"][0]["objectId"] == "30":
-                 return {"result": {"value": "covered by header"}}
--            if fn in (page.SPANS_JS, page.SCROLLER_JS):
-+            if fn in (page.SPANS_JS, page.CLIPS_JS):
-                 return {"result": {"value": None}}
-             return {"result": {"value": ""}}
-         if method == "Input.dispatchMouseEvent":
-diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
-index 1d3e817..fe2c13a 100644
---- a/abx/tests/test_type.py
-+++ b/abx/tests/test_type.py
-@@ -19,7 +19,7 @@ BOX = (100.0, 200.0, 160.0, 30.0)
- class FakeCDP:
-     def __init__(self, refuse="", focus=""):
-         self.answers = {getattr(page, "NO_TEXT_JS", None): refuse, getattr(page, "FOCUS_JS", None): focus,
--                        page.SCROLLER_JS: None}
-+                        page.CLIPS_JS: None}
-         self.sent = []
- 
-     async def send(self, method, params=None, session_id=None, **kw):
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 0b43528..a489b07 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -444,6 +444,7 @@ ALL_CHECKS = [
-     "and no mousedown (#181)",
-     "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
-     "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
-+    "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- 
-@@ -807,6 +808,11 @@ def check_clipped():
-           f"{len(downs(pl, 'escaped'))}/{len(downs(pl, 'fixed'))}/{len(downs(pl, 'badge'))} "
-           f"badge press x={[c['x'] for c in downs(pl, 'badge')]}", "#181")
- 
-+    r = abx("click", ref(s.out, "link", "Inline wrapped link") or "e0")
-+    pl = probe()
+[… 86 lines cut …]
 +    check(ALL_CHECKS[141], r.code == 0 and len(downs(pl, "inlink")) == 1,
 +          f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
 +

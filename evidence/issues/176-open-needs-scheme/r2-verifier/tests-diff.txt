@@ -1,71 +1,10 @@
+[excerpt: 20 of 83 lines; full file: issues/176-open-needs-scheme/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .f963cc3b9162 (see slim.py); sha256 f963cc3b91620696f75a0e204c17e69f7555eb8ebbacf89ee2d0a5c92daf546f]
 $ git log --merges --oneline 0857d83..HEAD
 $ git log -p --first-parent --no-merges 0857d83..HEAD -- abx/tests stealth-check/t_abx.py
 commit 24fb09642e0a7003f46137aef28756994d9c5770
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Sun Dec 6 19:31:08 2026 -0800
-
-    test(abx): open of an about:, data: or file: URL is not paced on the current site (#176 rf1)
-    
-    The r1 verifier's V1: main loads about:blank and file:/// pages, and r1
-    refused them. The new test opens each from a tab on a.test, held for
-    30 min, and asserts the open reaches Chrome, sleeps 0 and leaves a.test's
-    slots and hold alone. Added lines only.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_open_url.py b/abx/tests/test_open_url.py
-index 4aafc0b..71f2fdb 100644
---- a/abx/tests/test_open_url.py
-+++ b/abx/tests/test_open_url.py
-@@ -74,3 +74,26 @@ def test_open_on_another_site_does_not_wait_out_the_current_sites_hold(tmp_path,
-     assert slept == []
-     assert list(st["hist"]) == ["b.test"]
-     assert st["next"]["a.test"] == held_until
-+
-+
-+@pytest.mark.parametrize("url", ["about:blank", "file:///tmp/page.html", "data:text/html,<p>hi</p>"])
-+def test_url_on_no_site_opens_without_waiting_out_or_touching_the_current_sites_hold(url, tmp_path, monkeypatch):
-+    held_until = time.time() + 1800
-+    (tmp_path / "pacing.json").write_text(json.dumps({"next": {"a.test": held_until}, "backoff": {"a.test": 1}}))
-+    monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
-+    monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
-+    run = cli.Run(cli.parser().parse_args(["open", url]), {"ABX_HOME": str(tmp_path)})
-+    cdp = FakeCDP("https://a.test/")
-+    run.cdp, run.tab = cdp, Tab(cdp, "T", "S")
-+    slept = []
-+    run.pacer.sleep = slept.append
-+
-+    async def settle(**kw):
-+        pass
-+    run.settle = settle
-+    asyncio.run(run.cmd_open())
-+    st = json.loads((tmp_path / "pacing.json").read_text())
-+    assert run.url == url
-+    assert slept == []
-+    assert "a.test" not in st.get("hist", {})
-+    assert st["next"]["a.test"] == held_until
-
-commit e2690441c3c22d9691ad3b1be974e442590b96a6
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Sun Dec 6 18:56:23 2026 -0800
-
-    fix(abx): open refuses a URL with no scheme or host (#176)
-    
-    A bare host such as example.com has no domain, so act paced, capped and
-    held the open on the site the tab was on, then Chrome refused the URL.
-    The open argument now takes only a URL with a scheme and a host, else
-    argparse exits 2 before Chrome is touched.
-    
-    test_site_notes.py act_on parses a full URL when the fake's location is
-    empty; the r1 verifier rules that line (DECISIONS.md).
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_site_notes.py b/abx/tests/test_site_notes.py
-index 14bdf41..1ceb70b 100644
---- a/abx/tests/test_site_notes.py
+[… 63 lines cut …]
 +++ b/abx/tests/test_site_notes.py
 @@ -35,7 +35,7 @@ def act_on(tmp_path, monkeypatch, sites, href, state=None):
      monkeypatch.setattr(cli, "SITES", sites)

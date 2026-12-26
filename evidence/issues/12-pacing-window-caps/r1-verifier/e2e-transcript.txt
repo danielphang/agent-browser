@@ -1,49 +1,10 @@
+[excerpt: 20 of 61 lines; full file: issues/12-pacing-window-caps/r1-verifier/e2e-transcript.txt in the raw evidence folder, or that name plus .6cb1525a6307 (see slim.py); sha256 6cb1525a6307e027b422492109fee9064db49f2f1063aa9c5a1525ebe4025351]
 $ ABX_AGENT=v1 abx open http://127.0.0.1:1/x   [start +0.00s]
 exit=1
 stdout:
 error: navigation failed: net::ERR_UNSAFE_PORT
 screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v12/e2e-062550/home/runs/2026-12-04/062553-open.png
-stderr:
-
-$ ABX_AGENT=v1 abx open http://[::1]:8793/v1-0   [start +0.00s]
-exit=0
-stdout:
-ok
-url=http://[::1]:8793/v1-0 title=ok
-stderr:
-
-$ ABX_AGENT=v2 abx open http://[::1]:8793/v2-0   [start +0.00s]
-exit=0
-stdout:
-ok
-url=http://[::1]:8793/v2-0 title=ok
-stderr:
-paced: waiting 3.5s
-
-$ ABX_AGENT=v1 abx open http://[::1]:8793/v1-1   [start +1.51s]
-exit=0
-stdout:
-ok
-url=http://[::1]:8793/v1-1 title=ok
-stderr:
-paced: waiting 18.5s (cap 2 per 20s on ::1)
-
-$ ABX_AGENT=v2 abx open http://[::1]:8793/v2-1   [start +5.12s]
-exit=0
-stdout:
-ok
-url=http://[::1]:8793/v2-1 title=ok
-stderr:
-paced: waiting 54.9s (cap 3 per 1m on ::1)
-
-$ ABX_AGENT=v1 abx open http://[::1]:8793/v1-2   [start +21.47s]
-exit=0
-stdout:
-ok
-url=http://[::1]:8793/v1-2 title=ok
-stderr:
-paced: waiting 42.2s (cap 3 per 1m on ::1)
-
+[… 41 lines cut …]
 $ ABX_AGENT=v2 abx open http://[::1]:8793/v2-2   [start +61.47s]
 exit=0
 stdout:

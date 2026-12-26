@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Same site</title>
-<body><h1>Same site</h1>
-<iframe id=x title="Other port" width=420 height=150></iframe>
-<script>
-// r2 review: a same-site, cross-origin iframe (same host, the other server's port), which Chrome keeps in process.
-document.getElementById("x").src = `${location.protocol}//${location.hostname}:${+location.port + 1}/frame.html?name=port`;
-</script></body>

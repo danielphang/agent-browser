@@ -1,96 +1,10 @@
+[excerpt: 20 of 108 lines; full file: issues/285-cached-entry-pacing/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .572d576f2784 (see slim.py); sha256 572d576f2784401d77b58307956c6d0b8eed15c30d3b64d0eabcf8296c23f00e]
 # main (export of origin/main 10e374c1, cli.py sha1 a20728bb6b89) vs branch (HEAD 5cb75b88, cli.py sha1 cde853b2ed45), same scripts, local servers, throwaway Chrome
 # raw: e2e-{main,branch}.txt (r1-coder/repro/e2e.py, headless), extra-{main,branch}-{bfc,nobfc}.txt (extra.py, headless), replay195-{main,branch}.txt (r1-coder/repro/replay195-cacheable.py, headed)
 
 == e2e-main.txt
 # S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
-   out: backoff: HTTP 429 from ::1; the next act there waits 142s
-   pacing.json: {'next (s from now)': {'::1': 142}, 'backoff': {'::1': 1}}
-   out: backoff: HTTP 429 from ::1; the next act there waits 250s
-   server hits during back: []
-   pacing.json: {'next (s from now)': {'::1': 250, 'x.localhost': 2}, 'backoff': {'::1': 2}}
-# S2. back from a no-store 429 to the 200 page before it (no-store 200, so only the back/forward cache can restore it without a request)
-   out: backoff: HTTP 429 from ::1; the next act there waits 137s
-   pacing.json: {'next (s from now)': {'::1': 137, 'x.localhost': -4}, 'backoff': {'::1': 1}}
-   server hits during back: []
-   pacing.json: {'next (s from now)': {'::1': 4, 'x.localhost': -5}, 'backoff': {}}
-# S3. a click on the 429 page's own Back button (history.back()) restores the 200 page: nothing is sent
-   out: backoff: HTTP 429 from ::1; the next act there waits 127s
-   pacing.json: {'next (s from now)': {'::1': 127, 'x.localhost': -13}, 'backoff': {'::1': 1}}
-   server hits during click: []
-   pacing.json: {'next (s from now)': {'::1': 3, 'x.localhost': -16}, 'backoff': {}}
-# S4. a fresh empty-body 429 (Chrome's own error page, transferSize 0): must still hold ::1
-   out: backoff: HTTP 429 from ::1; the next act there waits 143s
-   server hits during open: ['/empty-ns']
-   pacing.json: {'next (s from now)': {'::1': 143, 'x.localhost': -17}, 'backoff': {'::1': 1}}
-
-== e2e-branch.txt
-# S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
-   out: backoff: HTTP 429 from ::1; the next act there waits 134s
-   pacing.json: {'next (s from now)': {'::1': 134}, 'backoff': {'::1': 1}}
-   out: HTTP 429 (from Chrome's cache; nothing was sent)
-   server hits during back: []
-   pacing.json: {'next (s from now)': {'::1': 3, 'x.localhost': 5}, 'backoff': {'::1': 1}}
-# S2. back from a no-store 429 to the 200 page before it (no-store 200, so only the back/forward cache can restore it without a request)
-   out: backoff: HTTP 429 from ::1; the next act there waits 130s
-   pacing.json: {'next (s from now)': {'::1': 130, 'x.localhost': 0}, 'backoff': {'::1': 1}}
-   server hits during back: []
-   pacing.json: {'next (s from now)': {'::1': 2, 'x.localhost': -1}, 'backoff': {'::1': 1}}
-# S3. a click on the 429 page's own Back button (history.back()) restores the 200 page: nothing is sent
-   out: backoff: HTTP 429 from ::1; the next act there waits 140s
-   pacing.json: {'next (s from now)': {'::1': 140, 'x.localhost': -10}, 'backoff': {'::1': 1}}
-   server hits during click: []
-   pacing.json: {'next (s from now)': {'::1': 2, 'x.localhost': -13}, 'backoff': {'::1': 1}}
-# S4. a fresh empty-body 429 (Chrome's own error page, transferSize 0): must still hold ::1
-   out: backoff: HTTP 429 from ::1; the next act there waits 287s
-   server hits during open: ['/empty-ns']
-   pacing.json: {'next (s from now)': {'::1': 287, 'x.localhost': -14}, 'backoff': {'::1': 2}}
-
-== extra-main-bfc.txt
-# P2 open of a max-age 200 page Chrome already holds
-   out: backoff: HTTP 429 from ::1; the next act there waits 136s
-   [P2 open cached] server hits: []  backoff after: {}
-# P3 open of a no-store 200 page (fetched): the streak must end
-   out: backoff: HTTP 429 from ::1; the next act there waits 141s
-   [P3 open fetched] server hits: ['/page-ns']  backoff after: {}
-# P4 page script history.forward() restoring a newer 200 page (out of scope, as on main)
-   out: backoff: HTTP 429 from ::1; the next act there waits 143s
-   [P4 history.forward()] server hits: []  backoff after: {}
-
-== extra-main-nobfc.txt
-# P1 back to a cacheable 200 page with the back/forward cache off (HTTP cache, transferSize 0)
-   out: backoff: HTTP 429 from ::1; the next act there waits 143s
-   [P1 back] server hits: []  backoff after: {}
-
-== extra-branch-bfc.txt
-# P2 open of a max-age 200 page Chrome already holds
-   out: backoff: HTTP 429 from ::1; the next act there waits 120s
-   [P2 open cached] server hits: []  backoff after: {'::1': 1}
-# P3 open of a no-store 200 page (fetched): the streak must end
-   out: backoff: HTTP 429 from ::1; the next act there waits 283s
-   [P3 open fetched] server hits: ['/page-ns']  backoff after: {}
-# P4 page script history.forward() restoring a newer 200 page (out of scope, as on main)
-   out: backoff: HTTP 429 from ::1; the next act there waits 129s
-   [P4 history.forward()] server hits: []  backoff after: {}
-
-== extra-branch-nobfc.txt
-# P1 back to a cacheable 200 page with the back/forward cache off (HTTP cache, transferSize 0)
-   out: backoff: HTTP 429 from ::1; the next act there waits 129s
-   [P1 back] server hits: []  backoff after: {'::1': 1}
-
-== replay195-main.txt
-$ abx open http://[::1]:8843/busy [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 131s
-$ abx back [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 272s
-$ abx open http://[::1]:8843/busy-ns [exit 0] ok | url=http://[::1]:8843/busy-ns title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 
-$ abx back [exit 0] ok | url=http://[::1]:8843/ok title=ok
-   server hits during back []
-$ abx text [exit 0] ok | restored from the back/forward cache
-   backoff: {}
-
-== replay195-branch.txt
-$ abx open http://[::1]:8843/busy [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 124s
-$ abx back [exit 0] ok | url=http://[::1]:8843/busy title=Too Many Requests | HTTP 429 (from Chrome's cache; nothing was sent)
-$ abx open http://[::1]:8843/busy-ns [exit 0] ok | url=http://[::1]:8843/busy-ns title=Too Many Requests | backoff: HTTP 429 from ::1; the next act there waits 
-$ abx back [exit 0] ok | url=http://[::1]:8843/ok title=ok
+[… 88 lines cut …]
    server hits during back []
 $ abx text [exit 0] ok | restored from the back/forward cache
    backoff: {'::1': 1}

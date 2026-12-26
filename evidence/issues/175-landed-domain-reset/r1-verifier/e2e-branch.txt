@@ -1,86 +1,10 @@
+[excerpt: 20 of 98 lines; full file: issues/175-landed-domain-reset/r1-verifier/e2e-branch.txt in the raw evidence folder, or that name plus .0d19b8b26ef7 (see slim.py); sha256 0d19b8b26ef7624c4e1a779d5e6e9b7c9c01feda3b784c5d15d7c3c1d0976154]
 $ python3 e2e.py --abx abx --cdp 9351 --pa 8791 --pb 8793 --label branch  # at 549f55e
 =============== scenario click (branch) ===============
 $ abx open http://a.localhost:8791/   [t0=1796490846.740 t1=1796490851.104 took=4.4s exit=0]
 --- stdout
 ok
-url=http://a.localhost:8791/ title=A
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'a.localhost': 5.5}
-
-$ abx snapshot   [t0=1796490851.104 t1=1796490851.262 took=0.2s exit=0]
---- stdout
-ok
-http://a.localhost:8791/ · A
-- StaticText "site a" [e4]
-- link "to b" [e5] -> http://[::1]:8793/busy
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'a.localhost': 5.4}
-
-$ abx click e5   [t0=1796490851.262 t1=1796490859.155 took=7.9s exit=0]
---- stdout
-ok
-url=http://[::1]:8793/busy title=Too Many Requests
-backoff: HTTP 429 from ::1; the next act there waits 139s
---- stderr
-paced: waiting 5.2s
---- pacing.json backoff={'a.localhost': 1, '::1': 1} next-minus-t1={'a.localhost': 127.2, '::1': 138.5}
-
-$ abx back   [t0=1796490859.155 t1=1796490998.967 took=139.8s exit=0]
---- stdout
-ok
-url=http://a.localhost:8791/ title=A
---- stderr
-paced: waiting 138.4s
---- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': 6.0, '::1': 6.0}
-
-$ abx snapshot   [t0=1796490998.968 t1=1796490999.112 took=0.1s exit=0]
---- stdout
-ok
-http://a.localhost:8791/ · A
-- StaticText "site a" [e4]
-- link "to b" (focused) [e5] -> http://[::1]:8793/busy
---- stderr
-
---- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': 5.9, '::1': 5.9}
-
-$ abx click e5   [t0=1796490999.112 t1=1796491006.994 took=7.9s exit=0]
---- stdout
-ok
-url=http://[::1]:8793/busy title=Too Many Requests
-backoff: HTTP 429 from ::1; the next act there waits 262s
---- stderr
-paced: waiting 5.8s
---- pacing.json backoff={'::1': 2, 'a.localhost': 1} next-minus-t1={'a.localhost': 126.0, '::1': 261.9}
-
-RESULT click: first 429 wait=139s; backoff after back={'::1': 1}; second 429 wait=262s (from ::1); ::1 held 261.9s after exit; streak now={'::1': 2, 'a.localhost': 1}; Done-when (240-288 s) PASS
-
-=============== scenario open (branch) ===============
-$ abx open http://a.localhost:8791/   [t0=1796491006.994 t1=1796491008.585 took=1.6s exit=0]
---- stdout
-ok
-url=http://a.localhost:8791/ title=A
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'a.localhost': 7.7}
-
-$ abx open http://[::1]:8793/busy-empty   [t0=1796491008.585 t1=1796491010.047 took=1.5s exit=0]
---- stdout
-ok
-url=http://[::1]:8793/busy-empty title=[::1]
-backoff: HTTP 429 from ::1; the next act there waits 143s
---- stderr
-
---- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': 6.3, '::1': 142.8}
-
-$ abx back   [t0=1796491010.048 t1=1796491154.197 took=144.1s exit=0]
---- stdout
-ok
-url=http://a.localhost:8791/ title=A
---- stderr
-paced: waiting 142.7s
---- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': 3.2, '::1': 3.2}
+[… 78 lines cut …]
 
 $ abx open http://[::1]:8793/busy-empty   [t0=1796491154.198 t1=1796491158.826 took=4.6s exit=0]
 --- stdout

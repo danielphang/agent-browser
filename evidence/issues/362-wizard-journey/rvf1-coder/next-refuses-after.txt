@@ -1,50 +1,10 @@
+[excerpt: 20 of 62 lines; full file: issues/362-wizard-journey/rvf1-coder/next-refuses-after.txt in the raw evidence folder, or that name plus .20265e711ee4 (see slim.py); sha256 20265e711ee49731ff52d5b5c2c7834559fad9fed28343e2b1d3600f03c664c7]
 $ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8872 ABX_IT_BASE=$TMPDIR/abx-rvf1-362 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/rvf1-coder/paths.py:next_refuses   (HEAD 0f4efc45 + the uncommitted wizard.html fix)
 --- after Next with United States and no State:
 ok
 Step 1 of 3: Your details
 
-Full name 
-
-Email 
-
-Country 
-Choose a country
-Canada
-United Kingdom
-United States
-
-State 
-Choose a state
-California
-New York
-Texas
-
-Complete this step to continue
-
-Next
---- after Next with Other and an empty Tell us where:
-ok
-Step 2 of 3: About you
-How did you hear about us?
- Search engine  A friend  Other
-
-Tell us where 
-
-Email me updates
-
- I agree to the terms
-
-Complete this step to continue
-
-Next
-RESULT step 1 held: True
-RESULT step 2 held: True
-RESULT /wizard* requests: ['/wizard.html?tag=refuse']
---- every abx command:
-$ abx open http://127.0.0.1:8872/wizard.html?tag=refuse  exit=0
-$ abx snapshot  exit=0
-$ abx type e4 Ada Lovelace  exit=0
-$ abx type e5 ada@example.test  exit=0
+[… 42 lines cut …]
 $ abx select e6 United States  exit=0
 $ abx snapshot  exit=0
 $ abx click e28  exit=0

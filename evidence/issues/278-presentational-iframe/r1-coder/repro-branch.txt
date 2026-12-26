@@ -1,57 +1,10 @@
+[excerpt: 20 of 69 lines; full file: issues/278-presentational-iframe/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .aed0804b9c94 (see slim.py); sha256 aed0804b9c949af69c5dc5d130b44640df0c3976ffcc55fd70732273523d1905]
 # branch (tests commit 6a48fc9b + read_frames fix, uncommitted); headless Chrome 158 on 9347, server on 8783
 $ abx open http://127.0.0.1:8783/frames.html?tag=repro2
 ok
 url=http://127.0.0.1:8783/frames.html?tag=repro2 title=Frames
 exit=0
-$ abx wait --text pres frame button --timeout 3
-ok
-url=http://127.0.0.1:8783/frames.html?tag=repro2 title=Frames
-exit=0
-$ abx snapshot
-ok
-http://127.0.0.1:8783/frames.html?tag=repro2 · Frames
-- heading "Frames" [e41]
-- button "Top button" [e43]
-- iframe "Same-origin frame" -> http://127.0.0.1:8783/frame.html?name=same
-  - button "same frame button" [f1e45]
-  - textbox "same frame field" [f1e37]
-  - StaticText "not clicked" [f1e49]
-  - StaticText "nothing typed" [f1e51]
-- iframe "Cross-site frame" -> http://localhost:8783/frame.html?name=cross
-  - button "cross frame button" [f2e3]
-  - textbox "cross frame field" [f2e2]
-  - StaticText "not clicked" [f2e7]
-  - StaticText "nothing typed" [f2e9]
-- iframe "" -> http://127.0.0.1:8783/frame.html?name=pres
-  - button "pres frame button" [f3e53]
-  - textbox "pres frame field" [f3e36]
-  - StaticText "not clicked" [f3e57]
-  - StaticText "nothing typed" [f3e59]
-exit=0
-$ abx text
-ok
-Frames
-Top button
-- iframe "Same-origin frame" -> http://127.0.0.1:8783/frame.html?name=same
-same frame button 
-
-not clicked
-
-nothing typed
-- iframe "Cross-site frame" -> http://localhost:8783/frame.html?name=cross
-cross frame button 
-
-not clicked
-
-nothing typed
-- iframe "" -> http://127.0.0.1:8783/frame.html?name=pres
-pres frame button 
-
-not clicked
-
-nothing typed
-exit=0
-$ abx click f3e53
+[… 49 lines cut …]
 ok
 url=http://127.0.0.1:8783/frames.html?tag=repro2 title=Frames
 exit=0

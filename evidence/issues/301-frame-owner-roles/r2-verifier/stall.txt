@@ -1,64 +1,10 @@
+[excerpt: 20 of 76 lines; full file: issues/301-frame-owner-roles/r2-verifier/stall.txt in the raw evidence folder, or that name plus .ffa2a4aa55e0 (see slim.py); sha256 ffa2a4aa55e004b5556b19c9213b8eb8d6753e45ca4dda61f16a830deec08d69]
 # r2 verifier: V1's reproduction, main 995b2111 vs the branch 08f47c56: the page's longest heartbeat gap (10 ms timer, read and reset between runs) during one `abx text`, 5 interleaved rounds per page; headless Chrome 159 on 9343, server.py on 8792; no integration run in parallel. Decision rule written before the run: a branch gap above 100 ms where main stays near its 11-15 ms floor (rf1-coder/stall-after.txt) reopens V1; the pre-fix branch measured 607-638 ms (rf1-coder/stall-before.txt).
 # _uimgobject.html, _uimgembed.html and _usvg.html are new here: the image <object>/<embed> and the same-origin SVG <object>+<embed> with no type attribute (pages/)
 # loadavg at start: { 9.69 5.59 4.45 }
 $ ROUNDS=5 uv run --project abx python r2-verifier/scripts/stall.py <scratch> <worktree> _imgobject.html _uimgobject.html _imgembed2.html _uimgembed.html _svgbig.html _usvg.html _imgnone.html
 _imgobject.html round=1 main   abx text exit=0 secs=0.17 page's longest heartbeat gap ms=12
-_imgobject.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgobject.html round=2 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_imgobject.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_imgobject.html round=3 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_imgobject.html round=3 branch abx text exit=0 secs=0.13 page's longest heartbeat gap ms=12
-_imgobject.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgobject.html round=4 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgobject.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgobject.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_uimgobject.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgobject.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgobject.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgobject.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_uimgobject.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgobject.html round=3 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=11
-_uimgobject.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgobject.html round=4 branch abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
-_uimgobject.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgobject.html round=5 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=1 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_imgembed2.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=20
-_imgembed2.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=3 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=4 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_imgembed2.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_uimgembed.html round=1 main   abx text exit=0 secs=0.17 page's longest heartbeat gap ms=12
-_uimgembed.html round=1 branch abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
-_uimgembed.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgembed.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=26
-_uimgembed.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgembed.html round=3 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgembed.html round=4 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_uimgembed.html round=4 branch abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
-_uimgembed.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_uimgembed.html round=5 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=2 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=33
-_svgbig.html round=3 main   abx text exit=0 secs=0.17 page's longest heartbeat gap ms=12
-_svgbig.html round=3 branch abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
-_svgbig.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=4 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_svgbig.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
-_usvg.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_usvg.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_usvg.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_usvg.html round=2 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=38
-_usvg.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
-_usvg.html round=3 branch abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
-_usvg.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+[… 56 lines cut …]
 _usvg.html round=4 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
 _usvg.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
 _usvg.html round=5 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12

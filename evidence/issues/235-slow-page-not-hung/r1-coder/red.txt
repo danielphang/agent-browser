@@ -1,72 +1,10 @@
+[excerpt: 20 of 84 lines; full file: issues/235-slow-page-not-hung/r1-coder/red.txt in the raw evidence folder, or that name plus .11e53498a892 (see slim.py); sha256 11e53498a8921a53b147badc53314756870ec45abd3c182b69b7b1e519212111]
 $ cd abx && uv run pytest -q tests/test_slow_page.py   (HEAD ec78c30a = origin/main, new tests only, before the fix)
 FFFFF.                                                                   [100%]
 =================================== FAILURES ===================================
 _ test_back_to_a_page_whose_site_answers_after_the_call_timeout_reports_that_page _
 
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10b78ee80>
-capsys = <_pytest.capture.CaptureFixture object at 0x10b7067b0>
-
-    def test_back_to_a_page_whose_site_answers_after_the_call_timeout_reports_that_page(fake_chrome, capsys):
-        """The issue's Done-when: Chrome fetches the previous page again and holds abx's reads until it commits."""
-        fake_chrome(Tab(NEXT, SLOW))
-        code, out = run_abx(["back"], capsys)
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
-E       assert (3, 'error: p...hen continue') == (0, 'ok')
-E         
-E         At index 0 diff: 3 != 0
-E         Use -v to get more diff
-
-tests/test_slow_page.py:133: AssertionError
-____________ test_click_on_a_link_to_a_slow_page_is_not_handed_off _____________
-
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10b78ea20>
-capsys = <_pytest.capture.CaptureFixture object at 0x10b736fd0>
-
-    def test_click_on_a_link_to_a_slow_page_is_not_handed_off(fake_chrome, capsys):
-        fake_chrome(Tab(START, SLOW))
-        code, out = run_abx(["click", "10,10"], capsys)
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
-E       assert (3, 'error: p...hen continue') == (0, 'ok')
-E         
-E         At index 0 diff: 3 != 0
-E         Use -v to get more diff
-
-tests/test_slow_page.py:140: AssertionError
-_____ test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation _____
-
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10b78f7e0>
-capsys = <_pytest.capture.CaptureFixture object at 0x10b736710>
-
-    def test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation(fake_chrome, capsys):
-        fake_chrome(Tab(START, SLOW, pending=True))
-        code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ['error: page not responding (JS dialog open, or page hung) — ask the user to check the "shopper" window, then continue']
-E       assert (3, 'error: p...hen continue') == (0, 'ok')
-E         
-E         At index 0 diff: 3 != 0
-E         Use -v to get more diff
-
-tests/test_slow_page.py:147: AssertionError
-________ test_wait_on_a_page_that_never_arrives_ends_in_its_own_timeout ________
-
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10b78f880>
-capsys = <_pytest.capture.CaptureFixture object at 0x10b76a3f0>
-
-    def test_wait_on_a_page_that_never_arrives_ends_in_its_own_timeout(fake_chrome, capsys):
-        fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
-        code, out = run_abx(["wait", "--text", "took 17", "--timeout", "1"], capsys)
->       assert code == 1
-E       assert 3 == 1
-
-tests/test_slow_page.py:154: AssertionError
-_____ test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading _____
-
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x10b7ac220>
-capsys = <_pytest.capture.CaptureFixture object at 0x10b810770>
-
+[… 64 lines cut …]
     def test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading(fake_chrome, capsys):
         fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
         code, out = run_abx(["snapshot"], capsys)

@@ -1,51 +1,10 @@
+[excerpt: 20 of 63 lines; full file: issues/1-settle-carousel/rH-verifier/tests-diff.txt in the raw evidence folder, or that name plus .83e9bb671a3c (see slim.py); sha256 83e9bb671a3c5ee231ae2c7f8bf85fc0f50c44a47c88a3fd71a6a35adc9c6ed5]
 $ git log --oneline origin/main..HEAD
 f6ccf4b settle: main's rule OR full poll seen before; say 'cycling' when only the latter stops it (#1, loop 3)
 735c901 tests for #1 loop 3: negative-case matrix, never-later-than-main property, cycling line
 c9c85eb Design review for #1 (loop 3): accepted with amendments A1-A3
 18c273f Design note for #1 (loop 3, tier high): main's settle rule OR "seen before"
-51aa289 Design review for #1: not accepted, no design note exists
-8a2edad Gatekeeper report for #1: left open, verifier r3 fail (V3-1)
-d9a12bc Verifier r3 evidence for #1: carousel fixed, r2 regressions gone; same-length fast tickers now time out
-b124f88 settle: done when 2 polls show no text not seen before (#1, r3)
-c5b0fc0 tests for #1 round 3: stream on a carousel page, same-href re-render, hidden nodes
-fe8b5e2 Verifier r2 evidence for #1: carousel fixed; streaming on carousel pages, same-href re-render and hidden-node pages regress
-7f21ba7 settle: calm only while text length and element count stay under their high (#1, r2)
-831aea1 tests for #1 round 2: streamed text waits, markup carousel settles
-755489f Verifier r1 evidence for #1: issue carousel proven fixed; streamed text and markup carousel fail
-e469d3e settle: accept a stable element count when only text rotates (#1)
-610b133 tests for #1: settle on a carousel page
-
-$ git diff --stat 735c901 HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www  (tests commit -> HEAD)
-[exit 0] (empty = untouched since the tests commit)
-
-$ git diff origin/main HEAD -- abx/tests stealth-check | grep -c "^-[^-]"  (removed/changed test lines vs main)
-0
-
-$ old branch (origin/issue/1-settle-carousel = 665b1f5) test_settle.py lines missing from HEAD test_settle.py
-[end]
-
-$ old branch t_abx.py added lines (git diff 8491e0128477af760a5d715bc1b6bb7534b39fae 665b1f5) missing from HEAD t_abx.py
-MISSING:     # 10b settle with a carousel (#1): rotating text alone must not hold settle until its timeout (20 s open, 10 s act)
-MISSING:     check(ALL_CHECKS[43], o.code == 0 and r.code == 0 and o.secs < 4 and r.secs < 6
-[end]
-
-$ the same check as a diff of the old branch's hunk vs HEAD's
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 5917321..56b3a4c 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -280,6 +280,7 @@ ALL_CHECKS = [
-     "probe: no input while hidden/unfocused (B5)", "probe: no scroll without wheel (C7/C11)",
-     "probe: every mousedown preceded by >=10 moves, buttons==1", "probe: never a mousemove at (0,0) (C10)",
-     "focus: no focus steal during commands (lsappinfo)",
-+    "settle: carousel page (text rotating forever) settles fast on open and click",
- ]
- 
- 
-@@ -495,6 +496,15 @@ def run_checks():
-     u = abx("click")
-     check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
- 
+[… 43 lines cut …]
 +    # 10b settle with a carousel (#1): rotating text alone must not hold settle until its timeout (20 s open, 10 s act)
 +    o = abx("open", BASE + "/carousel.html?tag=car")
 +    s5 = abx("snapshot")

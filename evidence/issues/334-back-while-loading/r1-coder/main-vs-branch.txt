@@ -1,51 +1,10 @@
+[excerpt: 20 of 63 lines; full file: issues/334-back-while-loading/r1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .e228e53c0d0d (see slim.py); sha256 e228e53c0d0d4fc9be828d9c8ea30c176a07bd13047e5f14658e50d958235348]
 # #334 main vs branch through the real CLI: repro/repro.py, throwaway Chrome on 9344, local server 127.0.0.1:8793,
 # screen locked (repro/screen-state-repro-*.txt). main = origin/main 2f200b32 (git archive); branch = the worktree's
 # abx with the fix uncommitted on top of the tests commit 57468723. Transcripts: repro/repro-{main,branch}.transcript.txt.
 
 ## open: open /a, open /b, open /never (exit 1, still loading), back
-- open http://127.0.0.1:8793/a
-    main  : exit 0 in 4.5s  ok  url=http://127.0.0.1:8793/a title=/a
-    branch: exit 0 in 3.9s  ok  url=http://127.0.0.1:8793/a title=/a
-- open http://127.0.0.1:8793/b
-    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/b title=/b
-    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/b title=/b
-- open http://127.0.0.1:8793/never
-    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered yet) — run  
-    branch: exit 1 in 30.3s  error: the page is still loading (the site has not answered yet) — run  
-- back
-    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered yet) — run  
-    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8793/a title=/a
-
-## click: open /a, open /b, click the link to /never on /b, back
-- open http://127.0.0.1:8793/a
-    main  : exit 0 in 1.2s  ok  url=http://127.0.0.1:8793/a title=/a
-    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8793/a title=/a
-- open http://127.0.0.1:8793/b
-    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/b title=/b
-    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/b title=/b
-- snapshot
-    main  : exit 0 in 0.1s  ok  
-    branch: exit 0 in 0.1s  ok  
-- click e11
-    main  : exit 0 in 61.6s  ok  url=? (page still loading; run snapshot)
-    branch: exit 0 in 61.7s  ok  url=? (page still loading; run snapshot)
-- back
-    main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered yet) — run  
-    branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8793/a title=/a
-
-## pback: open /a, open /once, open /c (cookie), back (pending to /once, never commits), back
-- open http://127.0.0.1:8793/a
-    main  : exit 0 in 1.2s  ok  url=http://127.0.0.1:8793/a title=/a
-    branch: exit 0 in 1.2s  ok  url=http://127.0.0.1:8793/a title=/a
-- open http://127.0.0.1:8793/once
-    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/once title=/once
-    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/once title=/once
-- open http://127.0.0.1:8793/c
-    main  : exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/c title=/c
-    branch: exit 0 in 1.1s  ok  url=http://127.0.0.1:8793/c title=/c
-- back
-    main  : exit 0 in 60.8s  ok  url=? (page still loading; run snapshot)
-    branch: exit 0 in 60.8s  ok  url=? (page still loading; run snapshot)
+[… 43 lines cut …]
 - back
     main  : exit 1 in 30.3s  error: the page is still loading (the site has not answered yet) — run  
     branch: exit 0 in 31.3s  ok  url=http://127.0.0.1:8793/a title=/a
