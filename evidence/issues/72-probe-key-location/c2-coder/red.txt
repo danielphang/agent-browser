@@ -1,0 +1,55 @@
+# red: abx/tests/test_it_c13_name.py with HARNESS pointed at two variants of this merge's t_abx.py (scratch copies; only the C13 check() line differs)
+# automerged.py: C13's call as git auto-merged it, check(ALL_CHECKS[222], ...); [222] is now main's first drag check (#347)
+# by-index.py: C13's call at its new index, check(ALL_CHECKS[306], ...)
+$ cd abx && uv run pytest -q -p no:cacheprovider <scratch>/red
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_c13_is_reported_by_one_check_call_that_passes_its_name_as_text ______
+
+    def test_c13_is_reported_by_one_check_call_that_passes_its_name_as_text():
+        tree = ast.parse(HARNESS.read_text())
+        names = next([e.value for e in n.value.elts] for n in tree.body
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "ALL_CHECKS")
+        firsts = [n.args[0] for n in ast.walk(tree)
+                  if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check" and n.args]
+        by_text = [a for a in firsts if isinstance(a, ast.Constant) and a.value == C13]
+        by_index = [a for a in firsts if isinstance(a, ast.Subscript) and getattr(a.value, "id", None) == "ALL_CHECKS"
+                    and isinstance(a.slice, ast.Constant) and names[a.slice.value] == C13]
+        assert C13 in names
+>       assert (len(by_text), len(by_index)) == (1, 0)
+E       assert (0, 0) == (1, 0)
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i72/red/test_red_automerged.py:21: AssertionError
+_____ test_c13_is_reported_by_one_check_call_that_passes_its_name_as_text ______
+
+    def test_c13_is_reported_by_one_check_call_that_passes_its_name_as_text():
+        tree = ast.parse(HARNESS.read_text())
+        names = next([e.value for e in n.value.elts] for n in tree.body
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "ALL_CHECKS")
+        firsts = [n.args[0] for n in ast.walk(tree)
+                  if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check" and n.args]
+        by_text = [a for a in firsts if isinstance(a, ast.Constant) and a.value == C13]
+        by_index = [a for a in firsts if isinstance(a, ast.Subscript) and getattr(a.value, "id", None) == "ALL_CHECKS"
+                    and isinstance(a.slice, ast.Constant) and names[a.slice.value] == C13]
+        assert C13 in names
+>       assert (len(by_text), len(by_index)) == (1, 0)
+E       assert (0, 1) == (1, 0)
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i72/red/test_red_by-index.py:21: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i72/red/test_red_automerged.py::test_c13_is_reported_by_one_check_call_that_passes_its_name_as_text
+FAILED ../../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i72/red/test_red_by-index.py::test_c13_is_reported_by_one_check_call_that_passes_its_name_as_text
+2 failed in 0.12s
+exit 1
+
+# green: the real stealth-check/t_abx.py at this merge
+$ cd abx && uv run pytest -q tests/test_it_c13_name.py tests/test_it_check_ids.py
+..                                                                       [100%]
+2 passed in 0.12s
+exit 0

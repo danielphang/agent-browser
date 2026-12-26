@@ -3489,6 +3489,23 @@ Undo: restore that line from `3d15ce5`.
 - Evidence (`evidence/issues/72-probe-key-location/loop5-gatekeeper/`): `tests-diff.txt`, `index-check.txt`,
   `rebased-tests.txt`, `gates.txt`, `verdict.json`. Undo: revert merge 5e361888.
 
+## #72 c2 coder: C13's check() passes its own name, then main 0594742b merged, not yet ruled (2026-12-26, loop 6)
+- **What.** Commit 112268ae changes one test line: C13's `check(ALL_CHECKS[222], ...)` now passes the name as text,
+  `check("probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)", ...)`. The condition, the
+  detail and the `press Control+Alt+Meta+Shift+End` step are unchanged. A new unit test,
+  `abx/tests/test_it_c13_name.py`, fails when C13 is read by index or is not reported by exactly one `check()` call.
+- **Why now.** Main 0594742b appends 84 names to `ALL_CHECKS`, which puts C13 at `[306]`. git would have kept
+  `[222]`, now main's first `drag:` check (#347). Main's #279 check already passes its name as text, so this adds no
+  second convention. The loop-6 brief said the by-name fix (#374) had merged. It has not: its PR (#480) is open.
+  C13's call already has the form that PR gives every call, so its tests pass on C13 when it merges.
+- **Merge.** The merge of main 0594742b (d6b1eb6b) changes no `check()` line. Its conflicts kept both intents:
+  `ALL_CHECKS` keeps main's names, then C13's name last; this file keeps the #72 entries, then main's.
+- **Not ruled.** The changed line in 112268ae, and the earlier `[219]` -> `[222]` move in merge 5e361888 (G5-1), are
+  test changes (Severity e). The next verifier rules on both here.
+- Evidence (`evidence/issues/72-probe-key-location/c2-coder/`): `tests-diff.txt` (both diffs), `red.txt` (the new
+  test fails on `[222]` and on `[306]`, passes on the name), `unit.txt`, `integration.txt`, `compare.txt`.
+  Undo: revert 112268ae and the merge.
+
 ## #350: `abx tabs` lists the agent's own tab chain, read-only (2026-12-18, burn-down loop 5, r1 coder)
 - **What.** `abx tabs` is a new observe command. It makes one `Target.getTargets` call and follows `openerId` from
   the current tab while it names an open page. It prints one `- <url> · <title>` line per tab, the chain's top first,

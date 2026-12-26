@@ -1,53 +1,10 @@
+[excerpt: 20 of 65 lines; full file: issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .2b3670d7d55d (see slim.py); sha256 2b3670d7d55d47fad4e7529cda12fee22562d71295f7e138f5b15348a4c08fde]
 $ git diff 9181a7c HEAD -- abx/tests stealth-check/t_abx.py
 exit=0
 
 $ git diff origin/main 9181a7c -- abx/tests stealth-check/t_abx.py  (tests commit vs main, after rebase)
 diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 6c61bb7..0b1553a 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -314,6 +314,7 @@ ALL_CHECKS = [
-     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
-     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
-     "select: unknown option refused, nothing changed",
-+    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- 
-@@ -608,6 +609,9 @@ def run_checks():
-     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
-     check(ALL_CHECKS[14], r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
-           f"exit={r.code} enter={ent[:1]}", "abx press")
-+    # issue #72 (C13): all four left modifiers, checked probe-wide below; End is harmless in a text field
-+    r = abx("press", "Control+Alt+Meta+Shift+End")
-+    wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "u" and k["key"] == "Control"])
- 
-     # 5 honeypots ---------------------------------------------------------------------------------------------------
-     r = abx("click", ref(s.out, "link", "Special offers") or "e0")
-@@ -953,6 +957,12 @@ def run_checks():
-     check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
-                                            for l in PG),
-           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
-+    mod_names = {"Shift", "Meta", "Control", "Alt"}
-+    every = [k for l in PG for k in l["x"]["keys"]]
-+    bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
-+    seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
-+    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
-+          f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
- 
-     # 14 focus steal ----------------------------------------------------------------------------------------------------------
-     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
-
-$ git range-diff 8bdc22c^..8bdc22c 9181a7c^..9181a7c   (tests commit before vs after the loop-3 rebase)
-1:  8bdc22c ! 1:  9181a7c tests for #72: t_abx.py gates KeyboardEvent.location on every key event (C13)
-    @@ evidence/issues/72-probe-key-location/INTENT.md (new)
-     
-      ## stealth-check/t_abx.py ##
-     @@ stealth-check/t_abx.py: ALL_CHECKS = [
-    -     "probe control: main frame tampered -> A11 disagreement reported",
-    -     "probe: no foreign stack frames in hooked DOM APIs (B3)",
-    -     "probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
-    +     "snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 V5-1)",
+[… 45 lines cut …]
     +     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
     +     "select: unknown option refused, nothing changed",
      +    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",

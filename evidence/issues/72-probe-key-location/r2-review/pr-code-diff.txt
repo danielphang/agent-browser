@@ -1,57 +1,10 @@
+[excerpt: 20 of 69 lines; full file: issues/72-probe-key-location/r2-review/pr-code-diff.txt in the raw evidence folder, or that name plus .16ebf93e0512 (see slim.py); sha256 16ebf93e05128ad9c5e745ab6654e99bb85c5e40a62d905b2ce16688e95e9823]
 diff --git a/TELLS.md b/TELLS.md
 index ae150c89..56bcf8ab 100644
 --- a/TELLS.md
 +++ b/TELLS.md
 @@ -54,7 +54,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
- | C10 | Mouse position resets to (0,0) on every reconnect [SOURCE: `Mouse` ctor `_x = 0`] → since abx reconnects per command, every path would start at the top-left corner | persist last pointer position per agent in `~/.abx`; dispatch `Input.dispatchMouseEvent` ourselves from that point | probe logs first mousemove of each command; t_abx.py "probe: never a mousemove at (0,0) (C10)" (every abx command is a new process) | TESTED |
- | C11 | Programmatic scroll before click: `locator.click/hover/fill` call `DOM.scrollIntoViewIfNeeded` / `scrollIntoView` [SOURCE] → scroll with no wheel (`wheel_vs_programmatic_ratio`) | never use locator actions; resolve ref → box, wheel-scroll into view, mouse-click at coordinates | probe counts scrolls not preceded by wheel; t_abx.py "scroll container: inner button clicked via wheel", "far target: page wheel-scrolled then clicked", "sticky: a row under the sticky header … / fixed footer … is clicked after abx's own wheel (#174)", "strip: `Dec 8` / `Dec 25` / `Dec 3` … is clicked after abx wheels the strip sideways (#182)", "wheel: … `Export all` / `Next page: Install` / `Show all stores` is clicked in one command", "wheel: `type` 12 into a number field, then `type` Ana …", "wheel: … skipmain.html / grid90.html / map.html?tall / gridfull.html" (#287: the wheel goes from a point where the hit test finds the page's own content, not a scroll box, a fixed sidebar or the focused field the pointer rests on; a burst stops at a step that did not move the target, so a map that zooms on the wheel gets one step. Chrome answers the box read after a step only between the page's tasks, so each step waits its 30-90 ms gap after that read, never going out the moment it answers: on a page busy 400 ms of every 450, 0 of about 20 steps arrive within 8 ms after a long task ends, against 15-19 when they did and main's 3, `evidence/issues/287-wheel-under-pointer/rvf1-coder/busytell-after.txt`. On an idle page the read waits for the box to move, 11-14 ms, re-read every 16 ms: far.html's far click 5.78 s against main's 5.57 s, `rvf1-coder/timing.txt`), "probe: no scroll without wheel (C7/C11)" | TESTED |
- | C12 | Programmatic focus: typing into a field that was never clicked (`locator.type`/`press_sequentially` focus via script) | click the field (C2–C4) before typing | probe: focus with no pointerdown/Tab; t_abx.py "type: field clicked before typing (no programmatic focus)" | TESTED |
--| C13 | Modifier key events with `KeyboardEvent.location` 0 (a real left Shift/Meta reports 1) — found by verifier r1 | send `location:1` for left modifiers (done) | probe logs `location` on keydown — not yet; unit test `test_focus.py::test_left_modifiers_carry_location_1` only | TODO (unit only) |
-+| C13 | Modifier key events with `KeyboardEvent.location` 0 (a real left Shift/Meta reports 1) — found by verifier r1 | send `location:1` for left modifiers (`human._ev`; unit `test_focus.py::test_left_modifiers_carry_location_1`) | probe logs `loc` on keydown/keyup; t_abx.py "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)" over `type`, `type --clear` and `press Control+Alt+Meta+Shift+End`; fails with the abx fix removed (`evidence/issues/72-probe-key-location/r1-coder/mutation-run.txt`) | TESTED locally (`evidence/issues/72-probe-key-location/r1-coder/integration.txt`) |
- | C14 | Screenshot coordinates in device px vs CSS px → clicks at 2× offsets (reliability, and clicks landing on wrong elements) | screenshots captured at CSS scale (clip scale 1/devicePixelRatio); bounds-check click points | t_abx.py "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)" and "click x,y: point read off the screenshot lands on that button (C14)" (`www/shot.html`: PNG size checked against innerWidth x innerHeight, then `abx click X,Y` at the button's CSS centre, probe logs the click on it). A device-px mutant fails the size check on a 2× display (the click check uses the CSS centre, so it does not) | TESTED locally (`evidence/issues/73-screenshot-css-px/r2-verifier/integration.txt`; device-px mutant `r2-verifier/mutant-integration.txt`) |
- | C15 | Non-ASCII text without the events a real keyboard/IME makes (#10). `Input.insertText` = text with no key events (C5). On macOS, dead-key accents and CJK IMEs go through composition (`compositionstart/end`, `inputType: insertCompositionText`, keyCode 229), which `Input.dispatchKeyEvent` cannot produce. Residual: abx sends one plain trusted keyDown(text)+keyUp per char → `insertText`, no composition; CJK/emoji/€ and Unicode spaces (U+3000, NBSP) carry `code: ""`, keyCode 0 (no physical key claimed). abx sends one keystroke per code point: outside the BMP (😀, 𠀀) Chrome's `keypress` reports a lone high surrogate as charCode/keyCode (55357, 55360), and a combining mark (U+0301) or variation selector (U+FE0F in ❤️) gets its own keydown; the text still lands (verifier `evidence/issues/10-type-non-ascii/r1-verifier/e2e-summary.txt`). A detector that expects composition for CJK, or a layout-consistent `code` for accents, could flag it | accented Latin letter = its base letter's key (`é` → `KeyE`/69, capitals with Shift), as a layout with that letter reports it; never fake IME (`key: "Process"`/229 also fires a `keypress`, which a real IME never does: spike `evidence/issues/10-type-non-ascii/r1-coder/spike-variants.txt`) | t_abx.py "type: non-ASCII lands…"; probe logs beforeinput/input/composition | TESTED locally (`evidence/issues/10-type-non-ascii/`); residual composition gap ACCEPTED |
- | C16 | Native `<select>` changed with no key or click behind it (script sets `value`/`selectedIndex`, synthetic `change`) | `abx select`: click, type-ahead with trusted keys, click to close (#6) | t_abx `select:` checks (trusted keydowns on the select, trusted `input`+`change`, no programmatic focus); unit `test_no_script_value_setting` | PROBE (passes on the local page, screen locked) |
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index c4a7b19b..d466252d 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -591,6 +591,7 @@ ALL_CHECKS = [
-     "suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
-     "type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other input "
-     "during the settle (#345)",
-+    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- FRAME_PAGE = "/frame.html"
-@@ -2182,6 +2183,9 @@ def run_checks():
-     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
-     check(ALL_CHECKS[14], r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
-           f"exit={r.code} enter={ent[:1]}", "abx press")
-+    # issue #72 (C13): all four left modifiers, checked probe-wide below; End is harmless in a text field
-+    r = abx("press", "Control+Alt+Meta+Shift+End")
-+    wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "u" and k["key"] == "Control"])
- 
-     # 5 honeypots ---------------------------------------------------------------------------------------------------
-     r = abx("click", ref(s.out, "link", "Special offers") or "e0")
-@@ -2764,6 +2768,12 @@ def run_checks():
-     check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
-                                            for l in PG),
-           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
-+    mod_names = {"Shift", "Meta", "Control", "Alt"}
-+    every = [k for l in PG for k in l["x"]["keys"]]
-+    bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
-+    seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
-+    check(ALL_CHECKS[219], {k for _, k, _ in seen} == mod_names and not bad_loc,
-+          f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
- 
-     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
-     check_upload()
-diff --git a/stealth-check/www/probe.js b/stealth-check/www/probe.js
-index 31516f55..0850123d 100644
---- a/stealth-check/www/probe.js
-+++ b/stealth-check/www/probe.js
-@@ -5,6 +5,7 @@
- // (4) framework globals (5) UA brands (6) trusted input events, hidden/unfocused input.
+[… 49 lines cut …]
  // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
  // honeypot hits, programmatic focus, field values, mouse-move origin.
 +// issue #72: key events log `loc` (KeyboardEvent.location: 1 = left modifier, C13).
